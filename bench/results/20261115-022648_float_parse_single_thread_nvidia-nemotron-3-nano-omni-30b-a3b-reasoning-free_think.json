@@ -1,0 +1,134 @@
+{
+ "schema": 4,
+ "example": "float_parse_single_thread",
+ "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+ "variant": "think",
+ "model_size_gb": 0.0,
+ "model_params": "",
+ "started": "2026-11-15T02:26:48",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 33.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "0c1aa03c",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": true,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 79.5288,
+ "best_score": 80.8583,
+ "improvement": 1.0167172143927734,
+ "llm_calls": 22,
+ "mean_llm_seconds": 90.6,
+ "attempts": 22,
+ "ok": 2,
+ "statuses": {
+  "edit_error": 17,
+  "invalid": 1,
+  "ok": 2,
+  "compile_error": 1,
+  "llm_error": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 9.78,
+ "best_idea": "Replace the generic strtod loop with a fast integer parsing path for numbers without decimal points or exponents, falling back to strtod for the rest to reduce CPU time while preserving exactness.",
+ "progress": [
+  [
+   0.0,
+   79.5288
+  ],
+  [
+   9.78,
+   80.8583
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 79.5288,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 9.78,
+   "score": 80.8583,
+   "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the generic strtod loop with a fast integer parsing path for numbers without decimal points or exponents, falling back to strtod for the rest to reduce CPU time while preserving exactness."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -35,9 +35,33 @@\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n-        char* next;\n-        out[count++] = std::strtod(p, &next);\n-        p = next;\n+        const char* token_start = p;\n+        const char* token_end = token_start;\n+        while (token_end < end && *token_end != '\\n') ++token_end;\n+        bool fast_int = true;\n+        bool negative = false;\n+        const char* s = token_start;\n+        if (*s == '-') { negative = true; ++s; }\n+        uint64_t value = 0;\n+        while (s < token_end) {\n+            char c = *s;\n+            if (c >= '0' && c <= '9') {\n+                value = value * 10 + (c - '0');\n+                if (value > (1ULL << 53)) { fast_int = false; break; }\n+            } else {\n+                fast_int = false;\n+                break;\n+            }\n+            ++s;\n+        }\n+        if (fast_int) {\n+            double d = negative ? -(double)value : (double)value;\n+            out[count++] = d;\n+        } else {\n+            char* next;\n+            out[count++] = std::strtod(token_start, &next);\n+        }\n+        p = token_end + 1;\n         while (p < end && *p == '\\n') ++p;\n     }\n     return count;\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 0,
+ "median_call_seconds": 89.5,
+ "p90_call_seconds": 157.5,
+ "prompt_tokens_per_s": 5714.6,
+ "gen_tokens_per_s": 146.6,
+ "mean_prompt_tokens": 6148,
+ "mean_gen_tokens": 13097,
+ "stopped_calls": 1,
+ "provider": "openrouter",
+ "cost_usd": 0
+}

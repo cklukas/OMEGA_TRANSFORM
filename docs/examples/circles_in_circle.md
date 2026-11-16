@@ -65,9 +65,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**, run through OpenRouter on 2026-10-30: a score of **4.09612** (×1.28 the starting program's 3.18905), reached after 6.81 of 60 minutes with 22 model requests.
+The best result so far comes from **nvidia/nemotron-3.5-super-vl:free (think)**, run through OpenRouter on 2026-11-14: a score of **4.18101** (×1.31 the starting program's 3.18905), reached after 21.64 of 60 minutes with 20 model requests.
 
-What the starting program produces (left) and what the best program by nvidia/nemotron-3-ultra-550b-a55b:free (no-think) produces (right):
+What the starting program produces (left) and what the best program by nvidia/nemotron-3.5-super-vl:free (think) produces (right):
 
 ![circles_in_circle: the starting program's solution and the best one](../assets/examples/circles_in_circle.svg)
 
@@ -78,8 +78,9 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Minute | Score | Kind | Idea |
 |--:|--:|--:|---|---|
 | 0 | 0.0 | 3.18905 | start | initial program |
-| 1 | 1.8 | invalid | edit | Replace the static ring construction with a physics-based simulation that starts from a dense hexagonal packing, then iteratively resolves overlaps and boundary violations while gradually increasing radii to maximize the sum. |
-| 2 | 6.8 | 4.09612 | fix-up | Add the missing `import random` statement at the top of the OMEGA-BLOCK to fix the NameError and allow the physics simulation to run correctly. |
+| 1 | 13.8 | 4.17888 | edit | Replace the equal-radius ring packing with a penalty-method joint optimization of centers and radii (maximize sum of radii minus growing penalty on overlaps and wall violations), followed by an exact feasibility-repair pass and multiple restarts, using the … |
+| 2 | 21.6 | 4.18081 | edit | Start from the best-known penalty hyperparameters and expose the initialization layout (two ring radii), perturbation size, and number of perturbed restarts as named constants so a sweep can find a better starting configuration and restart budget. |
+| 3 | 21.6 | 4.18101 | parameter sweep | tuned INNER_RING=0.3613, OUTER_RING=0.8593, PERTURB=0.01154, N_PERTURB=10 on top of: Start from the best-known penalty hyperparameters and expose the initialization layout (two ring radii), perturbation size, and number of perturbed restarts as named … |
 
 ### The best program
 
@@ -88,136 +89,33 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -4,24 +4,126 @@
+@@ -4,24 +4,137 @@
  import math
  
  # OMEGA-BLOCK-START
-+# Physics simulation parameters
-+N_STEPS = 2000
-+INITIAL_RADIUS = 0.15
-+RADIUS_GROWTH_RATE = 0.0005
-+REPULSION_STRENGTH = 0.5
-+BOUNDARY_STRENGTH = 1.0
-+DAMPING = 0.9
-+RANDOM_SEED = 42
-+
 +import random
++
++OPT_ITERS = 1632
++OPT_LR0 = 0.01155
++OPT_MU0 = 0.2788
++OPT_MU1 = 2487.0
++
++INNER_RING = 0.3612831548646621
++OUTER_RING = 0.8592876579423218
++PERTURB = 0.01153867208260442
++N_PERTURB = 10
 +
  def construct(n=21):
 -    """Return a list of n circles (x, y, r) inside the unit circle (center (0,0),
 -    radius 1) without overlaps.
-+    """Return a list of n circles (x, y, r) inside the unit circle using physics simulation."""
-+    random.seed(RANDOM_SEED)
-+    
-+    # Initialize circles in a hexagonal grid pattern inside the unit circle
-+    circles = []
-+    r = INITIAL_RADIUS
-+    spacing = 2.2 * r
-+    
-+    # Generate hexagonal grid positions
-+    positions = []
-+    y = -0.9
-+    row = 0
-+    while y <= 0.9 and len(positions) < n:
-+        x_start = -0.9 + (spacing * 0.5 if row % 2 == 1 else 0)
-+        x = x_start
-+        while x <= 0.9 and len(positions) < n:
-+            if x*x + y*y <= (1 - r)**2:
-+                positions.append([x, y])
-+            x += spacing
-+        y += spacing * 0.866  # sqrt(3)/2
-+        row += 1
-+    
-+    # If not enough positions, fill randomly
-+    while len(positions) < n:
-+        angle = random.random() * 2 * math.pi
-+        radius = random.random() * (1 - r)
-+        positions.append([radius * math.cos(angle), radius * math.sin(angle)])
-+    
-+    # Initialize circles with positions and velocities
-+    circles = [[pos[0], pos[1], r, 0.0, 0.0] for pos in positions[:n]]  # x, y, r, vx, vy
-+    
-+    # Physics simulation loop
-+    for step in range(N_STEPS):
-+        # Grow radii gradually
-+        growth = RADIUS_GROWTH_RATE * (1.0 - step / N_STEPS * 0.5)
-+        for c in circles:
-+            c[2] += growth
-+        
-+        # Compute forces
-+        for i in range(n):
-+            xi, yi, ri, vxi, vyi = circles[i]
-+            fx, fy = 0.0, 0.0
-+            
-+            # Boundary repulsion
-+            dist_center = math.hypot(xi, yi)
-+            max_r = 1.0 - dist_center
-+            if ri > max_r:
-+                # Push toward center
-+                if dist_center > 1e-6:
-+                    fx -= BOUNDARY_STRENGTH * (ri - max_r) * xi / dist_center
-+                    fy -= BOUNDARY_STRENGTH * (ri - max_r) * yi / dist_center
-+                else:
-+                    fx -= BOUNDARY_STRENGTH * (ri - max_r) * random.uniform(-1, 1)
-+                    fy -= BOUNDARY_STRENGTH * (ri - max_r) * random.uniform(-1, 1)
-+            
-+            # Circle-circle repulsion
-+            for j in range(i + 1, n):
-+                xj, yj, rj, _, _ = circles[j]
-+                dx = xj - xi
-+                dy = yj - yi
-+                dist = math.hypot(dx, dy)
-+                min_dist = ri + rj
-+                
-+                if dist < min_dist and dist > 1e-6:
-+                    overlap = min_dist - dist
-+                    force = REPULSION_STRENGTH * overlap / dist
-+                    fx -= force * dx
-+                    fy -= force * dy
-+                    circles[j][3] += force * dx
-+                    circles[j][4] += force * dy
-+            
-+            # Update velocity and position
-+            circles[i][3] = (vxi + fx) * DAMPING
-+            circles[i][4] = (vyi + fy) * DAMPING
-+            circles[i][0] += circles[i][3]
-+            circles[i][1] += circles[i][4]
-+        
-+        # Shrink radii that violate constraints
-+        for i in range(n):
-+            xi, yi, ri = circles[i][0], circles[i][1], circles[i][2]
-+            # Boundary constraint
-+            max_r = 1.0 - math.hypot(xi, yi)
-+            if ri > max_r:
-+                circles[i][2] = max_r * 0.999
-+            
-+            # Pairwise constraints
-+            for j in range(i + 1, n):
-+                xj, yj, rj = circles[j][0], circles[j][1], circles[j][2]
-+                dist = math.hypot(xj - xi, yj - yi)
-+                max_ri = dist - rj
-+                if ri > max_ri:
-+                    circles[i][2] = max(max_ri * 0.999, 0.0)
-+    
-+    # Final feasibility pass: ensure all constraints satisfied
-+    for _ in range(10):
-+        for i in range(n):
-+            xi, yi, ri = circles[i][0], circles[i][1], circles[i][2]
-+            max_r = 1.0 - math.hypot(xi, yi)
-+            for j in range(n):
-+                if i == j:
-+                    continue
-+                xj, yj, rj = circles[j][0], circles[j][1], circles[j][2]
-+                dist = math.hypot(xj - xi, yj - yi)
-+                max_r = min(max_r, dist - rj)
-+            circles[i][2] = max(max_r * 0.999999, 0.0)
-+    
-+    return [(c[0], c[1], c[2]) for c in circles]
++    """Pack n circles in the unit circle maximizing the sum of radii.
  
 -    This start places one circle at the center and two concentric rings of 7 and
 -    13 circles, all with the same radius: the largest one that keeps every pair
 -    apart and every circle inside the container.
--    """
++    Joint penalty-method optimization of centers and radii, followed by a
++    feasibility-repair pass.  Multiple restarts keep the best packing found.
+     """
 -    centers = [(0.0, 0.0)]
 -    for count, ring in ((7, 0.35), (n - 8, 0.75)):
 -        centers += [(ring * math.cos(2 * math.pi * k / count),
@@ -228,6 +126,119 @@ What changed compared with the starting program:
 -            r = min(r, math.dist(centers[a], centers[b]) / 2)
 -    r *= 1 - 1e-12  # stay strictly feasible despite rounding
 -    return [(x, y, r) for x, y in centers]
++    random.seed(123456789)
++
++    def feasible_radii(centers, start=None):
++        """Largest feasible radii for fixed centers (constraint propagation)."""
++        m = len(centers)
++        if start is None:
++            r = [1.0 - math.hypot(x, y) for (x, y) in centers]
++        else:
++            r = [max(0.0, min(v, 1.0 - math.hypot(x, y)))
++                 for v, (x, y) in zip(start, centers)]
++        for _ in range(100):
++            changed = False
++            for i in range(m):
++                xi, yi = centers[i]
++                limit = r[i]
++                for j in range(m):
++                    if i == j:
++                        continue
++                    d = math.hypot(xi - centers[j][0], yi - centers[j][1])
++                    cand = d - r[j]
++                    if cand < limit:
++                        limit = cand
++                        changed = True
++                if limit < 0.0:
++                    limit = 0.0
++                if limit < r[i]:
++                    r[i] = limit
++                    changed = True
++            if not changed:
++                break
++        return r
++
++    def optimize(centers0, radii0):
++        centers = [[float(x), float(y)] for (x, y) in centers0]
++        radii = [float(v) for v in radii0]
++        m = n
++        mu = OPT_MU0
++        lr = OPT_LR0
++        grow = (OPT_MU1 / OPT_MU0) ** (1.0 / max(1, OPT_ITERS - 1))
++        for _ in range(OPT_ITERS):
++            gx = [0.0] * m
++            gy = [0.0] * m
++            gr = [1.0] * m
++            for i in range(m):
++                xi, yi = centers[i]
++                ri = radii[i]
++                d0 = math.hypot(xi, yi)
++                wall = ri + d0 - 1.0
++                if wall > 0.0:
++                    if d0 > 1e-12:
++                        gf = 2.0 * mu * wall / d0
++                        gx[i] -= gf * xi
++                        gy[i] -= gf * yi
++                    gr[i] -= 2.0 * mu * wall
++                for j in range(i + 1, m):
++                    xj, yj = centers[j]
++                    rj = radii[j]
++                    dx = xi - xj
++                    dy = yi - yj
++                    d = math.hypot(dx, dy)
++                    ov = ri + rj - d
++                    if ov > 0.0:
++                        if d > 1e-12:
++                            gf = 2.0 * mu * ov / d
++                            gx[i] += gf * dx
++                            gy[i] += gf * dy
++                            gx[j] -= gf * dx
++                            gy[j] -= gf * dy
++                        gr[i] -= 2.0 * mu * ov
++                        gr[j] -= 2.0 * mu * ov
++            for i in range(m):
++                centers[i][0] += lr * gx[i]
++                centers[i][1] += lr * gy[i]
++                radii[i] += lr * gr[i]
++                if radii[i] < 0.0:
++                    radii[i] = 0.0
++            mu *= grow
++            lr *= 0.997
++        return centers, radii
++
++    def base_config():
++        centers = [(0.0, 0.0)]
++        for count, ring in ((7, INNER_RING), (n - 8, OUTER_RING)):
++            centers += [(ring * math.cos(2 * math.pi * k / count),
++                         ring * math.sin(2 * math.pi * k / count)) for k in range(count)]
++        return centers
++
++    best_centers = None
++    best_radii = None
++    best_sum = -1.0
++
++    configs = [base_config()]
++    base = base_config()
++    for _ in range(N_PERTURB):
++        configs.append([(x + random.uniform(-PERTURB, PERTURB),
++                         y + random.uniform(-PERTURB, PERTURB)) for (x, y) in base])
++    for _ in range(3):
++        configs.append([(math.sqrt(random.random()) * 0.85 * math.cos(2.0 * math.pi * random.random()),
++                         math.sqrt(random.random()) * 0.85 * math.sin(2.0 * math.pi * random.random()))
++                        for _ in range(n)])
++
++    for centers0 in configs:
++        radii0 = feasible_radii(centers0)
++        centers, radii = optimize(centers0, radii0)
++        radii = feasible_radii(centers, radii)
++        s = sum(radii)
++        if s > best_sum:
++            best_sum = s
++            best_centers = [list(c) for c in centers]
++            best_radii = list(radii)
++
++    factor = 1.0 - 1e-10
++    return [(x, y, r * factor) for (x, y), r in zip(best_centers, best_radii)]
  # OMEGA-BLOCK-END
 ```
 
@@ -237,9 +248,12 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 
 | Model | Where | Best | Gain | Minutes to best | New bests |
 |---|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (think) | cloud | 4.18101 | ×1.31 | 21.6 | 7 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (think) | cloud | 4.15542 | ×1.30 | 27.6 | 10 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | 4.09612 | ×1.28 | 6.8 | 1 |
+| recursive/flint-v1.0:free (think) | cloud | 4.08517 | ×1.28 | 43.9 | 7 |
 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | local | 4.06244 | ×1.27 | 55.5 | 3 |
-| nvidia/nemotron-3.5-super-vl:free (think) | cloud | 4.05452 | ×1.27 | 23.1 | 2 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | cloud | 4.05278 | ×1.27 | 3.6 | 1 |
 | gemma4:12b-it-qat (think) | local | 4.05278 | ×1.27 | 31.1 | 1 |
 | dots-studio/dots-3-note-preview:free (no-think) | cloud | 4.03488 | ×1.27 | 12.0 | 8 |
 | gpt-oss:20b (no-think) | local | 4.03445 | ×1.27 | 22.1 | 6 |
@@ -252,6 +266,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 | gemma4:e4b-it-qat (think) | local | 3.90376 | ×1.22 | 15.9 | 2 |
 | gemma4:latest (think) | local | 3.90376 | ×1.22 | 12.7 | 2 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | local | 3.90376 | ×1.22 | 26.8 | 3 |
+| nvidia/nemotron-3.5-lightning:free (think) | cloud | 3.89921 | ×1.22 | 54.7 | 3 |
 | glm-4.7-flash:latest (no-think) | local | 3.78 | ×1.19 | 8.6 | 3 |
 | qwen3.6:27b-coding-mtp-q4_K_M (think) | local | 3.76625 | ×1.18 | 54.7 | 1 |
 | gpt-oss:20b (think) | local | 3.7556 | ×1.18 | 6.7 | 3 |
@@ -281,13 +296,9 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 | nvidia/nemotron-3.5-lightning:free (no-think) | cloud | 3.18905 | ×1.00 | - | 0 |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | cloud | 3.18905 | ×1.00 | - | 0 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | cloud | 3.18905 | ×1.00 | - | 0 |
-| nvidia/nemotron-3-ultra-550b-a55b:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| dots-studio/dots-3-note-preview:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| nvidia/nemotron-3.5-lightning:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| recursive/flint-v1.0:free (think) | cloud | | | | failed: all 6 model requests failed: recursive/flint-v1.0:free … |
 | richardyoung/frognano-4b-2609:latest (think) | local | 3.18905 | ×1.00 | - | 0 |
 | gemma4:e2b (think) | local | 3.18905 | ×1.00 | - | 0 |
 | qwen3.5:latest (think) | local | 3.18905 | ×1.00 | - | 0 |
 | underdog-saluki-27b:iq2-mix (think) | local | 3.18905 | ×1.00 | - | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 3.18905 | ×1.00 | - | 0 |
+| dots-studio/dots-3-note-preview:free (think) | cloud | 3.18905 | ×1.00 | - | 0 |

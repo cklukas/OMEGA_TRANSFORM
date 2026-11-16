@@ -4,54 +4,54 @@
 
 # OpenRouter models
 
-Which cloud models does the community use most, and what do they cost? The table joins OpenRouter's public usage rankings with its price list (snapshot of 2026-11-14; rerun `omega openrouter-snapshot` to refresh). See [Cloud models](cloud-models.md) for using them.
+Which cloud models does the community use most, and what do they cost? The table joins OpenRouter's public usage rankings with its price list (snapshot of 2026-11-16; rerun `omega openrouter-snapshot` to refresh). See [Cloud models](cloud-models.md) for using them.
 
 Usage measures popularity, not quality: it also reflects price, free periods and the defaults of widely used tools. The **effective price** weights a model's input and output price by how the community actually used it (most traffic is input).
 
 | # | Model | Tokens (B) | Requests (M) | In $/M | Out $/M | Effective $/M | Free variant | Reasoning | Context |
 |--:|---|--:|--:|--:|--:|--:|---|---|--:|
-| 1 | deepseek/deepseek-v4.1-flash-1017 | 56,935 | 915.2 | 0.04 | 0.50 | 0.044 | - | yes | 1048k |
-| 2 | tencent/hy4 | 19,829 | 140.8 | 0.42 | 1.25 | 0.425 | - | yes | 1048k |
-| 3 | deepseek/deepseek-v4.1-flash | 15,808 | 509.5 | 0.05 | 0.20 | 0.054 | - | yes | 1048k |
-| 4 | z-ai/glm-5.3-flash | 11,802 | 346.2 | 0.04 | 0.08 | 0.041 | - | yes | 1048k |
-| 5 | openai/gpt-6-luna | 7,532 | 573.4 | 0.10 | 0.50 | 0.114 | - | yes | 1050k |
-| 6 | anthropic/claude-opus-5.5 | 6,995 | 59.8 | 4.00 | 20.00 | 4.142 | - | yes | 1000k |
-| 7 | stepfun/step-5-preview | 6,571 | 25.6 | 1.00 | 2.70 | 1.008 | - | yes | 1000k |
-| 8 | moonshotai/kimi-k3.1-pro | 4,322 | 43.4 | 2.00 | 10.00 | 2.073 | - | yes | 1048k |
-| 9 | openai/gpt-6.1-sol | 4,106 | 85.5 | 2.00 | 10.00 | 2.119 | - | yes | 1050k |
-| 10 | xiaomi/mimo-v2.6-flash | 3,849 | 56.8 | 0.14 | 0.28 | 0.142 | - | yes | 1050k |
-| 11 | z-ai/glm-5.3 | 3,781 | 77.5 | 0.08 | 3.60 | 0.153 | - | yes | 1048k |
-| 12 | minimax/minimax-m3.1-flash | 3,433 | 44.6 | 0.15 | 0.60 | 0.157 | - | yes | 1048k |
-| 13 | deepseek/deepseek-v4-flash-0731 | 3,273 | 309.8 | 0.04 | 0.30 | 0.058 | - | yes | 1048k |
-| 14 | nvidia/nemotron-3-ultra-550b-a55b:free ★ | 3,205 | 38.7 | 0.00 | 0.00 | 0.000 | yes | yes | 262k |
-| 15 | meta/muse-spark-1.3-contributor | 3,009 | 35.1 | 0.10 | 0.20 | 0.101 | - | yes | 1048k |
-| 16 | nvidia/nemotron-3.5-super-vl:free ★ | 2,924 | 27.5 | 0.00 | 0.00 | 0.000 | yes | yes | 1048k |
-| 17 | typesafe/jev-1.13 (unlisted) | 2,830 | 903.9 | - | - | - | - | - | 0k |
-| 18 | anthropic/claude-haiku-5.5 | 2,812 | 228.0 | 0.10 | 0.50 | 0.122 | - | yes | 1000k |
-| 19 | stealth/crouton-alpha (unlisted) | 2,481 | 119.9 | - | - | - | - | - | 0k |
-| 20 | anthropic/claude-sonnet-5.5 | 2,421 | 58.9 | 2.00 | 10.00 | 2.137 | - | yes | 1000k |
+| 1 | deepseek/deepseek-v4.1-flash-1017 | 59,227 | 953.0 | 0.30 | 1.20 | 0.312 | - | yes | 1048k |
+| 2 | tencent/hy4 | 18,123 | 129.4 | 0.42 | 1.25 | 0.426 | - | yes | 1048k |
+| 3 | deepseek/deepseek-v4.1-flash | 15,545 | 508.7 | 0.14 | 0.42 | 0.146 | - | yes | 1048k |
+| 4 | z-ai/glm-5.3-flash | 11,903 | 359.6 | 0.04 | 0.08 | 0.041 | - | yes | 1048k |
+| 5 | openai/gpt-6-luna | 7,851 | 601.7 | 0.10 | 0.50 | 0.114 | - | yes | 1050k |
+| 6 | anthropic/claude-opus-5.5 | 6,984 | 60.5 | 4.00 | 20.00 | 4.138 | - | yes | 1000k |
+| 7 | stepfun/step-5-preview | 6,410 | 25.0 | 1.00 | 2.70 | 1.008 | - | yes | 1000k |
+| 8 | xiaomi/mimo-v2.6-flash | 4,228 | 60.1 | 0.14 | 0.28 | 0.142 | - | yes | 1050k |
+| 9 | z-ai/glm-5.3 | 3,758 | 79.6 | 0.07 | 1.40 | 0.093 | - | yes | 1048k |
+| 10 | openai/gpt-6.1-sol | 3,707 | 75.3 | 2.00 | 10.00 | 2.111 | - | yes | 1050k |
+| 11 | moonshotai/kimi-k3.1-pro | 3,466 | 40.1 | 0.24 | 8.40 | 0.328 | - | yes | 1048k |
+| 12 | minimax/minimax-m3.1-flash | 3,377 | 46.5 | 0.15 | 0.60 | 0.157 | - | yes | 1048k |
+| 13 | deepseek/deepseek-v4-flash-0731 | 3,284 | 310.8 | 0.06 | 0.18 | 0.067 | - | yes | 1048k |
+| 14 | nvidia/nemotron-3-ultra-550b-a55b:free ★ | 3,191 | 38.1 | 0.00 | 0.00 | 0.000 | yes | yes | 262k |
+| 15 | nvidia/nemotron-3.5-super-vl:free ★ | 2,996 | 27.4 | 0.00 | 0.00 | 0.000 | yes | yes | 1048k |
+| 16 | meta/muse-spark-1.3-contributor | 2,991 | 34.7 | 0.10 | 0.20 | 0.101 | - | yes | 1048k |
+| 17 | typesafe/jev-1.13 (unlisted) | 2,813 | 924.1 | - | - | - | - | - | 0k |
+| 18 | anthropic/claude-haiku-5.5 | 2,756 | 227.8 | 0.10 | 0.50 | 0.123 | - | yes | 1000k |
+| 19 | anthropic/claude-sonnet-5.5 | 2,553 | 60.9 | 2.00 | 10.00 | 2.130 | - | yes | 1000k |
+| 20 | deepseek/deepseek-v4-flash | 2,168 | 324.1 | 0.09 | 0.18 | 0.096 | - | yes | 1048k |
 
 ★ benchmarked by OMEGA TRANSFORM, see [Model benchmarks](benchmarks.md).
 
 ```mermaid
 xychart-beta
     title "Usage (billion tokens)"
-    x-axis ["deepseek-v4.1-flash-1017", "hy4", "deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6-luna", "claude-opus-5.5", "step-5-preview", "kimi-k3.1-pro", "gpt-6.1-sol", "mimo-v2.6-flash", "glm-5.3", "minimax-m3.1-flash", "deepseek-v4-flash-0731", "nemotron-3-ultra-550b-a5", "muse-spark-1.3-contribut", "nemotron-3.5-super-vlfre", "jev-1.13", "claude-haiku-5.5", "crouton-alpha", "claude-sonnet-5.5"]
-    y-axis "B tokens" 0 --> 62628
-    bar [56935, 19829, 15808, 11802, 7532, 6995, 6571, 4322, 4106, 3849, 3781, 3433, 3273, 3205, 3009, 2924, 2830, 2812, 2481, 2421]
+    x-axis ["deepseek-v4.1-flash-1017", "hy4", "deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6-luna", "claude-opus-5.5", "step-5-preview", "mimo-v2.6-flash", "glm-5.3", "gpt-6.1-sol", "kimi-k3.1-pro", "minimax-m3.1-flash", "deepseek-v4-flash-0731", "nemotron-3-ultra-550b-a5", "nemotron-3.5-super-vlfre", "muse-spark-1.3-contribut", "jev-1.13", "claude-haiku-5.5", "claude-sonnet-5.5", "deepseek-v4-flash"]
+    y-axis "B tokens" 0 --> 65150
+    bar [59227, 18123, 15545, 11903, 7851, 6984, 6410, 4228, 3758, 3707, 3466, 3377, 3284, 3191, 2996, 2991, 2813, 2756, 2553, 2168]
 ```
 
 ```mermaid
 xychart-beta
     title "Effective price (dollars per million tokens)"
-    x-axis ["deepseek-v4.1-flash-1017", "hy4", "deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6-luna", "claude-opus-5.5", "step-5-preview", "kimi-k3.1-pro", "gpt-6.1-sol", "mimo-v2.6-flash", "glm-5.3", "minimax-m3.1-flash", "deepseek-v4-flash-0731", "nemotron-3-ultra-550b-a5", "muse-spark-1.3-contribut", "nemotron-3.5-super-vlfre", "jev-1.13", "claude-haiku-5.5", "crouton-alpha", "claude-sonnet-5.5"]
-    y-axis "$/M tokens" 0 --> 4.56
-    bar [0.044, 0.425, 0.054, 0.041, 0.114, 4.142, 1.008, 2.073, 2.119, 0.142, 0.153, 0.157, 0.058, 0.000, 0.101, 0.000, 0.000, 0.122, 0.000, 2.137]
+    x-axis ["deepseek-v4.1-flash-1017", "hy4", "deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6-luna", "claude-opus-5.5", "step-5-preview", "mimo-v2.6-flash", "glm-5.3", "gpt-6.1-sol", "kimi-k3.1-pro", "minimax-m3.1-flash", "deepseek-v4-flash-0731", "nemotron-3-ultra-550b-a5", "nemotron-3.5-super-vlfre", "muse-spark-1.3-contribut", "jev-1.13", "claude-haiku-5.5", "claude-sonnet-5.5", "deepseek-v4-flash"]
+    y-axis "$/M tokens" 0 --> 4.55
+    bar [0.312, 0.426, 0.146, 0.041, 0.114, 4.138, 1.008, 0.142, 0.093, 2.111, 0.328, 0.157, 0.067, 0.000, 0.000, 0.101, 0.000, 0.123, 2.130, 0.096]
 ```
 
 ### Cost against usage
 
-Both axes are logarithmic, from the cheapest to the most expensive model ($0.0407 to $4.14 per million tokens) and from the least to the most used (2,421 to 56,935 billion tokens in the week). A dot's area grows with the model's estimated revenue (the largest: $28.6M a month; see the tables below). Free and unlisted models are not shown.
+Both axes are logarithmic, from the cheapest to the most expensive model ($0.0407 to $4.14 per million tokens) and from the least to the most used (2,168 to 59,227 billion tokens in the week). A dot's area grows with the model's estimated revenue (the largest: $26.2M a month; see the tables below). Free and unlisted models are not shown.
 
 ```mermaid
 quadrantChart
@@ -62,66 +62,68 @@ quadrantChart
     quadrant-2 Cheap and popular
     quadrant-3 Cheap niche
     quadrant-4 Expensive niche
-    deepseek-v4.1-flash-1017: [0.066, 0.950] radius: 11.3
-    hy4: [0.507, 0.649] radius: 13.7
-    deepseek-v4.1-flash: [0.105, 0.585] radius: 8.9
-    glm-5.3-flash: [0.050, 0.501] radius: 9.2
-    gpt-6-luna: [0.250, 0.373] radius: 8.8
-    claude-opus-5.5: [0.950, 0.352] radius: 22.0
-    step-5-preview: [0.675, 0.335] radius: 11.1
-    kimi-k3.1-pro: [0.815, 0.215] radius: 13.1
-    gpt-6.1-sol: [0.820, 0.201] radius: 14.0
-    mimo-v2.6-flash: [0.293, 0.182] radius: 6.0
-    glm-5.3: [0.307, 0.177] radius: 10.4
-    minimax-m3.1-flash: [0.313, 0.149] radius: 6.4
-    deepseek-v4-flash-0731: [0.118, 0.136] radius: 7.0
-    muse-spark-1.3-contribut: [0.227, 0.112] radius: 7.9
-    claude-haiku-5.5: [0.265, 0.093] radius: 7.7
-    claude-sonnet-5.5: [0.821, 0.050] radius: 13.2
+    deepseek-v4.1-flash-1017: [0.447, 0.950] radius: 13.6
+    hy4: [0.507, 0.628] radius: 13.8
+    deepseek-v4.1-flash: [0.299, 0.586] radius: 9.8
+    glm-5.3-flash: [0.050, 0.513] radius: 9.3
+    gpt-6-luna: [0.250, 0.400] radius: 8.9
+    claude-opus-5.5: [0.950, 0.368] radius: 22.0
+    step-5-preview: [0.675, 0.345] radius: 11.4
+    mimo-v2.6-flash: [0.293, 0.232] radius: 6.2
+    glm-5.3: [0.211, 0.200] radius: 10.3
+    gpt-6.1-sol: [0.819, 0.196] radius: 14.3
+    kimi-k3.1-pro: [0.456, 0.178] radius: 12.4
+    minimax-m3.1-flash: [0.313, 0.171] radius: 6.5
+    deepseek-v4-flash-0731: [0.146, 0.163] radius: 7.2
+    muse-spark-1.3-contribut: [0.227, 0.138] radius: 8.0
+    claude-haiku-5.5: [0.265, 0.115] radius: 8.1
+    claude-sonnet-5.5: [0.821, 0.095] radius: 14.0
+    deepseek-v4-flash: [0.216, 0.050] radius: 6.7
 ```
 
 ### Estimated revenue
 
-What the models earned through OpenRouter in the week, estimated from the snapshot: input tokens times the input price the community paid on average, plus output tokens times the output list price. Monthly figures are the week times 4.35. The split between input and output is not assumed: OpenRouter reports both for each model. Input dominates everywhere, 92.7% to 99.5% of the tokens (median 98.5%), typical of coding agents that send their whole context with every request. Most of that input is cached, and cached input costs a fraction of the list price; OpenRouter's rankings page lists the average input price that was actually paid (known for 15 of 16 models here; where it is not, the list price is used, an upper bound). **Cache hits** is the share of input that must have come from the cache to give that average.
+What the models earned through OpenRouter in the week, estimated from the snapshot: input tokens times the input price the community paid on average, plus output tokens times the output list price. Monthly figures are the week times 4.35. The split between input and output is not assumed: OpenRouter reports both for each model. Input dominates everywhere, 92.8% to 99.5% of the tokens (median 98.6%), typical of coding agents that send their whole context with every request. Most of that input is cached, and cached input costs a fraction of the list price; OpenRouter's rankings page lists the average input price that was actually paid (known for 16 of 17 models here; where it is not, the list price is used, an upper bound). **Cache hits** is the share of input that must have come from the cache to give that average.
 
 These are rough estimates: they cover OpenRouter only (not the vendors' own APIs or other resellers), list prices may have changed during the week, and the money is shared between OpenRouter and the provider that served the model.
 
 | # | Model | Vendor | Country | Tokens (B/week) | Requests (M/week) | k tokens/request | Input share | In $/M list | In $/M paid | Cache hits | Out $/M | Revenue/week | Revenue/month | Share |
 |--:|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | anthropic/claude-opus-5.5 | Anthropic | USA | 6,995 | 59.8 | 117 | 99.1% | 4.000 | 0.771 | 85% | 20.00 | $6.6M | $28.6M | 34.1% |
-| 2 | openai/gpt-6.1-sol | OpenAI | USA | 4,106 | 85.5 | 48 | 98.5% | 2.000 | 0.352 | 87% | 10.00 | $2.0M | $8.8M | 10.5% |
-| 3 | tencent/hy4 | Tencent | China | 19,829 | 140.8 | 141 | 99.0% | 0.417 | 0.085 | 84% | 1.25 | $1.9M | $8.4M | 10.0% |
-| 4 | anthropic/claude-sonnet-5.5 | Anthropic | USA | 2,421 | 58.9 | 41 | 98.3% | 2.000 | 0.546 | 77% | 10.00 | $1.7M | $7.5M | 8.9% |
-| 5 | moonshotai/kimi-k3.1-pro | Moonshot AI | China | 4,322 | 43.4 | 100 | 99.1% | 2.000 | 0.299 | 95% | 10.00 | $1.7M | $7.3M | 8.7% |
-| 6 | deepseek/deepseek-v4.1-flash-1017 | DeepSeek | China | 56,935 | 915.2 | 62 | 98.7% | 0.038 | 0.012 | 92% | 0.50 | $1.1M | $4.7M | 5.5% |
-| 7 | stepfun/step-5-preview | StepFun | China | 6,571 | 25.6 | 257 | 99.5% | 1.000 | 0.145 | 95% | 2.70 | $1.0M | $4.5M | 5.3% |
-| 8 | z-ai/glm-5.3 | Z.ai | China | 3,781 | 77.5 | 49 | 98.0% | 0.084 | 0.152 | - | 3.60 | $829k | $3.6M | 4.3% |
-| 9 | z-ai/glm-5.3-flash | Z.ai | China | 11,802 | 346.2 | 34 | 97.8% | 0.040 | 0.045 | - | 0.08 | $539k | $2.3M | 2.8% |
-| 10 | deepseek/deepseek-v4.1-flash | DeepSeek | China | 15,808 | 509.5 | 31 | 97.7% | 0.051 | 0.027 | 48% | 0.20 | $489k | $2.1M | 2.5% |
-| 11 | openai/gpt-6-luna | OpenAI | USA | 7,532 | 573.4 | 13 | 96.5% | 0.100 | 0.047 | 59% | 0.50 | $474k | $2.1M | 2.5% |
-| 12 | meta/muse-spark-1.3-contributor | Meta | USA | 3,009 | 35.1 | 86 | 98.9% | 0.100 | - | - | 0.20 | $304k | $1.3M | 1.6% |
-| 13 | anthropic/claude-haiku-5.5 | Anthropic | USA | 2,812 | 228.0 | 12 | 94.4% | 0.100 | 0.077 | 26% | 0.50 | $283k | $1.2M | 1.5% |
-| 14 | deepseek/deepseek-v4-flash-0731 | DeepSeek | China | 3,273 | 309.8 | 11 | 94.4% | 0.043 | 0.041 | 29% | 0.30 | $181k | $788k | 0.9% |
-| 15 | minimax/minimax-m3.1-flash | MiniMax | China | 3,433 | 44.6 | 77 | 98.5% | 0.150 | 0.024 | 93% | 0.60 | $114k | $495k | 0.6% |
-| 16 | xiaomi/mimo-v2.6-flash | Xiaomi | China | 3,849 | 56.8 | 68 | 98.5% | 0.140 | 0.016 | 90% | 0.28 | $78k | $337k | 0.4% |
+| 1 | anthropic/claude-opus-5.5 | Anthropic | USA | 6,984 | 60.5 | 115 | 99.1% | 4.000 | 0.696 | 87% | 20.00 | $6.0M | $26.2M | 31.5% |
+| 2 | openai/gpt-6.1-sol | OpenAI | USA | 3,707 | 75.3 | 49 | 98.6% | 2.000 | 0.395 | 84% | 10.00 | $2.0M | $8.5M | 10.2% |
+| 3 | anthropic/claude-sonnet-5.5 | Anthropic | USA | 2,553 | 60.9 | 42 | 98.4% | 2.000 | 0.581 | 75% | 10.00 | $1.9M | $8.1M | 9.8% |
+| 4 | tencent/hy4 | Tencent | China | 18,123 | 129.4 | 140 | 99.0% | 0.417 | 0.087 | 83% | 1.25 | $1.8M | $7.8M | 9.3% |
+| 5 | deepseek/deepseek-v4.1-flash-1017 | DeepSeek | China | 59,227 | 953.0 | 62 | 98.7% | 0.300 | 0.013 | 98% | 1.20 | $1.7M | $7.4M | 8.9% |
+| 6 | moonshotai/kimi-k3.1-pro | Moonshot AI | China | 3,466 | 40.1 | 86 | 98.9% | 0.240 | 0.293 | - | 8.40 | $1.3M | $5.7M | 6.9% |
+| 7 | stepfun/step-5-preview | StepFun | China | 6,410 | 25.0 | 256 | 99.5% | 1.000 | 0.145 | 95% | 2.70 | $1.0M | $4.4M | 5.3% |
+| 8 | z-ai/glm-5.3 | Z.ai | China | 3,758 | 79.6 | 47 | 98.3% | 0.070 | 0.178 | - | 1.40 | $750k | $3.3M | 3.9% |
+| 9 | deepseek/deepseek-v4.1-flash | DeepSeek | China | 15,545 | 508.7 | 31 | 97.7% | 0.140 | 0.031 | 80% | 0.42 | $618k | $2.7M | 3.2% |
+| 10 | z-ai/glm-5.3-flash | Z.ai | China | 11,903 | 359.6 | 33 | 97.8% | 0.040 | 0.043 | - | 0.08 | $525k | $2.3M | 2.7% |
+| 11 | openai/gpt-6-luna | OpenAI | USA | 7,851 | 601.7 | 13 | 96.5% | 0.100 | 0.042 | 64% | 0.50 | $455k | $2.0M | 2.4% |
+| 12 | anthropic/claude-haiku-5.5 | Anthropic | USA | 2,756 | 227.8 | 12 | 94.3% | 0.100 | 0.089 | 13% | 0.50 | $309k | $1.3M | 1.6% |
+| 13 | meta/muse-spark-1.3-contributor | Meta | USA | 2,991 | 34.7 | 86 | 99.0% | 0.100 | - | - | 0.20 | $302k | $1.3M | 1.6% |
+| 14 | deepseek/deepseek-v4-flash-0731 | DeepSeek | China | 3,284 | 310.8 | 11 | 94.4% | 0.060 | 0.051 | 20% | 0.18 | $191k | $833k | 1.0% |
+| 15 | deepseek/deepseek-v4-flash | DeepSeek | China | 2,168 | 324.1 | 7 | 93.7% | 0.090 | 0.053 | 51% | 0.18 | $133k | $577k | 0.7% |
+| 16 | minimax/minimax-m3.1-flash | MiniMax | China | 3,377 | 46.5 | 73 | 98.5% | 0.150 | 0.026 | 92% | 0.60 | $115k | $502k | 0.6% |
+| 17 | xiaomi/mimo-v2.6-flash | Xiaomi | China | 4,228 | 60.1 | 70 | 98.6% | 0.140 | 0.017 | 90% | 0.28 | $87k | $377k | 0.5% |
 
 ### Revenue by vendor
 
-All listed models of the rankings, summed by vendor; free variants count with their tokens but earn nothing. Unlisted models (typesafe/jev-1.13, stealth/crouton-alpha) are left out: their price is unknown.
+All listed models of the rankings, summed by vendor; free variants count with their tokens but earn nothing. Unlisted models (typesafe/jev-1.13) are left out: their price is unknown.
 
 | # | Vendor | Models | Tokens (B/week) | Free tokens | Revenue/month | Share | Revenue per M tokens |
 |--:|---|--:|--:|--:|--:|--:|--:|
-| 1 | Anthropic | 3 | 12,228 | 0% | $37.3M | 44.4% | $0.702 |
-| 2 | OpenAI | 2 | 11,638 | 0% | $10.9M | 13.0% | $0.216 |
-| 3 | Tencent | 1 | 19,829 | 0% | $8.4M | 10.0% | $0.097 |
-| 4 | DeepSeek | 3 | 76,015 | 0% | $7.6M | 9.0% | $0.023 |
-| 5 | Moonshot AI | 1 | 4,322 | 0% | $7.3M | 8.7% | $0.388 |
-| 6 | Z.ai | 2 | 15,583 | 0% | $5.9M | 7.1% | $0.088 |
-| 7 | StepFun | 1 | 6,571 | 0% | $4.5M | 5.3% | $0.157 |
-| 8 | Meta | 1 | 3,009 | 0% | $1.3M | 1.6% | $0.101 |
-| 9 | MiniMax | 1 | 3,433 | 0% | $495k | 0.6% | $0.033 |
-| 10 | Xiaomi | 1 | 3,849 | 0% | $337k | 0.4% | $0.020 |
-| 11 | NVIDIA | 2 | 6,130 | 100% | $0 | 0.0% | $0.000 |
+| 1 | Anthropic | 3 | 12,293 | 0% | $35.7M | 42.8% | $0.668 |
+| 2 | DeepSeek | 4 | 80,224 | 0% | $11.5M | 13.8% | $0.033 |
+| 3 | OpenAI | 2 | 11,558 | 0% | $10.5M | 12.6% | $0.209 |
+| 4 | Tencent | 1 | 18,123 | 0% | $7.8M | 9.3% | $0.099 |
+| 5 | Moonshot AI | 1 | 3,466 | 0% | $5.7M | 6.9% | $0.379 |
+| 6 | Z.ai | 2 | 15,661 | 0% | $5.5M | 6.7% | $0.081 |
+| 7 | StepFun | 1 | 6,410 | 0% | $4.4M | 5.3% | $0.157 |
+| 8 | Meta | 1 | 2,991 | 0% | $1.3M | 1.6% | $0.101 |
+| 9 | MiniMax | 1 | 3,377 | 0% | $502k | 0.6% | $0.034 |
+| 10 | Xiaomi | 1 | 4,228 | 0% | $377k | 0.5% | $0.021 |
+| 11 | NVIDIA | 2 | 6,187 | 100% | $0 | 0.0% | $0.000 |
 
 ### Revenue by country
 
@@ -129,31 +131,32 @@ The same, summed by the country of the vendor's headquarters.
 
 | # | Country | Models | Tokens (B/week) | Free tokens | Revenue/month | Share | Revenue per M tokens |
 |--:|---|--:|--:|--:|--:|--:|--:|
-| 1 | USA | 8 | 33,004 | 19% | $49.6M | 59.0% | $0.345 |
-| 2 | China | 10 | 129,602 | 0% | $34.5M | 41.0% | $0.061 |
+| 1 | USA | 8 | 33,029 | 19% | $47.5M | 57.0% | $0.331 |
+| 2 | China | 11 | 131,488 | 0% | $35.8M | 43.0% | $0.063 |
 
 ### Price history
 
 List prices in dollars per million tokens (input / output) in each snapshot, for the paid models of the current rankings; "-" where a snapshot does not have the model (snapshots before 2026-10-31 hold only the models ranked that week). Rerun `omega openrouter-snapshot` from time to time to extend it.
 
-| Model | 2026-10-10 | 2026-10-31 | 2026-11-03 | 2026-11-05 | 2026-11-06 | 2026-11-07 | 2026-11-08 | 2026-11-09 | 2026-11-10 | 2026-11-11 | 2026-11-12 | 2026-11-13 | 2026-11-14 | Change |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
-| deepseek/deepseek-v4.1-flash-1017 | - | 0.15 / 0.6 | 0.3 / 1.2 | 0.3 / 1.2 | 0.3 / 1.2 | 0.15 / 0.6 | 0.006 / 0.5 | 0.006 / 0.5 | 0.006 / 0.5 | 0.006 / 0.5 | 0.15 / 0.6 | 0.3 / 1.2 | 0.038 / 0.5 | -72% |
-| tencent/hy4 | - | - | - | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | - |
-| deepseek/deepseek-v4.1-flash | 0.3 / 1.2 | 0.045 / 0.5 | 0.045 / 0.5 | 0.045 / 0.5 | 0.0486 / 0.54 | 0.051 / 0.567 | 0.051 / 0.567 | 0.051 / 0.567 | 0.051 / 0.567 | 0.051 / 0.567 | 0.022 / 0.4 | 0.3 / 1.2 | 0.0507 / 0.203 | -83% |
-| z-ai/glm-5.3-flash | 0.15 / 0.5 | 0.0163 / 0.148 | 0.0285 / 0.0923 | 0.15 / 0.5 | 0.15 / 0.5 | 0.15 / 0.5 | 0.0335 / 0.083 | 0.0335 / 0.083 | 0.15 / 0.5 | 0.0399 / 0.0784 | 0.0399 / 0.0784 | 0.0399 / 0.0784 | 0.0399 / 0.0784 | -74% |
-| openai/gpt-6-luna | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | - |
-| anthropic/claude-opus-5.5 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | - |
-| stepfun/step-5-preview | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | - |
-| moonshotai/kimi-k3.1-pro | - | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 0.237 / 8.41 | 2 / 10 | 2 / 10 | - |
-| openai/gpt-6.1-sol | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | - |
-| xiaomi/mimo-v2.6-flash | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | - |
-| z-ai/glm-5.3 | 0.039 / 4.8 | 0.0699 / 1.4 | 0.08 / 3.6 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.084 / 3.6 | 0.084 / 3.6 | +16% |
-| minimax/minimax-m3.1-flash | - | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | - |
-| deepseek/deepseek-v4-flash-0731 | 0.0066 / 1.28 | 0.119 / 0.238 | 0.059 / 0.3 | 0.059 / 0.3 | 0.059 / 0.3 | 0.0553 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | -25% |
-| meta/muse-spark-1.3-contributor | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | - |
-| anthropic/claude-haiku-5.5 | - | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | - |
-| anthropic/claude-sonnet-5.5 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | - |
+| Model | 2026-10-10 | 2026-10-31 | 2026-11-03 | 2026-11-05 | 2026-11-06 | 2026-11-07 | 2026-11-08 | 2026-11-09 | 2026-11-10 | 2026-11-11 | 2026-11-12 | 2026-11-13 | 2026-11-14 | 2026-11-16 | Change |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| deepseek/deepseek-v4.1-flash-1017 | - | 0.15 / 0.6 | 0.3 / 1.2 | 0.3 / 1.2 | 0.3 / 1.2 | 0.15 / 0.6 | 0.006 / 0.5 | 0.006 / 0.5 | 0.006 / 0.5 | 0.006 / 0.5 | 0.15 / 0.6 | 0.3 / 1.2 | 0.038 / 0.5 | 0.3 / 1.2 | +100% |
+| tencent/hy4 | - | - | - | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | 0.417 / 1.25 | - |
+| deepseek/deepseek-v4.1-flash | 0.3 / 1.2 | 0.045 / 0.5 | 0.045 / 0.5 | 0.045 / 0.5 | 0.0486 / 0.54 | 0.051 / 0.567 | 0.051 / 0.567 | 0.051 / 0.567 | 0.051 / 0.567 | 0.051 / 0.567 | 0.022 / 0.4 | 0.3 / 1.2 | 0.0507 / 0.203 | 0.14 / 0.42 | -54% |
+| z-ai/glm-5.3-flash | 0.15 / 0.5 | 0.0163 / 0.148 | 0.0285 / 0.0923 | 0.15 / 0.5 | 0.15 / 0.5 | 0.15 / 0.5 | 0.0335 / 0.083 | 0.0335 / 0.083 | 0.15 / 0.5 | 0.0399 / 0.0784 | 0.0399 / 0.0784 | 0.0399 / 0.0784 | 0.0399 / 0.0784 | 0.0399 / 0.0784 | -74% |
+| openai/gpt-6-luna | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | - |
+| anthropic/claude-opus-5.5 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | 4 / 20 | - |
+| stepfun/step-5-preview | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | 1 / 2.7 | - |
+| xiaomi/mimo-v2.6-flash | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | 0.14 / 0.28 | - |
+| z-ai/glm-5.3 | 0.039 / 4.8 | 0.0699 / 1.4 | 0.08 / 3.6 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.0699 / 1.4 | 0.084 / 3.6 | 0.084 / 3.6 | 0.0699 / 1.4 | -24% |
+| openai/gpt-6.1-sol | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | - |
+| moonshotai/kimi-k3.1-pro | - | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 0.237 / 8.41 | 2 / 10 | 2 / 10 | 0.24 / 8.4 | -84% |
+| minimax/minimax-m3.1-flash | - | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | 0.15 / 0.6 | - |
+| deepseek/deepseek-v4-flash-0731 | 0.0066 / 1.28 | 0.119 / 0.238 | 0.059 / 0.3 | 0.059 / 0.3 | 0.059 / 0.3 | 0.0553 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.0434 / 0.3 | 0.06 / 0.18 | -15% |
+| meta/muse-spark-1.3-contributor | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | 0.1 / 0.2 | - |
+| anthropic/claude-haiku-5.5 | - | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | 0.1 / 0.5 | - |
+| anthropic/claude-sonnet-5.5 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | 2 / 10 | - |
+| deepseek/deepseek-v4-flash | 0.0116 / 1.28 | 0.091 / 0.182 | 0.091 / 0.182 | 0.091 / 0.182 | 0.091 / 0.182 | 0.091 / 0.182 | 0.091 / 0.182 | 0.091 / 0.182 | 0.091 / 0.182 | 0.09 / 0.18 | 0.09 / 0.18 | 0.09 / 0.18 | 0.09 / 0.18 | 0.09 / 0.18 | +5% |
 
 **Change** compares the first and the last known price, blended at the model's share of input tokens in the current week.
 
@@ -166,25 +169,25 @@ Each model's price as one number per million tokens, blended at its share of inp
 ```mermaid
 xychart-beta
     title "claude-opus-5.5: $ per million tokens at 99% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 4.76
-    line [4.142, 4.142, 4.142, 4.142, 4.142, 4.142, 4.142, 4.142, 4.142, 4.142, 4.142, 4.142, 4.142]
+    line [4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138, 4.138]
 ```
 
 ```mermaid
 xychart-beta
     title "claude-haiku-5.5: $ per million tokens at 94% input"
-    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.141
-    line [0.1225, 0.1225, 0.1225, 0.1225, 0.1225, 0.1225, 0.1225, 0.1225, 0.1225, 0.1225, 0.1225, 0.1225]
+    line [0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226, 0.1226]
 ```
 
 ```mermaid
 xychart-beta
     title "claude-sonnet-5.5: $ per million tokens at 98% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
-    y-axis "$/M tokens" 0 --> 2.46
-    line [2.137, 2.137, 2.137, 2.137, 2.137, 2.137, 2.137, 2.137, 2.137, 2.137, 2.137, 2.137, 2.137]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
+    y-axis "$/M tokens" 0 --> 2.45
+    line [2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13, 2.13]
 ```
 
 ##### DeepSeek
@@ -192,25 +195,33 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "deepseek-v4.1-flash-1017: $ per million tokens at 99% input"
-    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.359
-    line [0.1559, 0.3119, 0.3119, 0.3119, 0.1559, 0.01253, 0.01253, 0.01253, 0.01253, 0.1559, 0.3119, 0.0441]
+    line [0.156, 0.3121, 0.3121, 0.3121, 0.156, 0.01263, 0.01263, 0.01263, 0.01263, 0.156, 0.3121, 0.0442, 0.3121]
 ```
 
 ```mermaid
 xychart-beta
     title "deepseek-v4.1-flash: $ per million tokens at 98% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
-    y-axis "$/M tokens" 0 --> 0.368
-    line [0.3203, 0.05524, 0.05524, 0.05524, 0.05966, 0.06262, 0.06262, 0.06262, 0.06262, 0.06262, 0.03051, 0.3203, 0.05412]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
+    y-axis "$/M tokens" 0 --> 0.369
+    line [0.3207, 0.05546, 0.05546, 0.05546, 0.0599, 0.06287, 0.06287, 0.06287, 0.06287, 0.06287, 0.03069, 0.3207, 0.0542, 0.1464]
 ```
 
 ```mermaid
 xychart-beta
     title "deepseek-v4-flash-0731: $ per million tokens at 94% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
-    y-axis "$/M tokens" 0 --> 0.144
-    line [0.07731, 0.1256, 0.07238, 0.07238, 0.07238, 0.06889, 0.05765, 0.05765, 0.05765, 0.05765, 0.05765, 0.05765, 0.05765]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
+    y-axis "$/M tokens" 0 --> 0.145
+    line [0.07829, 0.1257, 0.07257, 0.07257, 0.07257, 0.06908, 0.05785, 0.05785, 0.05785, 0.05785, 0.05785, 0.05785, 0.05785, 0.06676]
+```
+
+```mermaid
+xychart-beta
+    title "deepseek-v4-flash: $ per million tokens at 94% input"
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
+    y-axis "$/M tokens" 0 --> 0.111
+    line [0.09129, 0.09672, 0.09672, 0.09672, 0.09672, 0.09672, 0.09672, 0.09672, 0.09672, 0.09565, 0.09565, 0.09565, 0.09565, 0.09565]
 ```
 
 ##### Meta
@@ -218,9 +229,9 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "muse-spark-1.3-contribut: $ per million tokens at 99% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.116
-    line [0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011, 0.1011]
+    line [0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101, 0.101]
 ```
 
 ##### MiniMax
@@ -228,9 +239,9 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "minimax-m3.1-flash: $ per million tokens at 98% input"
-    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.18
-    line [0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568]
+    line [0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568, 0.1568]
 ```
 
 ##### Moonshot AI
@@ -238,9 +249,9 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "kimi-k3.1-pro: $ per million tokens at 99% input"
-    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
-    y-axis "$/M tokens" 0 --> 2.38
-    line [2.073, 2.073, 2.073, 2.073, 2.073, 2.073, 2.073, 2.073, 2.073, 0.3123, 2.073, 2.073]
+    x-axis ["2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
+    y-axis "$/M tokens" 0 --> 2.4
+    line [2.085, 2.085, 2.085, 2.085, 2.085, 2.085, 2.085, 2.085, 2.085, 0.3248, 2.085, 2.085, 0.3275]
 ```
 
 ##### OpenAI
@@ -248,17 +259,17 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "gpt-6-luna: $ per million tokens at 97% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.131
-    line [0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139, 0.1139]
+    line [0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138, 0.1138]
 ```
 
 ```mermaid
 xychart-beta
     title "gpt-6.1-sol: $ per million tokens at 99% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
-    y-axis "$/M tokens" 0 --> 2.44
-    line [2.119, 2.119, 2.119, 2.119, 2.119, 2.119, 2.119, 2.119, 2.119, 2.119, 2.119, 2.119, 2.119]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
+    y-axis "$/M tokens" 0 --> 2.43
+    line [2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111, 2.111]
 ```
 
 ##### StepFun
@@ -266,9 +277,9 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "step-5-preview: $ per million tokens at 100% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 1.16
-    line [1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008]
+    line [1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008, 1.008]
 ```
 
 ##### Tencent
@@ -276,9 +287,9 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "hy4: $ per million tokens at 99% input"
-    x-axis ["2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.489
-    line [0.4255, 0.4255, 0.4255, 0.4255, 0.4255, 0.4255, 0.4255, 0.4255, 0.4255, 0.4255]
+    line [0.4256, 0.4256, 0.4256, 0.4256, 0.4256, 0.4256, 0.4256, 0.4256, 0.4256, 0.4256, 0.4256]
 ```
 
 ##### Xiaomi
@@ -286,9 +297,9 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "mimo-v2.6-flash: $ per million tokens at 99% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.163
-    line [0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142]
+    line [0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.142]
 ```
 
 ##### Z.ai
@@ -296,15 +307,15 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "glm-5.3-flash: $ per million tokens at 98% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
     y-axis "$/M tokens" 0 --> 0.181
-    line [0.1576, 0.01914, 0.02988, 0.1576, 0.1576, 0.1576, 0.03457, 0.03457, 0.1576, 0.04073, 0.04073, 0.04073, 0.04073]
+    line [0.1576, 0.01918, 0.02989, 0.1576, 0.1576, 0.1576, 0.03458, 0.03458, 0.1576, 0.04074, 0.04074, 0.04074, 0.04074, 0.04074]
 ```
 
 ```mermaid
 xychart-beta
     title "glm-5.3: $ per million tokens at 98% input"
-    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
-    y-axis "$/M tokens" 0 --> 0.175
-    line [0.1318, 0.09584, 0.1486, 0.09584, 0.09584, 0.09584, 0.09584, 0.09584, 0.09584, 0.09584, 0.09584, 0.1526, 0.1526]
+    x-axis ["2026-10-10", "2026-10-31", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16"]
+    y-axis "$/M tokens" 0 --> 0.167
+    line [0.1219, 0.09305, 0.1413, 0.09305, 0.09305, 0.09305, 0.09305, 0.09305, 0.09305, 0.09305, 0.09305, 0.1452, 0.1452, 0.09305]
 ```

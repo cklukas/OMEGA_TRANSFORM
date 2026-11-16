@@ -71,9 +71,9 @@ def roundtrip(data: bytes) -> tuple[bytes, bytes]:
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:20b (no-think)**, run locally with Ollama on 2026-10-31: a score of **29.6153** (×2.62 the starting program's 11.2861), reached after 18.28 of 60 minutes with 26 model requests.
+The best result so far comes from **nvidia/nemotron-3.5-super-vl:free (think)**, run through OpenRouter on 2026-11-14: a score of **34.1858** (×3.03 the starting program's 11.2861), reached after 18.95 of 60 minutes with 19 model requests.
 
-What the starting program produces (left) and what the best program by gpt-oss:20b (no-think) produces (right):
+What the starting program produces (left) and what the best program by nvidia/nemotron-3.5-super-vl:free (think) produces (right):
 
 ![compressor: the starting program's solution and the best one](../assets/examples/compressor.svg)
 
@@ -84,8 +84,9 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Minute | Score | Kind | Idea |
 |--:|--:|--:|---|---|
 | 0 | 0.0 | 11.2861 | start | initial program |
-| 1 | 3.5 | 26.1073 | edit | Replace the plain zlib compressor with a field‑aware log compressor that parses Apache log lines into columns, compresses each column separately with LZMA, and falls back to raw LZMA when parsing fails, guaranteeing a higher compression ratio while preserving … |
-| 2 | 18.3 | 29.6153 | edit | Use dictionary encoding for the highly repetitive IP, referer, and user‑agent fields, compress each dictionary and index list with raw‑format LZMA, and store a bitmask to describe which fields use dictionary encoding. This removes the per‑column LZMA header … |
+| 1 | 13.5 | 32.5609 | rewrite | Replace plain zlib with a field-aware columnar compressor: parse combined-format lines into columns (IP, timestamp as epoch-second deltas, method, path, protocol, status, size, referer, user-agent), dictionary-encode string columns and zigzag-varint-encode … |
+| 2 | 13.5 | 32.5705 | parameter sweep | tuned LZMA_LEVEL=5, LZMA_EXTREME=1, USE_TS_DELTA=1 on top of: Replace plain zlib with a field-aware columnar compressor: parse combined-format lines into columns (IP, timestamp as epoch-second deltas, method, path, protocol, status, size, referer … |
+| 3 | 18.9 | 34.1858 | rewrite | Split each path into a digit-placeholder template plus literal numeric segments, dictionary-encode the templates and varint-encode the per-line values, so repeating URL patterns (e.g. /products/<id>/<rev>) compress far better than verbatim path strings … |
 
 ### The best program
 
@@ -94,217 +95,360 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -10,23 +10,199 @@
+@@ -10,6 +10,312 @@
  import zlib
  
  # OMEGA-BLOCK-START
-+import re
++import calendar
 +import lzma
++import re
++import time
 +
-+# LZMA preset – can be swept by the evaluator
-+LZMA_PRESET = lzma.PRESET_EXTREME
++# --- sweepable constants ---
++LZMA_LEVEL = 5
++LZMA_EXTREME = 1
++USE_TS_DELTA = 1
 +
-+# Varint helpers for compact length encoding
-+def _varint_encode(n: int) -> bytes:
++_MAGIC_FALLBACK = b'\x00'
++_MAGIC_STRUCTURED = b'\x01'
++
++_PATH_PH = b'\x01'
++
++_MONTH_ABBR = (b'Jan', b'Feb', b'Mar', b'Apr', b'May', b'Jun',
++               b'Jul', b'Aug', b'Sep', b'Oct', b'Nov', b'Dec')
++_MONTH_NUM = {m: i + 1 for i, m in enumerate(_MONTH_ABBR)}
++
++_LINE_RE = re.compile(
++    rb'^(\S+) \S+ \S+ \[([^\]]+)\] "([^"]*)" (\S+) (\S+) "([^"]*)" "([^"]*)"$'
++)
++
++
++def _encode_varint(value):
 +    out = bytearray()
-+    while n >= 0x80:
-+        out.append((n & 0x7F) | 0x80)
-+        n >>= 7
-+    out.append(n)
-+    return bytes(out)
++    while True:
++        byte = value & 0x7F
++        value >>= 7
++        if value:
++            out.append(byte | 0x80)
++        else:
++            out.append(byte)
++            return bytes(out)
 +
-+def _varint_decode(data: bytes, pos: int):
-+    n = 0
++
++def _zigzag_encode(n):
++    return (n << 1) ^ (n >> 63)
++
++
++def _zigzag_decode(z):
++    return (z >> 1) ^ -(z & 1)
++
++
++def _decode_varint(buf, pos):
++    result = 0
 +    shift = 0
 +    while True:
-+        b = data[pos]
++        byte = buf[pos]
 +        pos += 1
-+        n |= (b & 0x7F) << shift
-+        if not (b & 0x80):
-+            break
++        result |= (byte & 0x7F) << shift
++        if not (byte & 0x80):
++            return result, pos
 +        shift += 7
-+    return n, pos
 +
-+def _raw_lzma_compress(data: bytes) -> bytes:
-+    return lzma.compress(data, format=lzma.FORMAT_RAW,
-+                         filters=[{"id": lzma.FILTER_LZMA2, "preset": LZMA_PRESET}])
 +
-+def _raw_lzma_decompress(data: bytes) -> bytes:
-+    return lzma.decompress(data, format=lzma.FORMAT_RAW,
-+                           filters=[{"id": lzma.FILTER_LZMA2, "preset": LZMA_PRESET}])
++def _parse_lines(data):
++    if data == b'':
++        return [], False
++    trailing_nl = data.endswith(b'\n')
++    parts = data.split(b'\n')
++    if trailing_nl:
++        parts.pop()
++    rows = []
++    for line in parts:
++        m = _LINE_RE.match(line)
++        if m is None:
++            return None
++        req_parts = m.group(3).split(b' ')
++        if len(req_parts) != 3:
++            return None
++        status = m.group(4)
++        size = m.group(5)
++        if not status.isdigit() or (size != b'-' and not size.isdigit()):
++            return None
++        rows.append((m.group(1), m.group(2), req_parts[0], req_parts[1],
++                     req_parts[2], status, size, m.group(6), m.group(7)))
++    return rows, trailing_nl
 +
-+def _decode_varint_list(data: bytes, N: int) -> list[int]:
-+    pos = 0
-+    res = []
-+    for _ in range(N):
-+        n, pos = _varint_decode(data, pos)
-+        res.append(n)
-+    return res
 +
-+# Helper: join byte strings with NUL and LZMA‑compress
-+def _join_and_lzma(lst):
-+    joined = b'\x00'.join(lst)
-+    return lzma.compress(joined, format=lzma.FORMAT_RAW,
-+                        filters=[{"id": lzma.FILTER_LZMA2, "preset": LZMA_PRESET}])
++def _tz_offset(tz):
++    sign = 1 if tz[:1] == b'+' else -1
++    return sign * (int(tz[1:3]) * 3600 + int(tz[3:5]) * 60)
 +
-+# Structured compressor for Apache access logs
- def compress(data: bytes) -> bytes:
--    """Compress arbitrary bytes losslessly and return the compressed blob.
--
--    decompress(compress(data)) must equal data exactly for EVERY input, including
--    b"" and non-text bytes. The main input is an access log, one request per line:
--      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] "METHOD PATH HTTP/1.1" STATUS SIZE "REFERER" "USER-AGENT"
--    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
--    Compress plus decompress of the main input must stay within 20 CPU seconds.
--
--    Current method: plain zlib at level 1.
--    """
--    return zlib.compress(data, 1)
--
-+    """Lossless compressor with field‑aware encoding for Apache access logs."""
-+    try:
-+        lines = data.splitlines()
-+        N = len(lines)
 +
-+        # Detect newline type and trailing newline
-+        if b'\r\n' in data:
-+            newline_type = 2
-+            newline = b'\r\n'
++def _parse_ts(ts):
++    dt_part, tz_part = ts.split(b' ', 1)
++    date_part, hh, mm, ss = dt_part.split(b':')
++    d, mon, y = date_part.split(b'/')
++    epoch = calendar.timegm((int(y), _MONTH_NUM[mon], int(d),
++                             int(hh), int(mm), int(ss)))
++    return epoch - _tz_offset(tz_part), tz_part
++
++
++def _format_ts(epoch):
++    y, mo, d, hh, mm, ss = time.gmtime(epoch)[:6]
++    return b'%02d/%s/%04d:%02d:%02d:%02d +0000' % (d, _MONTH_ABBR[mo - 1],
++                                                   y, hh, mm, ss)
++
++
++def _path_split(path):
++    """Split path into a template (digit runs replaced by a placeholder)
++    and the literal digit strings, e.g. /products/42/9 -> template + [42, 9]."""
++    out = bytearray()
++    vals = []
++    i = 0
++    n = len(path)
++    while i < n:
++        c = path[i]
++        if 48 <= c <= 57:
++            j = i
++            while j < n and 48 <= path[j] <= 57:
++                j += 1
++            vals.append(path[i:j])
++            out += _PATH_PH
++            i = j
 +        else:
-+            newline_type = 1
-+            newline = b'\n'
-+        last_line_has_newline = data.endswith(b'\n') or data.endswith(b'\r\n')
++            out.append(c)
++            i += 1
++    return bytes(out), vals
 +
-+        pat = re.compile(
-+            r'(?P<ip>\S+) - - \[(?P<time>[^]]+)\] "(?P<request>[^"]*)" '
-+            r'(?P<status>\d{3}) (?P<size>\S+) "(?P<referer>[^"]*)" "(?P<ua>[^"]*)"'
-+        )
 +
-+        ips = []
-+        times = []
-+        requests = []
-+        statuses = []
-+        sizes = []
-+        referers = []
-+        uas = []
++def _path_build(template, vals):
++    parts = template.split(_PATH_PH)
++    out = bytearray(parts[0])
++    for k, v in enumerate(vals):
++        out += v
++        if k + 1 < len(parts):
++            out += parts[k + 1]
++    return bytes(out)
 +
-+        for line in lines:
-+            m = pat.match(line.decode('utf-8', errors='replace'))
-+            if not m:
-+                raise ValueError("Line parse failure")
-+            ips.append(m.group('ip').encode('utf-8'))
-+            times.append(m.group('time').encode('utf-8'))
-+            requests.append(m.group('request').encode('utf-8'))
-+            statuses.append(m.group('status').encode('utf-8'))
-+            sizes.append(m.group('size').encode('utf-8'))
-+            referers.append(m.group('referer').encode('utf-8'))
-+            uas.append(m.group('ua').encode('utf-8'))
 +
-+        # Dictionary-encoded fields: IP, REFERER, USER-AGENT
-+        dict_fields = {0, 5, 6}  # indices of fields to dict-encode
-+        bitmask = 0
-+        col_compressed_list = []
++def _encode_string_col(values, buf):
++    index = {}
++    uniq = []
++    for v in values:
++        idx = index.get(v)
++        if idx is None:
++            idx = len(uniq)
++            index[v] = idx
++            uniq.append(v)
++    buf += _encode_varint(0)
++    buf += _encode_varint(len(uniq))
++    for v in uniq:
++        buf += _encode_varint(len(v))
++        buf += v
++    for v in values:
++        buf += _encode_varint(index[v])
 +
-+        field_lists = [ips, times, requests, statuses, sizes, referers, uas]
 +
-+        for idx, values in enumerate(field_lists):
-+            if idx in dict_fields:
-+                bitmask |= (1 << idx)
-+                # build dictionary and indices
-+                dict_vals = []
-+                dict_index = {}
-+                indices = []
-+                for v in values:
-+                    if v not in dict_index:
-+                        dict_index[v] = len(dict_vals)
-+                        dict_vals.append(v)
-+                    indices.append(dict_index[v])
-+                dict_bytes = b'\x00'.join(dict_vals)
-+                idx_bytes = bytearray()
-+                for i in indices:
-+                    idx_bytes += _varint_encode(i)
-+                col_compressed_list.append(_raw_lzma_compress(dict_bytes))
-+                col_compressed_list.append(_raw_lzma_compress(idx_bytes))
-+            else:
-+                col_compressed_list.append(_raw_lzma_compress(b'\x00'.join(values)))
++def _encode_path_col(paths, buf):
++    templates = {}
++    t_ordered = []
++    t_idx = []
++    val_lists = []
++    for p in paths:
++        t, vals = _path_split(p)
++        j = templates.get(t)
++        if j is None:
++            j = len(t_ordered)
++            templates[t] = j
++            t_ordered.append(t)
++        t_idx.append(j)
++        val_lists.append(vals)
++    buf += _encode_varint(3)
++    buf += _encode_varint(len(t_ordered))
++    for t in t_ordered:
++        buf += _encode_varint(len(t))
++        buf += t
++    for k in range(len(paths)):
++        buf += _encode_varint(t_idx[k])
++        vals = val_lists[k]
++        buf += _encode_varint(len(vals))
++        for v in vals:
++            buf += _encode_varint(len(v))
++            buf += v
 +
-+        # Build blob
-+        blob = bytearray()
-+        blob.append(0x01)  # structured mode flag
-+        blob += _varint_encode(N)
-+        blob.append(newline_type)
-+        blob.append(1 if last_line_has_newline else 0)
-+        blob.append(bitmask)
-+        for col in col_compressed_list:
-+            blob += _varint_encode(len(col))
-+            blob += col
-+        return bytes(blob)
-+    except Exception:
-+        return b'\x00' + lzma.compress(data, preset=LZMA_PRESET)
++
++def _encode_delta_col(values, buf):
++    buf += _encode_varint(1)
++    prev = 0
++    for v in values:
++        buf += _encode_varint(_zigzag_encode(v - prev))
++        prev = v
++
++
++def _encode_plain_col(values, buf):
++    buf += _encode_varint(2)
++    for v in values:
++        buf += _encode_varint(_zigzag_encode(v))
++
++
++def _build_structured(rows, trailing_nl, preset):
++    n = len(rows)
++    epochs = []
++    tz_set = set()
++    for r in rows:
++        epoch, tz = _parse_ts(r[1])
++        epochs.append(epoch)
++        tz_set.add(tz)
++    use_delta = USE_TS_DELTA and tz_set == {b'+0000'}
++    buf = bytearray()
++    buf += _encode_varint(n)
++    buf += _encode_varint(1 if trailing_nl else 0)
++    buf += _encode_varint(1 if use_delta else 0)
++    _encode_string_col([r[0] for r in rows], buf)
++    if use_delta:
++        _encode_delta_col(epochs, buf)
++    else:
++        _encode_string_col([r[1] for r in rows], buf)
++    _encode_string_col([r[2] for r in rows], buf)
++    _encode_path_col([r[3] for r in rows], buf)
++    _encode_string_col([r[4] for r in rows], buf)
++    _encode_plain_col([int(r[5]) for r in rows], buf)
++    _encode_plain_col([-1 if r[6] == b'-' else int(r[6]) for r in rows], buf)
++    _encode_string_col([r[7] for r in rows], buf)
++    _encode_string_col([r[8] for r in rows], buf)
++    return _MAGIC_STRUCTURED + lzma.compress(bytes(buf), preset=preset)
++
++
++def _decode_string_col(buf, pos, n):
++    ndict, pos = _decode_varint(buf, pos)
++    uniq = []
++    for _ in range(ndict):
++        length, pos = _decode_varint(buf, pos)
++        uniq.append(buf[pos:pos + length])
++        pos += length
++    values = [None] * n
++    for i in range(n):
++        idx, pos = _decode_varint(buf, pos)
++        values[i] = uniq[idx]
++    return values, pos
++
++
++def _decode_path_col(buf, pos, n):
++    n_tpl, pos = _decode_varint(buf, pos)
++    templates = []
++    for _ in range(n_tpl):
++        length, pos = _decode_varint(buf, pos)
++        templates.append(buf[pos:pos + length])
++        pos += length
++    values = [None] * n
++    for i in range(n):
++        tidx, pos = _decode_varint(buf, pos)
++        nvals, pos = _decode_varint(buf, pos)
++        vals = []
++        for _ in range(nvals):
++            length, pos = _decode_varint(buf, pos)
++            vals.append(buf[pos:pos + length])
++            pos += length
++        values[i] = _path_build(templates[tidx], vals)
++    return values, pos
++
++
++def _decode_delta_col(buf, pos, n):
++    values = [0] * n
++    prev = 0
++    for i in range(n):
++        z, pos = _decode_varint(buf, pos)
++        prev += _zigzag_decode(z)
++        values[i] = prev
++    return values, pos
++
++
++def _decode_plain_col(buf, pos, n):
++    values = [0] * n
++    for i in range(n):
++        z, pos = _decode_varint(buf, pos)
++        values[i] = _zigzag_decode(z)
++    return values, pos
++
++
++def _deserialize(buf):
++    pos = 0
++    n, pos = _decode_varint(buf, pos)
++    trailing_flag, pos = _decode_varint(buf, pos)
++    ts_mode, pos = _decode_varint(buf, pos)
++    cols = []
++    for _ in range(9):
++        coltype, pos = _decode_varint(buf, pos)
++        if coltype == 0:
++            values, pos = _decode_string_col(buf, pos, n)
++        elif coltype == 1:
++            values, pos = _decode_delta_col(buf, pos, n)
++        elif coltype == 3:
++            values, pos = _decode_path_col(buf, pos, n)
++        else:
++            values, pos = _decode_plain_col(buf, pos, n)
++        cols.append(values)
++    ips, tss, methods, paths, protos, statuses, sizes, referers, uas = cols
++    if ts_mode == 1:
++        tss = [_format_ts(e) for e in tss]
++    lines = []
++    for i in range(n):
++        size = b'-' if sizes[i] == -1 else str(sizes[i]).encode()
++        line = (b' '.join([ips[i], b'-', b'-', b'[' + tss[i] + b']',
++                           b'"' + methods[i] + b' ' + paths[i] + b' ' + protos[i] + b'"',
++                           str(statuses[i]).encode(), size,
++                           b'"' + referers[i] + b'"', b'"' + uas[i] + b'"']))
++        lines.append(line)
++    data = b'\n'.join(lines)
++    if trailing_flag:
++        data += b'\n'
++    return data
++
++
+ def compress(data: bytes) -> bytes:
+     """Compress arbitrary bytes losslessly and return the compressed blob.
+ 
+@@ -19,14 +325,40 @@
+     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
+     Compress plus decompress of the main input must stay within 20 CPU seconds.
+ 
+-    Current method: plain zlib at level 1.
++    Current method: structured columnar coding with raw LZMA columns and a
++    flagged raw-LZMA fallback for non-log inputs.
+     """
+-    return zlib.compress(data, 1)
++    data = bytes(data)
++    preset = LZMA_LEVEL | (lzma.PRESET_EXTREME if LZMA_EXTREME else 0)
++    candidates = []
++    parsed = _parse_lines(data)
++    if parsed is not None:
++        rows, trailing_nl = parsed
++        try:
++            candidates.append(_build_structured(rows, trailing_nl, preset))
++        except Exception:
++            pass
++    candidates.append(_MAGIC_FALLBACK + lzma.compress(data, preset=preset))
++    best = None
++    for blob in candidates:
++        try:
++            if decompress(blob) == data and (best is None or len(blob) < len(best)):
++                best = blob
++        except Exception:
++            continue
++    return best
+ 
  
  def decompress(blob: bytes) -> bytes:
--    """Invert compress() exactly."""
+     """Invert compress() exactly."""
 -    return zlib.decompress(blob)
-+    """Inverse of compress, handling structured and raw modes."""
 +    if not blob:
 +        return b''
-+    header = blob[0]
-+    if header == 0x01:
-+        try:
-+            pos = 1
-+            N, pos = _varint_decode(blob, pos)
-+            newline_type = blob[pos]
-+            pos += 1
-+            last_line_flag = blob[pos]
-+            pos += 1
-+            bitmask = blob[pos]
-+            pos += 1
-+            newline = b'\r\n' if newline_type == 2 else b'\n'
-+            last_line_has_newline = bool(last_line_flag)
-+
-+            field_lists = []
-+            for idx in range(7):
-+                if (bitmask >> idx) & 1:
-+                    # dict encoded: read dict and indices
-+                    l, pos = _varint_decode(blob, pos)
-+                    dict_col = blob[pos:pos+l]
-+                    pos += l
-+                    l2, pos = _varint_decode(blob, pos)
-+                    idx_col = blob[pos:pos+l2]
-+                    pos += l2
-+                    dict_vals = _raw_lzma_decompress(dict_col).split(b'\x00')
-+                    idx_bytes = _raw_lzma_decompress(idx_col)
-+                    indices = _decode_varint_list(idx_bytes, N)
-+                    field_lists.append([dict_vals[i] for i in indices])
-+                else:
-+                    l, pos = _varint_decode(blob, pos)
-+                    col_data = blob[pos:pos+l]
-+                    pos += l
-+                    field_lists.append(_raw_lzma_decompress(col_data).split(b'\x00'))
-+
-+            ips, times, requests, statuses, sizes, referers, uas = field_lists
-+
-+            out = bytearray()
-+            for i in range(N):
-+                line = (
-+                    ips[i].decode('utf-8') + ' - - [' + times[i].decode('utf-8') + '] "' +
-+                    requests[i].decode('utf-8') + '" ' + statuses[i].decode('utf-8') + ' ' +
-+                    sizes[i].decode('utf-8') + ' "' + referers[i].decode('utf-8') + '" "' +
-+                    uas[i].decode('utf-8') + '"'
-+                )
-+                out += line.encode('utf-8')
-+                if i < N - 1:
-+                    out += newline
-+                else:
-+                    if last_line_has_newline:
-+                        out += newline
-+            return bytes(out)
-+        except Exception:
-+            return lzma.decompress(blob[1:])
-+    elif header == 0x00:
++    magic = blob[:1]
++    if magic == _MAGIC_FALLBACK:
 +        return lzma.decompress(blob[1:])
-+    else:
-+        return lzma.decompress(blob)
++    if magic == _MAGIC_STRUCTURED:
++        return _deserialize(lzma.decompress(blob[1:]))
++    raise ValueError('unknown compressed blob format')
  # OMEGA-BLOCK-END
 ```
 
@@ -314,16 +458,21 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/log_c
 
 | Model | Where | Best | Gain | Minutes to best | New bests |
 |---|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (think) | cloud | 34.1858 | ×3.03 | 18.9 | 4 |
 | gpt-oss:20b (no-think) | local | 29.6153 | ×2.62 | 18.3 | 3 |
 | qwen3.5:latest (think) | local | 26.8544 | ×2.38 | 10.6 | 2 |
 | gemma4:latest (think) | local | 26.8544 | ×2.38 | 6.5 | 3 |
 | gpt-oss:20b (think) | local | 26.8544 | ×2.38 | 3.3 | 2 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (think) | cloud | 26.8544 | ×2.38 | 5.0 | 2 |
+| dots-studio/dots-3-note-preview:free (think) | cloud | 26.8544 | ×2.38 | 6.6 | 1 |
+| recursive/flint-v1.0:free (think) | cloud | 26.8544 | ×2.38 | 4.0 | 2 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | cloud | 21.4986 | ×1.90 | 1.4 | 1 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | local | 21.4903 | ×1.90 | 1.1 | 1 |
 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | local | 21.4903 | ×1.90 | 23.4 | 3 |
 | gemma4:e2b (no-think) | local | 21.4570 | ×1.90 | 1.4 | 2 |
 | gemma4:e2b (think) | local | 21.4570 | ×1.90 | 4.1 | 2 |
 | gemma4:e4b-it-qat (think) | local | 21.4570 | ×1.90 | 4.2 | 2 |
+| cohere/north-mini-code:free (think) | cloud | 21.4570 | ×1.90 | 11.4 | 1 |
 | glm-4.7-flash:latest (no-think) | local | 21.4560 | ×1.90 | 19.2 | 2 |
 | richardyoung/frognano-4b-2609:latest (no-think) | local | 19.6626 | ×1.74 | 2.1 | 1 |
 | qwen3.5:latest (no-think) | local | 19.6626 | ×1.74 | 1.1 | 2 |
@@ -339,6 +488,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/log_c
 | gemma4:e4b-it-qat (no-think) | local | 17.6320 | ×1.56 | 1.4 | 1 |
 | underdog-saluki-27b:iq2-mix (no-think) | local | 17.6320 | ×1.56 | 8.7 | 1 |
 | frob/sarvam:30b (think) | local | 17.6320 | ×1.56 | 38.5 | 1 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | cloud | 17.6320 | ×1.56 | 11.0 | 1 |
 | gemma4:26b-a4b-it-qat (no-think) | local | 17.6313 | ×1.56 | 11.0 | 1 |
 | nemotron-3-nano:4b (no-think) | local | 11.2861 | ×1.00 | - | 0 |
 | qwen2.5-coder:7b (no-think) | local | 11.2861 | ×1.00 | - | 0 |
@@ -353,13 +503,6 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/log_c
 | frob/sarvam:30b (no-think) | local | 11.2861 | ×1.00 | - | 0 |
 | xingchen-agi/xing4.0-29b-a4b:free (think) | cloud | 11.2861 | ×1.00 | - | 0 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | cloud | 11.2861 | ×1.00 | - | 0 |
-| cohere/north-mini-code:free (think) | cloud | | | | failed: all 6 model requests failed: cohere/north-mini-code:free … |
-| nvidia/nemotron-3.5-super-vl:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| nvidia/nemotron-3-ultra-550b-a55b:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| dots-studio/dots-3-note-preview:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| nvidia/nemotron-3.5-lightning:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | cloud | | | | failed: all 6 model requests failed … |
-| recursive/flint-v1.0:free (think) | cloud | | | | failed: all 6 model requests failed: recursive/flint-v1.0:free … |
 | nemotron-3-nano:4b (think) | local | 11.2861 | ×1.00 | - | 0 |
 | gemma4:12b-it-qat (think) | local | 11.2861 | ×1.00 | - | 0 |
 | underdog-saluki-27b:iq2-mix (think) | local | 11.2861 | ×1.00 | - | 0 |
@@ -368,3 +511,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/log_c
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 11.2861 | ×1.00 | - | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | local | 11.2861 | ×1.00 | - | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think) | local | 11.2861 | ×1.00 | - | 0 |
+| nvidia/nemotron-3.5-lightning:free (think) | cloud | 11.2861 | ×1.00 | - | 0 |

@@ -164,6 +164,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/featu
 | gpt-oss:20b (no-think) | local | 0.929 | ×1.49 | 15.6 | 4 |
 | frob/sarvam:30b (no-think) | local | 0.928 | ×1.49 | 30.4 | 3 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | cloud | 0.914 | ×1.47 | 34.6 | 6 |
+| recursive/flint-v1.0:free (think) | cloud | 0.913 | ×1.47 | 32.7 | 9 |
 | qwen3.5:latest (think) | local | 0.886 | ×1.42 | 7.7 | 3 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | 0.885 | ×1.42 | 3.6 | 5 |
 | gemma4:26b-a4b-it-qat (no-think) | local | 0.882 | ×1.42 | 2.8 | 2 |
@@ -210,4 +211,3 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/featu
 | gemma4:e2b (think) | local | 0.701 | ×1.13 | 0.8 | 1 |
 | underdog-saluki-27b:iq2-mix (think) | local | 0.678 | ×1.09 | 48.8 | 1 |
 | nemotron-3-nano:4b (no-think) | local | 0.623 | ×1.00 | - | 0 |
-| recursive/flint-v1.0:free (think) | cloud | | | | failed: all 6 model requests failed: recursive/flint-v1.0:free … |

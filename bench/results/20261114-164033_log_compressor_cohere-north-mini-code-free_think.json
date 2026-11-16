@@ -1,14 +1,14 @@
 {
  "schema": 4,
  "example": "log_compressor",
- "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+ "model": "cohere/north-mini-code:free",
  "variant": "think",
  "model_size_gb": 0.0,
  "model_params": "",
- "started": "2026-11-04T23:50:14",
+ "started": "2026-11-14T16:40:33",
  "minutes_budget": 60.0,
  "patience": 15,
- "wall_minutes": 7.1,
+ "wall_minutes": 33.0,
  "omega_version": "0.1.0",
  "omega_commit": "0c1aa03c",
  "machine": {
@@ -39,24 +39,30 @@
   "max_reasoning_factor": 8.0
  },
  "initial_score": 11.28605206956168,
- "best_score": 11.28605206956168,
- "improvement": 1.0,
- "llm_calls": 6,
- "mean_llm_seconds": 70.4,
- "attempts": 6,
- "ok": 0,
+ "best_score": 21.45702822892498,
+ "improvement": 1.9011987625676718,
+ "llm_calls": 22,
+ "mean_llm_seconds": 89.2,
+ "attempts": 22,
+ "ok": 2,
  "statuses": {
-  "llm_error": 6
+  "edit_error": 12,
+  "ok": 2,
+  "invalid": 8
  },
  "sweeps": 0,
  "sweep_variants": 0,
- "improvements": 0,
- "minutes_to_best": null,
- "best_idea": "initial program",
+ "improvements": 1,
+ "minutes_to_best": 11.44,
+ "best_idea": "Replace the plain zlib level\u20111 compressor with LZMA using the extreme preset (lzma.PRESET_EXTREME) to obtain a much higher compression ratio on the access log while remaining lossless for any input.",
  "progress": [
   [
    0.0,
    11.28605206956168
+  ],
+  [
+   11.44,
+   21.45702822892498
   ]
  ],
  "best_lineage": [
@@ -67,9 +73,17 @@
    "mode": "initial",
    "status": "ok",
    "idea": "initial program"
+  },
+  {
+   "minutes": 11.44,
+   "score": 21.45702822892498,
+   "model": "cohere/north-mini-code:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the plain zlib level\u20111 compressor with LZMA using the extreme preset (lzma.PRESET_EXTREME) to obtain a much higher compression ratio on the access log while remaining lossless for any input."
   }
  ],
- "best_diff": "",
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,8 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,14 +21,14 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Current method: LZMA with extreme preset for best compression.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    return lzma.compress(data, preset=lzma.PRESET_EXTREME)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    return lzma.decompress(blob)\n # OMEGA-BLOCK-END\n \n \n",
  "initial_solution": {
   "kind": "compression",
   "input": "web server access log",
@@ -99,25 +113,25 @@
   ],
   "lines": 2000,
   "original_bytes": 443903,
-  "compressed_bytes": 39332,
+  "compressed_bytes": 20688,
   "references": {
    "zlib -9": 25176,
    "bz2 -9": 16530,
    "lzma -9e": 20656
   }
  },
- "error": "all 6 model requests failed: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: rate limited (HTTP 429); try again later",
- "stop_reason": "model errors",
+ "error": "",
+ "stop_reason": "no progress",
  "model_memory_gb": null,
  "model_gpu_memory_gb": null,
  "context_length": null,
  "load_seconds": 0,
- "median_call_seconds": 70.4,
- "p90_call_seconds": 70.7,
- "prompt_tokens_per_s": null,
- "gen_tokens_per_s": null,
- "mean_prompt_tokens": 0,
- "mean_gen_tokens": 0,
+ "median_call_seconds": 101.9,
+ "p90_call_seconds": 147.6,
+ "prompt_tokens_per_s": 4062.9,
+ "gen_tokens_per_s": 194.9,
+ "mean_prompt_tokens": 2206,
+ "mean_gen_tokens": 17261,
  "stopped_calls": 0,
  "provider": "openrouter",
  "cost_usd": 0

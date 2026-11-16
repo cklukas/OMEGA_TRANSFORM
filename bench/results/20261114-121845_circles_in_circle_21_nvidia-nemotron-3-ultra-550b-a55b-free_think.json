@@ -1,0 +1,417 @@
+{
+ "schema": 4,
+ "example": "circles_in_circle_21",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "variant": "think",
+ "model_size_gb": 0.0,
+ "model_params": "",
+ "started": "2026-11-14T12:18:45",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 39.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "0c1aa03c",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": true,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.155415887944708,
+ "improvement": 1.3030281037801266,
+ "llm_calls": 43,
+ "mean_llm_seconds": 53.0,
+ "attempts": 43,
+ "ok": 31,
+ "statuses": {
+  "ok": 31,
+  "invalid": 6,
+  "edit_error": 1,
+  "duplicate": 5
+ },
+ "sweeps": 12,
+ "sweep_variants": 178,
+ "improvements": 10,
+ "minutes_to_best": 27.64,
+ "best_idea": "tuned STEP_MULTIPLIER=4, INNER_RING_RADIUS=0.55, OUTER_RING_RADIUS=0.75, RANDOM_BIAS=0.9 on top of: Use the better ring initialization parameters (STEP_MULTIPLIER=3, INNER_RING_RADIUS=0.45, OUTER_RING",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   2.62,
+   3.5216772952984337
+  ],
+  [
+   4.83,
+   3.6550452319595284
+  ],
+  [
+   4.83,
+   3.777446181258205
+  ],
+  [
+   7.53,
+   4.005172569303671
+  ],
+  [
+   12.16,
+   4.056610418942556
+  ],
+  [
+   15.84,
+   4.114345378214623
+  ],
+  [
+   21.04,
+   4.114818051348586
+  ],
+  [
+   22.36,
+   4.115884625896606
+  ],
+  [
+   22.36,
+   4.128844260741837
+  ],
+  [
+   27.64,
+   4.155415887944708
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 4.05,
+   "score": null,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Replace the fixed equal-radius ring layout with a simulated annealing optimizer that perturbs circle centers and computes maximum feasible radii iteratively, using multiple restarts and parameter sweeping for key constants."
+  },
+  {
+   "minutes": 7.02,
+   "score": 2.710046026377783,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the missing import of the random module and define all required constants (SEED, FEASIBLE_PASSES, RESTART_COUNT, INITIAL_TEMP, ITERATIONS, STEP_SIZE, COOLING_RATE) so the program runs without NameError and the simulated annealing optimizer works as intended."
+  },
+  {
+   "minutes": 15.84,
+   "score": 4.056610418942556,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the simple simulated annealing with the more effective version from the top-scoring program, using optimized ring radii, temperature schedule, step scaling, and random restart bias; expose key constants for sweeping."
+  },
+  {
+   "minutes": 15.84,
+   "score": 4.114345378214623,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned STEP_MULTIPLIER=2, INNER_RING_RADIUS=0.5, OUTER_RING_RADIUS=0.7707, RANDOM_BIAS=0.8844 on top of: Replace the simple simulated annealing with the more effective version from the top-scoring program, using optimized ring radii, temperature schedule, step scaling, and random restart bias; expose"
+  },
+  {
+   "minutes": 22.36,
+   "score": 4.115884625896606,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add a final greedy local search phase after simulated annealing to polish the best solution by making small center adjustments that strictly improve the sum of radii, exploiting the remaining CPU budget (18s vs 60s limit)."
+  },
+  {
+   "minutes": 22.36,
+   "score": 4.128844260741837,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned LOCAL_SEARCH_ITERATIONS=10000, LOCAL_STEP_SIZE=0.002 on top of: Add a final greedy local search phase after simulated annealing to polish the best solution by making small center adjustments that strictly improve the sum of radii, exploiting the remaining CPU budget (18s vs 60s limit)."
+  },
+  {
+   "minutes": 27.64,
+   "score": 4.118982411345138,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "best/rewrite/refine",
+   "status": "ok",
+   "idea": "Use the better ring initialization parameters (STEP_MULTIPLIER=3, INNER_RING_RADIUS=0.45, OUTER_RING_RADIUS=0.79, RANDOM_BIAS=0.95) from the g7 sweep which achieved 4.11482 without local search, and combine with the existing local search phase for potentially higher scores; also sweep these four key constants to fine-tune them in the presence of the local search polisher."
+  },
+  {
+   "minutes": 27.64,
+   "score": 4.155415887944708,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/best/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned STEP_MULTIPLIER=4, INNER_RING_RADIUS=0.55, OUTER_RING_RADIUS=0.75, RANDOM_BIAS=0.9 on top of: Use the better ring initialization parameters (STEP_MULTIPLIER=3, INNER_RING_RADIUS=0.45, OUTER_RING_RADIUS=0.79, RANDOM_BIAS=0.95) from the g7 sweep which achieved 4.11482 without local search, and c"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,142 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+import math\n+\n+# Constants for the simulated annealing optimizer (will be swept)\n+SEED = 42\n+FEASIBLE_PASSES = 50\n+RESTARTS = 15\n+ITERATIONS = 4791\n+INITIAL_TEMP = 0.018625667326022298\n+FINAL_TEMP = 0.0004120163536853084\n+STEP_MULTIPLIER = 4.0\n+INNER_RING_RADIUS = 0.55\n+OUTER_RING_RADIUS = 0.75\n+RANDOM_BIAS = 0.9\n+# Local search polishing phase\n+LOCAL_SEARCH_ITERATIONS = 10000\n+LOCAL_STEP_SIZE = 0.002\n+\n def construct(n=21):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n+    radius 1) without overlaps, maximizing the sum of radii via simulated annealing.\"\"\"\n+    random.seed(SEED)\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n-    centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    # Helper: compute maximum feasible radii for given centers\n+    def compute_radii(centers):\n+        n = len(centers)\n+        # initial radii: distance to container wall\n+        radii = [1.0 - math.hypot(x, y) for x, y in centers]\n+        # iterate until convergence\n+        for _ in range(FEASIBLE_PASSES):  # enough for 21 circles\n+            max_change = 0.0\n+            for i in range(n):\n+                xi, yi = centers[i]\n+                # limit by container\n+                r_max = 1.0 - math.hypot(xi, yi)\n+                # limit by other circles\n+                for j in range(n):\n+                    if i == j:\n+                        continue\n+                    xj, yj = centers[j]\n+                    d = math.hypot(xi - xj, yi - yj)\n+                    r_max = min(r_max, d - radii[j])\n+                if r_max < 0:\n+                    r_max = 0.0\n+                change = abs(radii[i] - r_max)\n+                if change > max_change:\n+                    max_change = change\n+                radii[i] = r_max\n+            if max_change < 1e-12:\n+                break\n+        return radii\n+\n+    # Initial configuration: center + two rings (as before)\n+    def initial_centers():\n+        centers = [(0.0, 0.0)]\n+        for count, ring in ((7, INNER_RING_RADIUS), (n - 8, OUTER_RING_RADIUS)):\n+            centers += [(ring * math.cos(2 * math.pi * k / count),\n+                         ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+        return centers\n+\n+    best_centers = initial_centers()\n+    best_radii = compute_radii(best_centers)\n+    best_sum = sum(best_radii)\n+\n+    for restart in range(RESTARTS):\n+        # Start from best so far with some noise, or random\n+        if restart == 0:\n+            centers = best_centers[:]\n+        else:\n+            # random centers inside unit circle\n+            centers = []\n+            for _ in range(n):\n+                angle = random.random() * 2 * math.pi\n+                r = random.random() ** 0.5 * RANDOM_BIAS  # bias towards center\n+                centers.append((r * math.cos(angle), r * math.sin(angle)))\n+\n+        radii = compute_radii(centers)\n+        current_sum = sum(radii)\n+\n+        for step in range(ITERATIONS):\n+            # Temperature schedule\n+            t = step / (ITERATIONS - 1) if ITERATIONS > 1 else 1\n+            temp = INITIAL_TEMP * (FINAL_TEMP / INITIAL_TEMP) ** t\n+\n+            # Pick a random circle to perturb\n+            i = random.randrange(n)\n+            xi, yi = centers[i]\n+            # Random step in random direction\n+            angle = random.random() * 2 * math.pi\n+            step_size = temp * STEP_MULTIPLIER  # scale\n+            new_x = xi + step_size * math.cos(angle)\n+            new_y = yi + step_size * math.sin(angle)\n+            new_centers = centers[:]\n+            new_centers[i] = (new_x, new_y)\n+            new_radii = compute_radii(new_centers)\n+            new_sum = sum(new_radii)\n+\n+            # Acceptance\n+            if new_sum > current_sum or random.random() < math.exp((new_sum - current_sum) / temp):\n+                centers = new_centers\n+                radii = new_radii\n+                current_sum = new_sum\n+                if current_sum > best_sum:\n+                    best_sum = current_sum\n+                    best_centers = centers[:]\n+                    best_radii = radii[:]\n+\n+    # Final greedy local search polishing phase\n+    centers = best_centers[:]\n+    radii = best_radii[:]\n+    current_sum = best_sum\n+    for _ in range(LOCAL_SEARCH_ITERATIONS):\n+        i = random.randrange(n)\n+        xi, yi = centers[i]\n+        angle = random.random() * 2 * math.pi\n+        new_x = xi + LOCAL_STEP_SIZE * math.cos(angle)\n+        new_y = yi + LOCAL_STEP_SIZE * math.sin(angle)\n+        if math.hypot(new_x, new_y) >= 1.0:\n+            continue\n+        new_centers = centers[:]\n+        new_centers[i] = (new_x, new_y)\n+        new_radii = compute_radii(new_centers)\n+        new_sum = sum(new_radii)\n+        if new_sum > current_sum:\n+            centers = new_centers\n+            radii = new_radii\n+            current_sum = new_sum\n+            if current_sum > best_sum:\n+                best_sum = current_sum\n+                best_centers = centers[:]\n+                best_radii = radii[:]\n+\n+    # Final feasibility: shrink radii by a tiny factor\n+    factor = 1.0 - 1e-10\n+    best_radii = [r * factor for r in best_radii]\n+    return [(x, y, r) for (x, y), r in zip(best_centers, best_radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.032459,
+    0.029184,
+    0.250069
+   ],
+   [
+    0.481007,
+    0.04392,
+    0.19565
+   ],
+   [
+    0.260687,
+    0.385038,
+    0.210431
+   ],
+   [
+    -0.146643,
+    0.459929,
+    0.195553
+   ],
+   [
+    -0.400107,
+    0.213836,
+    0.15712
+   ],
+   [
+    -0.44296,
+    -0.131563,
+    0.190373
+   ],
+   [
+    -0.153594,
+    -0.415819,
+    0.211094
+   ],
+   [
+    0.281832,
+    -0.323894,
+    0.22263
+   ],
+   [
+    0.837043,
+    0.060029,
+    0.160749
+   ],
+   [
+    0.68369,
+    0.396202,
+    0.208563
+   ],
+   [
+    0.471066,
+    0.69636,
+    0.159274
+   ],
+   [
+    0.107895,
+    0.779932,
+    0.21264
+   ],
+   [
+    -0.265501,
+    0.796113,
+    0.160765
+   ],
+   [
+    -0.553776,
+    0.55371,
+    0.21588
+   ],
+   [
+    -0.767664,
+    0.185029,
+    0.210171
+   ],
+   [
+    -0.802272,
+    -0.197383,
+    0.173804
+   ],
+   [
+    -0.574099,
+    -0.523583,
+    0.223
+   ],
+   [
+    -0.272199,
+    -0.781119,
+    0.172749
+   ],
+   [
+    0.132665,
+    -0.755518,
+    0.232923
+   ],
+   [
+    0.523051,
+    -0.639195,
+    0.174075
+   ],
+   [
+    0.72178,
+    -0.30118,
+    0.217903
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 0,
+ "median_call_seconds": 43.9,
+ "p90_call_seconds": 90.9,
+ "prompt_tokens_per_s": 6474.9,
+ "gen_tokens_per_s": 68.5,
+ "mean_prompt_tokens": 6452,
+ "mean_gen_tokens": 3562,
+ "stopped_calls": 0,
+ "provider": "openrouter",
+ "cost_usd": 0
+}

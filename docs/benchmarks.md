@@ -108,17 +108,17 @@ Results come from several machines. Raw scores are not pooled: timing examples d
 
 | # | Model | Released | Share of best gain | On i7-8700K + 2x GTX 1080 Ti | Geometric-mean gain | Wins | No gain | Runs | Examples |
 |--:|---|---|--:|--:|--:|--:|--:|--:|--:|
-| 1 | nvidia/nemotron-3.5-super-vl:free (think) | 2026-10-15 | **72%** | 72% | ×3.19 | 5 | 2 | 15 (2 failed) | 15 (15 cells) |
-| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 2026-06-04 | **67%** | 67% | ×2.86 | 6 | 3 | 15 (3 failed) | 15 (15 cells) |
-| 3 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **65%** | 65% | ×2.56 | 2 | 2 | 15 | 15 (15 cells) |
-| 4 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **60%** | 60% | ×2.74 | 2 | 3 | 15 | 15 (15 cells) |
-| 5 | dots-studio/dots-3-note-preview:free (no-think) | 2026-08-14 | **58%** | 58% | ×2.11 | 0 | 2 | 15 | 15 (15 cells) |
-| 6 | cohere/north-mini-code:free (think) | 2026-06-17 | **54%** | 54% | ×2.16 | 0 | 4 | 15 (2 failed) | 15 (15 cells) |
-| 7 | recursive/flint-v1.0:free (think) | 2026-10-21 | **53%** | 53% | ×2.63 | 0 | 3 | 15 (3 failed) | 15 (15 cells) |
-| 8 | cohere/north-mini-code:free (no-think) | 2026-06-17 | **40%** | 40% | ×1.59 | 0 | 4 | 15 | 15 (15 cells) |
-| 9 | dots-studio/dots-3-note-preview:free (think) | 2026-08-14 | **38%** | 38% | ×1.68 | 0 | 7 | 15 (3 failed) | 15 (15 cells) |
-| 10 | nvidia/nemotron-3.5-lightning:free (think) | 2026-08-11 | **38%** | 38% | ×1.97 | 0 | 5 | 15 (3 failed) | 15 (15 cells) |
-| 11 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 2026-04-28 | **33%** | 33% | ×1.61 | 0 | 6 | 14 (3 failed) | 14 (14 cells) |
+| 1 | nvidia/nemotron-3.5-super-vl:free (think) | 2026-10-15 | **84%** | 84% | ×3.51 | 7 | 0 | 15 | 15 (15 cells) |
+| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 2026-06-04 | **84%** | 84% | ×3.15 | 6 | 0 | 15 | 15 (15 cells) |
+| 3 | recursive/flint-v1.0:free (think) | 2026-10-21 | **69%** | 69% | ×2.91 | 0 | 0 | 15 | 15 (15 cells) |
+| 4 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **61%** | 61% | ×2.56 | 1 | 2 | 15 | 15 (15 cells) |
+| 5 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **59%** | 59% | ×2.74 | 1 | 3 | 15 | 15 (15 cells) |
+| 6 | cohere/north-mini-code:free (think) | 2026-06-17 | **57%** | 57% | ×2.26 | 0 | 3 | 15 | 15 (15 cells) |
+| 7 | dots-studio/dots-3-note-preview:free (no-think) | 2026-08-14 | **55%** | 55% | ×2.11 | 0 | 2 | 15 | 15 (15 cells) |
+| 8 | dots-studio/dots-3-note-preview:free (think) | 2026-08-14 | **43%** | 43% | ×1.78 | 0 | 6 | 15 | 15 (15 cells) |
+| 9 | nvidia/nemotron-3.5-lightning:free (think) | 2026-08-11 | **43%** | 43% | ×2.00 | 0 | 3 | 15 | 15 (15 cells) |
+| 10 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 2026-04-28 | **42%** | 42% | ×1.70 | 0 | 3 | 14 | 14 (14 cells) |
+| 11 | cohere/north-mini-code:free (no-think) | 2026-06-17 | **39%** | 39% | ×1.59 | 0 | 4 | 15 | 15 (15 cells) |
 | 12 | xingchen-agi/xing4.0-29b-a4b:free (think) | 2026-10-16 | **28%** | 28% | ×1.59 | 0 | 7 | 15 (2 failed) | 15 (15 cells) |
 | 13 | nvidia/nemotron-3.5-lightning:free (no-think) | 2026-08-11 | **26%** | 26% | ×1.27 | 0 | 9 | 15 | 15 (15 cells) |
 | 14 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **20%** | 20% | ×1.66 | 0 | 8 | 15 | 15 (15 cells) |
@@ -127,26 +127,26 @@ Results come from several machines. Raw scores are not pooled: timing examples d
 ```mermaid
 xychart-beta
     title "Overall, cloud, all machines: mean share (%)"
-    x-axis ["nemotron-3.5-super-vl:free (think)", "nemotron-3-ultra-550b-a55b:free (think)", "nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "dots-3-note-preview:free (no-think)", "north-mini-code:free (think)", "flint-v1.0:free (think)", "north-mini-code:free (no-think)", "dots-3-note-preview:free (think)", "nemotron-3.5-lightning:free (think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (think)", "xing4.0-29b-a4b:free (think)", "nemotron-3.5-lightning:free (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)", "xing4.0-29b-a4b:free (no-think)"]
-    y-axis "% of the best gain" 0 --> 79.08
-    bar [71.89, 67.42, 65.24, 59.87, 58.19, 54.3, 52.94, 39.72, 38.43, 37.57, 33.06, 28.46, 25.77, 20.02, 13.35]
+    x-axis ["nemotron-3.5-super-vl:free (think)", "nemotron-3-ultra-550b-a55b:free (think)", "flint-v1.0:free (think)", "nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "north-mini-code:free (think)", "dots-3-note-preview:free (no-think)", "dots-3-note-preview:free (think)", "nemotron-3.5-lightning:free (think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (think)", "north-mini-code:free (no-think)", "xing4.0-29b-a4b:free (think)", "nemotron-3.5-lightning:free (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)", "xing4.0-29b-a4b:free (no-think)"]
+    y-axis "% of the best gain" 0 --> 92.65
+    bar [84.23, 83.6, 69.28, 61.31, 59.3, 57.07, 54.63, 42.97, 42.8, 41.53, 39.23, 28.31, 25.77, 20.02, 13.35]
 ```
 
 #### On i7-8700K + 2x GTX 1080 Ti
 
 | # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
 |--:|---|---|--:|--:|--:|--:|--:|--:|
-| 1 | nvidia/nemotron-3.5-super-vl:free (think) | 2026-10-15 | **72%** | ×3.19 | 5 | 2 | 15 (2 failed) | 15 |
-| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 2026-06-04 | **67%** | ×2.86 | 6 | 3 | 15 (3 failed) | 15 |
-| 3 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **65%** | ×2.56 | 2 | 2 | 15 | 15 |
-| 4 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **60%** | ×2.74 | 2 | 3 | 15 | 15 |
-| 5 | dots-studio/dots-3-note-preview:free (no-think) | 2026-08-14 | **58%** | ×2.11 | 0 | 2 | 15 | 15 |
-| 6 | cohere/north-mini-code:free (think) | 2026-06-17 | **54%** | ×2.16 | 0 | 4 | 15 (2 failed) | 15 |
-| 7 | recursive/flint-v1.0:free (think) | 2026-10-21 | **53%** | ×2.63 | 0 | 3 | 15 (3 failed) | 15 |
-| 8 | cohere/north-mini-code:free (no-think) | 2026-06-17 | **40%** | ×1.59 | 0 | 4 | 15 | 15 |
-| 9 | dots-studio/dots-3-note-preview:free (think) | 2026-08-14 | **38%** | ×1.68 | 0 | 7 | 15 (3 failed) | 15 |
-| 10 | nvidia/nemotron-3.5-lightning:free (think) | 2026-08-11 | **38%** | ×1.97 | 0 | 5 | 15 (3 failed) | 15 |
-| 11 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 2026-04-28 | **33%** | ×1.61 | 0 | 6 | 14 (3 failed) | 14 |
+| 1 | nvidia/nemotron-3.5-super-vl:free (think) | 2026-10-15 | **84%** | ×3.51 | 7 | 0 | 15 | 15 |
+| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 2026-06-04 | **84%** | ×3.15 | 6 | 0 | 15 | 15 |
+| 3 | recursive/flint-v1.0:free (think) | 2026-10-21 | **69%** | ×2.91 | 0 | 0 | 15 | 15 |
+| 4 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **61%** | ×2.56 | 1 | 2 | 15 | 15 |
+| 5 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **59%** | ×2.74 | 1 | 3 | 15 | 15 |
+| 6 | cohere/north-mini-code:free (think) | 2026-06-17 | **57%** | ×2.26 | 0 | 3 | 15 | 15 |
+| 7 | dots-studio/dots-3-note-preview:free (no-think) | 2026-08-14 | **55%** | ×2.11 | 0 | 2 | 15 | 15 |
+| 8 | dots-studio/dots-3-note-preview:free (think) | 2026-08-14 | **43%** | ×1.78 | 0 | 6 | 15 | 15 |
+| 9 | nvidia/nemotron-3.5-lightning:free (think) | 2026-08-11 | **43%** | ×2.00 | 0 | 3 | 15 | 15 |
+| 10 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 2026-04-28 | **42%** | ×1.70 | 0 | 3 | 14 | 14 |
+| 11 | cohere/north-mini-code:free (no-think) | 2026-06-17 | **39%** | ×1.59 | 0 | 4 | 15 | 15 |
 | 12 | xingchen-agi/xing4.0-29b-a4b:free (think) | 2026-10-16 | **28%** | ×1.59 | 0 | 7 | 15 (2 failed) | 15 |
 | 13 | nvidia/nemotron-3.5-lightning:free (no-think) | 2026-08-11 | **26%** | ×1.27 | 0 | 9 | 15 | 15 |
 | 14 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **20%** | ×1.66 | 0 | 8 | 15 | 15 |
@@ -155,7 +155,7 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "Overall, cloud, i7-8700K + 2x GTX 1080 Ti: mean share (%)"
-    x-axis ["nemotron-3.5-super-vl:free (think)", "nemotron-3-ultra-550b-a55b:free (think)", "nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "dots-3-note-preview:free (no-think)", "north-mini-code:free (think)", "flint-v1.0:free (think)", "north-mini-code:free (no-think)", "dots-3-note-preview:free (think)", "nemotron-3.5-lightning:free (think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (think)", "xing4.0-29b-a4b:free (think)", "nemotron-3.5-lightning:free (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)", "xing4.0-29b-a4b:free (no-think)"]
-    y-axis "% of the best gain" 0 --> 79.08
-    bar [71.89, 67.42, 65.24, 59.87, 58.19, 54.3, 52.94, 39.72, 38.43, 37.57, 33.06, 28.46, 25.77, 20.02, 13.35]
+    x-axis ["nemotron-3.5-super-vl:free (think)", "nemotron-3-ultra-550b-a55b:free (think)", "flint-v1.0:free (think)", "nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "north-mini-code:free (think)", "dots-3-note-preview:free (no-think)", "dots-3-note-preview:free (think)", "nemotron-3.5-lightning:free (think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (think)", "north-mini-code:free (no-think)", "xing4.0-29b-a4b:free (think)", "nemotron-3.5-lightning:free (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)", "xing4.0-29b-a4b:free (no-think)"]
+    y-axis "% of the best gain" 0 --> 92.65
+    bar [84.23, 83.6, 69.28, 61.31, 59.3, 57.07, 54.63, 42.97, 42.8, 41.53, 39.23, 28.31, 25.77, 20.02, 13.35]
 ```

@@ -276,44 +276,44 @@ Free OpenRouter models; times include the network and the provider's queue.
 
 | Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| nvidia/nemotron-3.5-super-vl:free (think) |  | 11.2861 | **34.1858** | ×3.03 | 19 | 123 | 79% | 4 | 18.9 | 39.4 | no progress |
+| nvidia/nemotron-3-ultra-550b-a55b:free (think) |  | 11.2861 | **26.8544** | ×2.38 | 24 | 44 | 25% | 2 | 5.0 | 18.2 | no progress |
+| dots-studio/dots-3-note-preview:free (think) |  | 11.2861 | **26.8544** | ×2.38 | 13 | 256 | 8% | 1 | 6.6 | 60.1 | time limit |
+| recursive/flint-v1.0:free (think) |  | 11.2861 | **26.8544** | ×2.38 | 21 | 77 | 52% | 2 | 4.0 | 27.4 | no progress |
 | nvidia/nemotron-3.5-super-vl:free (no-think) |  | 11.2861 | **21.4986** | ×1.90 | 24 | 26 | 17% | 1 | 1.4 | 11.3 | no progress |
+| cohere/north-mini-code:free (think) |  | 11.2861 | **21.4570** | ×1.90 | 22 | 89 | 9% | 1 | 11.4 | 33.0 | no progress |
 | dots-studio/dots-3-note-preview:free (no-think) |  | 11.2861 | **19.6617** | ×1.74 | 29 | 19 | 38% | 1 | 4.6 | 9.6 | no progress |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) |  | 11.2861 | **17.6320** | ×1.56 | 27 | 63 | 7% | 1 | 11.0 | 28.8 | no progress |
 | cohere/north-mini-code:free (no-think) |  | 11.2861 | **11.2861** | ×1.00 | 16 | 27 | 12% | 0 | - | 7.3 | no progress |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) |  | 11.2861 | **11.2861** | ×1.00 | 16 | 16 | 0% | 0 | - | 4.3 | no progress |
 | nvidia/nemotron-3.5-lightning:free (no-think) |  | 11.2861 | **11.2861** | ×1.00 | 16 | 43 | 0% | 0 | - | 11.6 | no progress |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 11.2861 | **11.2861** | ×1.00 | 16 | 64 | 0% | 0 | - | 17.0 | no progress |
 | xingchen-agi/xing4.0-29b-a4b:free (think) |  | 11.2861 | **11.2861** | ×1.00 | 14 | 270 | 0% | 0 | - | 63.0 | time limit |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) |  | 11.2861 | **11.2861** | ×1.00 | 16 | 94 | 0% | 0 | - | 25.0 | no progress |
-| cohere/north-mini-code:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: cohere/north-mini-code:free: ra |
-| nvidia/nemotron-3.5-super-vl:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: nvidia/nemotron-3.5-super-vl:fr |
-| nvidia/nemotron-3-ultra-550b-a55b:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: nvidia/nemotron-3-ultra-550b-a5 |
-| dots-studio/dots-3-note-preview:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: dots-studio/dots-3-note-preview |
-| nvidia/nemotron-3.5-lightning:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: nvidia/nemotron-3.5-lightning:f |
-| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: nvidia/nemotron-3-nano-omni-30b |
-| recursive/flint-v1.0:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: recursive/flint-v1.0:free: rate |
+| nvidia/nemotron-3.5-lightning:free (think) |  | 11.2861 | **11.2861** | ×1.00 | 16 | 219 | 0% | 0 | - | 58.4 | no progress |
 
 ```mermaid
 xychart-beta
     title "log_compressor, cloud: best score"
-    x-axis ["nemotron-3.5-super-vl (no-think)", "dots-3-note-preview (no-think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)"]
-    y-axis "score" 0 --> 23.65
-    bar [21.5, 19.66, 11.29, 11.29, 11.29, 11.29, 11.29, 11.29]
+    x-axis ["nemotron-3.5-super-vl (think)", "nemotron-3-ultra-550b-a55b (think)", "dots-3-note-preview (think)", "flint-v1.0 (think)", "nemotron-3.5-super-vl (no-think)", "north-mini-code (think)", "dots-3-note-preview (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3.5-lightning (think)"]
+    y-axis "score" 0 --> 37.6
+    bar [34.19, 26.85, 26.85, 26.85, 21.5, 21.46, 19.66, 17.63, 11.29, 11.29, 11.29, 11.29, 11.29, 11.29, 11.29]
 ```
 
 ```mermaid
 xychart-beta
     title "log_compressor, cloud: valid answers (%)"
-    x-axis ["nemotron-3.5-super-vl (no-think)", "dots-3-note-preview (no-think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)"]
-    y-axis "% of answers" 0 --> 41.72
-    bar [16.67, 37.93, 12.5, 0, 0, 0, 0, 0]
+    x-axis ["nemotron-3.5-super-vl (think)", "nemotron-3-ultra-550b-a55b (think)", "dots-3-note-preview (think)", "flint-v1.0 (think)", "nemotron-3.5-super-vl (no-think)", "north-mini-code (think)", "dots-3-note-preview (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3.5-lightning (think)"]
+    y-axis "% of answers" 0 --> 86.84
+    bar [78.95, 25, 7.692, 52.38, 16.67, 9.091, 37.93, 7.407, 12.5, 0, 0, 0, 0, 0, 0]
 ```
 
 ```mermaid
 xychart-beta
     title "log_compressor, cloud: seconds per LLM call"
-    x-axis ["nemotron-3.5-super-vl (no-think)", "dots-3-note-preview (no-think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)"]
+    x-axis ["nemotron-3.5-super-vl (think)", "nemotron-3-ultra-550b-a55b (think)", "dots-3-note-preview (think)", "flint-v1.0 (think)", "nemotron-3.5-super-vl (no-think)", "north-mini-code (think)", "dots-3-note-preview (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3.5-lightning (think)"]
     y-axis "seconds" 0 --> 297
-    bar [26.4, 19.3, 27.2, 16.1, 43.2, 63.6, 270, 93.6]
+    bar [123.1, 44.4, 255.6, 77, 26.4, 89.2, 19.3, 63.1, 27.2, 16.1, 43.2, 63.6, 270, 93.6, 218.8]
 ```
 
 ### Inference speed and cost
@@ -322,56 +322,84 @@ Generation speed is measured from the first to the last streamed token; the time
 
 | Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped | Cost $ |
 |---|--:|--:|--:|--:|--:|--:|
+| cohere/north-mini-code:free (think) | 194.9 | 102 | 148 | 17261 | 0 | 0.000 |
+| recursive/flint-v1.0:free (think) | 165.2 | 73 | 146 | 12179 | 0 | 0.000 |
+| nvidia/nemotron-3.5-super-vl:free (think) | 119.0 | 117 | 220 | 14543 | 0 | 0.000 |
 | dots-studio/dots-3-note-preview:free (no-think) | 118.2 | 21 | 34 | 2158 | 2 | 0.000 |
+| nvidia/nemotron-3.5-lightning:free (think) | 112.9 | 217 | 242 | 24576 | 0 | 0.000 |
 | cohere/north-mini-code:free (no-think) | 111.4 | 21 | 50 | 2161 | 2 | 0.000 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 94.1 | 9 | 58 | 1376 | 0 | 0.000 |
+| dots-studio/dots-3-note-preview:free (think) | 84.6 | 294 | 304 | 21268 | 0 | 0.000 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 80.9 | 45 | 110 | 5070 | 0 | 0.000 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 78.8 | 15 | 62 | 831 | 1 | 0.000 |
 | nvidia/nemotron-3.5-lightning:free (no-think) | 78.8 | 47 | 76 | 4762 | 14 | 0.000 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | 59.6 | 96 | 141 | 697 | 7 | 0.000 |
 | xingchen-agi/xing4.0-29b-a4b:free (think) | 57.6 | 344 | 416 | 5581 | 7 | 0.000 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (think) | 55.0 | 23 | 102 | 2202 | 1 | 0.000 |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 43.1 | 25 | 285 | 1018 | 4 | 0.000 |
 
 ```mermaid
 xychart-beta
     title "log_compressor, cloud: generation speed (tokens/s)"
-    x-axis ["dots-3-note-preview (no-think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "xing4.0-29b-a4b (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
-    y-axis "tokens/s" 0 --> 130
-    bar [118.2, 111.4, 94.1, 78.8, 78.8, 59.6, 57.6, 43.1]
+    x-axis ["north-mini-code (think)", "flint-v1.0 (think)", "nemotron-3.5-super-vl (think)", "dots-3-note-preview (no-think)", "nemotron-3.5-lightning (think)", "north-mini-code (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "dots-3-note-preview (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "xing4.0-29b-a4b (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-ultra-550b-a55b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    y-axis "tokens/s" 0 --> 214.4
+    bar [194.9, 165.2, 119, 118.2, 112.9, 111.4, 94.1, 84.6, 80.9, 78.8, 78.8, 59.6, 57.6, 55, 43.1]
 ```
 
 ### Best score over time
 
 | Model | 15 min | 30 min | 45 min | 60 min |
 |---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (think) | 32.5705 | 34.1858 | 34.1858 | 34.1858 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (think) | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
+| dots-studio/dots-3-note-preview:free (think) | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
+| recursive/flint-v1.0:free (think) | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 21.4986 | 21.4986 | 21.4986 | 21.4986 |
+| cohere/north-mini-code:free (think) | 21.4570 | 21.4570 | 21.4570 | 21.4570 |
 | dots-studio/dots-3-note-preview:free (no-think) | 19.6617 | 19.6617 | 19.6617 | 19.6617 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | cohere/north-mini-code:free (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | nvidia/nemotron-3.5-lightning:free (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | xingchen-agi/xing4.0-29b-a4b:free (think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| nvidia/nemotron-3.5-lightning:free (think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 
 ### Outcome of the LLM answers
 
 | Model | duplicate | edit error | invalid | llm error | ok |
 |---|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (think) | 0 | 4 | 0 | 0 | 15 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (think) | 4 | 2 | 11 | 1 | 6 |
+| dots-studio/dots-3-note-preview:free (think) | 0 | 11 | 1 | 0 | 1 |
+| recursive/flint-v1.0:free (think) | 0 | 7 | 2 | 1 | 11 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 4 | 5 | 10 | 1 | 4 |
+| cohere/north-mini-code:free (think) | 0 | 12 | 8 | 0 | 2 |
 | dots-studio/dots-3-note-preview:free (no-think) | 0 | 8 | 8 | 2 | 11 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 0 | 18 | 7 | 0 | 2 |
 | cohere/north-mini-code:free (no-think) | 1 | 1 | 10 | 2 | 2 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 3 | 2 | 11 | 0 | 0 |
 | nvidia/nemotron-3.5-lightning:free (no-think) | 0 | 0 | 2 | 14 | 0 |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 0 | 8 | 4 | 4 | 0 |
 | xingchen-agi/xing4.0-29b-a4b:free (think) | 0 | 1 | 2 | 11 | 0 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | 0 | 0 | 3 | 13 | 0 |
+| nvidia/nemotron-3.5-lightning:free (think) | 0 | 16 | 0 | 0 | 0 |
 
 ### Best idea per model
 
+- **nvidia/nemotron-3.5-super-vl:free (think)**: Split each path into a digit-placeholder template plus literal numeric segments, dictionary-encode the templates and varint-encode the per-line values, so repeating URL patterns …
+- **nvidia/nemotron-3-ultra-550b-a55b:free (think)**: Switch from LZMA extreme preset to bz2 at maximum compression level (9) since the evaluator's reference shows bz2 achieves a higher compression ratio (26.85) than LZMA (21.49) on …
+- **dots-studio/dots-3-note-preview:free (think)**: Replace zlib level 1 with bz2 level 9, which the reference metrics show gives a much higher compression ratio (26.85 vs 11.29) on the access log while staying well within the CPU …
+- **recursive/flint-v1.0:free (think)**: Replace the strong LZMA preset with the strongest BZ2 compressor at level 9, since BZ2 achieves a higher compression ratio on the access log.
 - **nvidia/nemotron-3.5-super-vl:free (no-think)**: Add the missing `import lzma` at the top of the OMEGA-BLOCK so the lzma preset is defined and the module can run.
+- **cohere/north-mini-code:free (think)**: Replace the plain zlib level‑1 compressor with LZMA using the extreme preset (lzma.PRESET_EXTREME) to obtain a much higher compression ratio on the access log while remaining …
 - **dots-studio/dots-3-note-preview:free (no-think)**: Implement a field-aware parser that splits Apache combined log lines into columns (IP, timestamp, path, status, size, referer, user-agent), encodes timestamps as deltas, uses …
+- **nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think)**: Increase zlib compression level from 1 to 9 by defining COMPRESS_LEVEL=9 and using it in compress, boosting ratio without exceeding the 20 s CPU limit.
 - **cohere/north-mini-code:free (no-think)**: initial program
 - **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**: initial program
 - **nvidia/nemotron-3.5-lightning:free (no-think)**: initial program
 - **nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)**: initial program
 - **xingchen-agi/xing4.0-29b-a4b:free (think)**: initial program
 - **xingchen-agi/xing4.0-29b-a4b:free (no-think)**: initial program
+- **nvidia/nemotron-3.5-lightning:free (think)**: initial program

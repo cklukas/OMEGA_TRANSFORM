@@ -280,6 +280,7 @@ Free OpenRouter models; times include the network and the provider's queue.
 | cohere/north-mini-code:free (think) |  | 0.623 | **0.934** | ×1.50 | 36 | 100 | 72% | 5 | 37.5 | 60.6 | time limit |
 | nvidia/nemotron-3-ultra-550b-a55b:free (think) |  | 0.623 | **0.933** | ×1.50 | 42 | 91 | 88% | 9 | 50.2 | 64.2 | time limit |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) |  | 0.623 | **0.914** | ×1.47 | 55 | 48 | 42% | 6 | 34.6 | 45.0 | no progress |
+| recursive/flint-v1.0:free (think) |  | 0.623 | **0.913** | ×1.47 | 42 | 66 | 83% | 9 | 32.7 | 47.0 | no progress |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) |  | 0.623 | **0.885** | ×1.42 | 26 | 20 | 73% | 5 | 3.6 | 9.6 | no progress |
 | cohere/north-mini-code:free (no-think) |  | 0.623 | **0.88** | ×1.41 | 17 | 6 | 71% | 1 | 0.2 | 1.9 | no progress |
 | nvidia/nemotron-3.5-super-vl:free (no-think) |  | 0.623 | **0.877** | ×1.41 | 40 | 5 | 62% | 3 | 1.7 | 3.2 | no progress |
@@ -290,30 +291,29 @@ Free OpenRouter models; times include the network and the provider's queue.
 | dots-studio/dots-3-note-preview:free (no-think) |  | 0.623 | **0.793** | ×1.27 | 21 | 11 | 48% | 3 | 1.4 | 3.9 | no progress |
 | xingchen-agi/xing4.0-29b-a4b:free (think) |  | 0.623 | **0.788** | ×1.26 | 16 | 132 | 31% | 1 | 1.6 | 35.2 | no progress |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 0.623 | **0.764** | ×1.23 | 27 | 19 | 41% | 2 | 2.1 | 9.6 | no progress |
-| recursive/flint-v1.0:free (think) |  | | | | | | | | | | failed: all 6 model requests failed: recursive/flint-v1.0:free: rate |
 
 ```mermaid
 xychart-beta
     title "feature_engineering, cloud: best score"
-    x-axis ["nemotron-3.5-super-vl (think)", "north-mini-code (think)", "nemotron-3-ultra-550b-a55b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "north-mini-code (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (think)", "nemotron-3.5-lightning (no-think)", "dots-3-note-preview (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "dots-3-note-preview (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    x-axis ["nemotron-3.5-super-vl (think)", "north-mini-code (think)", "nemotron-3-ultra-550b-a55b (think)", "xing4.0-29b-a4b (no-think)", "flint-v1.0 (think)", "nemotron-3-ultra-550b-a55b (no-think)", "north-mini-code (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (think)", "nemotron-3.5-lightning (no-think)", "dots-3-note-preview (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "dots-3-note-preview (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
     y-axis "score" 0 --> 1.053
-    bar [0.957, 0.934, 0.933, 0.914, 0.885, 0.88, 0.877, 0.873, 0.861, 0.849, 0.821, 0.793, 0.788, 0.764]
+    bar [0.957, 0.934, 0.933, 0.914, 0.913, 0.885, 0.88, 0.877, 0.873, 0.861, 0.849, 0.821, 0.793, 0.788, 0.764]
 ```
 
 ```mermaid
 xychart-beta
     title "feature_engineering, cloud: valid answers (%)"
-    x-axis ["nemotron-3.5-super-vl (think)", "north-mini-code (think)", "nemotron-3-ultra-550b-a55b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "north-mini-code (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (think)", "nemotron-3.5-lightning (no-think)", "dots-3-note-preview (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "dots-3-note-preview (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    x-axis ["nemotron-3.5-super-vl (think)", "north-mini-code (think)", "nemotron-3-ultra-550b-a55b (think)", "xing4.0-29b-a4b (no-think)", "flint-v1.0 (think)", "nemotron-3-ultra-550b-a55b (no-think)", "north-mini-code (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (think)", "nemotron-3.5-lightning (no-think)", "dots-3-note-preview (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "dots-3-note-preview (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
     y-axis "% of answers" 0 --> 104.5
-    bar [95, 72.22, 88.1, 41.82, 73.08, 70.59, 62.5, 26.32, 50, 71.43, 42.86, 47.62, 31.25, 40.74]
+    bar [95, 72.22, 88.1, 41.82, 83.33, 73.08, 70.59, 62.5, 26.32, 50, 71.43, 42.86, 47.62, 31.25, 40.74]
 ```
 
 ```mermaid
 xychart-beta
     title "feature_engineering, cloud: seconds per LLM call"
-    x-axis ["nemotron-3.5-super-vl (think)", "north-mini-code (think)", "nemotron-3-ultra-550b-a55b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "north-mini-code (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (think)", "nemotron-3.5-lightning (no-think)", "dots-3-note-preview (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "dots-3-note-preview (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    x-axis ["nemotron-3.5-super-vl (think)", "north-mini-code (think)", "nemotron-3-ultra-550b-a55b (think)", "xing4.0-29b-a4b (no-think)", "flint-v1.0 (think)", "nemotron-3-ultra-550b-a55b (no-think)", "north-mini-code (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (think)", "nemotron-3.5-lightning (no-think)", "dots-3-note-preview (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "dots-3-note-preview (no-think)", "xing4.0-29b-a4b (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
     y-axis "seconds" 0 --> 186.1
-    bar [52.7, 100.5, 90.7, 48.4, 20.2, 6.5, 4.6, 159.2, 32.4, 169.2, 124.9, 10.7, 131.9, 19.1]
+    bar [52.7, 100.5, 90.7, 48.4, 65.6, 20.2, 6.5, 4.6, 159.2, 32.4, 169.2, 124.9, 10.7, 131.9, 19.1]
 ```
 
 ### Inference speed and cost
@@ -323,6 +323,7 @@ Generation speed is measured from the first to the last streamed token; the time
 | Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped | Cost $ |
 |---|--:|--:|--:|--:|--:|--:|
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 181.9 | 4 | 8 | 708 | 1 | 0.000 |
+| recursive/flint-v1.0:free (think) | 176.3 | 61 | 119 | 11394 | 0 | 0.000 |
 | nvidia/nemotron-3.5-super-vl:free (think) | 148.3 | 45 | 128 | 7694 | 0 | 0.000 |
 | cohere/north-mini-code:free (think) | 134.1 | 88 | 202 | 13364 | 0 | 0.000 |
 | cohere/north-mini-code:free (no-think) | 130.8 | 6 | 11 | 791 | 0 | 0.000 |
@@ -340,9 +341,9 @@ Generation speed is measured from the first to the last streamed token; the time
 ```mermaid
 xychart-beta
     title "feature_engineering, cloud: generation speed (tokens/s)"
-    x-axis ["nemotron-3.5-super-vl (no-think)", "nemotron-3.5-super-vl (think)", "north-mini-code (think)", "north-mini-code (no-think)", "dots-3-note-preview (no-think)", "dots-3-note-preview (think)", "nemotron-3.5-lightning (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "nemotron-3-ultra-550b-a55b (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3-ultra-550b-a55b (think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    x-axis ["nemotron-3.5-super-vl (no-think)", "flint-v1.0 (think)", "nemotron-3.5-super-vl (think)", "north-mini-code (think)", "north-mini-code (no-think)", "dots-3-note-preview (no-think)", "dots-3-note-preview (think)", "nemotron-3.5-lightning (think)", "nemotron-3-nano-omni-30b-a3b-reasoning (think)", "nemotron-3-ultra-550b-a55b (no-think)", "xing4.0-29b-a4b (think)", "xing4.0-29b-a4b (no-think)", "nemotron-3-ultra-550b-a55b (think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
     y-axis "tokens/s" 0 --> 200.1
-    bar [181.9, 148.3, 134.1, 130.8, 106.4, 99.9, 98.6, 79.6, 72.3, 64.8, 61.2, 53.2, 43.5, 36.8]
+    bar [181.9, 176.3, 148.3, 134.1, 130.8, 106.4, 99.9, 98.6, 79.6, 72.3, 64.8, 61.2, 53.2, 43.5, 36.8]
 ```
 
 ### Best score over time
@@ -353,6 +354,7 @@ xychart-beta
 | cohere/north-mini-code:free (think) | 0.879 | 0.879 | 0.934 | 0.934 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 0.923 | 0.93 | 0.932 | 0.933 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | 0.761 | 0.88 | 0.914 | 0.914 |
+| recursive/flint-v1.0:free (think) | 0.759 | 0.911 | 0.913 | 0.913 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 0.885 | 0.885 | 0.885 | 0.885 |
 | cohere/north-mini-code:free (no-think) | 0.88 | 0.88 | 0.88 | 0.88 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 0.877 | 0.877 | 0.877 | 0.877 |
@@ -372,6 +374,7 @@ xychart-beta
 | cohere/north-mini-code:free (think) | 1 | 9 | 0 | 0 | 26 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 1 | 2 | 2 | 0 | 37 |
 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | 1 | 5 | 3 | 23 | 23 |
+| recursive/flint-v1.0:free (think) | 5 | 2 | 0 | 0 | 35 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 1 | 1 | 5 | 0 | 19 |
 | cohere/north-mini-code:free (no-think) | 2 | 1 | 2 | 0 | 12 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2 | 7 | 5 | 1 | 25 |
@@ -388,6 +391,7 @@ xychart-beta
 - **nvidia/nemotron-3.5-super-vl:free (think)**: tuned X4_C=-0.8299, X4_S=0.3071, X5_C=-1.25, X5_S=0.5829 on top of: Add two axis-aligned soft-threshold features on x4 and x5 so the linear model can fit rectangular regions in …
 - **cohere/north-mini-code:free (think)**: Add interaction features that combine binary thresholds with sign features and each other to capture AND-like patterns missing from the current feature set.
 - **xingchen-agi/xing4.0-29b-a4b:free (no-think)**: Add a complementary circular feature for x4/x5 (a signed component feature) and keep the radius-bin indicators but trim to 3 thresholds, because the current program has 21 …
+- **recursive/flint-v1.0:free (think)**: Sharpen the pairwise-product soft-threshold response by raising its softness scale, which should help the linear classifier capture the multiplicative interaction more precisely.
 - **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**: Add sign features for key pairwise products involving x3 (log-normal) and x6 (normal) to capture quadrant patterns with these variables, and add a radial feature for x1,x6 to …
 - **cohere/north-mini-code:free (no-think)**: Replace raw inputs with transformed features that capture nonlinear interactions: include pairwise products, squares, log of x3, sign of products, and simple threshold bins to …
 - **nvidia/nemotron-3.5-super-vl:free (no-think)**: Add square terms for x4/x5 and their product, plus x3*x6 interaction, since the uniform inputs matter quadratically and interact with x3; cap all values and keep exactly 30 …
