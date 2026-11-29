@@ -162,6 +162,7 @@ VENDORS = {
     "inclusionai": ("Ant Group", "China"), "mistralai": ("Mistral AI", "France"),
     "poolside": ("Poolside", "France"), "cohere": ("Cohere", "Canada"),
     "sakana": ("Sakana AI", "Japan"), "aleph-alpha": ("Aleph Alpha", "Germany"),
+    "prism-ml": ("PrismML", "USA"), "prismml": ("PrismML", "USA"),
 }
 
 

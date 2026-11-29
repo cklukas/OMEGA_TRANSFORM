@@ -418,7 +418,8 @@ DEVELOPERS = [("gemma", "Google"), ("gpt-oss", "OpenAI"), ("qwen", "Alibaba (Qwe
               ("aleph-alpha/", "Aleph Alpha"), ("gigachat", "Sber"),
               ("yandex", "Yandex"), ("apertus", "Swiss AI Initiative"),
               ("swiss-ai/", "Swiss AI Initiative"), ("sarvam", "Sarvam AI"),
-              ("underdog", "Conway"), ("conwayresearch/", "Conway")]
+              ("underdog", "Conway"), ("conwayresearch/", "Conway"),
+              ("ternary-bonsai", "PrismML"), ("bonsai", "PrismML"), ("prism-ml/", "PrismML")]
 
 
 # Short profiles of the developers, as of October 2026: (founded, headquarters, about).
@@ -506,6 +507,11 @@ DEVELOPER_INFO = {
                "AI lab (Conway Research) behind Underdog, an assistant that runs on the user's "
                "own devices; its open-weight Saluki 27B (October 2026, Apache 2.0) is a 2-bit "
                "build of Alibaba's Qwen3.8-27B that is tuned to keep tool calling intact."),
+    "PrismML": ("2025", "Pasadena, USA",
+                "A Caltech spin-off that builds very low-bit models; its Bonsai family "
+                "(Apache 2.0, since March 2026) stores weights in 1 bit or as ternary "
+                "values. Ternary Bonsai 2.5 27B (November 2026) is a ternary build of "
+                "Alibaba's Qwen3.8-27B for agentic work, about 7.7 GB as a Q2_0 file."),
     "Liquid AI": ("2023", "Cambridge, USA",
                   "A spin-off of MIT's computer science lab; its LFM models use a hybrid "
                   "architecture built for running on devices. LFM3 (October 2026, LFM "
