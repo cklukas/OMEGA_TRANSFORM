@@ -243,6 +243,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | gpt-oss:20b (think) | local | 199.3797 | ×9.45 | 58.1 | 5 |
 | gemma4:12b-it-qat (no-think) | local | 196.9652 | ×9.41 | 12.2 | 9 |
 | recursive/flint-v1.0:free (think) | cloud | 193.1179 | ×9.47 | 5.1 | 2 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 191.1958 | ×8.70 | 52.1 | 6 |
 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | local | 190.7861 | ×9.01 | 46.4 | 2 |
 | dots-studio/dots-3-note-preview:free (no-think) | cloud | 190.7624 | ×10.44 | 8.8 | 5 |
 | dots-studio/dots-3-note-preview:free (think) | cloud | 177.3926 | ×9.65 | 50.2 | 1 |

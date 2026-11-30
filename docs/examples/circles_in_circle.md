@@ -302,3 +302,5 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 | underdog-saluki-27b:iq2-mix (think) | local | 3.18905 | ×1.00 | - | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 3.18905 | ×1.00 | - | 0 |
 | dots-studio/dots-3-note-preview:free (think) | cloud | 3.18905 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 3.18905 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 3.18905 | ×1.00 | - | 0 |

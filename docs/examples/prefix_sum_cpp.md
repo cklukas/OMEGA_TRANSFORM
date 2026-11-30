@@ -136,6 +136,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 6.2753 | ×1.00 | - | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think) | local | 6.24342 | ×1.00 | - | 0 |
 | nvidia/nemotron-3.5-super-vl:free (think) | cloud | 5.82027 | ×1.12 | 12.0 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 5.70325 | ×1.00 | - | 0 |
 | qwen3.5:latest (think) | local | 5.62669 | ×1.09 | 15.4 | 2 |
 | gemma4:26b-a4b-it-qat (think) | local | 5.6116 | ×1.04 | 33.7 | 1 |
 | recursive/flint-v1.0:free (think) | cloud | 5.5055 | ×1.09 | 38.2 | 3 |

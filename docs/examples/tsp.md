@@ -137,3 +137,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 | frob/sarvam:30b (think) | local | 1 | ×1.00 | - | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 1 | ×1.00 | - | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | local | 1 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 1 | ×1.00 | - | 0 |

@@ -244,12 +244,14 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 | recursive/flint-v1.0:free (think) | cloud | i7-8700K + 2x GTX 1080 Ti | 0.76745 | ×1.50 | 30.3 | 10 |
 | gpt-oss:20b (think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76745 | ×1.50 | 14.3 | 7 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | i7-8700K + 2x GTX 1080 Ti | 0.76741 | ×1.50 | 8.2 | 5 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76673 | ×1.50 | 22.0 | 4 |
 | gemma4:latest (think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76631 | ×1.50 | 6.5 | 5 |
 | gemma4:26b-a4b-it-qat (think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76618 | ×1.50 | 46.0 | 2 |
 | gpt-oss:20b (no-think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76574 | ×1.50 | 13.8 | 5 |
 | gemma4:12b-it-qat (think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76535 | ×1.49 | 56.9 | 4 |
 | gemma4:e4b-it-qat (no-think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76471 | ×1.49 | 22.0 | 9 |
 | gemma4:e4b-it-qat (think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76424 | ×1.49 | 8.5 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76386 | ×1.49 | 40.0 | 2 |
 | gemma4:latest (no-think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76345 | ×1.49 | 11.1 | 6 |
 | nvidia/nemotron-3.5-lightning:free (no-think) | cloud | i7-8700K + 2x GTX 1080 Ti | 0.76162 | ×1.49 | 13.6 | 5 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | local | i7-8700K + 2x GTX 1080 Ti | 0.76007 | ×1.48 | 12.3 | 7 |

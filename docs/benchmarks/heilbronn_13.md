@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-54 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+56 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
 
@@ -19,6 +19,7 @@ Ollama on this machine.
 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 0.00479 | **0.01957** | ×4.09 | 45 | 37 | 69% | 6 | 18.7 | 28.9 | no progress |
 | gemma4:12b-it-qat (no-think) | 11.9B | 0.00479 | **0.01815** | ×3.79 | 31 | 48 | 81% | 6 | 14.8 | 25.6 | no progress |
 | gemma4:26b-a4b-it-qat (no-think) | 25.2B | 0.00479 | **0.01517** | ×3.17 | 37 | 37 | 65% | 6 | 15.0 | 23.5 | no progress |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 0.00479 | **0.01516** | ×3.17 | 37 | 82 | 41% | 3 | 29.6 | 53.0 | no progress |
 | qwen3.6:27b-coding-mtp-q4_K_M (think) | 27.3B | 0.00479 | **0.01345** | ×2.81 | 3 | 1742 | 100% | 1 | 27.9 | 88.6 | time limit |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 0.00479 | **0.01331** | ×2.78 | 61 | 17 | 67% | 6 | 13.8 | 18.2 | no progress |
 | gpt-oss:20b (no-think) | 20.9B | 0.00479 | **0.01331** | ×2.78 | 18 | 67 | 72% | 2 | 16.6 | 20.4 | no progress |
@@ -53,29 +54,30 @@ Ollama on this machine.
 | glm-4.7-flash:latest (think) | 29.9B | 0.00479 | **0.00479** | ×1.00 | 14 | 264 | 21% | 0 | - | 63.4 | time limit |
 | frob/sarvam:30b (think) | 32.2B | 0.00479 | **0.00479** | ×1.00 | 7 | 568 | 0% | 0 | - | 68.0 | time limit |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 0.00479 | **0.00479** | ×1.00 | 16 | 9 | 0% | 0 | - | 3.0 | no progress |
+| ternary-bonsai-2.5:27b-q2_0 (think) | 26.9B | 0.00479 | **0.00479** | ×1.00 | 3 | 1293 | 33% | 0 | - | 65.4 | time limit |
 
 ```mermaid
 xychart-beta
     title "heilbronn_13, local: best score"
-    x-axis ["gemma4:26b-a4b-it-qat (think)", "gemma4:12b-it-qat (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "gemma4:12b-it-qat (no-think)", "gemma4:26b-a4b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gpt-oss:20b (no-think)", "glm-4.7-flash (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "gemma4 (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "sarvam:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "nemotron-3-nano:4b (think)", "gemma4:e2b (think)", "gemma4:e4b-it-qat (think)", "gemma4 (think)", "gpt-oss:20b (think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "nemotron-3-nano:4b (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "frognano-4b-2609 (think)", "qwen3.5 (think)", "underdog-saluki-27b:iq2-mix (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "glm-4.7-flash (think)", "sarvam:30b (think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)"]
+    x-axis ["gemma4:26b-a4b-it-qat (think)", "gemma4:12b-it-qat (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "gemma4:12b-it-qat (no-think)", "gemma4:26b-a4b-it-qat (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gpt-oss:20b (no-think)", "glm-4.7-flash (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "gemma4 (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "sarvam:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "nemotron-3-nano:4b (think)", "gemma4:e2b (think)", "gemma4:e4b-it-qat (think)", "gemma4 (think)", "gpt-oss:20b (think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "nemotron-3-nano:4b (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "frognano-4b-2609 (think)", "qwen3.5 (think)", "underdog-saluki-27b:iq2-mix (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "glm-4.7-flash (think)", "sarvam:30b (think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "ternary-bonsai-2.5:27b-q2_0 (think)"]
     y-axis "score" 0 --> 0.02301
-    bar [0.02092, 0.02055, 0.01957, 0.01815, 0.01517, 0.01345, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.008517, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791]
+    bar [0.02092, 0.02055, 0.01957, 0.01815, 0.01517, 0.01516, 0.01345, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.008517, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791, 0.004791]
 ```
 
 ```mermaid
 xychart-beta
     title "heilbronn_13, local: valid answers (%)"
-    x-axis ["gemma4:26b-a4b-it-qat (think)", "gemma4:12b-it-qat (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "gemma4:12b-it-qat (no-think)", "gemma4:26b-a4b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gpt-oss:20b (no-think)", "glm-4.7-flash (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "gemma4 (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "sarvam:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "nemotron-3-nano:4b (think)", "gemma4:e2b (think)", "gemma4:e4b-it-qat (think)", "gemma4 (think)", "gpt-oss:20b (think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "nemotron-3-nano:4b (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "frognano-4b-2609 (think)", "qwen3.5 (think)", "underdog-saluki-27b:iq2-mix (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "glm-4.7-flash (think)", "sarvam:30b (think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)"]
+    x-axis ["gemma4:26b-a4b-it-qat (think)", "gemma4:12b-it-qat (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "gemma4:12b-it-qat (no-think)", "gemma4:26b-a4b-it-qat (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gpt-oss:20b (no-think)", "glm-4.7-flash (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "gemma4 (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "sarvam:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "nemotron-3-nano:4b (think)", "gemma4:e2b (think)", "gemma4:e4b-it-qat (think)", "gemma4 (think)", "gpt-oss:20b (think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "nemotron-3-nano:4b (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "frognano-4b-2609 (think)", "qwen3.5 (think)", "underdog-saluki-27b:iq2-mix (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "glm-4.7-flash (think)", "sarvam:30b (think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "ternary-bonsai-2.5:27b-q2_0 (think)"]
     y-axis "% of answers" 0 --> 110
-    bar [77.78, 77.78, 68.89, 80.65, 64.86, 100, 67.21, 72.22, 73.33, 57.89, 80, 48.28, 33.33, 67.65, 50, 44.44, 47.37, 4.348, 82.61, 61.11, 56.25, 61.9, 25, 33.33, 73.68, 10.34, 18.75, 0, 0, 47.06, 56.25, 83.33, 60, 25, 0, 50, 21.43, 0, 0]
+    bar [77.78, 77.78, 68.89, 80.65, 64.86, 40.54, 100, 67.21, 72.22, 73.33, 57.89, 80, 48.28, 33.33, 67.65, 50, 44.44, 47.37, 4.348, 82.61, 61.11, 56.25, 61.9, 25, 33.33, 73.68, 10.34, 18.75, 0, 0, 47.06, 56.25, 83.33, 60, 25, 0, 50, 21.43, 0, 0, 33.33]
 ```
 
 ```mermaid
 xychart-beta
     title "heilbronn_13, local: seconds per LLM call"
-    x-axis ["gemma4:26b-a4b-it-qat (think)", "gemma4:12b-it-qat (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "gemma4:12b-it-qat (no-think)", "gemma4:26b-a4b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gpt-oss:20b (no-think)", "glm-4.7-flash (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "gemma4 (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "sarvam:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "nemotron-3-nano:4b (think)", "gemma4:e2b (think)", "gemma4:e4b-it-qat (think)", "gemma4 (think)", "gpt-oss:20b (think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "nemotron-3-nano:4b (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "frognano-4b-2609 (think)", "qwen3.5 (think)", "underdog-saluki-27b:iq2-mix (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "glm-4.7-flash (think)", "sarvam:30b (think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)"]
+    x-axis ["gemma4:26b-a4b-it-qat (think)", "gemma4:12b-it-qat (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "gemma4:12b-it-qat (no-think)", "gemma4:26b-a4b-it-qat (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gpt-oss:20b (no-think)", "glm-4.7-flash (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "gemma4 (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "sarvam:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "nemotron-3-nano:4b (think)", "gemma4:e2b (think)", "gemma4:e4b-it-qat (think)", "gemma4 (think)", "gpt-oss:20b (think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "nemotron-3-nano:4b (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "frognano-4b-2609 (think)", "qwen3.5 (think)", "underdog-saluki-27b:iq2-mix (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "glm-4.7-flash (think)", "sarvam:30b (think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "ternary-bonsai-2.5:27b-q2_0 (think)"]
     y-axis "seconds" 0 --> 1916
-    bar [432.5, 412.2, 36.7, 48.1, 36.6, 1742, 16.7, 67.2, 32.3, 36.2, 6.3, 16.5, 22.8, 11.7, 104.1, 406.1, 146.5, 23.5, 17.9, 51.9, 24.1, 38.6, 99.8, 121.3, 82.8, 23.3, 22.7, 8.3, 26.2, 19.2, 37.5, 273.5, 41.6, 43.7, 1611, 21.2, 264.4, 568.3, 9.1]
+    bar [432.5, 412.2, 36.7, 48.1, 36.6, 82.3, 1742, 16.7, 67.2, 32.3, 36.2, 6.3, 16.5, 22.8, 11.7, 104.1, 406.1, 146.5, 23.5, 17.9, 51.9, 24.1, 38.6, 99.8, 121.3, 82.8, 23.3, 22.7, 8.3, 26.2, 19.2, 37.5, 273.5, 41.6, 43.7, 1611, 21.2, 264.4, 568.3, 9.1, 1293]
 ```
 
 ### Inference speed and memory
@@ -100,6 +102,8 @@ RAM is what Ollama reports for the loaded model (weights, context cache and buff
 | qwen3.5:latest (no-think) | 9.0B | 9.4 | 20 | 981 | 38.4 | 20 | 106 | 1225 | 0 |
 | qwen3.5:latest (think) | 9.0B | 9.4 | 0 | 931 | 37.7 | 49 | 60 | 1480 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 10.2 | 15 | 1585 | 44.6 | 16 | 24 | 490 | 1 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 10.9 | 0 | 487 | 19.8 | 82 | 114 | 1393 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | 26.9B | 10.9 | 0 | 452 | 18.7 | 1331 | 1333 | 24036 | 0 |
 | gemma4:12b-it-qat (think) | 11.9B | 11.0 | 0 | 556 | 27.5 | 384 | 636 | 10046 | 0 |
 | gemma4:12b-it-qat (no-think) | 11.9B | 11.0 | 22 | 581 | 28.0 | 45 | 65 | 1044 | 0 |
 | underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 11.2 | 23 | 377 | 15.9 | 87 | 179 | 1151 | 1 |
@@ -127,17 +131,17 @@ RAM is what Ollama reports for the loaded model (weights, context cache and buff
 ```mermaid
 xychart-beta
     title "heilbronn_13, local: generation speed (tokens/s)"
-    x-axis ["gemma4:e2b (no-think)", "gemma4:e2b (think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "gemma4 (think)", "nemotron-3-nano:4b (think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "frognano-4b-2609 (think)", "gemma4:e4b-it-qat (think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "qwen3.5 (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gemma4:12b-it-qat (think)", "gemma4:12b-it-qat (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "underdog-saluki-27b:iq2-mix (think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gpt-oss:20b (no-think)", "gpt-oss:20b (think)", "gemma4:26b-a4b-it-qat (think)", "gemma4:26b-a4b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "sarvam:30b (no-think)", "sarvam:30b (think)", "glm-4.7-flash (no-think)", "glm-4.7-flash (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)"]
+    x-axis ["gemma4:e2b (no-think)", "gemma4:e2b (think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "gemma4 (think)", "nemotron-3-nano:4b (think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "frognano-4b-2609 (think)", "gemma4:e4b-it-qat (think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "qwen3.5 (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (think)", "gemma4:12b-it-qat (think)", "gemma4:12b-it-qat (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "underdog-saluki-27b:iq2-mix (think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gpt-oss:20b (no-think)", "gpt-oss:20b (think)", "gemma4:26b-a4b-it-qat (think)", "gemma4:26b-a4b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "sarvam:30b (no-think)", "sarvam:30b (think)", "glm-4.7-flash (no-think)", "glm-4.7-flash (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)"]
     y-axis "tokens/s" 0 --> 143.3
-    bar [130.3, 102, 103.3, 115.6, 62.4, 51.7, 73.7, 73.6, 59.6, 55.9, 39.2, 44.8, 45.7, 38.4, 37.7, 44.6, 27.5, 28, 15.9, 15.3, 44.3, 46.4, 42.4, 49.9, 52.4, 33.1, 37.9, 5.4, 7.5, 43.1, 39.5, 28.3, 22.4, 31.1, 33.1, 35.1, 31.4, 28.6, 29.4]
+    bar [130.3, 102, 103.3, 115.6, 62.4, 51.7, 73.7, 73.6, 59.6, 55.9, 39.2, 44.8, 45.7, 38.4, 37.7, 44.6, 19.8, 18.7, 27.5, 28, 15.9, 15.3, 44.3, 46.4, 42.4, 49.9, 52.4, 33.1, 37.9, 5.4, 7.5, 43.1, 39.5, 28.3, 22.4, 31.1, 33.1, 35.1, 31.4, 28.6, 29.4]
 ```
 
 ```mermaid
 xychart-beta
     title "heilbronn_13, local: model memory (GB)"
-    x-axis ["gemma4:e2b (no-think)", "gemma4:e2b (think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "gemma4 (think)", "nemotron-3-nano:4b (think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "frognano-4b-2609 (think)", "gemma4:e4b-it-qat (think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "qwen3.5 (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "gemma4:12b-it-qat (think)", "gemma4:12b-it-qat (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "underdog-saluki-27b:iq2-mix (think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gpt-oss:20b (no-think)", "gpt-oss:20b (think)", "gemma4:26b-a4b-it-qat (think)", "gemma4:26b-a4b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "sarvam:30b (no-think)", "sarvam:30b (think)", "glm-4.7-flash (no-think)", "glm-4.7-flash (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)"]
+    x-axis ["gemma4:e2b (no-think)", "gemma4:e2b (think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "gemma4 (think)", "nemotron-3-nano:4b (think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "frognano-4b-2609 (think)", "gemma4:e4b-it-qat (think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "qwen3.5 (think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (think)", "gemma4:12b-it-qat (think)", "gemma4:12b-it-qat (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "underdog-saluki-27b:iq2-mix (think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "gpt-oss:20b (no-think)", "gpt-oss:20b (think)", "gemma4:26b-a4b-it-qat (think)", "gemma4:26b-a4b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "sarvam:30b (no-think)", "sarvam:30b (think)", "glm-4.7-flash (no-think)", "glm-4.7-flash (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "qwen3-coder:30b (no-think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)"]
     y-axis "GB" 0 --> 27.39
-    bar [0.9, 0.9, 1.5, 1.5, 3.3, 3.3, 3.9, 3.9, 4.8, 4.8, 6.1, 6.1, 6.6, 9.4, 9.4, 10.2, 11, 11, 11.2, 11.2, 12.6, 12.6, 13, 13.9, 13.9, 16.1, 16.1, 20.4, 20.4, 21.2, 21.2, 21.6, 21.6, 23, 23, 23, 23, 23, 24.9]
+    bar [0.9, 0.9, 1.5, 1.5, 3.3, 3.3, 3.9, 3.9, 4.8, 4.8, 6.1, 6.1, 6.6, 9.4, 9.4, 10.2, 10.9, 10.9, 11, 11, 11.2, 11.2, 12.6, 12.6, 13, 13.9, 13.9, 16.1, 16.1, 20.4, 20.4, 21.2, 21.2, 21.6, 21.6, 23, 23, 23, 23, 23, 24.9]
 ```
 
 ### Best score over time
@@ -149,6 +153,7 @@ xychart-beta
 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 0.01918 | 0.01957 | 0.01957 | 0.01957 |
 | gemma4:12b-it-qat (no-think) | 0.01815 | 0.01815 | 0.01815 | 0.01815 |
 | gemma4:26b-a4b-it-qat (no-think) | 0.01517 | 0.01517 | 0.01517 | 0.01517 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 0.015 | 0.01516 | 0.01516 | 0.01516 |
 | qwen3.6:27b-coding-mtp-q4_K_M (think) | 0.00479 | 0.01345 | 0.01345 | 0.01345 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | gpt-oss:20b (no-think) | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
@@ -183,6 +188,7 @@ xychart-beta
 | glm-4.7-flash:latest (think) | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
 | frob/sarvam:30b (think) | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
 
 ### Outcome of the LLM answers
 
@@ -193,6 +199,7 @@ xychart-beta
 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 1 | 4 | 9 | 0 | 31 | 0 |
 | gemma4:12b-it-qat (no-think) | 1 | 0 | 5 | 0 | 25 | 0 |
 | gemma4:26b-a4b-it-qat (no-think) | 0 | 6 | 6 | 1 | 24 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 3 | 7 | 9 | 3 | 15 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M (think) | 0 | 0 | 0 | 0 | 3 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 12 | 0 | 7 | 1 | 41 | 0 |
 | gpt-oss:20b (no-think) | 3 | 0 | 2 | 0 | 13 | 0 |
@@ -227,6 +234,7 @@ xychart-beta
 | glm-4.7-flash:latest (think) | 0 | 2 | 9 | 0 | 3 | 0 |
 | frob/sarvam:30b (think) | 0 | 5 | 1 | 1 | 0 | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0 | 12 | 4 | 0 | 0 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | 0 | 2 | 0 | 0 | 1 | 0 |
 
 ### Best idea per model
 
@@ -235,6 +243,7 @@ xychart-beta
 - **qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)**: tuned BETA_FINAL=1000, STEP_SIZE_INIT=0.1023, RESTARTS=20, BETA_GROWTH=1.08 on top of: Replace the symmetric grid layout with a randomized, point-symmetric configuration …
 - **gemma4:12b-it-qat (no-think)**: tuned step=0.2, decay=1 on top of: Replace the poor circular initialization with a local search (hill-climbing) algorithm that optimizes for the minimum triangle area using a …
 - **gemma4:26b-a4b-it-qat (no-think)**: tuned iterations=16828, cooling=0.999, temp=0.1 on top of: Implement a targeted simulated annealing strategy that moves only the points involved in the triangle with the current …
+- **ternary-bonsai-2.5:27b-q2_0 (no-think)**: tuned MAX_SECONDS=30, INITIAL_TEMPERATURE=0.1, N_RESTARTS=10 on top of: Replace the weak circle layout with a seeded, time-bounded simulated-annealing local search over the full …
 - **qwen3.6:27b-coding-mtp-q4_K_M (think)**: Replace the static circular layout with a multi-restart local search optimizer that adaptively perturbs point coordinates to maximize the minimum triangle area, clamping all …
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)**: tuned RADIUS=0.3242, BOUNDARY_RADIUS=0.1897 on top of: Tune the radius and boundary_radius parameters to improve the distribution of points and maximize the smallest triangle area.
 - **gpt-oss:20b (no-think)**: Run several independent hill‑climbing restarts with random angular offsets, keeping the best configuration found; this expands the search space and increases the chance of …
@@ -269,6 +278,7 @@ xychart-beta
 - **glm-4.7-flash:latest (think)**: initial program
 - **frob/sarvam:30b (think)**: initial program
 - **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)**: initial program
+- **ternary-bonsai-2.5:27b-q2_0 (think)**: initial program
 
 ## Cloud models (OpenRouter)
 

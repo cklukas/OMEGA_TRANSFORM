@@ -214,6 +214,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | nvidia/nemotron-3.5-super-vl:free (no-think) | cloud | 38.2850 | ×11.96 | 5.2 | 8 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M (think) | local | 38.2549 | ×11.95 | 23.4 | 10 |
 | gpt-oss:20b (no-think) | local | 38.2397 | ×11.94 | 50.1 | 12 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 37.8518 | ×11.82 | 8.9 | 3 |
 | gpt-oss:20b (think) | local | 37.8364 | ×11.82 | 22.0 | 6 |
 | recursive/flint-v1.0:free (think) | cloud | 37.7404 | ×11.79 | 35.4 | 12 |
 | gemma4:latest (think) | local | 37.2435 | ×11.63 | 20.3 | 5 |

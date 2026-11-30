@@ -172,6 +172,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | gemma4:26b-a4b-it-qat (think) | local | 29.1505 | ×17.26 | 41.2 | 2 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think) | local | 29.1143 | ×17.56 | 46.4 | 2 |
 | gpt-oss:20b (think) | local | 28.3762 | ×19.23 | 3.2 | 2 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 27.5915 | ×22.06 | 37.0 | 5 |
 | recursive/flint-v1.0:free (think) | cloud | 26.2322 | ×21.00 | 39.7 | 5 |
 | gemma4:e4b-it-qat (think) | local | 26.1981 | ×17.23 | 2.5 | 2 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | local | 25.6758 | ×16.01 | 6.0 | 1 |

@@ -21,6 +21,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | NII (LLM-jp) | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M, llm-jp-4-8b-omega:q4_k_m | – |
 | NVIDIA | nemotron-3-nano:4b | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free, nvidia/nemotron-3-ultra-550b-a55b:free, nvidia/nemotron-3.5-lightning:free, nvidia/nemotron-3.5-super-vl:free |
 | OpenAI | gpt-oss:20b | – |
+| PrismML | ternary-bonsai-2.5:27b-q2_0 | – |
 | Sarvam AI | frob/sarvam:30b | – |
 | Swiss AI Initiative | MichelRosselli/apertus:8b-instruct-2509-q4_k_m, hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | – |
 | Yandex | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | – |
@@ -38,6 +39,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 - **NII (LLM-jp)** (founded 2000, Tokyo, Japan): Japan's National Institute of Informatics leads LLM-jp, a consortium of universities and companies that has trained fully open Japanese-English models from scratch since 2023 (LLM-jp-4 in 2026, Apache 2.0).
 - **NVIDIA** (founded 1993, Santa Clara, USA): The leading maker of AI accelerators. Its Nemotron models are open-weight, often with their training data published, and partly built on other open models.
 - **OpenAI** (founded 2015, San Francisco, USA): Best known for ChatGPT and its proprietary GPT models; gpt-oss (August 2025, Apache 2.0) were its first open-weight language models since GPT-2 in 2019.
+- **PrismML** (founded 2025, Pasadena, USA): A Caltech spin-off that builds very low-bit models; its Bonsai family (Apache 2.0, since March 2026) stores weights in 1 bit or as ternary values. Ternary Bonsai 2.5 27B (November 2026) is a ternary build of Alibaba's Qwen3.8-27B for agentic work, about 7.7 GB as a Q2_0 file.
 - **Sarvam AI** (founded 2023, Bengaluru, India): Builds models for India's languages; released the Sarvam 30B and 105B mixture-of-experts models (March 2026, Apache 2.0), trained in India under the national IndiaAI mission.
 - **Swiss AI Initiative** (founded 2023, Lausanne and Zurich, Switzerland): A joint effort of EPFL, ETH Zurich and the national supercomputing centre CSCS; its Apertus models (2025) are fully open, with training data and recipes, under Apache 2.0.
 - **Yandex** (founded 1997, Moscow, Russia): Russia's largest search engine; published YandexGPT 5 Lite (8B) as open weights in 2025, while its flagship models (now Alice AI) remain proprietary.
@@ -54,6 +56,7 @@ The developer's best single model, the mean share over all its models, and the m
 | OpenAI | 2 | gpt-oss:20b (no-think) | 2025-08-04 | **77%** | 75% | 88% |
 | Google | 10 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **65%** | 51% | 86% |
 | Alibaba (Qwen) | 10 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 2026-04-21 | **62%** | 42% | 84% |
+| PrismML | 1 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **56%** | 56% | 56% |
 | Liquid AI | 2 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (think) | 2026-10-23 | **40%** | 21% | 40% |
 | Conway | 2 | underdog-saluki-27b:iq2-mix (no-think) | 2026-10-08 | **38%** | 19% | 38% |
 | Z.ai | 2 | glm-4.7-flash:latest (think) | 2026-01-19 | **34%** | 33% | 47% |

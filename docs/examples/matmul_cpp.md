@@ -154,6 +154,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | 37.3228 | ×50.55 | 10.6 | 2 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M (think) | local | 32.1330 | ×27.37 | 14.0 | 3 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think) | local | 29.6640 | ×20.34 | 49.2 | 1 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 27.6749 | ×24.83 | 35.0 | 4 |
 | gemma4:26b-a4b-it-qat (no-think) | local | 23.2264 | ×20.64 | 9.6 | 3 |
 | gemma4:latest (think) | local | 22.1222 | ×25.89 | 22.0 | 4 |
 | recursive/flint-v1.0:free (think) | cloud | 21.3830 | ×22.00 | 52.2 | 4 |

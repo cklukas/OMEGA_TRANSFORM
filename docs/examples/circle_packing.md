@@ -504,6 +504,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 | gemma4:12b-it-qat (no-think) | local | 2.16667 | ×1.45 | 5.8 | 2 |
 | gpt-oss:20b (think) | local | 2.16667 | ×1.45 | 2.1 | 1 |
 | gemma4:12b-it-qat (think) | local | 2.16667 | ×1.45 | 33.3 | 2 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 2.07631 | ×1.39 | 30.4 | 2 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | cloud | 2.07195 | ×1.39 | 7.6 | 12 |
 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | local | 2.06524 | ×1.39 | 27.0 | 2 |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | cloud | 2 | ×1.34 | 31.0 | 3 |
