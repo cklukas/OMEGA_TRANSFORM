@@ -50,11 +50,49 @@ jobs:
           sudo apt-get install -y --no-install-recommends bubblewrap clang g++
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Put LLVM first on PATH
-        # The image has LLVM and the Visual Studio Build Tools; other toolchains
-        # on PATH bring older clang builds.
+        # The image has Visual Studio's bundled LLVM and a standalone LLVM;
+        # MSVC's STL enforces a minimum Clang version (STL1000), so pick the
+        # first preinstalled clang++ that compiles against it, upgrading LLVM
+        # if none does.
         if: runner.os == 'Windows'
         shell: pwsh
-        run: Add-Content $env:GITHUB_PATH "C:\Program Files\LLVM\bin"
+        run: |
+          $candidates = @()
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) {
+            $vs = & $vswhere -latest -products * -property installationPath
+            if ($vs) {
+              $candidates += (Join-Path $vs "VC\Tools\Llvm\x64\bin")
+            }
+          }
+          $candidates += "C:\Program Files\LLVM\bin"
+
+          function Test-Clang($dir) {
+            $clang = Join-Path $dir "clang++.exe"
+            if (-not (Test-Path $clang)) { return $false }
+            $prev = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            try {
+              "#include <vector>`n" | & $clang -std=c++20 -x c++ -fsyntax-only - *> $null
+              return $LASTEXITCODE -eq 0
+            } finally {
+              $ErrorActionPreference = $prev
+            }
+          }
+
+          $chosen = $candidates | Where-Object { Test-Clang $_ } | Select-Object -First 1
+          if (-not $chosen) {
+            Write-Host "No preinstalled Clang matches the MSVC STL; upgrading LLVM via Chocolatey..."
+            choco install llvm --upgrade -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $chosen = "C:\Program Files\LLVM\bin"
+            if (-not (Test-Clang $chosen)) {
+              throw "Upgraded Clang at $chosen still cannot compile MSVC STL headers"
+            }
+          }
+          Add-Content $env:GITHUB_PATH $chosen
+          Write-Host "Using Clang from $chosen"
+          & (Join-Path $chosen "clang++.exe") --version
       - name: Sandbox
         run: python -m omega_transform sandbox
       - name: Tests
