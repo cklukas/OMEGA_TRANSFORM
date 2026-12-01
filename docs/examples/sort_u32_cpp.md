@@ -273,6 +273,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | underdog-saluki-27b:iq2-mix (no-think) | local | 27.9395 | ×1.30 | 34.7 | 2 |
 | qwen2.5-coder:7b (no-think) | local | 26.1112 | ×1.45 | 7.9 | 3 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 23.1454 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 22.0850 | ×1.00 | - | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M (think) | local | 21.9741 | ×1.01 | 8.8 | 1 |
 | qwen3.5:latest (think) | local | 21.8265 | ×1.00 | - | 0 |
 | richardyoung/frognano-4b-2609:latest (no-think) | local | 21.6144 | ×1.00 | - | 0 |

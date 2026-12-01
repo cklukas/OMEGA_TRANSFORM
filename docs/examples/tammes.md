@@ -260,3 +260,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | local | 3.20136 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m (no-think) | local | 3.20136 | ×1.00 | - | 0 |
 | underdog-saluki-27b:iq2-mix (think) | local | 3.20136 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 3.20136 | ×1.00 | - | 0 |

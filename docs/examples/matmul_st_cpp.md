@@ -197,6 +197,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 1.59606 | ×1.00 | - | 0 |
 | nemotron-3-nano:4b (think) | local | 1.52592 | ×1.00 | - | 0 |
 | underdog-saluki-27b:iq2-mix (think) | local | 1.49558 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 1.49153 | ×1.00 | - | 0 |
 | underdog-saluki-27b:iq2-mix (no-think) | local | 1.4541 | ×1.00 | - | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | local | 1.41454 | ×1.00 | - | 0 |
 | nemotron-3-nano:4b (no-think) | local | 1.39198 | ×1.00 | - | 0 |

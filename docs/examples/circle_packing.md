@@ -550,3 +550,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 | frob/sarvam:30b (think) | local | 1.4901 | ×1.00 | - | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 1.4901 | ×1.00 | - | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | local | 1.4901 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 1.4901 | ×1.00 | - | 0 |

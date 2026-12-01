@@ -10,7 +10,7 @@ Each country is represented by its best model in the [overall ranking](../benchm
 
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gpt-oss:20b (no-think) | 2025-08-04 | OpenAI | **77%** | – | 21 |
+| 1 | USA | gpt-oss:20b (no-think) | 2025-08-04 | OpenAI | **77%** | – | 22 |
 | 2 | China | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 2026-04-21 | Alibaba (Qwen) | **62%** | −19% | 12 |
 | 3 | India | frob/sarvam:30b (no-think) | 2026-03-03 | Sarvam AI | **33%** | −58% | 2 |
 | 4 | Japan | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | NII (LLM-jp) | **20%** | −74% | 2 |

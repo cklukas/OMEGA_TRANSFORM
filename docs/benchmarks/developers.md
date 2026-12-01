@@ -56,7 +56,7 @@ The developer's best single model, the mean share over all its models, and the m
 | OpenAI | 2 | gpt-oss:20b (no-think) | 2025-08-04 | **77%** | 75% | 88% |
 | Google | 10 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **65%** | 51% | 86% |
 | Alibaba (Qwen) | 10 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 2026-04-21 | **62%** | 42% | 84% |
-| PrismML | 1 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **56%** | 56% | 56% |
+| PrismML | 2 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **56%** | 36% | 56% |
 | Liquid AI | 2 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (think) | 2026-10-23 | **40%** | 21% | 40% |
 | Conway | 2 | underdog-saluki-27b:iq2-mix (no-think) | 2026-10-08 | **38%** | 19% | 38% |
 | Z.ai | 2 | glm-4.7-flash:latest (think) | 2026-01-19 | **34%** | 33% | 47% |

@@ -145,6 +145,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 | richardyoung/frognano-4b-2609:latest (think) | local | 5.40658 | ×1.00 | - | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (think) | local | 5.39561 | ×1.00 | - | 0 |
 | gemma4:latest (think) | local | 5.3948 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 5.38721 | ×1.00 | - | 0 |
 | glm-4.7-flash:latest (no-think) | local | 5.31132 | ×1.00 | - | 0 |
 | frob/sarvam:30b (no-think) | local | 5.30545 | ×1.00 | - | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M (think) | local | 5.29855 | ×1.00 | - | 0 |

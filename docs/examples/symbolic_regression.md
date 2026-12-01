@@ -583,3 +583,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | frob/sarvam:30b (no-think) | local | 0.31284 | ×1.00 | - | 0 |
 | xingchen-agi/xing4.0-29b-a4b:free (think) | cloud | 0.31284 | ×1.00 | - | 0 |
 | underdog-saluki-27b:iq2-mix (think) | local | 0.31284 | ×1.00 | - | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 0.31284 | ×1.00 | - | 0 |

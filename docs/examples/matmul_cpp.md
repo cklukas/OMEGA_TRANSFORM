@@ -176,6 +176,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | local | 1.30779 | ×1.11 | 4.6 | 1 |
 | gemma4:e2b (no-think) | local | 1.29868 | ×1.14 | 1.7 | 1 |
 | glm-4.7-flash:latest (no-think) | local | 1.27475 | ×1.11 | 17.6 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 (think) | local | 1.24995 | ×1.00 | - | 0 |
 | qwen3-coder:30b (no-think) | local | 1.19735 | ×1.00 | - | 0 |
 | underdog-saluki-27b:iq2-mix (no-think) | local | 1.19455 | ×1.00 | - | 0 |
 | nemotron-3-nano:4b (no-think) | local | 1.1709 | ×1.00 | - | 0 |
