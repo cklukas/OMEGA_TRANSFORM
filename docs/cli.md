@@ -90,7 +90,7 @@ omega replay [-h] [-n N] [--ids IDS [IDS ...]] [-m MODEL] [--think | --no-think]
 Compare Ollama models on the examples (long-running).
 
 ```text
-omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--minutes MINUTES] [--patience PATIENCE] [--think | --no-think] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--dry-run]
+omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--minutes MINUTES] [--patience PATIENCE] [--think | --no-think] [--mixed-think] [--escalate] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--dry-run]
 ```
 
 | Argument | Meaning |
@@ -102,6 +102,8 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 | `--minutes` | time limit per run (default 60) Default: `60.0`. |
 | `--patience` | end a run after this many model answers in a row without a new best at least 0.1%% better (default 15; 0 = only the time limit) Default: `15`. |
 | `--think / --no-think` | enable/disable model reasoning |
+| `--mixed-think` | answer without reasoning, except on stuck moments (with --escalate) and for a quarter of the answers from a top-3 parent; only models with a thinking mode |
+| `--escalate` | when the patience runs out, try reasoning, a bold rewrite and another branch (5 answers each) before ending the run |
 | `--out` | result JSON directory (commit it) Default: `bench/results`. |
 | `--runs` | full run directories (local) Default: `bench/runs`. |
 | `--report` | overview page regenerated after each run, with its sub-pages Default: `docs/benchmarks.md`. |

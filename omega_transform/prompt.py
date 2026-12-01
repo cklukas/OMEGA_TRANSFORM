@@ -136,7 +136,7 @@ def recurring_errors(attempts: list[Program], min_count: int = 2) -> list[tuple[
 @dataclass
 class Context:
     parent: Program
-    selection: str  # exploit | explore | best | repair
+    selection: str  # exploit | explore | best | repair | restart
     edit: str  # diff | rewrite
     style: str  # refine | bold | fix
     island: int
@@ -148,6 +148,8 @@ class Context:
     inspirations: list[Program] = field(default_factory=list)
     notes: str = ""
     lineage_scores: dict[str, float | None] = field(default_factory=dict)
+    #: set while the search escalates: how many answers in a row brought no progress
+    stuck: int = 0
 
 
 def fmt_score(s: float | None) -> str:
@@ -273,6 +275,12 @@ def build_messages(cfg: ProblemConfig, ctx: Context, char_budget: int) -> list[d
                      f"{head}\n```{lang}\n{par.code.rstrip()}\n```", False))
 
     instr = STYLES[ctx.style]
+    if ctx.stuck:
+        instr = (f"The search is stuck: the last {ctx.stuck} answers found no better program. "
+                 + ("This program comes from another branch than the best one: develop it "
+                    "further instead of returning to the leader's approach. "
+                    if ctx.selection == "restart" else "")
+                 + instr)
     fmt = DIFF_FORMAT if ctx.edit == "diff" else REWRITE_FORMAT.format(lang=lang)
     if cfg.search.sweep_budget > 0 and ctx.style != "fix":
         fmt += "\n\n" + SWEEP_FORMAT.format(decl=SWEEP_DECL.get(lang, SWEEP_DECL["cpp"]),

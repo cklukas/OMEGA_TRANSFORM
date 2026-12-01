@@ -113,3 +113,45 @@ every migration_interval: ring migration of island bests
 every insights_interval: notebook update
 ```
 
+## When the search is stuck
+
+`search.patience` ends a run after that many answers in a row without a new
+best (at least `min_gain` better). With `search.escalation` the run first tries
+something else, stage by stage, each for `escalation_patience` answers (5 by
+default):
+
+| Stage | What changes |
+|---|---|
+| `think` | The answers are written with the model's reasoning on, and stay so in the later stages |
+| `bold` | Every answer is asked for a substantially different approach, as a full rewrite |
+| `restart` | The parent is a strong program off the best program's branch, which the model is asked to develop further |
+
+The prompt also tells the model that the search is stuck and for how many
+answers. A new best ends the escalation: the search goes back to normal and
+the patience starts over, so an escalation can happen again later. The run
+stops only when every stage has had its answers without progress. An answer
+that was already being written when a stage began does not use up the
+stage's answers.
+
+```toml
+[search]
+patience = 15
+escalation = ["think", "bold", "restart"]
+escalation_patience = 5
+```
+
+## Reasoning only where it pays off
+
+Reasoning ("thinking") makes answers better but much slower: a slow model
+writes only a few answers per hour. `search.think_mode = "mixed"` answers
+without reasoning by default and turns it on only:
+
+- in the `think` escalation stage and after it (see above), and
+- for a share of the answers whose parent is one of the three best programs
+  (`think_ratio`, 0.25 by default).
+
+`think_mode = "fixed"` (the default) uses `llm.think` for every answer. Each
+answer's reasoning flag is stored with its call (`llm_calls.think`), and the
+benchmark results count the answers written with reasoning and the new bests
+among them.
+

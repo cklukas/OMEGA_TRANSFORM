@@ -50,9 +50,14 @@ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS llm_calls(
   program_id TEXT, created REAL, model TEXT, total_seconds REAL, load_seconds REAL,
   prompt_tokens INTEGER, prompt_seconds REAL, gen_tokens INTEGER, gen_seconds REAL,
-  stopped INTEGER, cost_usd REAL, provider TEXT);
+  stopped INTEGER, cost_usd REAL, provider TEXT, think INTEGER);
 CREATE TABLE IF NOT EXISTS solutions(program_id TEXT PRIMARY KEY, data TEXT);
 """
+
+def _flag(v: bool | None) -> int | None:
+    """A reasoning flag for SQLite: 1, 0, or NULL for the model's default."""
+    return None if v is None else int(bool(v))
+
 
 # A drawable solution larger than this (as JSON) is not stored.
 MAX_SOLUTION_CHARS = 200_000
@@ -135,7 +140,7 @@ class Database:
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
         cols = {r[1] for r in self.conn.execute("PRAGMA table_info(llm_calls)")}
-        for col, kind in (("cost_usd", "REAL"), ("provider", "TEXT")):
+        for col, kind in (("cost_usd", "REAL"), ("provider", "TEXT"), ("think", "INTEGER")):
             if col not in cols:  # run databases from before these columns existed
                 self.conn.execute(f"ALTER TABLE llm_calls ADD COLUMN {col} {kind}")
 
@@ -319,10 +324,11 @@ class Database:
             self.conn.execute(
                 "INSERT INTO llm_calls(program_id, created, model, total_seconds, load_seconds, "
                 "prompt_tokens, prompt_seconds, gen_tokens, gen_seconds, stopped, cost_usd, "
-                "provider) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                "provider, think) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (program_id, time.time(), st.model, st.total_seconds, st.load_seconds,
                  st.prompt_tokens, st.prompt_seconds, st.gen_tokens, st.gen_seconds,
-                 int(st.stopped), getattr(st, "cost_usd", 0.0), getattr(st, "provider", "")))
+                 int(st.stopped), getattr(st, "cost_usd", 0.0), getattr(st, "provider", ""),
+                 _flag(getattr(st, "think", None))))
 
     def calls(self) -> list[dict]:
         return [dict(r) for r in self._q("SELECT * FROM llm_calls ORDER BY created")]

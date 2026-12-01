@@ -303,7 +303,10 @@ class BenchResult:
     schema: int
     example: str
     model: str
-    variant: str  # "think", "no-think" or "default": the model's reasoning mode
+    #: the model's reasoning mode: "think", "no-think", "mixed" (reasoning only on stuck
+    #: moments and some top-3 parents) or "default"; "+escalate" when the run escalated
+    #: instead of stopping at its patience (search.escalation)
+    variant: str
     model_size_gb: float
     model_params: str
     started: str
@@ -354,6 +357,21 @@ class BenchResult:
     stopped_calls: int = 0
     provider: str = "ollama"
     cost_usd: float = 0.0  # what the run's model requests cost (OpenRouter); 0 for local models
+    #: model answers written with reasoning on, and the new bests among them
+    think_calls: int = 0
+    think_improvements: int = 0
+    #: what the escalation did: [{minutes, stage, event: "start" or "progress"}, ...]
+    escalations: list = field(default_factory=list)
+
+
+#: escalation stages of a benchmark run with --escalate
+ESCALATION = ["think", "bold", "restart"]
+
+
+def variant_name(think: bool | str | None, escalate: bool = False) -> str:
+    """The name a run's reasoning mode is recorded under."""
+    base = {True: "think", False: "no-think", "mixed": "mixed"}.get(think, "default")
+    return base + ("+escalate" if escalate else "")
 
 
 def summarize(db: Database) -> dict:
@@ -376,8 +394,24 @@ def summarize(db: Database) -> dict:
                 improvements += 1
             best, best_prog = p.score, p
             progress.append([round((p.created - t0) / 60, 2), p.score])
+    think = {c["program_id"]: c.get("think") for c in db.calls()}
+
+    def reasoned(p) -> bool:
+        # A sweep's winner came from the answer of the program the sweep started from.
+        return bool(think.get(p.id) or (p.mode.startswith("sweep/") and think.get(p.parent_id)))
+
+    bests = [p for p in sorted(progs, key=lambda p: p.created) if p.ok]
+    new_bests, top = [], None
+    for p in bests:
+        if top is None or p.score > top:
+            if top is not None:
+                new_bests.append(p)
+            top = p.score
     initial = root.score if root else None
     return {
+        "think_calls": sum(1 for v in think.values() if v),
+        "think_improvements": sum(1 for p in new_bests if reasoned(p)),
+        "escalations": json.loads(db.meta("escalations") or "[]"),
         "initial_score": initial,
         "best_score": best,
         "improvement": (best / initial) if best and initial else None,
@@ -421,18 +455,24 @@ def slug(text: str) -> str:
 
 
 def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir: Path,
-              runs_dir: Path, log=print, think: bool | None = False, patience: int = 15,
+              runs_dir: Path, log=print, think: bool | str | None = False, patience: int = 15,
               reserve_gb: float = 6.0, measured: dict[str, float] | None = None,
-              max_cost_usd: float = 1.0, wait_ram_minutes: float = 0.0) -> list[Path]:
+              max_cost_usd: float = 1.0, wait_ram_minutes: float = 0.0,
+              escalate: bool = False) -> list[Path]:
+    """``think``: True, False, None (the model's default) or "mixed" (no reasoning,
+    except on stuck moments and some top-3 parents). ``escalate``: when patience runs
+    out, try thinking, a bold rewrite and another branch before stopping."""
     from .engine import Engine
 
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    variant = {True: "think", False: "no-think"}.get(think, "default")
+    mixed = think == "mixed"
+    variant = variant_name(think, escalate)
     for ex in examples:
         for m in models:
-            if think and "thinking" not in (m.get("capabilities") or []):
+            can_think = "thinking" in (m.get("capabilities") or [])
+            if think and not can_think:
                 log(f"=== skipping {m['name']}: no thinking mode")
                 continue
             remote = m.get("provider", "ollama") != "ollama"
@@ -451,7 +491,10 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
             cfg.llm.models = [ModelSpec(m["name"], provider=m.get("provider"))]
             cfg.llm.max_cost_usd = max_cost_usd if remote else 0.0
             cfg.llm.insights_model = None
-            cfg.llm.think = think
+            cfg.llm.think = False if mixed else think
+            cfg.search.think_mode = "mixed" if mixed else "fixed"
+            cfg.search.escalation = [x for x in ESCALATION if x != "think" or can_think] \
+                if escalate else []
             cfg.search.max_minutes = minutes
             cfg.search.patience = patience
             cfg.search.iterations = 100_000
@@ -467,7 +510,11 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
                 started=time.strftime("%Y-%m-%dT%H:%M:%S"), minutes_budget=minutes,
                 patience=patience, wall_minutes=0.0, omega_version=__version__,
                 omega_commit=git_commit(Path(__file__).parent), machine=machine_info(),
-                settings={"think": think, "islands": cfg.search.islands,
+                settings={"think": think, "think_mode": cfg.search.think_mode,
+                          "think_ratio": cfg.search.think_ratio,
+                          "escalation": cfg.search.escalation,
+                          "escalation_patience": cfg.search.escalation_patience,
+                          "islands": cfg.search.islands,
                           "llm_concurrency": cfg.llm.concurrency,
                           "eval_concurrency": cfg.evaluator.concurrency,
                           "sweep_budget": cfg.search.sweep_budget,

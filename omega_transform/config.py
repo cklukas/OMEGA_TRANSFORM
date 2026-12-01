@@ -132,6 +132,16 @@ class SearchConfig:
     journal_lines: int = 12  # recent attempts shown per prompt
     insights_interval: int = 20  # completed evaluations between lessons-notebook updates; 0 = off
     sweep_budget: int = 16  # max engine-run variants per LLM-proposed SWEEP; 0 = sweeps off
+    #: what to try, in this order, when patience runs out, before the run stops:
+    #: "think" (answers with reasoning), "bold" (a different approach, written as a
+    #: full rewrite), "restart" (continue from a strong program off the best's branch);
+    #: each gets escalation_patience answers; a new best returns to the normal search
+    escalation: list[str] = field(default_factory=list)
+    escalation_patience: int = 5  # answers per escalation stage without progress
+    #: "fixed": every answer uses llm.think; "mixed": answers without reasoning, except
+    #: in the "think" escalation stage and, with think_ratio, from a top-3 parent
+    think_mode: str = "fixed"
+    think_ratio: float = 0.25  # mixed mode: share of top-3 parents answered with reasoning
     seed: int = 0  # random seed of the search decisions
     #: MAP-Elites axes; a program competes only with programs in its own cell
     features: list[Feature] = field(
@@ -191,6 +201,21 @@ def _build(cls, data: Any):
     return cls(**kwargs)
 
 
+ESCALATION_STAGES = ("think", "bold", "restart")
+
+
+def check_search(s: SearchConfig) -> None:
+    """Reject escalation stages and reasoning modes the engine does not know."""
+    unknown = [x for x in s.escalation if x not in ESCALATION_STAGES]
+    if unknown:
+        raise ValueError(f"search.escalation: unknown stage(s) {', '.join(unknown)} "
+                         f"(known: {', '.join(ESCALATION_STAGES)})")
+    if len(set(s.escalation)) != len(s.escalation):
+        raise ValueError("search.escalation: a stage is listed twice")
+    if s.think_mode not in ("fixed", "mixed"):
+        raise ValueError(f"search.think_mode must be \"fixed\" or \"mixed\", not {s.think_mode!r}")
+
+
 def load_config(path: str | os.PathLike) -> ProblemConfig:
     p = Path(path)
     if p.is_dir():
@@ -212,6 +237,7 @@ def load_config(path: str | os.PathLike) -> ProblemConfig:
         raise ValueError("evaluator.compile and evaluator.link go together")
     if cfg.evaluator.exports and not cfg.evaluator.compile:
         raise ValueError("evaluator.exports needs separate compilation (compile and link)")
+    check_search(cfg.search)
     if cfg.language in ("cpp", "c++", "c") and not cfg.evaluator.build \
             and not cfg.evaluator.compile:
         cxx = shutil.which("clang++") or shutil.which("g++") or "c++"

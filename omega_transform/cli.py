@@ -203,7 +203,7 @@ def cmd_replay(a) -> int:
 
 def cmd_bench(a) -> int:
     """Run every example with every selected model and record comparable results."""
-    from .bench import installed_models, run_bench
+    from .bench import installed_models, run_bench, variant_name
     from .config import LLMConfig
     from .report import write_report
 
@@ -231,7 +231,8 @@ def cmd_bench(a) -> int:
     models = [m for m in models if m["name"] not in set(a.exclude or [])]
     if skipped:
         print(f"skipping models above {a.max_size_gb:g} GB: {', '.join(skipped)}")
-    if a.think:
+    think = "mixed" if a.mixed_think else a.think
+    if think:
         no_think = [m["name"] for m in models if "thinking" not in (m.get("capabilities") or [])]
         models = [m for m in models if m["name"] not in no_think]
         if no_think:
@@ -248,7 +249,8 @@ def cmd_bench(a) -> int:
     examples = [Path(e) for e in a.examples]
     hours = len(models) * len(examples) * a.minutes / 60
     print(f"{len(models)} models x {len(examples)} examples x at most {a.minutes:g} min "
-          f"(patience {a.patience}) = at most {hours:.1f} h:\n  "
+          f"(patience {a.patience}{', escalating' if a.escalate else ''}, reasoning "
+          f"{variant_name(think, a.escalate)}) = at most {hours:.1f} h:\n  "
           + "\n  ".join(m["name"] for m in models))
     if a.dry_run:
         return 0
@@ -262,15 +264,15 @@ def cmd_bench(a) -> int:
         from .bench import finished_runs
         from .config import load_config
         done = finished_runs(out)
-        variant = {True: "think", False: "no-think"}.get(a.think, "default")
+    variant = variant_name(think, a.escalate)
     for ex in examples:
         name = load_config(ex).name if done else ""
         for m in models:
             if (name, m["name"], variant if done else "") in done:
                 log(f"=== skipping {m['name']} on {name}: a result exists in {out}")
                 continue
-            run_bench([ex], [m], a.minutes, out, Path(a.runs), log=log, think=a.think,
-                      patience=a.patience,
+            run_bench([ex], [m], a.minutes, out, Path(a.runs), log=log, think=think,
+                      patience=a.patience, escalate=a.escalate,
                       reserve_gb=a.reserve_gb, measured=measured, max_cost_usd=a.max_cost_usd,
                       wait_ram_minutes=a.wait_ram_minutes)
             if a.report:
@@ -512,6 +514,13 @@ def build_parser() -> argparse.ArgumentParser:
                          "best at least 0.1%% better (default 15; 0 = only the time limit)")
     bn.add_argument("--think", action=argparse.BooleanOptionalAction, default=False,
                     help="enable/disable model reasoning")
+    bn.add_argument("--mixed-think", action="store_true",
+                    help="answer without reasoning, except on stuck moments (with --escalate) "
+                         "and for a quarter of the answers from a top-3 parent; only models "
+                         "with a thinking mode")
+    bn.add_argument("--escalate", action="store_true",
+                    help="when the patience runs out, try reasoning, a bold rewrite and "
+                         "another branch (5 answers each) before ending the run")
     bn.add_argument("--out", default="bench/results", help="result JSON directory (commit it)")
     bn.add_argument("--runs", default="bench/runs", help="full run directories (local)")
     bn.add_argument("--report", default="docs/benchmarks.md",

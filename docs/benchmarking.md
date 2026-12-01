@@ -144,6 +144,8 @@ Useful options:
 | `--patience 15` | End a run after this many answers in a row without progress; 0 = time limit only |
 | `--examples DIR …` | Problem directories (default: circle packing and the single-threaded matmul, whose CPU-time score stays comparable on a busy machine) |
 | `--think` | Enable the reasoning mode of models that support it |
+| `--escalate` | When the patience runs out, try reasoning, a bold rewrite and another branch (5 answers each) before ending the run; the variant gets `+escalate` (see [When the search is stuck](how-it-works.md#when-the-search-is-stuck)) |
+| `--mixed-think` | Answer without reasoning, except on stuck moments and for a quarter of the answers from a top-3 parent; variant `mixed` (see [Reasoning only where it pays off](how-it-works.md#reasoning-only-where-it-pays-off)) |
 
 Tags that point to the same weights (same digest) run only once. A model that
 fails to load is recorded as failed and the benchmark continues.
@@ -163,6 +165,9 @@ Each run writes `bench/results/<time>_<example>_<model>.json` with:
 - the outcome of every answer (valid, edit not applicable, compile error,
   crash, timeout, runaway answer stopped);
 - the best score over time, the number of new bests, and the best idea;
+- the answers written with reasoning and the new bests among them
+  (`think_calls`, `think_improvements`), and what the escalation did
+  (`escalations`: when each stage began and which one found a new best);
 - how the best program came about: its ancestry from the initial program on
   (minute, score, outcome, kind of change and idea per step), and its diff
   to the initial program;

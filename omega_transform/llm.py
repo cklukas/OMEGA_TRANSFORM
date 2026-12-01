@@ -37,10 +37,11 @@ class TimeUp(LLMError):
 class LLM(Protocol):
     def complete(self, messages: Messages, rng: random.Random,
                  model: str | None = None, max_chars: int = 0,
-                 deadline: float | None = None) -> tuple[str, str]:
+                 deadline: float | None = None, think: bool | None = None) -> tuple[str, str]:
         """Return (response text, model name used). At ``deadline`` (a
         ``time.monotonic()`` value) an answer still being written is abandoned
-        with ``TimeUp``."""
+        with ``TimeUp``. ``think`` turns reasoning on or off for this request;
+        None keeps the configured ``llm.think``."""
         ...
 
 
@@ -164,6 +165,7 @@ class CallStats:
     stopped: bool = False  # runaway answer cut off
     cost_usd: float = 0.0  # as reported by the provider (OpenRouter); 0 for local models
     provider: str = "ollama"
+    think: bool | None = None  # the reasoning flag the request was sent with; None = model default
 
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
@@ -225,9 +227,10 @@ class Ensemble:
 
     def complete(self, messages: Messages, rng: random.Random,
                  model: str | None = None, max_chars: int = 0,
-                 deadline: float | None = None) -> tuple[str, str]:
+                 deadline: float | None = None, think: bool | None = None) -> tuple[str, str]:
         """``max_chars`` > 0 stops a runaway answer early (streamed; the server is told);
-        so does ``deadline``, with ``TimeUp``."""
+        so does ``deadline``, with ``TimeUp``. ``think`` switches reasoning on or off for
+        this request; None keeps ``llm.think``."""
         spec = self.pick(rng)
         if model is not None:
             spec = next((s for s in self.cfg.models if s.name == model), None) or \
@@ -235,11 +238,12 @@ class Ensemble:
         name = spec.name
         provider = provider_of(spec, self.cfg)
         base = base_url_of(spec, self.cfg)
-        self._local.stats = CallStats(name, provider=provider)
+        think = self.cfg.think if think is None else think
+        self._local.stats = CallStats(name, provider=provider, think=think)
         t_start = time.monotonic()
         try:
             return self._complete(messages, spec, name, provider, base, max_chars, model, t_start,
-                                  deadline)
+                                  deadline, think)
         finally:
             # Failed requests cost time too; record it.
             if not self._local.stats.total_seconds:
@@ -247,7 +251,7 @@ class Ensemble:
 
     def _complete(self, messages: Messages, spec, name: str, provider: str, base: str,
                   max_chars: int, model: str | None, t_start: float,
-                  deadline: float | None = None) -> tuple[str, str]:
+                  deadline: float | None = None, think: bool | None = None) -> tuple[str, str]:
         temp = spec.temperature if (spec.temperature is not None and model is None) \
             else self.cfg.temperature
         last: Exception | None = None
@@ -255,9 +259,10 @@ class Ensemble:
             self._check_deadline(name, deadline)
             try:
                 if provider == "ollama":
-                    text = self._ollama(messages, name, temp, max_chars, base, deadline)
+                    text = self._ollama(messages, name, temp, max_chars, base, deadline, think)
                 elif provider in ("openai", "openrouter"):
-                    text = self._openai(messages, name, temp, max_chars, base, provider, deadline)
+                    text = self._openai(messages, name, temp, max_chars, base, provider, deadline,
+                                        think)
                 else:
                     raise LLMError(f"unknown provider {provider!r}")
                 self._local.stats.total_seconds = time.monotonic() - t_start
@@ -317,7 +322,8 @@ class Ensemble:
             raise Runaway("the answer started repeating itself", "".join(parts))
 
     def _ollama(self, messages: Messages, model: str, temp: float, max_chars: int = 0,
-                base: str | None = None, deadline: float | None = None) -> str:
+                base: str | None = None, deadline: float | None = None,
+                think: bool | None = None) -> str:
         body = {
             "model": model, "messages": messages, "stream": True,
             "keep_alive": self.cfg.keep_alive,
@@ -325,8 +331,8 @@ class Ensemble:
             "options": {"temperature": temp, "num_ctx": self.cfg.num_ctx,
                         "num_predict": self.cfg.max_tokens},
         }
-        if self.cfg.think is not None:
-            body["think"] = self.cfg.think
+        if think is not None:
+            body["think"] = think
         parts: list[str] = []
         thinking = 0
         for line in _stream_lines(f"{base or self.base}/api/chat", body, self._wait(deadline)):
@@ -358,7 +364,7 @@ class Ensemble:
 
     def _openai(self, messages: Messages, model: str, temp: float, max_chars: int = 0,
                 base: str | None = None, provider: str = "openai",
-                deadline: float | None = None) -> str:
+                deadline: float | None = None, think: bool | None = None) -> str:
         """OpenAI-compatible chat completions, streamed (also OpenRouter)."""
         if provider == "openrouter":
             key = openrouter_key(self.cfg)
@@ -377,8 +383,8 @@ class Ensemble:
         if provider == "openrouter":
             headers["X-Title"] = "OMEGA TRANSFORM"
             body["usage"] = {"include": True}  # report the cost of the request
-            if self.cfg.think is not None:
-                body["reasoning"] = {"enabled": bool(self.cfg.think)}
+            if think is not None:
+                body["reasoning"] = {"enabled": bool(think)}
         st = self._local.stats
         parts: list[str] = []
         reasoning = 0
@@ -495,7 +501,7 @@ class ScriptedLLM:
 
     def complete(self, messages: Messages, rng: random.Random,
                  model: str | None = None, max_chars: int = 0,
-                 deadline: float | None = None) -> tuple[str, str]:
+                 deadline: float | None = None, think: bool | None = None) -> tuple[str, str]:
         return self.fn(messages), self.name
 
     def check(self, reserve_gb: float = 0.0, measured=None) -> list[str]:

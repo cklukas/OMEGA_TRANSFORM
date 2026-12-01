@@ -120,6 +120,10 @@ The evolutionary search.
 | `journal_lines` | int | `12` | recent attempts shown per prompt |
 | `insights_interval` | int | `20` | completed evaluations between lessons-notebook updates; 0 = off |
 | `sweep_budget` | int | `16` | max engine-run variants per LLM-proposed SWEEP; 0 = sweeps off |
+| `escalation` | list of strings | `[]` | what to try, in this order, when patience runs out, before the run stops: "think" (answers with reasoning), "bold" (a different approach, written as a full rewrite), "restart" (continue from a strong program off the best's branch); each gets escalation_patience answers; a new best returns to the normal search |
+| `escalation_patience` | int | `5` | answers per escalation stage without progress |
+| `think_mode` | str | `"fixed"` | "fixed": every answer uses llm.think; "mixed": answers without reasoning, except in the "think" escalation stage and, with think_ratio, from a top-3 parent |
+| `think_ratio` | float | `0.25` | mixed mode: share of top-3 parents answered with reasoning |
 | `seed` | int | `0` | random seed of the search decisions |
 | `features` | list[feature] | `code_size` | MAP-Elites axes; a program competes only with programs in its own cell |
 

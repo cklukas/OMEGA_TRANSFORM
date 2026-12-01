@@ -13,6 +13,7 @@ the search progresses at the same rate.
 """
 from __future__ import annotations
 
+import json
 import random
 import threading
 import time
@@ -87,6 +88,19 @@ class Engine:
         self._deadline: float | None = None
         self._llm_failures = 0
         self._since_progress = 0  # answers since the last new best that counted as progress
+        self._stuck = 0  # answers without progress since the escalation began
+        #: escalation stages of this run, in order; "think" is left out where every answer
+        #: already reasons
+        self._stages = [x for x in self.s.escalation
+                        if not (x == "think" and self.s.think_mode == "fixed"
+                                and cfg.llm.think is True)]
+        self._stage = 0  # 0 = normal search; k = the k-th escalation stage is active
+        #: counts stage changes; an answer requested before the latest change does not
+        #: use up the answers of the current stage (the next request starts while the
+        #: previous answer is still being evaluated)
+        self._epoch = 0
+        self._epoch_of: dict[str, int] = {}
+        self._escalations: list[dict] = []  # what the escalation did, for the results
         #: why the last run ended: "time limit", "no progress", "iterations", "target score",
         #: "cost limit", "model errors" or "interrupted"
         self.stop_reason = ""
@@ -164,12 +178,36 @@ class Engine:
                         for k, v in list(p.metrics.items())[:6])
 
     # ----------------------------------------------------------- one step
+    def _stage_name(self) -> str:
+        return self._stages[self._stage - 1] if self._stage else ""
+
+    def _restart_parent(self, rng: random.Random) -> Program | None:
+        """A strong program that is not on the path to the best one."""
+        best = self.db.best()
+        if best is None:
+            return None
+        path = {p.id for p in self.db.lineage(best.id, limit=500)}
+        off = [p for p in self.db.top(12) if p.id not in path and p.code_hash != best.code_hash]
+        if not off:
+            off = sorted((p for i in range(self.s.islands) for p in self.db.island_elites(i)
+                          if p.id not in path and p.code_hash != best.code_hash),
+                         key=lambda p: -p.score)
+        return rng.choice(off[:4]) if off else None
+
     def build_context(self, island: int, rng: random.Random) -> Context:
         db, s = self.db, self.s
-        parent, selection = db.sample_parent(island, rng, s.exploit_ratio, s.explore_ratio,
-                                             s.repair_ratio)
+        stage = self._stage_name()
+        restart = self._restart_parent(rng) if stage == "restart" else None
+        if restart is not None:
+            parent, selection = restart, "restart"
+        else:
+            # An escalation spends its few answers on new attempts, not on repairs.
+            parent, selection = db.sample_parent(island, rng, s.exploit_ratio, s.explore_ratio,
+                                                 0.0 if stage else s.repair_ratio)
         style = "fix" if selection == "repair" else self.policy.style(rng)
         edit = self.policy.edit(rng)
+        if stage == "bold":
+            style, edit = "bold", "rewrite"
         lineage = db.lineage(parent.id, limit=10)
         children = db.children(parent.id)[-10:]
         recent = db.recent(island, s.journal_lines, exclude_parent=parent.id)
@@ -186,7 +224,23 @@ class Engine:
             lineage=lineage, children=children, recent=recent,
             errors=recurring_errors(window),
             leaders=db.top(5), lineage_scores=scores, notes=db.latest_note(),
-            inspirations=db.sample_inspirations(parent, island, s.num_inspirations, rng))
+            inspirations=db.sample_inspirations(parent, island, s.num_inspirations, rng),
+            stuck=self._stuck if stage else 0)
+
+    def _think_for(self, ctx: Context, rng: random.Random) -> bool | None:
+        """Reasoning for this answer: True or False, or None for the configured llm.think.
+
+        From the "think" escalation stage on, answers reason. In "mixed" mode the
+        others do not, except a share (think_ratio) of those from a top-3 parent."""
+        thinking = "think" in self._stages[:self._stage]
+        if self.s.think_mode == "mixed":
+            if thinking:
+                return True
+            if ctx.selection in ("retry", "repair"):
+                return False
+            top = {p.id for p in self.db.top(3)}
+            return ctx.parent.id in top and rng.random() < self.s.think_ratio
+        return True if thinking and self.cfg.llm.think is not True else None
 
     def fix_context(self, failed: Program, rng: random.Random) -> Context:
         """Context for an immediate retry: the failed program becomes the parent."""
@@ -245,10 +299,14 @@ class Engine:
             child = Program(id=pid, code=parent.code, parent_id=parent.id, island=island,
                             generation=parent.generation + 1, iteration=it,
                             mode=f"{ctx.selection}/{ctx.edit}/{ctx.style}")
+            think = self._think_for(ctx, rng)
+            extra = {} if think is None else {"think": think}
+            with self._lock:
+                self._epoch_of[pid] = self._epoch
             t0 = time.monotonic()
             try:
                 text, model = self.llm.complete(messages, rng, max_chars=self._answer_budget(parent),
-                                                deadline=self._deadline)
+                                                deadline=self._deadline, **extra)
             except TimeUp as e:
                 # The time limit came mid-answer: the run is over, and the cut-off
                 # answer is not the model's failure, so it is not recorded.
@@ -430,13 +488,8 @@ class Engine:
                          f"({child.feedback[:120]})")
                 self._halt("model errors")
             best_before = self.db.best()
-            self._since_progress = 0 if self._progress(child, best_before) \
-                else self._since_progress + 1
-            if self.s.patience and self._since_progress >= self.s.patience \
-                    and not self._stop.is_set():
-                self.log(f"stopping: {self._since_progress} answers in a row without a new "
-                         f"best that is at least {self.s.min_gain:.1%} better")
-                self._halt("no progress")
+            self._patience(self._progress(child, best_before),
+                           self._epoch_of.pop(child.id, self._epoch) == self._epoch)
             self.db.add(child)
             done = self.stats.iterations_done = self.stats.iterations_done + 1
             new_best = child.ok and best_before is not None and child.score > best_before.score
@@ -463,6 +516,51 @@ class Engine:
             self.log(f"target score {t} reached")
             self._halt("target score")
         return child
+
+    def _minutes(self) -> float:
+        return round((time.time() - self.stats.started) / 60, 2)
+
+    def _patience(self, progress: bool, current: bool = True) -> None:
+        """Count answers without progress; when patience runs out, escalate to the next
+        stage, or stop once every stage has had its answers (called under the lock).
+        ``current``: the answer was requested under the current stage; an older one
+        still counts as progress, but not against the stage's answers."""
+        if progress:
+            if self._stage:
+                stage = self._stage_name()
+                self.log(f"  escalation '{stage}' found a new best: back to the normal search")
+                self._escalations.append({"minutes": self._minutes(), "stage": stage,
+                                          "event": "progress"})
+                self.db.set_meta("escalations", json.dumps(self._escalations))
+                self._stage = 0
+            self._since_progress = self._stuck = 0
+            self._epoch += 1
+            return
+        if not current and self._stages:
+            return  # without escalation every answer counts, as it always did
+        self._since_progress += 1
+        if self._stage:
+            self._stuck += 1
+        limit = self.s.escalation_patience if self._stage else self.s.patience
+        if not self.s.patience or self._since_progress < limit or self._stop.is_set():
+            return
+        if self._stage < len(self._stages):
+            if not self._stage:
+                self._stuck = self._since_progress
+            self._stage += 1
+            self._epoch += 1
+            self._since_progress = 0
+            stage = self._stage_name()
+            self.log(f"  no progress for {self._stuck} answers: escalating to '{stage}' for "
+                     f"{self.s.escalation_patience} answers")
+            self._escalations.append({"minutes": self._minutes(), "stage": stage,
+                                      "event": "start"})
+            self.db.set_meta("escalations", json.dumps(self._escalations))
+            return
+        tried = f" (escalation tried: {', '.join(self._stages)})" if self._stages else ""
+        self.log(f"stopping: {self._stuck or self._since_progress} answers in a row without a "
+                 f"new best that is at least {self.s.min_gain:.1%} better{tried}")
+        self._halt("no progress")
 
     def _update_insights(self) -> None:
         if not self._insights_busy.acquire(blocking=False):
@@ -498,7 +596,9 @@ class Engine:
         end_it = start_it + total
         self.stats = RunStats(started=time.time())
         self._deadline = time.monotonic() + self.s.max_minutes * 60 if self.s.max_minutes else None
-        self._since_progress = 0
+        self._since_progress = self._stuck = self._stage = 0
+        self._escalations = []
+        self._epoch_of.clear()
         self.stop_reason = ""
         self._stop.clear()
         counter = iter(range(start_it, end_it))
