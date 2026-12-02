@@ -153,9 +153,11 @@ class ConfigTest(unittest.TestCase):
         check_search(SearchConfig(escalation=["restart", "think"], think_mode="mixed"))
 
     def test_variant_names(self):
+        # Escalating is the benchmark's standard (version 5) and is not named.
         self.assertEqual(variant_name(False), "no-think")
-        self.assertEqual(variant_name(True, escalate=True), "think+escalate")
-        self.assertEqual(variant_name("mixed", escalate=True), "mixed+escalate")
+        self.assertEqual(variant_name(True), "think")
+        self.assertEqual(variant_name(False, escalate=False), "no-think+no-escalate")
+        self.assertEqual(variant_name("mixed"), "mixed")
         self.assertEqual(variant_name(None), "default")
 
 

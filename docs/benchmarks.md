@@ -6,8 +6,11 @@
 
 Each row is one OMEGA TRANSFORM search with the same budget and settings, with
 only the model changed: at most 60 minutes, ended earlier once 15 model answers
-in a row brought no new best that is at least 0.1% better, and the same token
-limits per answer with and without reasoning, for local and cloud models alike.
+in a row brought no new best that is at least 0.1% better and an escalation
+(answers with reasoning, a bold rewrite, another branch, 5 answers each) found
+none either, and the same token limits per answer, for local and cloud models
+alike. Every model runs without reasoning; the escalation turns it on when a
+run is stuck.
 A run counts with the best score it had at 60 minutes, even where a slow
 model's last answer ended later.
 The numbers come from the committed result files in `bench/results/`; rerun
@@ -19,145 +22,4 @@ show their mean and spread, and the ranking ties models whose ranges overlap.
 Timing-based scores (the C++ examples) depend on the machine and on what else
 it was doing, so machines are compared through their own shares only.
 
-## Pages
-
-| Page | What it shows |
-|---|---|
-| [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
-| [Models by country](benchmarks/countries.md) | the best model of each country |
-| [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
-| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [circle_packing_26](benchmarks/circle_packing_26.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [feature_engineering](benchmarks/feature_engineering.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [heilbronn_13](benchmarks/heilbronn_13.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [log_compressor](benchmarks/log_compressor.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [matmul_f32](benchmarks/matmul_f32.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [max_cut](benchmarks/max_cut.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [symbolic_regression](benchmarks/symbolic_regression.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [tammes_30](benchmarks/tammes_30.md) | 56 models on this example: scores, speed, memory and progress over time |
-| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 56 models on this example: scores, speed, memory and progress over time |
-
-Machines: **i7-8700K**: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 1 runs; **i7-8700K + 2x GTX 1080 Ti**: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB, 839 runs.
-
-## Overall ranking
-
-Scores of different examples cannot be added up (a matrix multiply gains ×80, a route heuristic ×1.1), so every example is weighted equally: per example, each run's gain over the starting program is divided by the best **mean** gain of any model of its group there, so that one lucky run does not set the bar. A model's **share** is the mean over its runs and then over the examples (100% = the best model on every example, 0% = no gain; a run whose model never answered counts as 0%). Where models were run more than once, ± is the standard error of the share from the spread between repeated runs; in the table of all machines, a model's results on several machines count as such repeats. Ties: going down the table, a model whose range (share ± standard error) reaches the range of the first model of the current tie group gets that model's rank, marked =; without repeated runs only equal shares tie. The geometric mean of the improvement factors, the examples won, the examples without any gain and the number of runs (failed ones in brackets) are shown alongside. Only models with results on at least three quarters of the examples are ranked; the others follow without a rank. The same ranking is grouped [by developer](benchmarks/developers.md) and [by country](benchmarks/countries.md) on pages of their own. Released is the model's original publication on Hugging Face, or OpenRouter's listing date.
-
-### Local models
-
-| # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
-|--:|---|---|--:|--:|--:|--:|--:|--:|
-| 1 | gpt-oss:20b (no-think) | 2025-08-04 | **77%** | ×2.98 | 2 | 0 | 15 | 15 |
-| 2 | gpt-oss:20b (think) | 2025-08-04 | **74%** | ×2.82 | 3 | 0 | 15 | 15 |
-| 3 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **65%** | ×2.66 | 0 | 1 | 15 | 15 |
-| 4 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 2026-04-21 | **62%** | ×2.05 | 3 | 2 | 15 | 15 |
-| 5 | gemma4:26b-a4b-it-qat (no-think) | 2026-03-11 | **62%** | ×2.72 | 1 | 1 | 15 | 15 |
-| 6 | gemma4:26b-a4b-it-qat (think) | 2026-03-11 | **61%** | ×2.11 | 2 | 2 | 15 (1 failed) | 15 |
-| 7 | gemma4:latest (no-think) | 2026-03-02 | **59%** | ×2.80 | 1 | 2 | 15 | 15 |
-| 8 | gemma4:12b-it-qat (think) | 2026-05-23 | **57%** | ×1.87 | 0 | 4 | 15 (1 failed) | 15 |
-| 9 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **56%** | ×2.74 | 0 | 4 | 15 | 15 |
-| 10 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | – | **56%** | ×2.37 | 0 | 1 | 15 | 15 |
-| 11 | gemma4:latest (think) | 2026-03-02 | **54%** | ×2.53 | 0 | 3 | 15 | 15 |
-| 12 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think) | – | **51%** | ×2.47 | 0 | 3 | 15 | 15 |
-| 13 | gemma4:e4b-it-qat (think) | 2026-03-02 | **49%** | ×2.35 | 1 | 3 | 15 | 15 |
-| 14 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 2025-07-28 | **48%** | ×2.15 | 0 | 3 | 15 | 15 |
-| 15 | qwen3:30b-a3b-instruct-2507-q4_K_M (think) | 2025-07-28 | **43%** | ×1.79 | 0 | 5 | 15 | 15 |
-| 16 | qwen3.5:latest (no-think) | 2026-02-27 | **41%** | ×1.73 | 0 | 6 | 15 | 15 |
-| 17 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (think) | 2026-10-23 | **40%** | ×2.04 | 0 | 2 | 15 | 15 |
-| 18 | gemma4:e4b-it-qat (no-think) | 2026-03-02 | **38%** | ×1.96 | 0 | 4 | 15 | 15 |
-| 19 | underdog-saluki-27b:iq2-mix (no-think) | 2026-10-08 | **38%** | ×1.44 | 0 | 4 | 15 | 15 |
-| 20 | glm-4.7-flash:latest (think) | 2026-01-19 | **34%** | ×1.49 | 0 | 6 | 15 | 15 |
-| 21 | qwen3-coder:30b (no-think) | 2025-07-31 | **34%** | ×1.52 | 0 | 6 | 15 | 15 |
-| 22 | qwen3.6:27b-coding-mtp-q4_K_M (think) | 2026-04-21 | **33%** | ×1.42 | 2 | 7 | 15 | 15 |
-| 23 | frob/sarvam:30b (no-think) | 2026-03-03 | **33%** | ×1.47 | 0 | 7 | 15 | 15 |
-| 24 | glm-4.7-flash:latest (no-think) | 2026-01-19 | **32%** | ×1.38 | 0 | 5 | 15 | 15 |
-| 25 | gemma4:e2b (no-think) | 2026-03-02 | **32%** | ×1.45 | 0 | 5 | 15 | 15 |
-| 26 | qwen3.5:latest (think) | 2026-02-27 | **31%** | ×1.85 | 0 | 6 | 15 | 15 |
-| 27 | gemma4:e2b (think) | 2026-03-02 | **30%** | ×1.58 | 0 | 5 | 15 | 15 |
-| 28 | nemotron-3-nano:4b (think) | 2026-03-07 | **27%** | ×1.26 | 0 | 8 | 15 | 15 |
-| 29 | qwen2.5-coder:7b (no-think) | 2024-09-17 | **25%** | ×1.45 | 0 | 4 | 15 | 15 |
-| 30 | richardyoung/frognano-4b-2609:latest (think) | 2026-09-17 | **23%** | ×1.30 | 0 | 9 | 15 | 15 |
-| 31 | frob/sarvam:30b (think) | 2026-03-03 | **21%** | ×1.36 | 0 | 8 | 15 | 15 |
-| 32 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | **20%** | ×1.47 | 0 | 7 | 15 | 15 |
-| 33 | richardyoung/frognano-4b-2609:latest (no-think) | 2026-09-17 | **19%** | ×1.33 | 0 | 7 | 15 | 15 |
-| 34 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | **18%** | ×1.29 | 0 | 7 | 15 | 15 |
-| 35 | ternary-bonsai-2.5:27b-q2_0 (think) | – | **17%** | ×1.06 | 0 | 12 | 15 | 15 |
-| 36 | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | **13%** | ×1.05 | 0 | 12 | 15 | 15 |
-| 37 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2025-08-13 | **12%** | ×1.16 | 0 | 8 | 15 | 15 |
-| 38 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | **4%** | ×1.09 | 0 | 12 | 15 | 15 |
-| 39 | nemotron-3-nano:4b (no-think) | 2026-03-07 | **2%** | ×1.09 | 0 | 13 | 15 | 15 |
-| 40 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 2026-10-23 | **2%** | ×1.01 | 0 | 14 | 15 (3 failed) | 15 |
-| 41 | underdog-saluki-27b:iq2-mix (think) | 2026-10-08 | **1%** | ×1.01 | 0 | 14 | 15 | 15 |
-
-```mermaid
-xychart-beta
-    title "Overall, local: mean share of the best gain (%)"
-    x-axis ["gpt-oss:20b (no-think)", "gpt-oss:20b (think)", "gemma4:12b-it-qat (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (no-think)", "gemma4:26b-a4b-it-qat (no-think)", "gemma4:26b-a4b-it-qat (think)", "gemma4:latest (no-think)", "gemma4:12b-it-qat (think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)", "gemma4:latest (think)", "Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (think)", "gemma4:e4b-it-qat (think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)", "qwen3:30b-a3b-instruct-2507-q4_K_M (think)", "qwen3.5:latest (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (think)", "gemma4:e4b-it-qat (no-think)", "underdog-saluki-27b:iq2-mix (no-think)", "glm-4.7-flash:latest (think)", "qwen3-coder:30b (no-think)", "qwen3.6:27b-coding-mtp-q4_K_M (think)", "sarvam:30b (no-think)", "glm-4.7-flash:latest (no-think)", "gemma4:e2b (no-think)", "qwen3.5:latest (think)", "gemma4:e2b (think)", "nemotron-3-nano:4b (think)", "qwen2.5-coder:7b (no-think)", "frognano-4b-2609:latest (think)", "sarvam:30b (think)", "llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)", "frognano-4b-2609:latest (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)", "ternary-bonsai-2.5:27b-q2_0 (think)", "llm-jp-4-8b-omega:q4_k_m (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "nemotron-3-nano:4b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "underdog-saluki-27b:iq2-mix (think)"]
-    y-axis "% of the best gain" 0 --> 84.49
-    bar [76.81, 73.81, 64.97, 62.47, 61.54, 61.12, 58.74, 56.71, 56, 55.88, 54.38, 50.83, 49.45, 47.92, 43.1, 40.59, 39.52, 37.73, 37.52, 34.2, 33.9, 33.5, 32.53, 32.23, 31.85, 30.78, 30.11, 27.04, 25.15, 22.51, 20.66, 19.9, 19.31, 18.32, 16.58, 12.54, 11.94, 3.858, 1.727, 1.656, 1.139]
-```
-
-### Cloud models (OpenRouter)
-
-Results come from several machines. Raw scores are not pooled: timing examples depend on the CPU and its C library, and a faster machine gets more model calls into the same minutes. Shares are computed per machine, against that machine's best mean gain; the combined ranking averages them over every (machine, example) cell, and each machine's own share is shown in a column. Each machine's own ranking follows.
-
-#### All machines
-
-| # | Model | Released | Share of best gain | On i7-8700K + 2x GTX 1080 Ti | Geometric-mean gain | Wins | No gain | Runs | Examples |
-|--:|---|---|--:|--:|--:|--:|--:|--:|--:|
-| 1 | nvidia/nemotron-3.5-super-vl:free (think) | 2026-10-15 | **84%** | 84% | ×3.51 | 7 | 0 | 15 | 15 (15 cells) |
-| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 2026-06-04 | **84%** | 84% | ×3.15 | 6 | 0 | 15 | 15 (15 cells) |
-| 3 | recursive/flint-v1.0:free (think) | 2026-10-21 | **69%** | 69% | ×2.91 | 0 | 0 | 15 | 15 (15 cells) |
-| 4 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **61%** | 61% | ×2.56 | 1 | 2 | 15 | 15 (15 cells) |
-| 5 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **59%** | 59% | ×2.74 | 1 | 3 | 15 | 15 (15 cells) |
-| 6 | cohere/north-mini-code:free (think) | 2026-06-17 | **57%** | 57% | ×2.26 | 0 | 3 | 15 | 15 (15 cells) |
-| 7 | dots-studio/dots-3-note-preview:free (no-think) | 2026-08-14 | **55%** | 55% | ×2.11 | 0 | 2 | 15 | 15 (15 cells) |
-| 8 | dots-studio/dots-3-note-preview:free (think) | 2026-08-14 | **43%** | 43% | ×1.78 | 0 | 6 | 15 | 15 (15 cells) |
-| 9 | nvidia/nemotron-3.5-lightning:free (think) | 2026-08-11 | **43%** | 43% | ×2.00 | 0 | 3 | 15 | 15 (15 cells) |
-| 10 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 2026-04-28 | **42%** | 42% | ×1.70 | 0 | 3 | 14 | 14 (14 cells) |
-| 11 | cohere/north-mini-code:free (no-think) | 2026-06-17 | **39%** | 39% | ×1.59 | 0 | 4 | 15 | 15 (15 cells) |
-| 12 | xingchen-agi/xing4.0-29b-a4b:free (think) | 2026-10-16 | **28%** | 28% | ×1.59 | 0 | 7 | 15 (2 failed) | 15 (15 cells) |
-| 13 | nvidia/nemotron-3.5-lightning:free (no-think) | 2026-08-11 | **26%** | 26% | ×1.27 | 0 | 9 | 15 | 15 (15 cells) |
-| 14 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **20%** | 20% | ×1.66 | 0 | 8 | 15 | 15 (15 cells) |
-| 15 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | 2026-10-16 | **13%** | 13% | ×1.15 | 0 | 12 | 15 | 15 (15 cells) |
-
-```mermaid
-xychart-beta
-    title "Overall, cloud, all machines: mean share (%)"
-    x-axis ["nemotron-3.5-super-vl:free (think)", "nemotron-3-ultra-550b-a55b:free (think)", "flint-v1.0:free (think)", "nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "north-mini-code:free (think)", "dots-3-note-preview:free (no-think)", "dots-3-note-preview:free (think)", "nemotron-3.5-lightning:free (think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (think)", "north-mini-code:free (no-think)", "xing4.0-29b-a4b:free (think)", "nemotron-3.5-lightning:free (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)", "xing4.0-29b-a4b:free (no-think)"]
-    y-axis "% of the best gain" 0 --> 92.65
-    bar [84.23, 83.6, 69.28, 61.31, 59.3, 57.07, 54.63, 42.97, 42.8, 41.53, 39.23, 28.31, 25.77, 20.02, 13.35]
-```
-
-#### On i7-8700K + 2x GTX 1080 Ti
-
-| # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
-|--:|---|---|--:|--:|--:|--:|--:|--:|
-| 1 | nvidia/nemotron-3.5-super-vl:free (think) | 2026-10-15 | **84%** | ×3.51 | 7 | 0 | 15 | 15 |
-| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (think) | 2026-06-04 | **84%** | ×3.15 | 6 | 0 | 15 | 15 |
-| 3 | recursive/flint-v1.0:free (think) | 2026-10-21 | **69%** | ×2.91 | 0 | 0 | 15 | 15 |
-| 4 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **61%** | ×2.56 | 1 | 2 | 15 | 15 |
-| 5 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **59%** | ×2.74 | 1 | 3 | 15 | 15 |
-| 6 | cohere/north-mini-code:free (think) | 2026-06-17 | **57%** | ×2.26 | 0 | 3 | 15 | 15 |
-| 7 | dots-studio/dots-3-note-preview:free (no-think) | 2026-08-14 | **55%** | ×2.11 | 0 | 2 | 15 | 15 |
-| 8 | dots-studio/dots-3-note-preview:free (think) | 2026-08-14 | **43%** | ×1.78 | 0 | 6 | 15 | 15 |
-| 9 | nvidia/nemotron-3.5-lightning:free (think) | 2026-08-11 | **43%** | ×2.00 | 0 | 3 | 15 | 15 |
-| 10 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (think) | 2026-04-28 | **42%** | ×1.70 | 0 | 3 | 14 | 14 |
-| 11 | cohere/north-mini-code:free (no-think) | 2026-06-17 | **39%** | ×1.59 | 0 | 4 | 15 | 15 |
-| 12 | xingchen-agi/xing4.0-29b-a4b:free (think) | 2026-10-16 | **28%** | ×1.59 | 0 | 7 | 15 (2 failed) | 15 |
-| 13 | nvidia/nemotron-3.5-lightning:free (no-think) | 2026-08-11 | **26%** | ×1.27 | 0 | 9 | 15 | 15 |
-| 14 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **20%** | ×1.66 | 0 | 8 | 15 | 15 |
-| 15 | xingchen-agi/xing4.0-29b-a4b:free (no-think) | 2026-10-16 | **13%** | ×1.15 | 0 | 12 | 15 | 15 |
-
-```mermaid
-xychart-beta
-    title "Overall, cloud, i7-8700K + 2x GTX 1080 Ti: mean share (%)"
-    x-axis ["nemotron-3.5-super-vl:free (think)", "nemotron-3-ultra-550b-a55b:free (think)", "flint-v1.0:free (think)", "nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "north-mini-code:free (think)", "dots-3-note-preview:free (no-think)", "dots-3-note-preview:free (think)", "nemotron-3.5-lightning:free (think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (think)", "north-mini-code:free (no-think)", "xing4.0-29b-a4b:free (think)", "nemotron-3.5-lightning:free (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)", "xing4.0-29b-a4b:free (no-think)"]
-    y-axis "% of the best gain" 0 --> 92.65
-    bar [84.23, 83.6, 69.28, 61.31, 59.3, 57.07, 54.63, 42.97, 42.8, 41.53, 39.23, 28.31, 25.77, 20.02, 13.35]
-```
+No benchmark results have been committed yet.

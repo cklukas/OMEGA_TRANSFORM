@@ -30,8 +30,11 @@ HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
 
 Each row is one OMEGA TRANSFORM search with the same budget and settings, with
 only the model changed: at most 60 minutes, ended earlier once 15 model answers
-in a row brought no new best that is at least 0.1% better, and the same token
-limits per answer with and without reasoning, for local and cloud models alike.
+in a row brought no new best that is at least 0.1% better and an escalation
+(answers with reasoning, a bold rewrite, another branch, 5 answers each) found
+none either, and the same token limits per answer, for local and cloud models
+alike. Every model runs without reasoning; the escalation turns it on when a
+run is stuck.
 A run counts with the best score it had at 60 minutes, even where a slow
 model's last answer ended later.
 The numbers come from the committed result files in `bench/results/`; rerun

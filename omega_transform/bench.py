@@ -36,8 +36,9 @@ from .memory import wait_until_fits
 from .modelcheck import unload
 
 #: Version of the result files. 4: budgeted runs (time limit, patience, larger token
-#: limits) with their stop reason; the report reads no other version.
-RESULT_SCHEMA = 4
+#: limits) with their stop reason; 5: runs escalate (reasoning, a bold rewrite, another
+#: branch) before the patience ends them. The report reads no other version.
+RESULT_SCHEMA = 5
 # The best program's diff is cut after this many lines (a rewrite can be long).
 MAX_DIFF_LINES = 400
 
@@ -304,8 +305,8 @@ class BenchResult:
     example: str
     model: str
     #: the model's reasoning mode: "think", "no-think", "mixed" (reasoning only on stuck
-    #: moments and some top-3 parents) or "default"; "+escalate" when the run escalated
-    #: instead of stopping at its patience (search.escalation)
+    #: moments and some top-3 parents) or "default"; "+no-escalate" when the run stopped
+    #: at its patience without escalating first (search.escalation)
     variant: str
     model_size_gb: float
     model_params: str
@@ -364,14 +365,15 @@ class BenchResult:
     escalations: list = field(default_factory=list)
 
 
-#: escalation stages of a benchmark run with --escalate
+#: escalation stages of a benchmark run (all of them, unless --no-escalate)
 ESCALATION = ["think", "bold", "restart"]
 
 
-def variant_name(think: bool | str | None, escalate: bool = False) -> str:
-    """The name a run's reasoning mode is recorded under."""
+def variant_name(think: bool | str | None, escalate: bool = True) -> str:
+    """The name a run's reasoning mode is recorded under; escalating is the standard
+    and is not named."""
     base = {True: "think", False: "no-think", "mixed": "mixed"}.get(think, "default")
-    return base + ("+escalate" if escalate else "")
+    return base + ("" if escalate else "+no-escalate")
 
 
 def summarize(db: Database) -> dict:
@@ -458,7 +460,7 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
               runs_dir: Path, log=print, think: bool | str | None = False, patience: int = 15,
               reserve_gb: float = 6.0, measured: dict[str, float] | None = None,
               max_cost_usd: float = 1.0, wait_ram_minutes: float = 0.0,
-              escalate: bool = False) -> list[Path]:
+              escalate: bool = True) -> list[Path]:
     """``think``: True, False, None (the model's default) or "mixed" (no reasoning,
     except on stuck moments and some top-3 parents). ``escalate``: when patience runs
     out, try thinking, a bold rewrite and another branch before stopping."""

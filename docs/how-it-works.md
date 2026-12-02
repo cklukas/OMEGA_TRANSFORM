@@ -140,6 +140,9 @@ escalation = ["think", "bold", "restart"]
 escalation_patience = 5
 ```
 
+The model benchmark escalates in every run (version 5; see
+[Benchmarking models](benchmarking.md#the-budget-of-a-run)).
+
 ## Reasoning only where it pays off
 
 Reasoning ("thinking") makes answers better but much slower: a slow model

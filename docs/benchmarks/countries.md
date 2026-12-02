@@ -4,23 +4,4 @@
 
 # Models by country
 
-Each country is represented by its best model in the [overall ranking](../benchmarks.md#overall-ranking); the country of a model is that of its developer's headquarters (see [Models by developer](developers.md)). The lag is how far its share falls short of the leading country's, relative to that share. Released is the model's original publication on Hugging Face, or OpenRouter's listing date.
-
-## Local models
-
-| # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
-|--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gpt-oss:20b (no-think) | 2025-08-04 | OpenAI | **77%** | – | 22 |
-| 2 | China | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 2026-04-21 | Alibaba (Qwen) | **62%** | −19% | 12 |
-| 3 | India | frob/sarvam:30b (no-think) | 2026-03-03 | Sarvam AI | **33%** | −58% | 2 |
-| 4 | Japan | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | NII (LLM-jp) | **20%** | −74% | 2 |
-| 5 | Russia | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | Yandex | **18%** | −76% | 1 |
-| 6 | Switzerland | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2025-08-13 | Swiss AI Initiative | **12%** | −84% | 2 |
-
-## Cloud models (OpenRouter)
-
-| # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
-|--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | nvidia/nemotron-3.5-super-vl:free (think) | 2026-10-15 | NVIDIA | **84%** | – | 8 |
-| 2 | unknown | recursive/flint-v1.0:free (think) | 2026-10-21 | other | **69%** | −18% | 5 |
-| 3 | Canada | cohere/north-mini-code:free (think) | 2026-06-17 | Cohere | **57%** | −32% | 2 |
+No benchmark results have been committed yet; this page fills in as the runs come in.

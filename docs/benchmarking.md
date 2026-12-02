@@ -17,7 +17,7 @@ Every run, local or cloud, with or without reasoning, gets the same budget:
 | Limit | Value | Option |
 |---|---|---|
 | Time | at most 60 minutes of search | `--minutes` |
-| Early stop | after 15 model answers in a row without progress | `--patience` |
+| Early stop | after 15 model answers in a row without progress, and after an escalation that brought none either | `--patience`, `--escalate` |
 | Progress | a new best that beats the previous best by at least 0.1% | `search.min_gain` |
 | Tokens per answer | 24,576, reasoning included, in both modes | `llm.max_tokens` |
 | Answer length | twice the program plus 24,000 characters | `llm.max_answer_chars` |
@@ -26,7 +26,15 @@ Every run, local or cloud, with or without reasoning, gets the same budget:
 | Cost (OpenRouter) | at most $1 of requests per run | `--max-cost-usd` |
 
 A model that keeps improving gets the full hour; a model that is stuck stops
-early, so the benchmark spends its time where it changes a result. Small
+early, so the benchmark spends its time where it changes a result. Before it
+stops, a stuck run escalates: 5 answers with reasoning (for models that have a
+reasoning mode), 5 that try a substantially different approach as a full
+rewrite, and 5 that continue from a strong program off the best one's branch
+(see [When the search is stuck](how-it-works.md#when-the-search-is-stuck)). A
+new best in any stage returns the run to the normal search. In a pilot on the
+workstation (5 examples, 3 models), escalating beat the version 4 runs, which
+stopped at once, in 8 of 15 model and example pairs and lost in 3; the runs
+got twice as many answers. Small
 gains do not count as progress: the timing examples measure run time, whose
 noise alone would otherwise produce tiny "new bests" that keep a stuck search
 going. The answer's character limit is twice the program plus 24,000
@@ -53,9 +61,13 @@ Each result records why its run ended (`stop_reason`): `time limit`,
 `interrupted`, or `error` when the run failed as a whole. The example pages
 show it next to the minutes the run took.
 
-The result files carry a version (`schema`, now 4). The report reads only the
-current version: results made under an earlier budget are not comparable and
-are not shown.
+The result files carry a version (`schema`, now 5: runs escalate before they
+stop). The report reads only the current version: results made under an
+earlier budget are not comparable and are not shown.
+
+Version 5 runs every model once, without reasoning: the escalation switches
+reasoning on when a run is stuck, which is where it paid off. A model that can
+only answer with reasoning runs with `--think`.
 
 ## Checking which models work
 
@@ -144,8 +156,8 @@ Useful options:
 | `--patience 15` | End a run after this many answers in a row without progress; 0 = time limit only |
 | `--examples DIR …` | Problem directories (default: circle packing and the single-threaded matmul, whose CPU-time score stays comparable on a busy machine) |
 | `--think` | Enable the reasoning mode of models that support it |
-| `--escalate` | When the patience runs out, try reasoning, a bold rewrite and another branch (5 answers each) before ending the run; the variant gets `+escalate` (see [When the search is stuck](how-it-works.md#when-the-search-is-stuck)) |
-| `--mixed-think` | Answer without reasoning, except on stuck moments and for a quarter of the answers from a top-3 parent; variant `mixed` (see [Reasoning only where it pays off](how-it-works.md#reasoning-only-where-it-pays-off)) |
+| `--escalate` | When the patience runs out, try reasoning, a bold rewrite and another branch (5 answers each) before ending the run (the default; see [When the search is stuck](how-it-works.md#when-the-search-is-stuck)); `--no-escalate` ends the run at once and adds `+no-escalate` to the variant |
+| `--mixed-think` | Answer without reasoning, except on stuck moments and for a quarter of the answers from a top-3 parent; variant `mixed`; in the pilot it did not beat answering without reasoning (see [Reasoning only where it pays off](how-it-works.md#reasoning-only-where-it-pays-off)) |
 
 Tags that point to the same weights (same digest) run only once. A model that
 fails to load is recorded as failed and the benchmark continues.

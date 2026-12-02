@@ -5,8 +5,9 @@
 # Run the model benchmark. First `omega models` quickly checks every installed
 # Ollama model (does it load, answer, follow the edit format, and how fast is
 # it?) and writes bench/model-check.json. Then every model marked ok runs on
-# every example, once without and once with its reasoning mode ("thinking";
-# models without one are skipped in that pass). Finally docs/benchmarks.md (with
+# every example without reasoning; a stuck run escalates (reasoning, a bold
+# rewrite, another branch) before it stops. MODES="no-think think" adds a pass
+# with reasoning ("thinking"; models without one are skipped in that pass). Finally docs/benchmarks.md (with
 # its sub-pages in docs/benchmarks/) and the example pages (docs/examples/, with each example's best result) are
 # regenerated.
 #
@@ -20,7 +21,7 @@
 # Environment:
 #   MINUTES   time limit per run (default 60)
 #   PATIENCE  end a run after this many answers in a row without progress (default 15)
-#   MODES     reasoning modes to run, in order (default "no-think think")
+#   MODES     reasoning modes to run, in order (default "no-think")
 #   CHECK     0 to reuse the existing bench/model-check.json (default 1: recheck)
 #   WAIT_LOAD start only once the 1-minute load average is below this (default: start now)
 #   WAIT_RAM_GB start only once at least this much RAM is free, measured like the
@@ -45,7 +46,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 MINUTES="${MINUTES:-60}"
 PATIENCE="${PATIENCE:-15}"
-MODES="${MODES:-no-think think}"
+MODES="${MODES:-no-think}"
 CHECK="${CHECK:-1}"
 WAIT_LOAD="${WAIT_LOAD:-}"
 WAIT_RAM_GB="${WAIT_RAM_GB:-}"

@@ -249,7 +249,7 @@ def cmd_bench(a) -> int:
     examples = [Path(e) for e in a.examples]
     hours = len(models) * len(examples) * a.minutes / 60
     print(f"{len(models)} models x {len(examples)} examples x at most {a.minutes:g} min "
-          f"(patience {a.patience}{', escalating' if a.escalate else ''}, reasoning "
+          f"(patience {a.patience}{', escalating' if a.escalate else ', no escalation'}, reasoning "
           f"{variant_name(think, a.escalate)}) = at most {hours:.1f} h:\n  "
           + "\n  ".join(m["name"] for m in models))
     if a.dry_run:
@@ -515,12 +515,13 @@ def build_parser() -> argparse.ArgumentParser:
     bn.add_argument("--think", action=argparse.BooleanOptionalAction, default=False,
                     help="enable/disable model reasoning")
     bn.add_argument("--mixed-think", action="store_true",
-                    help="answer without reasoning, except on stuck moments (with --escalate) "
+                    help="answer without reasoning, except on stuck moments "
                          "and for a quarter of the answers from a top-3 parent; only models "
                          "with a thinking mode")
-    bn.add_argument("--escalate", action="store_true",
+    bn.add_argument("--escalate", action=argparse.BooleanOptionalAction, default=True,
                     help="when the patience runs out, try reasoning, a bold rewrite and "
-                         "another branch (5 answers each) before ending the run")
+                         "another branch (5 answers each) before ending the run (default; "
+                         "--no-escalate stops at once and adds +no-escalate to the variant)")
     bn.add_argument("--out", default="bench/results", help="result JSON directory (commit it)")
     bn.add_argument("--runs", default="bench/runs", help="full run directories (local)")
     bn.add_argument("--report", default="docs/benchmarks.md",
