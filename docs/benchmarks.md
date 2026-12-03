@@ -58,6 +58,11 @@ Scores of different examples cannot be added up (a matrix multiply gains ×80, a
 | 12= | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
 xychart-beta horizontal
     title "Overall, local: mean share of the best gain (%)"
     x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
@@ -79,6 +84,11 @@ Each model's share of the best gain on every example, the numbers the local rank
 | – | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **86%** | ×1.20 | 0 | 0 | 1 | 1 |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
 xychart-beta horizontal
     title "Overall, cloud: mean share of the best gain (%)"
     x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]

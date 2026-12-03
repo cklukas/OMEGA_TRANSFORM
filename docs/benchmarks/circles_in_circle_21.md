@@ -19,6 +19,11 @@ Free OpenRouter models; times include the network and the provider's queue.
 | nvidia/nemotron-3.5-lightning:free (no-think) |  | 3.18905 | **3.71086** | ×1.16 | 49 | 50 | 33% | 5 | 4.4 | 40.7 | no progress |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: best score"
     x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
@@ -27,6 +32,11 @@ xychart-beta horizontal
 ```
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: valid answers (%)"
     x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
@@ -35,6 +45,11 @@ xychart-beta horizontal
 ```
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: seconds per LLM call"
     x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
@@ -53,6 +68,11 @@ Generation speed is measured from the first to the last streamed token; the time
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 74.2 | 26 | 79 | 2524 | 0 | 0.000 |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: generation speed (tokens/s)"
     x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]

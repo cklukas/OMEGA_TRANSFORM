@@ -316,6 +316,13 @@ def _q(label: str) -> str:
     return '"' + label.replace('"', "'") + '"'
 
 
+def chart_height(bars: int) -> int:
+    """Pixel height of a horizontal bar chart with ``bars`` bars: room for the title
+    and the value axis plus 26 px per bar, so a few bars do not stretch and many do
+    not crowd (ckdocs takes it from the chart's front matter, config.xyChart.height)."""
+    return 130 + 26 * max(bars, 3)
+
+
 def bar_chart(title: str, labels: list[str], values: list[float], y_label: str,
               errors: list[tuple[float, float] | None] | None = None,
               top: int | None = CHART_TOP) -> str:
@@ -343,7 +350,8 @@ def bar_chart(title: str, labels: list[str], values: list[float], y_label: str,
                                else amounts(0) + " " + amounts(1)) + "\n"
     note = (f"\nThe best {len(labels)} of {total} models; all are in the table above.\n"
             if len(labels) < total else "")
-    return (f"```mermaid\nxychart-beta horizontal\n    title {_q(title)}\n"
+    return (f"```mermaid\n---\nconfig:\n  xyChart:\n    height: {chart_height(len(labels))}\n"
+            f"---\nxychart-beta horizontal\n    title {_q(title)}\n"
             f"    x-axis [{', '.join(_q(lbl) for lbl in labels)}]\n"
             f"    y-axis {_q(y_label)} 0 --> {high * 1.1:.4g}\n    bar [{vals}]\n{line}```\n"
             + note)

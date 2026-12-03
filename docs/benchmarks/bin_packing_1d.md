@@ -30,6 +30,11 @@ Ollama on this machine.
 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 0.79426 | **0.79426** | ×1.00 | 28 | 35 | 0% | 0 | - | 17.6 | no progress |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
 xychart-beta horizontal
     title "bin_packing_1d, local: best score"
     x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
@@ -38,6 +43,11 @@ xychart-beta horizontal
 ```
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
 xychart-beta horizontal
     title "bin_packing_1d, local: valid answers (%)"
     x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
@@ -46,6 +56,11 @@ xychart-beta horizontal
 ```
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
 xychart-beta horizontal
     title "bin_packing_1d, local: seconds per LLM call"
     x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
@@ -75,6 +90,11 @@ RAM is what Ollama reports for the loaded model (weights, context cache and buff
 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 13.0 | 0 | 1392 | 39.6 | 37 | 62 | 1212 | 0 |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
 xychart-beta horizontal
     title "bin_packing_1d, local: generation speed (tokens/s)"
     x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
@@ -83,6 +103,11 @@ xychart-beta horizontal
 ```
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
 xychart-beta horizontal
     title "bin_packing_1d, local: model memory (GB)"
     x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
@@ -163,6 +188,11 @@ Free OpenRouter models; times include the network and the provider's queue.
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 0.79426 | **0.95128** | ×1.20 | 51 | 36 | 41% | 1 | 4.4 | 30.7 | no progress |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
 xychart-beta horizontal
     title "bin_packing_1d, cloud: best score"
     x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
@@ -171,6 +201,11 @@ xychart-beta horizontal
 ```
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
 xychart-beta horizontal
     title "bin_packing_1d, cloud: valid answers (%)"
     x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
@@ -179,6 +214,11 @@ xychart-beta horizontal
 ```
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
 xychart-beta horizontal
     title "bin_packing_1d, cloud: seconds per LLM call"
     x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
@@ -198,6 +238,11 @@ Generation speed is measured from the first to the last streamed token; the time
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 70.9 | 32 | 101 | 3026 | 1 | 0.000 |
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
 xychart-beta horizontal
     title "bin_packing_1d, cloud: generation speed (tokens/s)"
     x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]

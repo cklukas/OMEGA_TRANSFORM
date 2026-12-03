@@ -294,7 +294,8 @@ class BenchTest(unittest.TestCase):
         n = CHART_TOP + 5
         chart = bar_chart("t", [f"m{i}" for i in range(n)], list(range(n, 0, -1)), "y",
                           [(1, 1)] * n)
-        self.assertTrue(chart.startswith("```mermaid\nxychart-beta horizontal\n"))
+        self.assertTrue(chart.startswith("```mermaid\n---\nconfig:\n  xyChart:\n    height: 520\n"
+                                         "---\nxychart-beta horizontal\n"))  # 15 bars
         self.assertIn(f'"m{CHART_TOP - 1}"]', chart)  # the first CHART_TOP, in the given order
         self.assertNotIn(f'"m{CHART_TOP}"', chart)
         self.assertEqual(chart.split("bar [")[1].split("]")[0].count(","), CHART_TOP - 1)
