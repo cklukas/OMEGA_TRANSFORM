@@ -21,9 +21,9 @@ version: 1
 on:
   branches: [main]
 sisters:
-  # master of 2026-12-03: xychart point series (scatter) and heatmap-beta
+  # master of 2026-12-03: xychart point series (scatter), heatmap-beta with subtitle and separator
   - name: ck-git-hosting
-    ref: 973c2e1cf32dcce14ed308b303bba3e5e32a7606
+    ref: 3acdfe5a2b5f25cab0794cff24265cf47e1b81c6
 jobs:
   - name: docs
     steps:

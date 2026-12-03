@@ -50,7 +50,7 @@ OMEGA_EXAMPLE_TESTS=1 python3 -m unittest discover -s tests
 The site is built with `ckdocs` from `docs/`, configured by `ckdocs.yml`.
 The benchmark pages use two ckdocs extensions of Mermaid, point series in
 `xychart-beta` and `heatmap-beta`, so a local preview needs ckdocs from
-ck-git-hosting 973c2e1 or later (the CI builds the revision pinned in
+ck-git-hosting 3acdfe5 or later (the CI builds the revision pinned in
 `.ckgit/ci.yml`).
 Two pages are generated from the code and must be regenerated after a change
 to a setting or a command; a test fails otherwise:

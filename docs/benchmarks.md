@@ -70,7 +70,7 @@ xychart-beta horizontal
     bar [100, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 1.786, 1.009, 1.009, 0, 0, 0]
 ```
 
-Each model's share of the best gain on every example, the numbers the local ranking averages (rows in ranking order, unranked models last; the last column is the overall share; hatched: all runs failed):
+Each model's share of the best gain on every example, the numbers the local ranking averages (hatched: all runs failed):
 
 ```mermaid
 ---
@@ -86,6 +86,7 @@ config:
 ---
 heatmap-beta
     title "Local models: share of the best gain per example"
+    subtitle "Rows in ranking order; the last column is the overall share the ranking uses."
     columns ["bin_packing_1d"]
     summary "overall"
     row "1" "gemma4:12b-it-qat" [1] [1]
@@ -126,7 +127,7 @@ xychart-beta horizontal
     bar [98.97, 98.33, 74.03]
 ```
 
-Each model's share of the best gain on every example, the numbers the cloud ranking averages (rows in ranking order, unranked models last; the last column is the overall share; hatched: all runs failed):
+Each model's share of the best gain on every example, the numbers the cloud ranking averages (hatched: all runs failed):
 
 ```mermaid
 ---
@@ -142,10 +143,12 @@ config:
 ---
 heatmap-beta
     title "Cloud models (OpenRouter): share of the best gain per example"
+    subtitle "Rows in ranking order, unranked models below the dashed line; the last column is the overall share the ranking uses."
     columns ["bin_packing_1d", "circles_in_circle_21"]
     summary "overall"
     row "1" "nemotron-3.5-super-vl" [0.9793, 1] [0.9897]
     row "2" "nemotron-3-ultra-550b-a55b" [1, 0.9667] [0.9833]
     row "3" "nemotron-3.5-lightning" [0.9446, 0.536] [0.7403]
+    separator
     row "" "nemotron-3-nano-omni-30b-a3b-reasoning" [0.8607, ] [0.8607]
 ```

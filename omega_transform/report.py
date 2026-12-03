@@ -1020,12 +1020,15 @@ def heatmap_text(title: str, tag: str, full: list[dict], rest: list[dict]) -> st
     every example, rows in ranking order (``heatmap.heatmap`` draws it)."""
     from .heatmap import heatmap
     rows = [{"model": e["model"], "variant": label_variant(e), "share": e["share"],
-             "rank": _rank_cell(e) if e in full else "", "by_example": e["by_example"],
-             "failed": e["failed_examples"]} for e in full + rest]
+             "rank": _rank_cell(e) if e in full else "", "ranked": e in full,
+             "by_example": e["by_example"], "failed": e["failed_examples"]}
+            for e in full + rest]
     return (f"\nEach model's share of the best gain on every example, the numbers the "
-            f"{tag} ranking averages (rows in ranking order, unranked models last; the "
-            f"last column is the overall share; hatched: all runs failed):\n\n"
-            + heatmap(rows, f"{title}: share of the best gain per example"))
+            f"{tag} ranking averages (hatched: all runs failed):\n\n"
+            + heatmap(rows, f"{title}: share of the best gain per example",
+                      "Rows in ranking order"
+                      + (", unranked models below the dashed line" if full and rest else "")
+                      + "; the last column is the overall share the ranking uses."))
 
 
 def label_variant(e: dict) -> str:

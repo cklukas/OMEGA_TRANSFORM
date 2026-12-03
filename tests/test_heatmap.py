@@ -37,16 +37,20 @@ class HeatmapTest(unittest.TestCase):
         self.assertEqual(len(set(same)), 2)
 
     def test_cells(self):
-        text = heatmap(rows(), "Local models: share")
+        text = heatmap(rows(), "Local models: share", "Rows in ranking order")
+        self.assertIn('    title "Local models: share"\n    subtitle "Rows in ranking order"\n',
+                      text)
         self.assertTrue(text.startswith("```mermaid\n---\nconfig:\n  heatmap:\n"))
         self.assertIn("    valueFormat: percent\n", text)
         self.assertIn("\nheatmap-beta\n", text)
         self.assertIn('    title "Local models: share"\n', text)
         self.assertIn('    columns ["x", "y"]\n    summary "overall"\n', text)
-        rows_ = [line for line in text.splitlines() if line.startswith("    row ")]
+        rows_ = [line for line in text.splitlines()
+                 if line.startswith(("    row ", "    separator"))]
         self.assertEqual(rows_, [
             '    row "1" "a:1 (think)" [1, 0.5] [0.75]',
             '    row "2" "b (no-think)" [0.5, failed] [0.25]',   # all runs failed on y
+            '    separator',                                   # ranked above, unranked below
             '    row "" "c (think)" [0.1, ] [0.1]',             # unranked, not run on y
         ])
         self.assertTrue(text.endswith("```\n"))
@@ -54,6 +58,11 @@ class HeatmapTest(unittest.TestCase):
     def test_deterministic(self):
         self.assertEqual(heatmap(rows(), "t"), heatmap(rows(), "t"))
         self.assertNotIn("nan", heatmap(rows(), "t"))
+        self.assertNotIn("subtitle", heatmap(rows(), "t"))
+        # no separator when every model is ranked, or none is
+        ranked = [dict(r, ranked=True) for r in rows()]
+        self.assertNotIn("separator", heatmap(ranked, "t"))
+        self.assertNotIn("separator", heatmap([dict(r, ranked=False) for r in rows()], "t"))
 
     def test_report_shows_the_heatmap_with_the_ranking_numbers(self):
         from omega_transform.bench import RESULT_SCHEMA

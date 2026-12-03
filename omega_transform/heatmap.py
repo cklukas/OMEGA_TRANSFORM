@@ -9,7 +9,7 @@ the model's overall share. A cell whose runs all failed is hatched (it counts as
 0% in the ranking); an example without a result of the model stays empty.
 
 The chart is a Mermaid ``heatmap-beta`` block, a chart type that ckdocs renders
-(ck-git-hosting 973c2e1 or later) with ColorBrewer's colour-blind safe YlGnBu
+(ck-git-hosting 3acdfe5 or later) with ColorBrewer's colour-blind safe YlGnBu
 scale: light yellow for 0%, dark blue for 100%. Standard library only and
 deterministic: the same rows give the same text.
 """
@@ -36,11 +36,12 @@ def _cell(share: float | None, failed: bool) -> str:
     return f"{min(1.0, max(0.0, float(share))):.4f}".rstrip("0").rstrip(".") or "0"
 
 
-def heatmap(rows: list[dict], title: str) -> str:
+def heatmap(rows: list[dict], title: str, subtitle: str = "") -> str:
     """The Mermaid block of one group's ranking. ``rows`` in ranking order, each a
     dict with ``model``, ``variant``, ``rank`` (text, "" for an unranked model),
     ``share`` (overall), ``by_example`` ({example: share}) and ``failed`` (examples
-    whose runs all failed)."""
+    whose runs all failed); ``ranked`` False marks the unranked models after the
+    ranked ones, set apart by a dashed separator."""
     examples = sorted({x for r in rows for x in r["by_example"]})
     labels = short_names([(r["model"], r.get("variant", "default")) for r in rows])
     out = ["```mermaid\n---\nconfig:\n  heatmap:\n"
@@ -49,9 +50,13 @@ def heatmap(rows: list[dict], title: str) -> str:
            '    failedLabel: "all runs failed (counts as 0%)"\n'
            '    emptyLabel: "not run"\n---\nheatmap-beta\n',
            f"    title {_quote(title)}\n",
+           f"    subtitle {_quote(subtitle)}\n" if subtitle else "",
            "    columns [" + ", ".join(map(_quote, examples)) + "]\n",
            '    summary "overall"\n']
-    for r, name in zip(rows, labels):
+    split = sum(1 for r in rows if r.get("ranked", True))
+    for i, (r, name) in enumerate(zip(rows, labels)):
+        if i == split and 0 < split:
+            out.append("    separator\n")
         failed = set(r.get("failed", ()))
         cells = ", ".join(_cell(r["by_example"].get(x), x in failed) for x in examples)
         out.append(f"    row {_quote(r.get('rank') or '')} {_quote(name)} [{cells}] "

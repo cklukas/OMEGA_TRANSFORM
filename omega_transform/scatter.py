@@ -3,7 +3,7 @@
 """Quality against speed: one scatter chart per example page of the benchmark.
 
 The chart is a Mermaid ``xychart-beta`` with point series (``scatter``), an
-extension that ckdocs renders (ck-git-hosting 973c2e1 or later); ckdocs places
+extension that ckdocs renders (ck-git-hosting 3acdfe5 or later); ckdocs places
 the point labels and drops those it cannot place clear of the others.
 
 Each point is a local model (and reasoning mode) on one machine: x is its mean
