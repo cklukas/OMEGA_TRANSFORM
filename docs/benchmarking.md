@@ -227,6 +227,14 @@ with the group's first model rather than the previous one keeps a chain of
 small overlaps from tying the whole table. Without repeated runs the ranges are
 single points, so only equal shares tie.
 
+Below each group's ranking table, a heatmap shows the numbers behind it: one
+row per model in ranking order, one column per example, each cell coloured by
+the model's share of the best gain there (light for 0%, dark for 100%), and a
+last column with the overall share. A hatched cell means every run of the
+model on that example failed (it counts as 0%); an empty one, that the model
+was not run there. `omega report` writes these pictures to
+`docs/assets/benchmarks/heatmap-local.svg` and `heatmap-cloud.svg`.
+
 Below each ranking, the models are grouped by their developer (Google for
 Gemma, OpenAI for gpt-oss, Alibaba for Qwen, and so on): the developer's best
 single model, the mean share over all its models, and the mean share when its

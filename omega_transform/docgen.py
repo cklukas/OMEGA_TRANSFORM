@@ -409,6 +409,8 @@ def pages() -> dict[str, str]:
         out[f"docs/examples/{name}.md"] = example_page(name, cat, cfg, results)
     figs = figures(results, examples)
     out.update(figs)
+    from .report import heatmaps  # written by `omega report`; checked here with the figures
+    out.update({f"docs/{rel}": svg for rel, svg in heatmaps(results).items()})
     index = (root / "docs" / "index.md").read_text(encoding="utf-8")
     out["docs/index.md"] = start_page(index, results, examples, figs)
     return out

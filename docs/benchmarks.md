@@ -65,6 +65,10 @@ xychart-beta
     bar [100, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 1.786, 1.009, 1.009, 0, 0, 0]
 ```
 
+Each model's share of the best gain on every example, the numbers the local ranking averages (rows in ranking order; hatched: all runs failed):
+
+![Share of the best gain per model and example, local models](assets/benchmarks/heatmap-local.svg)
+
 ### Cloud models (OpenRouter)
 
 | # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
@@ -81,3 +85,7 @@ xychart-beta
     y-axis "% of the best gain" 0 --> 108.9
     bar [98.97, 98.33, 74.03]
 ```
+
+Each model's share of the best gain on every example, the numbers the cloud ranking averages (rows in ranking order; hatched: all runs failed):
+
+![Share of the best gain per model and example, cloud models](assets/benchmarks/heatmap-cloud.svg)

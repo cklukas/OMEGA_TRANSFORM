@@ -672,7 +672,9 @@ def _summary(name: str, e: dict) -> dict:
             "share": sum(c["share"] for c in cells) / k, "sd": sd,
             "runs": sum(c["runs"] for c in cells), "failed": sum(c["failed"] for c in cells),
             "geo_gain": math.exp(sum(c["log_gain"] for c in cells) / k),
-            "wins": e["wins"], "no_gain": sum(c["no_gain"] for c in cells)}
+            "wins": e["wins"], "no_gain": sum(c["no_gain"] for c in cells),
+            "failed_examples": sorted({x for (_, x), c in e["cells"].items()
+                                       if c["runs"] and c["failed"] == c["runs"]})}
 
 
 def _ranked(per: dict[str, dict]) -> list[dict]:
@@ -984,6 +986,7 @@ def ranking_section(results: list[dict], releases: dict[str, dict] | None = None
         if not per_machine:
             parts.append(_ranking_table(full, rest, releases, [],
                                         f"Overall, {tag}: mean share of the best gain (%)"))
+            parts.append(heatmap_text(tag))
             continue
         machines = list(per_machine)
         parts.append("Results come from several machines. Raw scores are not pooled: "
@@ -995,11 +998,42 @@ def ranking_section(results: list[dict], releases: dict[str, dict] | None = None
                      "own ranking follows.\n\n#### All machines\n\n")
         parts.append(_ranking_table(full, rest, releases, machines,
                                     f"Overall, {tag}, all machines: mean share (%)"))
+        parts.append(heatmap_text(tag))
         for m, (mfull, mrest) in per_machine.items():
             parts.append(f"\n#### On {m}\n\n")
             parts.append(_ranking_table(mfull, mrest, releases, [],
                                         f"Overall, {tag}, {m}: mean share (%)"))
     return "".join(parts)
+
+
+def heatmap_text(tag: str) -> str:
+    """The overview's link to the heatmap of a group (``heatmaps`` draws it)."""
+    return (f"\nEach model's share of the best gain on every example, the numbers the "
+            f"{tag} ranking averages (rows in ranking order; hatched: all runs failed):\n\n"
+            f"![Share of the best gain per model and example, {tag} models]"
+            f"(assets/benchmarks/heatmap-{tag}.svg)\n")
+
+
+def heatmaps(results: list[dict]) -> dict[str, str]:
+    """{path relative to the docs directory: SVG} of the overview's heatmaps, one
+    per group (local and cloud models), drawn from the overall ranking."""
+    from .heatmap import heatmap
+    out = {}
+    for title, tag, full, rest, _ in _groups(results):
+        rows = [{"model": e["model"], "variant": label_variant(e), "share": e["share"],
+                 "rank": _rank_cell(e) if e in full else "", "ranked": e in full,
+                 "by_example": e["by_example"], "failed": e["failed_examples"]}
+                for e in full + rest]
+        out[f"assets/benchmarks/heatmap-{tag}.svg"] = heatmap(
+            rows, f"{title}: share of the best gain per example",
+            "Rows in ranking order; the last column is the overall share the ranking uses.")
+    return out
+
+
+def label_variant(e: dict) -> str:
+    """The reasoning variant of a ranking entry, from its label (``label``)."""
+    rest = e["label"].removeprefix(e["model"])
+    return rest.strip()[1:-1] if rest.strip().startswith("(") else "default"
 
 
 def developers_page(results: list[dict], releases: dict[str, dict] | None = None) -> str:
@@ -1258,7 +1292,8 @@ def write_report(results_dir, out: Path) -> Path:
         cfg = load_config(toml)
         if cfg.category and cfg.category != "Testing":
             examples.append(cfg.name)
-    pages = render(load_results(results_dir), check, releases, examples)
+    results = load_results(results_dir)
+    pages = render(results, check, releases, examples)
     sub = out.with_suffix("")
     sub.mkdir(parents=True, exist_ok=True)
     written = set()
@@ -1266,7 +1301,13 @@ def write_report(results_dir, out: Path) -> Path:
         p = out if rel == "benchmarks.md" else sub / Path(rel).name
         p.write_text(text, encoding="utf-8", newline="\n")
         written.add(p)
-    for stale in sub.glob("*.md"):
+    for rel, svg in heatmaps(results).items():
+        p = out.parent / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(svg, encoding="utf-8", newline="\n")
+        written.add(p)
+    assets = out.parent / "assets" / "benchmarks"
+    for stale in [*sub.glob("*.md"), *assets.glob("heatmap-*.svg")]:
         if stale not in written:
             stale.unlink()
     return out
