@@ -23,6 +23,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .prompt import fmt_score
+from .scatter import speed_section
 
 HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
@@ -1148,7 +1149,8 @@ def render(results: list[dict], check: dict | None = None,
     """All benchmark pages: ``benchmarks.md`` (the overview and overall ranking) and the
     sub-pages under ``benchmarks/``, keyed by their path relative to the docs directory.
     ``examples`` (benchmark names) get a page each, a placeholder until they have results,
-    so the site's navigation can list them all from the start."""
+    so the site's navigation can list them all from the start. Charts drawn as SVG are
+    keyed by their path under ``assets/`` (``assets/benchmarks/<example>-speed.svg``)."""
     pages = {"benchmarks/model-check.md": model_check_page(check)}
     for ex in examples:
         pages[f"benchmarks/{ex}.md"] = _placeholder(ex)
@@ -1198,17 +1200,21 @@ def render(results: list[dict], check: dict | None = None,
                 group = [r for r in rows if _is_local(r) == local and r["machine_key"] == m]
                 if group:
                     where = m if len(machines) > 1 else None
+                    speed, svgs = speed_section(example, group, where) if local else ("", {})
+                    pages.update(svgs)
                     page.append(_promote(group_section(
                         example, f"{title} on {m}" if where else title, intro, group, budget,
-                        where)))
+                        where, speed)))
         pages[f"benchmarks/{example}.md"] = "".join(page)
     return pages
 
 
 def group_section(example: str, title: str, intro: str, rows: list[dict], budget: float,
-                  where: str | None = None) -> str:
+                  where: str | None = None, speed: str = "") -> str:
     """Tables and charts of one group of models (local or cloud) on one example and
-    machine. ``rows`` come from ``aggregate`` (or are single runs)."""
+    machine. ``rows`` come from ``aggregate`` (or are single runs); ``speed`` is the
+    quality-against-speed section (``scatter.speed_section``), placed after the
+    inference section."""
     rows = sorted(rows, key=lambda r: -(r.get("best_score") or float("-inf")))
     ok_rows = [r for r in rows if not r.get("error")]
     tag = ("local" if title.startswith("Local") else "cloud") + (f", {where}" if where else "")
@@ -1254,6 +1260,7 @@ def group_section(example: str, title: str, intro: str, rows: list[dict], budget
                                              r.get("mean_llm_seconds_sd")) for r in ok_rows]))
     parts.append(inference_section(f"{example}, {tag}", ok_rows, level="####",
                                    local=tag.startswith("local")))
+    parts.append(speed)
     marks = [budget * f for f in (0.25, 0.5, 0.75, 1.0)]
     parts.append("\n#### Best score over time\n\n| Model | "
                  + " | ".join(f"{t:g} min" for t in marks) + " |\n|---|"
@@ -1279,7 +1286,8 @@ def group_section(example: str, title: str, intro: str, rows: list[dict], budget
 
 def write_report(results_dir, out: Path) -> Path:
     """Write the overview page ``out`` and its sub-pages in the directory of the same
-    name (``docs/benchmarks.md`` and ``docs/benchmarks/``); stale sub-pages are removed.
+    name (``docs/benchmarks.md`` and ``docs/benchmarks/``), and the SVG charts under
+    ``docs/assets/benchmarks/``; stale sub-pages and charts are removed.
     The model check and the release dates are taken from next to ``results_dir``."""
     results_dir = Path(results_dir)
     check_file = results_dir.parent / "model-check.json"
@@ -1296,9 +1304,14 @@ def write_report(results_dir, out: Path) -> Path:
     pages = render(results, check, releases, examples)
     sub = out.with_suffix("")
     sub.mkdir(parents=True, exist_ok=True)
+    assets = out.parent / "assets" / "benchmarks"
     written = set()
     for rel, text in pages.items():
-        p = out if rel == "benchmarks.md" else sub / Path(rel).name
+        if rel.startswith("assets/"):
+            p = out.parent / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+        else:
+            p = out if rel == "benchmarks.md" else sub / Path(rel).name
         p.write_text(text, encoding="utf-8", newline="\n")
         written.add(p)
     for rel, svg in heatmaps(results).items():
@@ -1306,8 +1319,8 @@ def write_report(results_dir, out: Path) -> Path:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(svg, encoding="utf-8", newline="\n")
         written.add(p)
-    assets = out.parent / "assets" / "benchmarks"
-    for stale in [*sub.glob("*.md"), *assets.glob("heatmap-*.svg")]:
+    for stale in [*sub.glob("*.md"), *assets.glob("heatmap-*.svg"),
+                  *assets.glob("*-speed*.svg")]:
         if stale not in written:
             stale.unlink()
     return out

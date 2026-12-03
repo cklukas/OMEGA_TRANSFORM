@@ -19,25 +19,25 @@ Free OpenRouter models; times include the network and the provider's queue.
 | nvidia/nemotron-3.5-lightning:free (no-think) |  | 3.18905 | **3.71086** | ×1.16 | 49 | 50 | 33% | 5 | 4.4 | 40.7 | no progress |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "circles_in_circle_21, cloud: best score"
-    x-axis ["nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
     y-axis "score" 0 --> 4.579
     bar [4.163, 4.13, 3.711]
 ```
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "circles_in_circle_21, cloud: valid answers (%)"
-    x-axis ["nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
     y-axis "% of answers" 0 --> 70.82
     bar [59.34, 64.38, 32.65]
 ```
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "circles_in_circle_21, cloud: seconds per LLM call"
-    x-axis ["nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
     y-axis "seconds" 0 --> 54.56
     bar [35.8, 35.5, 49.6]
 ```
@@ -53,11 +53,11 @@ Generation speed is measured from the first to the last streamed token; the time
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 74.2 | 26 | 79 | 2524 | 0 | 0.000 |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "circles_in_circle_21, cloud: generation speed (tokens/s)"
-    x-axis ["nemotron-3.5-lightning (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
     y-axis "tokens/s" 0 --> 147.5
-    bar [134.1, 94.6, 74.2]
+    bar [94.6, 74.2, 134.1]
 ```
 
 ### Best score over time

@@ -58,9 +58,9 @@ Scores of different examples cannot be added up (a matrix multiply gains ×80, a
 | 12= | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "Overall, local: mean share of the best gain (%)"
-    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609:latest (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5:latest (no-think)", "gemma4:latest (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
     y-axis "% of the best gain" 0 --> 110
     bar [100, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 1.786, 1.009, 1.009, 0, 0, 0]
 ```
@@ -79,9 +79,9 @@ Each model's share of the best gain on every example, the numbers the local rank
 | – | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **86%** | ×1.20 | 0 | 0 | 1 | 1 |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "Overall, cloud: mean share of the best gain (%)"
-    x-axis ["nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "nemotron-3.5-lightning:free (no-think)"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
     y-axis "% of the best gain" 0 --> 108.9
     bar [98.97, 98.33, 74.03]
 ```

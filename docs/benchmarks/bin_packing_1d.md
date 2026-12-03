@@ -30,25 +30,25 @@ Ollama on this machine.
 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 0.79426 | **0.79426** | ×1.00 | 28 | 35 | 0% | 0 | - | 17.6 | no progress |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, local: best score"
-    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "gemma4 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 1.049
     bar [0.9538, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.7971, 0.7959, 0.7959, 0.7943, 0.7943, 0.7943]
 ```
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, local: valid answers (%)"
-    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "gemma4 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 94.29
     bar [85.71, 30, 35.29, 82.05, 58.33, 31.71, 78.38, 33.33, 30.3, 19.05, 5.405, 3.571, 7.407, 0]
 ```
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, local: seconds per LLM call"
-    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "gemma4 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
     y-axis "seconds" 0 --> 182.5
     bar [120.4, 86.3, 39.8, 13.1, 29, 53.7, 22.9, 165.9, 17.2, 17.9, 16.3, 17.1, 19.3, 35.2]
 ```
@@ -75,20 +75,26 @@ RAM is what Ollama reports for the loaded model (weights, context cache and buff
 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 13.0 | 0 | 1392 | 39.6 | 37 | 62 | 1212 | 0 |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, local: generation speed (tokens/s)"
-    x-axis ["gemma4:e2b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "gemma4:12b-it-qat (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
     y-axis "tokens/s" 0 --> 118
-    bar [107.3, 100.2, 76, 73.5, 57.6, 49.7, 46, 37.3, 45.4, 19.3, 28.2, 42.3, 43, 39.6]
+    bar [28.2, 100.2, 57.6, 107.3, 49.7, 37.3, 76, 19.3, 45.4, 73.5, 42.3, 46, 43, 39.6]
 ```
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, local: model memory (GB)"
-    x-axis ["gemma4:e2b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "gemma4:12b-it-qat (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
     y-axis "GB" 0 --> 14.3
-    bar [0.8, 1.6, 2.1, 3.9, 4.8, 4.8, 6.6, 9.4, 10.2, 10.9, 11, 12.6, 12.6, 13]
+    bar [11, 1.6, 4.8, 0.8, 4.8, 9.4, 2.1, 10.9, 10.2, 3.9, 12.6, 6.6, 12.6, 13]
 ```
+
+### Quality against speed
+
+Each point is a model: its generation speed (tokens/s, mean over its runs) against its share of the best mean gain on this example, the measure of the [overall ranking](../benchmarks.md#overall-ranking). Highlighted points form the Pareto front: no other model is both faster and better. Diamonds ran with reasoning; points without a label are in the tables above. Cloud models are left out, as their speed is the provider's and not comparable.
+
+![bin_packing_1d, local: quality against speed](../assets/benchmarks/bin_packing_1d-speed.svg)
 
 ### Best score over time
 
@@ -157,25 +163,25 @@ Free OpenRouter models; times include the network and the provider's queue.
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 0.79426 | **0.95128** | ×1.20 | 51 | 36 | 41% | 1 | 4.4 | 30.7 | no progress |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, cloud: best score"
-    x-axis ["nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
     y-axis "score" 0 --> 1.074
     bar [0.9767, 0.9729, 0.9666, 0.9513]
 ```
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, cloud: valid answers (%)"
-    x-axis ["nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
     y-axis "% of answers" 0 --> 75.19
     bar [68.35, 62.07, 35.29, 41.18]
 ```
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, cloud: seconds per LLM call"
-    x-axis ["nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
     y-axis "seconds" 0 --> 56.21
     bar [44.3, 35.1, 51.1, 35.9]
 ```
@@ -192,11 +198,11 @@ Generation speed is measured from the first to the last streamed token; the time
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 70.9 | 32 | 101 | 3026 | 1 | 0.000 |
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "bin_packing_1d, cloud: generation speed (tokens/s)"
-    x-axis ["nemotron-3.5-lightning (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "nemotron-3-ultra-550b-a55b (no-think)"]
+    x-axis ["nemotron-3-ultra-550b-a55b", "nemotron-3.5-super-vl", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
     y-axis "tokens/s" 0 --> 147.6
-    bar [134.2, 122.7, 89, 70.9]
+    bar [70.9, 122.7, 134.2, 89]
 ```
 
 ### Best score over time

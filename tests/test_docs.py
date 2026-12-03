@@ -29,6 +29,8 @@ class DocsTest(unittest.TestCase):
         check = json.loads(check_file.read_text(encoding="utf-8")) if check_file.exists() \
             else None
         for rel in render(load_results(ROOT / "bench" / "results"), check):
+            if not rel.endswith(".md"):
+                continue  # a chart, such as assets/benchmarks/<example>-speed.svg
             with self.subTest(page=rel):
                 self.assertRegex(nav, rf"- (page: )?docs/{rel}\n",
                                  f"add docs/{rel} to the nav in ckdocs.yml")

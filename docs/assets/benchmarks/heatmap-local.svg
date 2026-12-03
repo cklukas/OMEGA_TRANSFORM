@@ -5,92 +5,92 @@
 <rect x="0.5" y="0.5" width="713" height="445" rx="10" fill="#fbfbfe" stroke="#dcdfea"/>
 <text x="16.00" y="30.00" font-size="15" fill="#1d2033" text-anchor="start" font-weight="600">Local models: share of the best gain per example</text>
 <text x="16.00" y="50.00" font-size="12" fill="#5d6178" text-anchor="start">Rows in ranking order; the last column is the overall share the ranking uses.</text>
-<text x="259.90" y="129.44" font-size="10.5" fill="#1d2033" text-anchor="start" transform="rotate(-45 259.90 129.44)">bin_packing_1d</text>
-<text x="307.90" y="129.44" font-size="10.5" fill="#5d6178" text-anchor="start" font-weight="600" transform="rotate(-45 307.90 129.44)">overall</text>
+<text x="242.20" y="129.44" font-size="10.5" fill="#1d2033" text-anchor="start" transform="rotate(-45 242.20 129.44)">bin_packing_1d</text>
+<text x="290.20" y="129.44" font-size="10.5" fill="#5d6178" text-anchor="start" font-weight="600" transform="rotate(-45 290.20 129.44)">overall</text>
 <text x="38.00" y="148.44" font-size="11" fill="#5d6178" text-anchor="end">1</text>
 <text x="46.00" y="148.44" font-size="11" fill="#1d2033" text-anchor="start">gemma4:12b-it-qat</text>
-<rect x="241.40" y="135.94" width="37" height="17" fill="#081d58"/>
-<text x="259.90" y="148.44" font-size="9.5" fill="#ffffff" text-anchor="middle">100%</text>
-<rect x="289.40" y="135.94" width="37" height="17" fill="#081d58"/>
-<text x="307.90" y="148.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<rect x="223.70" y="135.94" width="37" height="17" fill="#081d58"/>
+<text x="242.20" y="148.44" font-size="9.5" fill="#ffffff" text-anchor="middle">100%</text>
+<rect x="271.70" y="135.94" width="37" height="17" fill="#081d58"/>
+<text x="290.20" y="148.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
 <text x="38.00" y="166.44" font-size="11" fill="#5d6178" text-anchor="end">2=</text>
 <text x="46.00" y="166.44" font-size="11" fill="#1d2033" text-anchor="start">LFM3-1.7B</text>
-<rect x="241.40" y="153.94" width="37" height="17" fill="#0c205f"/>
-<text x="259.90" y="166.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
-<rect x="289.40" y="153.94" width="37" height="17" fill="#0c205f"/>
-<text x="307.90" y="166.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<rect x="223.70" y="153.94" width="37" height="17" fill="#0c205f"/>
+<text x="242.20" y="166.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
+<rect x="271.70" y="153.94" width="37" height="17" fill="#0c205f"/>
+<text x="290.20" y="166.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
 <text x="38.00" y="184.44" font-size="11" fill="#5d6178" text-anchor="end">2=</text>
 <text x="46.00" y="184.44" font-size="11" fill="#1d2033" text-anchor="start">frognano-4b-2609</text>
-<rect x="241.40" y="171.94" width="37" height="17" fill="#0c205f"/>
-<text x="259.90" y="184.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
-<rect x="289.40" y="171.94" width="37" height="17" fill="#0c205f"/>
-<text x="307.90" y="184.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<rect x="223.70" y="171.94" width="37" height="17" fill="#0c205f"/>
+<text x="242.20" y="184.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
+<rect x="271.70" y="171.94" width="37" height="17" fill="#0c205f"/>
+<text x="290.20" y="184.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
 <text x="38.00" y="202.44" font-size="11" fill="#5d6178" text-anchor="end">2=</text>
 <text x="46.00" y="202.44" font-size="11" fill="#1d2033" text-anchor="start">gemma4:e2b</text>
-<rect x="241.40" y="189.94" width="37" height="17" fill="#0c205f"/>
-<text x="259.90" y="202.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
-<rect x="289.40" y="189.94" width="37" height="17" fill="#0c205f"/>
-<text x="307.90" y="202.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<rect x="223.70" y="189.94" width="37" height="17" fill="#0c205f"/>
+<text x="242.20" y="202.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
+<rect x="271.70" y="189.94" width="37" height="17" fill="#0c205f"/>
+<text x="290.20" y="202.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
 <text x="38.00" y="220.44" font-size="11" fill="#5d6178" text-anchor="end">2=</text>
 <text x="46.00" y="220.44" font-size="11" fill="#1d2033" text-anchor="start">gemma4:e4b-it-qat</text>
-<rect x="241.40" y="207.94" width="37" height="17" fill="#0c205f"/>
-<text x="259.90" y="220.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
-<rect x="289.40" y="207.94" width="37" height="17" fill="#0c205f"/>
-<text x="307.90" y="220.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<rect x="223.70" y="207.94" width="37" height="17" fill="#0c205f"/>
+<text x="242.20" y="220.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
+<rect x="271.70" y="207.94" width="37" height="17" fill="#0c205f"/>
+<text x="290.20" y="220.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
 <text x="38.00" y="238.44" font-size="11" fill="#5d6178" text-anchor="end">2=</text>
 <text x="46.00" y="238.44" font-size="11" fill="#1d2033" text-anchor="start">qwen3.5</text>
-<rect x="241.40" y="225.94" width="37" height="17" fill="#0c205f"/>
-<text x="259.90" y="238.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
-<rect x="289.40" y="225.94" width="37" height="17" fill="#0c205f"/>
-<text x="307.90" y="238.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<rect x="223.70" y="225.94" width="37" height="17" fill="#0c205f"/>
+<text x="242.20" y="238.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
+<rect x="271.70" y="225.94" width="37" height="17" fill="#0c205f"/>
+<text x="290.20" y="238.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
 <text x="38.00" y="256.44" font-size="11" fill="#5d6178" text-anchor="end">2=</text>
 <text x="46.00" y="256.44" font-size="11" fill="#1d2033" text-anchor="start">gemma4</text>
-<rect x="241.40" y="243.94" width="37" height="17" fill="#0c205f"/>
-<text x="259.90" y="256.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
-<rect x="289.40" y="243.94" width="37" height="17" fill="#0c205f"/>
-<text x="307.90" y="256.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<rect x="223.70" y="243.94" width="37" height="17" fill="#0c205f"/>
+<text x="242.20" y="256.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
+<rect x="271.70" y="243.94" width="37" height="17" fill="#0c205f"/>
+<text x="290.20" y="256.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
 <text x="38.00" y="274.44" font-size="11" fill="#5d6178" text-anchor="end">2=</text>
-<text x="46.00" y="274.44" font-size="11" fill="#1d2033" text-anchor="start">ternary-bonsai-2.5:27b-q2_0</text>
-<rect x="241.40" y="261.94" width="37" height="17" fill="#0c205f"/>
-<text x="259.90" y="274.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
-<rect x="289.40" y="261.94" width="37" height="17" fill="#0c205f"/>
-<text x="307.90" y="274.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<text x="46.00" y="274.44" font-size="11" fill="#1d2033" text-anchor="start">ternary-bonsai-2.5:27b</text>
+<rect x="223.70" y="261.94" width="37" height="17" fill="#0c205f"/>
+<text x="242.20" y="274.44" font-size="9.5" fill="#ffffff" text-anchor="middle">98%</text>
+<rect x="271.70" y="261.94" width="37" height="17" fill="#0c205f"/>
+<text x="290.20" y="274.44" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
 <text x="38.00" y="292.44" font-size="11" fill="#5d6178" text-anchor="end">9</text>
 <text x="46.00" y="292.44" font-size="11" fill="#1d2033" text-anchor="start">YandexGPT-5-Lite-8B-instruct</text>
-<rect x="241.40" y="279.94" width="37" height="17" fill="#fcfed3"/>
-<text x="259.90" y="292.44" font-size="9.5" fill="#1d2033" text-anchor="middle">2%</text>
-<rect x="289.40" y="279.94" width="37" height="17" fill="#fcfed3"/>
-<text x="307.90" y="292.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">2%</text>
+<rect x="223.70" y="279.94" width="37" height="17" fill="#fcfed3"/>
+<text x="242.20" y="292.44" font-size="9.5" fill="#1d2033" text-anchor="middle">2%</text>
+<rect x="271.70" y="279.94" width="37" height="17" fill="#fcfed3"/>
+<text x="290.20" y="292.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">2%</text>
 <text x="38.00" y="310.44" font-size="11" fill="#5d6178" text-anchor="end">10=</text>
 <text x="46.00" y="310.44" font-size="11" fill="#1d2033" text-anchor="start">nemotron-3-nano:4b</text>
-<rect x="241.40" y="297.94" width="37" height="17" fill="#fefed6"/>
-<text x="259.90" y="310.44" font-size="9.5" fill="#1d2033" text-anchor="middle">1%</text>
-<rect x="289.40" y="297.94" width="37" height="17" fill="#fefed6"/>
-<text x="307.90" y="310.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">1%</text>
+<rect x="223.70" y="297.94" width="37" height="17" fill="#fefed6"/>
+<text x="242.20" y="310.44" font-size="9.5" fill="#1d2033" text-anchor="middle">1%</text>
+<rect x="271.70" y="297.94" width="37" height="17" fill="#fefed6"/>
+<text x="290.20" y="310.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">1%</text>
 <text x="38.00" y="328.44" font-size="11" fill="#5d6178" text-anchor="end">10=</text>
-<text x="46.00" y="328.44" font-size="11" fill="#1d2033" text-anchor="start">apertus-v1.5-8b-text-Q4_K_M</text>
-<rect x="241.40" y="315.94" width="37" height="17" fill="#fefed6"/>
-<text x="259.90" y="328.44" font-size="9.5" fill="#1d2033" text-anchor="middle">1%</text>
-<rect x="289.40" y="315.94" width="37" height="17" fill="#fefed6"/>
-<text x="307.90" y="328.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">1%</text>
+<text x="46.00" y="328.44" font-size="11" fill="#1d2033" text-anchor="start">apertus-v1.5-8b-text</text>
+<rect x="223.70" y="315.94" width="37" height="17" fill="#fefed6"/>
+<text x="242.20" y="328.44" font-size="9.5" fill="#1d2033" text-anchor="middle">1%</text>
+<rect x="271.70" y="315.94" width="37" height="17" fill="#fefed6"/>
+<text x="290.20" y="328.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">1%</text>
 <text x="38.00" y="346.44" font-size="11" fill="#5d6178" text-anchor="end">12=</text>
 <text x="46.00" y="346.44" font-size="11" fill="#1d2033" text-anchor="start">qwen2.5-coder:7b</text>
-<rect x="241.40" y="333.94" width="37" height="17" fill="#ffffd9"/>
-<text x="259.90" y="346.44" font-size="9.5" fill="#1d2033" text-anchor="middle">0%</text>
-<rect x="289.40" y="333.94" width="37" height="17" fill="#ffffd9"/>
-<text x="307.90" y="346.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">0%</text>
+<rect x="223.70" y="333.94" width="37" height="17" fill="#ffffd9"/>
+<text x="242.20" y="346.44" font-size="9.5" fill="#1d2033" text-anchor="middle">0%</text>
+<rect x="271.70" y="333.94" width="37" height="17" fill="#ffffd9"/>
+<text x="290.20" y="346.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">0%</text>
 <text x="38.00" y="364.44" font-size="11" fill="#5d6178" text-anchor="end">12=</text>
-<text x="46.00" y="364.44" font-size="11" fill="#1d2033" text-anchor="start">apertus:8b-instruct-2509-q4_k_m</text>
-<rect x="241.40" y="351.94" width="37" height="17" fill="#ffffd9"/>
-<text x="259.90" y="364.44" font-size="9.5" fill="#1d2033" text-anchor="middle">0%</text>
-<rect x="289.40" y="351.94" width="37" height="17" fill="#ffffd9"/>
-<text x="307.90" y="364.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">0%</text>
+<text x="46.00" y="364.44" font-size="11" fill="#1d2033" text-anchor="start">apertus:8b-instruct-2509</text>
+<rect x="223.70" y="351.94" width="37" height="17" fill="#ffffd9"/>
+<text x="242.20" y="364.44" font-size="9.5" fill="#1d2033" text-anchor="middle">0%</text>
+<rect x="271.70" y="351.94" width="37" height="17" fill="#ffffd9"/>
+<text x="290.20" y="364.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">0%</text>
 <text x="38.00" y="382.44" font-size="11" fill="#5d6178" text-anchor="end">12=</text>
-<text x="46.00" y="382.44" font-size="11" fill="#1d2033" text-anchor="start">llm-jp-4-8b-omega:q4_k_m</text>
-<rect x="241.40" y="369.94" width="37" height="17" fill="#ffffd9"/>
-<text x="259.90" y="382.44" font-size="9.5" fill="#1d2033" text-anchor="middle">0%</text>
-<rect x="289.40" y="369.94" width="37" height="17" fill="#ffffd9"/>
-<text x="307.90" y="382.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">0%</text>
+<text x="46.00" y="382.44" font-size="11" fill="#1d2033" text-anchor="start">llm-jp-4-8b-omega</text>
+<rect x="223.70" y="369.94" width="37" height="17" fill="#ffffd9"/>
+<text x="242.20" y="382.44" font-size="9.5" fill="#1d2033" text-anchor="middle">0%</text>
+<rect x="271.70" y="369.94" width="37" height="17" fill="#ffffd9"/>
+<text x="290.20" y="382.44" font-size="9.5" fill="#1d2033" text-anchor="middle" font-weight="600">0%</text>
 <text x="16.00" y="415.44" font-size="11" fill="#5d6178" text-anchor="start">Share of the best gain:</text>
 <rect x="156.00" y="405.44" width="200" height="12" fill="url(#scale)" stroke="#dcdfea" stroke-width="0.6"/>
 <line x1="156.00" y1="417.44" x2="156.00" y2="421.44" stroke="#5d6178" stroke-width="0.8"/>

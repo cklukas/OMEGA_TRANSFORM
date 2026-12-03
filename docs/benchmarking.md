@@ -375,7 +375,13 @@ python3 -m omega_transform model-releases
 After each run, the benchmark regenerates `docs/benchmarks.md`, the overview
 with the overall ranking, and its sub-pages in `docs/benchmarks/`: the
 comparisons by developer and by country, the model check, and one page per
-example. To publish, commit the new files in `bench/results/`. The CI build
+example. Each example page also plots quality against speed for the local
+models of each machine: generation speed (tokens/s, a log scale when the speeds
+span more than ten times) against the share of the best mean gain, the measure
+of the ranking, with the Pareto front (no other model both faster and better)
+highlighted. That chart is an SVG file in `docs/assets/benchmarks/`, written
+with the pages; cloud models are left out, as their speed is the provider's.
+To publish, commit the new files in `bench/results/`. The CI build
 regenerates the pages from the committed results before it builds the site,
 so the published tables and charts always match the committed numbers. To
 regenerate the pages by hand:
