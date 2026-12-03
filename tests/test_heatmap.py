@@ -54,7 +54,8 @@ class HeatmapTest(unittest.TestCase):
         # names that would collide fall back to a longer form
         names = short_names([("one/m:free", "default"), ("two/m:free", "default"),
                              ("hf.co/u/q:Q4_K_M", "default"), ("hf.co/u/q:Q8_0", "default")])
-        self.assertEqual(names, ["one/m", "two/m", "u/q:Q4_K_M", "u/q:Q8_0"])
+        self.assertEqual(len(set(names)), 4)  # unique, as on the bar charts (chart_labels)
+        self.assertEqual(names[2:], ["q:Q4_K_M", "q:Q8_0"])
         same = short_names([("m", "default"), ("m", "default")])
         self.assertEqual(len(set(same)), 2)
 

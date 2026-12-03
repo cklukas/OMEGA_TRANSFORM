@@ -16,7 +16,6 @@ only and deterministic: the same rows give the same bytes.
 from __future__ import annotations
 
 import math
-import re
 from xml.sax.saxutils import escape
 
 from .figures import BG, BORDER, GRID, INK, MUTED
@@ -74,50 +73,12 @@ def text_colour(fill: str) -> str:
     return INK if contrast(INK, fill) >= contrast(WHITE, fill) else WHITE
 
 
-def _short(model: str, level: int) -> str:
-    """A model name with less noise the lower the ``level``: 0 drops the
-    ``hf.co/<user>/`` or ``<org>/`` prefix, ``-GGUF``, ``:latest``, ``:free`` and a
-    quantisation tag of a Hugging Face model; 1 keeps the prefix (but not
-    ``hf.co/``) and the tag; 2 is the full name."""
-    if level >= 2:
-        return model
-    name = model.removeprefix("hf.co/")
-    path, _, tag = name.rpartition(":") if ":" in name else (name, "", "")
-    if level == 0:
-        path = path.split("/")[-1]
-    path = re.sub(r"-gguf(?=$|-)", "", path, flags=re.I)
-    if tag in ("latest", "free") or (level == 0 and model.startswith("hf.co/") and
-                                     re.fullmatch(r"i?q\d\w*", tag, flags=re.I)):
-        tag = ""
-    return path + (f":{tag}" if tag else "")
-
-
 def short_names(rows: list[tuple[str, str]]) -> list[str]:
-    """Unique short labels for (model, variant) rows. The variant is kept in
-    brackets only when the rows mix variants; a name that would collide with
-    another's falls back to a longer form of the model name."""
-    mixed = len({v for _, v in rows}) > 1
-    levels = [0] * len(rows)
-
-    def name(i: int) -> str:
-        model, variant = rows[i]
-        base = _short(model, levels[i])
-        return f"{base} ({variant})" if mixed and variant != "default" else base
-
-    for _ in range(3):
-        names = [name(i) for i in range(len(rows))]
-        clash = [i for i, n in enumerate(names) if names.count(n) > 1 and levels[i] < 2]
-        if not clash:
-            break
-        for i in clash:
-            levels[i] += 1
-    names = [name(i) for i in range(len(rows))]
-    seen: dict[str, int] = {}
-    for i, n in enumerate(names):  # identical rows: number them, so labels stay unique
-        if n in seen or names.count(n) > 1:
-            seen[n] = seen.get(n, 0) + 1
-            names[i] = f"{n} #{seen[n]}"
-    return names
+    """Unique short labels for (model, variant) rows, the same as on the bar charts
+    (``report.chart_labels``): the variant in brackets only when the rows mix
+    variants, a longer form of the name where two would collide."""
+    from .report import chart_labels
+    return chart_labels([{"model": m, "variant": v} for m, v in rows])
 
 
 def _text(x: float, y: float, text: str, size: float = 11, fill: str = INK,
