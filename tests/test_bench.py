@@ -91,8 +91,8 @@ class BenchTest(unittest.TestCase):
         pages = render(results)
         self.assertEqual(set(pages), {"benchmarks.md", "benchmarks/toy.md",
                                       "benchmarks/developers.md", "benchmarks/countries.md",
-                                      "benchmarks/model-check.md",
-                                      "assets/benchmarks/toy-speed.svg"})
+                                      "benchmarks/model-check.md"})
+        self.assertIn("xychart-beta\n", pages["benchmarks/toy.md"])  # quality against speed
         self.assertIn("| [toy](benchmarks/toy.md) | 3 models", pages["benchmarks.md"])
         page = pages["benchmarks/toy.md"]
         self.assertTrue(page.split("-->\n")[-1].lstrip().startswith("# toy\n"))

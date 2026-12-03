@@ -995,7 +995,7 @@ def ranking_section(results: list[dict], releases: dict[str, dict] | None = None
         if not per_machine:
             parts.append(_ranking_table(full, rest, releases, [],
                                         f"Overall, {tag}: mean share of the best gain (%)"))
-            parts.append(heatmap_text(tag))
+            parts.append(heatmap_text(title, tag, full, rest))
             continue
         machines = list(per_machine)
         parts.append("Results come from several machines. Raw scores are not pooled: "
@@ -1007,7 +1007,7 @@ def ranking_section(results: list[dict], releases: dict[str, dict] | None = None
                      "own ranking follows.\n\n#### All machines\n\n")
         parts.append(_ranking_table(full, rest, releases, machines,
                                     f"Overall, {tag}, all machines: mean share (%)"))
-        parts.append(heatmap_text(tag))
+        parts.append(heatmap_text(title, tag, full, rest))
         for m, (mfull, mrest) in per_machine.items():
             parts.append(f"\n#### On {m}\n\n")
             parts.append(_ranking_table(mfull, mrest, releases, [],
@@ -1015,28 +1015,17 @@ def ranking_section(results: list[dict], releases: dict[str, dict] | None = None
     return "".join(parts)
 
 
-def heatmap_text(tag: str) -> str:
-    """The overview's link to the heatmap of a group (``heatmaps`` draws it)."""
-    return (f"\nEach model's share of the best gain on every example, the numbers the "
-            f"{tag} ranking averages (rows in ranking order; hatched: all runs failed):\n\n"
-            f"![Share of the best gain per model and example, {tag} models]"
-            f"(assets/benchmarks/heatmap-{tag}.svg)\n")
-
-
-def heatmaps(results: list[dict]) -> dict[str, str]:
-    """{path relative to the docs directory: SVG} of the overview's heatmaps, one
-    per group (local and cloud models), drawn from the overall ranking."""
+def heatmap_text(title: str, tag: str, full: list[dict], rest: list[dict]) -> str:
+    """The overview's heatmap of a group: each model's share of the best gain on
+    every example, rows in ranking order (``heatmap.heatmap`` draws it)."""
     from .heatmap import heatmap
-    out = {}
-    for title, tag, full, rest, _ in _groups(results):
-        rows = [{"model": e["model"], "variant": label_variant(e), "share": e["share"],
-                 "rank": _rank_cell(e) if e in full else "", "ranked": e in full,
-                 "by_example": e["by_example"], "failed": e["failed_examples"]}
-                for e in full + rest]
-        out[f"assets/benchmarks/heatmap-{tag}.svg"] = heatmap(
-            rows, f"{title}: share of the best gain per example",
-            "Rows in ranking order; the last column is the overall share the ranking uses.")
-    return out
+    rows = [{"model": e["model"], "variant": label_variant(e), "share": e["share"],
+             "rank": _rank_cell(e) if e in full else "", "by_example": e["by_example"],
+             "failed": e["failed_examples"]} for e in full + rest]
+    return (f"\nEach model's share of the best gain on every example, the numbers the "
+            f"{tag} ranking averages (rows in ranking order, unranked models last; the "
+            f"last column is the overall share; hatched: all runs failed):\n\n"
+            + heatmap(rows, f"{title}: share of the best gain per example"))
 
 
 def label_variant(e: dict) -> str:
@@ -1157,8 +1146,7 @@ def render(results: list[dict], check: dict | None = None,
     """All benchmark pages: ``benchmarks.md`` (the overview and overall ranking) and the
     sub-pages under ``benchmarks/``, keyed by their path relative to the docs directory.
     ``examples`` (benchmark names) get a page each, a placeholder until they have results,
-    so the site's navigation can list them all from the start. Charts drawn as SVG are
-    keyed by their path under ``assets/`` (``assets/benchmarks/<example>-speed.svg``)."""
+    so the site's navigation can list them all from the start."""
     pages = {"benchmarks/model-check.md": model_check_page(check)}
     for ex in examples:
         pages[f"benchmarks/{ex}.md"] = _placeholder(ex)
@@ -1208,8 +1196,7 @@ def render(results: list[dict], check: dict | None = None,
                 group = [r for r in rows if _is_local(r) == local and r["machine_key"] == m]
                 if group:
                     where = m if len(machines) > 1 else None
-                    speed, svgs = speed_section(example, group, where) if local else ("", {})
-                    pages.update(svgs)
+                    speed = speed_section(example, group, where) if local else ""
                     page.append(_promote(group_section(
                         example, f"{title} on {m}" if where else title, intro, group, budget,
                         where, speed)))
@@ -1294,8 +1281,8 @@ def group_section(example: str, title: str, intro: str, rows: list[dict], budget
 
 def write_report(results_dir, out: Path) -> Path:
     """Write the overview page ``out`` and its sub-pages in the directory of the same
-    name (``docs/benchmarks.md`` and ``docs/benchmarks/``), and the SVG charts under
-    ``docs/assets/benchmarks/``; stale sub-pages and charts are removed.
+    name (``docs/benchmarks.md`` and ``docs/benchmarks/``); stale sub-pages are
+    removed, as are the SVG charts earlier versions wrote to ``docs/assets/benchmarks/``.
     The model check and the release dates are taken from next to ``results_dir``."""
     results_dir = Path(results_dir)
     check_file = results_dir.parent / "model-check.json"
@@ -1315,20 +1302,13 @@ def write_report(results_dir, out: Path) -> Path:
     assets = out.parent / "assets" / "benchmarks"
     written = set()
     for rel, text in pages.items():
-        if rel.startswith("assets/"):
-            p = out.parent / rel
-            p.parent.mkdir(parents=True, exist_ok=True)
-        else:
-            p = out if rel == "benchmarks.md" else sub / Path(rel).name
+        p = out if rel == "benchmarks.md" else sub / Path(rel).name
         p.write_text(text, encoding="utf-8", newline="\n")
-        written.add(p)
-    for rel, svg in heatmaps(results).items():
-        p = out.parent / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(svg, encoding="utf-8", newline="\n")
         written.add(p)
     for stale in [*sub.glob("*.md"), *assets.glob("heatmap-*.svg"),
                   *assets.glob("*-speed*.svg")]:
         if stale not in written:
             stale.unlink()
+    if assets.is_dir() and not any(assets.iterdir()):
+        assets.rmdir()
     return out

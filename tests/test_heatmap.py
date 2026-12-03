@@ -3,13 +3,9 @@
 import json
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from omega_transform.figures import INK
-from omega_transform.heatmap import SCALE, WHITE, colour, contrast, heatmap, short_names, text_colour
-
-NS = "{http://www.w3.org/2000/svg}"
+from omega_transform.heatmap import heatmap, short_names
 
 
 def rows():
@@ -24,25 +20,6 @@ def rows():
 
 
 class HeatmapTest(unittest.TestCase):
-    def test_colour_scale(self):
-        self.assertEqual(colour(0), SCALE[0])
-        self.assertEqual(colour(1), SCALE[-1])
-        self.assertEqual(colour(-0.5), SCALE[0])   # clamped
-        self.assertEqual(colour(1.7), SCALE[-1])
-        self.assertEqual(colour(0.5), SCALE[4])    # the middle stop
-        # light for low, dark for high: luminance falls monotonically
-        lum = [contrast(colour(k / 20), "#000000") for k in range(21)]
-        self.assertEqual(lum, sorted(lum, reverse=True))
-
-    def test_text_contrasts_with_its_fill(self):
-        self.assertEqual(text_colour(colour(0)), INK)
-        self.assertEqual(text_colour(colour(1)), WHITE)
-        # where ink and white contrast equally (a fill of luminance ~0.21), both reach
-        # 4:1; everywhere else the better of the two does more
-        for k in range(101):
-            fill = colour(k / 100)
-            self.assertGreaterEqual(contrast(text_colour(fill), fill), 4.0, fill)
-
     def test_short_names(self):
         self.assertEqual(short_names([("hf.co/user/Model-7B-GGUF:Q4_K_M", "default"),
                                       ("org/m:free", "default"), ("x:latest", "default")]),
@@ -60,26 +37,27 @@ class HeatmapTest(unittest.TestCase):
         self.assertEqual(len(set(same)), 2)
 
     def test_cells(self):
-        svg = heatmap(rows(), "Local models: share")
-        root = ET.fromstring(svg)
-        texts = [t.text for t in root.iter(NS + "text")]
-        for value in ("100%", "50%", "75%", "25%", "10%"):
-            self.assertIn(value, texts)
-        self.assertIn("b (no-think)", texts)  # short names
-        self.assertIn("c (think)", texts)
-        rects = list(root.iter(NS + "rect"))
-        self.assertEqual(sum(r.get("fill") == "url(#hatch)" for r in rects), 2)  # 1 + legend
-        # c has no result on y: an empty cell, like the legend's "not run"
-        self.assertEqual(sum(r.get("fill") == "none" for r in rects), 2)
-        self.assertIn(colour(1.0), [r.get("fill") for r in rects])
+        text = heatmap(rows(), "Local models: share")
+        self.assertTrue(text.startswith("```mermaid\n---\nconfig:\n  heatmap:\n"))
+        self.assertIn("    valueFormat: percent\n", text)
+        self.assertIn("\nheatmap-beta\n", text)
+        self.assertIn('    title "Local models: share"\n', text)
+        self.assertIn('    columns ["x", "y"]\n    summary "overall"\n', text)
+        rows_ = [line for line in text.splitlines() if line.startswith("    row ")]
+        self.assertEqual(rows_, [
+            '    row "1" "a:1 (think)" [1, 0.5] [0.75]',
+            '    row "2" "b (no-think)" [0.5, failed] [0.25]',   # all runs failed on y
+            '    row "" "c (think)" [0.1, ] [0.1]',             # unranked, not run on y
+        ])
+        self.assertTrue(text.endswith("```\n"))
 
     def test_deterministic(self):
-        self.assertEqual(heatmap(rows(), "t", "s"), heatmap(rows(), "t", "s"))
+        self.assertEqual(heatmap(rows(), "t"), heatmap(rows(), "t"))
         self.assertNotIn("nan", heatmap(rows(), "t"))
 
-    def test_report_writes_the_heatmap_with_the_ranking_numbers(self):
+    def test_report_shows_the_heatmap_with_the_ranking_numbers(self):
         from omega_transform.bench import RESULT_SCHEMA
-        from omega_transform.report import heatmaps, load_results, write_report
+        from omega_transform.report import write_report
         with tempfile.TemporaryDirectory() as tmp:
             results = Path(tmp) / "bench" / "results"
             results.mkdir(parents=True)
@@ -91,20 +69,12 @@ class HeatmapTest(unittest.TestCase):
                      "improvement": best, "attempts": 1, "ok": 1, "started": str(i)}),
                     encoding="utf-8", newline="\n")
             out = Path(tmp) / "docs" / "benchmarks.md"
-            assets = out.parent / "assets" / "benchmarks"
-            assets.mkdir(parents=True)
-            (assets / "heatmap-cloud.svg").write_text("old", encoding="utf-8")
-            (assets / "other.svg").write_text("keep", encoding="utf-8")
             write_report(results, out)
-            self.assertEqual(sorted(p.name for p in assets.iterdir()),
-                             ["heatmap-local.svg", "other.svg"])
-            self.assertIn("(assets/benchmarks/heatmap-local.svg)", out.read_text())
-            svg = (assets / "heatmap-local.svg").read_text(encoding="utf-8")
-            self.assertEqual(svg, heatmaps(load_results(results))["assets/benchmarks/heatmap-local.svg"])
-            texts = [t.text for t in ET.fromstring(svg).iter(NS + "text")]
+            text = out.read_text(encoding="utf-8")
+            self.assertIn("heatmap-beta", text)
             # n gains 3 on x (the best), m gains 1: m's share there is 1/3
-            self.assertIn("33%", texts)
-            self.assertIn("100%", texts)
+            self.assertIn('"m:1" [0.3333, 1]', text)
+            self.assertIn('"n:1" [1, 0.25]', text)
 
 
 if __name__ == "__main__":

@@ -2,13 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from omega_transform.scatter import (chart, pareto, place_labels, short_name, speed_points,
-                                     speed_section, unique_names)
-
-SVG = "{http://www.w3.org/2000/svg}"
+from omega_transform.scatter import (chart, pareto, short_name, speed_points, speed_section,
+                                     unique_names, x_range)
 
 
 def run(model, gain, speed, variant="no-think", **kw):
@@ -54,49 +51,39 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(out[2], "x think")
 
 
-class LabelTest(unittest.TestCase):
-    def test_labels_do_not_overlap(self):
-        pts = [(100 + 7 * i, 200 + (i % 4) * 5) for i in range(30)]
-        texts = [f"label number {i}" for i in range(30)]
-        placed = place_labels(pts, texts, list(range(30)), set())
-        boxes = list(placed.values())
-        for a in range(len(boxes)):
-            for b in range(a + 1, len(boxes)):
-                x = boxes[a][0] < boxes[b][2] and boxes[b][0] < boxes[a][2]
-                y = boxes[a][1] < boxes[b][3] and boxes[b][1] < boxes[a][3]
-                self.assertFalse(x and y, (boxes[a], boxes[b]))
-        self.assertLess(len(placed), 30)  # crowded: some stay unlabelled
-
-    def test_must_points_are_labelled(self):
-        pts = [(100 + 2 * i, 200) for i in range(10)]
-        placed = place_labels(pts, ["xxxxxxxxxxxx"] * 10, list(range(10)), {0, 9})
-        self.assertIn(0, placed)
-        self.assertIn(9, placed)
-
-    def test_chart_labels_are_unique(self):
+class ChartTest(unittest.TestCase):
+    def test_labels_are_unique_and_the_front_is_always_labelled(self):
         pts = points(20) + [{"label": "model-1:latest", "speed": 3.0, "quality": 0.3,
                              "think": False}]
-        root = ET.fromstring(chart(pts, "t"))
-        texts = [t.text for t in root.iter(SVG + "text")]
-        labels = [t for t in texts if t and t.startswith("model-")]
+        text = chart(pts, "t")
+        labels = [c.split(", ")[-1].lstrip("!").strip('"')
+                  for line in text.splitlines() if line.lstrip().startswith("scatter ")
+                  for c in line.split("[", 1)[1].rstrip("]").split("), (")]
+        labels = [x.rstrip(")") for x in labels]
+        self.assertEqual(len(labels), 21)
         self.assertEqual(len(labels), len(set(labels)))
+        front = [line for line in text.splitlines() if 'scatter "Pareto front' in line]
+        self.assertTrue(front and all(', !"' in line for line in front))
+        others = [line for line in text.splitlines() if 'scatter "other models' in line]
+        self.assertTrue(others and not any("!" in line for line in others))
 
-
-class ChartTest(unittest.TestCase):
     def test_deterministic_and_order_independent(self):
         pts = points()
-        a = chart(pts, "ex: quality & speed")
-        self.assertEqual(a, chart(list(reversed(pts)), "ex: quality & speed"))
-        root = ET.fromstring(a)  # well-formed, escaped
-        self.assertEqual(root.get("width"), "760")
-        self.assertIn("ex: quality &amp; speed", a)
+        a = chart(pts, 'ex: "quality" & speed')
+        self.assertEqual(a, chart(list(reversed(pts)), 'ex: "quality" & speed'))
+        self.assertTrue(a.startswith("```mermaid\n---\nconfig:\n  xyChart:\n"))
+        self.assertTrue(a.endswith("```\n"))
+        self.assertIn("    title \"ex: 'quality' & speed\"\n", a)
+        self.assertIn("\nxychart-beta\n", a)
+        self.assertIn("    line {step: pre, marker: none", a)
+        self.assertIn("marker: diamond", a)  # the points that ran with reasoning
 
     def test_empty_and_one_point(self):
         self.assertIsNone(chart([], "t"))
-        svg = chart([{"label": "m", "speed": 12.5, "quality": 1.0, "think": False}], "t")
-        root = ET.fromstring(svg)
-        self.assertEqual(len(list(root.iter(SVG + "circle"))), 2)  # the point and the legend
-        self.assertIn(">m</text>", svg)
+        text = chart([{"label": "m", "speed": 12.5, "quality": 1.0, "think": False}], "t")
+        self.assertIn('scatter "Pareto front" {color: "#', text)
+        self.assertIn('[(12.5, 100, !"m")]', text)
+        self.assertNotIn("    line ", text)  # a front of one point needs no line
 
     def test_log_scale_only_for_wide_ranges(self):
         narrow = chart([{"label": "a", "speed": 10, "quality": 1, "think": False},
@@ -104,7 +91,11 @@ class ChartTest(unittest.TestCase):
         wide = chart([{"label": "a", "speed": 2, "quality": 1, "think": False},
                       {"label": "b", "speed": 50, "quality": 0.5, "think": False}], "t")
         self.assertIn("linear scale", narrow)
+        self.assertNotIn("scale: log", narrow)
         self.assertIn("log scale", wide)
+        self.assertIn("    xAxis:\n      scale: log\n", wide)
+        self.assertEqual(x_range([2, 50]), (True, 1.54, 65.0))
+        self.assertEqual(x_range([10, 50]), (False, 0.0, 60.0))
 
 
 class DataTest(unittest.TestCase):
@@ -123,21 +114,23 @@ class DataTest(unittest.TestCase):
         from omega_transform.report import aggregate, run_groups
         rows = [aggregate(rs) for rs in
                 run_groups([run("a", 0.0, 10), run("b", 0.0, 20)])["ex"].values()]
-        self.assertEqual(speed_section("ex", rows), ("", {}))
+        self.assertEqual(speed_section("ex", rows), "")
 
     def test_section_and_report(self):
         from omega_transform.report import render
         results = [run("a", 2.0, 10), run("b", 1.0, 60),
                    run("c", 1.0, 30, provider="openrouter")]
         pages = render(results, examples=["ex"])
-        self.assertIn("assets/benchmarks/ex-speed.svg", pages)
-        self.assertIn("![ex, local: quality against speed](../assets/benchmarks/ex-speed.svg)",
-                      pages["benchmarks/ex.md"])
-        self.assertNotIn(">c</text>", pages["assets/benchmarks/ex-speed.svg"])
-        text, files = speed_section("ex", [], "Apple M1 Max")
-        self.assertEqual((text, files), ("", {}))
+        self.assertEqual([p for p in pages if not p.endswith(".md")], [])
+        page = pages["benchmarks/ex.md"]
+        self.assertIn("### Quality against speed\n", page)
+        self.assertIn('    title "ex, local: quality against speed"\n', page)
+        chart_text = page.split('title "ex, local: quality against speed"', 1)[1].split("```")[0]
+        self.assertIn('"a"', chart_text)
+        self.assertNotIn('"c"', chart_text)  # cloud models are left out
+        self.assertEqual(speed_section("ex", [], "Apple M1 Max"), "")
 
-    def test_write_report_places_and_prunes_charts(self):
+    def test_write_report_removes_the_old_svg_charts(self):
         import json
         from omega_transform.bench import RESULT_SCHEMA
         from omega_transform.report import write_report
@@ -149,12 +142,13 @@ class DataTest(unittest.TestCase):
                 r["schema"] = RESULT_SCHEMA
                 (results / f"{i}.json").write_text(json.dumps(r), encoding="utf-8")
             out = root / "docs" / "benchmarks.md"
-            stale = root / "docs" / "assets" / "benchmarks" / "gone-speed.svg"
-            stale.parent.mkdir(parents=True)
-            stale.write_text("<svg/>", encoding="utf-8")
+            assets = root / "docs" / "assets" / "benchmarks"
+            assets.mkdir(parents=True)
+            for name in ("ex-speed.svg", "heatmap-local.svg"):
+                (assets / name).write_text("<svg/>", encoding="utf-8")
             write_report(results, out)
-            self.assertTrue((root / "docs" / "assets" / "benchmarks" / "ex-speed.svg").exists())
-            self.assertFalse(stale.exists())
+            self.assertFalse(assets.exists())
+            self.assertIn("xychart-beta", (root / "docs" / "benchmarks" / "ex.md").read_text())
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ class DocsTest(unittest.TestCase):
             else None
         for rel in render(load_results(ROOT / "bench" / "results"), check):
             if not rel.endswith(".md"):
-                continue  # a chart, such as assets/benchmarks/<example>-speed.svg
+                continue
             with self.subTest(page=rel):
                 self.assertRegex(nav, rf"- (page: )?docs/{rel}\n",
                                  f"add docs/{rel} to the nav in ckdocs.yml")

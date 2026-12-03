@@ -70,9 +70,39 @@ xychart-beta horizontal
     bar [100, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 1.786, 1.009, 1.009, 0, 0, 0]
 ```
 
-Each model's share of the best gain on every example, the numbers the local ranking averages (rows in ranking order; hatched: all runs failed):
+Each model's share of the best gain on every example, the numbers the local ranking averages (rows in ranking order, unranked models last; the last column is the overall share; hatched: all runs failed):
 
-![Share of the best gain per model and example, local models](assets/benchmarks/heatmap-local.svg)
+```mermaid
+---
+config:
+  heatmap:
+    valueFormat: percent
+    decimals: 0
+    min: 0
+    max: 1
+    legendTitle: "Share of the best gain:"
+    failedLabel: "all runs failed (counts as 0%)"
+    emptyLabel: "not run"
+---
+heatmap-beta
+    title "Local models: share of the best gain per example"
+    columns ["bin_packing_1d"]
+    summary "overall"
+    row "1" "gemma4:12b-it-qat" [1] [1]
+    row "2=" "LFM3-1.7B" [0.9845] [0.9845]
+    row "2=" "frognano-4b-2609" [0.9845] [0.9845]
+    row "2=" "gemma4:e2b" [0.9845] [0.9845]
+    row "2=" "gemma4:e4b-it-qat" [0.9845] [0.9845]
+    row "2=" "qwen3.5" [0.9845] [0.9845]
+    row "2=" "gemma4" [0.9845] [0.9845]
+    row "2=" "ternary-bonsai-2.5:27b" [0.9845] [0.9845]
+    row "9" "YandexGPT-5-Lite-8B-instruct" [0.0179] [0.0179]
+    row "10=" "nemotron-3-nano:4b" [0.0101] [0.0101]
+    row "10=" "apertus-v1.5-8b-text" [0.0101] [0.0101]
+    row "12=" "qwen2.5-coder:7b" [0] [0]
+    row "12=" "apertus:8b-instruct-2509" [0] [0]
+    row "12=" "llm-jp-4-8b-omega" [0] [0]
+```
 
 ### Cloud models (OpenRouter)
 
@@ -96,6 +126,26 @@ xychart-beta horizontal
     bar [98.97, 98.33, 74.03]
 ```
 
-Each model's share of the best gain on every example, the numbers the cloud ranking averages (rows in ranking order; hatched: all runs failed):
+Each model's share of the best gain on every example, the numbers the cloud ranking averages (rows in ranking order, unranked models last; the last column is the overall share; hatched: all runs failed):
 
-![Share of the best gain per model and example, cloud models](assets/benchmarks/heatmap-cloud.svg)
+```mermaid
+---
+config:
+  heatmap:
+    valueFormat: percent
+    decimals: 0
+    min: 0
+    max: 1
+    legendTitle: "Share of the best gain:"
+    failedLabel: "all runs failed (counts as 0%)"
+    emptyLabel: "not run"
+---
+heatmap-beta
+    title "Cloud models (OpenRouter): share of the best gain per example"
+    columns ["bin_packing_1d", "circles_in_circle_21"]
+    summary "overall"
+    row "1" "nemotron-3.5-super-vl" [0.9793, 1] [0.9897]
+    row "2" "nemotron-3-ultra-550b-a55b" [1, 0.9667] [0.9833]
+    row "3" "nemotron-3.5-lightning" [0.9446, 0.536] [0.7403]
+    row "" "nemotron-3-nano-omni-30b-a3b-reasoning" [0.8607, ] [0.8607]
+```

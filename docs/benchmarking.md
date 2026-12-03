@@ -232,8 +232,8 @@ row per model in ranking order, one column per example, each cell coloured by
 the model's share of the best gain there (light for 0%, dark for 100%), and a
 last column with the overall share. A hatched cell means every run of the
 model on that example failed (it counts as 0%); an empty one, that the model
-was not run there. `omega report` writes these pictures to
-`docs/assets/benchmarks/heatmap-local.svg` and `heatmap-cloud.svg`.
+was not run there. The heatmap is a Mermaid `heatmap-beta` block in the page,
+a chart type that ckdocs adds to Mermaid.
 
 Below each ranking, the models are grouped by their developer (Google for
 Gemma, OpenAI for gpt-oss, Alibaba for Qwen, and so on): the developer's best
@@ -379,8 +379,9 @@ example. Each example page also plots quality against speed for the local
 models of each machine: generation speed (tokens/s, a log scale when the speeds
 span more than ten times) against the share of the best mean gain, the measure
 of the ranking, with the Pareto front (no other model both faster and better)
-highlighted. That chart is an SVG file in `docs/assets/benchmarks/`, written
-with the pages; cloud models are left out, as their speed is the provider's.
+highlighted. That chart is a Mermaid `xychart-beta` block with point series
+(`scatter`), a ckdocs extension that also places the point labels; cloud models
+are left out, as their speed is the provider's.
 To publish, commit the new files in `bench/results/`. The CI build
 regenerates the pages from the committed results before it builds the site,
 so the published tables and charts always match the committed numbers. To

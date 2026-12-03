@@ -117,9 +117,25 @@ xychart-beta horizontal
 
 ### Quality against speed
 
-Each point is a model: its generation speed (tokens/s, mean over its runs) against its share of the best mean gain on this example, the measure of the [overall ranking](../benchmarks.md#overall-ranking). Highlighted points form the Pareto front: no other model is both faster and better. Diamonds ran with reasoning; points without a label are in the tables above. Cloud models are left out, as their speed is the provider's and not comparable.
+Each point is a model: its generation speed (tokens/s, mean over its runs) against its share of the best mean gain on this example, the measure of the [overall ranking](../benchmarks.md#overall-ranking). The Pareto front, joined by a line, holds the models that no other model beats on both speed and quality. Diamonds ran with reasoning; points without a label are in the tables above. Cloud models are left out, as their speed is the provider's and not comparable.
 
-![bin_packing_1d, local: quality against speed](../assets/benchmarks/bin_packing_1d-speed.svg)
+```mermaid
+---
+config:
+  xyChart:
+    width: 760
+    height: 500
+    showLegend: true
+    legendPosition: bottom
+---
+xychart-beta
+    title "bin_packing_1d, local: quality against speed"
+    x-axis "generation speed, tokens/s (linear scale), faster to the right" 0 --> 120
+    y-axis "share of the best mean gain (%), better upwards" 0 --> 110
+    line {step: pre, marker: none, color: "#7b6cff"} [(28.2, 100), (107, 98.4)]
+    scatter "other models" {color: "#9aa0b8"} [(100, 98.4, "LFM3-1.7B"), (76, 98.4, "gemma4"), (57.6, 98.4, "frognano-4b-2609"), (49.7, 98.4, "gemma4:e4b-it-qat"), (37.3, 98.4, "qwen3.5"), (19.3, 98.4, "ternary-bonsai-2.5:27b"), (45.4, 1.8, "YandexGPT-5-Lite-8B-ins…"), (73.5, 1, "nemotron-3-nano:4b"), (42.3, 1, "apertus-v1.5-8b-text"), (46, 0, "qwen2.5-coder:7b"), (43, 0, "apertus:8b-instruct-2509"), (39.6, 0, "llm-jp-4-8b-omega")]
+    scatter "Pareto front" {color: "#7b6cff"} [(28.2, 100, !"gemma4:12b-it-qat"), (107, 98.4, !"gemma4:e2b")]
+```
 
 ### Best score over time
 
