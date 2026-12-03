@@ -4,4 +4,80 @@
 
 # circles_in_circle_21
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+3 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Cloud models (OpenRouter)
+
+Free OpenRouter models; times include the network and the provider's queue.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| nvidia/nemotron-3.5-super-vl:free (no-think) |  | 3.18905 | **4.16265** | ×1.31 | 91 | 36 | 59% | 9 | 23.5 | 60.0 | no progress |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) |  | 3.18905 | **4.13018** | ×1.30 | 73 | 36 | 64% | 4 | 23.4 | 65.5 | no progress |
+| nvidia/nemotron-3.5-lightning:free (no-think) |  | 3.18905 | **3.71086** | ×1.16 | 49 | 50 | 33% | 5 | 4.4 | 40.7 | no progress |
+
+```mermaid
+xychart-beta
+    title "circles_in_circle_21, cloud: best score"
+    x-axis ["nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)"]
+    y-axis "score" 0 --> 4.579
+    bar [4.163, 4.13, 3.711]
+```
+
+```mermaid
+xychart-beta
+    title "circles_in_circle_21, cloud: valid answers (%)"
+    x-axis ["nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)"]
+    y-axis "% of answers" 0 --> 70.82
+    bar [59.34, 64.38, 32.65]
+```
+
+```mermaid
+xychart-beta
+    title "circles_in_circle_21, cloud: seconds per LLM call"
+    x-axis ["nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-lightning (no-think)"]
+    y-axis "seconds" 0 --> 54.56
+    bar [35.8, 35.5, 49.6]
+```
+
+### Inference speed and cost
+
+Generation speed is measured from the first to the last streamed token; the time to the first token is counted as prompt time. Cost is what OpenRouter charged for the run.
+
+| Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped | Cost $ |
+|---|--:|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-lightning:free (no-think) | 134.1 | 14 | 181 | 7720 | 9 | 0.000 |
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 94.6 | 10 | 136 | 3402 | 5 | 0.000 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 74.2 | 26 | 79 | 2524 | 0 | 0.000 |
+
+```mermaid
+xychart-beta
+    title "circles_in_circle_21, cloud: generation speed (tokens/s)"
+    x-axis ["nemotron-3.5-lightning (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3-ultra-550b-a55b (no-think)"]
+    y-axis "tokens/s" 0 --> 147.5
+    bar [134.1, 94.6, 74.2]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 4.16133 | 4.16265 | 4.16265 | 4.16265 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 4.04852 | 4.13018 | 4.13018 | 4.13018 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | 3.71086 | 3.71086 | 3.71086 | 3.71086 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 4 | 14 | 11 | 5 | 54 | 3 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 3 | 7 | 15 | 0 | 47 | 1 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | 2 | 15 | 7 | 9 | 16 | 0 |
+
+### Best idea per model
+
+- **nvidia/nemotron-3.5-super-vl:free (no-think)**: tuned REFINE_STEP=0.02, REFINE_COOL=0.99, REFINE_STEPS=548 on top of: Add joint center/radius local refinement: iteratively nudge each center along the gradient of its …
+- **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**: tuned SWEEP_RESTART_COUNT=7 on top of: Increase the number of restarts for simulated annealing to explore more diverse local optima, using the sweepable constant …
+- **nvidia/nemotron-3.5-lightning:free (no-think)**: tuned PENALTY_POWER=2, PENALTY_WEIGHT=1.5, CENTER_STEP=0.12, RADIUS_DECAY=5e-05 on top of: Increase sum of radii by improving the gradient-based joint optimization: replace the …

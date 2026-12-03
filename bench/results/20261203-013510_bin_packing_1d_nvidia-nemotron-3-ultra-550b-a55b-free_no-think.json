@@ -1,0 +1,1524 @@
+{
+ "schema": 5,
+ "example": "bin_packing_1d",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "variant": "no-think",
+ "model_size_gb": 0.0,
+ "model_params": "",
+ "started": "2026-12-03T01:35:10",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 60.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.7942635036246238,
+ "best_score": 0.9767028920162456,
+ "improvement": 1.2296963004834782,
+ "llm_calls": 79,
+ "mean_llm_seconds": 44.3,
+ "attempts": 79,
+ "ok": 54,
+ "statuses": {
+  "ok": 54,
+  "invalid": 14,
+  "duplicate": 5,
+  "timeout": 1,
+  "edit_error": 4,
+  "llm_error": 1
+ },
+ "sweeps": 40,
+ "sweep_variants": 593,
+ "improvements": 12,
+ "minutes_to_best": 41.78,
+ "best_idea": "tuned ENABLE_TRIPLE_INIT=True, TRIPLE_INIT_THRESHOLD=0.7 on top of: Add a fast greedy triple-initialization for t1000-like instances (250-500 range) to create better starting bins before local search,",
+ "progress": [
+  [
+   0.0,
+   0.7942635036246238
+  ],
+  [
+   0.13,
+   0.9512800819252432
+  ],
+  [
+   7.88,
+   0.9596247963635464
+  ],
+  [
+   8.36,
+   0.9687477966703678
+  ],
+  [
+   11.98,
+   0.9698368816189938
+  ],
+  [
+   13.7,
+   0.9713767727646196
+  ],
+  [
+   18.47,
+   0.97247311827957
+  ],
+  [
+   20.11,
+   0.9728049458306495
+  ],
+  [
+   25.16,
+   0.9735767972093358
+  ],
+  [
+   31.25,
+   0.9743524886446324
+  ],
+  [
+   35.99,
+   0.9754635748155377
+  ],
+  [
+   41.78,
+   0.9759155068867552
+  ],
+  [
+   41.78,
+   0.9767028920162456
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.7942635036246238,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.13,
+   "score": 0.9512800819252432,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace next-fit with First-Fit Decreasing (FFD): sort items by size descending, then place each item into the first bin where it fits; this is a classic strong baseline that typically reaches ~0.95 score and is fast enough for 1000 items."
+  },
+  {
+   "minutes": 0.55,
+   "score": 0.9512800819252432,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Improve the t1000 instance (250-500 range) by using Best-Fit Decreasing (BFD) instead of FFD, which places each item into the bin with the least remaining capacity that can accommodate it; this typically yields tighter packs for instances where items are large and bins hold few items, and it is still fast enough for 1000 items."
+  },
+  {
+   "minutes": 3.91,
+   "score": 0.9512800819252432,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a two-phase algorithm: start with Best-Fit Decreasing for a strong initial packing, then iteratively improve it using local search (empty the worst bin and reinsert its items via BFD, accept if bin count decreases or squared load increases) with time-aware early exit."
+  },
+  {
+   "minutes": 8.36,
+   "score": 0.95739837458359,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose key local-search parameters (time budget fraction, max iterations, swap intensity, restart probability) as named constants so the engine can sweep them for better t1000 performance without exceeding the time limit."
+  },
+  {
+   "minutes": 10.61,
+   "score": 0.9578320457764772,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "The current algorithm uses random bin selection for swaps, which is inefficient for the t1000 instance where items are 250-500 and bins typically hold 3 items. I'll add a targeted swap strategy that prioritizes bins with high slack (low utilization) and attempts to fill them by swapping with bins that have items that fit better, while keeping the existing random swaps as a fallback. This adds a ne"
+  },
+  {
+   "minutes": 11.98,
+   "score": 0.9687477966703678,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Increase MAX_ITERATIONS to allow more local search iterations within the time budget, as the sweep results show higher values (2770, 2804) achieve better scores, and the current 1000 is far below optimal."
+  },
+  {
+   "minutes": 11.98,
+   "score": 0.9698368816189938,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned MAX_ITERATIONS=2995, TIME_LIMIT_FRACTION=0.85, SWAP_INTENSITY=14, RESTART_PROB=0.02 on top of: Increase MAX_ITERATIONS to allow more local search iterations within the time budget, as the sweep results show higher values (2770, 2804) achieve better scores, and the current 1000 is far below opt"
+  },
+  {
+   "minutes": 16.49,
+   "score": 0.9706049213859336,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The current local search only attempts 1-1 swaps, but the t1000 instance (items 250-500) typically packs 3 items per bin, so 1-2 and 2-2 swaps are needed to create space for reinserting items from the emptied bin. Adding lightweight 1-2 swap attempts will tighten packing and reduce bin count without exceeding the time budget."
+  },
+  {
+   "minutes": 16.49,
+   "score": 0.970933227133944,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned ENABLE_12_SWAPS=True, MAX_12_ATTEMPTS=5, SWAP_STRATEGY=0, RESTART_PROB=0.02 on top of: The current local search only attempts 1-1 swaps, but the t1000 instance (items 250-500) typically packs 3 items per bin, so 1-2 and 2-2 swaps are needed to create space for reinserting items from the emptie"
+  },
+  {
+   "minutes": 18.47,
+   "score": 0.970933227133944,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Add 2-2 swaps to complement existing 1-1 and 1-2 swaps, enabling better reconfiguration of triple-packed bins in t1000 instance while keeping swap attempts lightweight and time-bounded."
+  },
+  {
+   "minutes": 18.47,
+   "score": 0.97247311827957,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned ENABLE_22_SWAPS=False, MAX_22_ATTEMPTS=3, MAX_12_ATTEMPTS=6, SWAP_INTENSITY=11 on top of: Add 2-2 swaps to complement existing 1-1 and 1-2 swaps, enabling better reconfiguration of triple-packed bins in t1000 instance while keeping swap attempts lightweight and time-bounded."
+  },
+  {
+   "minutes": 32.1,
+   "score": 0.9728049458306495,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase time budget and iterations to match the best-known configuration (0.97358), and slightly increase swap intensity and 1-2 swap attempts to better optimize the t1000 instance which is the current bottleneck."
+  },
+  {
+   "minutes": 32.1,
+   "score": 0.9739160320015547,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned MAX_ITERATIONS=4969, TIME_LIMIT_FRACTION=0.92, SWAP_INTENSITY=12, MAX_12_ATTEMPTS=10 on top of: Increase time budget and iterations to match the best-known configuration (0.97358), and slightly increase swap intensity and 1-2 swap attempts to better optimize the t1000 instance which is the cur"
+  },
+  {
+   "minutes": 35.99,
+   "score": 0.9754635748155377,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Add instance-adaptive triple completion for t1000-like instances (items 250-500) to convert 2-item bins into 3-item bins by borrowing from donor bins, combined with the high-iteration local search parameters that work well on u300/u1000."
+  },
+  {
+   "minutes": 41.78,
+   "score": 0.9759155068867552,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add a fast greedy triple-initialization for t1000-like instances (250-500 range) to create better starting bins before local search, replacing the generic BFD for these cases."
+  },
+  {
+   "minutes": 41.78,
+   "score": 0.9767028920162456,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned ENABLE_TRIPLE_INIT=True, TRIPLE_INIT_THRESHOLD=0.7 on top of: Add a fast greedy triple-initialization for t1000-like instances (250-500 range) to create better starting bins before local search, replacing the generic BFD for these cases."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,160 @@\n import time\n \n # OMEGA-BLOCK-START\n+# Tunable parameters for local search\n+MAX_ITERATIONS = 4969\n+TIME_LIMIT_FRACTION = 0.92  # stop when this fraction of 2.0s CPU time is used\n+SWAP_INTENSITY = 12        # number of swap attempts per iteration\n+RESTART_PROB = 0.02        # probability of random restart per iteration\n+SWAP_STRATEGY = 0          # 0=random, 1=targeted slack-based, 2=mixed\n+ENABLE_12_SWAPS = True     # enable 1-2 swaps for t1000-style instances\n+MAX_12_ATTEMPTS = 10       # max 1-2 swap attempts per iteration (lightweight)\n+ENABLE_22_SWAPS = False    # enable 2-2 swaps for triple-packed bins\n+MAX_22_ATTEMPTS = 3        # max 2-2 swap attempts per iteration (lightweight)\n+# Triple completion for t1000-like instances\n+ENABLE_TRIPLE_COMPLETION = True   # enable triple completion moves\n+TRIPLE_COMPLETION_ATTEMPTS = 8    # max triple completion attempts per iteration\n+TRIPLE_DETECT_THRESHOLD = 0.8     # fraction of items in 250-500 range to trigger triple mode\n+# Triple initialization for t1000-like instances\n+ENABLE_TRIPLE_INIT = True         # use fast greedy triple packing for initial bins\n+TRIPLE_INIT_THRESHOLD = 0.7      # fraction of items in 250-500 range to use triple init\n+\n+def _bfd_pack(items, capacity, bins, bin_loads):\n+    \"\"\"Insert items (list of (size, index)) into bins using Best-Fit Decreasing.\"\"\"\n+    for s, i in items:\n+        best_idx = -1\n+        best_remain = capacity + 1\n+        for b_idx, load in enumerate(bin_loads):\n+            remain = capacity - load\n+            if s <= remain < best_remain:\n+                best_remain = remain\n+                best_idx = b_idx\n+        if best_idx != -1:\n+            bins[best_idx].append(i)\n+            bin_loads[best_idx] += s\n+        else:\n+            bins.append([i])\n+            bin_loads.append(s)\n+\n+def _is_t1000_like(sizes):\n+    \"\"\"Detect if instance is t1000-like (most items 250-500).\"\"\"\n+    if not sizes:\n+        return False\n+    count = sum(1 for s in sizes if 250 <= s <= 500)\n+    return count / len(sizes) >= TRIPLE_DETECT_THRESHOLD\n+\n+\n+def _triple_init_pack(items, capacity, bins, bin_loads):\n+    \"\"\"Fast greedy triple packing for t1000-like instances (items 250-500).\n+    Uses two-pointer approach to find best-fitting triples.\"\"\"\n+    n = len(items)\n+    used = [False] * n\n+    # Sort by size (items already sorted descending from caller)\n+    for i in range(n):\n+        if used[i]:\n+            continue\n+        s1, idx1 = items[i]\n+        # Try to find best pair for this item\n+        best_j = -1\n+        best_k = -1\n+        best_sum = -1\n+        # Two-pointer search for remaining two items\n+        left = i + 1\n+        right = n - 1\n+        while left < right:\n+            # Skip used items\n+            while left < right and used[left]:\n+                left += 1\n+            while left < right and used[right]:\n+                right -= 1\n+            if left >= right:\n+                break\n+            s2, idx2 = items[left]\n+            s3, idx3 = items[right]\n+            total = s1 + s2 + s3\n+            if total <= capacity:\n+                if total > best_sum:\n+                    best_sum = total\n+                    best_j = left\n+                    best_k = right\n+                left += 1\n+            else:\n+                right -= 1\n+        if best_j != -1:\n+            # Found a valid triple\n+            used[i] = used[best_j] = used[best_k] = True\n+            bins.append([idx1, items[best_j][1], items[best_k][1]])\n+            bin_loads.append(best_sum)\n+        else:\n+            # No triple found, will be handled by BFD later\n+            pass\n+    # Collect remaining unused items for BFD\n+    remaining = [(items[i][0], items[i][1]) for i in range(n) if not used[i]]\n+    return remaining\n+\n+\n+def _try_triple_completion(sizes, capacity, bins, bin_loads, max_attempts):\n+    \"\"\"Try to complete 2-item bins to 3 items by moving items from other bins.\n+    Returns True if any move was made.\"\"\"\n+    if len(bins) < 2:\n+        return False\n+    \n+    moved = False\n+    # Find bins with exactly 2 items (candidates for triple completion)\n+    two_item_bins = [i for i, b in enumerate(bins) if len(b) == 2]\n+    if not two_item_bins:\n+        return False\n+    \n+    # Find bins with 3+ items (donors)\n+    donor_bins = [i for i, b in enumerate(bins) if len(b) >= 3]\n+    if not donor_bins:\n+        return False\n+    \n+    for _ in range(max_attempts):\n+        if not two_item_bins or not donor_bins:\n+            break\n+        # Pick random 2-item bin and random donor bin\n+        b2 = random.choice(two_item_bins)\n+        b3 = random.choice(donor_bins)\n+        if b2 == b3:\n+            continue\n+        \n+        load2 = bin_loads[b2]\n+        load3 = bin_loads[b3]\n+        \n+        # Try each item in donor bin to see if it fits in 2-item bin\n+        for item_idx in bins[b3]:\n+            s = sizes[item_idx]\n+            if load2 + s <= capacity:\n+                # Move item from donor to 2-item bin\n+                bins[b3].remove(item_idx)\n+                bins[b2].append(item_idx)\n+                bin_loads[b2] += s\n+                bin_loads[b3] -= s\n+                moved = True\n+                \n+                # If donor bin now has 2 items, update lists\n+                if len(bins[b3]) == 2:\n+                    if b3 not in two_item_bins:\n+                        two_item_bins.append(b3)\n+                elif len(bins[b3]) < 2:\n+                    if b3 in donor_bins:\n+                        donor_bins.remove(b3)\n+                \n+                # 2-item bin is now 3-item, remove from candidates\n+                if b2 in two_item_bins:\n+                    two_item_bins.remove(b2)\n+                break\n+        \n+        if moved:\n+            break\n+    \n+    return moved\n+\n+def _squared_load(bin_loads):\n+    \"\"\"Sum of squared bin loads (higher = tighter packing).\"\"\"\n+    return sum(l * l for l in bin_loads)\n+\n def pack(sizes, capacity):\n     \"\"\"Return a list of bins; each bin is a list of item indices into sizes.\n \n@@ -19,17 +173,196 @@\n     (time.process_time(); more than 1.5 x the limit makes the program invalid).\n     Only the Python standard library may be used.\n \n-    Current method: next fit (open a new bin whenever the next item does not fit).\n+    Method: Best-Fit Decreasing for initial packing, then iterative local search:\n+    repeatedly empty the least-loaded bin, reinsert its items via BFD into the\n+    remaining bins, and accept the move if it reduces bin count or increases the\n+    sum of squared loads. Stop when time budget is exhausted.\n     \"\"\"\n+    start_time = time.process_time()\n+    time_budget = 2.0 * TIME_LIMIT_FRACTION\n+\n+    # --- Phase 1: Initial packing ---\n+    items = sorted(((s, i) for i, s in enumerate(sizes)), reverse=True)\n     bins = []\n-    current, load = [], 0\n-    for i, s in enumerate(sizes):\n-        if load + s > capacity:\n-            bins.append(current)\n-            current, load = [], 0\n-        current.append(i)\n-        load += s\n-    if current:\n-        bins.append(current)\n-    return bins\n+    bin_loads = []\n+    \n+    # Detect instance type for adaptive initial packing\n+    is_t1000 = _is_t1000_like(sizes)\n+    \n+    if is_t1000 and ENABLE_TRIPLE_INIT:\n+        # Fast greedy triple initialization for t1000-like instances\n+        remaining = _triple_init_pack(items, capacity, bins, bin_loads)\n+        # Pack remaining items with BFD\n+        _bfd_pack(remaining, capacity, bins, bin_loads)\n+    else:\n+        # Standard BFD for other instances\n+        _bfd_pack(items, capacity, bins, bin_loads)\n+\n+    best_bins = [list(b) for b in bins]\n+    best_loads = list(bin_loads)\n+    best_bin_count = len(bins)\n+    best_sq = _squared_load(bin_loads)\n+\n+    # Instance type already detected during initial packing\n+    pass\n+    \n+    # --- Phase 2: Local search improvement ---\n+    iteration = 0\n+    while iteration < MAX_ITERATIONS:\n+        if time.process_time() - start_time >= time_budget:\n+            break\n+\n+        if len(bins) <= 1:\n+            break\n+\n+        # Select the least-loaded bin to empty\n+        worst_idx = min(range(len(bins)), key=lambda b: bin_loads[b])\n+        worst_load = bin_loads[worst_idx]\n+        worst_items = [(sizes[i], i) for i in bins[worst_idx]]\n+\n+        # Remove the bin\n+        bins.pop(worst_idx)\n+        bin_loads.pop(worst_idx)\n+\n+        # Try to reinsert its items into remaining bins via BFD\n+        _bfd_pack(worst_items, capacity, bins, bin_loads)\n+\n+        # Additional swap-based improvement: try to move items between bins to tighten packing\n+        for _ in range(SWAP_INTENSITY):\n+            if len(bins) < 2:\n+                break\n+            \n+            if SWAP_STRATEGY == 0:\n+                # Pure random swap\n+                b1, b2 = random.sample(range(len(bins)), 2)\n+            elif SWAP_STRATEGY == 1:\n+                # Targeted: pick bins with highest slack (lowest load) to try to fill them\n+                slack_bins = sorted(range(len(bins)), key=lambda b: bin_loads[b])\n+                b1 = slack_bins[0]  # bin with most slack\n+                # Find a bin that has items that could fit in b1's slack\n+                candidates = [b for b in range(len(bins)) if b != b1 and bin_loads[b] > 0]\n+                if not candidates:\n+                    continue\n+                b2 = random.choice(candidates)\n+            else:  # SWAP_STRATEGY == 2\n+                # Mixed: 50% random, 50% targeted\n+                if random.random() < 0.5:\n+                    b1, b2 = random.sample(range(len(bins)), 2)\n+                else:\n+                    slack_bins = sorted(range(len(bins)), key=lambda b: bin_loads[b])\n+                    b1 = slack_bins[0]\n+                    candidates = [b for b in range(len(bins)) if b != b1 and bin_loads[b] > 0]\n+                    if not candidates:\n+                        continue\n+                    b2 = random.choice(candidates)\n+            \n+            if not bins[b1] or not bins[b2]:\n+                continue\n+            # Try swapping one item from each bin (1-1 swap)\n+            i1 = random.choice(bins[b1])\n+            i2 = random.choice(bins[b2])\n+            s1, s2 = sizes[i1], sizes[i2]\n+            load1, load2 = bin_loads[b1], bin_loads[b2]\n+            # Check if swap is valid (both bins still within capacity)\n+            if load1 - s1 + s2 <= capacity and load2 - s2 + s1 <= capacity:\n+                # Perform swap\n+                bins[b1].remove(i1)\n+                bins[b2].remove(i2)\n+                bins[b1].append(i2)\n+                bins[b2].append(i1)\n+                bin_loads[b1] = load1 - s1 + s2\n+                bin_loads[b2] = load2 - s2 + s1\n+\n+        # Lightweight 1-2 swaps: try to replace two items in one bin with one from another\n+        if ENABLE_12_SWAPS and len(bins) >= 2:\n+            for _ in range(MAX_12_ATTEMPTS):\n+                b1, b2 = random.sample(range(len(bins)), 2)\n+                if len(bins[b1]) < 2 or not bins[b2]:\n+                    continue\n+                # Pick two items from b1, one from b2\n+                i1a, i1b = random.sample(bins[b1], 2)\n+                i2 = random.choice(bins[b2])\n+                s1a, s1b = sizes[i1a], sizes[i1b]\n+                s2 = sizes[i2]\n+                load1, load2 = bin_loads[b1], bin_loads[b2]\n+                # Check if b1 can accept s2 by removing s1a and s1b, and b2 can accept s1a+s1b\n+                if load1 - s1a - s1b + s2 <= capacity and load2 - s2 + s1a + s1b <= capacity:\n+                    # Perform 1-2 swap\n+                    bins[b1].remove(i1a)\n+                    bins[b1].remove(i1b)\n+                    bins[b2].remove(i2)\n+                    bins[b1].append(i2)\n+                    bins[b2].append(i1a)\n+                    bins[b2].append(i1b)\n+                    bin_loads[b1] = load1 - s1a - s1b + s2\n+                    bin_loads[b2] = load2 - s2 + s1a + s1b\n+\n+        # Lightweight 2-2 swaps: exchange two items between two bins (crucial for t1000 triples)\n+        if ENABLE_22_SWAPS and len(bins) >= 2:\n+            for _ in range(MAX_22_ATTEMPTS):\n+                b1, b2 = random.sample(range(len(bins)), 2)\n+                if len(bins[b1]) < 2 or len(bins[b2]) < 2:\n+                    continue\n+                # Pick two items from each bin\n+                i1a, i1b = random.sample(bins[b1], 2)\n+                i2a, i2b = random.sample(bins[b2], 2)\n+                s1a, s1b = sizes[i1a], sizes[i1b]\n+                s2a, s2b = sizes[i2a], sizes[i2b]\n+                load1, load2 = bin_loads[b1], bin_loads[b2]\n+                # Check if swapping the pairs keeps both bins within capacity\n+                if load1 - s1a - s1b + s2a + s2b <= capacity and load2 - s2a - s2b + s1a + s1b <= capacity:\n+                    # Perform 2-2 swap\n+                    bins[b1].remove(i1a)\n+                    bins[b1].remove(i1b)\n+                    bins[b2].remove(i2a)\n+                    bins[b2].remove(i2b)\n+                    bins[b1].append(i2a)\n+                    bins[b1].append(i2b)\n+                    bins[b2].append(i1a)\n+                    bins[b2].append(i1b)\n+                    bin_loads[b1] = load1 - s1a - s1b + s2a + s2b\n+                    bin_loads[b2] = load2 - s2a - s2b + s1a + s1b\n+\n+        # Triple completion for t1000-like instances: try to fill 2-item bins to 3 items\n+        if is_t1000 and ENABLE_TRIPLE_COMPLETION:\n+            _try_triple_completion(sizes, capacity, bins, bin_loads, TRIPLE_COMPLETION_ATTEMPTS)\n+\n+        new_bin_count = len(bins)\n+        new_sq = _squared_load(bin_loads)\n+\n+        # Accept if we reduced bin count, or same count but tighter packing\n+        if new_bin_count < best_bin_count or (new_bin_count == best_bin_count and new_sq > best_sq):\n+            best_bin_count = new_bin_count\n+            best_sq = new_sq\n+            best_bins = [list(b) for b in bins]\n+            best_loads = list(bin_loads)\n+        else:\n+            # Revert: rebuild from best_bins\n+            bins = [list(b) for b in best_bins]\n+            bin_loads = list(best_loads)\n+\n+        # Random restart: occasionally perturb the best solution to escape local optima\n+        if random.random() < RESTART_PROB:\n+            bins = [list(b) for b in best_bins]\n+            bin_loads = list(best_loads)\n+            # Shuffle a few bins\n+            for _ in range(2):\n+                if len(bins) >= 2:\n+                    b1, b2 = random.sample(range(len(bins)), 2)\n+                    if bins[b1] and bins[b2]:\n+                        i1 = random.choice(bins[b1])\n+                        i2 = random.choice(bins[b2])\n+                        s1, s2 = sizes[i1], sizes[i2]\n+                        load1, load2 = bin_loads[b1], bin_loads[b2]\n+                        if load1 - s1 + s2 <= capacity and load2 - s2 + s1 <= capacity:\n+                            bins[b1].remove(i1)\n+                            bins[b2].remove(i2)\n+                            bins[b1].append(i2)\n+                            bins[b2].append(i1)\n+                            bin_loads[b1] = load1 - s1 + s2\n+                            bin_loads[b2] = load2 - s2 + s1\n+\n+        iteration += 1\n+\n+    return best_bins\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    237,
+    682
+   ],
+   [
+    164,
+    361,
+    220
+   ],
+   [
+    607
+   ],
+   [
+    560
+   ],
+   [
+    583
+   ],
+   [
+    488,
+    314,
+    196
+   ],
+   [
+    599,
+    129
+   ],
+   [
+    499
+   ],
+   [
+    543,
+    102
+   ],
+   [
+    556,
+    372
+   ],
+   [
+    334,
+    204,
+    425
+   ],
+   [
+    131,
+    122,
+    126
+   ],
+   [
+    654,
+    109
+   ],
+   [
+    490,
+    321
+   ],
+   [
+    532,
+    129
+   ],
+   [
+    640,
+    327
+   ],
+   [
+    548
+   ],
+   [
+    607
+   ],
+   [
+    666
+   ],
+   [
+    338,
+    453
+   ],
+   [
+    336,
+    324
+   ],
+   [
+    570,
+    396
+   ],
+   [
+    122,
+    526
+   ],
+   [
+    669,
+    202
+   ],
+   [
+    290,
+    403,
+    223
+   ],
+   [
+    440
+   ],
+   [
+    612
+   ],
+   [
+    532
+   ],
+   [
+    619,
+    294
+   ],
+   [
+    410,
+    390
+   ],
+   [
+    611
+   ],
+   [
+    617
+   ],
+   [
+    502,
+    135
+   ],
+   [
+    591,
+    348
+   ],
+   [
+    513
+   ],
+   [
+    524,
+    277
+   ],
+   [
+    475
+   ],
+   [
+    661
+   ],
+   [
+    483,
+    188
+   ],
+   [
+    549
+   ],
+   [
+    620,
+    210
+   ],
+   [
+    267,
+    633
+   ],
+   [
+    502,
+    479
+   ],
+   [
+    601,
+    130
+   ],
+   [
+    580,
+    144
+   ],
+   [
+    415
+   ],
+   [
+    692
+   ],
+   [
+    503,
+    274
+   ],
+   [
+    272,
+    614
+   ],
+   [
+    332,
+    112,
+    304
+   ],
+   [
+    652
+   ],
+   [
+    661,
+    337
+   ],
+   [
+    514
+   ],
+   [
+    626
+   ],
+   [
+    452
+   ],
+   [
+    691
+   ],
+   [
+    461
+   ],
+   [
+    570,
+    375
+   ],
+   [
+    661,
+    105
+   ],
+   [
+    492
+   ],
+   [
+    624,
+    232
+   ],
+   [
+    631
+   ],
+   [
+    674,
+    310
+   ],
+   [
+    536,
+    157
+   ],
+   [
+    592
+   ],
+   [
+    473
+   ],
+   [
+    683
+   ],
+   [
+    667,
+    304
+   ],
+   [
+    616
+   ],
+   [
+    523
+   ],
+   [
+    596
+   ],
+   [
+    465,
+    524
+   ],
+   [
+    454,
+    101
+   ],
+   [
+    651
+   ],
+   [
+    653
+   ],
+   [
+    439
+   ],
+   [
+    569,
+    128
+   ],
+   [
+    335,
+    281
+   ],
+   [
+    663
+   ],
+   [
+    698,
+    285
+   ],
+   [
+    193,
+    664
+   ],
+   [
+    361,
+    133,
+    172,
+    185,
+    117
+   ],
+   [
+    563,
+    114
+   ],
+   [
+    387,
+    355
+   ],
+   [
+    375,
+    212,
+    289
+   ],
+   [
+    452,
+    397
+   ],
+   [
+    171,
+    271,
+    263
+   ],
+   [
+    361
+   ],
+   [
+    640,
+    272
+   ],
+   [
+    379,
+    401
+   ],
+   [
+    565,
+    429
+   ],
+   [
+    608
+   ],
+   [
+    585,
+    216,
+    124
+   ],
+   [
+    419,
+    495
+   ],
+   [
+    451,
+    531
+   ],
+   [
+    292,
+    364,
+    211
+   ],
+   [
+    359,
+    622
+   ],
+   [
+    314,
+    542,
+    121
+   ],
+   [
+    330,
+    118,
+    506
+   ],
+   [
+    249,
+    136,
+    264
+   ],
+   [
+    556
+   ],
+   [
+    618
+   ],
+   [
+    536
+   ],
+   [
+    657,
+    325
+   ],
+   [
+    628
+   ],
+   [
+    561,
+    328
+   ],
+   [
+    636,
+    131
+   ],
+   [
+    504
+   ],
+   [
+    689
+   ],
+   [
+    428,
+    536
+   ],
+   [
+    160,
+    405,
+    228
+   ],
+   [
+    317,
+    148,
+    413
+   ],
+   [
+    172,
+    178,
+    417
+   ],
+   [
+    405,
+    262
+   ],
+   [
+    526
+   ],
+   [
+    678
+   ],
+   [
+    358,
+    233,
+    108
+   ],
+   [
+    674,
+    138
+   ],
+   [
+    322
+   ],
+   [
+    683
+   ],
+   [
+    571,
+    275
+   ],
+   [
+    621,
+    138
+   ],
+   [
+    487,
+    305
+   ],
+   [
+    455,
+    201,
+    310
+   ],
+   [
+    687
+   ],
+   [
+    543,
+    298
+   ],
+   [
+    604,
+    206
+   ],
+   [
+    499,
+    403
+   ],
+   [
+    616
+   ],
+   [
+    611,
+    117
+   ],
+   [
+    433,
+    511
+   ],
+   [
+    388,
+    118,
+    260
+   ],
+   [
+    305,
+    435
+   ],
+   [
+    676,
+    238
+   ],
+   [
+    447,
+    539
+   ],
+   [
+    318,
+    372,
+    198
+   ],
+   [
+    488
+   ],
+   [
+    660
+   ],
+   [
+    452
+   ],
+   [
+    647
+   ],
+   [
+    596
+   ],
+   [
+    645,
+    340
+   ],
+   [
+    166,
+    141,
+    186,
+    236
+   ],
+   [
+    273,
+    270
+   ],
+   [
+    651,
+    318
+   ],
+   [
+    374,
+    440
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    476,
+    446
+   ],
+   [
+    448,
+    216
+   ],
+   [
+    398,
+    340
+   ],
+   [
+    600,
+    238
+   ],
+   [
+    693
+   ],
+   [
+    664,
+    206
+   ],
+   [
+    428,
+    140
+   ],
+   [
+    516,
+    174
+   ],
+   [
+    489,
+    250,
+    228
+   ],
+   [
+    449,
+    217
+   ],
+   [
+    487,
+    178
+   ],
+   [
+    684
+   ],
+   [
+    663,
+    329
+   ],
+   [
+    679,
+    183
+   ],
+   [
+    373,
+    473
+   ],
+   [
+    402
+   ],
+   [
+    677
+   ],
+   [
+    647,
+    217
+   ],
+   [
+    568,
+    383
+   ],
+   [
+    210
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    698,
+    298
+   ],
+   [
+    691,
+    304
+   ],
+   [
+    692,
+    305
+   ],
+   [
+    304,
+    674
+   ],
+   [
+    689,
+    310
+   ],
+   [
+    687,
+    310
+   ],
+   [
+    683,
+    317
+   ],
+   [
+    683,
+    314
+   ],
+   [
+    682,
+    318
+   ],
+   [
+    679,
+    321
+   ],
+   [
+    678,
+    322
+   ],
+   [
+    677,
+    318
+   ],
+   [
+    676,
+    324
+   ],
+   [
+    674,
+    325
+   ],
+   [
+    448,
+    536
+   ],
+   [
+    669,
+    330
+   ],
+   [
+    663,
+    328
+   ],
+   [
+    664,
+    336
+   ],
+   [
+    335,
+    223,
+    440
+   ],
+   [
+    663,
+    337
+   ],
+   [
+    329,
+    661
+   ],
+   [
+    661,
+    338
+   ],
+   [
+    661,
+    327
+   ],
+   [
+    334,
+    666
+   ],
+   [
+    660,
+    340
+   ],
+   [
+    340,
+    654
+   ],
+   [
+    289,
+    651
+   ],
+   [
+    160,
+    186,
+    653
+   ],
+   [
+    652,
+    348
+   ],
+   [
+    290,
+    556,
+    148
+   ],
+   [
+    693,
+    305
+   ],
+   [
+    647,
+    228,
+    124
+   ],
+   [
+    611,
+    193,
+    196
+   ],
+   [
+    645,
+    355
+   ],
+   [
+    640,
+    359
+   ],
+   [
+    640,
+    358
+   ],
+   [
+    636,
+    364
+   ],
+   [
+    633,
+    361
+   ],
+   [
+    631,
+    361
+   ],
+   [
+    628,
+    372
+   ],
+   [
+    626,
+    374
+   ],
+   [
+    624,
+    375
+   ],
+   [
+    622,
+    375
+   ],
+   [
+    621,
+    379
+   ],
+   [
+    373,
+    619
+   ],
+   [
+    616,
+    361
+   ],
+   [
+    618,
+    372
+   ],
+   [
+    131,
+    212,
+    657
+   ],
+   [
+    617,
+    383
+   ],
+   [
+    277,
+    105,
+    618
+   ],
+   [
+    616,
+    275,
+    109
+   ],
+   [
+    614,
+    274,
+    112
+   ],
+   [
+    612,
+    388
+   ],
+   [
+    294,
+    651
+   ],
+   [
+    611,
+    114,
+    270
+   ],
+   [
+    608,
+    133
+   ],
+   [
+    607,
+    272,
+    118
+   ],
+   [
+    607,
+    272,
+    121
+   ],
+   [
+    604,
+    396
+   ],
+   [
+    398,
+    390,
+    210
+   ],
+   [
+    600,
+    172,
+    228
+   ],
+   [
+    599,
+    401
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    405,
+    591
+   ],
+   [
+    585,
+    415
+   ],
+   [
+    580,
+    419
+   ],
+   [
+    571,
+    429
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    568,
+    397
+   ],
+   [
+    569,
+    206,
+    204
+   ],
+   [
+    565,
+    435
+   ],
+   [
+    563,
+    433
+   ],
+   [
+    561,
+    439
+   ],
+   [
+    560,
+    440
+   ],
+   [
+    216,
+    164,
+    620
+   ],
+   [
+    549,
+    451
+   ],
+   [
+    548,
+    452
+   ],
+   [
+    543,
+    455
+   ],
+   [
+    543,
+    454
+   ],
+   [
+    542,
+    453
+   ],
+   [
+    539,
+    461
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    452,
+    138,
+    402
+   ],
+   [
+    449,
+    536
+   ],
+   [
+    532,
+    465
+   ],
+   [
+    532,
+    447
+   ],
+   [
+    531,
+    237,
+    232
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    524,
+    476
+   ],
+   [
+    524,
+    475
+   ],
+   [
+    523,
+    446
+   ],
+   [
+    516,
+    483
+   ],
+   [
+    514,
+    479
+   ],
+   [
+    513,
+    487
+   ],
+   [
+    511,
+    489
+   ],
+   [
+    506,
+    492
+   ],
+   [
+    504,
+    495
+   ],
+   [
+    503,
+    361,
+    129
+   ],
+   [
+    487,
+    250,
+    249
+   ],
+   [
+    502,
+    260,
+    238
+   ],
+   [
+    499,
+    499
+   ],
+   [
+    102,
+    488,
+    410
+   ],
+   [
+    271,
+    267,
+    188,
+    273
+   ],
+   [
+    264,
+    263,
+    262,
+    211
+   ],
+   [
+    488,
+    502
+   ],
+   [
+    238,
+    236,
+    233,
+    292
+   ],
+   [
+    220,
+    217,
+    217,
+    216,
+    130
+   ],
+   [
+    210,
+    126,
+    664
+   ],
+   [
+    178,
+    405,
+    413
+   ],
+   [
+    201,
+    198,
+    601
+   ],
+   [
+    185,
+    183,
+    178,
+    174,
+    172,
+    108
+   ],
+   [
+    157,
+    285,
+    171,
+    387
+   ],
+   [
+    144,
+    141,
+    138,
+    136,
+    135,
+    166,
+    140
+   ],
+   [
+    131,
+    129,
+    128,
+    122,
+    490
+   ],
+   [
+    118,
+    117,
+    117,
+    101,
+    122,
+    425
+   ],
+   [
+    417,
+    583
+   ],
+   [
+    667,
+    332
+   ],
+   [
+    206,
+    202,
+    592
+   ],
+   [
+    314,
+    684
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    281,
+    647
+   ],
+   [
+    556
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 0,
+ "median_call_seconds": 31.5,
+ "p90_call_seconds": 100.7,
+ "prompt_tokens_per_s": 6700.6,
+ "gen_tokens_per_s": 70.9,
+ "mean_prompt_tokens": 8861,
+ "mean_gen_tokens": 3026,
+ "stopped_calls": 1,
+ "provider": "openrouter",
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 5.56,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 7.88,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 24.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.25,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 35.1,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 35.99,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 45.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 51.52,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 59.8,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

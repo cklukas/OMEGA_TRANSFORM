@@ -4,4 +4,81 @@
 
 # Models by developer
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+The models of the [overall ranking](../benchmarks.md#overall-ranking), grouped by the company that develops them. A model's **share** is its gain over the starting program as a fraction of the best gain on each example, averaged over the examples (100% = the best model everywhere); released is the model's original publication on Hugging Face, or OpenRouter's listing date. See also [Models by country](countries.md).
+
+## Who develops which model
+
+Every benchmarked model and the company that develops it, which the comparisons below group by.
+
+| Developer | Local models (Ollama) | Cloud models (OpenRouter) |
+|---|---|---|
+| Alibaba (Qwen) | qwen2.5-coder:7b, qwen3.5:latest | – |
+| Google | gemma4:12b-it-qat, gemma4:e2b, gemma4:e4b-it-qat, gemma4:latest | – |
+| Liquid AI | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | – |
+| Microsoft | richardyoung/frognano-4b-2609:latest | – |
+| NII (LLM-jp) | llm-jp-4-8b-omega:q4_k_m | – |
+| NVIDIA | nemotron-3-nano:4b | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free, nvidia/nemotron-3-ultra-550b-a55b:free, nvidia/nemotron-3.5-lightning:free, nvidia/nemotron-3.5-super-vl:free |
+| PrismML | ternary-bonsai-2.5:27b-q2_0 | – |
+| Swiss AI Initiative | MichelRosselli/apertus:8b-instruct-2509-q4_k_m, hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | – |
+| Yandex | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | – |
+
+**About the developers** (as of October 2026; many of these companies and their open models are only a few years old):
+
+- **Alibaba (Qwen)** (founded 1999, Hangzhou, China): China's largest e-commerce and cloud group. Its Qwen team has released open-weight models since 2023, in many sizes and mostly under Apache 2.0; Qwen is among the most widely used open model families.
+- **Google** (founded 1998, Mountain View, USA): Publishes the Gemma family as open-weight models since 2024, built from the research behind its larger proprietary models, from phone-sized to mid-sized models.
+- **Liquid AI** (founded 2023, Cambridge, USA): A spin-off of MIT's computer science lab; its LFM models use a hybrid architecture built for running on devices. LFM3 (October 2026, LFM Open License) is a family of six open-weight models of about 2B parameters for text, vision, audio and both, which share one 1.7B backbone of short convolutions and attention with a 256K context.
+- **Microsoft** (founded 1975, Redmond, USA): Publishes small open models under the MIT license: the Phi family since 2023 and, in 2026, FrogNano, a 4B coding agent built on Qwen3.5-4B and trained with reinforcement learning on software-engineering tasks.
+- **NII (LLM-jp)** (founded 2000, Tokyo, Japan): Japan's National Institute of Informatics leads LLM-jp, a consortium of universities and companies that has trained fully open Japanese-English models from scratch since 2023 (LLM-jp-4 in 2026, Apache 2.0).
+- **NVIDIA** (founded 1993, Santa Clara, USA): The leading maker of AI accelerators. Its Nemotron models are open-weight, often with their training data published, and partly built on other open models.
+- **PrismML** (founded 2025, Pasadena, USA): A Caltech spin-off that builds very low-bit models; its Bonsai family (Apache 2.0, since March 2026) stores weights in 1 bit or as ternary values. Ternary Bonsai 2.5 27B (November 2026) is a ternary build of Alibaba's Qwen3.8-27B for agentic work, about 7.7 GB as a Q2_0 file.
+- **Swiss AI Initiative** (founded 2023, Lausanne and Zurich, Switzerland): A joint effort of EPFL, ETH Zurich and the national supercomputing centre CSCS; its Apertus models (2025) are fully open, with training data and recipes, under Apache 2.0.
+- **Yandex** (founded 1997, Moscow, Russia): Russia's largest search engine; published YandexGPT 5 Lite (8B) as open weights in 2025, while its flagship models (now Alice AI) remain proprietary.
+
+## Local models
+
+### Ranking by developer
+
+The developer's best single model, the mean share over all its models, and the mean share when its best model is picked for each example separately (which favours developers with many models).
+
+| Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
+|---|--:|---|---|--:|--:|--:|
+| Google | 4 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **100%** | 99% | 100% |
+| Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 2026-10-23 | **98%** | 98% | 98% |
+| Microsoft | 1 | richardyoung/frognano-4b-2609:latest (no-think) | 2026-09-17 | **98%** | 98% | 98% |
+| Alibaba (Qwen) | 2 | qwen3.5:latest (no-think) | 2026-02-27 | **98%** | 49% | 98% |
+| PrismML | 1 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **98%** | 98% | 98% |
+| Yandex | 1 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | **2%** | 2% | 2% |
+| NVIDIA | 1 | nemotron-3-nano:4b (no-think) | 2026-03-07 | **1%** | 1% | 1% |
+| Swiss AI Initiative | 2 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | **1%** | 1% | 1% |
+| NII (LLM-jp) | 1 | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | **0%** | 0% | 0% |
+
+### Progress over time
+
+Each developer's ranked models by release date (the original publication on Hugging Face, or OpenRouter's listing date), with the share of the better of their two modes. Models are compared only within a size class (total parameters, under 15B, 15B and up), so that a newer but smaller model does not read as a step back; mixture-of-experts models use only part of their parameters per token. Variants of one release share its date. A chart is drawn where a developer has three or more release dates in one size class.
+
+| Developer | Size class | Released | Model | Parameters | Share |
+|---|---|---|---|--:|--:|
+| Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b (no-think) | 7.6B | 0% |
+| Alibaba (Qwen) | under 15B | 2026-02-27 | qwen3.5:latest (no-think) | 9.7B | 98% |
+| Google | under 15B | 2026-03-02 | gemma4:e2b (no-think) | 5.1B | 98% |
+| Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat (no-think) | 7.5B | 98% |
+| Google | under 15B | 2026-03-02 | gemma4:latest (no-think) | 8.1B | 98% |
+| Google | under 15B | 2026-05-23 | gemma4:12b-it-qat (no-think) | 11.9B | 100% |
+| Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 98% |
+| Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 98% |
+| NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 0% |
+| NVIDIA | under 15B | 2026-03-07 | nemotron-3-nano:4b (no-think) | 4B | 1% |
+| Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 0% |
+| Yandex | under 15B | 2025-03-28 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8B | 2% |
+
+## Cloud models (OpenRouter)
+
+### Progress over time
+
+Each developer's ranked models by release date (the original publication on Hugging Face, or OpenRouter's listing date), with the share of the better of their two modes. Models are compared only within a size class (total parameters, under 15B, 15B and up), so that a newer but smaller model does not read as a step back; mixture-of-experts models use only part of their parameters per token. Variants of one release share its date. A chart is drawn where a developer has three or more release dates in one size class.
+
+| Developer | Size class | Released | Model | Parameters | Share |
+|---|---|---|---|--:|--:|
+| NVIDIA | 15B and up | 2026-06-04 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 550B | 98% |
+| NVIDIA | size unknown | 2026-08-11 | nvidia/nemotron-3.5-lightning:free (no-think) | ? | 74% |
+| NVIDIA | size unknown | 2026-10-15 | nvidia/nemotron-3.5-super-vl:free (no-think) | ? | 99% |

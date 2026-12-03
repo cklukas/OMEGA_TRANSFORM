@@ -1,0 +1,418 @@
+{
+ "schema": 5,
+ "example": "circles_in_circle_21",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "variant": "no-think",
+ "model_size_gb": 0.0,
+ "model_params": "",
+ "started": "2026-12-03T04:05:55",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 60.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.162651964037601,
+ "improvement": 1.3052971451382938,
+ "llm_calls": 91,
+ "mean_llm_seconds": 35.8,
+ "attempts": 91,
+ "ok": 54,
+ "statuses": {
+  "invalid": 11,
+  "llm_error": 5,
+  "ok": 54,
+  "timeout": 3,
+  "edit_error": 14,
+  "duplicate": 4
+ },
+ "sweeps": 33,
+ "sweep_variants": 527,
+ "improvements": 9,
+ "minutes_to_best": 23.49,
+ "best_idea": "tuned REFINE_STEP=0.02, REFINE_COOL=0.99, REFINE_STEPS=548 on top of: Add joint center/radius local refinement: iteratively nudge each center along the gradient of its wall/neighbor constraints while ",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   3.1,
+   3.6749999999963237
+  ],
+  [
+   4.36,
+   3.8745590445757863
+  ],
+  [
+   5.8,
+   4.000348053732642
+  ],
+  [
+   7.03,
+   4.010149546069197
+  ],
+  [
+   7.26,
+   4.016646339759135
+  ],
+  [
+   9.35,
+   4.045151103886779
+  ],
+  [
+   9.35,
+   4.101133084755975
+  ],
+  [
+   10.85,
+   4.1613318008645725
+  ],
+  [
+   23.49,
+   4.162651964037601
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.55,
+   "score": 3.08149323881112,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Use a center circle plus two hexagonal rings (7 inner, 13 outer) with individually maximized radii computed via iterative constraint propagation, then refine with projected gradient ascent on centers to increase the sum of radii."
+  },
+  {
+   "minutes": 5.64,
+   "score": 0.011263336527596009,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace fixed ring layouts with center-optimized spiral packing: initialize centers on a Fermat spiral, run penalty-based gradient descent maximizing sum of radii with overlap/wall penalties, then compute maximal feasible radii via constraint propagation and shrink slightly."
+  },
+  {
+   "minutes": 8.3,
+   "score": 4.011053446309226,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch to the proven hexagonal-close-packed seed (1 center + 6 inner ring + 14 outer ring) with angular staggering and tunable ring radii, using constraint-propagation radii for feasibility \u2014 this layout previously achieved scores above 4.01 while the spiral+gradient approach scored only 0.011."
+  },
+  {
+   "minutes": 23.49,
+   "score": 4.1613318008645725,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add joint center/radius local refinement: iteratively nudge each center along the gradient of its wall/neighbor constraints while recomputing maximal feasible radii, which can escape the fixed-ring local optimum and raise the sum of radii."
+  },
+  {
+   "minutes": 23.49,
+   "score": 4.162651964037601,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned REFINE_STEP=0.02, REFINE_COOL=0.99, REFINE_STEPS=548 on top of: Add joint center/radius local refinement: iteratively nudge each center along the gradient of its wall/neighbor constraints while recomputing maximal feasible radii, which can escape the fixed-ring local optimum and raise the sum"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,105 @@\n import math\n \n # OMEGA-BLOCK-START\n+# Tuning constants for ring layout and local refinement\n+INNER_RING_RADIUS = 0.4289\n+OUTER_RING_RADIUS = 0.8196\n+INNER_RING_COUNT = 6\n+INNER_ANGLE_OFFSET = 0.0\n+OUTER_ANGLE_OFFSET = 0.0\n+MAX_PROP_ITER = 5000\n+FEAS_SHRINK = 1 - 1e-10\n+REFINE_STEP = 0.02\n+REFINE_COOL = 0.99\n+REFINE_STEPS = 548\n+\n+\n+def _radii_from_centers(centers):\n+    \"\"\"Compute maximal feasible radii for fixed centers via iterative shrinking.\"\"\"\n+    n = len(centers)\n+    r = [1.0 - math.hypot(x, y) for x, y in centers]\n+    for _ in range(MAX_PROP_ITER):\n+        changed = False\n+        for i in range(n):\n+            xi, yi = centers[i]\n+            limit = 1.0 - math.hypot(xi, yi)\n+            for j in range(n):\n+                if i == j:\n+                    continue\n+                xj, yj = centers[j]\n+                d = math.hypot(xi - xj, yi - yj)\n+                cand = d - r[j]\n+                if cand < limit:\n+                    limit = cand\n+            if limit < 0.0:\n+                limit = 0.0\n+            if abs(r[i] - limit) > 1e-13:\n+                r[i] = limit\n+                changed = True\n+        if not changed:\n+            break\n+    return r\n+\n+\n+def _refine(centers, r):\n+    \"\"\"Improve sum of radii by moving centers and recomputing feasible radii.\"\"\"\n+    n = len(centers)\n+    pts = [list(c) for c in centers]\n+    step = REFINE_STEP\n+    for _ in range(REFINE_STEPS):\n+        r = _radii_from_centers(pts)\n+        for i in range(n):\n+            xi, yi = pts[i]\n+            best = None\n+            best_score = -1.0\n+            for dx, dy in ((step, 0.0), (-step, 0.0), (0.0, step), (0.0, -step),\n+                           (step, step), (-step, -step), (step, -step), (-step, step)):\n+                x2, y2 = xi + dx, yi + dy\n+                if math.hypot(x2, y2) >= 1.0:\n+                    continue\n+                trial = [list(p) for p in pts]\n+                trial[i] = [x2, y2]\n+                r2 = _radii_from_centers(trial)\n+                s = sum(r2)\n+                if s > best_score:\n+                    best_score = s\n+                    best = trial\n+            if best is not None:\n+                pts = best\n+        step *= REFINE_COOL\n+    r = _radii_from_centers(pts)\n+    return [(float(x), float(y), float(ri)) for (x, y), ri in zip(pts, r)]\n+\n+\n def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n+    \"\"\"Return n circles (x, y, r) inside the unit circle without overlaps.\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n+    Hexagonal close-packed seed: one circle at the center, INNER_RING_COUNT on an\n+    inner ring, and the rest on an outer ring. Angular offsets stagger the rings\n+    to reduce binding constraints. For fixed centers, computes maximal\n+    per-circle radii via constraint propagation, then refines centers locally\n+    and shrinks slightly for safety.\n     \"\"\"\n+    if n < 1:\n+        return []\n     centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    outer_count = n - 1 - INNER_RING_COUNT\n+    if outer_count < 0:\n+        outer_count = 0\n+    for count, ring, offset in ((INNER_RING_COUNT, INNER_RING_RADIUS, INNER_ANGLE_OFFSET),\n+                                (outer_count, OUTER_RING_RADIUS, OUTER_ANGLE_OFFSET)):\n+        for k in range(count):\n+            angle = 2.0 * math.pi * k / max(count, 1) + offset\n+            centers.append((ring * math.cos(angle), ring * math.sin(angle)))\n+    centers = centers[:n]\n+\n+    refined = _refine(centers, None)\n+\n+    factor = FEAS_SHRINK\n+    result = [(x, y, ri * factor) for (x, y, ri) in refined]\n+    return result\n+\n+\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.008058,
+    0.001049,
+    0.227496
+   ],
+   [
+    0.437989,
+    0.003138,
+    0.218156
+   ],
+   [
+    0.222958,
+    0.422133,
+    0.252795
+   ],
+   [
+    -0.243133,
+    0.37657,
+    0.215517
+   ],
+   [
+    -0.45039,
+    -0.000663,
+    0.214839
+   ],
+   [
+    -0.241325,
+    -0.416826,
+    0.250787
+   ],
+   [
+    0.225924,
+    -0.378125,
+    0.218061
+   ],
+   [
+    0.827967,
+    -0.008333,
+    0.171991
+   ],
+   [
+    0.692647,
+    0.359292,
+    0.219624
+   ],
+   [
+    0.523334,
+    0.679344,
+    0.142453
+   ],
+   [
+    0.272746,
+    0.813699,
+    0.141806
+   ],
+   [
+    -0.084135,
+    0.778665,
+    0.216764
+   ],
+   [
+    -0.45939,
+    0.693684,
+    0.167993
+   ],
+   [
+    -0.681938,
+    0.371764,
+    0.223309
+   ],
+   [
+    -0.832503,
+    0.011196,
+    0.167422
+   ],
+   [
+    -0.702863,
+    -0.348944,
+    0.215285
+   ],
+   [
+    -0.542835,
+    -0.666524,
+    0.140315
+   ],
+   [
+    -0.297463,
+    -0.805243,
+    0.141555
+   ],
+   [
+    0.060348,
+    -0.780564,
+    0.217107
+   ],
+   [
+    0.440432,
+    -0.702515,
+    0.170839
+   ],
+   [
+    0.672725,
+    -0.377616,
+    0.228539
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 0,
+ "median_call_seconds": 9.9,
+ "p90_call_seconds": 135.7,
+ "prompt_tokens_per_s": 6752.5,
+ "gen_tokens_per_s": 94.6,
+ "mean_prompt_tokens": 6023,
+ "mean_gen_tokens": 3402,
+ "stopped_calls": 5,
+ "provider": "openrouter",
+ "cost_usd": 0,
+ "think_calls": 13,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 15.4,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 24.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 43.31,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -22,4 +22,62 @@ show their mean and spread, and the ranking ties models whose ranges overlap.
 Timing-based scores (the C++ examples) depend on the machine and on what else
 it was doing, so machines are compared through their own shares only.
 
-No benchmark results have been committed yet.
+## Pages
+
+| Page | What it shows |
+|---|---|
+| [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
+| [Models by country](benchmarks/countries.md) | the best model of each country |
+| [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
+| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 18 models on this example: scores, speed, memory and progress over time |
+| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 3 models on this example: scores, speed, memory and progress over time |
+
+Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Overall ranking
+
+Scores of different examples cannot be added up (a matrix multiply gains ×80, a route heuristic ×1.1), so every example is weighted equally: per example, each run's gain over the starting program is divided by the best **mean** gain of any model of its group there, so that one lucky run does not set the bar. A model's **share** is the mean over its runs and then over the examples (100% = the best model on every example, 0% = no gain; a run whose model never answered counts as 0%). Where models were run more than once, ± is the standard error of the share from the spread between repeated runs; in the table of all machines, a model's results on several machines count as such repeats. Ties: going down the table, a model whose range (share ± standard error) reaches the range of the first model of the current tie group gets that model's rank, marked =; without repeated runs only equal shares tie. The geometric mean of the improvement factors, the examples won, the examples without any gain and the number of runs (failed ones in brackets) are shown alongside. Only models with results on at least three quarters of the examples are ranked; the others follow without a rank. The same ranking is grouped [by developer](benchmarks/developers.md) and [by country](benchmarks/countries.md) on pages of their own. Released is the model's original publication on Hugging Face, or OpenRouter's listing date.
+
+### Local models
+
+| # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
+|--:|---|---|--:|--:|--:|--:|--:|--:|
+| 1 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **100%** | ×1.20 | 1 | 0 | 1 | 1 |
+| 2= | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 2026-10-23 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 2= | richardyoung/frognano-4b-2609:latest (no-think) | 2026-09-17 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 2= | gemma4:e2b (no-think) | 2026-03-02 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 2= | gemma4:e4b-it-qat (no-think) | 2026-03-02 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 2= | qwen3.5:latest (no-think) | 2026-02-27 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 2= | gemma4:latest (no-think) | 2026-03-02 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 2= | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 9 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | **2%** | ×1.00 | 0 | 0 | 1 | 1 |
+| 10= | nemotron-3-nano:4b (no-think) | 2026-03-07 | **1%** | ×1.00 | 0 | 0 | 1 | 1 |
+| 10= | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | **1%** | ×1.00 | 0 | 0 | 1 | 1 |
+| 12= | qwen2.5-coder:7b (no-think) | 2024-09-17 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
+| 12= | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2025-08-13 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
+| 12= | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
+
+```mermaid
+xychart-beta
+    title "Overall, local: mean share of the best gain (%)"
+    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609:latest (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5:latest (no-think)", "gemma4:latest (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    y-axis "% of the best gain" 0 --> 110
+    bar [100, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 1.786, 1.009, 1.009, 0, 0, 0]
+```
+
+### Cloud models (OpenRouter)
+
+| # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
+|--:|---|---|--:|--:|--:|--:|--:|--:|
+| 1 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **99%** | ×1.26 | 1 | 0 | 2 | 2 |
+| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **98%** | ×1.26 | 1 | 0 | 2 | 2 |
+| 3 | nvidia/nemotron-3.5-lightning:free (no-think) | 2026-08-11 | **74%** | ×1.19 | 0 | 0 | 2 | 2 |
+| – | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **86%** | ×1.20 | 0 | 0 | 1 | 1 |
+
+```mermaid
+xychart-beta
+    title "Overall, cloud: mean share of the best gain (%)"
+    x-axis ["nemotron-3.5-super-vl:free (no-think)", "nemotron-3-ultra-550b-a55b:free (no-think)", "nemotron-3.5-lightning:free (no-think)"]
+    y-axis "% of the best gain" 0 --> 108.9
+    bar [98.97, 98.33, 74.03]
+```

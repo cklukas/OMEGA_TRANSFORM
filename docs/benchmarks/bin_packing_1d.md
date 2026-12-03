@@ -4,4 +4,222 @@
 
 # bin_packing_1d
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+18 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Local models
+
+Ollama on this machine.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:12b-it-qat (no-think) | 11.9B | 0.79426 | **0.95376** | ×1.20 | 28 | 120 | 86% | 3 | 33.8 | 62.0 | time limit |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 0.79426 | **0.95128** | ×1.20 | 40 | 86 | 30% | 1 | 8.1 | 60.6 | time limit |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 0.79426 | **0.95128** | ×1.20 | 34 | 40 | 35% | 1 | 0.3 | 24.9 | no progress |
+| gemma4:e2b (no-think) | 4.6B | 0.79426 | **0.95128** | ×1.20 | 39 | 13 | 82% | 2 | 0.4 | 9.3 | no progress |
+| gemma4:e4b-it-qat (no-think) | 7.5B | 0.79426 | **0.95128** | ×1.20 | 36 | 29 | 58% | 1 | 0.3 | 18.8 | no progress |
+| qwen3.5:latest (no-think) | 9.0B | 0.79426 | **0.95128** | ×1.20 | 41 | 54 | 32% | 1 | 5.4 | 38.1 | no progress |
+| gemma4:latest (no-think) | 7.5B | 0.79426 | **0.95128** | ×1.20 | 37 | 23 | 78% | 1 | 0.1 | 15.2 | no progress |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 0.79426 | **0.95128** | ×1.20 | 21 | 166 | 33% | 1 | 1.6 | 61.3 | time limit |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 0.79426 | **0.79711** | ×1.00 | 33 | 17 | 30% | 1 | 0.9 | 10.8 | no progress |
+| nemotron-3-nano:4b (no-think) | 4.0B | 0.79426 | **0.79587** | ×1.00 | 42 | 18 | 19% | 1 | 1.5 | 13.5 | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 0.79426 | **0.79587** | ×1.00 | 37 | 16 | 5% | 1 | 1.7 | 10.9 | no progress |
+| qwen2.5-coder:7b (no-think) | 7.6B | 0.79426 | **0.79426** | ×1.00 | 28 | 17 | 4% | 0 | - | 8.8 | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 0.79426 | **0.79426** | ×1.00 | 27 | 19 | 7% | 0 | - | 9.9 | no progress |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 0.79426 | **0.79426** | ×1.00 | 28 | 35 | 0% | 0 | - | 17.6 | no progress |
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, local: best score"
+    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "gemma4 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    y-axis "score" 0 --> 1.049
+    bar [0.9538, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.7971, 0.7959, 0.7959, 0.7943, 0.7943, 0.7943]
+```
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, local: valid answers (%)"
+    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "gemma4 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    y-axis "% of answers" 0 --> 94.29
+    bar [85.71, 30, 35.29, 82.05, 58.33, 31.71, 78.38, 33.33, 30.3, 19.05, 5.405, 3.571, 7.407, 0]
+```
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, local: seconds per LLM call"
+    x-axis ["gemma4:12b-it-qat (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e2b (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen3.5 (no-think)", "gemma4 (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "nemotron-3-nano:4b (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "qwen2.5-coder:7b (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    y-axis "seconds" 0 --> 182.5
+    bar [120.4, 86.3, 39.8, 13.1, 29, 53.7, 22.9, 165.9, 17.2, 17.9, 16.3, 17.1, 19.3, 35.2]
+```
+
+### Inference speed and memory
+
+RAM is what Ollama reports for the loaded model (weights, context cache and buffers; on Apple silicon this is shared memory). Load is the time to bring the model into memory. Prompt and generation speeds are tokens per second over all calls of the run.
+
+| Model | Params | RAM GB | Load s | Prompt tok/s | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| gemma4:e2b (no-think) | 4.6B | 0.8 | 0 | 5220 | 107.3 | 8 | 26 | 1106 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 1.6 | 0 | 3934 | 100.2 | 33 | 245 | 10916 | 15 |
+| gemma4:latest (no-think) | 7.5B | 2.1 | 0 | 2132 | 76.0 | 18 | 54 | 1448 | 0 |
+| nemotron-3-nano:4b (no-think) | 4.0B | 3.9 | 0 | 1697 | 73.5 | 15 | 31 | 1023 | 1 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 4.8 | 0 | 1632 | 57.6 | 33 | 68 | 2190 | 5 |
+| gemma4:e4b-it-qat (no-think) | 7.5B | 4.8 | 0 | 2496 | 49.7 | 32 | 62 | 1273 | 0 |
+| qwen2.5-coder:7b (no-think) | 7.6B | 6.6 | 0 | 1791 | 46.0 | 18 | 23 | 634 | 0 |
+| qwen3.5:latest (no-think) | 9.0B | 9.4 | 0 | 994 | 37.3 | 45 | 98 | 1669 | 3 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 10.2 | 0 | 1655 | 45.4 | 17 | 22 | 592 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 10.9 | 0 | 483 | 19.3 | 98 | 273 | 3003 | 0 |
+| gemma4:12b-it-qat (no-think) | 11.9B | 11.0 | 0 | 672 | 28.2 | 33 | 398 | 3180 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 12.6 | 0 | 1349 | 42.3 | 15 | 25 | 507 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 12.6 | 0 | 1504 | 43.0 | 15 | 36 | 577 | 1 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 13.0 | 0 | 1392 | 39.6 | 37 | 62 | 1212 | 0 |
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, local: generation speed (tokens/s)"
+    x-axis ["gemma4:e2b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "gemma4:12b-it-qat (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    y-axis "tokens/s" 0 --> 118
+    bar [107.3, 100.2, 76, 73.5, 57.6, 49.7, 46, 37.3, 45.4, 19.3, 28.2, 42.3, 43, 39.6]
+```
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, local: model memory (GB)"
+    x-axis ["gemma4:e2b (no-think)", "LFM3-1.7B-GGUF:Q4_K_M (no-think)", "gemma4 (no-think)", "nemotron-3-nano:4b (no-think)", "frognano-4b-2609 (no-think)", "gemma4:e4b-it-qat (no-think)", "qwen2.5-coder:7b (no-think)", "qwen3.5 (no-think)", "YandexGPT-5-Lite-8B-instruct-GGUF (no-think)", "ternary-bonsai-2.5:27b-q2_0 (no-think)", "gemma4:12b-it-qat (no-think)", "apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)", "apertus:8b-instruct-2509-q4_k_m (no-think)", "llm-jp-4-8b-omega:q4_k_m (no-think)"]
+    y-axis "GB" 0 --> 14.3
+    bar [0.8, 1.6, 2.1, 3.9, 4.8, 4.8, 6.6, 9.4, 10.2, 10.9, 11, 12.6, 12.6, 13]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| gemma4:12b-it-qat (no-think) | 0.95304 | 0.95304 | 0.95376 | 0.95376 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| gemma4:e2b (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| gemma4:e4b-it-qat (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| qwen3.5:latest (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| gemma4:latest (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 0.79711 | 0.79711 | 0.79711 | 0.79711 |
+| nemotron-3-nano:4b (no-think) | 0.79587 | 0.79587 | 0.79587 | 0.79587 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0.79587 | 0.79587 | 0.79587 | 0.79587 |
+| qwen2.5-coder:7b (no-think) | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| gemma4:12b-it-qat (no-think) | 0 | 2 | 2 | 0 | 24 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0 | 9 | 4 | 15 | 12 | 0 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 0 | 7 | 9 | 5 | 12 | 1 |
+| gemma4:e2b (no-think) | 3 | 0 | 4 | 0 | 32 | 0 |
+| gemma4:e4b-it-qat (no-think) | 1 | 3 | 11 | 0 | 21 | 0 |
+| qwen3.5:latest (no-think) | 9 | 3 | 12 | 3 | 13 | 1 |
+| gemma4:latest (no-think) | 2 | 3 | 2 | 0 | 29 | 1 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 3 | 8 | 3 | 0 | 7 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 7 | 0 | 16 | 0 | 10 | 0 |
+| nemotron-3-nano:4b (no-think) | 0 | 23 | 10 | 1 | 8 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 2 | 23 | 9 | 0 | 2 | 1 |
+| qwen2.5-coder:7b (no-think) | 3 | 0 | 23 | 0 | 1 | 1 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 4 | 9 | 11 | 1 | 2 | 0 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 0 | 11 | 17 | 0 | 0 | 0 |
+
+### Best idea per model
+
+- **gemma4:12b-it-qat (no-think)**: Improve the score by implementing a "Best Fit Decreasing" (BFD) approach with a slightly larger noise for randomized restarts and adding a fast local search that attempts to empty …
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think)**: edit: CAPACITY = 1000 # bin capacity / N_INSTANCE_1 = 300 # first instance size count
+- **richardyoung/frognano-4b-2609:latest (no-think)**: Switch from Next Fit to First Fit Decreasing (FFD) by sorting items descending before packing, then use a Best Fit Decreasing fill for each item. This leverages the proven ~5% …
+- **gemma4:e2b (no-think)**: Implement a Best Fit Decreasing (BFD) heuristic instead of First Fit Decreasing (FFD) to potentially reduce the number of bins by trying to fill existing bins more effectively.
+- **gemma4:e4b-it-qat (no-think)**: Implement First Fit Decreasing (FFD) by sorting items by decreasing size before applying the First Fit heuristic, as this is known to improve packing density significantly over …
+- **qwen3.5:latest (no-think)**: Replace the inefficient Next-Fit heuristic with Best-Fit-Decreasing (BFD), which sorts items by decreasing size before packing to improve bin utilization.
+- **gemma4:latest (no-think)**: Implement First Fit Decreasing (FFD) by sorting items by decreasing size before applying the First Fit heuristic to achieve better packing.
+- **ternary-bonsai-2.5:27b-q2_0 (no-think)**: Replace next-fit with a strong FFD baseline followed by a time-bounded local search that empties the least-filled bin and re-inserts/swaps its items into other bins, accepting …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)**: Use a modified best-fit algorithm to improve the packing by considering the remaining items and filling bins more efficiently, which should reduce the number of bins used.
+- **nemotron-3-nano:4b (no-think)**: Replace next-fit with best-fit decreasing to better utilize remaining bin capacity and reduce unused space, improving pack count efficiency.
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)**: Replace the naive next-fit algorithm with a best-fit decreasing heuristic that sorts items by size and packs them using best-fit decreasing to reduce bins closer to the lower …
+- **qwen2.5-coder:7b (no-think)**: initial program
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think)**: initial program
+- **llm-jp-4-8b-omega:q4_k_m (no-think)**: initial program
+
+## Cloud models (OpenRouter)
+
+Free OpenRouter models; times include the network and the provider's queue.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) |  | 0.79426 | **0.9767** | ×1.23 | 79 | 44 | 68% | 12 | 41.8 | 60.0 | time limit |
+| nvidia/nemotron-3.5-super-vl:free (no-think) |  | 0.79426 | **0.97293** | ×1.22 | 87 | 35 | 62% | 5 | 35.9 | 51.5 | no progress |
+| nvidia/nemotron-3.5-lightning:free (no-think) |  | 0.79426 | **0.96659** | ×1.22 | 68 | 51 | 35% | 5 | 46.3 | 60.0 | time limit |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 0.79426 | **0.95128** | ×1.20 | 51 | 36 | 41% | 1 | 4.4 | 30.7 | no progress |
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, cloud: best score"
+    x-axis ["nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    y-axis "score" 0 --> 1.074
+    bar [0.9767, 0.9729, 0.9666, 0.9513]
+```
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, cloud: valid answers (%)"
+    x-axis ["nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    y-axis "% of answers" 0 --> 75.19
+    bar [68.35, 62.07, 35.29, 41.18]
+```
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, cloud: seconds per LLM call"
+    x-axis ["nemotron-3-ultra-550b-a55b (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3.5-lightning (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)"]
+    y-axis "seconds" 0 --> 56.21
+    bar [44.3, 35.1, 51.1, 35.9]
+```
+
+### Inference speed and cost
+
+Generation speed is measured from the first to the last streamed token; the time to the first token is counted as prompt time. Cost is what OpenRouter charged for the run.
+
+| Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped | Cost $ |
+|---|--:|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-lightning:free (no-think) | 134.2 | 20 | 177 | 7477 | 10 | 0.000 |
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 122.7 | 12 | 129 | 4366 | 7 | 0.000 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 89.0 | 13 | 102 | 3304 | 5 | 0.000 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 70.9 | 32 | 101 | 3026 | 1 | 0.000 |
+
+```mermaid
+xychart-beta
+    title "bin_packing_1d, cloud: generation speed (tokens/s)"
+    x-axis ["nemotron-3.5-lightning (no-think)", "nemotron-3.5-super-vl (no-think)", "nemotron-3-nano-omni-30b-a3b-reasoning (no-think)", "nemotron-3-ultra-550b-a55b (no-think)"]
+    y-axis "tokens/s" 0 --> 147.6
+    bar [134.2, 122.7, 89, 70.9]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 0.97138 | 0.97358 | 0.9767 | 0.9767 |
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 0.96843 | 0.97215 | 0.97293 | 0.97293 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | 0.95128 | 0.96583 | 0.96583 | 0.96659 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 5 | 4 | 14 | 1 | 54 | 1 |
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 4 | 12 | 10 | 7 | 54 | 0 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | 2 | 21 | 11 | 10 | 24 | 0 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 0 | 17 | 8 | 5 | 21 | 0 |
+
+### Best idea per model
+
+- **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**: tuned ENABLE_TRIPLE_INIT=True, TRIPLE_INIT_THRESHOLD=0.7 on top of: Add a fast greedy triple-initialization for t1000-like instances (250-500 range) to create better starting bins …
+- **nvidia/nemotron-3.5-super-vl:free (no-think)**: Replace the pure BFD start with a choice between BFD and a new triple-first constructive (largest remaining item plus best-fitting pair found by a two-pointer scan), which targets …
+- **nvidia/nemotron-3.5-lightning:free (no-think)**: Enhance FFD base construction with systematic 2-2 item exchanges for triple-filled bins, size-aware 1-1 exchanges with sum-of-squares acceptance, and adaptive size-aware …
+- **nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)**: Replace the next‑fit heuristic with first‑fit decreasing and add a lightweight local‑search that moves smallest items between bins to reduce slack, while checking the CPU time …

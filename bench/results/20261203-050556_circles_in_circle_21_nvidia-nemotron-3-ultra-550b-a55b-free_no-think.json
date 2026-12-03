@@ -1,0 +1,453 @@
+{
+ "schema": 5,
+ "example": "circles_in_circle_21",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "variant": "no-think",
+ "model_size_gb": 0.0,
+ "model_params": "",
+ "started": "2026-12-03T05:05:56",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 65.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.148046716797921,
+ "improvement": 1.3007173273464883,
+ "llm_calls": 73,
+ "mean_llm_seconds": 35.5,
+ "attempts": 73,
+ "ok": 47,
+ "statuses": {
+  "invalid": 15,
+  "ok": 47,
+  "edit_error": 7,
+  "duplicate": 3,
+  "timeout": 1
+ },
+ "sweeps": 19,
+ "sweep_variants": 265,
+ "improvements": 5,
+ "minutes_to_best": 64.44,
+ "best_idea": "tuned SWEEP_DE_POP_SIZE=25, SWEEP_DE_MAX_ITER=80, SWEEP_DE_F=0.8, SWEEP_DE_CR=0.9 on top of: Replace random symmetric search with Differential Evolution (DE) on continuous ring parameters for each dis",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   14.54,
+   4.02879588035735
+  ],
+  [
+   14.54,
+   4.048522416303726
+  ],
+  [
+   20.27,
+   4.1300776397844094
+  ],
+  [
+   23.4,
+   4.130183332334989
+  ],
+  [
+   64.44,
+   4.148046716797921
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.21,
+   "score": null,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Replace the fixed-ring equal-radius layout with a gradient-based penalty optimization that jointly optimizes centers and radii, followed by an exact feasible-radius projection to guarantee valid non-overlapping circles; this allows mixing circle sizes to fill gaps and significantly increases the sum of radii."
+  },
+  {
+   "minutes": 3.3,
+   "score": 2.424448010159502,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "The gradient descent produces NaN values because the penalty grows exponentially without bounds, causing numerical overflow. I'll add gradient clipping, bound the penalty growth, and use a more stable optimization approach with adaptive learning rates."
+  },
+  {
+   "minutes": 14.54,
+   "score": 4.02879588035735,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace gradient-based optimization with a two-phase approach: first, analytically optimize symmetric ring layouts (center + two rings with variable radii per ring) via random search over ring radii and angular offset; second, run simulated annealing from the best symmetric layout to break symmetry and further improve the sum, using exact feasible-radius projection at each step. This leverages the"
+  },
+  {
+   "minutes": 20.27,
+   "score": 4.035079077977147,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Expose key SA and symmetric-search parameters as named constants so the sweep engine can tune them; the current values (SA_STEPS=10000, INITIAL_TEMP=0.1, STEP_SIZE=0.03, SYM_SAMPLES=5000) are good but not proven optimal."
+  },
+  {
+   "minutes": 20.27,
+   "score": 4.1300776397844094,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned SWEEP_SA_STEPS=17173, SWEEP_INITIAL_TEMP=0.02502, SWEEP_STEP_SIZE=0.0125, SWEEP_SYM_SAMPLES=7448 on top of: Expose key SA and symmetric-search parameters as named constants so the sweep engine can tune them; the current values (SA_STEPS=10000, INITIAL_TEMP=0.1, STEP_SIZE=0.03, SYM_SAMPLES=5000"
+  },
+  {
+   "minutes": 23.4,
+   "score": 4.082371304435751,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of restarts for simulated annealing to explore more diverse local optima, using the sweepable constant SWEEP_RESTART_COUNT with a default of 5 restarts."
+  },
+  {
+   "minutes": 23.4,
+   "score": 4.130183332334989,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SWEEP_RESTART_COUNT=7 on top of: Increase the number of restarts for simulated annealing to explore more diverse local optima, using the sweepable constant SWEEP_RESTART_COUNT with a default of 5 restarts."
+  },
+  {
+   "minutes": 64.44,
+   "score": 4.053646609870209,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace random symmetric search with Differential Evolution (DE) on continuous ring parameters for each discrete configuration, then run multi-start SA from the top DE results; this provides more efficient global optimization than random sampling while keeping the proven symmetric-ring+SA framework."
+  },
+  {
+   "minutes": 64.44,
+   "score": 4.148046716797921,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "mode": "sweep/best/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned SWEEP_DE_POP_SIZE=25, SWEEP_DE_MAX_ITER=80, SWEEP_DE_F=0.8, SWEEP_DE_CR=0.9 on top of: Replace random symmetric search with Differential Evolution (DE) on continuous ring parameters for each discrete configuration, then run multi-start SA from the top DE results; this provides more efficient g"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,301 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n+# Symmetric search parameters - expanded configurations including hexagonal-like layouts\n+SYM_CONFIGS = [\n+    (6, 14), (7, 13), (8, 12), (9, 11), (10, 10),  # two-ring configs\n+    (5, 15), (4, 16), (3, 17),                      # more outer-heavy configs\n+    (6, 12),                                         # hexagonal 1-6-12-2 (21 = 1+6+12+2, but we use 2 rings: 6+12=18, plus center=19, need 2 more)\n+]\n+\n+# Differential Evolution parameters for symmetric parameter optimization\n+DE_POP_SIZE = 15\n+DE_MAX_ITER = 50\n+DE_F = 0.8\n+DE_CR = 0.9\n+\n+# Simulated annealing parameters\n+SA_STEPS = 10000\n+INITIAL_TEMP = 0.1\n+FINAL_TEMP = 1e-6\n+STEP_SIZE = 0.03\n+RESTART_COUNT = 3\n+FIXED_POINT_ITER = 20\n+FINAL_SHRINK = 1 - 1e-10\n+\n+# Sweepable constants (defaults match current best)\n+SWEEP_SA_STEPS = 17173\n+SWEEP_INITIAL_TEMP = 0.02502310487526003\n+SWEEP_STEP_SIZE = 0.012499856211112341\n+SWEEP_SYM_SAMPLES = 7448\n+SWEEP_RESTART_COUNT = 7\n+SWEEP_DE_POP_SIZE = 25\n+SWEEP_DE_MAX_ITER = 80\n+SWEEP_DE_F = 0.8\n+SWEEP_DE_CR = 0.9\n+\n+def feasible_radii(centers, iterations=FIXED_POINT_ITER):\n+    \"\"\"Compute maximum feasible radii for fixed centers via fixed-point iteration.\"\"\"\n+    n = len(centers)\n+    r = [max(0.0, 1.0 - math.hypot(x, y)) for x, y in centers]\n+    for _ in range(iterations):\n+        changed = False\n+        for i in range(n):\n+            max_r = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+            for j in range(n):\n+                if i == j:\n+                    continue\n+                dij = math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1])\n+                max_r = min(max_r, dij - r[j])\n+            max_r = max(0.0, max_r)\n+            if abs(r[i] - max_r) > 1e-12:\n+                r[i] = max_r\n+                changed = True\n+        if not changed:\n+            break\n+    return [ri * FINAL_SHRINK for ri in r]\n+\n+def evaluate(centers):\n+    r = feasible_radii(centers)\n+    return sum(r), r\n+\n+def symmetric_feasible_sum(inner_count, outer_count, R1, R2, phi):\n+    \"\"\"Return max sum of radii for symmetric layout, or -1 if infeasible.\"\"\"\n+    # minimal distance between inner and outer rings\n+    d_min = float('inf')\n+    for k in range(inner_count):\n+        a1 = 2 * math.pi * k / inner_count\n+        x1, y1 = R1 * math.cos(a1), R1 * math.sin(a1)\n+        for l in range(outer_count):\n+            a2 = 2 * math.pi * l / outer_count + phi\n+            x2, y2 = R2 * math.cos(a2), R2 * math.sin(a2)\n+            d = math.hypot(x1 - x2, y1 - y2)\n+            if d < d_min:\n+                d_min = d\n+    # maximum radii per ring\n+    r1_max = min(1.0 - R1, R1 * math.sin(math.pi / inner_count))\n+    r0_max = min(1.0, R1 - r1_max)  # center circle\n+    r2_max = min(1.0 - R2, R2 * math.sin(math.pi / outer_count), d_min - r1_max)\n+    if r2_max < 0:\n+        return -1.0\n+    return r0_max + inner_count * r1_max + outer_count * r2_max\n+\n+def build_symmetric_layout(inner_count, outer_count, R1, R2, phi):\n+    \"\"\"Build centers and radii for symmetric layout.\"\"\"\n+    centers = [(0.0, 0.0)]\n+    r1 = min(1.0 - R1, R1 * math.sin(math.pi / inner_count))\n+    r0 = min(1.0, R1 - r1)\n+    d_min = float('inf')\n+    for k in range(inner_count):\n+        a1 = 2 * math.pi * k / inner_count\n+        x1, y1 = R1 * math.cos(a1), R1 * math.sin(a1)\n+        for l in range(outer_count):\n+            a2 = 2 * math.pi * l / outer_count + phi\n+            x2, y2 = R2 * math.cos(a2), R2 * math.sin(a2)\n+            d = math.hypot(x1 - x2, y1 - y2)\n+            if d < d_min:\n+                d_min = d\n+    r2 = min(1.0 - R2, R2 * math.sin(math.pi / outer_count), d_min - r1)\n+    for k in range(inner_count):\n+        angle = 2 * math.pi * k / inner_count\n+        centers.append((R1 * math.cos(angle), R1 * math.sin(angle)))\n+    for k in range(outer_count):\n+        angle = 2 * math.pi * k / outer_count + phi\n+        centers.append((R2 * math.cos(angle), R2 * math.sin(angle)))\n+    radii = [r0] + [r1] * inner_count + [r2] * outer_count\n+    return centers, radii\n+\n+def de_optimize_symmetric(inner_count, outer_count, pop_size=SWEEP_DE_POP_SIZE, max_iter=SWEEP_DE_MAX_ITER, F=SWEEP_DE_F, CR=SWEEP_DE_CR):\n+    \"\"\"Differential Evolution optimization for symmetric ring parameters (R1, R2, phi).\"\"\"\n+    # Parameter bounds: R1 in (0.05, 0.5), R2 in (R1+0.05, 0.95), phi in [0, 2\u03c0)\n+    # We'll use transformed parameters: u1 in (0,1) for R1, u2 in (0,1) for R2 relative, u3 in (0,1) for phi\n+    def decode(u1, u2, u3):\n+        R1 = 0.05 + u1 * 0.45\n+        R2 = R1 + 0.05 + u2 * (0.95 - R1 - 0.05)\n+        phi = u3 * 2 * math.pi\n+        return R1, R2, phi\n+    \n+    def objective(u):\n+        R1, R2, phi = decode(u[0], u[1], u[2])\n+        return -symmetric_feasible_sum(inner_count, outer_count, R1, R2, phi)  # minimize negative sum\n+    \n+    # Initialize population\n+    pop = [[random.random() for _ in range(3)] for _ in range(pop_size)]\n+    fitness = [objective(ind) for ind in pop]\n+    best_idx = min(range(pop_size), key=lambda i: fitness[i])\n+    best_ind = pop[best_idx][:]\n+    best_fit = fitness[best_idx]\n+    \n+    for _ in range(max_iter):\n+        for i in range(pop_size):\n+            # Mutation: select 3 distinct random indices\n+            idxs = list(range(pop_size))\n+            idxs.remove(i)\n+            a, b, c = random.sample(idxs, 3)\n+            mutant = [\n+                pop[a][j] + F * (pop[b][j] - pop[c][j])\n+                for j in range(3)\n+            ]\n+            # Clamp to [0,1]\n+            mutant = [max(0.0, min(1.0, m)) for m in mutant]\n+            \n+            # Crossover\n+            trial = pop[i][:]\n+            j_rand = random.randrange(3)\n+            for j in range(3):\n+                if random.random() < CR or j == j_rand:\n+                    trial[j] = mutant[j]\n+            \n+            # Selection\n+            trial_fit = objective(trial)\n+            if trial_fit <= fitness[i]:\n+                pop[i] = trial\n+                fitness[i] = trial_fit\n+                if trial_fit < best_fit:\n+                    best_fit = trial_fit\n+                    best_ind = trial[:]\n+    \n+    R1, R2, phi = decode(best_ind[0], best_ind[1], best_ind[2])\n+    best_sum = -best_fit\n+    centers, radii = build_symmetric_layout(inner_count, outer_count, R1, R2, phi)\n+    return centers, radii, best_sum\n+\n+def random_symmetric_search():\n+    \"\"\"Fallback random search (kept for compatibility).\"\"\"\n+    best_sum = -1.0\n+    best_centers = None\n+    best_radii = None\n+    for inner_count, outer_count in SYM_CONFIGS:\n+        for _ in range(SWEEP_SYM_SAMPLES):\n+            R1 = random.uniform(0.05, 0.5)\n+            R2 = random.uniform(R1 + 0.05, 0.95)\n+            phi = random.uniform(0, 2 * math.pi)\n+            s = symmetric_feasible_sum(inner_count, outer_count, R1, R2, phi)\n+            if s > best_sum:\n+                best_sum = s\n+                centers, radii = build_symmetric_layout(inner_count, outer_count, R1, R2, phi)\n+                best_centers = centers\n+                best_radii = radii\n+    return best_centers, best_radii, best_sum\n+\n+def simulated_annealing(centers, radii):\n+    n = len(centers)\n+    current_centers = [list(c) for c in centers]\n+    current_radii = list(radii)\n+    current_sum = sum(current_radii)\n+    best_centers = [list(c) for c in current_centers]\n+    best_radii = list(current_radii)\n+    best_sum = current_sum\n+\n+    for step in range(SWEEP_SA_STEPS):\n+        temp = SWEEP_INITIAL_TEMP * (FINAL_TEMP / SWEEP_INITIAL_TEMP) ** (step / SWEEP_SA_STEPS)\n+        i = random.randrange(n)\n+        dx = random.gauss(0, SWEEP_STEP_SIZE)\n+        dy = random.gauss(0, SWEEP_STEP_SIZE)\n+        new_centers = [list(c) for c in current_centers]\n+        new_centers[i][0] += dx\n+        new_centers[i][1] += dy\n+        x, y = new_centers[i]\n+        d = math.hypot(x, y)\n+        if d > 0.99:\n+            new_centers[i][0] = 0.99 * x / d\n+            new_centers[i][1] = 0.99 * y / d\n+        new_sum, new_radii = evaluate(new_centers)\n+        if new_sum > current_sum or random.random() < math.exp((new_sum - current_sum) / temp):\n+            current_centers = new_centers\n+            current_radii = new_radii\n+            current_sum = new_sum\n+            if current_sum > best_sum:\n+                best_sum = current_sum\n+                best_centers = [list(c) for c in current_centers]\n+                best_radii = list(current_radii)\n+    return best_centers, best_radii, best_sum\n+\n def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n-    centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    # Phase 1: Differential Evolution on symmetric layouts\n+    best_sum = -1.0\n+    best_centers = None\n+    best_radii = None\n+    \n+    for inner_count, outer_count in SYM_CONFIGS:\n+        centers, radii, s = de_optimize_symmetric(inner_count, outer_count)\n+        if s > best_sum:\n+            best_sum = s\n+            best_centers = centers\n+            best_radii = radii\n+    \n+    if best_sum < 0:\n+        # fallback to random search\n+        centers, radii, best_sum = random_symmetric_search()\n+        if best_sum < 0:\n+            # ultimate fallback\n+            centers = [(0.0, 0.0)]\n+            for count, ring in ((7, 0.35), (n - 8, 0.75)):\n+                centers += [(ring * math.cos(2 * math.pi * k / count),\n+                             ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+            radii = feasible_radii(centers)\n+            best_sum = sum(radii)\n+        best_centers = centers\n+        best_radii = radii\n+\n+    # Phase 2: simulated annealing with multiple restarts from best symmetric layout\n+    best_centers, best_radii, best_sum = simulated_annealing(best_centers, best_radii)\n+    for _ in range(SWEEP_RESTART_COUNT - 1):\n+        # perturb the best centers slightly for a new restart\n+        perturbed = [[x + random.gauss(0, 0.01), y + random.gauss(0, 0.01)] for x, y in best_centers]\n+        # project back inside container if needed\n+        for i in range(n):\n+            x, y = perturbed[i]\n+            d = math.hypot(x, y)\n+            if d > 0.99:\n+                perturbed[i][0] = 0.99 * x / d\n+                perturbed[i][1] = 0.99 * y / d\n+        c, r, s = simulated_annealing(perturbed, best_radii)\n+        if s > best_sum:\n+            best_centers, best_radii, best_sum = c, r, s\n+\n+    # Final verification and safety shrink\n+    final_circles = []\n+    for i in range(n):\n+        x, y = best_centers[i]\n+        r = best_radii[i] * FINAL_SHRINK\n+        final_circles.append((x, y, r))\n+\n+    # Feasibility check (should pass)\n+    feasible = True\n+    for i in range(n):\n+        xi, yi, ri = final_circles[i]\n+        if not (math.isfinite(xi) and math.isfinite(yi) and math.isfinite(ri)):\n+            feasible = False\n+            break\n+        if xi*xi + yi*yi + ri > 1.0 + 1e-9 or ri < -1e-9:\n+            feasible = False\n+            break\n+        for j in range(i + 1, n):\n+            xj, yj, rj = final_circles[j]\n+            if math.hypot(xi - xj, yi - yj) < ri + rj - 1e-9:\n+                feasible = False\n+                break\n+        if not feasible:\n+            break\n+\n+    if not feasible:\n+        # ultimate fallback\n+        centers = [(0.0, 0.0)]\n+        for count, ring in ((7, 0.35), (n - 8, 0.75)):\n+            centers += [(ring * math.cos(2 * math.pi * k / count),\n+                         ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+        r = min(1.0 - math.hypot(x, y) for x, y in centers)\n+        for a in range(n):\n+            for b in range(a + 1, n):\n+                r = min(r, math.hypot(centers[a][0] - centers[b][0], centers[a][1] - centers[b][1]) / 2)\n+        r *= 1 - 1e-12\n+        final_circles = [(x, y, r) for x, y in centers]\n+\n+    return final_circles\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.021296,
+    0.008758,
+    0.245991
+   ],
+   [
+    0.474743,
+    0.043043,
+    0.191387
+   ],
+   [
+    0.274127,
+    0.334704,
+    0.162608
+   ],
+   [
+    -0.073873,
+    0.448473,
+    0.203517
+   ],
+   [
+    -0.413935,
+    0.235738,
+    0.197599
+   ],
+   [
+    -0.403016,
+    -0.182064,
+    0.219254
+   ],
+   [
+    -0.065246,
+    -0.443538,
+    0.206737
+   ],
+   [
+    0.324285,
+    -0.320792,
+    0.201676
+   ],
+   [
+    -0.447704,
+    0.647228,
+    0.212508
+   ],
+   [
+    -0.734172,
+    0.412776,
+    0.15762
+   ],
+   [
+    -0.780733,
+    0.039797,
+    0.218254
+   ],
+   [
+    -0.757738,
+    -0.346026,
+    0.166993
+   ],
+   [
+    -0.479211,
+    -0.612867,
+    0.218235
+   ],
+   [
+    -0.145473,
+    -0.815069,
+    0.171979
+   ],
+   [
+    0.238381,
+    -0.741837,
+    0.218326
+   ],
+   [
+    0.592455,
+    -0.579721,
+    0.171097
+   ],
+   [
+    0.75767,
+    -0.236431,
+    0.206298
+   ],
+   [
+    0.823004,
+    0.131495,
+    0.166558
+   ],
+   [
+    0.631802,
+    0.463566,
+    0.216375
+   ],
+   [
+    0.276154,
+    0.724896,
+    0.224215
+   ],
+   [
+    -0.106686,
+    0.822289,
+    0.170819
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 0,
+ "median_call_seconds": 25.6,
+ "p90_call_seconds": 78.9,
+ "prompt_tokens_per_s": 4917.7,
+ "gen_tokens_per_s": 74.2,
+ "mean_prompt_tokens": 7473,
+ "mean_gen_tokens": 2524,
+ "stopped_calls": 0,
+ "provider": "openrouter",
+ "cost_usd": 0,
+ "think_calls": 30,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 4.6,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 7.61,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 14.54,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 27.35,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.5,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.46,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 64.44,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}
