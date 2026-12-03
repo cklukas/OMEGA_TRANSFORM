@@ -258,6 +258,16 @@ The error bars use the `error` line of ckdocs' XY charts (ckdocs 0.9.0 and
 later), an extension of Mermaid's `xychart-beta`: GitHub's own Markdown
 preview cannot render a chart that uses it, the published site can.
 
+The bar charts are horizontal, with the model names on the left. Each chart
+lists the models in the order of the table above it (the ranking table on the
+overview page, the score table on an example page, best first), so on one page
+every chart has the same order, and it shows at most the best 15 models; the
+tables always list all of them. Chart labels are shortened: no `<org>/` or
+`hf.co/<user>/` prefix, no `:free` or `:latest` tag, no `-GGUF` suffix and no
+quantisation tag such as `Q4_K_M`, and the reasoning mode only where a chart
+mixes modes. Where two short names would be the same, those models keep a
+longer form; the tables keep the full names.
+
 Machines are never pooled blindly. Raw scores of the timing examples
 (`sort_u32`, `prefix_sum`, `float_parse`, the matrix multiplies) depend on the
 CPU and its C library (Windows' `strtod` is about 3.9 times slower than

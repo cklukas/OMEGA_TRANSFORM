@@ -9,8 +9,10 @@ deviations, and the rankings normalise shares per machine before they combine
 machines (see ``ranking`` and ``combined_ranking``). Output: an overview
 page with the overall ranking, and sub-pages by developer, by country, for the
 model check and for each example, with tables and Mermaid ``xychart-beta``
-charts, which ckdocs renders to SVG. The pages are regenerated in CI before
-the site is built, so the published charts always match the committed numbers.
+charts (horizontal bars of the best ``CHART_TOP`` models in table order, with
+short labels from ``chart_labels``), which ckdocs renders to SVG. The pages are
+regenerated in CI before the site is built, so the published charts always
+match the committed numbers.
 """
 from __future__ import annotations
 
@@ -133,13 +135,74 @@ def machine(r: dict) -> str:
     return machine_key(r.get("machine"))
 
 
-def chart_label(r: dict) -> str:
-    """Short label for chart axes: no vendor prefix, no ":free"/":latest" tag."""
-    name = r["model"].split("/")[-1]
+# Charts show at most this many models, the best first; the tables keep all of them.
+CHART_TOP = 15
+
+# Quantisation tags such as Q4_K_M, q4_k_m, IQ2_XS or q2_0 at the end of a name.
+_QUANT = re.compile(r"[-:_.]i?q\d+(?:_[a-z0-9]+)*$", re.IGNORECASE)
+
+
+def short_model(name: str, level: int = 2) -> str:
+    """A model name shortened for chart axes. Level 0 is the full name; level 1
+    drops any ``<org>/`` prefix (``hf.co/<user>/`` too) and a ":free" or ":latest"
+    tag; level 2 also drops a "-GGUF" suffix and a quantisation tag (":Q4_K_M",
+    "-q4_k_m"), unless nothing would be left."""
+    if level <= 0:
+        return name
+    name = name.split("/")[-1]
     for tag in (":free", ":latest"):
         name = name.removesuffix(tag)
+    if level >= 2:
+        base, colon, tag = name.partition(":")
+        if _QUANT.fullmatch(":" + tag):  # the whole tag is a quantisation
+            tag = ""
+        base = re.sub(r"-gguf$", "", base, flags=re.IGNORECASE)
+        base = _QUANT.sub("", base) or base
+        tag = _QUANT.sub("", tag) or tag
+        name = base + (":" + tag if colon and tag else "")
+    return name
+
+
+def chart_labels(rows: list[dict]) -> list[str]:
+    """Short, unique axis labels for the models of one chart (dicts with "model"
+    and optionally "variant"); the tables keep the full names. The reasoning mode
+    is added in brackets only when the chart mixes modes. Where two short names
+    would collide, those models fall back to a longer form, at worst the full name."""
+    variants = {r.get("variant", "default") for r in rows}
+
+    def name(r: dict, level: int) -> str:
+        v = r.get("variant", "default")
+        base = short_model(r["model"], level)
+        return base if len(variants) == 1 or v == "default" else f"{base} ({v})"
+    levels = [2] * len(rows)
+    while True:
+        out = [name(r, lv) for r, lv in zip(rows, levels)]
+        counts = Counter(out)
+        clash = [i for i, lbl in enumerate(out) if counts[lbl] > 1 and levels[i] > 0]
+        if not clash:
+            break
+        for i in clash:
+            levels[i] -= 1
+    seen: Counter = Counter()
+    for i, lbl in enumerate(out):  # identical full names: number them
+        seen[lbl] += 1
+        if counts[lbl] > 1:
+            out[i] = f"{lbl} #{seen[lbl]}"
+    return out
+
+
+def chart_label(r: dict) -> str:
+    """Short label for one model and its reasoning mode, alone on a chart axis;
+    for a chart of several models use ``chart_labels``, which keeps them unique."""
     v = r.get("variant", "default")
-    return name if v == "default" else f"{name} ({v})"
+    return short_model(r["model"]) if v == "default" else f"{short_model(r['model'])} ({v})"
+
+
+def _top_labels(rows: list[dict]) -> list[str]:
+    """Labels for a chart of ``rows`` in their order: short and unique among the
+    first ``CHART_TOP`` (the ones drawn), blank for the rest."""
+    shown = rows[:CHART_TOP]
+    return chart_labels(shown) + [""] * (len(rows) - len(shown))
 
 
 def shorten(text: str, n: int = 180) -> str:
@@ -253,15 +316,23 @@ def _q(label: str) -> str:
 
 
 def bar_chart(title: str, labels: list[str], values: list[float], y_label: str,
-              errors: list[tuple[float, float] | None] | None = None) -> str:
-    """A bar chart; ``errors`` (per bar a (below, above) pair of amounts, or None)
-    draws error bars with ckdocs' ``error`` line, an extension of Mermaid's xychart."""
+              errors: list[tuple[float, float] | None] | None = None,
+              top: int | None = CHART_TOP) -> str:
+    """A horizontal bar chart, the names on the left. The bars come in the order
+    given (the callers pass their table's order, best first) and only the first
+    ``top`` are drawn, with a note under the chart that the table above holds all.
+    ``errors`` (per bar a (below, above) pair of amounts, or None) draws error bars
+    with ckdocs' ``error`` line, an extension of Mermaid's xychart."""
+    total = len(labels)
+    if top is not None and total > top:
+        labels, values = labels[:top], values[:top]
+        errors = None if errors is None else errors[:top]
     if errors is not None and all(e is None for e in errors):
         errors = None
-    top = max([v for v in values if v is not None] or [1.0])
+    high = max([v for v in values if v is not None] or [1.0])
     if errors is not None:
-        top = max([top] + [(v or 0) + e[1] for v, e in zip(values, errors) if e is not None])
-    top = top or 1.0  # all zero: the axis still needs a range
+        high = max([high] + [(v or 0) + e[1] for v, e in zip(values, errors) if e is not None])
+    high = high or 1.0  # all zero: the axis still needs a range
     vals = ", ".join(f"{(v or 0):.4g}" for v in values)
     line = ""
     if errors is not None:
@@ -269,9 +340,12 @@ def bar_chart(title: str, labels: list[str], values: list[float], y_label: str,
             return "[" + ", ".join("" if e is None else f"{e[i]:.4g}" for e in errors) + "]"
         line = "    error " + (amounts(1) if all(e is None or e[0] == e[1] for e in errors)
                                else amounts(0) + " " + amounts(1)) + "\n"
-    return (f"```mermaid\nxychart-beta\n    title {_q(title)}\n"
+    note = (f"\nThe best {len(labels)} of {total} models; all are in the table above.\n"
+            if len(labels) < total else "")
+    return (f"```mermaid\nxychart-beta horizontal\n    title {_q(title)}\n"
             f"    x-axis [{', '.join(_q(lbl) for lbl in labels)}]\n"
-            f"    y-axis {_q(y_label)} 0 --> {top * 1.1:.4g}\n    bar [{vals}]\n{line}```\n")
+            f"    y-axis {_q(y_label)} 0 --> {high * 1.1:.4g}\n    bar [{vals}]\n{line}```\n"
+            + note)
 
 
 def error_bar(mean: float | None, sd: float | None, low: float = 0.0,
@@ -328,9 +402,9 @@ def inference_section(example: str, rows: list[dict], level: str = "###",
             or r.get("model_memory_gb") is not None]
     if not rows:
         return ""
-    rows = sorted(rows, key=lambda r: r.get("model_memory_gb") or 0)
     if not local:
         return cloud_inference_section(example, rows, level)
+    ranked, rows = rows, sorted(rows, key=lambda r: r.get("model_memory_gb") or 0)
     out = [f"\n{level} Inference speed and memory\n\n"
            "RAM is what Ollama reports for the loaded model (weights, context cache and "
            "buffers; on Apple silicon this is shared memory). Load is the time to bring "
@@ -346,15 +420,16 @@ def inference_section(example: str, rows: list[dict], level: str = "###",
             f"| {_num(r.get('gen_tokens_per_s'))} | {_num(r.get('median_call_seconds'), '{:.0f}')} "
             f"| {_num(r.get('p90_call_seconds'), '{:.0f}')} | {_num(r.get('mean_gen_tokens'), '{:.0f}')} "
             f"| {fmt_count(r.get('stopped_calls', 0))} |\n")
-    labels = [chart_label(r) for r in rows]
+    # The charts keep the order of the page's score table (best first), not the size order.
+    labels = _top_labels(ranked)
     if any(r.get("gen_tokens_per_s") for r in rows):
         out.append("\n" + bar_chart(f"{example}: generation speed (tokens/s)", labels,
-                                     [r.get("gen_tokens_per_s") for r in rows], "tokens/s",
+                                     [r.get("gen_tokens_per_s") for r in ranked], "tokens/s",
                                      [error_bar(r.get("gen_tokens_per_s"),
-                                                r.get("gen_tokens_per_s_sd")) for r in rows]))
+                                                r.get("gen_tokens_per_s_sd")) for r in ranked]))
     if any(r.get("model_memory_gb") for r in rows):
         out.append("\n" + bar_chart(f"{example}: model memory (GB)", labels,
-                                     [r.get("model_memory_gb") for r in rows], "GB"))
+                                     [r.get("model_memory_gb") for r in ranked], "GB"))
     return "".join(out)
 
 
@@ -382,8 +457,10 @@ def check_section(check: dict) -> str:
 
 
 def cloud_inference_section(example: str, rows: list[dict], level: str) -> str:
-    """Speed and cost of cloud models; they use no local memory and need no loading."""
-    rows = sorted(rows, key=lambda r: -(r.get("gen_tokens_per_s") or 0))
+    """Speed and cost of cloud models; they use no local memory and need no loading.
+    The table is sorted by speed, the chart keeps the order of ``rows`` (the page's
+    score table)."""
+    ranked, rows = rows, sorted(rows, key=lambda r: -(r.get("gen_tokens_per_s") or 0))
     out = [f"\n{level} Inference speed and cost\n\n"
            "Generation speed is measured from the first to the last streamed token; the "
            "time to the first token is counted as prompt time. Cost is what OpenRouter "
@@ -399,8 +476,8 @@ def cloud_inference_section(example: str, rows: list[dict], level: str) -> str:
                    f"| {r.get('cost_usd') or 0:.3f} |\n")
     if any(r.get("gen_tokens_per_s") for r in rows):
         out.append("\n" + bar_chart(f"{example}: generation speed (tokens/s)",
-                                     [chart_label(r) for r in rows],
-                                     [r.get("gen_tokens_per_s") for r in rows], "tokens/s"))
+                                     _top_labels(ranked),
+                                     [r.get("gen_tokens_per_s") for r in ranked], "tokens/s"))
     return "".join(out)
 
 
@@ -776,7 +853,8 @@ def timeline_section(ranked: list[dict], releases: dict[str, dict], tag: str) ->
                          f"{e['share']:.0%} |\n")
     for (who, size), rows in lines.items():
         if len({e["released"] for e in rows}) >= 3:
-            labels = [f"{chart_label({'model': e['model']})} ({e['released'][:7]})" for e in rows]
+            labels = [f"{name} ({e['released'][:7]})"
+                      for name, e in zip(chart_labels([{"model": e["model"]} for e in rows]), rows)]
             vals = ", ".join(f"{100 * e['share']:.4g}" for e in rows)
             title = f"{who}, {tag}, {size}: share by release date"
             parts.append(f"\n```mermaid\nxychart-beta\n    title {_q(title)}\n"
@@ -867,7 +945,9 @@ def _ranking_table(full: list[dict], rest: list[dict], releases, machines: list[
         out.append("\n" + bar_chart(
             chart_title + (" (± standard error)" if any(e["sd"] is not None for e in full)
                            else ""),
-            [chart_label({"model": e["label"]}) for e in full],
+            _top_labels([{"model": e["model"],  # the label is "model (mode)"
+                          "variant": e["label"][len(e["model"]) + 2:-1] or "default"}
+                         for e in full]),
             [100 * e["share"] for e in full], "% of the best gain",
             [error_bar(100 * e["share"], None if e["sd"] is None else 100 * e["sd"])
              for e in full]))
@@ -1124,7 +1204,7 @@ def group_section(example: str, title: str, intro: str, rows: list[dict], budget
             f"| {_num(r.get('wall_minutes'))} | {stop_reasons(r)} |\n")
     if not ok_rows:
         return "".join(parts)
-    labels = [chart_label(r) for r in ok_rows]
+    labels = _top_labels(ok_rows)  # the charts keep the table's order, best first
     parts.append("\n" + bar_chart(
         f"{example}, {tag}: best score" + (" (mean ± sd)" if repeated else ""), labels,
         [r.get("best_score") for r in ok_rows], "score",

@@ -288,6 +288,65 @@ class BenchTest(unittest.TestCase):
         self.assertNotIn("error", bar_chart("t", ["a"], [3], "y", [None]))
         self.assertIn("y-axis \"y\" 0 --> 1.1\n", bar_chart("t", ["a"], [0], "y"))  # all zero
 
+    def test_horizontal_top_charts(self):
+        from omega_transform.report import CHART_TOP, bar_chart
+        n = CHART_TOP + 5
+        chart = bar_chart("t", [f"m{i}" for i in range(n)], list(range(n, 0, -1)), "y",
+                          [(1, 1)] * n)
+        self.assertTrue(chart.startswith("```mermaid\nxychart-beta horizontal\n"))
+        self.assertIn(f'"m{CHART_TOP - 1}"]', chart)  # the first CHART_TOP, in the given order
+        self.assertNotIn(f'"m{CHART_TOP}"', chart)
+        self.assertEqual(chart.split("bar [")[1].split("]")[0].count(","), CHART_TOP - 1)
+        self.assertEqual(chart.split("error [")[1].split("]")[0].count(","), CHART_TOP - 1)
+        self.assertIn(f"The best {CHART_TOP} of {n} models; all are in the table above.", chart)
+        self.assertNotIn("The best", bar_chart("t", ["a", "b"], [2, 1], "y"))
+
+    def test_chart_labels(self):
+        from omega_transform.report import chart_label, chart_labels, short_model
+        cases = {"hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M": "apertus-v1.5-8b-text",
+                 "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M": "LFM3-1.7B",
+                 "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M":
+                     "llm-jp-4.1-32b-a3b-thinking",
+                 "qwen3:30b-a3b-instruct-2507-q4_K_M": "qwen3:30b-a3b-instruct-2507",
+                 "MichelRosselli/apertus:8b-instruct-2509-q4_k_m": "apertus:8b-instruct-2509",
+                 "llm-jp-4-8b-omega:q4_k_m": "llm-jp-4-8b-omega",
+                 "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest": "YandexGPT-5-Lite-8B-instruct",
+                 "nvidia/nemotron-3.5-lightning:free": "nemotron-3.5-lightning",
+                 "gemma4:latest": "gemma4", "gpt-oss:20b": "gpt-oss:20b",
+                 "qwen3-coder:30b": "qwen3-coder:30b", "underdog-saluki-27b:iq2-mix":
+                     "underdog-saluki-27b:iq2-mix"}
+        for name, short in cases.items():
+            self.assertEqual(short_model(name), short, name)
+        self.assertEqual(short_model("x/a:q4_k_m", 1), "a:q4_k_m")
+        self.assertEqual(short_model("x/a:q4_k_m", 0), "x/a:q4_k_m")
+        # The mode only where a chart mixes modes.
+        self.assertEqual(chart_labels([{"model": "a:latest", "variant": "think"},
+                                       {"model": "o/b:free", "variant": "think"}]), ["a", "b"])
+        self.assertEqual(chart_labels([{"model": "a", "variant": "think"},
+                                       {"model": "a", "variant": "no-think"}]),
+                         ["a (think)", "a (no-think)"])
+        self.assertEqual(chart_label({"model": "o/a:free", "variant": "think"}), "a (think)")
+        # Unique: colliding short names fall back to a longer form.
+        self.assertEqual(chart_labels([{"model": "a:q4_k_m"}, {"model": "a:q8_0"},
+                                       {"model": "b:Q4_K_M"}]), ["a:q4_k_m", "a:q8_0", "b"])
+        self.assertEqual(chart_labels([{"model": "x/a:q4_k_m"}, {"model": "y/a:q4_k_m"}]),
+                         ["x/a:q4_k_m", "y/a:q4_k_m"])
+        self.assertEqual(chart_labels([{"model": "a"}, {"model": "a"}]), ["a #1", "a #2"])
+
+    def test_charts_follow_the_score_table(self):
+        from omega_transform.report import group_section
+        rows = [{"model": f"m{i}:q4_k_m", "best_score": float(i), "ok": 1, "attempts": 1,
+                 "mean_llm_seconds": 1.0, "model_memory_gb": float(20 - i),
+                 "gen_tokens_per_s": 10.0} for i in range(20)]
+        page = group_section("toy", "Local models", "", rows, 10)
+        axes = [line for line in page.splitlines() if line.lstrip().startswith("x-axis")]
+        self.assertEqual(len(axes), 5)  # score, valid, s/call, tokens/s, memory
+        best = "    x-axis [" + ", ".join(f'"m{i}"' for i in range(19, 4, -1)) + "]"
+        self.assertEqual(set(axes), {best})
+        self.assertEqual(page.count("The best 15 of 20 models"), 5)
+        self.assertIn("| m19:q4_k_m |", page)  # the tables keep full names
+        self.assertIn("| m0:q4_k_m |", page)  # and all models
+
     def test_example_page_with_repeats_and_machines(self):
         mac = {"cpu": "Apple M1 Max", "model": "Mac13,1", "cores": "10", "memory_gb": 32}
         win = {"cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz", "cores": "12",
