@@ -21,9 +21,16 @@ version: 1
 on:
   branches: [main]
 sisters:
-  # master of 2026-12-03: xychart point series (scatter), heatmap-beta with subtitle and separator
+  # master of 2026-12-04: ckdocs draws its diagrams and charts with ckplots.
+  # The GitHub Pages workflow reads the first `ref:` here, so this entry stays first.
   - name: ck-git-hosting
-    ref: 3acdfe5a2b5f25cab0794cff24265cf47e1b81c6
+    ref: b9f5000115bc9b3d5d655a44ff8edf25f54384cd
+  # ckdocs builds on ckplots at the commit ck-git-hosting pins
+  # (third_party/ckplots/ckplots.cmake); the sandbox has no network, so it
+  # comes in as a sister at ../ckplots, where that build looks for it. Move
+  # this ref together with ck-git-hosting's pin.
+  - name: ckplots
+    ref: 1ad31230b5458122222051bfbfa6faff624aa2e4
 jobs:
   - name: docs
     steps:

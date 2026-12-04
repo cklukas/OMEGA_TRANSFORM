@@ -51,7 +51,10 @@ The site is built with `ckdocs` from `docs/`, configured by `ckdocs.yml`.
 The benchmark pages use two ckdocs extensions of Mermaid, point series in
 `xychart-beta` and `heatmap-beta`, so a local preview needs ckdocs from
 ck-git-hosting 3acdfe5 or later (the CI builds the revision pinned in
-`.ckgit/ci.yml`).
+`.ckgit/ci.yml`). Since b9f5000, ckdocs draws its diagrams with the
+[ckplots](https://github.com/cklukas/ckplots) library; its build takes ckplots
+from a `../ckplots` checkout next to ck-git-hosting, or fetches the pinned
+commit from GitHub.
 Two pages are generated from the code and must be regenerated after a change
 to a setting or a command; a test fails otherwise:
 
