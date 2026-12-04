@@ -1,0 +1,434 @@
+{
+ "schema": 5,
+ "example": "circles_in_circle_21",
+ "model": "richardyoung/frognano-4b-2609:latest",
+ "variant": "no-think",
+ "model_size_gb": 3.5,
+ "model_params": "4.3B",
+ "started": "2026-12-03T16:22:36",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 46.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 3.7716084568231376,
+ "improvement": 1.1826762827645845,
+ "llm_calls": 88,
+ "mean_llm_seconds": 30.6,
+ "attempts": 88,
+ "ok": 36,
+ "statuses": {
+  "invalid": 38,
+  "edit_error": 12,
+  "ok": 36,
+  "llm_error": 2
+ },
+ "sweeps": 10,
+ "sweep_variants": 117,
+ "improvements": 9,
+ "minutes_to_best": 36.5,
+ "best_idea": "Switch from hex lattice to proven concentric ring layout with robust fixed-point radius solving (the approach that achieved 3.77161), removing random dependency entirely for determinism and stability",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   6.86,
+   3.644623407858563
+  ],
+  [
+   10.58,
+   3.6446234082230258
+  ],
+  [
+   11.76,
+   3.682894885097993
+  ],
+  [
+   11.76,
+   3.6828948853029417
+  ],
+  [
+   12.56,
+   3.682894885466282
+  ],
+  [
+   14.12,
+   3.7358715291194984
+  ],
+  [
+   14.87,
+   3.7358715294930853
+  ],
+  [
+   19.16,
+   3.771608456819366
+  ],
+  [
+   36.5,
+   3.7716084568231376
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 11.15,
+   "score": 3.6446234082230258,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Fix the hardcoded ring radius mismatch (0.35 vs 0.4) that prevents achieving the known optimal score of 3.64462 by exposing ring radii as sweepable constants and correcting the inner ring to 0.4."
+  },
+  {
+   "minutes": 13.96,
+   "score": null,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "Switch from equal radii to dynamically computed individual radii based on local clearance (wall and neighbors) sorted descending, which matches the proven optimal strategy for maximizing sum of r."
+  },
+  {
+   "minutes": 15.59,
+   "score": 3.682894885671231,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "repair/rewrite/fix",
+   "status": "ok",
+   "idea": "Fix the missing `import random` statement and remove the now-redundant random seed line to restore execution while preserving the dynamic radius assignment strategy that yields ~3.68."
+  },
+  {
+   "minutes": 21.22,
+   "score": null,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/bold",
+   "status": "invalid",
+   "idea": "Replace the concentric ring layout with a pure hexagonal lattice center generation, then solve for the maximum feasible radii using a strict constraint satisfaction loop that iteratively shrinks any violating pair until all constraints are met. This geometry packs circles more densely than rings, typically yielding a higher sum of radii."
+  },
+  {
+   "minutes": 22.43,
+   "score": 1.8849999999763751,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the division by zero crash in the overlap resolution loop by checking if the sum of radii is non-zero before computing the ratio, and ensure safe fallback to zero radii if no space exists."
+  },
+  {
+   "minutes": 36.5,
+   "score": 3.7716084568231376,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Switch from hex lattice to proven concentric ring layout with robust fixed-point radius solving (the approach that achieved 3.77161), removing random dependency entirely for determinism and stability"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,75 @@\n import math\n \n # OMEGA-BLOCK-START\n+# Proven ring layout constants from leaderboard (score 3.77161)\n+INNER_RING_RADIUS = 0.4\n+OUTER_RING_RADIUS = 0.75\n+FIXED_ITERATIONS = 200\n+\n def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n+    \"\"\"Return n circles using proven concentric ring layout with fixed-point radius solving.\"\"\"\n+    # Place 1 circle at center\n     centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    \n+    # Place 7 circles in inner ring\n+    for k in range(7):\n+        angle = 2 * math.pi * k / 7\n+        centers.append((INNER_RING_RADIUS * math.cos(angle), INNER_RING_RADIUS * math.sin(angle)))\n+    \n+    # Place 13 circles in outer ring (n-8 = 13)\n+    for k in range(n - 8):\n+        angle = 2 * math.pi * k / (n - 8)\n+        centers.append((OUTER_RING_RADIUS * math.cos(angle), OUTER_RING_RADIUS * math.sin(angle)))\n+    \n+    # Compute max wall clearance for each circle\n+    wall_clearances = []\n+    for i, (cx, cy) in enumerate(centers):\n+        wall_clearances.append(1.0 - math.hypot(cx, cy))\n+    \n+    # Initialize radii with wall limit and half-distance heuristic\n+    radii = []\n+    for i in range(n):\n+        r = wall_clearances[i]\n+        for j in range(n):\n+            if i != j:\n+                d = math.dist(centers[i], centers[j])\n+                r = min(r, d / 2.0)\n+        radii.append(r)\n+    \n+    # Fixed-point iteration to satisfy all constraints simultaneously\n+    for _ in range(FIXED_ITERATIONS):\n+        changed = False\n+        for i in range(n):\n+            new_r = wall_clearances[i]\n+            for j in range(n):\n+                if i != j:\n+                    d = math.dist(centers[i], centers[j])\n+                    if radii[j] + new_r > d - 1e-12:\n+                        new_r = d - radii[j]\n+                        changed = True\n+            radii[i] = max(0.0, new_r)\n+            if radii[i] != wall_clearances[i] and radii[i] != 0:\n+                changed = True\n+        \n+        # Wall re-check\n+        for i in range(n):\n+            if radii[i] > wall_clearances[i] - 1e-12:\n+                radii[i] = wall_clearances[i]\n+                changed = True\n+    \n+    # Ensure all radii are non-negative\n+    radii = [max(0.0, r) for r in radii]\n+    \n+    # Sort by radius descending to maximize sum (largest radii first)\n+    indexed_radii = list(enumerate(radii))\n+    indexed_radii.sort(key=lambda x: -x[1])\n+    sorted_indices = [x[0] for x in indexed_radii]\n+    \n+    # Reorder centers and radii for final output\n+    sorted_centers = [centers[i] for i in sorted_indices]\n+    sorted_radii = [radii[i] for i in sorted_indices]\n+    \n+    return [(sorted_centers[i][0], sorted_centers[i][1], sorted_radii[i]) for i in range(n)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.226447
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.182527
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.180491
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.17994
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.179487
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.179487
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.179487
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.179487
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.179487
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.179487
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.179033
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.178483
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.176447
+   ],
+   [
+    0.75,
+    0.0,
+    0.176447
+   ],
+   [
+    0.4,
+    0.0,
+    0.173553
+   ],
+   [
+    0.249396,
+    0.312733,
+    0.173553
+   ],
+   [
+    -0.360388,
+    0.173553,
+    0.173553
+   ],
+   [
+    -0.089008,
+    -0.389971,
+    0.173553
+   ],
+   [
+    0.249396,
+    -0.312733,
+    0.173553
+   ],
+   [
+    -0.089008,
+    0.389971,
+    0.173553
+   ],
+   [
+    -0.360388,
+    -0.173553,
+    0.173553
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.8,
+ "model_gpu_memory_gb": 4.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 21.8,
+ "p90_call_seconds": 71.2,
+ "prompt_tokens_per_s": 1789.5,
+ "gen_tokens_per_s": 57.6,
+ "mean_prompt_tokens": 4093,
+ "mean_gen_tokens": 1390,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 6.18,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.86,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.64,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 32.53,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.4,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

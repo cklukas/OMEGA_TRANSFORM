@@ -4,4 +4,98 @@
 
 # feature_engineering
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+5 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Cloud models (OpenRouter)
+
+Free OpenRouter models; times include the network and the provider's queue.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| nvidia/nemotron-3.5-super-vl:free (no-think) |  | 0.623 | **0.969** | ×1.56 | 147 | 23 | 52% | 13 | 46.6 | 60.0 | time limit |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) |  | 0.623 | **0.826** | ×1.33 | 33 | 30 | 42% | 4 | 6.2 | 17.0 | model errors |
+| nvidia/nemotron-3.5-lightning:free (no-think) |  | | | | | | | | | | failed: all 6 model requests failed: nvidia/nemotron-3.5-lightning:f |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | | | | | | | | | | failed: all 6 model requests failed: nvidia/nemotron-3-nano-omni-30b |
+| baidu/ernie-5.5-flash-preview:free (no-think) |  | | | | | | | | | | failed: all 6 model requests failed: baidu/ernie-5.5-flash-preview:f |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "feature_engineering, cloud: best score"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b"]
+    y-axis "score" 0 --> 1.066
+    bar [0.969, 0.826]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "feature_engineering, cloud: valid answers (%)"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b"]
+    y-axis "% of answers" 0 --> 56.87
+    bar [51.7, 42.42]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "feature_engineering, cloud: seconds per LLM call"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b"]
+    y-axis "seconds" 0 --> 33.44
+    bar [23.1, 30.4]
+```
+
+### Inference speed and cost
+
+Generation speed is measured from the first to the last streamed token; the time to the first token is counted as prompt time. Cost is what OpenRouter charged for the run.
+
+| Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped | Cost $ |
+|---|--:|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 104.5 | 9 | 81 | 2352 | 6 | 0.000 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 53.2 | 22 | 70 | 878 | 0 | 0.000 |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "feature_engineering, cloud: generation speed (tokens/s)"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b"]
+    y-axis "tokens/s" 0 --> 115
+    bar [104.5, 53.2]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 0.943 | 0.945 | 0.967 | 0.969 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 0.826 | 0.826 | 0.826 | 0.826 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 12 | 36 | 17 | 6 | 76 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 5 | 1 | 7 | 6 | 14 |
+
+### Best idea per model
+
+- **nvidia/nemotron-3.5-super-vl:free (no-think)**: Adopt the validated 0.967 feature set: joint 3x3 one-hot grid over x4/x5 plus x1 threshold, log(x3), quadrant signs, key pairwise products, radial cutoff, and annulus indicator …
+- **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**: Fix the feature count to exactly 30 by removing two redundant interaction terms (x3*x6 and log_x3*x6) to accommodate the two new threshold indicator features while preserving the …

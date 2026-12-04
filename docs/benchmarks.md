@@ -29,8 +29,21 @@ it was doing, so machines are compared through their own shares only.
 | [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
 | [Models by country](benchmarks/countries.md) | the best model of each country |
 | [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
-| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 18 models on this example: scores, speed, memory and progress over time |
-| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 3 models on this example: scores, speed, memory and progress over time |
+| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 29 models on this example: scores, speed, memory and progress over time |
+| [circle_packing_26](benchmarks/circle_packing_26.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 29 models on this example: scores, speed, memory and progress over time |
+| [feature_engineering](benchmarks/feature_engineering.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [heilbronn_13](benchmarks/heilbronn_13.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [log_compressor](benchmarks/log_compressor.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [matmul_f32](benchmarks/matmul_f32.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [max_cut](benchmarks/max_cut.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [symbolic_regression](benchmarks/symbolic_regression.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [tammes_30](benchmarks/tammes_30.md) | 5 models on this example: scores, speed, memory and progress over time |
+| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 5 models on this example: scores, speed, memory and progress over time |
 
 Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
 
@@ -42,33 +55,45 @@ Scores of different examples cannot be added up (a matrix multiply gains ×80, a
 
 | # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
 |--:|---|---|--:|--:|--:|--:|--:|--:|
-| 1 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **100%** | ×1.20 | 1 | 0 | 1 | 1 |
-| 2= | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 2026-10-23 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
-| 2= | richardyoung/frognano-4b-2609:latest (no-think) | 2026-09-17 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
-| 2= | gemma4:e2b (no-think) | 2026-03-02 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
-| 2= | gemma4:e4b-it-qat (no-think) | 2026-03-02 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
-| 2= | qwen3.5:latest (no-think) | 2026-02-27 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
-| 2= | gemma4:latest (no-think) | 2026-03-02 | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
-| 2= | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **98%** | ×1.20 | 0 | 0 | 1 | 1 |
-| 9 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | **2%** | ×1.00 | 0 | 0 | 1 | 1 |
-| 10= | nemotron-3-nano:4b (no-think) | 2026-03-07 | **1%** | ×1.00 | 0 | 0 | 1 | 1 |
-| 10= | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | **1%** | ×1.00 | 0 | 0 | 1 | 1 |
-| 12= | qwen2.5-coder:7b (no-think) | 2024-09-17 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
-| 12= | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2025-08-13 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
-| 12= | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | **0%** | ×1.00 | 0 | 1 | 1 | 1 |
+| 1 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **100%** | ×1.24 | 1 | 0 | 2 | 2 |
+| 2 | gemma4:e2b (no-think) | 2026-03-02 | **98%** | ×1.23 | 0 | 0 | 2 | 2 |
+| 3 | gemma4:26b-a4b-it-qat (no-think) | 2026-03-11 | **98%** | ×1.23 | 0 | 0 | 2 | 2 |
+| 4 | gpt-oss:20b (no-think) | 2025-08-04 | **97%** | ×1.23 | 0 | 0 | 2 | 2 |
+| 5 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 2025-07-28 | **96%** | ×1.22 | 0 | 0 | 2 | 2 |
+| 6 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 2026-04-21 | **95%** | ×1.22 | 0 | 0 | 2 | 2 |
+| 7 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | – | **94%** | ×1.22 | 1 | 0 | 2 | 2 |
+| 8 | gemma4:e4b-it-qat (no-think) | 2026-03-02 | **92%** | ×1.22 | 0 | 0 | 2 | 2 |
+| 9= | gemma4:latest (no-think) | 2026-03-02 | **90%** | ×1.21 | 0 | 0 | 2 | 2 |
+| 9= | glm-4.7-flash:latest (no-think) | 2026-01-19 | **90%** | ×1.21 | 0 | 0 | 2 | 2 |
+| 11 | richardyoung/frognano-4b-2609:latest (no-think) | 2026-09-17 | **83%** | ×1.19 | 0 | 0 | 2 | 2 |
+| 12 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **81%** | ×1.18 | 0 | 0 | 2 | 2 |
+| 13 | underdog-saluki-27b:iq2-mix (no-think) | 2026-10-08 | **77%** | ×1.17 | 0 | 0 | 2 | 2 |
+| 14 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | **71%** | ×1.16 | 0 | 0 | 2 | 2 |
+| 15= | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 2026-10-23 | **49%** | ×1.09 | 0 | 1 | 2 | 2 |
+| 15= | qwen3.5:latest (no-think) | 2026-02-27 | **49%** | ×1.09 | 0 | 1 | 2 | 2 |
+| 15= | qwen3-coder:30b (no-think) | 2025-07-31 | **49%** | ×1.09 | 0 | 1 | 2 | 2 |
+| 15= | frob/sarvam:30b (no-think) | 2026-03-03 | **49%** | ×1.09 | 0 | 1 | 2 | 2 |
+| 19 | qwen2.5-coder:7b (no-think) | 2024-09-17 | **28%** | ×1.07 | 0 | 1 | 2 | 2 |
+| 20 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | **27%** | ×1.07 | 0 | 0 | 2 | 2 |
+| 21 | nemotron-3-nano:4b (no-think) | 2026-03-07 | **23%** | ×1.06 | 0 | 0 | 2 | 2 |
+| 22 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | **1%** | ×1.00 | 0 | 1 | 2 | 2 |
+| 23= | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2025-08-13 | **0%** | ×1.00 | 0 | 2 | 2 | 2 |
+| 23= | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | **0%** | ×1.00 | 0 | 2 | 2 | 2 |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 494
+    height: 520
 ---
 xychart-beta horizontal
     title "Overall, local: mean share of the best gain (%)"
-    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
-    y-axis "% of the best gain" 0 --> 110
-    bar [100, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 98.45, 1.786, 1.009, 1.009, 0, 0, 0]
+    x-axis ["gemma4:12b-it-qat", "gemma4:e2b", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e4b-it-qat", "gemma4", "glm-4.7-flash", "frognano-4b-2609", "ternary-bonsai-2.5:27b", "underdog-saluki-27b:iq2-mix", "llm-jp-4.1-32b-a3b-thinking", "LFM3-1.7B"]
+    y-axis "% of the best gain" 0 --> 109.9
+    bar [99.88, 98.35, 97.82, 97.46, 95.53, 95.11, 93.53, 92.44, 90.47, 90.47, 82.82, 80.57, 77.23, 71.23, 49.1]
 ```
+
+The best 15 of 24 models; all are in the table above.
 
 Each model's share of the best gain on every example, the numbers the local ranking averages (hatched: all runs failed):
 
@@ -87,44 +112,55 @@ config:
 heatmap-beta
     title "Local models: share of the best gain per example"
     subtitle "Rows in ranking order; the last column is the overall share the ranking uses."
-    columns ["bin_packing_1d"]
+    columns ["bin_packing_1d", "circles_in_circle_21"]
     summary "overall"
-    row "1" "gemma4:12b-it-qat" [1] [1]
-    row "2=" "LFM3-1.7B" [0.9845] [0.9845]
-    row "2=" "frognano-4b-2609" [0.9845] [0.9845]
-    row "2=" "gemma4:e2b" [0.9845] [0.9845]
-    row "2=" "gemma4:e4b-it-qat" [0.9845] [0.9845]
-    row "2=" "qwen3.5" [0.9845] [0.9845]
-    row "2=" "gemma4" [0.9845] [0.9845]
-    row "2=" "ternary-bonsai-2.5:27b" [0.9845] [0.9845]
-    row "9" "YandexGPT-5-Lite-8B-instruct" [0.0179] [0.0179]
-    row "10=" "nemotron-3-nano:4b" [0.0101] [0.0101]
-    row "10=" "apertus-v1.5-8b-text" [0.0101] [0.0101]
-    row "12=" "qwen2.5-coder:7b" [0] [0]
-    row "12=" "apertus:8b-instruct-2509" [0] [0]
-    row "12=" "llm-jp-4-8b-omega" [0] [0]
+    row "1" "gemma4:12b-it-qat" [0.9975, 1] [0.9988]
+    row "2" "gemma4:e2b" [0.982, 0.985] [0.9835]
+    row "3" "gemma4:26b-a4b-it-qat" [0.982, 0.9743] [0.9782]
+    row "4" "gpt-oss:20b" [0.9865, 0.9627] [0.9746]
+    row "5" "qwen3:30b-a3b-instruct-2507" [0.982, 0.9287] [0.9553]
+    row "6" "qwen3.6:27b-coding-mtp" [0.9996, 0.9026] [0.9511]
+    row "7" "Qwen3-Swallow-30B-A3B-RL-v0.2" [1, 0.8705] [0.9353]
+    row "8" "gemma4:e4b-it-qat" [0.982, 0.8667] [0.9244]
+    row "9=" "gemma4" [0.982, 0.8275] [0.9047]
+    row "9=" "glm-4.7-flash" [0.982, 0.8275] [0.9047]
+    row "11" "frognano-4b-2609" [0.982, 0.6745] [0.8282]
+    row "12" "ternary-bonsai-2.5:27b" [0.982, 0.6294] [0.8057]
+    row "13" "underdog-saluki-27b:iq2-mix" [0.982, 0.5626] [0.7723]
+    row "14" "llm-jp-4.1-32b-a3b-thinking" [0.982, 0.4426] [0.7123]
+    row "15=" "LFM3-1.7B" [0.982, 0] [0.491]
+    row "15=" "qwen3.5" [0.982, 0] [0.491]
+    row "15=" "qwen3-coder:30b" [0.982, 0] [0.491]
+    row "15=" "sarvam:30b" [0.982, 0] [0.491]
+    row "19" "qwen2.5-coder:7b" [0, 0.5626] [0.2813]
+    row "20" "YandexGPT-5-Lite-8B-instruct" [0.0178, 0.5274] [0.2726]
+    row "21" "nemotron-3-nano:4b" [0.0101, 0.4426] [0.2263]
+    row "22" "apertus-v1.5-8b-text" [0.0101, 0] [0.005]
+    row "23=" "apertus:8b-instruct-2509" [0, 0] [0]
+    row "23=" "llm-jp-4-8b-omega" [0, 0] [0]
 ```
 
 ### Cloud models (OpenRouter)
 
 | # | Model | Released | Share of best gain | Geometric-mean gain | Wins | No gain | Runs | Examples |
 |--:|---|---|--:|--:|--:|--:|--:|--:|
-| 1 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **99%** | ×1.26 | 1 | 0 | 2 | 2 |
-| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **98%** | ×1.26 | 1 | 0 | 2 | 2 |
-| 3 | nvidia/nemotron-3.5-lightning:free (no-think) | 2026-08-11 | **74%** | ×1.19 | 0 | 0 | 2 | 2 |
-| – | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **86%** | ×1.20 | 0 | 0 | 1 | 1 |
+| 1 | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | **99%** | ×1.63 | 3 | 0 | 4 | 4 |
+| 2 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 2026-06-04 | **87%** | ×1.55 | 1 | 0 | 4 | 4 |
+| 3 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2026-04-28 | **52%** | ×1.27 | 0 | 1 | 4 (1 failed) | 4 |
+| 4 | nvidia/nemotron-3.5-lightning:free (no-think) | 2026-08-11 | **47%** | ×1.25 | 0 | 1 | 4 (1 failed) | 4 |
+| 5 | baidu/ernie-5.5-flash-preview:free (no-think) | 2026-11-10 | **0%** | ×1.00 | 0 | 4 | 4 (4 failed) | 4 |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 260
 ---
 xychart-beta horizontal
     title "Overall, cloud: mean share of the best gain (%)"
-    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
-    y-axis "% of the best gain" 0 --> 108.9
-    bar [98.97, 98.33, 74.03]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3-nano-omni-30b-a3b-reasoning", "nemotron-3.5-lightning", "ernie-5.5-flash-preview"]
+    y-axis "% of the best gain" 0 --> 109.4
+    bar [99.48, 87.33, 52.27, 47.08, 0]
 ```
 
 Each model's share of the best gain on every example, the numbers the cloud ranking averages (hatched: all runs failed):
@@ -143,12 +179,12 @@ config:
 ---
 heatmap-beta
     title "Cloud models (OpenRouter): share of the best gain per example"
-    subtitle "Rows in ranking order, unranked models below the dashed line; the last column is the overall share the ranking uses."
-    columns ["bin_packing_1d", "circles_in_circle_21"]
+    subtitle "Rows in ranking order; the last column is the overall share the ranking uses."
+    columns ["bin_packing_1d", "circles_in_circle_21", "feature_engineering", "log_compressor"]
     summary "overall"
-    row "1" "nemotron-3.5-super-vl" [0.9793, 1] [0.9897]
-    row "2" "nemotron-3-ultra-550b-a55b" [1, 0.9667] [0.9833]
-    row "3" "nemotron-3.5-lightning" [0.9446, 0.536] [0.7403]
-    separator
-    row "" "nemotron-3-nano-omni-30b-a3b-reasoning" [0.8607, ] [0.8607]
+    row "1" "nemotron-3.5-super-vl" [0.9793, 1, 1, 1] [0.9948]
+    row "2" "nemotron-3-ultra-550b-a55b" [1, 0.9667, 0.5867, 0.9397] [0.8733]
+    row "3" "nemotron-3-nano-omni-30b-a3b-reasoning" [0.8607, 0.8273, failed, 0.4027] [0.5227]
+    row "4" "nemotron-3.5-lightning" [0.9446, 0.536, failed, 0.4027] [0.4708]
+    row "5" "ernie-5.5-flash-preview" [failed, failed, failed, failed] [0]
 ```

@@ -71,4 +71,399 @@ def roundtrip(data: bytes) -> tuple[bytes, bytes]:
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **nvidia/nemotron-3.5-super-vl:free (no-think)**, run through OpenRouter on 2026-12-03: a score of **32.0832** (×2.84 the starting program's 11.2861), reached after 59.13 of 60 minutes with 68 model requests.
+
+What the starting program produces (left) and what the best program by nvidia/nemotron-3.5-super-vl:free (no-think) produces (right):
+
+![compressor: the starting program's solution and the best one](../assets/examples/compressor.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Minute | Score | Kind | Idea |
+|--:|--:|--:|---|---|
+| 0 | 0.0 | 11.2861 | start | initial program |
+| 1 | 1.6 | 21.4903 | rewrite | Replace zlib-1 with lzma preset 9/EXTREME for the generic path while keeping exact round-trip semantics for all inputs; expose compression preset and check level as named constants for a sweep. |
+| 2 | 2.0 | 21.5518 | edit | Switch from XZ container to raw LZMA2 format to remove the XZ header/footer and CRC bytes while keeping lossless round-trip for all inputs, matching the proven improvement from inspiration program #da606d. |
+| 3 | 3.3 | 21.5476 | edit | Add a field-aware columnar Apache-combined-log compressor with exact round-trip verification, falling back to raw LZMA2 for any input that does not parse or does not round-trip; columns are dictionary-encoded per distinct value and compressed independently … |
+| 4 | 23.1 | 26.8528 | rewrite | The current field-aware columnar mode ties raw LZMA2 (~21.55) while the evaluator's own bz2 reference reaches ~26.85 on this log, so the weakness is that the program never uses the best available general compressor. I replace the single-mode fallback with a … |
+| 5 | 35.0 | 29.4131 | rewrite | Add a field-aware Apache combined-log mode that parses lines into columns (dictionary-encoded IP/ident/user/method/path/protocol/status/size/referer/user-agent, delta-encoded timestamps), serializes them compactly, compresses the payload with the smaller of … |
+| 6 | 59.1 | 32.0832 | rewrite | Replace dictionary encoding of the path column with a template-plus-parameters encoding: segments that are entirely decimal digits become parameters (stored as small varints), while the rest of the path is a shared template. This collapses paths like … |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -10,23 +10,345 @@
+ import zlib
+ 
+ # OMEGA-BLOCK-START
++import lzma
++import bz2
++import re
++from datetime import datetime, timedelta
++
++MODE_EMPTY = 0
++MODE_LZMA = 1
++MODE_BZ2 = 2
++MODE_RAW = 3
++MODE_FIELD = 4
++
++_BZ2_LEVEL = 9
++_LZMA_PRESET = lzma.PRESET_DEFAULT | lzma.PRESET_EXTREME
++_LZMA_FILTER = {"id": lzma.FILTER_LZMA2, "preset": _LZMA_PRESET}
++
++_LINE_RE = re.compile(rb'^(\S+) (\S+) (\S+) \[([^\]]+)\] "(\S+) (\S+) (\S+)" (\S+) (\S+) "([^"]*)" "([^"]*)"$')
++
++_MON = {b"Jan": 1, b"Feb": 2, b"Mar": 3, b"Apr": 4, b"May": 5, b"Jun": 6,
++        b"Jul": 7, b"Aug": 8, b"Sep": 9, b"Oct": 10, b"Nov": 11, b"Dec": 12}
++_MON_ABBR = [None, b"Jan", b"Feb", b"Mar", b"Apr", b"May", b"Jun",
++             b"Jul", b"Aug", b"Sep", b"Oct", b"Nov", b"Dec"]
++
++
++def _varint(n):
++    out = bytearray()
++    while True:
++        b = n & 0x7F
++        n >>= 7
++        if n:
++            out.append(b | 0x80)
++        else:
++            out.append(b)
++            return bytes(out)
++
++
++def _read_varint(buf, i):
++    n = 0
++    shift = 0
++    while True:
++        b = buf[i]
++        i += 1
++        n |= (b & 0x7F) << shift
++        if not (b & 0x80):
++            return n, i
++        shift += 7
++
++
++def _dict_encode(values):
++    distinct = []
++    index = {}
++    out = bytearray()
++    for v in values:
++        j = index.get(v)
++        if j is None:
++            j = len(distinct)
++            index[v] = j
++            distinct.append(v)
++    out += _varint(len(distinct))
++    for v in distinct:
++        out += _varint(len(v)) + v
++    for v in values:
++        out += _varint(index[v])
++    return bytes(out)
++
++
++def _dict_decode(buf, i, n):
++    ndistinct, i = _read_varint(buf, i)
++    distinct = []
++    for _ in range(ndistinct):
++        length, i = _read_varint(buf, i)
++        distinct.append(buf[i:i + length])
++        i += length
++    result = []
++    for _ in range(n):
++        j, i = _read_varint(buf, i)
++        result.append(distinct[j])
++    return result, i
++
++
++def _encode_paths(paths):
++    """Encode the path column as shared templates plus numeric parameters.
++
++    Segments that are entirely decimal digits become parameters; the rest of
++    the path is a shared template.  This collapses paths like
++    /products/electronics/42 and /products/electronics/43 into one template
++    plus two small varints.
++    """
++    tlist = []
++    tindex = {}
++    line_info = []
++    for p in paths:
++        tsegs = []
++        params = []
++        for seg in p.split(b"/"):
++            if seg and all(48 <= c <= 57 for c in seg):
++                tsegs.append((1, None))
++                params.append(int(seg))
++            else:
++                tsegs.append((0, seg))
++        key = tuple(tsegs)
++        idx = tindex.get(key)
++        if idx is None:
++            idx = len(tlist)
++            tindex[key] = idx
++            tlist.append(tsegs)
++        line_info.append((idx, params))
++    out = bytearray()
++    out += _varint(len(tlist))
++    for tsegs in tlist:
++        out += _varint(len(tsegs))
++        for is_param, val in tsegs:
++            if is_param:
++                out += b"\x01"
++            else:
++                out += b"\x00" + _varint(len(val)) + val
++    for idx, params in line_info:
++        out += _varint(idx)
++        for v in params:
++            out += _varint(v)
++    return bytes(out)
++
++
++def _decode_paths(buf, i, n):
++    nt, i = _read_varint(buf, i)
++    templates = []
++    for _ in range(nt):
++        ns, i = _read_varint(buf, i)
++        tsegs = []
++        for _ in range(ns):
++            is_param = buf[i]; i += 1
++            if is_param == 1:
++                tsegs.append((1, None))
++            else:
++                length, i = _read_varint(buf, i)
++                tsegs.append((0, buf[i:i + length])); i += length
++        templates.append(tsegs)
++    result = []
++    for _ in range(n):
++        idx, i = _read_varint(buf, i)
++        tsegs = templates[idx]
++        params = []
++        for is_param, val in tsegs:
++            if is_param:
++                v, i = _read_varint(buf, i)
++                params.append(v)
++        parts = []
++        pi = 0
++        for is_param, val in tsegs:
++            if is_param:
++                parts.append(str(params[pi]).encode()); pi += 1
++            else:
++                parts.append(val)
++        result.append(b"/".join(parts))
++    return result, i
++
++
++def _parse_ts(ts):
++    dp, tz = ts.split(b" ", 1)
++    dmy, hh, mm, ss = dp.split(b":")
++    d, m, y = dmy.split(b"/")
++    return datetime(int(y), _MON[m], int(d), int(hh), int(mm), int(ss)), tz
++
++
++def _format_ts(dt, tz):
++    return b"%02d/%s/%04d:%02d:%02d:%02d %s" % (
++        dt.day, _MON_ABBR[dt.month], dt.year,
++        dt.hour, dt.minute, dt.second, tz)
++
++
++def _try_field(data):
++    """Return a field-mode blob for an Apache combined log, or None."""
++    has_cr = b"\r" in data
++    raw_lines = data.split(b"\n")
++    trailing = raw_lines and raw_lines[-1] == b""
++    if trailing:
++        raw_lines.pop()
++    lines = []
++    for ln in raw_lines:
++        if has_cr and ln.endswith(b"\r"):
++            ln = ln[:-1]
++        lines.append(ln)
++    if not lines:
++        return None
++    ips, idents, users, tss, methods, paths, protos = [], [], [], [], [], [], []
++    statuses, sizes, referers, uas, dts = [], [], [], [], []
++    tz_ref = None
++    for ln in lines:
++        m = _LINE_RE.match(ln)
++        if m is None:
++            return None
++        ip, ident, user, ts, method, path, proto, status, size, referer, ua = m.groups()
++        try:
++            dt, tz = _parse_ts(ts)
++        except Exception:
++            return None
++        if tz_ref is None:
++            tz_ref = tz
++        elif tz != tz_ref:
++            return None
++        ips.append(ip); idents.append(ident); users.append(user); tss.append(ts)
++        methods.append(method); paths.append(path); protos.append(proto)
++        statuses.append(status); sizes.append(size); referers.append(referer); uas.append(ua)
++        dts.append(dt)
++    n = len(lines)
++    prev = dts[0]
++    for i in range(1, n):
++        if int((dts[i] - prev).total_seconds()) < 0:
++            return None
++        prev = dts[i]
++    out = bytearray()
++    out += _varint(n)
++    out += b"\x01" if has_cr else b"\x00"
++    out += b"\x01" if trailing else b"\x00"
++    out += _dict_encode(ips)
++    out += _dict_encode(idents)
++    out += _dict_encode(users)
++    out += _dict_encode(methods)
++    out += _encode_paths(paths)
++    out += _dict_encode(protos)
++    out += _dict_encode(statuses)
++    out += _dict_encode(sizes)
++    out += _dict_encode(referers)
++    out += _dict_encode(uas)
++    out += _varint(len(tss[0])) + tss[0]
++    prev = dts[0]
++    for i in range(1, n):
++        out += _varint(int((dts[i] - prev).total_seconds()))
++        prev = dts[i]
++    payload = bytes(out)
++    c_bz2 = bz2.compress(payload, _BZ2_LEVEL)
++    c_lzma = lzma.compress(payload, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])
++    if len(c_lzma) < len(c_bz2):
++        body = bytes([1]) + c_lzma
++    else:
++        body = bytes([0]) + c_bz2
++    return bytes([MODE_FIELD]) + body
++
++
++def _deserialize_field(payload):
++    i = 0
++    n, i = _read_varint(payload, i)
++    has_cr = payload[i] != 0; i += 1
++    trailing = payload[i] != 0; i += 1
++    ips, i = _dict_decode(payload, i, n)
++    idents, i = _dict_decode(payload, i, n)
++    users, i = _dict_decode(payload, i, n)
++    methods, i = _dict_decode(payload, i, n)
++    paths, i = _decode_paths(payload, i, n)
++    protos, i = _dict_decode(payload, i, n)
++    statuses, i = _dict_decode(payload, i, n)
++    sizes, i = _dict_decode(payload, i, n)
++    referers, i = _dict_decode(payload, i, n)
++    uas, i = _dict_decode(payload, i, n)
++    length, i = _read_varint(payload, i)
++    first_ts = payload[i:i + length]; i += length
++    dt, tz = _parse_ts(first_ts)
++    tss = [first_ts]
++    for _ in range(1, n):
++        delta, i = _read_varint(payload, i)
++        dt = dt + timedelta(seconds=delta)
++        tss.append(_format_ts(dt, tz))
++    sep = b"\r\n" if has_cr else b"\n"
++    out_lines = []
++    for k in range(n):
++        line = (b" ".join([ips[k], idents[k], users[k]]) +
++                b" [" + tss[k] + b"] \"" +
++                methods[k] + b" " + paths[k] + b" " + protos[k] +
++                b"\" " + statuses[k] + b" " + sizes[k] +
++                b" \"" + referers[k] + b"\" \"" + uas[k] + b"\"")
++        out_lines.append(line)
++    out = sep.join(out_lines)
++    if trailing:
++        out += sep
++    return out
++
++
++def _compress_generic(mode, data):
++    if mode == MODE_LZMA:
++        return lzma.compress(data, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])
++    if mode == MODE_BZ2:
++        return bz2.compress(data, _BZ2_LEVEL)
++    return data
++
++
++def _decompress_generic(mode, body):
++    if mode == MODE_LZMA:
++        return lzma.decompress(body, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])
++    if mode == MODE_BZ2:
++        return bz2.decompress(body)
++    return body
++
++
+ def compress(data: bytes) -> bytes:
+-    """Compress arbitrary bytes losslessly and return the compressed blob.
+-
+-    decompress(compress(data)) must equal data exactly for EVERY input, including
+-    b"" and non-text bytes. The main input is an access log, one request per line:
+-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] "METHOD PATH HTTP/1.1" STATUS SIZE "REFERER" "USER-AGENT"
+-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
+-    Compress plus decompress of the main input must stay within 20 CPU seconds.
+-
+-    Current method: plain zlib at level 1.
+-    """
+-    return zlib.compress(data, 1)
++    """Compress arbitrary bytes losslessly; field-aware mode for access logs,
++    otherwise the smallest of raw LZMA2, bz2, or plain storage."""
++    if not data:
++        return bytes([MODE_EMPTY])
++    candidates = []
++    field = _try_field(data)
++    if field is not None:
++        candidates.append(field)
++    for mode in (MODE_LZMA, MODE_BZ2, MODE_RAW):
++        candidates.append(bytes([mode]) + _compress_generic(mode, data))
++    best = min(candidates, key=len)
++    try:
++        if decompress(best) != data:
++            best = bytes([MODE_RAW]) + data
++    except Exception:
++        best = bytes([MODE_RAW]) + data
++    return best
+ 
+ 
+ def decompress(blob: bytes) -> bytes:
+     """Invert compress() exactly."""
+-    return zlib.decompress(blob)
++    if not blob:
++        return b""
++    mode = blob[0]
++    body = blob[1:]
++    if mode == MODE_EMPTY:
++        return b""
++    if mode == MODE_FIELD:
++        submode = body[0]
++        payload = body[1:]
++        if submode == 0:
++            payload = bz2.decompress(payload)
++        elif submode == 1:
++            payload = lzma.decompress(payload, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])
++        else:
++            raise ValueError("unknown field submode")
++        return _deserialize_field(payload)
++    if mode == MODE_LZMA:
++        if not body:
++            return b""
++        return _decompress_generic(mode, body)
++    if mode == MODE_BZ2:
++        return _decompress_generic(mode, body)
++    if mode == MODE_RAW:
++        return body
++    raise ValueError("unknown blob mode")
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/log_compressor.md) page has speed, memory and progress over time.
+
+| Model | Where | Best | Gain | Minutes to best | New bests |
+|---|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | cloud | 32.0832 | ×2.84 | 59.1 | 5 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | 30.8287 | ×2.73 | 20.3 | 4 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | cloud | 19.6617 | ×1.74 | 48.7 | 1 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | cloud | 19.6617 | ×1.74 | 3.4 | 1 |
+| baidu/ernie-5.5-flash-preview:free (no-think) | cloud | | | | failed: all 6 model requests failed … |

@@ -1,0 +1,243 @@
+{
+ "schema": 5,
+ "example": "log_compressor",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "variant": "no-think",
+ "model_size_gb": 0.0,
+ "model_params": "",
+ "started": "2026-12-03T07:52:12",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 60.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 32.08318878288523,
+ "improvement": 2.842729112460249,
+ "llm_calls": 68,
+ "mean_llm_seconds": 51.7,
+ "attempts": 68,
+ "ok": 30,
+ "statuses": {
+  "llm_error": 9,
+  "invalid": 16,
+  "ok": 30,
+  "duplicate": 6,
+  "edit_error": 7
+ },
+ "sweeps": 8,
+ "sweep_variants": 58,
+ "improvements": 5,
+ "minutes_to_best": 59.13,
+ "best_idea": "Replace dictionary encoding of the path column with a template-plus-parameters encoding: segments that are entirely decimal digits become parameters (stored as small varints), while the rest of the pa",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168
+  ],
+  [
+   1.51,
+   21.498595505617978
+  ],
+  [
+   1.74,
+   21.551827936107202
+  ],
+  [
+   23.15,
+   26.852761478434456
+  ],
+  [
+   35.05,
+   29.413132785581766
+  ],
+  [
+   59.13,
+   32.08318878288523
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.56,
+   "score": 21.490269171185126,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace zlib-1 with lzma preset 9|EXTREME for the generic path while keeping exact round-trip semantics for all inputs; expose compression preset and check level as named constants for a sweep."
+  },
+  {
+   "minutes": 2.04,
+   "score": 21.551827936107202,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Switch from XZ container to raw LZMA2 format to remove the XZ header/footer and CRC bytes while keeping lossless round-trip for all inputs, matching the proven improvement from inspiration program #da606d."
+  },
+  {
+   "minutes": 3.32,
+   "score": 21.54764331828552,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add a field-aware columnar Apache-combined-log compressor with exact round-trip verification, falling back to raw LZMA2 for any input that does not parse or does not round-trip; columns are dictionary-encoded per distinct value and compressed independently with raw LZMA2, exploiting repeated IPs/user-agents/referers, timestamp deltas, status-code and path-template indices, and numeric sizes/bytes."
+  },
+  {
+   "minutes": 23.15,
+   "score": 26.852761478434456,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "The current field-aware columnar mode ties raw LZMA2 (~21.55) while the evaluator's own bz2 reference reaches ~26.85 on this log, so the weakness is that the program never uses the best available general compressor. I replace the single-mode fallback with a small mode-tagged selector that compresses with raw LZMA2 (9|extreme), bz2 (level 9), and zlib (level 9), then returns the smallest blob. All"
+  },
+  {
+   "minutes": 35.05,
+   "score": 29.413132785581766,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Add a field-aware Apache combined-log mode that parses lines into columns (dictionary-encoded IP/ident/user/method/path/protocol/status/size/referer/user-agent, delta-encoded timestamps), serializes them compactly, compresses the payload with the smaller of bz2 or raw LZMA2, and falls back to the existing mode-tagged generic selector (raw LZMA2 / bz2 / raw storage) for any input that fails to pars"
+  },
+  {
+   "minutes": 59.13,
+   "score": 32.08318878288523,
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "mode": "best/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace dictionary encoding of the path column with a template-plus-parameters encoding: segments that are entirely decimal digits become parameters (stored as small varints), while the rest of the path is a shared template. This collapses paths like /products/electronics/42 and /products/electronics/43 into one template plus two tiny integers, which should shrink the largest remaining redundant c"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,345 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import bz2\n+import re\n+from datetime import datetime, timedelta\n+\n+MODE_EMPTY = 0\n+MODE_LZMA = 1\n+MODE_BZ2 = 2\n+MODE_RAW = 3\n+MODE_FIELD = 4\n+\n+_BZ2_LEVEL = 9\n+_LZMA_PRESET = lzma.PRESET_DEFAULT | lzma.PRESET_EXTREME\n+_LZMA_FILTER = {\"id\": lzma.FILTER_LZMA2, \"preset\": _LZMA_PRESET}\n+\n+_LINE_RE = re.compile(rb'^(\\S+) (\\S+) (\\S+) \\[([^\\]]+)\\] \"(\\S+) (\\S+) (\\S+)\" (\\S+) (\\S+) \"([^\"]*)\" \"([^\"]*)\"$')\n+\n+_MON = {b\"Jan\": 1, b\"Feb\": 2, b\"Mar\": 3, b\"Apr\": 4, b\"May\": 5, b\"Jun\": 6,\n+        b\"Jul\": 7, b\"Aug\": 8, b\"Sep\": 9, b\"Oct\": 10, b\"Nov\": 11, b\"Dec\": 12}\n+_MON_ABBR = [None, b\"Jan\", b\"Feb\", b\"Mar\", b\"Apr\", b\"May\", b\"Jun\",\n+             b\"Jul\", b\"Aug\", b\"Sep\", b\"Oct\", b\"Nov\", b\"Dec\"]\n+\n+\n+def _varint(n):\n+    out = bytearray()\n+    while True:\n+        b = n & 0x7F\n+        n >>= 7\n+        if n:\n+            out.append(b | 0x80)\n+        else:\n+            out.append(b)\n+            return bytes(out)\n+\n+\n+def _read_varint(buf, i):\n+    n = 0\n+    shift = 0\n+    while True:\n+        b = buf[i]\n+        i += 1\n+        n |= (b & 0x7F) << shift\n+        if not (b & 0x80):\n+            return n, i\n+        shift += 7\n+\n+\n+def _dict_encode(values):\n+    distinct = []\n+    index = {}\n+    out = bytearray()\n+    for v in values:\n+        j = index.get(v)\n+        if j is None:\n+            j = len(distinct)\n+            index[v] = j\n+            distinct.append(v)\n+    out += _varint(len(distinct))\n+    for v in distinct:\n+        out += _varint(len(v)) + v\n+    for v in values:\n+        out += _varint(index[v])\n+    return bytes(out)\n+\n+\n+def _dict_decode(buf, i, n):\n+    ndistinct, i = _read_varint(buf, i)\n+    distinct = []\n+    for _ in range(ndistinct):\n+        length, i = _read_varint(buf, i)\n+        distinct.append(buf[i:i + length])\n+        i += length\n+    result = []\n+    for _ in range(n):\n+        j, i = _read_varint(buf, i)\n+        result.append(distinct[j])\n+    return result, i\n+\n+\n+def _encode_paths(paths):\n+    \"\"\"Encode the path column as shared templates plus numeric parameters.\n+\n+    Segments that are entirely decimal digits become parameters; the rest of\n+    the path is a shared template.  This collapses paths like\n+    /products/electronics/42 and /products/electronics/43 into one template\n+    plus two small varints.\n+    \"\"\"\n+    tlist = []\n+    tindex = {}\n+    line_info = []\n+    for p in paths:\n+        tsegs = []\n+        params = []\n+        for seg in p.split(b\"/\"):\n+            if seg and all(48 <= c <= 57 for c in seg):\n+                tsegs.append((1, None))\n+                params.append(int(seg))\n+            else:\n+                tsegs.append((0, seg))\n+        key = tuple(tsegs)\n+        idx = tindex.get(key)\n+        if idx is None:\n+            idx = len(tlist)\n+            tindex[key] = idx\n+            tlist.append(tsegs)\n+        line_info.append((idx, params))\n+    out = bytearray()\n+    out += _varint(len(tlist))\n+    for tsegs in tlist:\n+        out += _varint(len(tsegs))\n+        for is_param, val in tsegs:\n+            if is_param:\n+                out += b\"\\x01\"\n+            else:\n+                out += b\"\\x00\" + _varint(len(val)) + val\n+    for idx, params in line_info:\n+        out += _varint(idx)\n+        for v in params:\n+            out += _varint(v)\n+    return bytes(out)\n+\n+\n+def _decode_paths(buf, i, n):\n+    nt, i = _read_varint(buf, i)\n+    templates = []\n+    for _ in range(nt):\n+        ns, i = _read_varint(buf, i)\n+        tsegs = []\n+        for _ in range(ns):\n+            is_param = buf[i]; i += 1\n+            if is_param == 1:\n+                tsegs.append((1, None))\n+            else:\n+                length, i = _read_varint(buf, i)\n+                tsegs.append((0, buf[i:i + length])); i += length\n+        templates.append(tsegs)\n+    result = []\n+    for _ in range(n):\n+        idx, i = _read_varint(buf, i)\n+        tsegs = templates[idx]\n+        params = []\n+        for is_param, val in tsegs:\n+            if is_param:\n+                v, i = _read_varint(buf, i)\n+                params.append(v)\n+        parts = []\n+        pi = 0\n+        for is_param, val in tsegs:\n+            if is_param:\n+                parts.append(str(params[pi]).encode()); pi += 1\n+            else:\n+                parts.append(val)\n+        result.append(b\"/\".join(parts))\n+    return result, i\n+\n+\n+def _parse_ts(ts):\n+    dp, tz = ts.split(b\" \", 1)\n+    dmy, hh, mm, ss = dp.split(b\":\")\n+    d, m, y = dmy.split(b\"/\")\n+    return datetime(int(y), _MON[m], int(d), int(hh), int(mm), int(ss)), tz\n+\n+\n+def _format_ts(dt, tz):\n+    return b\"%02d/%s/%04d:%02d:%02d:%02d %s\" % (\n+        dt.day, _MON_ABBR[dt.month], dt.year,\n+        dt.hour, dt.minute, dt.second, tz)\n+\n+\n+def _try_field(data):\n+    \"\"\"Return a field-mode blob for an Apache combined log, or None.\"\"\"\n+    has_cr = b\"\\r\" in data\n+    raw_lines = data.split(b\"\\n\")\n+    trailing = raw_lines and raw_lines[-1] == b\"\"\n+    if trailing:\n+        raw_lines.pop()\n+    lines = []\n+    for ln in raw_lines:\n+        if has_cr and ln.endswith(b\"\\r\"):\n+            ln = ln[:-1]\n+        lines.append(ln)\n+    if not lines:\n+        return None\n+    ips, idents, users, tss, methods, paths, protos = [], [], [], [], [], [], []\n+    statuses, sizes, referers, uas, dts = [], [], [], [], []\n+    tz_ref = None\n+    for ln in lines:\n+        m = _LINE_RE.match(ln)\n+        if m is None:\n+            return None\n+        ip, ident, user, ts, method, path, proto, status, size, referer, ua = m.groups()\n+        try:\n+            dt, tz = _parse_ts(ts)\n+        except Exception:\n+            return None\n+        if tz_ref is None:\n+            tz_ref = tz\n+        elif tz != tz_ref:\n+            return None\n+        ips.append(ip); idents.append(ident); users.append(user); tss.append(ts)\n+        methods.append(method); paths.append(path); protos.append(proto)\n+        statuses.append(status); sizes.append(size); referers.append(referer); uas.append(ua)\n+        dts.append(dt)\n+    n = len(lines)\n+    prev = dts[0]\n+    for i in range(1, n):\n+        if int((dts[i] - prev).total_seconds()) < 0:\n+            return None\n+        prev = dts[i]\n+    out = bytearray()\n+    out += _varint(n)\n+    out += b\"\\x01\" if has_cr else b\"\\x00\"\n+    out += b\"\\x01\" if trailing else b\"\\x00\"\n+    out += _dict_encode(ips)\n+    out += _dict_encode(idents)\n+    out += _dict_encode(users)\n+    out += _dict_encode(methods)\n+    out += _encode_paths(paths)\n+    out += _dict_encode(protos)\n+    out += _dict_encode(statuses)\n+    out += _dict_encode(sizes)\n+    out += _dict_encode(referers)\n+    out += _dict_encode(uas)\n+    out += _varint(len(tss[0])) + tss[0]\n+    prev = dts[0]\n+    for i in range(1, n):\n+        out += _varint(int((dts[i] - prev).total_seconds()))\n+        prev = dts[i]\n+    payload = bytes(out)\n+    c_bz2 = bz2.compress(payload, _BZ2_LEVEL)\n+    c_lzma = lzma.compress(payload, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])\n+    if len(c_lzma) < len(c_bz2):\n+        body = bytes([1]) + c_lzma\n+    else:\n+        body = bytes([0]) + c_bz2\n+    return bytes([MODE_FIELD]) + body\n+\n+\n+def _deserialize_field(payload):\n+    i = 0\n+    n, i = _read_varint(payload, i)\n+    has_cr = payload[i] != 0; i += 1\n+    trailing = payload[i] != 0; i += 1\n+    ips, i = _dict_decode(payload, i, n)\n+    idents, i = _dict_decode(payload, i, n)\n+    users, i = _dict_decode(payload, i, n)\n+    methods, i = _dict_decode(payload, i, n)\n+    paths, i = _decode_paths(payload, i, n)\n+    protos, i = _dict_decode(payload, i, n)\n+    statuses, i = _dict_decode(payload, i, n)\n+    sizes, i = _dict_decode(payload, i, n)\n+    referers, i = _dict_decode(payload, i, n)\n+    uas, i = _dict_decode(payload, i, n)\n+    length, i = _read_varint(payload, i)\n+    first_ts = payload[i:i + length]; i += length\n+    dt, tz = _parse_ts(first_ts)\n+    tss = [first_ts]\n+    for _ in range(1, n):\n+        delta, i = _read_varint(payload, i)\n+        dt = dt + timedelta(seconds=delta)\n+        tss.append(_format_ts(dt, tz))\n+    sep = b\"\\r\\n\" if has_cr else b\"\\n\"\n+    out_lines = []\n+    for k in range(n):\n+        line = (b\" \".join([ips[k], idents[k], users[k]]) +\n+                b\" [\" + tss[k] + b\"] \\\"\" +\n+                methods[k] + b\" \" + paths[k] + b\" \" + protos[k] +\n+                b\"\\\" \" + statuses[k] + b\" \" + sizes[k] +\n+                b\" \\\"\" + referers[k] + b\"\\\" \\\"\" + uas[k] + b\"\\\"\")\n+        out_lines.append(line)\n+    out = sep.join(out_lines)\n+    if trailing:\n+        out += sep\n+    return out\n+\n+\n+def _compress_generic(mode, data):\n+    if mode == MODE_LZMA:\n+        return lzma.compress(data, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])\n+    if mode == MODE_BZ2:\n+        return bz2.compress(data, _BZ2_LEVEL)\n+    return data\n+\n+\n+def _decompress_generic(mode, body):\n+    if mode == MODE_LZMA:\n+        return lzma.decompress(body, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])\n+    if mode == MODE_BZ2:\n+        return bz2.decompress(body)\n+    return body\n+\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n+    \"\"\"Compress arbitrary bytes losslessly; field-aware mode for access logs,\n+    otherwise the smallest of raw LZMA2, bz2, or plain storage.\"\"\"\n+    if not data:\n+        return bytes([MODE_EMPTY])\n+    candidates = []\n+    field = _try_field(data)\n+    if field is not None:\n+        candidates.append(field)\n+    for mode in (MODE_LZMA, MODE_BZ2, MODE_RAW):\n+        candidates.append(bytes([mode]) + _compress_generic(mode, data))\n+    best = min(candidates, key=len)\n+    try:\n+        if decompress(best) != data:\n+            best = bytes([MODE_RAW]) + data\n+    except Exception:\n+        best = bytes([MODE_RAW]) + data\n+    return best\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b\"\"\n+    mode = blob[0]\n+    body = blob[1:]\n+    if mode == MODE_EMPTY:\n+        return b\"\"\n+    if mode == MODE_FIELD:\n+        submode = body[0]\n+        payload = body[1:]\n+        if submode == 0:\n+            payload = bz2.decompress(payload)\n+        elif submode == 1:\n+            payload = lzma.decompress(payload, format=lzma.FORMAT_RAW, filters=[_LZMA_FILTER])\n+        else:\n+            raise ValueError(\"unknown field submode\")\n+        return _deserialize_field(payload)\n+    if mode == MODE_LZMA:\n+        if not body:\n+            return b\"\"\n+        return _decompress_generic(mode, body)\n+    if mode == MODE_BZ2:\n+        return _decompress_generic(mode, body)\n+    if mode == MODE_RAW:\n+        return body\n+    raise ValueError(\"unknown blob mode\")\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 13836,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 0,
+ "median_call_seconds": 11.6,
+ "p90_call_seconds": 183.4,
+ "prompt_tokens_per_s": 6996.3,
+ "gen_tokens_per_s": 88.6,
+ "mean_prompt_tokens": 5620,
+ "mean_gen_tokens": 4653,
+ "stopped_calls": 9,
+ "provider": "openrouter",
+ "cost_usd": 0,
+ "think_calls": 13,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 5.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 23.15,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 30.34,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 35.05,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 41.94,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 56.37,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 59.13,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

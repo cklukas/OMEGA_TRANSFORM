@@ -1,0 +1,431 @@
+{
+ "schema": 5,
+ "example": "circles_in_circle_21",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-04T03:25:46",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 30.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 3.9911598465273643,
+ "improvement": 1.2515217698886394,
+ "llm_calls": 60,
+ "mean_llm_seconds": 27.6,
+ "attempts": 60,
+ "ok": 32,
+ "statuses": {
+  "invalid": 20,
+  "ok": 32,
+  "duplicate": 6,
+  "edit_error": 2
+ },
+ "sweeps": 23,
+ "sweep_variants": 357,
+ "improvements": 7,
+ "minutes_to_best": 20.6,
+ "best_idea": "Fix the constraint violation by ensuring all pairwise distances are checked for overlap and by improving the radius computation to use a more robust min-distance-to-all-neighbors approach with exact f",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   1.58,
+   3.7673708949736535
+  ],
+  [
+   1.77,
+   3.82296808283202
+  ],
+  [
+   3.54,
+   3.945816265264878
+  ],
+  [
+   3.54,
+   3.979123506306853
+  ],
+  [
+   5.14,
+   3.9791863874013282
+  ],
+  [
+   10.1,
+   3.9894712020417664
+  ],
+  [
+   20.6,
+   3.9911598465273643
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.58,
+   "score": 3.1890454825108625,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the fixed ring radii (0.35 and 0.75) and the uniform radius scaling with swept parameters to optimize the layout and allow non-uniform packing, improving the total sum of radii by better filling gaps near the boundary."
+  },
+  {
+   "minutes": 1.58,
+   "score": 3.7673708949736535,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned INNER_RING_RADIUS=0.4508, OUTER_RING_RADIUS=0.8096 on top of: Replace the fixed ring radii (0.35 and 0.75) and the uniform radius scaling with swept parameters to optimize the layout and allow non-uniform packing, improving the total sum of radii by better filling gaps near the boundary."
+  },
+  {
+   "minutes": 3.54,
+   "score": 3.945816265264878,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Allow non-uniform radii by computing each circle's radius independently based on its distance to the boundary and nearest neighbors, which better fills gaps near the container wall and increases the total sum of radii."
+  },
+  {
+   "minutes": 3.54,
+   "score": 3.979123506306853,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned INNER_RING_RADIUS=0.4232, OUTER_RING_RADIUS=0.8001 on top of: Allow non-uniform radii by computing each circle's radius independently based on its distance to the boundary and nearest neighbors, which better fills gaps near the container wall and increases the total sum of radii."
+  },
+  {
+   "minutes": 17.71,
+   "score": null,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "invalid",
+   "idea": "Replace the fixed concentric ring layout with a simulated annealing approach that jointly optimizes circle centers and radii, allowing dynamic radius adjustment based on full neighbor constraints and container wall distance, which should better fill gaps and increase total radius sum by escaping local optima."
+  },
+  {
+   "minutes": 20.6,
+   "score": 3.9911598465273643,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the constraint violation by ensuring all pairwise distances are checked for overlap and by improving the radius computation to use a more robust min-distance-to-all-neighbors approach with exact feasibility enforcement after each update."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -8,20 +8,101 @@\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n     radius 1) without overlaps.\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n+    Uses simulated annealing to jointly optimize centers and radii, with full\n+    neighbor distance checks and container constraints, enabling better packing\n+    and escape from local optima.\n     \"\"\"\n+    import random\n+    import math\n+\n+    # Initial configuration: center + two rings (non-uniform radii for sweep)\n+    INNER_RING_RADIUS = 0.4255\n+    OUTER_RING_RADIUS = 0.8089\n     centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    for count, ring_radius in ((7, INNER_RING_RADIUS), (n - 8, OUTER_RING_RADIUS)):\n+        centers += [(ring_radius * math.cos(2 * math.pi * k / count),\n+                     ring_radius * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+    \n+    # Initial radii: computed from wall and all neighbors\n+    def compute_radius(i, centers, n):\n+        r_wall = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+        r_neighbor = min(\n+            math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1]) / 2\n+            for j in range(n) if i != j\n+        )\n+        return min(r_wall, r_neighbor)\n+    \n+    radii = [compute_radius(i, centers, n) for i in range(n)]\n+    \n+    # Annealing parameters\n+    T = 1.0\n+    cooling_rate = 0.99\n+    min_T = 1e-12\n+    max_iter = 10000\n+    step_size = 0.01\n+\n+    # Annealing loop\n+    best_sum = sum(radii)\n+    best_centers = [c[:] for c in centers]\n+    best_radii = radii[:]\n+\n+    random.seed(42)  # Reproducibility\n+    for _ in range(max_iter):\n+        # Choose random circle to perturb\n+        i = random.randint(0, n - 1)\n+        old_center = centers[i]\n+        old_radius = radii[i]\n+        \n+        # Perturb center and compute new radius\n+        dx = (random.random() - 0.5) * step_size\n+        dy = (random.random() - 0.5) * step_size\n+        new_x = old_center[0] + dx\n+        new_y = old_center[1] + dy\n+        \n+        # Ensure new center is strictly inside container with margin\n+        norm = math.hypot(new_x, new_y)\n+        if norm >= 1.0:\n+            new_x, new_y = new_x / norm, new_y / norm\n+            # Scale slightly inward to avoid wall violation\n+            new_x *= 0.999999\n+            new_y *= 0.999999\n+        \n+        # Update center temporarily\n+        centers[i] = (new_x, new_y)\n+        new_radius = compute_radius(i, centers, n)\n+        \n+        # Re-check all pairwise constraints for overlap after update\n+        valid = True\n+        for j in range(n):\n+            if i == j:\n+                continue\n+            d = math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1])\n+            if d < radii[i] + radii[j] - 1e-9:\n+                valid = False\n+                break\n+        \n+        # Accept only if no overlap and radius is non-negative\n+        if valid and new_radius >= 0:\n+            radii[i] = new_radius\n+        else:\n+            centers[i] = old_center\n+            radii[i] = old_radius\n+\n+        # Update best solution\n+        current_sum = sum(radii)\n+        if current_sum > best_sum:\n+            best_sum = current_sum\n+            best_centers = [c[:] for c in centers]\n+            best_radii = radii[:]\n+\n+        # Cool down\n+        T *= cooling_rate\n+        if T < min_T:\n+            break\n+\n+    # Final scaling to ensure feasibility\n+    scale = 1 - 1e-12\n+    return [(x, y, r * scale) for (x, y), r in zip(best_centers, best_radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.21275
+   ],
+   [
+    0.4255,
+    0.0,
+    0.184618
+   ],
+   [
+    0.265295,
+    0.332669,
+    0.184618
+   ],
+   [
+    -0.094683,
+    0.414832,
+    0.184618
+   ],
+   [
+    -0.383362,
+    0.184618,
+    0.184618
+   ],
+   [
+    -0.383362,
+    -0.184618,
+    0.184618
+   ],
+   [
+    -0.094683,
+    -0.414832,
+    0.184618
+   ],
+   [
+    0.265295,
+    -0.332669,
+    0.184618
+   ],
+   [
+    0.8089,
+    0.0,
+    0.1911
+   ],
+   [
+    0.716245,
+    0.375915,
+    0.1911
+   ],
+   [
+    0.459508,
+    0.665712,
+    0.1911
+   ],
+   [
+    0.097502,
+    0.803002,
+    0.1911
+   ],
+   [
+    -0.28684,
+    0.756335,
+    0.1911
+   ],
+   [
+    -0.60547,
+    0.5364,
+    0.1911
+   ],
+   [
+    -0.785395,
+    0.193582,
+    0.1911
+   ],
+   [
+    -0.785395,
+    -0.193582,
+    0.1911
+   ],
+   [
+    -0.60547,
+    -0.5364,
+    0.1911
+   ],
+   [
+    -0.28684,
+    -0.756335,
+    0.1911
+   ],
+   [
+    0.097502,
+    -0.803002,
+    0.1911
+   ],
+   [
+    0.459508,
+    -0.665712,
+    0.1911
+   ],
+   [
+    0.712359,
+    -0.373499,
+    0.192887
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 23.0,
+ "model_gpu_memory_gb": 19.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 22.9,
+ "p90_call_seconds": 54.2,
+ "prompt_tokens_per_s": 639.1,
+ "gen_tokens_per_s": 30.8,
+ "mean_prompt_tokens": 4711,
+ "mean_gen_tokens": 550,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 20,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 8.46,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 10.1,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 10.1,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 18.47,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 21.68,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 25.46,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

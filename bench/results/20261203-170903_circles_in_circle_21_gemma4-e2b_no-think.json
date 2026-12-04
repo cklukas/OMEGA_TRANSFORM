@@ -1,0 +1,474 @@
+{
+ "schema": 5,
+ "example": "circles_in_circle_21",
+ "model": "gemma4:e2b",
+ "variant": "no-think",
+ "model_size_gb": 4.6,
+ "model_params": "4.6B",
+ "started": "2026-12-03T17:09:03",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 35.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.039843605766183,
+ "improvement": 1.2667877043213112,
+ "llm_calls": 172,
+ "mean_llm_seconds": 11.8,
+ "attempts": 172,
+ "ok": 85,
+ "statuses": {
+  "invalid": 48,
+  "ok": 85,
+  "edit_error": 31,
+  "duplicate": 5,
+  "timeout": 3
+ },
+ "sweeps": 13,
+ "sweep_variants": 142,
+ "improvements": 14,
+ "minutes_to_best": 31.18,
+ "best_idea": "Replace the randomized initialization with a dense hexagonal packing structure initialization and significantly increase the local optimization iterations and decrease the step size to leverage known ",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   1.97,
+   3.4594441504373084
+  ],
+  [
+   8.01,
+   3.57134288728457
+  ],
+  [
+   14.09,
+   3.5826842293233914
+  ],
+  [
+   16.23,
+   3.608135894446119
+  ],
+  [
+   16.52,
+   3.6335649599931124
+  ],
+  [
+   17.6,
+   3.6646759963473836
+  ],
+  [
+   18.65,
+   3.8379562480688505
+  ],
+  [
+   19.18,
+   3.8759585818692197
+  ],
+  [
+   20.29,
+   3.9857137417295916
+  ],
+  [
+   21.36,
+   4.018068892053693
+  ],
+  [
+   25.5,
+   4.033483404943459
+  ],
+  [
+   27.4,
+   4.034167792962379
+  ],
+  [
+   29.62,
+   4.037732892662672
+  ],
+  [
+   31.18,
+   4.039843605766183
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.35,
+   "score": 1.6243163598915125,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Refine the fixed geometric placement by using a more optimized, mixed-size approach to better utilize space, which is known to be superior for maximizing the sum of radii."
+  },
+  {
+   "minutes": 8.01,
+   "score": 3.57134288728457,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a structured packing based on concentric rings (1 center, 7, 13) as suggested by known dense packing heuristics to maximize radius sum."
+  },
+  {
+   "minutes": 19.18,
+   "score": 3.8759585818692197,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a randomized search over initial center configurations combined with a local optimization step to explore a wider solution space than fixed geometric packing."
+  },
+  {
+   "minutes": 31.18,
+   "score": 4.039843605766183,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the randomized initialization with a dense hexagonal packing structure initialization and significantly increase the local optimization iterations and decrease the step size to leverage known successful heuristics for this maximization problem."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,22 +6,109 @@\n # OMEGA-BLOCK-START\n def construct(n=21):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n+    radius 1) without overlaps.\"\"\"\n+    import math\n+    import random\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n-    centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n+    # Seed for reproducibility\n+    random.seed(42)\n+\n+    # --- Initialization: Dense Packing Structure ---\n+    centers = []\n+    \n+    # Center circle\n+    centers.append((0.0, 0.0))\n+    \n+    # Inner ring (7 circles)\n+    inner_radius = 0.35\n+    for k in range(7):\n+        angle = 2 * math.pi * k / 7\n+        centers.append((inner_radius * math.cos(angle), inner_radius * math.sin(angle)))\n+\n+    # Outer ring (13 circles)\n+    outer_radius = 0.75\n+    for k in range(13):\n+        angle = 2 * math.pi * k / 13\n+        centers.append((outer_radius * math.cos(angle), outer_radius * math.sin(angle)))\n+\n+    # --- Local Optimization Loop (Coordinate Descent Style) ---\n+    MAX_ITER = 75000\n+    step_size = 0.0015\n+\n+    for iteration in range(MAX_ITER):\n+        improved = False\n+        \n+        # 1. Calculate current feasible radii for the current centers\n+        r_container = [1.0 - math.hypot(x, y) for x, y in centers]\n+        r_overlap = [float('inf')] * n\n+        for a in range(n):\n+            for b in range(a + 1, n):\n+                dist = math.dist(centers[a], centers[b])\n+                r_overlap[a] = min(r_overlap[a], dist / 2.0)\n+                r_overlap[b] = min(r_overlap[b], dist / 2.0)\n+        \n+        current_radii = [min(r_container[i], r_overlap[i]) for i in range(n)]\n+        current_sum = sum(max(0.0, r) for r in current_radii)\n+\n+        # 2. Iteratively adjust centers to maximize the sum of radii\n+        for i in range(n):\n+            cx, cy = centers[i]\n+            best_cx, best_cy = cx, cy\n+            max_sum = current_sum\n+            \n+            # Test small perturbations in random directions\n+            num_tests = 30\n+            for _ in range(num_tests):\n+                angle = random.uniform(0, 2 * math.pi)\n+                \n+                new_cx = cx + step_size * math.cos(angle)\n+                new_cy = cy + step_size * math.sin(angle)\n+                \n+                temp_centers = list(centers)\n+                temp_centers[i] = (new_cx, new_cy)\n+                \n+                # Recalculate radii for this perturbation\n+                temp_r_container = [1.0 - math.hypot(x, y) for x, y in temp_centers]\n+                temp_r_overlap = [float('inf')] * n\n+                for a in range(n):\n+                    for b in range(a + 1, n):\n+                        dist = math.dist(temp_centers[a], temp_centers[b])\n+                        temp_r_overlap[a] = min(temp_r_overlap[a], dist / 2.0)\n+                        temp_r_overlap[b] = min(temp_r_overlap[b], dist / 2.0)\n+                \n+                temp_final_radii = [min(temp_r_container[j], temp_r_overlap[j]) for j in range(n)]\n+                temp_final_radii = [max(0.0, r) for r in temp_final_radii]\n+                new_sum = sum(temp_final_radii)\n+\n+                if new_sum > max_sum:\n+                    max_sum = new_sum\n+                    best_cx, best_cy = new_cx, new_cy\n+            \n+            # Commit the best move found for center i\n+            if (best_cx != cx or best_cy != cy):\n+                centers[i] = (best_cx, best_cy)\n+                improved = True\n+        \n+        if not improved:\n+            break\n+\n+    # Final calculation with the optimized centers\n+    r_container = [1.0 - math.hypot(x, y) for x, y in centers]\n+    r_overlap = [float('inf')] * n\n     for a in range(n):\n         for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+            dist = math.dist(centers[a], centers[b])\n+            r_overlap[a] = min(r_overlap[a], dist / 2.0)\n+            r_overlap[b] = min(r_overlap[b], dist / 2.0)\n+\n+    final_radii = [min(r_container[i], r_overlap[i]) for i in range(n)]\n+    final_radii = [max(0.0, r) for r in final_radii]\n+    \n+    # Apply a small safety margin to ensure strict feasibility\n+    safety_factor = 1.0 - 1e-10\n+    final_radii = [r * safety_factor for r in final_radii]\n+    \n+    return [(x, y, r) for (x, y), r in zip(centers, final_radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.004325,
+    0.001886,
+    0.219419
+   ],
+   [
+    0.435303,
+    -0.017316,
+    0.188138
+   ],
+   [
+    0.290155,
+    0.330332,
+    0.188366
+   ],
+   [
+    -0.077761,
+    0.434645,
+    0.191209
+   ],
+   [
+    -0.393822,
+    0.209962,
+    0.193892
+   ],
+   [
+    -0.404718,
+    -0.177739,
+    0.191423
+   ],
+   [
+    -0.111133,
+    -0.423756,
+    0.189058
+   ],
+   [
+    0.259776,
+    -0.350281,
+    0.188174
+   ],
+   [
+    0.811413,
+    -0.006127,
+    0.188138
+   ],
+   [
+    0.717585,
+    0.368638,
+    0.193166
+   ],
+   [
+    0.467485,
+    0.663188,
+    0.188573
+   ],
+   [
+    0.103204,
+    0.798665,
+    0.194329
+   ],
+   [
+    -0.283308,
+    0.757465,
+    0.191287
+   ],
+   [
+    -0.600685,
+    0.539444,
+    0.192524
+   ],
+   [
+    -0.78264,
+    0.200097,
+    0.191771
+   ],
+   [
+    -0.787522,
+    -0.183414,
+    0.191402
+   ],
+   [
+    -0.610491,
+    -0.526951,
+    0.193234
+   ],
+   [
+    -0.297519,
+    -0.753765,
+    0.189503
+   ],
+   [
+    0.091297,
+    -0.79925,
+    0.195553
+   ],
+   [
+    0.460097,
+    -0.668886,
+    0.188152
+   ],
+   [
+    0.712956,
+    -0.378476,
+    0.192533
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.8,
+ "model_gpu_memory_gb": 0.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 10.9,
+ "p90_call_seconds": 22.8,
+ "prompt_tokens_per_s": 4877.8,
+ "gen_tokens_per_s": 121.1,
+ "mean_prompt_tokens": 5640,
+ "mean_gen_tokens": 1028,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 46,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 4.29,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.72,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.01,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 10.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 11.73,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 14.09,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 23.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.33,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 25.5,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 28.37,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 29.73,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 31.89,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

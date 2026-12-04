@@ -4,9 +4,255 @@
 
 # circles_in_circle_21
 
-3 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Local models
+
+Ollama on this machine.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:12b-it-qat (no-think) | 11.9B | 3.18905 | **4.05278** | ×1.27 | 34 | 88 | 59% | 3 | 17.2 | 60.9 | time limit |
+| gemma4:e2b (no-think) | 4.6B | 3.18905 | **4.03984** | ×1.27 | 172 | 12 | 49% | 14 | 31.2 | 35.9 | no progress |
+| gemma4:26b-a4b-it-qat (no-think) | 25.2B | 3.18905 | **4.0306** | ×1.26 | 49 | 69 | 65% | 6 | 50.4 | 61.6 | time limit |
+| gpt-oss:20b (no-think) | 20.9B | 3.18905 | **4.02057** | ×1.26 | 92 | 24 | 64% | 16 | 28.1 | 38.8 | no progress |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 3.18905 | **3.99116** | ×1.25 | 60 | 28 | 53% | 7 | 20.6 | 30.8 | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 3.18905 | **3.96866** | ×1.24 | 21 | 162 | 24% | 4 | 43.0 | 63.6 | time limit |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 30.5B | 3.18905 | **3.94095** | ×1.24 | 39 | 90 | 49% | 2 | 39.2 | 61.3 | time limit |
+| gemma4:e4b-it-qat (no-think) | 7.5B | 3.18905 | **3.93766** | ×1.23 | 82 | 27 | 57% | 5 | 30.7 | 38.6 | no progress |
+| gemma4:latest (no-think) | 7.5B | 3.18905 | **3.90376** | ×1.22 | 56 | 21 | 45% | 2 | 5.9 | 20.7 | no progress |
+| glm-4.7-flash:latest (no-think) | 29.9B | 3.18905 | **3.90376** | ×1.22 | 40 | 67 | 42% | 3 | 21.8 | 62.3 | time limit |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 3.18905 | **3.77161** | ×1.18 | 88 | 31 | 41% | 9 | 36.5 | 46.4 | no progress |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 3.18905 | **3.73269** | ×1.17 | 37 | 90 | 32% | 2 | 17.9 | 61.5 | time limit |
+| qwen2.5-coder:7b (no-think) | 7.6B | 3.18905 | **3.675** | ×1.15 | 40 | 17 | 22% | 3 | 3.1 | 12.2 | no progress |
+| underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 3.18905 | **3.675** | ×1.15 | 29 | 70 | 28% | 1 | 16.6 | 60.8 | time limit |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 3.18905 | **3.64462** | ×1.14 | 51 | 20 | 25% | 1 | 8.1 | 18.4 | no progress |
+| nemotron-3-nano:4b (no-think) | 4.0B | 3.18905 | **3.57134** | ×1.12 | 61 | 22 | 13% | 2 | 17.1 | 23.4 | no progress |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 32.1B | 3.18905 | **3.57134** | ×1.12 | 15 | 209 | 20% | 1 | 41.5 | 62.6 | time limit |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 3.18905 | **3.18905** | ×1.00 | 29 | 116 | 14% | 0 | - | 60.4 | time limit |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 3.18905 | **3.18905** | ×1.00 | 28 | 20 | 4% | 0 | - | 9.9 | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 3.18905 | **3.18905** | ×1.00 | 28 | 16 | 0% | 0 | - | 8.4 | no progress |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 3.18905 | **3.18905** | ×1.00 | 27 | 35 | 0% | 0 | - | 17.2 | no progress |
+| qwen3.5:latest (no-think) | 9.0B | 3.18905 | **3.18905** | ×1.00 | 34 | 81 | 6% | 0 | - | 46.8 | no progress |
+| qwen3-coder:30b (no-think) | 30.5B | 3.18905 | **3.18905** | ×1.00 | 28 | 28 | 0% | 0 | - | 14.9 | no progress |
+| frob/sarvam:30b (no-think) | 32.2B | 3.18905 | **3.18905** | ×1.00 | 8 | 450 | 0% | 0 | - | 61.5 | time limit |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "circles_in_circle_21, local: best score"
+    x-axis ["gemma4:12b-it-qat", "gemma4:e2b", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e4b-it-qat", "gemma4", "glm-4.7-flash", "frognano-4b-2609", "ternary-bonsai-2.5:27b", "qwen2.5-coder:7b", "underdog-saluki-27b:iq2-mix", "YandexGPT-5-Lite-8B-instruct"]
+    y-axis "score" 0 --> 4.458
+    bar [4.053, 4.04, 4.031, 4.021, 3.991, 3.969, 3.941, 3.938, 3.904, 3.904, 3.772, 3.733, 3.675, 3.675, 3.645]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "circles_in_circle_21, local: valid answers (%)"
+    x-axis ["gemma4:12b-it-qat", "gemma4:e2b", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e4b-it-qat", "gemma4", "glm-4.7-flash", "frognano-4b-2609", "ternary-bonsai-2.5:27b", "qwen2.5-coder:7b", "underdog-saluki-27b:iq2-mix", "YandexGPT-5-Lite-8B-instruct"]
+    y-axis "% of answers" 0 --> 71.84
+    bar [58.82, 49.42, 65.31, 64.13, 53.33, 23.81, 48.72, 57.32, 44.64, 42.5, 40.91, 32.43, 22.5, 27.59, 25.49]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "circles_in_circle_21, local: seconds per LLM call"
+    x-axis ["gemma4:12b-it-qat", "gemma4:e2b", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e4b-it-qat", "gemma4", "glm-4.7-flash", "frognano-4b-2609", "ternary-bonsai-2.5:27b", "qwen2.5-coder:7b", "underdog-saluki-27b:iq2-mix", "YandexGPT-5-Lite-8B-instruct"]
+    y-axis "seconds" 0 --> 178.2
+    bar [87.9, 11.8, 68.9, 23.8, 27.6, 162, 90, 27.1, 21, 66.6, 30.6, 90.1, 16.7, 70.3, 20.2]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+### Inference speed and memory
+
+RAM is what Ollama reports for the loaded model (weights, context cache and buffers; on Apple silicon this is shared memory). Load is the time to bring the model into memory. Prompt and generation speeds are tokens per second over all calls of the run.
+
+| Model | Params | RAM GB | Load s | Prompt tok/s | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| gemma4:e2b (no-think) | 4.6B | 0.8 | 0 | 4878 | 121.1 | 11 | 23 | 1028 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 1.6 | 0 | 4558 | 103.4 | 71 | 241 | 16715 | 11 |
+| gemma4:latest (no-think) | 7.5B | 2.1 | 0 | 2098 | 81.5 | 15 | 46 | 1376 | 0 |
+| nemotron-3-nano:4b (no-think) | 4.0B | 3.9 | 0 | 1771 | 77.2 | 14 | 45 | 1413 | 1 |
+| gemma4:e4b-it-qat (no-think) | 7.5B | 4.8 | 0 | 2404 | 49.6 | 23 | 48 | 1131 | 1 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 4.8 | 0 | 1790 | 57.6 | 22 | 71 | 1390 | 2 |
+| qwen2.5-coder:7b (no-think) | 7.6B | 6.6 | 0 | 1520 | 43.8 | 16 | 30 | 533 | 0 |
+| qwen3.5:latest (no-think) | 9.0B | 9.4 | 0 | 1051 | 37.5 | 46 | 256 | 2851 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 10.2 | 0 | 1650 | 44.8 | 19 | 25 | 717 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 10.9 | 0 | 459 | 19.0 | 54 | 90 | 1530 | 1 |
+| gemma4:12b-it-qat (no-think) | 11.9B | 11.0 | 0 | 653 | 27.8 | 62 | 94 | 1389 | 0 |
+| underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 11.2 | 0 | 394 | 15.8 | 74 | 115 | 954 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 12.6 | 0 | 1439 | 45.3 | 15 | 32 | 652 | 2 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 12.6 | 0 | 1451 | 44.3 | 15 | 23 | 557 | 0 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 13.0 | 0 | 1368 | 42.1 | 38 | 55 | 1309 | 0 |
+| gpt-oss:20b (no-think) | 20.9B | 13.9 | 3 | 1666 | 54.7 | 17 | 37 | 994 | 0 |
+| gemma4:26b-a4b-it-qat (no-think) | 25.2B | 16.1 | 0 | 803 | 40.1 | 48 | 193 | 2419 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 19.9 | 0 | 195 | 8.5 | 158 | 239 | 1230 | 0 |
+| frob/sarvam:30b (no-think) | 32.2B | 21.2 | 0 | 1613 | 46.8 | 532 | 537 | 20907 | 0 |
+| glm-4.7-flash:latest (no-think) | 29.9B | 21.6 | 0 | 419 | 25.0 | 32 | 252 | 1430 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 23.0 | 0 | 639 | 30.8 | 23 | 54 | 550 | 0 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 30.5B | 23.0 | 0 | 671 | 31.2 | 82 | 141 | 2374 | 13 |
+| qwen3-coder:30b (no-think) | 30.5B | 23.0 | 0 | 735 | 31.5 | 35 | 55 | 728 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 32.1B | 24.9 | 0 | 509 | 27.7 | 83 | 996 | 1802 | 0 |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "circles_in_circle_21, local: generation speed (tokens/s)"
+    x-axis ["gemma4:12b-it-qat", "gemma4:e2b", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e4b-it-qat", "gemma4", "glm-4.7-flash", "frognano-4b-2609", "ternary-bonsai-2.5:27b", "qwen2.5-coder:7b", "underdog-saluki-27b:iq2-mix", "YandexGPT-5-Lite-8B-instruct"]
+    y-axis "tokens/s" 0 --> 133.2
+    bar [27.8, 121.1, 40.1, 54.7, 30.8, 8.5, 31.2, 49.6, 81.5, 25, 57.6, 19, 43.8, 15.8, 44.8]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "circles_in_circle_21, local: model memory (GB)"
+    x-axis ["gemma4:12b-it-qat", "gemma4:e2b", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e4b-it-qat", "gemma4", "glm-4.7-flash", "frognano-4b-2609", "ternary-bonsai-2.5:27b", "qwen2.5-coder:7b", "underdog-saluki-27b:iq2-mix", "YandexGPT-5-Lite-8B-instruct"]
+    y-axis "GB" 0 --> 25.3
+    bar [11, 0.8, 16.1, 13.9, 23, 19.9, 23, 4.8, 2.1, 21.6, 4.8, 10.9, 6.6, 11.2, 10.2]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+### Quality against speed
+
+Each point is a model: its generation speed (tokens/s, mean over its runs) against its share of the best mean gain on this example, the measure of the [overall ranking](../benchmarks.md#overall-ranking). The Pareto front, joined by a line, holds the models that no other model beats on both speed and quality. Diamonds ran with reasoning; points without a label are in the tables above. Cloud models are left out, as their speed is the provider's and not comparable.
+
+```mermaid
+---
+config:
+  xyChart:
+    width: 760
+    height: 500
+    xAxis:
+      scale: log
+    showLegend: true
+    legendPosition: bottom
+---
+xychart-beta
+    title "circles_in_circle_21, local: quality against speed"
+    x-axis "generation speed, tokens/s (log scale), faster to the right" 6.54 --> 157
+    y-axis "share of the best mean gain (%), better upwards" 0 --> 110
+    line {step: pre, marker: none, color: "#7b6cff"} [(27.8, 100), (121, 98.5)]
+    scatter "other models" {color: "#9aa0b8"} [(40.1, 97.4, "gemma4:26b-a4b-it-qat"), (54.7, 96.3, "gpt-oss:20b"), (30.8, 92.9, "qwen3:30b-a3b-instruct…"), (8.5, 90.3, "qwen3.6:27b-coding-mtp"), (31.2, 87.1, "Qwen3-Swallow-30B-A3B-R…"), (49.6, 86.7, "gemma4:e4b-it-qat"), (81.5, 82.7, "gemma4"), (25, 82.7, "glm-4.7-flash"), (57.6, 67.4, "frognano-4b-2609"), (19, 62.9, "ternary-bonsai-2.5:27b"), (43.8, 56.3, "qwen2.5-coder:7b"), (15.8, 56.3, "underdog-saluki-27b"), (44.8, 52.7, "YandexGPT-5-Lite-8B-ins…"), (77.2, 44.3, "nemotron-3-nano:4b"), (27.7, 44.3, "llm-jp-4.1-32b-a3b-thin…"), (103, 0, "LFM3-1.7B"), (46.8, 0, "sarvam:30b"), (45.3, 0, "apertus:8b-instruct-2509"), (44.3, 0, "apertus-v1.5-8b-text"), (42.1, 0, "llm-jp-4-8b-omega"), (37.5, 0, "qwen3.5"), (31.5, 0, "qwen3-coder:30b")]
+    scatter "Pareto front" {color: "#7b6cff"} [(27.8, 100, !"gemma4:12b-it-qat"), (121, 98.5, !"gemma4:e2b")]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| gemma4:12b-it-qat (no-think) | 4.01616 | 4.05278 | 4.05278 | 4.05278 |
+| gemma4:e2b (no-think) | 3.58268 | 4.03773 | 4.03984 | 4.03984 |
+| gemma4:26b-a4b-it-qat (no-think) | 3.89284 | 3.89284 | 3.98728 | 4.0306 |
+| gpt-oss:20b (no-think) | 3.97105 | 4.02057 | 4.02057 | 4.02057 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 3.98947 | 3.99116 | 3.99116 | 3.99116 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 3.18905 | 3.18905 | 3.96866 | 3.96866 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 3.52218 | 3.52218 | 3.94095 | 3.94095 |
+| gemma4:e4b-it-qat (no-think) | 3.90376 | 3.93766 | 3.93766 | 3.93766 |
+| gemma4:latest (no-think) | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
+| glm-4.7-flash:latest (no-think) | 3.18905 | 3.90376 | 3.90376 | 3.90376 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 3.73587 | 3.77161 | 3.77161 | 3.77161 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 3.675 | 3.73269 | 3.73269 | 3.73269 |
+| qwen2.5-coder:7b (no-think) | 3.675 | 3.675 | 3.675 | 3.675 |
+| underdog-saluki-27b:iq2-mix (no-think) | 3.18905 | 3.675 | 3.675 | 3.675 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 3.64462 | 3.64462 | 3.64462 | 3.64462 |
+| nemotron-3-nano:4b (no-think) | 3.57134 | 3.57134 | 3.57134 | 3.57134 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 3.18905 | 3.18905 | 3.57134 | 3.57134 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| qwen3.5:latest (no-think) | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| qwen3-coder:30b (no-think) | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| frob/sarvam:30b (no-think) | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| gemma4:12b-it-qat (no-think) | 0 | 7 | 6 | 1 | 20 | 0 |
+| gemma4:e2b (no-think) | 5 | 31 | 48 | 0 | 85 | 3 |
+| gemma4:26b-a4b-it-qat (no-think) | 1 | 6 | 8 | 0 | 32 | 2 |
+| gpt-oss:20b (no-think) | 13 | 6 | 14 | 0 | 59 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 6 | 2 | 20 | 0 | 32 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 3 | 5 | 6 | 0 | 5 | 2 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 0 | 3 | 4 | 13 | 19 | 0 |
+| gemma4:e4b-it-qat (no-think) | 5 | 5 | 24 | 1 | 47 | 0 |
+| gemma4:latest (no-think) | 2 | 3 | 26 | 0 | 25 | 0 |
+| glm-4.7-flash:latest (no-think) | 1 | 4 | 18 | 0 | 17 | 0 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 0 | 12 | 38 | 2 | 36 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 4 | 4 | 16 | 1 | 12 | 0 |
+| qwen2.5-coder:7b (no-think) | 11 | 4 | 16 | 0 | 9 | 0 |
+| underdog-saluki-27b:iq2-mix (no-think) | 1 | 4 | 16 | 0 | 8 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 16 | 0 | 21 | 0 | 13 | 1 |
+| nemotron-3-nano:4b (no-think) | 0 | 32 | 20 | 1 | 8 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 0 | 7 | 3 | 2 | 3 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0 | 8 | 6 | 11 | 4 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2 | 6 | 17 | 2 | 1 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0 | 18 | 10 | 0 | 0 | 0 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 0 | 9 | 18 | 0 | 0 | 0 |
+| qwen3.5:latest (no-think) | 2 | 8 | 21 | 0 | 2 | 1 |
+| qwen3-coder:30b (no-think) | 0 | 14 | 14 | 0 | 0 | 0 |
+| frob/sarvam:30b (no-think) | 0 | 7 | 1 | 0 | 0 | 0 |
+
+### Best idea per model
+
+- **gemma4:12b-it-qat (no-think)**: Optimize the ring radii $r_1$ and $r_2$ by solving the geometric constraints $d_2+r_2=1$, $d_2-d_1=r_1+r_2$, and $d_1-r_1=r_0$ while maximizing $r_0+7r_1+13r_2$.
+- **gemma4:e2b (no-think)**: Replace the randomized initialization with a dense hexagonal packing structure initialization and significantly increase the local optimization iterations and decrease the step …
+- **gemma4:26b-a4b-it-qat (no-think)**: Implement a coordinate descent strategy with a more aggressive localized search and more restarts to escape local optima.
+- **gpt-oss:20b (no-think)**: Add a phase offset for the outer ring so that its circles sit in the gaps between inner circles, reducing overlap constraints and allowing larger radii.
+- **qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)**: Fix the constraint violation by ensuring all pairwise distances are checked for overlap and by improving the radius computation to use a more robust min-distance-to-all-neighbors …
+- **qwen3.6:27b-coding-mtp-q4_K_M (no-think)**: tuned SA_TEMP_INIT=0.2, SA_STEPS=10000, SA_RESTARTS=3 on top of: Replace the static equal-radius construction with a simulated annealing optimization that perturbs circle centers …
+- **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)**: start from the two‑ring layout, run a few Gauss‑Seidel passes to make the radii feasible, then apply simulated‑annealing that repeatedly moves a random circle, recomputes its …
+- **gemma4:e4b-it-qat (no-think)**: Introduce a structural optimization by searching for the optimal angular offset between the inner (6-circle) and outer (14-circle) rings, as perfect hexagonal alignment is not …
+- **gemma4:latest (no-think)**: tuned R1_pos=0.4, R2_pos=0.8, r_scale=1 on top of: Introduce named constants for the ring positions and the scaling factor to allow for systematic tuning of the initial geometric …
+- **glm-4.7-flash:latest (no-think)**: tuned CENTRAL_RADIUS=0, RADIUS_RING_1=0.4, RADIUS_RING_2=0.8 on top of: Expose ring placement radii and central radius constants to enable the optimizer to explore non-uniform …
+- **richardyoung/frognano-4b-2609:latest (no-think)**: Switch from hex lattice to proven concentric ring layout with robust fixed-point radius solving (the approach that achieved 3.77161), removing random dependency entirely for …
+- **ternary-bonsai-2.5:27b-q2_0 (no-think)**: tuned RING1=0.4097, RING2=0.7698 on top of: Expose the two ring radii as named constants so the engine can sweep them; better ring radii change the center layout and usually raise …
+- **qwen2.5-coder:7b (no-think)**: tuned RADIUS_RING1=0.45, RADIUS_RING2=0.8 on top of: Introduce separate constants for the initial radii of the concentric rings to better explore different configurations and …
+- **underdog-saluki-27b:iq2-mix (no-think)**: tuned RING1=0.45, RING2=0.8 on top of: Expose the two ring radii (inner ring at 0.35, outer ring at 0.75) as named constants and let the engine sweep them, since the fixed …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)**: tuned R_OUTER_RING_FACTOR=0.75, INNER_RING_FACTOR=0.4 on top of: Optimize the parameters used to distribute the circles around the center, allowing for more diverse radii and …
+- **nemotron-3-nano:4b (no-think)**: Increase the sum of radii by removing the tiny shrink factor, allowing each circle to reach its maximal feasible radius without further reduction.
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)**: Compute a separate maximal radius for each circle (using wall and neighbor distances) instead of a uniform radius, allowing outer circles to be larger and increasing the total sum …
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think)**: initial program
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think)**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)**: initial program
+- **llm-jp-4-8b-omega:q4_k_m (no-think)**: initial program
+- **qwen3.5:latest (no-think)**: initial program
+- **qwen3-coder:30b (no-think)**: initial program
+- **frob/sarvam:30b (no-think)**: initial program
 
 ## Cloud models (OpenRouter)
 
@@ -16,45 +262,47 @@ Free OpenRouter models; times include the network and the provider's queue.
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
 | nvidia/nemotron-3.5-super-vl:free (no-think) |  | 3.18905 | **4.16265** | ×1.31 | 91 | 36 | 59% | 9 | 23.5 | 60.0 | no progress |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) |  | 3.18905 | **4.13018** | ×1.30 | 73 | 36 | 64% | 4 | 23.4 | 65.5 | no progress |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 3.18905 | **3.99451** | ×1.25 | 97 | 36 | 19% | 4 | 47.5 | 60.0 | time limit |
 | nvidia/nemotron-3.5-lightning:free (no-think) |  | 3.18905 | **3.71086** | ×1.16 | 49 | 50 | 33% | 5 | 4.4 | 40.7 | no progress |
+| baidu/ernie-5.5-flash-preview:free (no-think) |  | | | | | | | | | | failed: all 5 model requests failed: baidu/ernie-5.5-flash-preview:f |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 234
 ---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: best score"
-    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3-nano-omni-30b-a3b-reasoning", "nemotron-3.5-lightning"]
     y-axis "score" 0 --> 4.579
-    bar [4.163, 4.13, 3.711]
+    bar [4.163, 4.13, 3.995, 3.711]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 234
 ---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: valid answers (%)"
-    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3-nano-omni-30b-a3b-reasoning", "nemotron-3.5-lightning"]
     y-axis "% of answers" 0 --> 70.82
-    bar [59.34, 64.38, 32.65]
+    bar [59.34, 64.38, 18.56, 32.65]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 234
 ---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: seconds per LLM call"
-    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3-nano-omni-30b-a3b-reasoning", "nemotron-3.5-lightning"]
     y-axis "seconds" 0 --> 54.56
-    bar [35.8, 35.5, 49.6]
+    bar [35.8, 35.5, 36.3, 49.6]
 ```
 
 ### Inference speed and cost
@@ -64,6 +312,7 @@ Generation speed is measured from the first to the last streamed token; the time
 | Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped | Cost $ |
 |---|--:|--:|--:|--:|--:|--:|
 | nvidia/nemotron-3.5-lightning:free (no-think) | 134.1 | 14 | 181 | 7720 | 9 | 0.000 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 103.8 | 10 | 148 | 3806 | 4 | 0.000 |
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 94.6 | 10 | 136 | 3402 | 5 | 0.000 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 74.2 | 26 | 79 | 2524 | 0 | 0.000 |
 
@@ -71,13 +320,13 @@ Generation speed is measured from the first to the last streamed token; the time
 ---
 config:
   xyChart:
-    height: 208
+    height: 234
 ---
 xychart-beta horizontal
     title "circles_in_circle_21, cloud: generation speed (tokens/s)"
-    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning"]
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3-nano-omni-30b-a3b-reasoning", "nemotron-3.5-lightning"]
     y-axis "tokens/s" 0 --> 147.5
-    bar [94.6, 74.2, 134.1]
+    bar [94.6, 74.2, 103.8, 134.1]
 ```
 
 ### Best score over time
@@ -86,6 +335,7 @@ xychart-beta horizontal
 |---|--:|--:|--:|--:|
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 4.16133 | 4.16265 | 4.16265 | 4.16265 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 4.04852 | 4.13018 | 4.13018 | 4.13018 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 3.57134 | 3.61524 | 3.98248 | 3.99451 |
 | nvidia/nemotron-3.5-lightning:free (no-think) | 3.71086 | 3.71086 | 3.71086 | 3.71086 |
 
 ### Outcome of the LLM answers
@@ -94,10 +344,12 @@ xychart-beta horizontal
 |---|--:|--:|--:|--:|--:|--:|
 | nvidia/nemotron-3.5-super-vl:free (no-think) | 4 | 14 | 11 | 5 | 54 | 3 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 3 | 7 | 15 | 0 | 47 | 1 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 2 | 63 | 10 | 4 | 18 | 0 |
 | nvidia/nemotron-3.5-lightning:free (no-think) | 2 | 15 | 7 | 9 | 16 | 0 |
 
 ### Best idea per model
 
 - **nvidia/nemotron-3.5-super-vl:free (no-think)**: tuned REFINE_STEP=0.02, REFINE_COOL=0.99, REFINE_STEPS=548 on top of: Add joint center/radius local refinement: iteratively nudge each center along the gradient of its …
 - **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**: tuned SWEEP_RESTART_COUNT=7 on top of: Increase the number of restarts for simulated annealing to explore more diverse local optima, using the sweepable constant …
+- **nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)**: tuned INNER_RADIUS=0.44, OUTER_RADIUS=0.81 on top of: Increase inner and outer ring radii to let per‑circle radii grow, boosting the sum of radii.
 - **nvidia/nemotron-3.5-lightning:free (no-think)**: tuned PENALTY_POWER=2, PENALTY_WEIGHT=1.5, CENTER_STEP=0.12, RADIUS_DECAY=5e-05 on top of: Increase sum of radii by improving the gradient-based joint optimization: replace the …

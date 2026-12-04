@@ -61,4 +61,106 @@ def features(row):
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **nvidia/nemotron-3.5-super-vl:free (no-think)**, run through OpenRouter on 2026-12-03: a score of **0.969** (×1.56 the starting program's 0.623), reached after 46.62 of 60 minutes with 147 model requests.
+
+What the starting program produces (left) and what the best program by nvidia/nemotron-3.5-super-vl:free (no-think) produces (right):
+
+![feature_engineering: the starting program's solution and the best one](../assets/examples/feature_engineering.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Minute | Score | Kind | Idea |
+|--:|--:|--:|---|---|
+| 0 | 0.0 | 0.623 | start | initial program |
+| 1 | 18.4 | 0.943 | rewrite | Replace raw-only inputs with the validated nonlinear feature set (log/sqrt of skewed x3, per-input threshold indicators, pairwise products, sign-based quadrant interactions, squares, and an x4/x5 radius cutoff) so the fixed linear classifier can express the … |
+| 2 | 21.9 | invalid | edit | Add cubic terms for x4 and x5 to capture asymmetric nonlinear structure in the uniform inputs that quadratics alone cannot represent, while staying within the 30-feature limit by removing the unused raw x3 feature. |
+| 3 | 22.4 | 0.943 | fix-up | Remove the cubic terms x4_cu and x5_cu to stay within the 30-feature limit while retaining all validated nonlinear features. |
+| 4 | 41.4 | 0.953 | edit | Replace raw x1/x2/x6 inputs with their quadrant signs and pairwise sign products to isolate directional signal while dropping magnitude noise. |
+| 5 | 46.6 | 0.969 | edit | Adopt the validated 0.967 feature set: joint 3x3 one-hot grid over x4/x5 plus x1 threshold, log(x3), quadrant signs, key pairwise products, radial cutoff, and annulus indicator, while dropping raw/near-zero-weight features; sweep T1, H4, H5, C45 around the … |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -9,17 +9,53 @@
+ import math
+ 
+ # OMEGA-BLOCK-START
++import math
++
++# Swept parameters.
++T1 = -1.5            # x1 step threshold
++H4 = 1.15            # x4 grid half-width (bins at +/-H4)
++H5 = 1.25            # x5 grid half-width (bins at +/-H5)
++C45 = 2.6            # radial cutoff for (x4, x5)
++LOG_EPS = 1e-8
++L3 = 0.0             # log(x3) threshold indicator cutoff
++A45_IN = 0.5         # annulus inner radius for (x4, x5)
++A45_OUT = 2.0        # annulus outer radius for (x4, x5)
++
+ def features(row):
+-    """Return the feature vector (a list of at most 30 finite floats) for one row.
++    """Return the feature vector (at most 30 finite floats) for one row.
+ 
+-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are
+-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5
+-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.
+-    Every row must give the same number of features. The classifier is linear in the
+-    features (they are standardized and a bias is added), so nonlinear structure only
+-    helps if a feature expresses it. Only the Python standard library may be used.
++    row: [x1, x2, x3, x4, x5, x6]; x1/x2/x6 normal-like, x3 positive right-skewed,
++    x4/x5 uniform in [-2, 2]. A joint 3x3 one-hot grid over (x4,x5) lets the
++    linear model capture arbitrary 2D structure in the uniform pair; an x1
++    threshold, log(x3), quadrant signs, and key pairwise products capture the
++    remaining nonlinear signal. x6 (noise input) and redundant squares are dropped.
++    """
++    x1, x2, x3, x4, x5, x6 = row
++    log_x3 = math.log(x3 + LOG_EPS)
++    sign_x4_x5 = 1.0 if (x4 > 0) == (x5 > 0) else -1.0
++    sign_x1_x2 = 1.0 if (x1 > 0) == (x2 > 0) else -1.0
++    r45 = x4 * x4 + x5 * x5
+ 
+-    Current method: the raw inputs.
+-    """
+-    return list(row)
++    # Joint 3x3 grid bins for (x4, x5): one-hot over 9 rectangular regions.
++    g00 = 1.0 if (x4 < -H4 and x5 < -H5) else 0.0
++    g01 = 1.0 if (x4 < -H4 and -H5 <= x5 <= H5) else 0.0
++    g02 = 1.0 if (x4 < -H4 and x5 > H5) else 0.0
++    g10 = 1.0 if (-H4 <= x4 <= H4 and x5 < -H5) else 0.0
++    g11 = 1.0 if (-H4 <= x4 <= H4 and -H5 <= x5 <= H5) else 0.0
++    g12 = 1.0 if (-H4 <= x4 <= H4 and x5 > H5) else 0.0
++    g20 = 1.0 if (x4 > H4 and x5 < -H5) else 0.0
++    g21 = 1.0 if (x4 > H4 and -H5 <= x5 <= H5) else 0.0
++    g22 = 1.0 if (x4 > H4 and x5 > H5) else 0.0
++
++    feats = [
++        x1, x2, x4, x5, log_x3,
++        sign_x4_x5, sign_x1_x2,
++        x1 * x4, x2 * x5, x1 * x3, x2 * x3,
++        1.0 if x1 > T1 else 0.0,
++        1.0 if log_x3 > L3 else 0.0,
++        g00, g01, g02, g10, g11, g12, g20, g21, g22,
++        1.0 if r45 > C45 else 0.0,
++        1.0 if (r45 > A45_IN * A45_IN) and (r45 <= A45_OUT * A45_OUT) else 0.0,
++    ]
++    return feats
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/feature_engineering.md) page has speed, memory and progress over time.
+
+| Model | Where | Best | Gain | Minutes to best | New bests |
+|---|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | cloud | 0.969 | ×1.56 | 46.6 | 13 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | 0.826 | ×1.33 | 6.2 | 4 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | cloud | | | | failed: all 6 model requests failed … |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | cloud | | | | failed: all 6 model requests failed … |
+| baidu/ernie-5.5-flash-preview:free (no-think) | cloud | | | | failed: all 6 model requests failed … |

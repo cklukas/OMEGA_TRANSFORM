@@ -13,6 +13,10 @@
    "source": "huggingface",
    "params_b": 8.1
   },
+  "baidu/ernie-5.5-flash-preview:free": {
+   "released": "2026-11-10",
+   "source": "openrouter"
+  },
   "cohere/north-mini-code:free": {
    "released": "2026-06-17",
    "source": "openrouter",

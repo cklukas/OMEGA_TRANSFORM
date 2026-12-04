@@ -10,8 +10,16 @@ Each country is represented by its best model in the [overall ranking](../benchm
 
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gemma4:12b-it-qat (no-think) | 2026-05-23 | Google | **100%** | – | 8 |
-| 2 | China | qwen3.5:latest (no-think) | 2026-02-27 | Alibaba (Qwen) | **98%** | −2% | 2 |
-| 3 | Russia | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | Yandex | **2%** | −98% | 1 |
-| 4 | Switzerland | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | Swiss AI Initiative | **1%** | −99% | 2 |
-| 5 | Japan | llm-jp-4-8b-omega:q4_k_m (no-think) | 2026-03-16 | NII (LLM-jp) | **0%** | −100% | 1 |
+| 1 | USA | gemma4:12b-it-qat (no-think) | 2026-05-23 | Google | **100%** | – | 11 |
+| 2 | China | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 2025-07-28 | Alibaba (Qwen) | **96%** | −4% | 7 |
+| 3 | Japan | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | NII (LLM-jp) | **71%** | −29% | 2 |
+| 4 | India | frob/sarvam:30b (no-think) | 2026-03-03 | Sarvam AI | **49%** | −51% | 1 |
+| 5 | Russia | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | Yandex | **27%** | −73% | 1 |
+| 6 | Switzerland | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | Swiss AI Initiative | **1%** | −99% | 2 |
+
+## Cloud models (OpenRouter)
+
+| # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
+|--:|---|---|---|---|--:|--:|--:|
+| 1 | USA | nvidia/nemotron-3.5-super-vl:free (no-think) | 2026-10-15 | NVIDIA | **99%** | – | 4 |
+| 2 | unknown | baidu/ernie-5.5-flash-preview:free (no-think) | 2026-11-10 | other | **0%** | −100% | 1 |

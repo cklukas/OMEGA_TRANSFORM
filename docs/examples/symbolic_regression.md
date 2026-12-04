@@ -96,4 +96,15 @@ def predict(params, x1, x2, x3):
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbolic_regression.md) page has speed, memory and progress over time.
+
+| Model | Where | Best | Gain | Minutes to best | New bests |
+|---|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | cloud | | | | failed: all 6 model requests failed … |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | | | | failed: all 6 model requests failed … |
+| nvidia/nemotron-3.5-lightning:free (no-think) | cloud | | | | failed: all 5 model requests failed … |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | cloud | | | | failed: all 6 model requests failed … |
+| baidu/ernie-5.5-flash-preview:free (no-think) | cloud | | | | failed: all 5 model requests failed … |

@@ -4,4 +4,106 @@
 
 # log_compressor
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+5 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Cloud models (OpenRouter)
+
+Free OpenRouter models; times include the network and the provider's queue.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| nvidia/nemotron-3.5-super-vl:free (no-think) |  | 11.2861 | **32.0832** | ×2.84 | 68 | 52 | 44% | 5 | 59.1 | 60.0 | time limit |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) |  | 11.2861 | **30.8287** | ×2.73 | 64 | 54 | 25% | 4 | 20.3 | 60.0 | time limit |
+| nvidia/nemotron-3.5-lightning:free (no-think) |  | 11.2861 | **19.6617** | ×1.74 | 44 | 80 | 16% | 1 | 48.7 | 60.0 | time limit |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 11.2861 | **19.6617** | ×1.74 | 43 | 50 | 26% | 1 | 3.4 | 36.4 | no progress |
+| baidu/ernie-5.5-flash-preview:free (no-think) |  | | | | | | | | | | failed: all 6 model requests failed: baidu/ernie-5.5-flash-preview:f |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "log_compressor, cloud: best score"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
+    y-axis "score" 0 --> 35.29
+    bar [32.08, 30.83, 19.66, 19.66]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "log_compressor, cloud: valid answers (%)"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
+    y-axis "% of answers" 0 --> 48.53
+    bar [44.12, 25, 15.91, 25.58]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "log_compressor, cloud: seconds per LLM call"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
+    y-axis "seconds" 0 --> 88.33
+    bar [51.7, 53.7, 80.3, 50.4]
+```
+
+### Inference speed and cost
+
+Generation speed is measured from the first to the last streamed token; the time to the first token is counted as prompt time. Cost is what OpenRouter charged for the run.
+
+| Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped | Cost $ |
+|---|--:|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-lightning:free (no-think) | 118.4 | 58 | 206 | 12650 | 20 | 0.000 |
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 88.6 | 12 | 183 | 4653 | 9 | 0.000 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 87.5 | 20 | 144 | 4469 | 2 | 0.000 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 50.0 | 23 | 101 | 2626 | 0 | 0.000 |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "log_compressor, cloud: generation speed (tokens/s)"
+    x-axis ["nemotron-3.5-super-vl", "nemotron-3-ultra-550b-a55b", "nemotron-3.5-lightning", "nemotron-3-nano-omni-30b-a3b-reasoning"]
+    y-axis "tokens/s" 0 --> 130.2
+    bar [88.6, 50, 118.4, 87.5]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 21.5518 | 26.8528 | 29.4131 | 32.0832 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 21.5518 | 30.8287 | 30.8287 | 30.8287 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | 11.2861 | 11.2861 | 11.2861 | 19.6617 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 19.6617 | 19.6617 | 19.6617 | 19.6617 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| nvidia/nemotron-3.5-super-vl:free (no-think) | 6 | 7 | 16 | 9 | 30 |
+| nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | 16 | 5 | 27 | 0 | 16 |
+| nvidia/nemotron-3.5-lightning:free (no-think) | 0 | 12 | 5 | 20 | 7 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | 1 | 19 | 10 | 2 | 11 |
+
+### Best idea per model
+
+- **nvidia/nemotron-3.5-super-vl:free (no-think)**: Replace dictionary encoding of the path column with a template-plus-parameters encoding: segments that are entirely decimal digits become parameters (stored as small varints) …
+- **nvidia/nemotron-3-ultra-550b-a55b:free (no-think)**: Replace the single LZMA stream with a field-aware columnar compressor that dictionary-encodes repetitive fields (IP, user-agent, referer, method, path, status) and delta-encodes …
+- **nvidia/nemotron-3.5-lightning:free (no-think)**: Remove FORMAT_RAW from lzma calls to use default XZ container format, which provides significantly better compression ratios by leveraging header context, expected to raise ratio …
+- **nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think)**: Replace the plain zlib level‑1 compression with raw LZMA2 (no container) at extreme preset to better exploit the repetitive columnar structure of the log, while preserving the …

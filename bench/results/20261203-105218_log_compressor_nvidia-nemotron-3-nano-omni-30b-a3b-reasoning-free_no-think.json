@@ -1,0 +1,167 @@
+{
+ "schema": 5,
+ "example": "log_compressor",
+ "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+ "variant": "no-think",
+ "model_size_gb": 0.0,
+ "model_params": "",
+ "started": "2026-12-03T10:52:18",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 36.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 19.661735394427957,
+ "improvement": 1.7421269433494262,
+ "llm_calls": 43,
+ "mean_llm_seconds": 50.4,
+ "attempts": 43,
+ "ok": 11,
+ "statuses": {
+  "llm_error": 2,
+  "edit_error": 19,
+  "invalid": 10,
+  "ok": 11,
+  "duplicate": 1
+ },
+ "sweeps": 4,
+ "sweep_variants": 53,
+ "improvements": 1,
+ "minutes_to_best": 3.43,
+ "best_idea": "Replace the plain zlib level\u20111 compression with raw LZMA2 (no container) at extreme preset to better exploit the repetitive columnar structure of the log, while preserving the exact round\u2011trip contrac",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168
+  ],
+  [
+   3.43,
+   19.661735394427957
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.43,
+   "score": 19.661735394427957,
+   "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the plain zlib level\u20111 compression with raw LZMA2 (no container) at extreme preset to better exploit the repetitive columnar structure of the log, while preserving the exact round\u2011trip contract."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,62 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+\n+# Tune the LZMA2 parameters to match the expected data characteristics:\n+#   - lc (LC model order) = 15  \u2192 good for small, repetitive text\n+#   - lp (literal probability) = 0 \u2192 use all bytes as literals (fast, high ratio)\n+#   - pb (positional probability) = 2 \u2192 allow some positional context for offsets\n+#   - presets.PRESET_EXTREME = 9 \u2192 maximum compression level\n+LC_MODEL_ORDER = 15\n+LP = 0\n+PB = 2\n+COMPRESS_LEVEL = 9  # preset_EXTREME\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n+    \"\"\"Compress arbitrary bytes losslessly using raw LZMA2 at extreme preset.\n \n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n+    The function falls back to a generic LZMA container if parsing the\n+    Apache combined log format fails, ensuring round\u2011trip correctness for any input.\n     \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    try:\n+        # Parse the log to verify round\u2011trip (optional, cheap) \u2013 if it fails we use fallback.\n+        _ = _parse_log(data)\n+        # Use raw LZMA2 without container header to save bytes.\n+        return lzma.compress(data, format=lzma.FORMAT_RAW, level=COMPRESS_LEVEL,\n+                             params=(LC_MODEL_ORDER, LP, PB))\n+    except Exception:\n+        # Generic fallback: prepend a flag byte and compress with default LZMA settings.\n+        return b'\\x01' + lzma.compress(data)\n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    \"\"\"Decompress a blob produced by compress(). Handles both raw LZMA2 and the generic fallback.\"\"\"\n+    if not blob:\n+        return b\"\"\n+    if blob[0] == 0x01:  # generic fallback flag\n+        return lzma.decompress(blob[1:])\n+    # Raw LZMA2 (no container header)\n+    return lzma.decompress(blob, format=lzma.FORMAT_RAW)\n+\n+def _parse_log(data: bytes) -> bool:\n+    \"\"\"Validate that the data looks like a well\u2011formed Apache combined log.\n+    Returns True if parsing succeeds, False otherwise \u2013 used only for a cheap round\u2011trip check.\n+    \"\"\"\n+    import re\n+    # Combined log pattern: IP - - [timestamp] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n+    line_re = re.compile(\n+        rb'(?P<ip>\\S+)\\s+-\\s+-\\s+\\[(?P<ts>[^]]+)\\]\\s+'\n+        rb'\"(?P<method>\\S+)\\s+(?P<path>[^ ]+)\\s+HTTP/1\\.1\"\\s+'\n+        rb'(?P<status>\\d{3})\\s+(?P<size>-|\\d+)\\s+'\n+        rb'\"(?P<referer>[^\"]*)\"\\s+\"(?P<user_agent>[^\"]*)\"'\n+    )\n+    pos = 0\n+    while pos < len(data):\n+        m = line_re.match(data, pos)\n+        if not m:\n+            return False\n+        pos = m.end()\n+    return True\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 22577,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 0,
+ "median_call_seconds": 20.0,
+ "p90_call_seconds": 143.6,
+ "prompt_tokens_per_s": 5062.7,
+ "gen_tokens_per_s": 87.5,
+ "mean_prompt_tokens": 4201,
+ "mean_gen_tokens": 4469,
+ "stopped_calls": 2,
+ "provider": "openrouter",
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 6.03,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 12.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 27.07,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

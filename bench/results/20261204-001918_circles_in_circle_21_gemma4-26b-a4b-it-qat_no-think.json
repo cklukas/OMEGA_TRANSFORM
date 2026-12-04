@@ -1,0 +1,376 @@
+{
+ "schema": 5,
+ "example": "circles_in_circle_21",
+ "model": "gemma4:26b-a4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 15.6,
+ "model_params": "25.2B",
+ "started": "2026-12-04T00:19:19",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 61.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.030602681939918,
+ "improvement": 1.2638899959389929,
+ "llm_calls": 49,
+ "mean_llm_seconds": 68.9,
+ "attempts": 49,
+ "ok": 32,
+ "statuses": {
+  "ok": 32,
+  "edit_error": 6,
+  "invalid": 8,
+  "duplicate": 1,
+  "timeout": 2
+ },
+ "sweeps": 7,
+ "sweep_variants": 104,
+ "improvements": 6,
+ "minutes_to_best": 50.35,
+ "best_idea": "Implement a coordinate descent strategy with a more aggressive localized search and more restarts to escape local optima.",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   5.5,
+   3.535421849333413
+  ],
+  [
+   7.44,
+   3.8928426365674764
+  ],
+  [
+   36.29,
+   3.969480136384584
+  ],
+  [
+   43.11,
+   3.98728038005207
+  ],
+  [
+   47.57,
+   4.02824580577618
+  ],
+  [
+   50.35,
+   4.030602681939918
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 36.29,
+   "score": 3.969480136384584,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement a multi-start hill-climbing optimization with a greedy radius assignment to maximize the sum of radii."
+  },
+  {
+   "minutes": 50.35,
+   "score": 4.030602681939918,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement a coordinate descent strategy with a more aggressive localized search and more restarts to escape local optima."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,23 +5,96 @@\n \n # OMEGA-BLOCK-START\n def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n+    import math, random\n+    def solve_radii(centers, n):\n+        rs = [0.0] * n\n+        for i in range(n):\n+            rs[i] = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+        for _ in range(15):\n+            changed = False\n+            for i in range(n):\n+                old_r = rs[i]\n+                limit = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+                ci = centers[i]\n+                for j in range(n):\n+                    if i == j: continue\n+                    d_ij = math.dist(ci, centers[j])\n+                    limit = min(limit, max(0.0, d_ij - rs[j]))\n+                rs[i] = limit\n+                if abs(old_r - rs[i]) > 1e-8:\n+                    changed = True\n+            if not changed: break\n+        return rs\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n-    centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    random.seed(42)\n+    best_sum, best_centers, best_rs = -1.0, [], []\n+\n+    for r_idx in range(15):\n+        if r_idx == 0:\n+            centers = [[0.0, 0.0]]\n+            for count, ring in ((7, 0.4), (13, 0.8)):\n+                for k in range(count):\n+                    angle = 2 * math.pi * k / count\n+                    centers.append([ring * math.cos(angle), ring * math.sin(angle)])\n+        else:\n+            centers = []\n+            for _ in range(n):\n+                r_dist = math.sqrt(random.random())\n+                theta = random.random() * 2 * math.pi\n+                centers.append([r_dist * math.cos(theta), r_dist * math.sin(theta)])\n+        \n+        if len(centers) < n:\n+            while len(centers) < n: centers.append([0.0, 0.0])\n+        else:\n+            centers = centers[:n]\n+\n+        rs = solve_radii(centers, n)\n+        cur_sum = sum(rs)\n+        if cur_sum > best_sum:\n+            best_sum, best_centers, best_rs = cur_sum, [c[:] for c in centers], rs[:]\n+\n+        for step in range(800):\n+            idx = random.randrange(n)\n+            old_pos = centers[idx][:]\n+            move_scale = 0.4 * (1.0 - step / 800.0)\n+            \n+            # Attempt several moves to find a local gradient-like improvement\n+            best_move_sum = cur_sum\n+            best_move_pos = old_pos\n+            for _ in range(4):\n+                dx = random.uniform(-move_scale, move_scale)\n+                dy = random.uniform(-move_scale, move_scale)\n+                tx, ty = old_pos[0] + dx, old_pos[1] + dy\n+                if math.hypot(tx, ty) >= 1.0: continue\n+                \n+                centers[idx][0], centers[idx][1] = tx, ty\n+                new_rs = solve_radii(centers, n)\n+                new_sum = sum(new_rs)\n+                if new_sum > best_move_sum:\n+                    best_move_sum = new_sum\n+                    best_move_pos = [tx, ty]\n+            \n+            if best_move_sum > cur_sum:\n+                cur_sum = best_move_sum\n+                rs = solve_radii(centers, n)\n+                centers[idx] = best_move_pos\n+                if cur_sum > best_sum:\n+                    best_sum, best_centers, best_rs = cur_sum, [c[:] for c in centers], rs[:]\n+            else:\n+                centers[idx] = old_pos\n+\n+    final_centers, final_rs = [c[:] for c in best_centers], best_rs[:]\n+    for _ in range(30):\n+        for i in range(n):\n+            final_rs[i] = min(final_rs[i], 1.0 - math.hypot(final_centers[i][0], final_centers[i][1]))\n+            for j in range(n):\n+                if i == j: continue\n+                d = math.dist(final_centers[i], final_centers[j])\n+                if final_rs[i] + final_rs[j] > d:\n+                    diff = (final_rs[i] + final_rs[j] - d) * 0.5\n+                    final_rs[i], final_rs[j] = max(0.0, final_rs[i] - diff), max(0.0, final_rs[j] - diff)\n+\n+    return [(final_centers[i][0], final_centers[i][1], final_rs[i] * 0.999999) for i in range(n)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.000458,
+    0.001771,
+    0.226181
+   ],
+   [
+    0.421807,
+    0.027061,
+    0.192443
+   ],
+   [
+    0.244608,
+    0.346375,
+    0.172742
+   ],
+   [
+    -0.102762,
+    0.403546,
+    0.179301
+   ],
+   [
+    -0.403444,
+    0.205745,
+    0.180609
+   ],
+   [
+    -0.388371,
+    -0.178432,
+    0.202376
+   ],
+   [
+    -0.097174,
+    -0.444518,
+    0.192082
+   ],
+   [
+    0.263082,
+    -0.319753,
+    0.188967
+   ],
+   [
+    0.816867,
+    -0.005688,
+    0.183113
+   ],
+   [
+    0.713495,
+    0.361686,
+    0.198528
+   ],
+   [
+    0.454452,
+    0.658387,
+    0.195343
+   ],
+   [
+    0.097895,
+    0.802973,
+    0.189413
+   ],
+   [
+    -0.283684,
+    0.748013,
+    0.196103
+   ],
+   [
+    -0.603832,
+    0.534214,
+    0.18887
+   ],
+   [
+    -0.780156,
+    0.192332,
+    0.195708
+   ],
+   [
+    -0.785994,
+    -0.193848,
+    0.190454
+   ],
+   [
+    -0.588746,
+    -0.533837,
+    0.202129
+   ],
+   [
+    -0.284532,
+    -0.764277,
+    0.178523
+   ],
+   [
+    0.090452,
+    -0.791736,
+    0.187656
+   ],
+   [
+    0.454452,
+    -0.658387,
+    0.2
+   ],
+   [
+    0.719831,
+    -0.371274,
+    0.190061
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 16.1,
+ "model_gpu_memory_gb": 14.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 47.8,
+ "p90_call_seconds": 193.4,
+ "prompt_tokens_per_s": 802.8,
+ "gen_tokens_per_s": 40.1,
+ "mean_prompt_tokens": 5035,
+ "mean_gen_tokens": 2419,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 5,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 17.66,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 36.29,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

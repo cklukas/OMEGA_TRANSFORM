@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-18 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
 
@@ -14,7 +14,10 @@ Ollama on this machine.
 
 | Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 30.5B | 0.79426 | **0.95416** | ×1.20 | 32 | 106 | 44% | 3 | 53.0 | 61.3 | time limit |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 0.79426 | **0.9541** | ×1.20 | 18 | 195 | 61% | 3 | 39.4 | 62.0 | time limit |
 | gemma4:12b-it-qat (no-think) | 11.9B | 0.79426 | **0.95376** | ×1.20 | 28 | 120 | 86% | 3 | 33.8 | 62.0 | time limit |
+| gpt-oss:20b (no-think) | 20.9B | 0.79426 | **0.95199** | ×1.20 | 32 | 32 | 78% | 2 | 9.2 | 18.4 | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 0.79426 | **0.95128** | ×1.20 | 40 | 86 | 30% | 1 | 8.1 | 60.6 | time limit |
 | richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 0.79426 | **0.95128** | ×1.20 | 34 | 40 | 35% | 1 | 0.3 | 24.9 | no progress |
 | gemma4:e2b (no-think) | 4.6B | 0.79426 | **0.95128** | ×1.20 | 39 | 13 | 82% | 2 | 0.4 | 9.3 | no progress |
@@ -22,6 +25,13 @@ Ollama on this machine.
 | qwen3.5:latest (no-think) | 9.0B | 0.79426 | **0.95128** | ×1.20 | 41 | 54 | 32% | 1 | 5.4 | 38.1 | no progress |
 | gemma4:latest (no-think) | 7.5B | 0.79426 | **0.95128** | ×1.20 | 37 | 23 | 78% | 1 | 0.1 | 15.2 | no progress |
 | ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 0.79426 | **0.95128** | ×1.20 | 21 | 166 | 33% | 1 | 1.6 | 61.3 | time limit |
+| underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 0.79426 | **0.95128** | ×1.20 | 19 | 142 | 42% | 1 | 2.4 | 60.8 | time limit |
+| gemma4:26b-a4b-it-qat (no-think) | 25.2B | 0.79426 | **0.95128** | ×1.20 | 23 | 139 | 65% | 1 | 0.4 | 61.7 | time limit |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 0.79426 | **0.95128** | ×1.20 | 36 | 29 | 69% | 1 | 0.2 | 19.8 | no progress |
+| qwen3-coder:30b (no-think) | 30.5B | 0.79426 | **0.95128** | ×1.20 | 30 | 41 | 50% | 1 | 1.4 | 23.5 | no progress |
+| glm-4.7-flash:latest (no-think) | 29.9B | 0.79426 | **0.95128** | ×1.20 | 24 | 147 | 54% | 1 | 0.4 | 62.3 | time limit |
+| frob/sarvam:30b (no-think) | 32.2B | 0.79426 | **0.95128** | ×1.20 | 10 | 339 | 50% | 1 | 22.3 | 61.5 | time limit |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 32.1B | 0.79426 | **0.95128** | ×1.20 | 9 | 393 | 11% | 1 | 56.6 | 62.2 | time limit |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 0.79426 | **0.79711** | ×1.00 | 33 | 17 | 30% | 1 | 0.9 | 10.8 | no progress |
 | nemotron-3-nano:4b (no-think) | 4.0B | 0.79426 | **0.79587** | ×1.00 | 42 | 18 | 19% | 1 | 1.5 | 13.5 | no progress |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 0.79426 | **0.79587** | ×1.00 | 37 | 16 | 5% | 1 | 1.7 | 10.9 | no progress |
@@ -33,40 +43,46 @@ Ollama on this machine.
 ---
 config:
   xyChart:
-    height: 494
+    height: 520
 ---
 xychart-beta horizontal
     title "bin_packing_1d, local: best score"
-    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
-    y-axis "score" 0 --> 1.049
-    bar [0.9538, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.7971, 0.7959, 0.7959, 0.7943, 0.7943, 0.7943]
+    x-axis ["Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "gpt-oss:20b", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "underdog-saluki-27b:iq2-mix", "gemma4:26b-a4b-it-qat", "qwen3:30b-a3b-instruct-2507", "qwen3-coder:30b"]
+    y-axis "score" 0 --> 1.05
+    bar [0.9542, 0.9541, 0.9538, 0.952, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513, 0.9513]
 ```
+
+The best 15 of 24 models; all are in the table above.
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 494
+    height: 520
 ---
 xychart-beta horizontal
     title "bin_packing_1d, local: valid answers (%)"
-    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
+    x-axis ["Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "gpt-oss:20b", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "underdog-saluki-27b:iq2-mix", "gemma4:26b-a4b-it-qat", "qwen3:30b-a3b-instruct-2507", "qwen3-coder:30b"]
     y-axis "% of answers" 0 --> 94.29
-    bar [85.71, 30, 35.29, 82.05, 58.33, 31.71, 78.38, 33.33, 30.3, 19.05, 5.405, 3.571, 7.407, 0]
+    bar [43.75, 61.11, 85.71, 78.12, 30, 35.29, 82.05, 58.33, 31.71, 78.38, 33.33, 42.11, 65.22, 69.44, 50]
 ```
+
+The best 15 of 24 models; all are in the table above.
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 494
+    height: 520
 ---
 xychart-beta horizontal
     title "bin_packing_1d, local: seconds per LLM call"
-    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
-    y-axis "seconds" 0 --> 182.5
-    bar [120.4, 86.3, 39.8, 13.1, 29, 53.7, 22.9, 165.9, 17.2, 17.9, 16.3, 17.1, 19.3, 35.2]
+    x-axis ["Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "gpt-oss:20b", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "underdog-saluki-27b:iq2-mix", "gemma4:26b-a4b-it-qat", "qwen3:30b-a3b-instruct-2507", "qwen3-coder:30b"]
+    y-axis "seconds" 0 --> 214.8
+    bar [106.1, 195.3, 120.4, 31.9, 86.3, 39.8, 13.1, 29, 53.7, 22.9, 165.9, 142.3, 138.6, 28.8, 40.9]
 ```
+
+The best 15 of 24 models; all are in the table above.
 
 ### Inference speed and memory
 
@@ -85,35 +101,49 @@ RAM is what Ollama reports for the loaded model (weights, context cache and buff
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 10.2 | 0 | 1655 | 45.4 | 17 | 22 | 592 | 0 |
 | ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 10.9 | 0 | 483 | 19.3 | 98 | 273 | 3003 | 0 |
 | gemma4:12b-it-qat (no-think) | 11.9B | 11.0 | 0 | 672 | 28.2 | 33 | 398 | 3180 | 0 |
+| underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 11.2 | 0 | 344 | 15.8 | 57 | 112 | 2077 | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 12.6 | 0 | 1349 | 42.3 | 15 | 25 | 507 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 12.6 | 0 | 1504 | 43.0 | 15 | 36 | 577 | 1 |
 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 13.0 | 0 | 1392 | 39.6 | 37 | 62 | 1212 | 0 |
+| gpt-oss:20b (no-think) | 20.9B | 13.9 | 0 | 1725 | 58.2 | 24 | 59 | 1493 | 1 |
+| gemma4:26b-a4b-it-qat (no-think) | 25.2B | 16.1 | 0 | 799 | 34.6 | 33 | 425 | 4748 | 1 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 19.9 | 0 | 203 | 8.2 | 184 | 373 | 1445 | 0 |
+| frob/sarvam:30b (no-think) | 32.2B | 21.2 | 0 | 1410 | 46.4 | 314 | 566 | 15373 | 2 |
+| glm-4.7-flash:latest (no-think) | 29.9B | 21.6 | 0 | 484 | 22.4 | 44 | 346 | 3278 | 2 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 30.5B | 23.0 | 0 | 642 | 29.9 | 98 | 168 | 2746 | 10 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 23.0 | 0 | 687 | 31.2 | 24 | 55 | 675 | 0 |
+| qwen3-coder:30b (no-think) | 30.5B | 23.0 | 0 | 646 | 29.1 | 39 | 56 | 979 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 32.1B | 24.9 | 0 | 709 | 26.6 | 140 | 984 | 1647 | 1 |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 494
+    height: 520
 ---
 xychart-beta horizontal
     title "bin_packing_1d, local: generation speed (tokens/s)"
-    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
+    x-axis ["Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "gpt-oss:20b", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "underdog-saluki-27b:iq2-mix", "gemma4:26b-a4b-it-qat", "qwen3:30b-a3b-instruct-2507", "qwen3-coder:30b"]
     y-axis "tokens/s" 0 --> 118
-    bar [28.2, 100.2, 57.6, 107.3, 49.7, 37.3, 76, 19.3, 45.4, 73.5, 42.3, 46, 43, 39.6]
+    bar [29.9, 8.2, 28.2, 58.2, 100.2, 57.6, 107.3, 49.7, 37.3, 76, 19.3, 15.8, 34.6, 31.2, 29.1]
 ```
+
+The best 15 of 24 models; all are in the table above.
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 494
+    height: 520
 ---
 xychart-beta horizontal
     title "bin_packing_1d, local: model memory (GB)"
-    x-axis ["gemma4:12b-it-qat", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "YandexGPT-5-Lite-8B-instruct", "nemotron-3-nano:4b", "apertus-v1.5-8b-text", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "llm-jp-4-8b-omega"]
-    y-axis "GB" 0 --> 14.3
-    bar [11, 1.6, 4.8, 0.8, 4.8, 9.4, 2.1, 10.9, 10.2, 3.9, 12.6, 6.6, 12.6, 13]
+    x-axis ["Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "gpt-oss:20b", "LFM3-1.7B", "frognano-4b-2609", "gemma4:e2b", "gemma4:e4b-it-qat", "qwen3.5", "gemma4", "ternary-bonsai-2.5:27b", "underdog-saluki-27b:iq2-mix", "gemma4:26b-a4b-it-qat", "qwen3:30b-a3b-instruct-2507", "qwen3-coder:30b"]
+    y-axis "GB" 0 --> 25.3
+    bar [23, 19.9, 11, 13.9, 1.6, 4.8, 0.8, 4.8, 9.4, 2.1, 10.9, 11.2, 16.1, 23, 23]
 ```
+
+The best 15 of 24 models; all are in the table above.
 
 ### Quality against speed
 
@@ -125,23 +155,28 @@ config:
   xyChart:
     width: 760
     height: 500
+    xAxis:
+      scale: log
     showLegend: true
     legendPosition: bottom
 ---
 xychart-beta
     title "bin_packing_1d, local: quality against speed"
-    x-axis "generation speed, tokens/s (linear scale), faster to the right" 0 --> 120
+    x-axis "generation speed, tokens/s (log scale), faster to the right" 6.31 --> 139
     y-axis "share of the best mean gain (%), better upwards" 0 --> 110
-    line {step: pre, marker: none, color: "#7b6cff"} [(28.2, 100), (107, 98.4)]
-    scatter "other models" {color: "#9aa0b8"} [(100, 98.4, "LFM3-1.7B"), (76, 98.4, "gemma4"), (57.6, 98.4, "frognano-4b-2609"), (49.7, 98.4, "gemma4:e4b-it-qat"), (37.3, 98.4, "qwen3.5"), (19.3, 98.4, "ternary-bonsai-2.5:27b"), (45.4, 1.8, "YandexGPT-5-Lite-8B-ins…"), (73.5, 1, "nemotron-3-nano:4b"), (42.3, 1, "apertus-v1.5-8b-text"), (46, 0, "qwen2.5-coder:7b"), (43, 0, "apertus:8b-instruct-2509"), (39.6, 0, "llm-jp-4-8b-omega")]
-    scatter "Pareto front" {color: "#7b6cff"} [(28.2, 100, !"gemma4:12b-it-qat"), (107, 98.4, !"gemma4:e2b")]
+    line {step: pre, marker: none, color: "#7b6cff"} [(29.9, 100), (107, 98.2)]
+    scatter "other models" {color: "#9aa0b8"} [(8.2, 100, "qwen3.6:27b-coding-mtp"), (28.2, 99.8, "gemma4:12b-it-qat"), (58.2, 98.6, "gpt-oss:20b"), (100, 98.2, "LFM3-1.7B"), (76, 98.2, "gemma4"), (57.6, 98.2, "frognano-4b-2609"), (49.7, 98.2, "gemma4:e4b-it-qat"), (46.4, 98.2, "sarvam:30b"), (37.3, 98.2, "qwen3.5"), (34.6, 98.2, "gemma4:26b-a4b-it-qat"), (31.2, 98.2, "qwen3:30b-a3b-instruct…"), (29.1, 98.2, "qwen3-coder:30b"), (26.6, 98.2, "llm-jp-4.1-32b-a3b-thin…"), (22.4, 98.2, "glm-4.7-flash"), (19.3, 98.2, "ternary-bonsai-2.5:27b"), (15.8, 98.2, "underdog-saluki-27b"), (45.4, 1.8, "YandexGPT-5-Lite-8B-ins…"), (73.5, 1, "nemotron-3-nano:4b"), (42.3, 1, "apertus-v1.5-8b-text"), (46, 0, "qwen2.5-coder:7b"), (43, 0, "apertus:8b-instruct-2509"), (39.6, 0, "llm-jp-4-8b-omega")]
+    scatter "Pareto front" {color: "#7b6cff"} [(29.9, 100, !"Qwen3-Swallow-30B-A3B-R…"), (107, 98.2, !"gemma4:e2b")]
 ```
 
 ### Best score over time
 
 | Model | 15 min | 30 min | 45 min | 60 min |
 |---|--:|--:|--:|--:|
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 0.95128 | 0.95343 | 0.95343 | 0.95416 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 0.95128 | 0.95304 | 0.9541 | 0.9541 |
 | gemma4:12b-it-qat (no-think) | 0.95304 | 0.95304 | 0.95376 | 0.95376 |
+| gpt-oss:20b (no-think) | 0.95199 | 0.95199 | 0.95199 | 0.95199 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | richardyoung/frognano-4b-2609:latest (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | gemma4:e2b (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
@@ -149,6 +184,13 @@ xychart-beta
 | qwen3.5:latest (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | gemma4:latest (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | ternary-bonsai-2.5:27b-q2_0 (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| underdog-saluki-27b:iq2-mix (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| gemma4:26b-a4b-it-qat (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| qwen3-coder:30b (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| glm-4.7-flash:latest (no-think) | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| frob/sarvam:30b (no-think) | 0.79426 | 0.95128 | 0.95128 | 0.95128 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 0.79426 | 0.79426 | 0.79426 | 0.95128 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 0.79711 | 0.79711 | 0.79711 | 0.79711 |
 | nemotron-3-nano:4b (no-think) | 0.79587 | 0.79587 | 0.79587 | 0.79587 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0.79587 | 0.79587 | 0.79587 | 0.79587 |
@@ -158,26 +200,39 @@ xychart-beta
 
 ### Outcome of the LLM answers
 
-| Model | duplicate | edit error | invalid | llm error | ok | timeout |
-|---|--:|--:|--:|--:|--:|--:|
-| gemma4:12b-it-qat (no-think) | 0 | 2 | 2 | 0 | 24 | 0 |
-| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0 | 9 | 4 | 15 | 12 | 0 |
-| richardyoung/frognano-4b-2609:latest (no-think) | 0 | 7 | 9 | 5 | 12 | 1 |
-| gemma4:e2b (no-think) | 3 | 0 | 4 | 0 | 32 | 0 |
-| gemma4:e4b-it-qat (no-think) | 1 | 3 | 11 | 0 | 21 | 0 |
-| qwen3.5:latest (no-think) | 9 | 3 | 12 | 3 | 13 | 1 |
-| gemma4:latest (no-think) | 2 | 3 | 2 | 0 | 29 | 1 |
-| ternary-bonsai-2.5:27b-q2_0 (no-think) | 3 | 8 | 3 | 0 | 7 | 0 |
-| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 7 | 0 | 16 | 0 | 10 | 0 |
-| nemotron-3-nano:4b (no-think) | 0 | 23 | 10 | 1 | 8 | 0 |
-| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 2 | 23 | 9 | 0 | 2 | 1 |
-| qwen2.5-coder:7b (no-think) | 3 | 0 | 23 | 0 | 1 | 1 |
-| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 4 | 9 | 11 | 1 | 2 | 0 |
-| llm-jp-4-8b-omega:q4_k_m (no-think) | 0 | 11 | 17 | 0 | 0 | 0 |
+| Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 0 | 2 | 6 | 10 | 14 | 0 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 2 | 1 | 4 | 0 | 11 | 0 | 0 |
+| gemma4:12b-it-qat (no-think) | 0 | 2 | 2 | 0 | 24 | 0 | 0 |
+| gpt-oss:20b (no-think) | 1 | 2 | 3 | 1 | 25 | 0 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0 | 9 | 4 | 15 | 12 | 0 | 0 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 0 | 7 | 9 | 5 | 12 | 0 | 1 |
+| gemma4:e2b (no-think) | 3 | 0 | 4 | 0 | 32 | 0 | 0 |
+| gemma4:e4b-it-qat (no-think) | 1 | 3 | 11 | 0 | 21 | 0 | 0 |
+| qwen3.5:latest (no-think) | 9 | 3 | 12 | 3 | 13 | 0 | 1 |
+| gemma4:latest (no-think) | 2 | 3 | 2 | 0 | 29 | 0 | 1 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 3 | 8 | 3 | 0 | 7 | 0 | 0 |
+| underdog-saluki-27b:iq2-mix (no-think) | 1 | 4 | 6 | 0 | 8 | 0 | 0 |
+| gemma4:26b-a4b-it-qat (no-think) | 0 | 7 | 0 | 1 | 15 | 0 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 3 | 2 | 5 | 0 | 25 | 1 | 0 |
+| qwen3-coder:30b (no-think) | 10 | 0 | 5 | 0 | 15 | 0 | 0 |
+| glm-4.7-flash:latest (no-think) | 0 | 2 | 7 | 2 | 13 | 0 | 0 |
+| frob/sarvam:30b (no-think) | 0 | 3 | 0 | 2 | 5 | 0 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 0 | 2 | 2 | 4 | 1 | 0 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 7 | 0 | 16 | 0 | 10 | 0 | 0 |
+| nemotron-3-nano:4b (no-think) | 0 | 23 | 10 | 1 | 8 | 0 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 2 | 23 | 9 | 0 | 2 | 0 | 1 |
+| qwen2.5-coder:7b (no-think) | 3 | 0 | 23 | 0 | 1 | 0 | 1 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 4 | 9 | 11 | 1 | 2 | 0 | 0 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 0 | 11 | 17 | 0 | 0 | 0 | 0 |
 
 ### Best idea per model
 
+- **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)**: Replace the First‑Fit decreasing placement with Best‑Fit decreasing (select the currently opened bin with the smallest remaining capacity that still fits each item), which …
+- **qwen3.6:27b-coding-mtp-q4_K_M (no-think)**: tuned LOCAL_SEARCH_TIME_FRACTION=0.8, MERGE_ATTEMPT_LIMIT=7, SWAP_ITERATIONS=94 on top of: Implement a multi-phase local search that attempts to reduce bin count by merging …
 - **gemma4:12b-it-qat (no-think)**: Improve the score by implementing a "Best Fit Decreasing" (BFD) approach with a slightly larger noise for randomized restarts and adding a fast local search that attempts to empty …
+- **gpt-oss:20b (no-think)**: tuned MAX_SWAPS=3000 on top of: Add a deterministic bin‑merge pass after swaps to combine any two bins whose total load fits in one bin, reducing bin count while staying fast.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think)**: edit: CAPACITY = 1000 # bin capacity / N_INSTANCE_1 = 300 # first instance size count
 - **richardyoung/frognano-4b-2609:latest (no-think)**: Switch from Next Fit to First Fit Decreasing (FFD) by sorting items descending before packing, then use a Best Fit Decreasing fill for each item. This leverages the proven ~5% …
 - **gemma4:e2b (no-think)**: Implement a Best Fit Decreasing (BFD) heuristic instead of First Fit Decreasing (FFD) to potentially reduce the number of bins by trying to fill existing bins more effectively.
@@ -185,6 +240,13 @@ xychart-beta
 - **qwen3.5:latest (no-think)**: Replace the inefficient Next-Fit heuristic with Best-Fit-Decreasing (BFD), which sorts items by decreasing size before packing to improve bin utilization.
 - **gemma4:latest (no-think)**: Implement First Fit Decreasing (FFD) by sorting items by decreasing size before applying the First Fit heuristic to achieve better packing.
 - **ternary-bonsai-2.5:27b-q2_0 (no-think)**: Replace next-fit with a strong FFD baseline followed by a time-bounded local search that empties the least-filled bin and re-inserts/swaps its items into other bins, accepting …
+- **underdog-saluki-27b:iq2-mix (no-think)**: Replace the next-fit heuristic with First Fit Decreasing (FFD), which sorts items by decreasing size and places each in the first bin with enough remaining capacity, a known …
+- **gemma4:26b-a4b-it-qat (no-think)**: Implement First Fit Decreasing (FFD) to improve initial bin utilization.
+- **qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)**: Replace next-fit with First-Fit Decreasing (FFD) to improve bin utilization by sorting items in descending order and placing each item in the first bin that can accommodate it …
+- **qwen3-coder:30b (no-think)**: Replace the naive next-fit heuristic with first-fit decreasing (FFD) which sorts items by size and applies first-fit, a well-known improvement that should significantly reduce bin …
+- **glm-4.7-flash:latest (no-think)**: Improve the initial next-fit algorithm by sorting items in decreasing size, which is known to significantly reduce the number of bins by placing large items first and allowing …
+- **frob/sarvam:30b (no-think)**: Sort items by decreasing size and use first-fit.
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)**: Replace the naïve Next‑Fit with a First‑Fit‑Decreasing construction (sorting items descending) and follow it with a fast bin‑merging pass; this removes many partially filled bins …
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)**: Use a modified best-fit algorithm to improve the packing by considering the remaining items and filling bins more efficiently, which should reduce the number of bins used.
 - **nemotron-3-nano:4b (no-think)**: Replace next-fit with best-fit decreasing to better utilize remaining bin capacity and reduce unused space, improving pack count efficiency.
 - **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)**: Replace the naive next-fit algorithm with a best-fit decreasing heuristic that sorts items by size and packs them using best-fit decreasing to reduce bins closer to the lower …
@@ -202,6 +264,7 @@ Free OpenRouter models; times include the network and the provider's queue.
 | nvidia/nemotron-3.5-super-vl:free (no-think) |  | 0.79426 | **0.97293** | ×1.22 | 87 | 35 | 62% | 5 | 35.9 | 51.5 | no progress |
 | nvidia/nemotron-3.5-lightning:free (no-think) |  | 0.79426 | **0.96659** | ×1.22 | 68 | 51 | 35% | 5 | 46.3 | 60.0 | time limit |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) |  | 0.79426 | **0.95128** | ×1.20 | 51 | 36 | 41% | 1 | 4.4 | 30.7 | no progress |
+| baidu/ernie-5.5-flash-preview:free (no-think) |  | | | | | | | | | | failed: all 5 model requests failed: baidu/ernie-5.5-flash-preview:f |
 
 ```mermaid
 ---

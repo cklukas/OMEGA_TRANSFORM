@@ -1,0 +1,392 @@
+{
+ "schema": 5,
+ "example": "circles_in_circle_21",
+ "model": "nemotron-3-nano:4b",
+ "variant": "no-think",
+ "model_size_gb": 2.8,
+ "model_params": "4.0B",
+ "started": "2026-12-03T15:59:14",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 23.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 3.571342887641704,
+ "improvement": 1.1198783169532733,
+ "llm_calls": 61,
+ "mean_llm_seconds": 21.9,
+ "attempts": 61,
+ "ok": 8,
+ "statuses": {
+  "edit_error": 32,
+  "invalid": 20,
+  "ok": 8,
+  "llm_error": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 2,
+ "minutes_to_best": 17.07,
+ "best_idea": "Increase the sum of radii by removing the tiny shrink factor, allowing each circle to reach its maximal feasible radius without further reduction.",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625
+  ],
+  [
+   11.56,
+   3.5713428876238473
+  ],
+  [
+   17.07,
+   3.571342887641704
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.22,
+   "score": 3.189045482498106,
+   "model": "nemotron-3-nano:4b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Reducing the tiny penalty from 1e\u201112 to 5e\u201112 lets the radii approach the true minimum allowed without losing feasibility, slightly increasing the total sum."
+  },
+  {
+   "minutes": 11.56,
+   "score": 3.5713428876238473,
+   "model": "nemotron-3-nano:4b",
+   "mode": "restart/rewrite/bold",
+   "status": "ok",
+   "idea": "Use a greedy radius assignment based on binary search per circle to maximize the sum while keeping all constraints satisfied, which can increase the total sum compared to a uniform radius."
+  },
+  {
+   "minutes": 17.07,
+   "score": 3.571342887641704,
+   "model": "nemotron-3-nano:4b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Increase the sum of radii by removing the tiny shrink factor, allowing each circle to reach its maximal feasible radius without further reduction."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,24 @@\n import math\n \n # OMEGA-BLOCK-START\n-def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n+def construct(n=21):  # noqa; docstring fine\n+    \"\"\"Return a list of n circles (x, y, r) inside the unit circle without overlaps, with radii determined optimally for the given centers.\"\"\"\n     centers = [(0.0, 0.0)]\n     for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+        centers += [(ring * math.cos(2 * math.pi * k / count), ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+    r = [0.0] * n\n+    for i in range(n):\n+        max_from_wall = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+        max_from_overlap = float('inf')\n+        for j in range(n):\n+            if i == j:\n+                continue\n+            d = math.dist(centers[i], centers[j])\n+            max_from_overlap = min(max_from_overlap, d / 2.0)\n+        r[i] = min(max_from_wall, max_from_overlap)\n+        r[i] *= UNSCHRINK\n+    return [(centers[i][0], centers[i][1], r[i]) for i in range(n)]\n+UNSCHRINK = 1.0\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.175
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.179487
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.179487
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.179487
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.179487
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.179487
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.179487
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.179487
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.179487
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.179487
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.179487
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.179487
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.179487
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.179487
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 3.9,
+ "model_gpu_memory_gb": 3.9,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 14.0,
+ "p90_call_seconds": 45.4,
+ "prompt_tokens_per_s": 1771.3,
+ "gen_tokens_per_s": 77.2,
+ "mean_prompt_tokens": 2885,
+ "mean_gen_tokens": 1413,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 31,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 2.28,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.09,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 10.57,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 11.56,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 14.21,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 17.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 20.19,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}
