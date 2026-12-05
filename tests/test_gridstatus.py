@@ -85,7 +85,7 @@ gpu_gb = 96
         self.assertIn("Runs: 2 of 9 done", text)
         self.assertIn("Pace: mac 30 min/run (2 runs)", text)
         self.assertIn("small: 2/3 examples done; ~30 min left", text)
-        self.assertIn("no GPU free, 7 tries", text)
+        self.assertIn("no GPU free, asked 7x", text)
         self.assertIn("COSTS (rented hosts)", text)
         self.assertIn("this month     0.0 (no monthly unit limit)", text)
         self.assertIn("running now    nothing", text)

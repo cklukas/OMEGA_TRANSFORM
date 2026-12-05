@@ -55,7 +55,17 @@ for p in glob.glob(os.path.join(out, "logs", "lane-*.log")):
                   "answers": len(its), "started": stamp.group(1) if stamp else None,
                   "ended": bool(re.search(r"\n  -> \S+\.json:", run)),
                   "idle_s": round(time.time() - os.path.getmtime(p))})
-print(json.dumps({"lanes": lanes, "now": time.strftime("%Y%m%d-%H%M%S")}))
+left_out = []
+try:
+    with open(os.path.join(out, "remote-bench.log"), encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = re.match(r"(?:not available here, left out|pull failed, left out): (\S+)", line)
+            if m:
+                left_out.append(m.group(1))
+except OSError:
+    pass
+print(json.dumps({"lanes": lanes, "left_out": left_out,
+                  "now": time.strftime("%Y%m%d-%H%M%S")}))
 '''
 
 
@@ -260,10 +270,13 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                 f" of its own budget {h.budget:g}" if h.budget is not None else "")
             if hs.get("unavailable_until", 0) > now:
                 cond += ", no GPU free"
-            if hs.get("tries"):
-                cond += f", {hs['tries']} tries"
-            if hs.get("last_try"):
-                cond += f", last {time.strftime('%H:%M', time.localtime(hs['last_try']))}"
+            since = H.session_open(h)
+            if since:
+                cond += f", running since {time.strftime('%H:%M', time.localtime(since))}"
+            elif hs.get("tries"):
+                cond += (f", asked {hs['tries']}x" + (
+                    f", last {time.strftime('%H:%M', time.localtime(hs['last_try']))}"
+                    if hs.get("last_try") else ""))
         if hs.get("broken"):
             cond = "BLOCKED: " + hs["broken"]
         jobs = [(j, v) for j, v in running if v["host"] == name]
@@ -279,14 +292,20 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                 except (H.HostError, OSError, ValueError, subprocess.TimeoutExpired) as e:
                     prog = {"error": str(e)[:80]}
             lanes = {ln["model"]: ln for ln in prog.get("lanes", [])}
-            job_eta = 0.0
+            left_out = set(prog.get("left_out", []))
+            names = [state["example_names"][e] for e in info["examples"]]
+            active = [m for m in info["models"] if m in lanes and not lanes[m]["ended"]]
+            work = 0.0  # minutes of work left in this job, all its models
             for m in info["models"]:
-                names = [state["example_names"][e] for e in info["examples"]]
                 n_ok = sum((m, x) in done for x in names)
                 remaining = len(names) - n_ok
                 ln = lanes.get(m)
                 per_run = pace.minutes(label_of.get(name, ""), m)
                 line = f"      {m}: {n_ok}/{len(names)} examples done"
+                if m in left_out:
+                    out.append(line + "; NOT RUN in this job (not available or no room on "
+                               "the host's disk): it goes back to the queue")
+                    continue
                 rest = remaining * per_run
                 if ln and not ln["ended"] and remaining:
                     age = stamp_age_minutes(ln.get("started"), prog.get("now"))
@@ -296,10 +315,28 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                         # the current run: what a run usually takes here, less its time so far
                         # (at least a few minutes: it is still going)
                         rest = max(5.0, per_run - age) + (remaining - 1) * per_run
-                job_eta = max(job_eta, rest)
-                if remaining:
-                    line += f"; ~{fmt_dur(rest)} left (~{fmt_at(now, rest)})"
+                    line += f"; ~{fmt_dur(rest)} left"
+                elif remaining and live and not prog.get("error"):
+                    line += "; waiting for a free lane (GPU memory)"
+                elif remaining:
+                    line += f"; ~{fmt_dur(rest)} left"
+                work += rest if remaining else 0.0
                 out.append(line)
+            if live and not prog.get("error"):
+                # Lanes run side by side as far as memory allows; the models waiting start as
+                # lanes end. With as many lanes as run now, the job needs about this long:
+                job_eta = work / max(1, len(active))
+                end_line = f"      job: ~{fmt_dur(job_eta)} left (~{fmt_at(now, job_eta)})"
+                if not h.free and h.max_hours is not None:
+                    started_at = H.session_open(h) or info.get("started", now)
+                    limit_at = started_at + h.max_hours * 3600
+                    if now + job_eta * 60 > limit_at:
+                        end_line += (f"; but the session limit of {h.max_hours:g} h ends new "
+                                     f"runs at {time.strftime('%a %H:%M', time.localtime(limit_at))}"
+                                     ": what is left then goes back to the queue")
+                out.append(end_line)
+            else:
+                job_eta = work
             if prog.get("error"):
                 out.append(f"      (progress not available: {prog['error']})")
             if h.free:
