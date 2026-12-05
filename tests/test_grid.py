@@ -26,6 +26,7 @@ class FakeWorld:
         self.downs: list[str] = []
         self.checks: dict[str, dict] = {}
         self.unavailable: set[str] = set()
+        self.done_code: dict[str, str] = {}
 
     def probe(self, host):
         p = self.probes.get(host.name, RuntimeError("no answer"))
@@ -41,9 +42,11 @@ class FakeWorld:
         return self.jobs.get(job, "lost")
 
     def sync(self, host, job, dest, keep, log=print):
+        keep.mkdir(parents=True, exist_ok=True)
         if job in self.checks:
-            keep.mkdir(parents=True, exist_ok=True)
             (keep / "model-check.json").write_text(json.dumps(self.checks[job]))
+        if self.jobs.get(job) == "done":
+            (keep / "DONE").write_text(self.done_code.get(job, "0"))
         return []
 
     def up(self, host, log=print, tries=6):
@@ -194,6 +197,22 @@ gpu_gb = 96
         self.now += 7 * 3600
         self.dispatcher().tick()
         self.assertIn("l4", w.ups)  # mid (15 GB when installed) fits the cheapest
+
+    def test_a_failing_job_is_not_retried_without_end(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        w.probes["win"] = RuntimeError("off")
+        self.state["models"] = ["small"]
+        for _ in range(grid.FAILURES_ALLOWED):
+            self.dispatcher().tick()
+            job = self.job_of("small")
+            w.checks[job] = {"models": [{"model": "small", "verdict": "ok"}]}
+            w.done_code[job] = "2"
+            w.jobs[job] = "done"
+            self.now += 600
+        self.dispatcher().tick()
+        self.assertIn("2 failed jobs", self.state["unsuitable"]["mac"]["small"])
+        self.assertEqual(len([h for h, _ in w.started if h == "mac"]), grid.FAILURES_ALLOWED)
 
     def test_a_rented_host_is_stopped_when_its_job_ends(self):
         w = self.world

@@ -45,6 +45,7 @@ DOWN_IGNORED_HOURS = 6.0    # a free host down this long no longer holds models 
 RETRY_MINUTES = 5.0         # a rented host without capacity now is asked again after this
 FAILED_MINUTES = 30.0       # ... and one whose start failed otherwise
 MEASURED_MARGIN_GB = 0.5
+FAILURES_ALLOWED = 2        # failed jobs of a model on a host before it counts as unsuitable
 
 
 def grid_dir() -> Path:
@@ -345,16 +346,30 @@ class Dispatcher:
                         json.loads(check.read_text(encoding="utf-8")).get("models", [])}
         except (OSError, ValueError):
             pass
+        try:
+            exit_code = int((keep_dir(job) / "DONE").read_text().strip() or 1)
+        except (OSError, ValueError):
+            exit_code = None
         bad = self.unsuitable(info["host"])
+        failures = self.state.setdefault("failures", {}).setdefault(info["host"], {})
         for m in info["models"]:
             v = verdicts.get(m)
             if v is not None and v.get("verdict") != "ok":
                 bad[m] = f"{v.get('verdict')}: {v.get('reason', '')}"[:200]
-                self.log(f"{info['host']}: {m} is unsuitable there ({bad[m]}); "
-                         "it goes to another host")
             elif v is None and how == "done":
                 bad[m] = "not available there (not installed, pull failed or no sandbox)"
-        self.log(f"{info['host']}: job {job} {how}")
+            elif how != "done" or exit_code != 0:
+                # The job failed for another reason (an error, a lost host): try again,
+                # but not without end.
+                failures[m] = failures.get(m, 0) + 1
+                if failures[m] >= FAILURES_ALLOWED:
+                    bad[m] = (f"{failures[m]} failed jobs (last: {how}, exit {exit_code}; "
+                              f"see {keep_dir(job)}/remote-bench.log)")
+            if m in bad:
+                self.log(f"{info['host']}: {m} is unsuitable there ({bad[m]}); "
+                         "it goes to another host")
+        self.log(f"{info['host']}: job {job} {how}"
+                 + (f" (exit {exit_code})" if exit_code else ""))
 
     def watch_jobs(self) -> None:
         for job, info in self.running():

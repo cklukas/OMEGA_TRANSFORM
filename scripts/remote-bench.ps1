@@ -7,6 +7,7 @@
 # further `omega bench` options, PATH additions (e.g. LLVM for the C++ examples)
 # and environment variables. It writes PID while it runs and DONE (the exit code)
 # at the end; STOP lets the running runs finish and starts no new ones.
+# (Windows PowerShell 5 drops empty arguments to programs: write `--option=`, not `--option ''`.)
 param([Parameter(Mandatory = $true)][string]$Job)
 $ErrorActionPreference = 'Continue'
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -46,7 +47,7 @@ try {
   & $py -u -m omega_transform bench --parallel --base-url $base --models @ready `
     --examples @($spec.examples) --feasible (Join-Path $out 'model-check.json') `
     --max-size-gb 1000 --reserve-gb $spec.reserve_gb --out (Join-Path $out 'results') `
-    --runs (Join-Path $out 'runs') --report '' --lane-logs (Join-Path $out 'logs') `
+    --runs (Join-Path $out 'runs') '--report=' --lane-logs (Join-Path $out 'logs') `
     --stop-file (Join-Path $out 'STOP') --skip-existing @extra
   $code = $LASTEXITCODE
   "== $(Get-Date -Format s) finished ($code)"

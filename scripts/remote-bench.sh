@@ -58,6 +58,6 @@ echo "== benchmark: ${#ready[@]} model(s) x ${#examples[@]} example(s)"
 "$PYTHON" -m omega_transform bench --parallel --base-url "$BASE" \
   --models "${ready[@]}" --examples "${examples[@]}" --feasible "$OUT/model-check.json" \
   --max-size-gb 1000 --reserve-gb "$reserve" --out "$OUT/results" --runs "$OUT/runs" \
-  --report "" --lane-logs "$OUT/logs" --stop-file "$OUT/STOP" --skip-existing ${args[@]+"${args[@]}"}
+  --report= --lane-logs "$OUT/logs" --stop-file "$OUT/STOP" --skip-existing ${args[@]+"${args[@]}"}
 code=$?
 echo "== $(date -u +%FT%TZ) finished ($code)"
