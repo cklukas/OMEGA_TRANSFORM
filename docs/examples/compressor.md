@@ -71,4 +71,61 @@ def roundtrip(data: bytes) -> tuple[bytes, bytes]:
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gemma4:e4b-it-qat**, run locally with Ollama on 2026-12-05: a score of **26.8544** (×2.38 the starting program's 11.2861), reached after 52 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gemma4:e4b-it-qat produces (right):
+
+![compressor: the starting program's solution and the best one](../assets/examples/compressor.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 11.2861 | start | initial program |
+| 1 | 21.4570 | edit | Replace the standard zlib compression with LZMA compression utilizing `lzma.PRESET_EXTREME` for superior compression ratio on structured log data. |
+| 2 | 19.6626 | edit | Removing the explicit `preset=lzma.PRESET_EXTREME` argument and relying on the default maximum compression settings for `lzma.compress` as suggested by external benchmarks (`lzma -9e`) might yield a slightly higher compression ratio. |
+| 3 | 26.8544 | rewrite | Switch the underlying compression algorithm from LZMA to BZ2, as the evaluation metrics showed BZ2 achieving a significantly higher ratio (26.854) compared to LZMA (21.490) on this structured log data, suggesting BZ2 might be better suited for the specific … |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -10,6 +10,8 @@
+ import zlib
+ 
+ # OMEGA-BLOCK-START
++import bz2
++
+ def compress(data: bytes) -> bytes:
+     """Compress arbitrary bytes losslessly and return the compressed blob.
+ 
+@@ -19,14 +21,14 @@
+     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
+     Compress plus decompress of the main input must stay within 20 CPU seconds.
+ 
+-    Current method: plain zlib at level 1.
++    Current method: BZ2 compression at level 9.
+     """
+-    return zlib.compress(data, 1)
++    return bz2.compress(data, compresslevel=9)
+ 
+ 
+ def decompress(blob: bytes) -> bytes:
+     """Invert compress() exactly."""
+-    return zlib.decompress(blob)
++    return bz2.decompress(blob)
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/log_compressor.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gemma4:e4b-it-qat | 6.1 GB | 26.8544 | ×2.38 | 52 | 3 |

@@ -23,4 +23,83 @@ One run is a single sample of a random search: where a model ran more than once,
 the tables show the mean and ± its spread, and models whose ranges overlap share
 a rank (marked =).
 
-No benchmark results have been committed yet.
+## Overall ranking
+
+Per example, each run's gain over the starting program is divided by the best mean gain of any model there; a model's **score** is the mean of that share over the examples, each weighted equally (scores of different examples cannot be added up: a matrix multiply gains ×80, a route heuristic ×1.1). **Gain** is the geometric mean of its improvement factors, **best on** the examples where it came first. Models with results on fewer than three quarters of the examples follow without a rank. The ranking is also grouped [by developer](benchmarks/developers.md) and [by country](benchmarks/countries.md).
+
+| # | Model | Size | Released | Score | Gain (geo. mean) | Best on | Runs |
+|--:|---|--:|---|--:|--:|--:|--:|
+| 1 | gpt-oss:20b | 13.8 GB | 2025-08-04 | **100%** | ×1.32 | 3 of 3 | 3 |
+| 2 | gemma4:e4b-it-qat | 6.1 GB | 2026-03-02 | **92%** | ×1.30 | 0 of 3 | 3 |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "Score of each model (%)"
+    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
+    y-axis "% of the best result" 0 --> 110
+    bar [100, 92.16]
+```
+
+### Score against model size
+
+Each point is a local model: its download size against its score. The line joins the models that no smaller model beats (the Pareto front): the best score each size buys. Diamonds ran with reasoning; points without a label are in the table above. Cloud models have no size and are left out.
+
+```mermaid
+---
+config:
+  xyChart:
+    width: 760
+    height: 500
+    showLegend: true
+    legendPosition: bottom
+---
+xychart-beta
+    title "Score against model size"
+    x-axis "model size, GB (linear scale), smaller to the left" 0 --> 15
+    y-axis "score (%), better upwards" 0 --> 110
+    line {step: pre, marker: none, color: "#7b6cff"} [(6.1, 92.2), (13.8, 100)]
+    scatter "Pareto front" {color: "#7b6cff"} [(6.1, 92.2, !"gemma4:e4b-it-qat"), (13.8, 100, !"gpt-oss:20b")]
+```
+
+### Score per example
+
+Each model's share of the best result on every example, the numbers the score averages (hatched: all runs failed):
+
+```mermaid
+---
+config:
+  heatmap:
+    valueFormat: percent
+    decimals: 0
+    min: 0
+    max: 1
+    legendTitle: "Share of the best gain:"
+    failedLabel: "all runs failed (counts as 0%)"
+    emptyLabel: "not run"
+---
+heatmap-beta
+    title "All models: share of the best gain per example"
+    subtitle "Rows in ranking order; the last column is the overall share the ranking uses."
+    columns ["bin_packing_1d", "circle_packing_26", "circles_in_circle_21"]
+    summary "overall"
+    row "1" "gpt-oss:20b" [1, 1, 1] [1]
+    row "2" "gemma4:e4b-it-qat" [0.9889, 0.9469, 0.829] [0.9216]
+```
+
+## More pages
+
+| Page | What it shows |
+|---|---|
+| [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
+| [Models by country](benchmarks/countries.md) | the best model of each country |
+| [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
+| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 2 models: scores, answers and progress |
+| [circle_packing_26](benchmarks/circle_packing_26.md) | 2 models: scores, answers and progress |
+| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 2 models: scores, answers and progress |
+| [feature_engineering](benchmarks/feature_engineering.md) | 1 models: scores, answers and progress |
+| [log_compressor](benchmarks/log_compressor.md) | 1 models: scores, answers and progress |

@@ -4,4 +4,60 @@
 
 # circles_in_circle_21
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+2 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:20b | 13.8 GB | **4.05121** | ×1.27 | 99 | 59% | 76 | 208k | no progress |
+| gemma4:e4b-it-qat | 6.1 GB | **3.90376** | ×1.22 | 45 | 62% | 12 | 58k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "circles_in_circle_21: best score"
+    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
+    y-axis "score" 0 --> 4.456
+    bar [4.051, 3.904]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "circles_in_circle_21: valid answers (%)"
+    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
+    y-axis "% of answers" 0 --> 68.44
+    bar [58.59, 62.22]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:20b | 3.9302 | 4.02239 | 4.05121 | 4.05121 |
+| gemma4:e4b-it-qat | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 8 | 11 | 21 | 1 | 58 |
+| gemma4:e4b-it-qat | 5 | 2 | 10 | 0 | 28 |
+
+## Best idea per model
+
+- **gpt-oss:20b**: tuned R1_DEFAULT=0.428, R2_DEFAULT=0.807 on top of: Remove the unnecessary (R2‑R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 …
+- **gemma4:e4b-it-qat**: The current approach uses a single radius for all circles, which is suboptimal; I will modify the radius calculation to allow individual radii based on geometric constraints …

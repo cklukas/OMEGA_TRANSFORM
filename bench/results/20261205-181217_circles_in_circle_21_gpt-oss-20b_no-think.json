@@ -1,0 +1,467 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "gpt-oss:20b",
+ "variant": "no-think",
+ "model_size_gb": 13.8,
+ "model_params": "20.9B",
+ "started": "2026-12-05T18:12:18",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 73.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.051213442053888,
+ "improvement": 1.2703529831328109,
+ "llm_calls": 99,
+ "mean_llm_seconds": 42.7,
+ "attempts": 99,
+ "ok": 58,
+ "statuses": {
+  "ok": 58,
+  "invalid": 21,
+  "edit_error": 11,
+  "duplicate": 8,
+  "llm_error": 1
+ },
+ "sweeps": 30,
+ "sweep_variants": 347,
+ "improvements": 10,
+ "minutes_to_best": 45.05,
+ "answers_to_best": 76,
+ "best_idea": "tuned R1_DEFAULT=0.428, R2_DEFAULT=0.807 on top of: Remove the unnecessary (R2\u2011R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 and R2 around the pr",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   0.91,
+   3.59448357895056,
+   3
+  ],
+  [
+   2.96,
+   3.93020388246881,
+   11
+  ],
+  [
+   6.23,
+   3.9302038824727403,
+   23
+  ],
+  [
+   8.71,
+   3.95092988146118,
+   28
+  ],
+  [
+   11.86,
+   4.008806870732203,
+   34
+  ],
+  [
+   14.88,
+   4.022387022572223,
+   43
+  ],
+  [
+   21.5,
+   4.023687022572224,
+   57
+  ],
+  [
+   42.52,
+   4.030893627441627,
+   70
+  ],
+  [
+   42.52,
+   4.051213442049837,
+   70
+  ],
+  [
+   45.05,
+   4.051213442053888,
+   76
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 6.98,
+   "score": 3.9302038824727403,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Use two concentric rings with independently tuned radii and compute distinct circle sizes for each ring and a center circle, allowing each ring to reach its maximal size and improving the total radius sum."
+  },
+  {
+   "minutes": 11.86,
+   "score": 3.9302038824727403,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Make the number of inner ring circles a tunable constant so the sweep can explore 6\u20119 counts, potentially increasing the total radius sum."
+  },
+  {
+   "minutes": 11.86,
+   "score": 4.008806870732203,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned INNER_COUNT_DEFAULT=7, R1_DEFAULT=0.4159, R2_DEFAULT=0.8069 on top of: Make the number of inner ring circles a tunable constant so the sweep can explore 6\u20119 counts, potentially increasing the total radius sum."
+  },
+  {
+   "minutes": 45.05,
+   "score": 4.008806870732203,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Remove the unnecessary (R2\u2011R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 and R2 around the previously best values to explore slight improvements."
+  },
+  {
+   "minutes": 45.05,
+   "score": 4.051213442053888,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned R1_DEFAULT=0.428, R2_DEFAULT=0.807 on top of: Remove the unnecessary (R2\u2011R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 and R2 around the previously best values to explore slight improvements."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,45 @@\n import math\n \n # OMEGA-BLOCK-START\n-def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n+# Tunable ring radii\n+R1_DEFAULT = 0.428\n+R2_DEFAULT = 0.807\n+INNER_COUNT_DEFAULT = 7\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n+def construct(n=21, R1=R1_DEFAULT, R2=R2_DEFAULT, inner_count=INNER_COUNT_DEFAULT):\n+    \"\"\"Pack 21 circles using two concentric rings with separate radii.\"\"\"\n+    # Circle counts\n+    inner_count = inner_count\n+    outer_count = n - 1 - inner_count  # exclude center\n+\n+    # Maximal radius for inner ring circles \u2013 use chord and wall limits only\n+    r1 = min(1.0 - R1, R1 * math.sin(math.pi / inner_count))\n+\n+    # Maximal radius for outer ring circles \u2013 use chord and wall limits only\n+    r2 = min(1.0 - R2, R2 * math.sin(math.pi / outer_count))\n+\n+    # Center circle radius limited by gaps to both rings\n+    r0 = min(R1 - r1, R2 - r2)\n+\n+    # Build centers\n     centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    for k in range(inner_count):\n+        theta = 2 * math.pi * k / inner_count\n+        centers.append((R1 * math.cos(theta), R1 * math.sin(theta)))\n+    for k in range(outer_count):\n+        theta = 2 * math.pi * k / outer_count\n+        centers.append((R2 * math.cos(theta), R2 * math.sin(theta)))\n+\n+    # Assign radii to circles\n+    circles = []\n+    for x, y in centers:\n+        if (x, y) == (0.0, 0.0):\n+            circles.append((x, y, r0))\n+        elif math.isclose(math.hypot(x, y), R1, rel_tol=1e-9):\n+            circles.append((x, y, r1))\n+        else:\n+            circles.append((x, y, r2))\n+    return circles\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.242298
+   ],
+   [
+    0.428,
+    0.0,
+    0.185702
+   ],
+   [
+    0.266854,
+    0.334624,
+    0.185702
+   ],
+   [
+    -0.095239,
+    0.417269,
+    0.185702
+   ],
+   [
+    -0.385615,
+    0.185702,
+    0.185702
+   ],
+   [
+    -0.385615,
+    -0.185702,
+    0.185702
+   ],
+   [
+    -0.095239,
+    -0.417269,
+    0.185702
+   ],
+   [
+    0.266854,
+    -0.334624,
+    0.185702
+   ],
+   [
+    0.807,
+    0.0,
+    0.193
+   ],
+   [
+    0.714563,
+    0.375032,
+    0.193
+   ],
+   [
+    0.458428,
+    0.664148,
+    0.193
+   ],
+   [
+    0.097273,
+    0.801116,
+    0.193
+   ],
+   [
+    -0.286166,
+    0.754558,
+    0.193
+   ],
+   [
+    -0.604048,
+    0.53514,
+    0.193
+   ],
+   [
+    -0.78355,
+    0.193128,
+    0.193
+   ],
+   [
+    -0.78355,
+    -0.193128,
+    0.193
+   ],
+   [
+    -0.604048,
+    -0.53514,
+    0.193
+   ],
+   [
+    -0.286166,
+    -0.754558,
+    0.193
+   ],
+   [
+    0.097273,
+    -0.801116,
+    0.193
+   ],
+   [
+    0.458428,
+    -0.664148,
+    0.193
+   ],
+   [
+    0.714563,
+    -0.375032,
+    0.193
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 13.9,
+ "model_gpu_memory_gb": 13.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 20.5,
+ "p90_call_seconds": 127.0,
+ "prompt_tokens_per_s": 1128.1,
+ "gen_tokens_per_s": 58.1,
+ "mean_prompt_tokens": 4763,
+ "mean_gen_tokens": 2118,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 207610,
+ "cost_usd": 0,
+ "think_calls": 29,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 7.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.71,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 21.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 29.18,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.23,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 42.52,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 47.13,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 57.24,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 59.47,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

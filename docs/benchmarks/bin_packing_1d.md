@@ -4,4 +4,60 @@
 
 # bin_packing_1d
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+2 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:20b | 13.8 GB | **0.95304** | ×1.20 | 55 | 62% | 20 | 73k | no progress |
+| gemma4:e4b-it-qat | 6.1 GB | **0.95128** | ×1.20 | 36 | 75% | 1 | 44k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "bin_packing_1d: best score"
+    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
+    y-axis "score" 0 --> 1.048
+    bar [0.953, 0.9513]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "bin_packing_1d: valid answers (%)"
+    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
+    y-axis "% of answers" 0 --> 82.5
+    bar [61.82, 75]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:20b | 0.95304 | 0.95304 | 0.95304 | 0.95304 |
+| gemma4:e4b-it-qat | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | ok | timeout |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 3 | 12 | 6 | 34 | 0 |
+| gemma4:e4b-it-qat | 0 | 0 | 7 | 27 | 2 |
+
+## Best idea per model
+
+- **gpt-oss:20b**: Add a post‑processing local improvement that moves items from lightly loaded bins into fuller ones, reducing the bin count while staying well within the time limit.
+- **gemma4:e4b-it-qat**: Implement First Fit Decreasing (FFD) by sorting items by size in decreasing order, which is known to perform much better than Next Fit.

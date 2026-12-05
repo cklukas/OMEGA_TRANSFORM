@@ -4,4 +4,56 @@
 
 # log_compressor
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+1 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:e4b-it-qat | 6.1 GB | **26.8544** | ×2.38 | 87 | 25% | 52 | 95k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "log_compressor: best score"
+    x-axis ["gemma4:e4b-it-qat"]
+    y-axis "score" 0 --> 29.54
+    bar [26.85]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "log_compressor: valid answers (%)"
+    x-axis ["gemma4:e4b-it-qat"]
+    y-axis "% of answers" 0 --> 27.82
+    bar [25.29]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gemma4:e4b-it-qat | 21.4570 | 21.4570 | 26.8544 | 26.8544 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gemma4:e4b-it-qat | 16 | 13 | 35 | 1 | 22 |
+
+## Best idea per model
+
+- **gemma4:e4b-it-qat**: Switch the underlying compression algorithm from LZMA to BZ2, as the evaluation metrics showed BZ2 achieving a significantly higher ratio (26.854) compared to LZMA (21.490) on …

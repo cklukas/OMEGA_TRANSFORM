@@ -65,9 +65,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **gemma4:e4b-it-qat**, run locally with Ollama on 2026-12-05: a score of **3.90376** (×1.22 the starting program's 3.18905), reached after 12 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gpt-oss:20b**, run locally with Ollama on 2026-12-05: a score of **4.05121** (×1.27 the starting program's 3.18905), reached after 76 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gemma4:e4b-it-qat produces (right):
+What the starting program produces (left) and what the best program by gpt-oss:20b produces (right):
 
 ![circles_in_circle: the starting program's solution and the best one](../assets/examples/circles_in_circle.svg)
 
@@ -78,9 +78,11 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 3.18905 | start | initial program |
-| 1 | 3.18905 | rewrite | The initial placement uses fixed radii for two rings, which is suboptimal; I will introduce a named constant for the ring radii and allow them to be optimized via a sweep. |
-| 2 | 3.64462 | parameter sweep | tuned C_R1=0.4, C_R2=0.8 on top of: The initial placement uses fixed radii for two rings, which is suboptimal; I will introduce a named constant for the ring radii and allow them to be optimized via a sweep. |
-| 3 | 3.90376 | edit | The current approach uses a single radius for all circles, which is suboptimal; I will modify the radius calculation to allow individual radii based on geometric constraints, mimicking the structure of Inspiration Program 1. |
+| 1 | 3.9302 | rewrite | Use two concentric rings with independently tuned radii and compute distinct circle sizes for each ring and a center circle, allowing each ring to reach its maximal size and improving the total radius sum. |
+| 2 | 3.9302 | edit | Make the number of inner ring circles a tunable constant so the sweep can explore 6‑9 counts, potentially increasing the total radius sum. |
+| 3 | 4.00881 | parameter sweep | tuned INNER_COUNT_DEFAULT=7, R1_DEFAULT=0.4159, R2_DEFAULT=0.8069 on top of: Make the number of inner ring circles a tunable constant so the sweep can explore 6‑9 counts, potentially increasing the total radius sum. |
+| 4 | 4.00881 | edit | Remove the unnecessary (R2‑R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 and R2 around the previously best values to explore slight improvements. |
+| 5 | 4.05121 | parameter sweep | tuned R1_DEFAULT=0.428, R2_DEFAULT=0.807 on top of: Remove the unnecessary (R2‑R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 and R2 around the previously best values to explore slight improvements. |
 
 ### The best program
 
@@ -89,46 +91,65 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -12,16 +12,36 @@
-     13 circles, all with the same radius: the largest one that keeps every pair
-     apart and every circle inside the container.
-     """
-+    C_R1 = 0.4  # Radius factor for the first ring
-+    C_R2 = 0.8  # Radius factor for the second ring
-+    
+@@ -4,24 +4,45 @@
+ import math
+ 
+ # OMEGA-BLOCK-START
+-def construct(n=21):
+-    """Return a list of n circles (x, y, r) inside the unit circle (center (0,0),
+-    radius 1) without overlaps.
++# Tunable ring radii
++R1_DEFAULT = 0.428
++R2_DEFAULT = 0.807
++INNER_COUNT_DEFAULT = 7
+ 
+-    This start places one circle at the center and two concentric rings of 7 and
+-    13 circles, all with the same radius: the largest one that keeps every pair
+-    apart and every circle inside the container.
+-    """
++def construct(n=21, R1=R1_DEFAULT, R2=R2_DEFAULT, inner_count=INNER_COUNT_DEFAULT):
++    """Pack 21 circles using two concentric rings with separate radii."""
++    # Circle counts
++    inner_count = inner_count
++    outer_count = n - 1 - inner_count  # exclude center
++
++    # Maximal radius for inner ring circles – use chord and wall limits only
++    r1 = min(1.0 - R1, R1 * math.sin(math.pi / inner_count))
++
++    # Maximal radius for outer ring circles – use chord and wall limits only
++    r2 = min(1.0 - R2, R2 * math.sin(math.pi / outer_count))
++
++    # Center circle radius limited by gaps to both rings
++    r0 = min(R1 - r1, R2 - r2)
++
++    # Build centers
      centers = [(0.0, 0.0)]
 -    for count, ring in ((7, 0.35), (n - 8, 0.75)):
-+    for count, ring in ((7, C_R1), (n - 8, C_R2)):
-         centers += [(ring * math.cos(2 * math.pi * k / count),
-                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]
-     r = min(1.0 - math.hypot(x, y) for x, y in centers)
+-        centers += [(ring * math.cos(2 * math.pi * k / count),
+-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]
+-    r = min(1.0 - math.hypot(x, y) for x, y in centers)
 -    for a in range(n):
 -        for b in range(a + 1, n):
 -            r = min(r, math.dist(centers[a], centers[b]) / 2)
 -    r *= 1 - 1e-12  # stay strictly feasible despite rounding
 -    return [(x, y, r) for x, y in centers]
-+    radii = [0.0] * n
-+    # 1. Constraint from container wall
-+    for i in range(n):
-+        x, y = centers[i]
-+        radii[i] = 1.0 - math.hypot(x, y)
++    for k in range(inner_count):
++        theta = 2 * math.pi * k / inner_count
++        centers.append((R1 * math.cos(theta), R1 * math.sin(theta)))
++    for k in range(outer_count):
++        theta = 2 * math.pi * k / outer_count
++        centers.append((R2 * math.cos(theta), R2 * math.sin(theta)))
 +
-+    # 2. Constraint from neighbors (Overlap)
-+    for i in range(n):
-+        for j in range(i + 1, n):
-+            x_i, y_i = centers[i]
-+            x_j, y_j = centers[j]
-+            dist = math.hypot(x_i - x_j, y_i - y_j)
-+            # The maximum radius for both i and j is constrained by half the distance
-+            radii[i] = min(radii[i], dist / 2.0)
-+            radii[j] = min(radii[j], dist / 2.0)
-+
-+    # Apply final safety margin
-+    final_r_margin = 1.0 - 1e-12
-+    final_radii = [(radii[i] * final_r_margin) for i in range(n)]
-+
-+    # Format output
-+    return [(centers[i][0], centers[i][1], final_radii[i]) for i in range(n)]
++    # Assign radii to circles
++    circles = []
++    for x, y in centers:
++        if (x, y) == (0.0, 0.0):
++            circles.append((x, y, r0))
++        elif math.isclose(math.hypot(x, y), R1, rel_tol=1e-9):
++            circles.append((x, y, r1))
++        else:
++            circles.append((x, y, r2))
++    return circles
  # OMEGA-BLOCK-END
 ```
 
@@ -138,4 +159,5 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 13.8 GB | 4.05121 | ×1.27 | 76 | 10 |
 | gemma4:e4b-it-qat | 6.1 GB | 3.90376 | ×1.22 | 12 | 3 |

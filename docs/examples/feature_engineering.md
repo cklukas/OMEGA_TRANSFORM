@@ -61,4 +61,70 @@ def features(row):
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gemma4:e4b-it-qat**, run locally with Ollama on 2026-12-05: a score of **0.772** (×1.24 the starting program's 0.623), reached after 60 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gemma4:e4b-it-qat produces (right):
+
+![feature_engineering: the starting program's solution and the best one](../assets/examples/feature_engineering.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 0.623 | start | initial program |
+| 1 | 0.761 | edit | Introduce interaction features between the standard-normal-like inputs ($x_1, x_2, x_6$) and the skewed/uniform inputs ($x_3, x_4, x_5$) to capture non-linear relationships in a linear feature space. |
+| 2 | 0.765 | edit | Incorporate the logarithmic transformation for the skewed input $x_3$ as suggested by previous attempts and the input distribution, as this is known to be effective for lognormal-like variables. |
+| 3 | 0.769 | edit | Introduce squared terms for $x_1, x_2, x_6$ as suggested by promising direction 1 in the lessons learned, to capture magnitude effects missed by linear interactions. |
+| 4 | 0.768 | edit | Introduce features based on combinations of the uniform variables $x_4$ and $x_5$, as they represent bounded, potentially related features that might capture simple interactions not covered by the existing features. |
+| 5 | 0.769 | rewrite | Introduce a three-way interaction feature $x_1 \cdot x_2 \cdot \log(x_3)$ to capture complex non-linear relationships suggested by the combination of the standard-normal-like inputs and the transformed skewed variable. |
+| 6 | invalid | edit | Introduce interaction features between the log-transformed skewed variable ($\log(x_3)$) and the squared terms of the standard-normal-like inputs ($x_1^2, x_2^2, x_6^2$) to capture more complex magnitude relationships. |
+| 7 | 0.772 | fix-up | Fix the NameError by replacing undefined variables `x1_sq`, `x2_sq`, and `x6_sq` with their computed values (`x1*x1`, `x2*x2`, `x6*x6`) to correctly implement the planned interaction features. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -21,5 +21,28 @@
+ 
+     Current method: the raw inputs.
+     """
+-    return list(row)
++    x1, x2, x3, x4, x5, x6 = row
++    features_list = [x1, x2, x3, x4, x5, x6]
++    # Interaction features: x_i * x_j
++    log_x3 = math.log(x3)
++    features_list.append(log_x3)
++    features_list.append(x1*x1)
++    features_list.append(x2*x2)
++    features_list.append(x6*x6)
++    features_list.append(x1 * x2)
++    features_list.append(x1 * log_x3)
++    features_list.append(x2 * x4)
++    features_list.append(log_x3 * x5)
++    # New interactions targeting magnitude effects
++    features_list.append(log_x3 * (x1*x1))
++    features_list.append(log_x3 * (x2*x2))
++    features_list.append(log_x3 * (x6*x6))
++    features_list.append(x4 * x5)
++    features_list.append(x4 / 2.0)
++    # Three-way interaction
++    features_list.append(x1 * x2 * log_x3)
++    # Sign features (useful for quadrant dependence)
++    features_list.append(math.copysign(1.0, x1 * x2))
++    features_list.append(math.copysign(1.0, x1 * log_x3))
++    return features_list
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/feature_engineering.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gemma4:e4b-it-qat | 6.1 GB | 0.772 | ×1.24 | 60 | 4 |

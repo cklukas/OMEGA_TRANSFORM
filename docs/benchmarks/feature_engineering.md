@@ -4,4 +4,56 @@
 
 # feature_engineering
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+1 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:e4b-it-qat | 6.1 GB | **0.772** | ×1.24 | 60 | 88% | 60 | 49k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "feature_engineering: best score"
+    x-axis ["gemma4:e4b-it-qat"]
+    y-axis "score" 0 --> 0.8492
+    bar [0.772]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "feature_engineering: valid answers (%)"
+    x-axis ["gemma4:e4b-it-qat"]
+    y-axis "% of answers" 0 --> 97.17
+    bar [88.33]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gemma4:e4b-it-qat | 0.769 | 0.769 | 0.772 | 0.772 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | ok |
+|---|--:|--:|--:|--:|
+| gemma4:e4b-it-qat | 3 | 2 | 2 | 53 |
+
+## Best idea per model
+
+- **gemma4:e4b-it-qat**: Fix the NameError by replacing undefined variables `x1_sq`, `x2_sq`, and `x6_sq` with their computed values (`x1*x1`, `x2*x2`, `x6*x6`) to correctly implement the planned …

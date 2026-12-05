@@ -4,4 +4,36 @@
 
 # Models by developer
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+The models of the [overall ranking](../benchmarks.md#overall-ranking), grouped by the company that develops them. A model's **share** is its gain over the starting program as a fraction of the best gain on each example, averaged over the examples (100% = the best model everywhere); released is the model's original publication on Hugging Face, or OpenRouter's listing date. See also [Models by country](countries.md).
+
+## Who develops which model
+
+Every benchmarked model and the company that develops it, which the comparisons below group by.
+
+| Developer | Local models (Ollama) | Cloud models (OpenRouter) |
+|---|---|---|
+| Google | gemma4:e4b-it-qat | – |
+| OpenAI | gpt-oss:20b | – |
+
+**About the developers** (as of October 2026; many of these companies and their open models are only a few years old):
+
+- **Google** (founded 1998, Mountain View, USA): Publishes the Gemma family as open-weight models since 2024, built from the research behind its larger proprietary models, from phone-sized to mid-sized models.
+- **OpenAI** (founded 2015, San Francisco, USA): Best known for ChatGPT and its proprietary GPT models; gpt-oss (August 2025, Apache 2.0) were its first open-weight language models since GPT-2 in 2019.
+
+## Ranking by developer
+
+The developer's best single model, the mean share over all its models, and the mean share when its best model is picked for each example separately (which favours developers with many models).
+
+| Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
+|---|--:|---|---|--:|--:|--:|
+| OpenAI | 1 | gpt-oss:20b | 2025-08-04 | **100%** | 100% | 100% |
+| Google | 1 | gemma4:e4b-it-qat | 2026-03-02 | **92%** | 92% | 92% |
+
+### Progress over time
+
+Each developer's ranked models by release date (the original publication on Hugging Face, or OpenRouter's listing date), with the share of the better of their two modes. Models are compared only within a size class (total parameters, under 15B, 15B and up), so that a newer but smaller model does not read as a step back; mixture-of-experts models use only part of their parameters per token. Variants of one release share its date. A chart is drawn where a developer has three or more release dates in one size class.
+
+| Developer | Size class | Released | Model | Parameters | Share |
+|---|---|---|---|--:|--:|
+| Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat | 7.5B | 92% |
+| OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 100% |

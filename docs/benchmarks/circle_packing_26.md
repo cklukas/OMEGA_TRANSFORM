@@ -4,4 +4,60 @@
 
 # circle_packing_26
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+2 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:20b | 13.8 GB | **2.27116** | ×1.52 | 121 | 50% | 108 | 108k | answer budget |
+| gemma4:e4b-it-qat | 6.1 GB | **2.22967** | ×1.50 | 109 | 52% | 77 | 137k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "circle_packing_26: best score"
+    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
+    y-axis "score" 0 --> 2.498
+    bar [2.271, 2.23]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "circle_packing_26: valid answers (%)"
+    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
+    y-axis "% of answers" 0 --> 57.52
+    bar [49.59, 52.29]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:20b | 1.82386 | 2.07826 | 2.10056 | 2.17089 |
+| gemma4:e4b-it-qat | 1.59634 | 1.62233 | 2.19345 | 2.22967 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 8 | 24 | 23 | 1 | 60 | 5 |
+| gemma4:e4b-it-qat | 6 | 15 | 31 | 0 | 57 | 0 |
+
+## Best idea per model
+
+- **gpt-oss:20b**: tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle’s center and radius …
+- **gemma4:e4b-it-qat**: tuned STAG_FACTOR=0.45 on top of: Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration …

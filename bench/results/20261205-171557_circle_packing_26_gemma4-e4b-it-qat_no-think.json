@@ -1,0 +1,534 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "gemma4:e4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 6.1,
+ "model_params": "7.5B",
+ "started": "2026-12-05T17:15:57",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 50.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.2296683300943343,
+ "improvement": 1.4963192837464507,
+ "llm_calls": 109,
+ "mean_llm_seconds": 27.1,
+ "attempts": 109,
+ "ok": 57,
+ "statuses": {
+  "ok": 57,
+  "invalid": 31,
+  "duplicate": 6,
+  "edit_error": 15
+ },
+ "sweeps": 16,
+ "sweep_variants": 96,
+ "improvements": 5,
+ "minutes_to_best": 31.28,
+ "answers_to_best": 77,
+ "best_idea": "tuned STAG_FACTOR=0.45 on top of: Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration before applying the ra",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.41,
+   1.4953706747061049,
+   2
+  ],
+  [
+   1.14,
+   1.5963368364094497,
+   8
+  ],
+  [
+   5.31,
+   1.622331754797362,
+   28
+  ],
+  [
+   20.24,
+   2.1934514394507385,
+   55
+  ],
+  [
+   31.28,
+   2.2296683300943343,
+   77
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.59,
+   "score": 1.4953706747061049,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the simple rectangular grid initialization with a hexagonal packing layout to achieve a denser initial configuration."
+  },
+  {
+   "minutes": 1.14,
+   "score": 1.5963368364094497,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Adjust the staggering offset in the hexagonal packing to better center the circles within the unit square boundaries."
+  },
+  {
+   "minutes": 5.31,
+   "score": 1.5963368364094497,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "best/rewrite/refine",
+   "status": "ok",
+   "idea": "Introduce a tunable parameter for the hexagonal staggering offset factor, replacing the fixed 0.25, allowing the optimization routine to find a packing configuration that better utilizes the boundary constraints of the unit square."
+  },
+  {
+   "minutes": 10.16,
+   "score": 1.5963368364094497,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a greedy iterative refinement approach where radii are updated iteratively until convergence, which is generally more robust for packing problems than the pairwise scaling approach used in `max_radii`."
+  },
+  {
+   "minutes": 10.16,
+   "score": 1.622331754797362,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned STAG_FACTOR=0.15 on top of: Implement a greedy iterative refinement approach where radii are updated iteratively until convergence, which is generally more robust for packing problems than the pairwise scaling approach used in `max_radii`."
+  },
+  {
+   "minutes": 14.28,
+   "score": null,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/rewrite/bold",
+   "status": "invalid",
+   "idea": "Replace the pairwise scaling overlap resolution with an iterative relaxation scheme (Gauss-Seidel style) to maximize each circle's radius independently based on current wall and neighbor constraints, leading to faster convergence and potentially higher local optima."
+  },
+  {
+   "minutes": 20.24,
+   "score": 2.1934514394507385,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Switching from using radii from the previous iteration (`radii_old`) to using the current radii (`radii`) implements a Gauss-Seidel relaxation approach, which typically converges faster and handles constraints more efficiently, reducing overlap errors."
+  },
+  {
+   "minutes": 31.28,
+   "score": 2.1887301263230197,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "best/rewrite/tune",
+   "status": "ok",
+   "idea": "Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration before applying the radius relaxation, as the initial placement significantly impacts the final packing density."
+  },
+  {
+   "minutes": 31.28,
+   "score": 2.2296683300943343,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "sweep/best/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned STAG_FACTOR=0.45 on top of: Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration before applying the radius relaxation, as the initial placement significantly impacts the final packing density."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,28 +7,66 @@\n import math\n \n # OMEGA-BLOCK-START\n+STAG_FACTOR = 0.45 # Placeholder for sweep\n+MAX_ITER = 2000\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    cols_approx = int(math.sqrt(n))\n+    rows_approx = int(math.ceil(n / cols_approx))\n     centers = []\n     for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+        row = k // cols_approx\n+        col_in_row = k % cols_approx\n+        \n+        x_base = (col_in_row + 0.5) / cols_approx\n+        y_base = (row + 0.5) / rows_approx\n+        \n+        # Apply hexagonal staggering (x-shift for odd rows)\n+        if row % 2 == 1:\n+            x_base += STAG_FACTOR / cols_approx\n+            \n+        centers.append((x_base, y_base))\n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n \n def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n+    \"\"\"Largest radii for fixed centers: iteratively relax constraints.\"\"\"\n+    N = len(centers)\n+    # Initial radii: limited by walls\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    \n+    for i in range(MAX_ITER):\n+        changed = False\n+        \n+        # Iteratively update each radius based on constraints\n+        for j in range(N):\n+            # Start with wall constraint limit\n+            x, y = centers[j]\n+            r_j = min(x, y, 1 - x, 1 - y)\n+            \n+            # Check constraints from all other circles (neighbors)\n+            for k in range(N):\n+                if j == k:\n+                    continue\n+                \n+                d_jk = math.dist(centers[j], centers[k])\n+                # Constraint: r_j + r_k <= d_jk => r_j <= d_jk - r_k\n+                # Use the current radius of neighbor k\n+                r_k = radii[k]\n+                \n+                r_j = min(r_j, d_jk - r_k)\n+            \n+            r_j = max(0, r_j) # Radius must be non-negative\n+            \n+            if abs(radii[j] - r_j) > 1e-9:\n+                radii[j] = r_j\n+                changed = True\n+        \n+        if not changed:\n+            break\n+            \n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.1,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.3,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.5,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.7,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.9,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.19,
+    0.25,
+    0.106081
+   ],
+   [
+    0.39,
+    0.25,
+    0.093919
+   ],
+   [
+    0.59,
+    0.25,
+    0.106081
+   ],
+   [
+    0.79,
+    0.25,
+    0.093919
+   ],
+   [
+    0.99,
+    0.25,
+    0.01
+   ],
+   [
+    0.1,
+    0.416667,
+    0.083333
+   ],
+   [
+    0.3,
+    0.416667,
+    0.093613
+   ],
+   [
+    0.5,
+    0.416667,
+    0.083333
+   ],
+   [
+    0.7,
+    0.416667,
+    0.093613
+   ],
+   [
+    0.9,
+    0.416667,
+    0.1
+   ],
+   [
+    0.19,
+    0.583333,
+    0.106081
+   ],
+   [
+    0.39,
+    0.583333,
+    0.093919
+   ],
+   [
+    0.59,
+    0.583333,
+    0.099694
+   ],
+   [
+    0.79,
+    0.583333,
+    0.089414
+   ],
+   [
+    0.99,
+    0.583333,
+    0.01
+   ],
+   [
+    0.1,
+    0.75,
+    0.083333
+   ],
+   [
+    0.3,
+    0.75,
+    0.093613
+   ],
+   [
+    0.5,
+    0.75,
+    0.08972
+   ],
+   [
+    0.7,
+    0.75,
+    0.1
+   ],
+   [
+    0.9,
+    0.75,
+    0.1
+   ],
+   [
+    0.19,
+    0.916667,
+    0.083333
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.7,
+ "model_gpu_memory_gb": 0.7,
+ "context_length": 40960,
+ "load_seconds": 1.0,
+ "median_call_seconds": 17.4,
+ "p90_call_seconds": 60.1,
+ "prompt_tokens_per_s": 978.0,
+ "gen_tokens_per_s": 56.4,
+ "mean_prompt_tokens": 4575,
+ "mean_gen_tokens": 1260,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 137323,
+ "cost_usd": 0,
+ "think_calls": 38,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 3.49,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.31,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 10.16,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 11.68,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 17.34,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 20.24,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.71,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.63,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 31.28,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 36.53,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 40.93,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 45.2,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

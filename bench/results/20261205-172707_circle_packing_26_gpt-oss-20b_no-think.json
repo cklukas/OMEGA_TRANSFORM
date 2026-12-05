@@ -1,0 +1,616 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "gpt-oss:20b",
+ "variant": "no-think",
+ "model_size_gb": 13.8,
+ "model_params": "20.9B",
+ "started": "2026-12-05T17:27:07",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 45.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.2711564957822343,
+ "improvement": 1.5241617845920568,
+ "llm_calls": 121,
+ "mean_llm_seconds": 21.1,
+ "attempts": 121,
+ "ok": 60,
+ "statuses": {
+  "invalid": 23,
+  "ok": 60,
+  "duplicate": 8,
+  "edit_error": 24,
+  "timeout": 5,
+  "llm_error": 1
+ },
+ "sweeps": 37,
+ "sweep_variants": 430,
+ "improvements": 12,
+ "minutes_to_best": 39.75,
+ "answers_to_best": 108,
+ "best_idea": "tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle\u2019s center and radius, accepting only feasible moves",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.7,
+   1.5036334771101105,
+   3
+  ],
+  [
+   0.91,
+   1.6040642515667702,
+   4
+  ],
+  [
+   4.8,
+   1.610211343713313,
+   18
+  ],
+  [
+   4.8,
+   1.7968842483370273,
+   18
+  ],
+  [
+   5.87,
+   1.8238644597097036,
+   25
+  ],
+  [
+   9.92,
+   2.011528974485795,
+   37
+  ],
+  [
+   13.59,
+   2.078258443359301,
+   49
+  ],
+  [
+   18.15,
+   2.10055967178433,
+   60
+  ],
+  [
+   26.6,
+   2.1619500955113953,
+   82
+  ],
+  [
+   26.6,
+   2.1708894140087063,
+   82
+  ],
+  [
+   39.75,
+   2.2280794534085095,
+   108
+  ],
+  [
+   39.75,
+   2.2711564957822343,
+   108
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.7,
+   "score": 1.5036334771101105,
+   "model": "gpt-oss:20b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Use a hexagonal lattice for initial centers to increase spacing and allow larger radii."
+  },
+  {
+   "minutes": 1.58,
+   "score": 1.3929856404210732,
+   "model": "gpt-oss:20b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Scale the hexagonal lattice spacing to pack circles tighter, allowing larger radii, and sweep the scaling factor to find the best value."
+  },
+  {
+   "minutes": 1.58,
+   "score": 1.5036334771101105,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/explore/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned SCALE=1 on top of: Scale the hexagonal lattice spacing to pack circles tighter, allowing larger radii, and sweep the scaling factor to find the best value."
+  },
+  {
+   "minutes": 4.8,
+   "score": 1.610211343713313,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Use a stochastic local search that iteratively perturbs circle centers and recomputes the maximal feasible radii, accepting moves that increase the total radius sum, to explore beyond the regular lattice."
+  },
+  {
+   "minutes": 4.8,
+   "score": 1.7968842483370273,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned MAX_ITERS=400, STEP_SIZE=0.04, RAND_SEED=42 on top of: Use a stochastic local search that iteratively perturbs circle centers and recomputes the maximal feasible radii, accepting moves that increase the total radius sum, to explore beyond the regular lattice."
+  },
+  {
+   "minutes": 5.87,
+   "score": 1.8238644597097036,
+   "model": "gpt-oss:20b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the simple grid initialization with a hexagonal lattice to give more generous initial spacing, allowing larger radii and a higher total sum."
+  },
+  {
+   "minutes": 12.25,
+   "score": 1.90518307309676,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a simple simulated\u2011annealing acceptance criterion to escape local optima and increase iterations for better exploration."
+  },
+  {
+   "minutes": 12.25,
+   "score": 2.011528974485795,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned MAX_ITERS=800, SA_INITIAL_TEMP=0.05, SA_COOLING_RATE=0.99, STEP_SIZE=0.05 on top of: Add a simple simulated\u2011annealing acceptance criterion to escape local optima and increase iterations for better exploration."
+  },
+  {
+   "minutes": 13.59,
+   "score": 2.078258443359301,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase iterations and stop annealing early when temperature is negligible to allow more exploration without extra time."
+  },
+  {
+   "minutes": 18.15,
+   "score": 2.10055967178433,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of shrink iterations and allow a larger step size to improve radius convergence and exploration, while sweeping these values to find the best trade\u2011off."
+  },
+  {
+   "minutes": 18.67,
+   "score": null,
+   "model": "gpt-oss:20b",
+   "mode": "best/diff/refine",
+   "status": "invalid",
+   "idea": "Expose the shrink iteration count as a constant (SHRINK_ITERS) so the evaluator can sweep it, and use it in max_radii to allow more convergence."
+  },
+  {
+   "minutes": 21.18,
+   "score": 2.10055967178433,
+   "model": "gpt-oss:20b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing SHRINK_ITERS constant so that max_radii can iterate properly and the program runs."
+  },
+  {
+   "minutes": 26.15,
+   "score": 1.99349472072895,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add a small random jitter to the initial hexagonal lattice centers to break symmetry, allowing the simulated\u2011annealing search to explore a richer configuration space and achieve a larger total radius."
+  },
+  {
+   "minutes": 33.42,
+   "score": 1.9844305558776036,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase search breadth and radius convergence by enlarging jitter, step size, annealing temperature, shrink iterations, and allowing more SA iterations."
+  },
+  {
+   "minutes": 39.75,
+   "score": 2.2280794534085095,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Perform simulated annealing that jointly perturbs a circle\u2019s center and radius, accepting only feasible moves, which allows more flexible exploration of the radius\u2013center space and can increase the total radius sum."
+  },
+  {
+   "minutes": 39.75,
+   "score": 2.2711564957822343,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle\u2019s center and radius, accepting only feasible moves, which allows more flexible exploration of the radius\u2013center space and can increase the total radiu"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,28 +7,106 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+\n+# Hyperparameters for the joint SA\n+MAX_ITERS = 6000            # number of perturbation attempts\n+CENTER_STEP = 0.05          # maximum perturbation of center coordinates\n+RADIUS_STEP = 0.06          # maximum perturbation of radius\n+SA_INITIAL_TEMP = 0.1       # initial temperature for simulated annealing\n+SA_COOLING_RATE = 0.999     # cooling factor per iteration\n+RAND_SEED = 42              # seed for reproducibility\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    # Start with a hexagonal lattice of centers for better spacing\n+    cols = math.ceil(math.sqrt(n * 2 / 3))\n+    dx = 1.0 / cols\n+    dy = math.sqrt(3) / 2 * dx\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    count = 0\n+    j = 0\n+    while count < n:\n+        x_offset = 0 if j % 2 == 0 else dx / 2\n+        for i in range(cols):\n+            if count >= n:\n+                break\n+            x = i * dx + x_offset + dx / 2\n+            y = j * dy + dy / 2\n+            if x <= 1 and y <= 1:\n+                centers.append((x, y))\n+                count += 1\n+        j += 1\n \n+    rng = random.Random(RAND_SEED)\n+    # add random jitter to break symmetry\n+    jittered = []\n+    for (x, y) in centers:\n+        nx = min(max(x + rng.uniform(-0.1, 0.1), 0.0), 1.0)\n+        ny = min(max(y + rng.uniform(-0.1, 0.1), 0.0), 1.0)\n+        jittered.append((nx, ny))\n+\n+    # initial radii via shrink loop\n+    radii = max_radii(jittered)\n+    best = [(c, r) for c, r in zip(jittered, radii)]\n+    best_sum = sum(r for _, r in best)\n+\n+    temp = SA_INITIAL_TEMP\n+    for _ in range(MAX_ITERS):\n+        idx = rng.randrange(n)\n+        x, y = best[idx][0]\n+        r = best[idx][1]\n+\n+        # propose new center\n+        nx = min(max(x + rng.uniform(-CENTER_STEP, CENTER_STEP), 0.0), 1.0)\n+        ny = min(max(y + rng.uniform(-CENTER_STEP, CENTER_STEP), 0.0), 1.0)\n+        # propose new radius\n+        nr = r + rng.uniform(-RADIUS_STEP, RADIUS_STEP)\n+        # clamp radius to walls\n+        nr = max(0.0, min(nr, min(nx, ny, 1 - nx, 1 - ny)))\n+\n+        # feasibility check\n+        feasible = True\n+        for j, ((xj, yj), rj) in enumerate(best):\n+            if j == idx:\n+                continue\n+            d = math.hypot(nx - xj, ny - yj)\n+            if nr + rj > d + 1e-9:\n+                feasible = False\n+                break\n+        if not feasible:\n+            continue\n+\n+        new_sum = best_sum - r + nr\n+        delta = new_sum - best_sum\n+        if delta > 1e-12 or rng.random() < math.exp(delta / temp):\n+            # accept move\n+            best[idx] = ((nx, ny), nr)\n+            best_sum = new_sum\n+\n+        temp *= SA_COOLING_RATE\n+        if temp < 1e-6:\n+            break\n+\n+    return [(x, y, r) for (x, y), r in best]\n \n def max_radii(centers):\n     \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    for _ in range(50):\n+        changed = False\n+        for a in range(len(centers)):\n+            for b in range(a + 1, len(centers)):\n+                d = math.dist(centers[a], centers[b])\n+                if radii[a] + radii[b] > d:\n+                    s = d / (radii[a] + radii[b])\n+                    new_a = radii[a] * s\n+                    new_b = radii[b] * s\n+                    if abs(new_a - radii[a]) > 1e-12 or abs(new_b - radii[b]) > 1e-12:\n+                        changed = True\n+                        radii[a], radii[b] = new_a, new_b\n+        if not changed:\n+            break\n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.096054,
+    0.086007,
+    0.086007
+   ],
+   [
+    0.298875,
+    0.104824,
+    0.102235
+   ],
+   [
+    0.494752,
+    0.076554,
+    0.076554
+   ],
+   [
+    0.739731,
+    0.359094,
+    0.070761
+   ],
+   [
+    0.770962,
+    0.086,
+    0.086
+   ],
+   [
+    0.029194,
+    0.228568,
+    0.027237
+   ],
+   [
+    0.391473,
+    0.340542,
+    0.119606
+   ],
+   [
+    0.63182,
+    0.195259,
+    0.088597
+   ],
+   [
+    0.844729,
+    0.263343,
+    0.062307
+   ],
+   [
+    0.943973,
+    0.192224,
+    0.056027
+   ],
+   [
+    0.082932,
+    0.436828,
+    0.082932
+   ],
+   [
+    0.169807,
+    0.265519,
+    0.098064
+   ],
+   [
+    0.603187,
+    0.385838,
+    0.064384
+   ],
+   [
+    0.632417,
+    0.542394,
+    0.094487
+   ],
+   [
+    0.935987,
+    0.068599,
+    0.064013
+   ],
+   [
+    0.257891,
+    0.495246,
+    0.069799
+   ],
+   [
+    0.273561,
+    0.86187,
+    0.13813
+   ],
+   [
+    0.884401,
+    0.595386,
+    0.115599
+   ],
+   [
+    0.876113,
+    0.395233,
+    0.06826
+   ],
+   [
+    0.510727,
+    0.88544,
+    0.084713
+   ],
+   [
+    0.111215,
+    0.630446,
+    0.111215
+   ],
+   [
+    0.419747,
+    0.620608,
+    0.132061
+   ],
+   [
+    0.657159,
+    0.745486,
+    0.101318
+   ],
+   [
+    0.679109,
+    0.926374,
+    0.073626
+   ],
+   [
+    0.87342,
+    0.866278,
+    0.12658
+   ],
+   [
+    0.070644,
+    0.926117,
+    0.070644
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 13.9,
+ "model_gpu_memory_gb": 13.9,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 18.5,
+ "p90_call_seconds": 34.6,
+ "prompt_tokens_per_s": 1641.8,
+ "gen_tokens_per_s": 57.1,
+ "mean_prompt_tokens": 5109,
+ "mean_gen_tokens": 904,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 108439,
+ "cost_usd": 0,
+ "think_calls": 20,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 4.76,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.79,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 23.98,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 26.15,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 26.6,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 31.95,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 34.27,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.0,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 39.75,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}
