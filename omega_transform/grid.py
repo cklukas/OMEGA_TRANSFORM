@@ -42,7 +42,7 @@ from . import hosts as H
 
 GRACE_HOURS = 2.0           # a host that stops answering keeps its job this long
 DOWN_IGNORED_HOURS = 6.0    # a free host down this long no longer holds models back
-RETRY_MINUTES = 5.0         # a rented host without capacity now is asked again after this
+RETRY_MINUTES = 1.0         # a rented host without capacity now is asked again after this
 FAILED_MINUTES = 30.0       # ... and one whose start failed otherwise
 MEASURED_MARGIN_GB = 0.5
 FAILURES_ALLOWED = 2        # failed jobs of a model on a host before it counts as unsuitable

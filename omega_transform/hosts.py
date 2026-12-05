@@ -377,7 +377,10 @@ def colab_new(host: Host, tries: int = 6, log=print, pause: float = 30.0) -> Non
             cmd.append("--high-mem")
         log(f"$ {' '.join(cmd)}  (attempt {attempt} of {tries})")
         p = subprocess.run(cmd, capture_output=True, text=True,
-                           env={**os.environ, "COLAB_CLI_ASSIGN_RETRIES": "0"})
+                           # The command line's own quick retries (3, after 10, 20 and 40 s):
+                           # a freed GPU is often taken again within minutes.
+                           env={**os.environ, "COLAB_CLI_ASSIGN_RETRIES":
+                                str(host.options.get("assign_retries", 3))})
         out = (p.stdout + p.stderr).strip()
         if p.returncode == 0:
             log(out[-400:])

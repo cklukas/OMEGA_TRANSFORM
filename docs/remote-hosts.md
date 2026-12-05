@@ -69,7 +69,7 @@ What the dispatcher does every few minutes (`--every-minutes`, default 5):
    first takes the waiting models it holds; when several come up together, the
    cheapest chooses first, and one that comes up with nothing left is stopped at
    once. A host the provider has none of free right now is asked again after
-   five minutes. A model of unknown size goes only to the largest GPU. One job on
+   a minute. A model of unknown size goes only to the largest GPU. One job on
    a rented host runs its models side by side (see below). The host is stopped
    as soon as the job ends; it starts no new runs once its budget or `max_hours`
    is reached, and it is stopped an hour after `max_hours` whatever runs. When
@@ -123,7 +123,10 @@ Google's command line tool and sign in once (it opens your browser):
   the models and Ollama are deleted with it, and nothing is written to Google
   Drive.
 - Colab often has no runtime of a kind free (HTTP 503). The dispatcher then asks
-  again after five minutes, while the other GPU kinds are asked as well.
+  again after a minute (each request itself tries three times within about a
+  minute), while the other GPU kinds are asked as well: free GPUs are often taken
+  again within minutes, so asking often is what gets one. Run `grid run` with
+  `--every-minutes 1` so the passes keep up.
 
 Colab's terms allow ssh access only while the account has compute units. The
 Ollama server listens only on the runtime's own loopback address.
