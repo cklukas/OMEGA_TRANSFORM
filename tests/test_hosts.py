@@ -112,6 +112,21 @@ class ColabTest(HostTestCase):
         self.assertEqual(args[-1], "root@colab")
         self.assertEqual(hosts.ssh_base(hosts.load_host("lab"))[-1], "me@lab")
 
+    def test_the_proxy_gets_a_ca_bundle(self):
+        # the colab tool's WebSocket may not find the system certificates (2026-12-05)
+        bundle = self.tmp / "cacert.pem"
+        bundle.write_text("x")
+        python = self.tmp / "python"  # stands in for the tool's Python: prints the path
+        python.write_text(f"#!/bin/sh\necho {bundle}\n")
+        python.chmod(0o755)
+        self.colab.write_text(f"#!{python}\n")
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("SSL_CERT_FILE", None)
+            hosts._cert_files.clear()
+            proxy = next(a for a in hosts.ssh_base(hosts.load_host("g4"))
+                         if a.startswith("ProxyCommand="))
+        self.assertIn(f"env SSL_CERT_FILE={bundle} ", proxy)
+
     def test_new_retries_while_the_gpu_is_unavailable(self):
         self.write_colab(new_failures=2)
         with mock.patch.object(hosts.time, "sleep"):

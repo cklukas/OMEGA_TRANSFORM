@@ -237,6 +237,37 @@ def colab_bin(host: Host) -> str:
     return shutil.which("colab") or str(Path.home() / ".local" / "bin" / "colab")
 
 
+_cert_files: dict[str, str | None] = {}
+
+
+def colab_cert_file(host: Host) -> str | None:
+    """A CA bundle for the ``colab`` command line's WebSocket connection (``colab ssh``).
+
+    Its Python (a uv or pipx tool environment) may not find the system's certificates;
+    its other commands bring their own (certifi), but the WebSocket library does not
+    use them and fails with CERTIFICATE_VERIFY_FAILED. So the proxy gets certifi's file
+    from the command line's own Python as SSL_CERT_FILE (``ssl_cert_file`` overrides)."""
+    if host.options.get("ssl_cert_file"):
+        return str(Path(host.options["ssl_cert_file"]).expanduser())
+    if os.environ.get("SSL_CERT_FILE"):
+        return None
+    exe = colab_bin(host)
+    if exe not in _cert_files:
+        found = None
+        try:
+            first = Path(exe).read_text(errors="replace").splitlines()[0]
+            if first.startswith("#!"):
+                python = first[2:].strip().split()[0]
+                out = subprocess.run([python, "-c", "import certifi; print(certifi.where())"],
+                                     capture_output=True, text=True, timeout=30)
+                path = out.stdout.strip()
+                found = path if out.returncode == 0 and Path(path).is_file() else None
+        except (OSError, IndexError, subprocess.TimeoutExpired):
+            pass
+        _cert_files[exe] = found
+    return _cert_files[exe]
+
+
 def ssh_base(host: Host) -> list[str]:
     """ssh arguments up to (and including) the destination."""
     common = ["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=20",
@@ -244,8 +275,10 @@ def ssh_base(host: Host) -> list[str]:
     if host.backend == "colab":
         key = str(host.ssh_key)
         session = host.options.get("session", host.name)
+        cert = colab_cert_file(host)
         proxy = " ".join(shlex.quote(x) for x in
-                         [colab_bin(host), "ssh", "--proxy-mode", "-s", session, "-i", key])
+                         (["env", f"SSL_CERT_FILE={cert}"] if cert else [])
+                         + [colab_bin(host), "ssh", "--proxy-mode", "-s", session, "-i", key])
         known = str(state_dir() / f"{host.name}.known_hosts")
         # Every Colab runtime is a new machine with a new host key; the connection itself
         # is authenticated by the colab proxy, so the key is accepted on first use.
