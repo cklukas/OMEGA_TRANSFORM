@@ -41,8 +41,31 @@ python3 -m omega_transform grid run
 `init` records the models, the examples (all except `toy`), the answer budget
 and the hosts, and the commit whose code the hosts run: commit first. `run`
 dispatches until nothing is left that a host can run; keep it running (on macOS
-it keeps the machine awake). `status` shows what runs where and what waits;
-`stop` starts no new runs, lets the running ones finish and stops rented hosts.
+it keeps the machine awake). `stop` starts no new runs, lets the running ones
+finish and stops rented hosts.
+
+`status` shows the whole picture; `status --watch` redraws it every minute (or
+every `--watch SECONDS`) until Ctrl-C:
+
+- **Runs** done of all, and the **pace**: minutes per run on each host, measured
+  from this grid's finished results.
+- **Hosts**: each one's state (up, down, busy, load; for rented hosts the money
+  spent against the budget and how often a GPU was asked for), and for each
+  running job its models with the examples done, the example running now, its
+  answers so far and how long it has run, and when the job should end. The
+  progress comes from the host itself: a small Python program reads the job's
+  logs there (`--no-live` skips it).
+- **Queue**: the waiting models, largest first, with their memory, the runs they
+  still need and where they can run (which free hosts, which rented GPUs, and
+  why not elsewhere).
+- **Estimate**: when the free hosts are through at their current pace, and how
+  many runs wait for a rented GPU. Runs often end early (no progress), so the
+  estimate tends to be on the long side; a rented host that comes up shortens
+  it.
+
+```bash
+python3 -m omega_transform grid status --watch
+```
 
 What the dispatcher does every few minutes (`--every-minutes`, default 5):
 

@@ -126,12 +126,12 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 Run the benchmark on every configured host, each model once: free hosts first, rented ones for what nothing else runs.
 
 ```text
-omega grid [-h] [--models MODELS [MODELS ...]] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--bench-args BENCH_ARGS] {init,run,status,stop}
+omega grid [-h] [--models MODELS [MODELS ...]] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--watch [SECONDS]] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,stop}
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: what runs where; stop: start no new runs, end rented hosts |
+| `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: hosts, running jobs and their progress, the queue and an estimate; stop: start no new runs, end rented hosts |
 | `--models` | init: models to benchmark |
 | `--models-file` | init: file with one model per line (# comments) |
 | `--examples` | init: example directories (default: all except toy) |
@@ -143,6 +143,8 @@ omega grid [-h] [--models MODELS [MODELS ...]] [--models-file MODELS_FILE] [--ex
 | `--force` | init: replace a grid that has jobs |
 | `--every-minutes` | run: pause between passes Default: `5.0`. |
 | `--once` | run: one pass only |
+| `--watch` | status: redraw every SECONDS (default 60) until Ctrl-C |
+| `--no-live` | status: do not ask the hosts for the running runs' progress |
 | `--bench-args` | init: further `omega bench` options, as one string ("--think") Default: ``. |
 
 ## `probe`

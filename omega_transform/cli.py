@@ -651,7 +651,8 @@ def build_parser() -> argparse.ArgumentParser:
                         "model once: free hosts first, rented ones for what nothing else runs")
     gr.add_argument("action", choices=["init", "run", "status", "stop"],
                     help="init: set up the models, examples and hosts; run: dispatch until "
-                         "everything is done (keep it running); status: what runs where; "
+                         "everything is done (keep it running); status: hosts, running "
+                         "jobs and their progress, the queue and an estimate; "
                          "stop: start no new runs, end rented hosts")
     gr.add_argument("--models", nargs="+", help="init: models to benchmark")
     gr.add_argument("--models-file", help="init: file with one model per line (# comments)")
@@ -667,6 +668,10 @@ def build_parser() -> argparse.ArgumentParser:
     gr.add_argument("--force", action="store_true", help="init: replace a grid that has jobs")
     gr.add_argument("--every-minutes", type=float, default=5.0, help="run: pause between passes")
     gr.add_argument("--once", action="store_true", help="run: one pass only")
+    gr.add_argument("--watch", type=float, nargs="?", const=60.0, metavar="SECONDS",
+                    help="status: redraw every SECONDS (default 60) until Ctrl-C")
+    gr.add_argument("--no-live", action="store_true",
+                    help="status: do not ask the hosts for the running runs' progress")
     gr.add_argument("--bench-args", default="",
                     help='init: further `omega bench` options, as one string ("--think")')
     gr.set_defaults(fn=cmd_grid)

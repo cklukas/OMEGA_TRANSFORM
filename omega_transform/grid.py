@@ -549,6 +549,7 @@ class Dispatcher:
                 continue
             commit, err = started[host.name]
             hs = self.hstate(host.name)
+            hs["tries"], hs["last_try"] = hs.get("tries", 0) + 1, now
             if isinstance(err, H.Unavailable):
                 hs["unavailable_until"] = now + RETRY_MINUTES * 60
                 self.log(f"{host.name}: {err}; asking again in {RETRY_MINUTES:g} min")
@@ -768,7 +769,10 @@ def main(a) -> int:
         elif a.action == "run":
             return run_loop(a.every_minutes, a.once, log=log)
         elif a.action == "status":
-            print(status_text(load_state(), H.load_hosts()))
+            from . import gridstatus
+            if a.watch:
+                return gridstatus.watch(a.watch, live=not a.no_live)
+            print(gridstatus.report(load_state(), H.load_hosts(), live=not a.no_live))
         elif a.action == "stop":
             state = load_state()
             state["stopping"] = True
