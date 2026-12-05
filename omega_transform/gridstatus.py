@@ -212,6 +212,8 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                 cond += f", {hs['tries']} tries"
             if hs.get("last_try"):
                 cond += f", last {time.strftime('%H:%M', time.localtime(hs['last_try']))}"
+        if hs.get("broken"):
+            cond = "BLOCKED: " + hs["broken"]
         jobs = [(j, v) for j, v in running if v["host"] == name]
         if not jobs:
             out.append(f"  {name:13s} {kind:8s} {cond}; idle")

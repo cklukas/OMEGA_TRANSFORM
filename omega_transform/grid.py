@@ -46,6 +46,7 @@ RETRY_MINUTES = 1.0         # a rented host without capacity now is asked again 
 FAILED_MINUTES = 30.0       # ... and one whose start failed otherwise
 MEASURED_MARGIN_GB = 0.5
 FAILURES_ALLOWED = 2        # failed jobs of a model on a host before it counts as unsuitable
+NO_SANDBOX = 3              # exit code of scripts/remote-bench.* when the host has no sandbox
 
 
 def grid_dir() -> Path:
@@ -90,6 +91,19 @@ def apply_requests(state: dict, requests: list[dict], log=print) -> None:
         if req.get("stop"):
             state["stopping"] = True
             log("stopping: no new runs")
+        if req.get("commit") and req["commit"] != state.get("commit"):
+            log(f"code {state.get('commit')} -> {req['commit']}: hosts get it with their next job")
+            state["commit"] = req["commit"]
+        clear = req.get("clear")
+        if clear:
+            host, models = clear.get("host"), clear.get("models") or []
+            hs = state.get("hosts", {}).get(host, {})
+            if not models and hs.pop("broken", None):
+                log(f"{host}: cleared, a target again")
+            for m in models:
+                if state.get("unsuitable", {}).get(host, {}).pop(m, None) is not None:
+                    log(f"{host}: {m} may run there again")
+                state.get("failures", {}).get(host, {}).pop(m, None)
 
 
 def request(req: dict, log=print) -> None:
@@ -409,6 +423,14 @@ class Dispatcher:
             exit_code = None
         bad = self.unsuitable(info["host"])
         failures = self.state.setdefault("failures", {}).setdefault(info["host"], {})
+        if exit_code == NO_SANDBOX:
+            # The host's fault, not the models': no model-written code runs there.
+            self.hstate(info["host"])["broken"] = (
+                f"no sandbox (see {keep_dir(job)}/remote-bench.log); clear it with "
+                f"`omega grid clear --host {info['host']}` once fixed")
+            self.log(f"{info['host']}: job {job} found no sandbox there: no more jobs "
+                     "for this host until it is cleared")
+            return
         for m in info["models"]:
             v = verdicts.get(m)
             if v is not None and v.get("verdict") != "ok":
@@ -521,6 +543,8 @@ class Dispatcher:
     def offer(self, host: H.Host) -> Offer | None:
         """Probe a free host; None when it cannot take a job now."""
         hs = self.hstate(host.name)
+        if hs.get("broken"):
+            return None
         try:
             self.ensure_code(host)
             info = H.probe(host)
@@ -586,7 +610,8 @@ class Dispatcher:
         for host in rented:
             hs = self.hstate(host.name)
             if (self.running(host.name) or self.launcher.pending(host.name)
-                    or hs.get("unavailable_until", 0) > now or H.over_budget(host)):
+                    or hs.get("broken") or hs.get("unavailable_until", 0) > now
+                    or H.over_budget(host)):
                 continue
             bundle = fitting(host, orphans)
             if not bundle:
@@ -845,6 +870,17 @@ def main(a) -> int:
             request({"add": a.models, "sizes": sizes}, log=print)
             print("added: " + ", ".join(f"{m} ({sizes[m]:g} GB)" if m in sizes else
                                        f"{m} (size unknown)" for m in a.models))
+        elif a.action == "code":
+            state = load_state()
+            commit, _ = H.archive(Path(state["repo"]))
+            request({"commit": commit}, log=print)
+            print(f"grid code: {state['commit']} -> {commit} (the committed HEAD; hosts get it "
+                  "with their next job)")
+        elif a.action == "clear":
+            load_state()
+            if not a.host:
+                raise H.HostError("name the host: grid clear --host H [--models M ...]")
+            request({"clear": {"host": a.host, "models": a.models or []}}, log=print)
         elif a.action == "stop":
             load_state()
             request({"stop": True}, log=print)

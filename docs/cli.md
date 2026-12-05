@@ -126,13 +126,14 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 Run the benchmark on every configured host, each model once: free hosts first, rented ones for what nothing else runs.
 
 ```text
-omega grid [-h] [--models MODELS [MODELS ...]] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--watch [SECONDS]] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,stop}
+omega grid [-h] [--models MODELS [MODELS ...]] [--host HOST] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--watch [SECONDS]] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,clear,code,stop}
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: hosts, running jobs and their progress, the queue and an estimate; add: add models to the running grid; stop: start no new runs, end rented hosts |
+| `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: hosts, running jobs and their progress, the queue and an estimate; add: add models to the running grid; clear: let a host or models on it be used again; code: move the grid to the committed HEAD (hosts get it with their next job); stop: start no new runs, end rented hosts |
 | `--models` | init, add: models to benchmark |
+| `--host` | clear: the host to clear (without --models: its "broken" mark; with --models: those models' unsuitable marks there) |
 | `--size-gb` | add: download size of the added models, where the Ollama registry does not know it (hf.co/ tags) |
 | `--models-file` | init: file with one model per line (# comments) |
 | `--examples` | init: example directories (default: all except toy) |

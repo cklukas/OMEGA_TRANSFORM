@@ -311,6 +311,7 @@ PACKAGE_PARENT = str(Path(__file__).resolve().parent.parent)
 _backend: list = []  # cached result of sandbox_backend()
 _problem: list = []  # why no sandbox is available, if so
 _net_by_environment: list = []  # [True] when bwrap omits its network namespace (see below)
+_net_by_unshare: list = []  # [True] when `unshare -n` makes the network namespace (see below)
 
 
 def _only_loopback() -> bool:
@@ -326,8 +327,9 @@ def _only_loopback() -> bool:
     return names <= {"lo"}
 
 
-def _bwrap_probe(net: bool) -> subprocess.CompletedProcess:
-    return subprocess.run(["bwrap", "--ro-bind", "/", "/", "--dev", "/dev"]
+def _bwrap_probe(net: bool, unshare: bool = False) -> subprocess.CompletedProcess:
+    return subprocess.run((["unshare", "-n"] if unshare else [])
+                          + ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev"]
                           + (["--unshare-net"] if net else []) + ["--die-with-parent", "true"],
                           capture_output=True, text=True, timeout=20)
 
@@ -343,6 +345,14 @@ def sandbox_backend() -> str | None:
             try:  # inside containers or CI jobs, namespaces may be unavailable
                 p = _bwrap_probe(net=True)
                 ok = p.returncode == 0
+                if not ok and shutil.which("unshare") and \
+                        _bwrap_probe(net=False, unshare=True).returncode == 0:
+                    # bwrap could not set up its network namespace (on Google Colab it
+                    # fails to configure loopback: "Failed RTM_NEWADDR"), but `unshare -n`
+                    # can make one: bwrap then runs inside it, and the jobs have no
+                    # network all the same (not even loopback, which stays down).
+                    ok = True
+                    _net_by_unshare.append(True)
                 if not ok and _only_loopback() and _bwrap_probe(net=False).returncode == 0:
                     # A network namespace of its own failed (e.g. netlink sockets are
                     # forbidden, as in a hardened CI runner), but this environment has
@@ -381,6 +391,8 @@ def sandbox_available() -> bool:
 def sandbox_status() -> str:
     """One line for humans: which sandbox jobs run in, or why there is none."""
     backend = sandbox_backend()
+    if backend and _net_by_unshare:
+        return f"sandbox: {backend} (network namespace made by unshare -n)"
     if backend and _net_by_environment:
         return (f"sandbox: {backend} (filesystem only; the environment itself provides "
                 "no network beyond loopback)")
@@ -413,7 +425,9 @@ def sandbox_prefix(workdir: Path, hide: Path | None = None,
         # Everything read-only; the hidden directory is covered by an empty tmpfs,
         # and the job directory (which may lie inside it) is mounted writable on top.
         args = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--die-with-parent"]
-        if not _net_by_environment:
+        if _net_by_unshare:
+            args = ["unshare", "-n"] + args
+        elif not _net_by_environment:
             args.append("--unshare-net")
         if hide is not None:
             args += ["--tmpfs", str(hide)]

@@ -214,6 +214,27 @@ gpu_gb = 96
         self.assertIn("2 failed jobs", self.state["unsuitable"]["mac"]["small"])
         self.assertEqual(len([h for h, _ in w.started if h == "mac"]), grid.FAILURES_ALLOWED)
 
+    def test_a_host_without_sandbox_is_blocked_not_its_models(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {})
+        w.probes["win"] = free_probe(20.0, {})
+        self.state["models"] = ["big"]
+        self.dispatcher().tick()
+        job = self.job_of("big")
+        w.done_code[job] = str(grid.NO_SANDBOX)
+        w.jobs[job] = "done"
+        self.now += 600
+        self.dispatcher().tick()
+        self.assertIn("no sandbox", self.state["hosts"]["g4"]["broken"])
+        self.assertNotIn("big", self.state["unsuitable"].get("g4", {}))
+        self.assertEqual(w.downs, ["g4"])
+        n = len(w.ups)
+        self.now += 3600
+        self.dispatcher().tick()
+        self.assertEqual(len(w.ups), n)  # not asked for again
+        grid.apply_requests(self.state, [{"clear": {"host": "g4"}}], log=lambda s: None)
+        self.assertNotIn("broken", self.state["hosts"]["g4"])
+
     def test_a_rented_host_is_stopped_when_its_job_ends(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {})

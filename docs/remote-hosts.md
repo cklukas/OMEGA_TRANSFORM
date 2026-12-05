@@ -45,7 +45,10 @@ it keeps the machine awake). `add --models M …` adds models to a grid that is
 already running (`--size-gb` gives the size of an `hf.co/` model, which the
 Ollama registry does not know). `stop` starts no new runs, lets the running ones
 finish and stops rented hosts. Both are passed to the running dispatcher, which
-applies them at its next pass.
+applies them at its next pass. `clear --host H` lets a host that was blocked
+(for example for lack of a sandbox) take jobs again, and `clear --host H --models
+M …` lets those models run there again. `code` moves the grid to the committed
+`HEAD`: each host gets the new code with its next job.
 
 `status` shows the whole picture; `status --watch` redraws it every minute (or
 every `--watch SECONDS`) until Ctrl-C:
@@ -148,6 +151,11 @@ Google's command line tool and sign in once (it opens your browser):
   loudly when it cannot confirm it. A stopped runtime keeps nothing: its disk,
   the models and Ollama are deleted with it, and nothing is written to Google
   Drive.
+- The sandbox: bubblewrap cannot set up its own network namespace on Colab
+  (configuring loopback fails with "Failed RTM_NEWADDR"), so it runs inside one
+  made by `unshare -n`: the jobs have no network all the same, and
+  `omega sandbox` says so. A host where no sandbox works at all is blocked
+  after its first job, not its models.
 - Colab often has no runtime of a kind free (HTTP 503). The dispatcher then asks
   again after a minute (each request itself tries three times within about a
   minute), while the other GPU kinds are asked as well: free GPUs are often taken

@@ -1,0 +1,59 @@
+# Copyright (c) 2026 by C. Klukas
+# SPDX-License-Identifier: GPL-3.0-only
+"""Which Linux sandbox the evaluator picks (evaluator.sandbox_backend), with the
+probes simulated: bwrap with its own network namespace, bwrap inside one made by
+`unshare -n` (Google Colab, where bwrap cannot configure loopback), or none."""
+import subprocess
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from omega_transform import evaluator as E
+
+
+def probe_results(net_ok: bool, unshare_ok: bool, plain_ok: bool = True):
+    def probe(net: bool, unshare: bool = False):
+        ok = (unshare_ok if unshare else net_ok if net else plain_ok)
+        return subprocess.CompletedProcess([], 0 if ok else 1, "",
+                                           "" if ok else "bwrap: loopback: Failed RTM_NEWADDR")
+    return probe
+
+
+class SandboxProbeTest(unittest.TestCase):
+    def pick(self, net_ok, unshare_ok, only_loopback=False):
+        for cache in (E._backend, E._problem, E._net_by_environment, E._net_by_unshare):
+            cache.clear()
+        self.addCleanup(lambda: [c.clear() for c in (E._backend, E._problem,
+                                                     E._net_by_environment, E._net_by_unshare)])
+        with mock.patch.object(E.sys, "platform", "linux"), \
+                mock.patch.object(E.shutil, "which", lambda name: f"/usr/bin/{name}"), \
+                mock.patch.object(E, "_bwrap_probe", probe_results(net_ok, unshare_ok)), \
+                mock.patch.object(E, "_only_loopback", lambda: only_loopback), \
+                mock.patch.object(E, "WINDOWS", False):
+            backend = E.sandbox_backend()
+            return backend, E.sandbox_status(), E.sandbox_prefix(Path("/w"), hide=Path("/p"))
+
+    def test_bwrap_with_its_own_network_namespace(self):
+        backend, status, prefix = self.pick(net_ok=True, unshare_ok=True)
+        self.assertEqual(backend, "bwrap")
+        self.assertEqual(prefix[0], "bwrap")
+        self.assertIn("--unshare-net", prefix)
+
+    def test_colab_bwrap_inside_unshare(self):
+        backend, status, prefix = self.pick(net_ok=False, unshare_ok=True)
+        self.assertEqual(backend, "bwrap")
+        self.assertEqual(prefix[:3], ["unshare", "-n", "bwrap"])
+        self.assertNotIn("--unshare-net", prefix)  # the namespace comes from unshare
+        self.assertIn("unshare -n", status)
+        self.assertEqual(prefix[-3:], ["--bind", "/w", "/w"])
+        self.assertIn("--tmpfs", prefix)
+
+    def test_no_namespace_at_all_means_no_sandbox(self):
+        backend, status, prefix = self.pick(net_ok=False, unshare_ok=False)
+        self.assertIsNone(backend)
+        self.assertEqual(prefix, [])
+        self.assertIn("Failed RTM_NEWADDR", status)
+
+
+if __name__ == "__main__":
+    unittest.main()
