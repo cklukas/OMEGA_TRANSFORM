@@ -533,7 +533,9 @@ class Dispatcher:
         cap = capacity(info, host.reserve_gb)
         hs["max_capacity_gb"] = max(hs.get("max_capacity_gb", 0.0), cap)
         if not info.get("ollama"):
-            self.log(f"{host.name}: Ollama does not answer; no job")
+            if hs.get("busy") != "Ollama does not answer":
+                self.log(f"{host.name}: Ollama does not answer; no jobs until it does")
+            hs["busy"] = "Ollama does not answer"
             return None
         if host.max_load is not None and (info.get("load") or 0) >= host.max_load:
             hs["busy"] = f"load {info['load']}"
