@@ -247,6 +247,10 @@ def cmd_bench(a) -> int:
         print(f"OpenRouter models (prompts, including program code, leave this machine; at most "
               f"${a.max_cost_usd:g} per run): {', '.join(a.openrouter)}")
     examples = [Path(e) for e in a.examples]
+    if a.parallel is not None:
+        if a.openrouter:
+            sys.exit("--parallel runs local models only; run --openrouter models separately")
+        return _bench_parallel(a, models, examples, measured, think)
     hours = len(models) * len(examples) * a.minutes / 60
     print(f"{len(models)} models x {len(examples)} examples x at most {a.minutes:g} min "
           f"(patience {a.patience}{', escalating' if a.escalate else ', no escalation'}, reasoning "
@@ -265,9 +269,13 @@ def cmd_bench(a) -> int:
         from .config import load_config
         done = finished_runs(out)
     variant = variant_name(think, a.escalate)
+    stop_file = Path(a.stop_file) if a.stop_file else None
     for ex in examples:
         name = load_config(ex).name if done else ""
         for m in models:
+            if stop_file is not None and stop_file.exists():
+                log(f"=== stop file {stop_file} found: no further runs")
+                return 0
             if (name, m["name"], variant if done else "") in done:
                 log(f"=== skipping {m['name']} on {name}: a result exists in {out}")
                 continue
@@ -278,6 +286,64 @@ def cmd_bench(a) -> int:
             if a.report:
                 write_report(out, Path(a.report))
     return 0
+
+
+def _bench_parallel(a, models: list[dict], examples: list[Path], measured: dict[str, float],
+                    think) -> int:
+    """``bench --parallel``: one child ``omega bench`` per model, started as the memory
+    and the cores of this machine allow (omega_transform.parallel)."""
+    from .parallel import machine_capacity, plan_order, run_lanes
+    from .report import write_report
+
+    def log(line: str) -> None:
+        print(time.strftime("%H:%M:%S ") + line, flush=True)
+
+    jobs = 1
+    for ex in examples:
+        try:
+            jobs = max(jobs, load_config(ex).evaluator.concurrency)
+        except Exception:  # noqa: BLE001 - the lane reports a broken example itself
+            pass
+    capacity = machine_capacity(a.parallel or None, a.reserve_gb, log=log)
+    lanes = plan_order(models, measured, capacity, log=log)
+    for lane in lanes:
+        lane.jobs = jobs
+    log(f"{len(lanes)} models x {len(examples)} examples, {jobs} evaluation jobs per run:\n  "
+        + "\n  ".join(f"{x.model} ({x.need_gb:.1f} GB)" for x in lanes))
+    if a.dry_run:
+        return 0
+
+    def child_args(lane, running: int) -> list[str]:
+        args = [sys.executable, "-m", "omega_transform", "bench",
+                "--models", lane.model, "--examples", *[str(e) for e in examples],
+                "--minutes", str(a.minutes), "--patience", str(a.patience),
+                "--max-size-gb", str(a.max_size_gb), "--out", a.out, "--runs", a.runs,
+                "--report", "", "--reserve-gb", str(a.reserve_gb),
+                # Other lanes hold memory for a while; wait for it rather than skip.
+                "--wait-ram-minutes", str(max(a.wait_ram_minutes, 120.0)),
+                "--skip-existing"]
+        if a.base_url:
+            args += ["--base-url", a.base_url]
+        if think == "mixed":
+            args.append("--mixed-think")
+        else:
+            args.append("--think" if think else "--no-think")
+        args.append("--escalate" if a.escalate else "--no-escalate")
+        if a.feasible:
+            args += ["--feasible", a.feasible]
+        if a.stop_file:
+            args += ["--stop-file", a.stop_file]
+        return args
+
+    log_dir = Path(a.lane_logs) if a.lane_logs else Path(a.out).parent / "lane-logs"
+    codes = run_lanes(lanes, capacity, child_args, log_dir,
+                      stop_file=Path(a.stop_file) if a.stop_file else None, log=log)
+    failed = {m: c for m, c in codes.items() if c not in (0, -1)}
+    if failed:
+        log("lanes that failed: " + ", ".join(f"{m} (exit {c})" for m, c in failed.items()))
+    if a.report:
+        write_report(Path(a.out), Path(a.report))
+    return 1 if failed else 0
 
 
 def cmd_models(a) -> int:
@@ -320,6 +386,13 @@ def cmd_models(a) -> int:
         print(f"\nwrote {a.out}; {sum(c.feasible for c in checks)} of {len(checks)} models "
               f"are feasible")
     return 0
+
+
+def cmd_host(a) -> int:
+    from .hosts import main
+    if a.bench_args and a.bench_args[0] == "--":
+        a.bench_args = a.bench_args[1:]
+    return main(a)
 
 
 def cmd_sandbox(a) -> int:
@@ -544,8 +617,36 @@ def build_parser() -> argparse.ArgumentParser:
     bn.add_argument("--skip-existing", action="store_true",
                     help="do not run an example with a model again when --out already holds "
                          "a result of it (in the same reasoning mode) that is not an error")
+    bn.add_argument("--parallel", type=int, nargs="?", const=0, default=None, metavar="N",
+                    help="run several models at once, one lane per model, as many as the "
+                         "GPU memory (or free RAM) and the CPU cores of this machine hold; "
+                         "N caps the lanes (default: no cap besides memory and cores). Memory "
+                         "per model comes from --feasible (the model check)")
+    bn.add_argument("--lane-logs", metavar="DIR",
+                    help="--parallel: directory of the per-lane logs (default: lane-logs "
+                         "next to --out)")
+    bn.add_argument("--stop-file", metavar="FILE",
+                    help="start no further run once this file exists (running ones finish)")
     bn.add_argument("--dry-run", action="store_true", help="only list what would run")
     bn.set_defaults(fn=cmd_bench)
+
+    hs = sub.add_parser("host", help="run a benchmark on a remote GPU host from the user "
+                        "configuration (~/.config/omega/config.toml)")
+    hs.add_argument("action", choices=["up", "start", "sync", "watch", "status", "stop",
+                                       "down", "ssh"],
+                    help="up: start and prepare the host, copy the committed code; start: "
+                         "start scripts/remote-bench.sh there with the arguments after --; "
+                         "sync: copy new results back; watch: sync until the run ends, keep "
+                         "the budget, then stop the host; stop: no new runs; down: stop the "
+                         "host; ssh: a shell or command there")
+    hs.add_argument("name", help="host name ([hosts.NAME] in the user configuration)")
+    hs.add_argument("bench_args", nargs=argparse.REMAINDER,
+                    help="start: arguments for scripts/remote-bench.sh; ssh: the command")
+    hs.add_argument("--out", default="bench/results", help="where sync copies results to")
+    hs.add_argument("--repo", default=".", help="repository whose HEAD up copies")
+    hs.add_argument("--every-minutes", type=float, default=5.0, help="watch: sync interval")
+    hs.add_argument("--keep", action="store_true", help="watch: do not stop the host at the end")
+    hs.set_defaults(fn=cmd_host)
 
 
     mc = sub.add_parser("models", help="quick check whether installed models load and work")

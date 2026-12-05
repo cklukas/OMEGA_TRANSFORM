@@ -52,6 +52,7 @@ nav:
   - title: Models
     pages:
       - docs/benchmarking.md
+      - docs/remote-hosts.md
       - docs/model-notes.md
       - title: Model benchmarks
         pages:

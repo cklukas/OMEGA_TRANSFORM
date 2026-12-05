@@ -208,6 +208,12 @@ def machine_info() -> dict:
     gpus = gpu_info()
     if gpus:
         info["gpus"] = gpus
+    # Set on remote hosts (omega host start): which rented machine this was, and how many
+    # benchmark runs shared it when this one started (bench --parallel).
+    if os.environ.get("OMEGA_HOST_LABEL"):
+        info["host"] = os.environ["OMEGA_HOST_LABEL"]
+    if os.environ.get("OMEGA_PARALLEL_LANES"):
+        info["parallel_runs"] = int(os.environ["OMEGA_PARALLEL_LANES"])
     return info
 
 

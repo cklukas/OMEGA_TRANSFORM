@@ -90,7 +90,7 @@ omega replay [-h] [-n N] [--ids IDS [IDS ...]] [-m MODEL] [--think | --no-think]
 Compare Ollama models on the examples (long-running).
 
 ```text
-omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--minutes MINUTES] [--patience PATIENCE] [--think | --no-think] [--mixed-think] [--escalate | --no-escalate] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--dry-run]
+omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--minutes MINUTES] [--patience PATIENCE] [--think | --no-think] [--mixed-think] [--escalate | --no-escalate] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--parallel [N]] [--lane-logs DIR] [--stop-file FILE] [--dry-run]
 ```
 
 | Argument | Meaning |
@@ -115,7 +115,28 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 | `--max-cost-usd` | stop an OpenRouter run once its requests cost this much Default: `1.0`. |
 | `--feasible` | only models marked ok in this `omega models` result file |
 | `--skip-existing` | do not run an example with a model again when --out already holds a result of it (in the same reasoning mode) that is not an error |
+| `--parallel` | run several models at once, one lane per model, as many as the GPU memory (or free RAM) and the CPU cores of this machine hold; N caps the lanes (default: no cap besides memory and cores). Memory per model comes from --feasible (the model check) |
+| `--lane-logs` | --parallel: directory of the per-lane logs (default: lane-logs next to --out) |
+| `--stop-file` | start no further run once this file exists (running ones finish) |
 | `--dry-run` | only list what would run |
+
+## `host`
+
+Run a benchmark on a remote GPU host from the user configuration (~/.config/omega/config.toml).
+
+```text
+omega host [-h] [--out OUT] [--repo REPO] [--every-minutes EVERY_MINUTES] [--keep] {up,start,sync,watch,status,stop,down,ssh} name ...
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | up: start and prepare the host, copy the committed code; start: start scripts/remote-bench.sh there with the arguments after --; sync: copy new results back; watch: sync until the run ends, keep the budget, then stop the host; stop: no new runs; down: stop the host; ssh: a shell or command there |
+| `name` | host name ([hosts.NAME] in the user configuration) |
+| `bench_args` | start: arguments for scripts/remote-bench.sh; ssh: the command |
+| `--out` | where sync copies results to Default: `bench/results`. |
+| `--repo` | repository whose HEAD up copies Default: `.`. |
+| `--every-minutes` | watch: sync interval Default: `5.0`. |
+| `--keep` | watch: do not stop the host at the end |
 
 ## `models`
 

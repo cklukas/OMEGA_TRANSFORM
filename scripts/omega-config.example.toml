@@ -1,0 +1,31 @@
+# OMEGA user configuration: copy to ~/.config/omega/config.toml (or point
+# $OMEGA_USER_CONFIG at it) and adapt. It holds what belongs to you, not to the
+# repository: your remote GPU hosts and what they cost. Never commit it.
+#
+# Used by `omega host up|start|sync|watch|status|stop|down|ssh NAME`; see
+# docs/remote-hosts.md.
+
+# A Google Colab runtime, driven by Google's `colab` command line
+# (uv tool install google-colab-cli; then sign in once with any colab command).
+[hosts.colab-g4]
+label = "Google Colab G4 (RTX PRO 6000, 96 GB)"   # shown in results and reports
+backend = "colab"
+cost_per_hour = 10.05            # what an hour costs on this runtime (Colab: `colab usage`)
+cost_unit = "Colab compute units"
+budget = 100                     # total for this host; `watch` starts no new runs beyond it
+max_hours = 12                   # hard limit per session: `watch` stops the host after it
+
+[hosts.colab-g4.colab]
+session = "omega-g4"             # Colab session name
+gpu = "G4"                       # T4, L4, A100, H100, G4 (what your plan offers)
+ssh_key = "~/.ssh/id_ed25519_omega_colab"   # created on first use (Ed25519; Colab rejects RSA)
+# colab_bin = "~/.local/bin/colab"          # if `colab` is not on PATH
+
+# Any machine you reach with ssh (a lab server, a rented box): nothing is started
+# or stopped, only the code is copied and the benchmark started there.
+# [hosts.lab]
+# label = "Lab server (2x A6000)"
+# backend = "ssh"
+# [hosts.lab.ssh]
+# ssh_target = "user@lab.example.org"
+# ssh_key = "~/.ssh/id_ed25519"

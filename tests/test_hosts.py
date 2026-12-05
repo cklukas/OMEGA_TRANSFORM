@@ -1,0 +1,241 @@
+# Copyright (c) 2026 by C. Klukas
+# SPDX-License-Identifier: GPL-3.0-only
+"""Remote GPU hosts (omega_transform.hosts) and parallel lanes (omega_transform.parallel)."""
+import os
+import stat
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from omega_transform import hosts, parallel
+from omega_transform.cli import build_parser
+
+CONFIG = """
+[hosts.g4]
+label = "Test G4"
+backend = "colab"
+cost_per_hour = 10
+cost_unit = "units"
+budget = 25
+max_hours = 3
+[hosts.g4.colab]
+session = "omega-test"
+gpu = "G4"
+ssh_key = "{key}"
+colab_bin = "{colab}"
+
+[hosts.lab]
+backend = "ssh"
+[hosts.lab.ssh]
+ssh_target = "me@lab"
+"""
+
+
+class HostTestCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.colab = self.tmp / "colab"
+        self.calls = self.tmp / "calls"
+        self.listed = self.tmp / "listed"
+        self.write_colab()
+        cfg = self.tmp / "config.toml"
+        cfg.write_text(CONFIG.format(key=self.tmp / "key", colab=self.colab))
+        env = mock.patch.dict(os.environ, {"OMEGA_USER_CONFIG": str(cfg),
+                                           "XDG_STATE_HOME": str(self.tmp / "state")})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def write_colab(self, new_failures: int = 0):
+        """A fake `colab`: logs its arguments; `sessions` prints the file `listed`;
+        `new` fails with a 503 ``new_failures`` times."""
+        self.colab.write_text(textwrap.dedent(f"""\
+            #!/bin/sh
+            echo "$@" >> {self.calls}
+            case "$1" in
+              sessions) cat {self.listed} 2>/dev/null; exit 0;;
+              status) exit 1;;
+              new) n=$(grep -c '^new' {self.calls}); if [ "$n" -le {new_failures} ]; then
+                     echo "HTTP 503 backend unavailable"; exit 1; fi; echo assigned; exit 0;;
+              stop) rm -f {self.listed}; exit 0;;
+            esac
+            """))
+        self.colab.chmod(self.colab.stat().st_mode | stat.S_IEXEC)
+
+    def called(self) -> list[str]:
+        return self.calls.read_text().splitlines() if self.calls.exists() else []
+
+
+class ConfigTest(HostTestCase):
+    def test_hosts_are_read_from_the_user_file(self):
+        h = hosts.load_host("g4")
+        self.assertEqual((h.label, h.backend, h.budget, h.max_hours), ("Test G4", "colab", 25, 3))
+        self.assertEqual(h.options["session"], "omega-test")
+        self.assertEqual(hosts.load_host("lab").options["ssh_target"], "me@lab")
+
+    def test_unknown_host_names_the_file(self):
+        with self.assertRaisesRegex(hosts.HostError, "no host 'x'.*configured: g4, lab"):
+            hosts.load_host("x")
+
+    def test_unknown_keys_and_missing_target_are_errors(self):
+        bad = self.tmp / "bad.toml"
+        bad.write_text('[hosts.a]\nbackend = "colab"\nbudgte = 3\n')
+        with self.assertRaisesRegex(hosts.HostError, "unknown keys: budgte"):
+            hosts.load_hosts(bad)
+        bad.write_text('[hosts.a]\nbackend = "ssh"\n')
+        with self.assertRaisesRegex(hosts.HostError, "ssh_target"):
+            hosts.load_hosts(bad)
+
+    def test_no_file_means_no_hosts(self):
+        self.assertEqual(hosts.load_hosts(self.tmp / "missing.toml"), {})
+
+
+class LedgerTest(HostTestCase):
+    def test_sessions_add_up_to_cost_and_budget(self):
+        h = hosts.load_host("g4")
+        hosts.open_session(h, now=0)
+        hosts.open_session(h, now=100)  # already open: no second session
+        hosts.close_session(h, now=3600)
+        hosts.open_session(h, now=7200)
+        self.assertAlmostEqual(hosts.hours_used(h, now=7200 + 1800), 1.5)
+        self.assertAlmostEqual(hosts.spent(h, now=7200 + 1800), 15)
+        self.assertFalse(hosts.over_budget(h, now=7200 + 1800))
+        self.assertTrue(hosts.over_budget(h, now=7200 + 3 * 3600))
+
+
+class ColabTest(HostTestCase):
+    def test_ssh_goes_through_the_colab_proxy(self):
+        args = hosts.ssh_base(hosts.load_host("g4"))
+        proxy = next(a for a in args if a.startswith("ProxyCommand="))
+        self.assertIn(f"{self.colab} ssh --proxy-mode -s omega-test -i", proxy)
+        self.assertEqual(args[-1], "root@colab")
+        self.assertEqual(hosts.ssh_base(hosts.load_host("lab"))[-1], "me@lab")
+
+    def test_new_retries_while_the_gpu_is_unavailable(self):
+        self.write_colab(new_failures=2)
+        with mock.patch.object(hosts.time, "sleep"):
+            hosts.colab_new(hosts.load_host("g4"), log=lambda s: None)
+        news = [c for c in self.called() if c.startswith("new")]
+        self.assertEqual(len(news), 3)
+        self.assertEqual(news[0], "new -s omega-test --gpu G4")
+
+    def test_down_confirms_the_session_is_gone_and_closes_the_ledger(self):
+        h = hosts.load_host("g4")
+        hosts.open_session(h, now=0)
+        self.listed.write_text("omega-test  G4  RUNNING\n")
+        hosts.down(h, log=lambda s: None)
+        self.assertIn("stop -s omega-test", self.called())
+        self.assertIsNotNone(hosts.read_ledger(h)["sessions"][0]["end"])
+
+    def test_down_raises_when_the_session_stays(self):
+        h = hosts.load_host("g4")
+        hosts.open_session(h, now=0)
+        self.colab.write_text(f"#!/bin/sh\necho \"$@\" >> {self.calls}\n"
+                              f"[ \"$1\" = sessions ] && echo 'omega-test G4 RUNNING'\nexit 0\n")
+        with mock.patch.object(hosts.time, "sleep"), \
+                self.assertRaisesRegex(hosts.HostError, "STILL RUN"):
+            hosts.down(h, log=lambda s: None)
+        self.assertIsNone(hosts.read_ledger(h)["sessions"][0]["end"])  # still counted
+
+    def test_a_failed_setup_stops_the_host(self):
+        h = hosts.load_host("g4")
+        with mock.patch.object(hosts, "ensure_key"), \
+                mock.patch.object(hosts, "remote", side_effect=hosts.HostError("boom")), \
+                self.assertRaisesRegex(hosts.HostError, "boom"):
+            hosts.up(h, self.tmp, log=lambda s: None)
+        self.assertIn("stop -s omega-test", self.called())
+
+    def test_up_refuses_once_the_budget_is_spent(self):
+        h = hosts.load_host("g4")
+        hosts.open_session(h, now=0)
+        hosts.close_session(h, now=3 * 3600)
+        with mock.patch.object(hosts, "ensure_key"), \
+                self.assertRaisesRegex(hosts.HostError, "budget .* is spent"):
+            hosts.up(h, self.tmp, log=lambda s: None)
+        self.assertFalse(any(c.startswith("new") for c in self.called()))
+
+
+class CliTest(unittest.TestCase):
+    def test_host_start_passes_the_bench_arguments_on(self):
+        a = build_parser().parse_args(["host", "start", "g4", "--", "--models", "m1", "m2",
+                                       "--minutes", "2"])
+        self.assertEqual((a.action, a.name), ("start", "g4"))
+        args = a.bench_args[1:] if a.bench_args[:1] == ["--"] else a.bench_args
+        self.assertEqual(args, ["--models", "m1", "m2", "--minutes", "2"])
+
+    def test_parallel_flag(self):
+        p = build_parser()
+        self.assertIsNone(p.parse_args(["bench"]).parallel)
+        self.assertEqual(p.parse_args(["bench", "--parallel"]).parallel, 0)
+        self.assertEqual(p.parse_args(["bench", "--parallel", "3"]).parallel, 3)
+
+
+class FakeProc:
+    def __init__(self, runs: int):
+        self.left = runs
+
+    def poll(self):
+        self.left -= 1
+        return 0 if self.left <= 0 else None
+
+
+class ParallelTest(unittest.TestCase):
+    def lanes(self, sizes: dict[str, float], cap: parallel.Capacity):
+        models = [{"name": n, "size": 0} for n in sizes]
+        lanes = parallel.plan_order(models, sizes, cap, log=lambda s: None)
+        for lane in lanes:
+            lane.jobs = 4
+        return lanes
+
+    def schedule(self, sizes, cap, runs=3):
+        peak = {"gb": 0.0, "lanes": 0, "cores": 0}
+        order = []
+
+        def spawn(cmd, **kw):
+            order.append(cmd[0])
+            peak["gb"] = max(peak["gb"], cap.used_gb)
+            peak["lanes"] = max(peak["lanes"], len(cap.running))
+            peak["cores"] = max(peak["cores"], cap.used_cores)
+            return FakeProc(runs)
+
+        with tempfile.TemporaryDirectory() as d:
+            codes = parallel.run_lanes(self.lanes(sizes, cap), cap,
+                                       lambda lane, n: [lane.model], Path(d), poll=0,
+                                       log=lambda s: None, spawn=spawn)
+        return codes, peak, order
+
+    def test_lanes_fill_the_memory_largest_first(self):
+        cap = parallel.Capacity(memory_gb=90, cores=48, max_lanes=48)
+        sizes = {"big": 65, "mid": 20, "s1": 4, "s2": 4, "s3": 4, "s4": 4}
+        codes, peak, order = self.schedule(sizes, cap)
+        self.assertEqual(set(codes.values()), {0})
+        self.assertEqual(order[0], "big")
+        self.assertLessEqual(peak["gb"], 90)
+        self.assertGreaterEqual(peak["lanes"], 3)  # small models ran beside the big one
+
+    def test_cores_limit_the_lanes(self):
+        cap = parallel.Capacity(memory_gb=1000, cores=10, max_lanes=100)
+        _, peak, _ = self.schedule({f"m{i}": 2 for i in range(8)}, cap)
+        self.assertEqual(peak["lanes"], 2)  # 4 jobs each, 10 cores
+        self.assertLessEqual(peak["cores"], 10)
+
+    def test_a_model_larger_than_the_memory_is_left_out(self):
+        cap = parallel.Capacity(memory_gb=90, cores=48, max_lanes=48)
+        lanes = self.lanes({"huge": 120, "ok": 10}, cap)
+        self.assertEqual([x.model for x in lanes], ["ok"])
+
+    def test_stop_file_keeps_lanes_from_starting(self):
+        cap = parallel.Capacity(memory_gb=10, cores=48, max_lanes=48)
+        with tempfile.TemporaryDirectory() as d:
+            stop = Path(d) / "STOP"
+            stop.touch()
+            codes = parallel.run_lanes(self.lanes({"a": 4, "b": 4}, cap), cap,
+                                       lambda lane, n: [lane.model], Path(d), stop_file=stop,
+                                       poll=0, log=lambda s: None,
+                                       spawn=lambda *a, **k: FakeProc(1))
+        self.assertEqual(codes, {"a": -1, "b": -1})
+
+
+if __name__ == "__main__":
+    unittest.main()
