@@ -282,12 +282,31 @@ def ssh_base(host: Host) -> list[str]:
         known = str(state_dir() / f"{host.name}.known_hosts")
         # Every Colab runtime is a new machine with a new host key; the connection itself
         # is authenticated by the colab proxy, so the key is accepted on first use.
+        # Colab allows one ssh connection per runtime at a time ("Already-active SSH
+        # session", HTTP 429): every connection to it (dispatcher, status, a shell)
+        # shares one master connection.
         return common + ["-i", key, "-o", "IdentitiesOnly=yes",
                          "-o", f"UserKnownHostsFile={known}", "-o", f"ProxyCommand={proxy}",
-                         "-o", "StrictHostKeyChecking=accept-new", "root@colab"]
+                         "-o", "StrictHostKeyChecking=accept-new",
+                         "-o", "ControlMaster=auto", "-o", f"ControlPath={control_path(host)}",
+                         "-o", "ControlPersist=600", "root@colab"]
     key = ["-i", str(host.ssh_key), "-o", "IdentitiesOnly=yes"] \
         if host.options.get("ssh_key") else []
     return common + key + [host.options["ssh_target"]]
+
+
+def control_path(host: Host) -> str:
+    """The socket of the shared ssh connection to a host (short: sockets have a length
+    limit of about 100 characters)."""
+    state_dir().mkdir(parents=True, exist_ok=True)
+    return str(state_dir() / f"cm-{host.name}")
+
+
+def close_master(host: Host) -> None:
+    """End the shared ssh connection (before the host goes away)."""
+    if os.path.exists(control_path(host)):
+        subprocess.run(["ssh", "-o", f"ControlPath={control_path(host)}", "-O", "exit",
+                        "root@colab"], capture_output=True, timeout=30)
 
 
 def require_alive(host: Host) -> None:
@@ -465,6 +484,10 @@ def down(host: Host, log=print, tries: int = 3) -> None:
     if host.backend != "colab":
         return
     session = host.options.get("session", host.name)
+    try:
+        close_master(host)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     for attempt in range(1, tries + 1):
         p = subprocess.run([colab_bin(host), "stop", "-s", session], capture_output=True,
                            text=True)
@@ -629,6 +652,10 @@ else {{ 'lost' }}""", check=False)
     p = run(host, f"""if [ -e {q}/DONE ]; then echo done
 elif [ -e {q}/PID ] && kill -0 "$(cat {q}/PID)" 2>/dev/null; then echo running
 else echo lost; fi""", check=False)
+    if p.returncode:
+        # e.g. Colab's "Already-active SSH session" (HTTP 429): the caller decides
+        raise HostError((p.stderr or b"").decode(errors="replace")[-300:].strip() or
+                        f"ssh failed ({p.returncode})")
     return text(p) or "unreachable"
 
 

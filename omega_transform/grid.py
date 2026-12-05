@@ -462,6 +462,11 @@ class Dispatcher:
                 st, why = "unreachable", str(e)
             else:
                 why = ""
+            if st == "unreachable" and ("429" in why or "Already-active SSH" in why):
+                # Colab admits one ssh connection at a time: someone else is connected,
+                # the host is there. Not a sign of a lost host.
+                info["last_seen"] = self.now()
+                continue
             if st == "running":
                 info["last_seen"] = self.now()
                 self.mark_up(host.name, True)
