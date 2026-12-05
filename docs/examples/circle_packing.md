@@ -73,4 +73,170 @@ def run():
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:20b**, run locally with Ollama on 2026-12-05: a score of **2.27116** (×1.52 the starting program's 1.4901), reached after 108 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:20b produces (right):
+
+![circle_packing: the starting program's solution and the best one](../assets/examples/circle_packing.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 1.4901 | start | initial program |
+| 1 | 1.50363 | edit | Use a hexagonal lattice for initial centers to increase spacing and allow larger radii. |
+| 2 | 1.39299 | rewrite | Scale the hexagonal lattice spacing to pack circles tighter, allowing larger radii, and sweep the scaling factor to find the best value. |
+| 3 | 1.50363 | parameter sweep | tuned SCALE=1 on top of: Scale the hexagonal lattice spacing to pack circles tighter, allowing larger radii, and sweep the scaling factor to find the best value. |
+| 4 | 1.61021 | rewrite | Use a stochastic local search that iteratively perturbs circle centers and recomputes the maximal feasible radii, accepting moves that increase the total radius sum, to explore beyond the regular lattice. |
+| 5 | 1.79688 | parameter sweep | tuned MAX_ITERS=400, STEP_SIZE=0.04, RAND_SEED=42 on top of: Use a stochastic local search that iteratively perturbs circle centers and recomputes the maximal feasible radii, accepting moves that increase the total radius sum, to explore beyond the regular … |
+| 6 | 1.82386 | edit | Replace the simple grid initialization with a hexagonal lattice to give more generous initial spacing, allowing larger radii and a higher total sum. |
+| 7 | 1.90518 | edit | Add a simple simulated‑annealing acceptance criterion to escape local optima and increase iterations for better exploration. |
+| 8 | 2.01153 | parameter sweep | tuned MAX_ITERS=800, SA_INITIAL_TEMP=0.05, SA_COOLING_RATE=0.99, STEP_SIZE=0.05 on top of: Add a simple simulated‑annealing acceptance criterion to escape local optima and increase iterations for better exploration. |
+| 9 | 2.07826 | edit | Increase iterations and stop annealing early when temperature is negligible to allow more exploration without extra time. |
+| 10 | 2.10056 | edit | Increase the number of shrink iterations and allow a larger step size to improve radius convergence and exploration, while sweeping these values to find the best trade‑off. |
+| 11 | invalid | edit | Expose the shrink iteration count as a constant (SHRINK_ITERS) so the evaluator can sweep it, and use it in max_radii to allow more convergence. |
+| 12 | 2.10056 | fix-up | Define the missing SHRINK_ITERS constant so that max_radii can iterate properly and the program runs. |
+| 13 | 1.99349 | edit | Add a small random jitter to the initial hexagonal lattice centers to break symmetry, allowing the simulated‑annealing search to explore a richer configuration space and achieve a larger total radius. |
+| 14 | 1.98443 | edit | Increase search breadth and radius convergence by enlarging jitter, step size, annealing temperature, shrink iterations, and allowing more SA iterations. |
+| 15 | 2.22808 | rewrite | Perform simulated annealing that jointly perturbs a circle’s center and radius, accepting only feasible moves, which allows more flexible exploration of the radius–center space and can increase the total radius sum. |
+| 16 | 2.27116 | parameter sweep | tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle’s center and radius, accepting only feasible moves, which allows more flexible exploration of the … |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -7,28 +7,106 @@
+ import math
+ 
+ # OMEGA-BLOCK-START
++import random
++
++# Hyperparameters for the joint SA
++MAX_ITERS = 6000            # number of perturbation attempts
++CENTER_STEP = 0.05          # maximum perturbation of center coordinates
++RADIUS_STEP = 0.06          # maximum perturbation of radius
++SA_INITIAL_TEMP = 0.1       # initial temperature for simulated annealing
++SA_COOLING_RATE = 0.999     # cooling factor per iteration
++RAND_SEED = 42              # seed for reproducibility
++
+ def construct_packing(n=26):
+     """Return a list of n circles (x, y, r) inside the unit square without overlaps."""
+-    cols = math.ceil(math.sqrt(n))
+-    rows = math.ceil(n / cols)
++    # Start with a hexagonal lattice of centers for better spacing
++    cols = math.ceil(math.sqrt(n * 2 / 3))
++    dx = 1.0 / cols
++    dy = math.sqrt(3) / 2 * dx
+     centers = []
+-    for k in range(n):
+-        i, j = k % cols, k // cols
+-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))
+-    radii = max_radii(centers)
+-    return [(x, y, r) for (x, y), r in zip(centers, radii)]
++    count = 0
++    j = 0
++    while count < n:
++        x_offset = 0 if j % 2 == 0 else dx / 2
++        for i in range(cols):
++            if count >= n:
++                break
++            x = i * dx + x_offset + dx / 2
++            y = j * dy + dy / 2
++            if x <= 1 and y <= 1:
++                centers.append((x, y))
++                count += 1
++        j += 1
+ 
++    rng = random.Random(RAND_SEED)
++    # add random jitter to break symmetry
++    jittered = []
++    for (x, y) in centers:
++        nx = min(max(x + rng.uniform(-0.1, 0.1), 0.0), 1.0)
++        ny = min(max(y + rng.uniform(-0.1, 0.1), 0.0), 1.0)
++        jittered.append((nx, ny))
++
++    # initial radii via shrink loop
++    radii = max_radii(jittered)
++    best = [(c, r) for c, r in zip(jittered, radii)]
++    best_sum = sum(r for _, r in best)
++
++    temp = SA_INITIAL_TEMP
++    for _ in range(MAX_ITERS):
++        idx = rng.randrange(n)
++        x, y = best[idx][0]
++        r = best[idx][1]
++
++        # propose new center
++        nx = min(max(x + rng.uniform(-CENTER_STEP, CENTER_STEP), 0.0), 1.0)
++        ny = min(max(y + rng.uniform(-CENTER_STEP, CENTER_STEP), 0.0), 1.0)
++        # propose new radius
++        nr = r + rng.uniform(-RADIUS_STEP, RADIUS_STEP)
++        # clamp radius to walls
++        nr = max(0.0, min(nr, min(nx, ny, 1 - nx, 1 - ny)))
++
++        # feasibility check
++        feasible = True
++        for j, ((xj, yj), rj) in enumerate(best):
++            if j == idx:
++                continue
++            d = math.hypot(nx - xj, ny - yj)
++            if nr + rj > d + 1e-9:
++                feasible = False
++                break
++        if not feasible:
++            continue
++
++        new_sum = best_sum - r + nr
++        delta = new_sum - best_sum
++        if delta > 1e-12 or rng.random() < math.exp(delta / temp):
++            # accept move
++            best[idx] = ((nx, ny), nr)
++            best_sum = new_sum
++
++        temp *= SA_COOLING_RATE
++        if temp < 1e-6:
++            break
++
++    return [(x, y, r) for (x, y), r in best]
+ 
+ def max_radii(centers):
+     """Largest radii for fixed centers: limit by walls, then shrink overlapping pairs."""
+     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]
+-    for a in range(len(centers)):
+-        for b in range(a + 1, len(centers)):
+-            d = math.dist(centers[a], centers[b])
+-            if radii[a] + radii[b] > d:
+-                s = d / (radii[a] + radii[b])
+-                radii[a] *= s
+-                radii[b] *= s
++    for _ in range(50):
++        changed = False
++        for a in range(len(centers)):
++            for b in range(a + 1, len(centers)):
++                d = math.dist(centers[a], centers[b])
++                if radii[a] + radii[b] > d:
++                    s = d / (radii[a] + radii[b])
++                    new_a = radii[a] * s
++                    new_b = radii[b] * s
++                    if abs(new_a - radii[a]) > 1e-12 or abs(new_b - radii[b]) > 1e-12:
++                        changed = True
++                        radii[a], radii[b] = new_a, new_b
++        if not changed:
++            break
+     return radii
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/circle_packing_26.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 13.8 GB | 2.27116 | ×1.52 | 108 | 12 |
+| gemma4:e4b-it-qat | 6.1 GB | 2.22967 | ×1.50 | 77 | 5 |

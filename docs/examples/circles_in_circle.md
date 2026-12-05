@@ -65,4 +65,77 @@ def run():
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gemma4:e4b-it-qat**, run locally with Ollama on 2026-12-05: a score of **3.90376** (×1.22 the starting program's 3.18905), reached after 12 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gemma4:e4b-it-qat produces (right):
+
+![circles_in_circle: the starting program's solution and the best one](../assets/examples/circles_in_circle.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 3.18905 | start | initial program |
+| 1 | 3.18905 | rewrite | The initial placement uses fixed radii for two rings, which is suboptimal; I will introduce a named constant for the ring radii and allow them to be optimized via a sweep. |
+| 2 | 3.64462 | parameter sweep | tuned C_R1=0.4, C_R2=0.8 on top of: The initial placement uses fixed radii for two rings, which is suboptimal; I will introduce a named constant for the ring radii and allow them to be optimized via a sweep. |
+| 3 | 3.90376 | edit | The current approach uses a single radius for all circles, which is suboptimal; I will modify the radius calculation to allow individual radii based on geometric constraints, mimicking the structure of Inspiration Program 1. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -12,16 +12,36 @@
+     13 circles, all with the same radius: the largest one that keeps every pair
+     apart and every circle inside the container.
+     """
++    C_R1 = 0.4  # Radius factor for the first ring
++    C_R2 = 0.8  # Radius factor for the second ring
++    
+     centers = [(0.0, 0.0)]
+-    for count, ring in ((7, 0.35), (n - 8, 0.75)):
++    for count, ring in ((7, C_R1), (n - 8, C_R2)):
+         centers += [(ring * math.cos(2 * math.pi * k / count),
+                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]
+     r = min(1.0 - math.hypot(x, y) for x, y in centers)
+-    for a in range(n):
+-        for b in range(a + 1, n):
+-            r = min(r, math.dist(centers[a], centers[b]) / 2)
+-    r *= 1 - 1e-12  # stay strictly feasible despite rounding
+-    return [(x, y, r) for x, y in centers]
++    radii = [0.0] * n
++    # 1. Constraint from container wall
++    for i in range(n):
++        x, y = centers[i]
++        radii[i] = 1.0 - math.hypot(x, y)
++
++    # 2. Constraint from neighbors (Overlap)
++    for i in range(n):
++        for j in range(i + 1, n):
++            x_i, y_i = centers[i]
++            x_j, y_j = centers[j]
++            dist = math.hypot(x_i - x_j, y_i - y_j)
++            # The maximum radius for both i and j is constrained by half the distance
++            radii[i] = min(radii[i], dist / 2.0)
++            radii[j] = min(radii[j], dist / 2.0)
++
++    # Apply final safety margin
++    final_r_margin = 1.0 - 1e-12
++    final_radii = [(radii[i] * final_r_margin) for i in range(n)]
++
++    # Format output
++    return [(centers[i][0], centers[i][1], final_radii[i]) for i in range(n)]
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/circles_in_circle_21.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gemma4:e4b-it-qat | 6.1 GB | 3.90376 | ×1.22 | 12 | 3 |

@@ -988,17 +988,21 @@ def stop_text(row: dict) -> str:
 
 def example_section(example: str, rows: list[dict], budget: int) -> str:
     """The table and charts of one example: every model's result, valid answers,
-    the tokens it generated, and its best score as the answers went by."""
+    the tokens it generated, and its best score as the requests went by."""
     rows = sorted(rows, key=lambda r: (bool(r.get("error")), -(
         r.get("best_score") if r.get("best_score") is not None else float("-inf"))))
     ok_rows = [r for r in rows if not r.get("error")]
     repeated = any(r.get("runs", 1) > 1 for r in rows)
     runs_col = " | Runs" if repeated else ""
     parts = ["\n## Results\n\n**Best** is the best score a run reached, **gain** that score "
-             "over the starting program's. **Answers** is how many model answers the run used "
-             f"(at most {budget}), **valid** the share of them that produced a working "
-             "program, and **tokens** what the model generated in all of them.\n\n",
-             f"| Model | Size{runs_col} | Best | Gain | Answers | Valid | Answers to best "
+             "over the starting program's. Each run may give at most "
+             f"{budget} answers; an answer whose program fails to build or run gets one "
+             "immediate fix-up request on top, which does not count against the budget. "
+             "**Requests** is how many model requests the run made, fix-ups included, "
+             "**valid** the share of them that produced a working program, **requests to "
+             "best** when the best came, and **tokens** what the model generated in all of "
+             "them.\n\n",
+             f"| Model | Size{runs_col} | Best | Gain | Requests | Valid | Requests to best "
              "| Tokens | Ended by |\n|---|--:|" + "--:|" * repeated
              + "--:|--:|--:|--:|--:|--:|---|\n"]
     for r in rows:
@@ -1033,7 +1037,8 @@ def example_section(example: str, rows: list[dict], budget: int) -> str:
                                    for v, r in zip(valid, ok_rows)]))
     marks = sorted({max(1, round(budget * f)) for f in (0.25, 0.5, 0.75, 1.0)}) if budget else []
     if marks:
-        parts.append("\n## Best score as the answers went by\n\n| Model | "
+        parts.append("\n## Best score as the requests went by\n\nThe best score after "
+                     "this many model requests (fix-ups included).\n\n| Model | "
                      + " | ".join(f"after {t}" for t in marks) + " |\n|---|"
                      + "--:|" * len(marks) + "\n")
         for r in ok_rows:

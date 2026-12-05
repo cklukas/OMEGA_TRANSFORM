@@ -57,6 +57,8 @@ class BenchTest(unittest.TestCase):
         self.assertEqual(s["initial_score"], 1)
         self.assertGreater(s["best_score"], 1)
         self.assertGreaterEqual(s["attempts"], 10)
+        # fix-up requests come on top of the 10 budgeted answers
+        self.assertEqual(s["attempts"] - s["fix_retries"], 10)
         self.assertEqual(s["progress"][0][1], 1)
         self.assertEqual(s["progress"][-1][1], s["best_score"])
         # How the best program came about: from the initial program to the best one.
@@ -100,6 +102,7 @@ class BenchTest(unittest.TestCase):
         self.assertIn('x-axis ["b:7b", "a:1b"]', page)
         self.assertIn("failed: model failed to load", page)
         self.assertIn("each run at most 8 model answers", page)
+        self.assertIn("| Requests | Valid | Requests to best |", page)
         self.assertIn("| a:1b | 1.2 GB | **2** | ×2.00 | 4 | 75% | 3 | 12k | - |", page)
         # the best score as the answers went by: after 2, 4, 6 and 8 answers
         self.assertIn("| after 2 | after 4 | after 6 | after 8 |", page)

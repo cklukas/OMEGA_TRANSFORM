@@ -71,4 +71,133 @@ def pack(sizes, capacity):
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:20b**, run locally with Ollama on 2026-12-05: a score of **0.95304** (×1.20 the starting program's 0.79426), reached after 20 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:20b produces (right), drawn for the instance `u300`:
+
+![bin_packing: the starting program's solution and the best one](../assets/examples/bin_packing.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 0.79426 | start | initial program |
+| 1 | 0.95128 | edit | Replace next‑fit with First‑Fit Decreasing (FFD) packing, sorting items by size descending and placing each into the first bin that fits, which typically reduces bin count significantly. |
+| 2 | invalid | edit | Replace first‑fit with best‑fit decreasing to reduce slack and lower bin count. |
+| 3 | 0.95128 | fix-up | Replace the flawed best‑fit loop with a correct first‑fit decreasing logic that ensures each item is added to exactly one bin and removes the duplicate bin‑creation bug. |
+| 4 | 0.95128 | edit | Replace first‑fit decreasing with best‑fit decreasing to pack items into the fullest bin that still fits, reducing slack and improving bin count. |
+| 5 | 0.95304 | edit | Add a post‑processing local improvement that moves items from lightly loaded bins into fuller ones, reducing the bin count while staying well within the time limit. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -10,6 +10,8 @@
+ import time
+ 
+ # OMEGA-BLOCK-START
++THRESHOLD = 0.5  # fraction of capacity below which a bin is considered lightly loaded
++
+ def pack(sizes, capacity):
+     """Return a list of bins; each bin is a list of item indices into sizes.
+ 
+@@ -19,17 +21,73 @@
+     (time.process_time(); more than 1.5 x the limit makes the program invalid).
+     Only the Python standard library may be used.
+ 
+-    Current method: next fit (open a new bin whenever the next item does not fit).
++    New method: best‑fit decreasing followed by a lightweight post‑processing
++    improvement that moves items from lightly loaded bins into fuller ones.
+     """
+-    bins = []
+-    current, load = [], 0
+-    for i, s in enumerate(sizes):
+-        if load + s > capacity:
+-            bins.append(current)
+-            current, load = [], 0
+-        current.append(i)
+-        load += s
+-    if current:
+-        bins.append(current)
++    # Sort items by size descending, keep original indices
++    sorted_indices = sorted(range(len(sizes)), key=lambda i: sizes[i], reverse=True)
++    bins = []          # list of lists of indices
++    loads = []         # current load of each bin
++    for idx in sorted_indices:
++        s = sizes[idx]
++        # best‑fit: place in bin with minimal remaining space that fits
++        best_b = None
++        best_rem = capacity + 1
++        for b, load in enumerate(loads):
++            rem = capacity - load
++            if s <= rem and rem < best_rem:
++                best_rem = rem
++                best_b = b
++        if best_b is not None:
++            bins[best_b].append(idx)
++            loads[best_b] += s
++        else:
++            bins.append([idx])
++            loads.append(s)
++
++    # Post‑processing improvement
++    start_time = time.process_time()
++    time_limit = 1.4  # seconds
++    bins = improve_bins(bins, sizes, capacity, start_time, time_limit)
+     return bins
++
++def improve_bins(bins, sizes, capacity, start_time, time_limit):
++    """Move items from lightly loaded bins into fuller ones to reduce bin count."""
++    loads = [sum(sizes[i] for i in bin_) for bin_ in bins]
++    bin_indices = sorted(range(len(bins)), key=lambda b: loads[b])
++    for bi in bin_indices:
++        if time.process_time() - start_time > time_limit:
++            break
++        if bi >= len(bins):
++            continue  # bin may have been removed
++        bin_items = bins[bi]
++        for item in list(bin_items):
++            s = sizes[item]
++            # find a better bin
++            best_b = None
++            best_rem = capacity + 1
++            for j, load in enumerate(loads):
++                if j == bi:
++                    continue
++                rem = capacity - load
++                if s <= rem and rem < best_rem:
++                    best_rem = rem
++                    best_b = j
++            if best_b is not None:
++                bins[best_b].append(item)
++                loads[best_b] += s
++                bin_items.remove(item)
++                loads[bi] -= s
++        # remove empty bin
++        if not bin_items:
++            del bins[bi]
++            del loads[bi]
++    # clean up any remaining empty bins
++    new_bins = []
++    new_loads = []
++    for bin_, load in zip(bins, loads):
++        if bin_:
++            new_bins.append(bin_)
++            new_loads.append(load)
++    return new_bins
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/bin_packing_1d.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 13.8 GB | 0.95304 | ×1.20 | 20 | 2 |
+| gemma4:e4b-it-qat | 6.1 GB | 0.95128 | ×1.20 | 1 | 1 |

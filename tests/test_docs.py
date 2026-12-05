@@ -52,7 +52,7 @@ class DocsTest(unittest.TestCase):
                   "best_lineage": steps, "best_diff": "--- initial\n+++ best\n+```\n"}
         page = example_page("toy", "Testing", cfg, [result])
         self.assertIn("**m**", page)  # without reasoning: the standard, not named
-        self.assertIn("reached after 7 of 100 model answers", page)
+        self.assertIn("reached after 7 model requests (budget: 100 answers plus fix-ups)", page)
         self.assertIn("| 1 | invalid | rewrite | a / broken idea |", page)
         self.assertIn("| 2 | 5 | parameter sweep | tuned K=5 |", page)
         self.assertIn("````diff\n", page)  # a fence longer than the backticks inside

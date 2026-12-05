@@ -344,7 +344,8 @@ class BenchResult:
     sweep_variants: int = 0
     improvements: int = 0
     minutes_to_best: float | None = None
-    answers_to_best: int | None = None
+    answers_to_best: int | None = None  # model requests (fix-ups included) up to the best
+    fix_retries: int | None = None  # of llm_calls: fix-up requests, outside answers_budget
     best_idea: str = ""
     #: [[minutes, best score, model answers so far], ...]: each new best
     progress: list = field(default_factory=list)
@@ -443,6 +444,8 @@ def summarize(db: Database) -> dict:
         "best_score": best,
         "improvement": (best / initial) if best and initial else None,
         "llm_calls": len(llm),
+        # fix-up requests (an immediate retry of a failed answer): outside the answer budget
+        "fix_retries": sum(1 for p in answers if p.mode.startswith("retry/")),
         "mean_llm_seconds": round(sum(p.llm_seconds for p in llm) / max(1, len(llm)), 1),
         "attempts": len(answers),
         "ok": statuses.get("ok", 0),

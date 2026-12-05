@@ -249,7 +249,8 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
             f"The best result so far comes from **{label(best)}**, run {where} on "
             f"{best.get('started', '')[:10]}: a score of **{fmt_score(best['best_score'])}**"
             f"{gain}"
-            + (f", reached after {atb} of {best.get('answers_budget', 0)} model answers"
+            + (f", reached after {atb} model requests (budget: "
+               f"{best.get('answers_budget', 0)} answers plus fix-ups)"
                if atb is not None else "") + ".\n")
         if _figure_panels(best):
             out.append(_figure_text(name, best))
@@ -285,7 +286,7 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
                   "One run per model and reasoning mode; ")
                + f"the [model benchmarks](../benchmarks/{cfg.name}.md) page has more detail "
                "and the progress over the answers.\n\n"
-               f"| Model | Size{extra} | Best | Gain | Answers to best | New bests |\n"
+               f"| Model | Size{extra} | Best | Gain | Requests to best | New bests |\n"
                "|---|--:|" + "--:|" * repeated + "--:|--:|--:|--:|\n")
     for r in rows:
         where = fmt_size(r) + (f" | {fmt_runs(r)}" if repeated else "")
