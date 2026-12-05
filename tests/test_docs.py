@@ -47,13 +47,14 @@ class DocsTest(unittest.TestCase):
                  {"minutes": 2, "score": 5, "mode": "sweep/explore/diff/x", "status": "ok",
                   "idea": "tuned K=5"}]
         result = {"example": cfg.name, "model": "m", "variant": "no-think", "best_score": 5,
-                  "initial_score": 1, "improvement": 5.0, "minutes_to_best": 2,
-                  "minutes_budget": 15, "started": "2026-10-13T00:00:00",
+                  "initial_score": 1, "improvement": 5.0, "answers_to_best": 7,
+                  "answers_budget": 100, "started": "2026-10-13T00:00:00",
                   "best_lineage": steps, "best_diff": "--- initial\n+++ best\n+```\n"}
         page = example_page("toy", "Testing", cfg, [result])
-        self.assertIn("**m (no-think)**", page)
-        self.assertIn("| 1 | 1.0 | invalid | rewrite | a / broken idea |", page)
-        self.assertIn("| 2 | 2.0 | 5 | parameter sweep | tuned K=5 |", page)
+        self.assertIn("**m**", page)  # without reasoning: the standard, not named
+        self.assertIn("reached after 7 of 100 model answers", page)
+        self.assertIn("| 1 | invalid | rewrite | a / broken idea |", page)
+        self.assertIn("| 2 | 5 | parameter sweep | tuned K=5 |", page)
         self.assertIn("````diff\n", page)  # a fence longer than the backticks inside
 
     def test_example_page_with_repeated_runs(self):
@@ -63,16 +64,18 @@ class DocsTest(unittest.TestCase):
 
         def run(best, started, cpu, **kw):
             return dict(example=cfg.name, model="m", variant="think", best_score=best,
-                        initial_score=1, improvement=best, minutes_to_best=1, improvements=1,
-                        minutes_budget=15, started=started, machine={"cpu": cpu}, **kw)
+                        initial_score=1, improvement=best, answers_to_best=4, improvements=1,
+                        answers_budget=100, started=started, machine={"cpu": cpu},
+                        model_size_gb=3.3, **kw)
         results = [run(2, "1", "Apple M1 Max"), run(4, "2", "Apple M1 Max"),
                    run(1, "3", "Apple M1 Max", error="answer stopped: reasoning exceeded"),
                    run(5, "4", "Other")]
         page = example_page("toy", "Testing", cfg, results)
-        self.assertIn("| Model | Where | Machine | Runs | Best | Gain |", page)
-        self.assertIn("| m (think) | local | Apple M1 Max | 3 (1 failed) | 2.33333 ± 1.52753 "
-                      "| ×2.33 ± 1.53 | 1.0 | 1 |", page)
-        self.assertIn("| m (think) | local | Other | 1 | 5 | ×5.00 | 1.0 | 1 |", page)
+        # runs from several machines are pooled: one row per model and mode
+        self.assertIn("| Model | Size | Runs | Best | Gain |", page)
+        self.assertIn("| m (think) | 3.3 GB | 4 (1 failed) | 3 ± 1.82574 "
+                      "| ×3.00 ± 1.83 | 4 | 1 |", page)
+        self.assertNotIn("Apple", page)
 
     def test_every_setting_is_described(self):
         page = pages()["docs/configuration.md"]

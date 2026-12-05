@@ -19,7 +19,8 @@
 #   scripts/run-benchmarks.sh [extra omega bench options]
 #
 # Environment:
-#   MINUTES   time limit per run (default 60)
+#   ANSWERS   budget per run in model answers (default 100)
+#   MINUTES   safety cap per run in minutes (default 360)
 #   PATIENCE  end a run after this many answers in a row without progress (default 15)
 #   MODES     reasoning modes to run, in order (default "no-think")
 #   CHECK     0 to reuse the existing bench/model-check.json (default 1: recheck)
@@ -36,7 +37,7 @@
 #
 # Examples:
 #   scripts/run-benchmarks.sh --dry-run
-#   MINUTES=5 scripts/run-benchmarks.sh --models qwen3.5:latest gemma4:latest
+#   ANSWERS=10 scripts/run-benchmarks.sh --models qwen3.5:latest gemma4:latest
 #   MODES=think scripts/run-benchmarks.sh --examples examples/matmul_cpp
 #
 # The machine should be otherwise idle: the C++ example measures speed, and
@@ -44,7 +45,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-MINUTES="${MINUTES:-60}"
+ANSWERS="${ANSWERS:-100}"
+MINUTES="${MINUTES:-360}"
 PATIENCE="${PATIENCE:-15}"
 MODES="${MODES:-no-think}"
 CHECK="${CHECK:-1}"
@@ -115,7 +117,7 @@ fi
 
 for mode in $MODES; do
   echo "##### reasoning mode: $mode  ($(date))" | tee -a "$log"
-  "${keep_awake[@]}" "$PYTHON" -u -m omega_transform bench --"$mode" --minutes "$MINUTES" \
+  "${keep_awake[@]}" "$PYTHON" -u -m omega_transform bench --"$mode" --answers "$ANSWERS" --minutes "$MINUTES" \
     --patience "$PATIENCE" \
     --feasible bench/model-check.json --reserve-gb "$RESERVE_GB" \
     --wait-ram-minutes "$wait_ram_minutes" "$@" 2>&1 | tee -a "$log"

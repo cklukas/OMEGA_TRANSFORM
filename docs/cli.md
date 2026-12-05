@@ -90,7 +90,7 @@ omega replay [-h] [-n N] [--ids IDS [IDS ...]] [-m MODEL] [--think | --no-think]
 Compare Ollama models on the examples (long-running).
 
 ```text
-omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--minutes MINUTES] [--patience PATIENCE] [--think | --no-think] [--mixed-think] [--escalate | --no-escalate] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--parallel [N]] [--lane-logs DIR] [--stop-file FILE] [--dry-run]
+omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--answers ANSWERS] [--minutes MINUTES] [--patience PATIENCE] [--think | --no-think] [--mixed-think] [--escalate | --no-escalate] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--parallel [N]] [--lane-logs DIR] [--stop-file FILE] [--dry-run]
 ```
 
 | Argument | Meaning |
@@ -99,7 +99,8 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 | `--models` | model names or 'all' Default: `all`. |
 | `--exclude` | model names to leave out |
 | `--max-size-gb` | skip models whose weights exceed this size (default 22) Default: `22.0`. |
-| `--minutes` | time limit per run (default 60) Default: `60.0`. |
+| `--answers` | budget per run in model answers (default 100); runs on fast and slow machines get the same budget, so their results compare Default: `100`. |
+| `--minutes` | safety cap per run in minutes (default 360); a run that reaches it is marked in the results Default: `360.0`. |
 | `--patience` | end a run after this many model answers in a row without a new best at least 0.1%% better (default 15; 0 = only the time limit) Default: `15`. |
 | `--think / --no-think` | enable/disable model reasoning |
 | `--mixed-think` | answer without reasoning, except on stuck moments and for a quarter of the answers from a top-3 parent; only models with a thinking mode |

@@ -3,12 +3,13 @@
 """Render committed benchmark results into documentation pages.
 
 Input: ``bench/results/*.json`` written by ``omega bench`` (result version
-``RESULT_SCHEMA``; other versions are ignored). All runs are kept: repeated runs of an
-example, model and reasoning mode are grouped per machine into means and
-deviations, and the rankings normalise shares per machine before they combine
-machines (see ``ranking`` and ``combined_ranking``). Output: an overview
-page with the overall ranking, and sub-pages by developer, by country, for the
-model check and for each example, with tables and Mermaid ``xychart-beta``
+``RESULT_SCHEMA``; other versions are ignored). Every run has the same budget in model
+answers, so runs from any machine or service compare directly: repeated runs of an
+example, model and reasoning mode are grouped into means and deviations, whatever
+machine they ran on, and all models share one ranking (``ranking``). Output: an
+overview page with the overall ranking and the score against the model size, and
+sub-pages by developer, by country, for the model check and for each example, with
+tables and Mermaid ``xychart-beta``
 charts (horizontal bars of the best ``CHART_TOP`` models in table order, with
 short labels from ``chart_labels``), which ckdocs renders to SVG. The pages are
 regenerated in CI before the site is built, so the published charts always
@@ -23,7 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .prompt import fmt_score
-from .scatter import speed_section
+from .scatter import size_section
 
 HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
@@ -31,23 +32,24 @@ HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
 
 # Model benchmarks
 
-Each row is one OMEGA TRANSFORM search with the same budget and settings, with
-only the model changed: at most 60 minutes, ended earlier once 15 model answers
-in a row brought no new best that is at least 0.1% better and an escalation
-(answers with reasoning, a bold rewrite, another branch, 5 answers each) found
-none either, and the same token limits per answer, for local and cloud models
-alike. Every model runs without reasoning; the escalation turns it on when a
-run is stuck.
-A run counts with the best score it had at 60 minutes, even where a slow
-model's last answer ended later.
-The numbers come from the committed result files in `bench/results/`; rerun
-`omega bench` to add new ones (see [Benchmarking models](benchmarking.md)).
+Every model gets the same task and the same budget: each run is one OMEGA
+TRANSFORM search of at most **100 model answers**, with only the model changed.
+A run ends earlier when 15 answers in a row bring no new best that is at least
+0.1% better and an escalation (answers with reasoning, a bold rewrite, another
+branch, 5 answers each) finds none either. Every model runs without reasoning;
+the escalation turns it on when a run is stuck. The budget counts answers, not
+time, so it does not matter which machine or service ran a model: a slow model
+gets as many answers as a fast one, and all results go into one ranking.
 
-Read the results with care: one run is a single sample of a stochastic
-search. Repeated runs, from one machine or several, are all kept: the pages
-show their mean and spread, and the ranking ties models whose ranges overlap.
-Timing-based scores (the C++ examples) depend on the machine and on what else
-it was doing, so machines are compared through their own shares only.
+**Score** is how much of the best result on each example a model reached,
+averaged over the examples (100% = the best model everywhere, 0% = no
+improvement on the starting program). **Size** is the model's download size; a
+cloud model has none. The numbers come from the committed result files in
+`bench/results/`; see [Benchmarking models](benchmarking.md) to add more.
+
+One run is a single sample of a random search: where a model ran more than once,
+the tables show the mean and ± its spread, and models whose ranges overlap share
+a rank (marked =).
 """
 
 PAGE_HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
@@ -70,70 +72,19 @@ def load_results(results_dir) -> list[dict]:
                 or "example" not in r or "model" not in r:
             continue
         r["_file"] = p.name
-        out.append(within_budget(r))
+        out.append(r)
     return out
 
 
-def within_budget(r: dict) -> dict:
-    """The run as it stood at its time limit. The limit is checked between model
-    answers, so a slow model's last answer could end past it; what the run found
-    after the limit does not count. When the best program came after the limit,
-    its ancestor at the limit takes its place (its diff and drawing were not kept,
-    so they are dropped). Marks such runs with ``cut_at_budget``."""
-    budget = r.get("minutes_budget")
-    progress = r.get("progress") or []
-    kept = [pt for pt in progress if pt[0] <= budget] if budget else progress
-    if len(kept) == len(progress):
-        return r
-    r["cut_at_budget"] = True
-    r["progress"] = kept
-    best = kept[-1][1] if kept else r.get("initial_score")
-    r["best_score"] = best
-    init = r.get("initial_score")
-    r["improvement"] = best / init if best is not None and init else None
-    r["improvements"] = max(0, len(kept) - 1)
-    r["minutes_to_best"] = kept[-1][0] if len(kept) > 1 else None
-    lineage = r.get("best_lineage") or []
-    at = next((i for i in range(len(lineage) - 1, -1, -1)
-               if lineage[i].get("minutes", 0) <= budget and lineage[i].get("score") == best), None)
-    r["best_lineage"] = lineage[:at + 1] if at is not None else []
-    r["best_idea"] = lineage[at].get("idea", "") if at is not None else ""
-    r["best_diff"] = ""
-    r["best_solution"] = None
-    return r
+#: Reasoning modes that are not named in labels: the model's default, and running
+#: without reasoning, the benchmark's standard.
+PLAIN_VARIANTS = ("default", "no-think")
 
 
 def label(r: dict) -> str:
-    """Model name plus its reasoning mode when that was set explicitly."""
+    """Model name plus its reasoning mode, unless that is the standard one."""
     v = r.get("variant", "default")
-    return r["model"] if v == "default" else f"{r['model']} ({v})"
-
-
-def _gpu_name(gpu: str) -> str:
-    name = gpu.split(",")[0].strip()
-    for noise in ("NVIDIA ", "GeForce ", "(R)", "(TM)"):
-        name = name.replace(noise, "")
-    return " ".join(name.split())
-
-
-def machine_key(m: dict | None) -> str:
-    """A short, stable name for the machine a run was made on: its CPU without the
-    brand noise, plus its NVIDIA GPUs ("Apple M1 Max", "i7-8700K + 2x GTX 1080 Ti")."""
-    m = m or {}
-    cpu = m.get("cpu") or ""
-    for noise in ("(R)", "(TM)", "(tm)", " CPU", "Processor"):
-        cpu = cpu.replace(noise, "")
-    cpu = re.sub(r"@.*$|\b\d+-Core\b|^Intel\s+Core\s+|^Intel\s+", "", cpu)
-    cpu = " ".join(cpu.split()) or m.get("model") or "unknown machine"
-    gpus = [_gpu_name(g) for g in m.get("gpus") or []]
-    if gpus:
-        counts = {g: gpus.count(g) for g in dict.fromkeys(gpus)}
-        cpu += " + " + " + ".join(f"{n}x {g}" if n > 1 else g for g, n in counts.items())
-    return cpu
-
-
-def machine(r: dict) -> str:
-    return machine_key(r.get("machine"))
+    return r["model"] if v in PLAIN_VARIANTS else f"{r['model']} ({v})"
 
 
 # Charts show at most this many models, the best first; the tables keep all of them.
@@ -169,12 +120,13 @@ def chart_labels(rows: list[dict]) -> list[str]:
     and optionally "variant"); the tables keep the full names. The reasoning mode
     is added in brackets only when the chart mixes modes. Where two short names
     would collide, those models fall back to a longer form, at worst the full name."""
-    variants = {r.get("variant", "default") for r in rows}
+    variants = {"default" if r.get("variant", "default") in PLAIN_VARIANTS else r["variant"]
+                for r in rows}
 
     def name(r: dict, level: int) -> str:
         v = r.get("variant", "default")
         base = short_model(r["model"], level)
-        return base if len(variants) == 1 or v == "default" else f"{base} ({v})"
+        return base if len(variants) == 1 or v in PLAIN_VARIANTS else f"{base} ({v})"
     levels = [2] * len(rows)
     while True:
         out = [name(r, lv) for r, lv in zip(rows, levels)]
@@ -196,7 +148,7 @@ def chart_label(r: dict) -> str:
     """Short label for one model and its reasoning mode, alone on a chart axis;
     for a chart of several models use ``chart_labels``, which keeps them unique."""
     v = r.get("variant", "default")
-    return short_model(r["model"]) if v == "default" else f"{short_model(r['model'])} ({v})"
+    return short_model(r["model"]) if v in PLAIN_VARIANTS else f"{short_model(r['model'])} ({v})"
 
 
 def _top_labels(rows: list[dict]) -> list[str]:
@@ -257,23 +209,23 @@ def mean_sd(values) -> tuple[float | None, float | None]:
     return m, math.sqrt(sum((v - m) ** 2 for v in vals) / (len(vals) - 1))
 
 
-def run_groups(results: list[dict]) -> dict[str, dict[tuple[str, str], list[dict]]]:
-    """{example: {(model and variant, machine): its current runs, oldest first}}"""
-    table: dict[str, dict[tuple[str, str], list[dict]]] = defaultdict(lambda: defaultdict(list))
+def run_groups(results: list[dict]) -> dict[str, dict[str, list[dict]]]:
+    """{example: {model and variant: its runs, oldest first}}, from any machine."""
+    table: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for r in sorted(results, key=lambda r: r.get("started", "")):
-        table[r["example"]][(label(r), machine(r))].append(r)
+        table[r["example"]][label(r)].append(r)
     return table
 
 
 # Per-run numbers that a group of repeated runs shows as their mean.
 MEAN_FIELDS = ("llm_calls", "mean_llm_seconds", "attempts", "ok", "improvements",
-               "minutes_to_best", "model_memory_gb", "load_seconds", "prompt_tokens_per_s",
+               "minutes_to_best", "answers_to_best", "gen_tokens_total", "model_memory_gb", "load_seconds", "prompt_tokens_per_s",
                "gen_tokens_per_s", "median_call_seconds", "p90_call_seconds",
                "mean_gen_tokens", "stopped_calls", "cost_usd", "wall_minutes")
 
 
 def aggregate(runs: list[dict]) -> dict:
-    """One row for a group of repeated runs (same example, model, mode and machine).
+    """One row for a group of repeated runs (same example, model and mode).
 
     Score and gain are the mean over all runs, a failed run counting with its
     starting program (gain ×1); their sample deviations go to ``best_score_sd`` and
@@ -284,8 +236,7 @@ def aggregate(runs: list[dict]) -> dict:
     """
     done = [r for r in runs if not failed(r)]
     row = dict((done or runs)[-1])
-    row.update(runs=len(runs), failed_runs=len(runs) - len(done), machine_key=machine(runs[-1]),
-               _runs=runs, stop_reasons=Counter(r.get("stop_reason") or "-" for r in runs))
+    row.update(runs=len(runs), failed_runs=len(runs) - len(done), _runs=runs, stop_reasons=Counter(r.get("stop_reason") or "-" for r in runs))
     if not done:
         return row
     row.pop("error", None)
@@ -305,10 +256,11 @@ def aggregate(runs: list[dict]) -> dict:
     return row
 
 
-def score_over_time(row: dict, minute: float) -> float | None:
-    """Mean best score at a minute over a group's runs (failed runs: the start)."""
+def score_after(row: dict, answers: float) -> float | None:
+    """Mean best score after a number of model answers over a group's runs (failed
+    runs: the start)."""
     runs = row.get("_runs") or [row]
-    return mean_sd(run_score(r) if failed(r) else score_at(r.get("progress"), minute)
+    return mean_sd(run_score(r) if failed(r) else score_at(r.get("progress"), answers)
                    for r in runs)[0]
 
 
@@ -388,12 +340,32 @@ def stop_reasons(row: dict) -> str:
     return ", ".join(f"{k} {n}" for k, n in counts.most_common())
 
 
-def score_at(progress: list, minute: float) -> float | None:
+def score_at(progress: list, answers: float) -> float | None:
+    """The best score after ``answers`` model answers, from a run's progress
+    ([minutes, score, answers] per new best)."""
     best = None
-    for t, s in progress or []:
-        if t <= minute:
-            best = s
+    for pt in progress or []:
+        if len(pt) > 2 and pt[2] <= answers:
+            best = pt[1]
     return best
+
+
+def fmt_tokens(n) -> str:
+    """A token count for the tables: 850, 12k, 1.2M; "-" when not recorded."""
+    if n is None:
+        return "-"
+    if n < 1000:
+        return f"{n:.0f}"
+    return f"{n / 1000:.0f}k" if n < 1_000_000 else f"{n / 1e6:.1f}M"
+
+
+def fmt_size(r: dict) -> str:
+    """A model's download size for the tables: "cloud" for a cloud model, "–" for a
+    local one whose size was not recorded."""
+    if r.get("provider", "ollama") != "ollama":
+        return "cloud"
+    gb = r.get("model_size_gb")
+    return f"{gb:.1f} GB" if gb else "–"
 
 
 def _pct(a: int, b: int) -> str:
@@ -402,44 +374,6 @@ def _pct(a: int, b: int) -> str:
 
 def _num(v, fmt: str = "{:.1f}") -> str:
     return "-" if v is None else fmt.format(v)
-
-
-def inference_section(example: str, rows: list[dict], level: str = "###",
-                      local: bool = True) -> str:
-    """How fast each model is and how much memory it takes, on this example's prompts."""
-    rows = [r for r in rows if r.get("gen_tokens_per_s") is not None
-            or r.get("model_memory_gb") is not None]
-    if not rows:
-        return ""
-    if not local:
-        return cloud_inference_section(example, rows, level)
-    ranked, rows = rows, sorted(rows, key=lambda r: r.get("model_memory_gb") or 0)
-    out = [f"\n{level} Inference speed and memory\n\n"
-           "RAM is what Ollama reports for the loaded model (weights, context cache and "
-           "buffers; on Apple silicon this is shared memory). Load is the time to bring "
-           "the model into memory. Prompt and generation speeds are tokens per second over "
-           "all calls of the run.\n\n"
-           "| Model | Params | RAM GB | Load s | Prompt tok/s | Gen tok/s | Median s/call "
-           "| p90 s/call | Tokens/answer | Stopped |\n"
-           "|---|---|--:|--:|--:|--:|--:|--:|--:|--:|\n"]
-    for r in rows:
-        out.append(
-            f"| {label(r)} | {r.get('model_params', '')} | {_num(r.get('model_memory_gb'))} "
-            f"| {_num(r.get('load_seconds'), '{:.0f}')} | {_num(r.get('prompt_tokens_per_s'), '{:.0f}')} "
-            f"| {_num(r.get('gen_tokens_per_s'))} | {_num(r.get('median_call_seconds'), '{:.0f}')} "
-            f"| {_num(r.get('p90_call_seconds'), '{:.0f}')} | {_num(r.get('mean_gen_tokens'), '{:.0f}')} "
-            f"| {fmt_count(r.get('stopped_calls', 0))} |\n")
-    # The charts keep the order of the page's score table (best first), not the size order.
-    labels = _top_labels(ranked)
-    if any(r.get("gen_tokens_per_s") for r in rows):
-        out.append("\n" + bar_chart(f"{example}: generation speed (tokens/s)", labels,
-                                     [r.get("gen_tokens_per_s") for r in ranked], "tokens/s",
-                                     [error_bar(r.get("gen_tokens_per_s"),
-                                                r.get("gen_tokens_per_s_sd")) for r in ranked]))
-    if any(r.get("model_memory_gb") for r in rows):
-        out.append("\n" + bar_chart(f"{example}: model memory (GB)", labels,
-                                     [r.get("model_memory_gb") for r in ranked], "GB"))
-    return "".join(out)
 
 
 def check_section(check: dict) -> str:
@@ -462,31 +396,6 @@ def check_section(check: dict) -> str:
                    f"| {_num(m.get('gen_tokens_per_s'))} | {_num(m.get('memory_gb'))} "
                    f"| {yn(m.get('hello_ok'))} | {yn(m.get('edit_ok'))} | {yn(m.get('think_ok'))} "
                    f"| {(m.get('reason') or '').replace('|', '/')[:80]} |\n")
-    return "".join(out)
-
-
-def cloud_inference_section(example: str, rows: list[dict], level: str) -> str:
-    """Speed and cost of cloud models; they use no local memory and need no loading.
-    The table is sorted by speed, the chart keeps the order of ``rows`` (the page's
-    score table)."""
-    ranked, rows = rows, sorted(rows, key=lambda r: -(r.get("gen_tokens_per_s") or 0))
-    out = [f"\n{level} Inference speed and cost\n\n"
-           "Generation speed is measured from the first to the last streamed token; the "
-           "time to the first token is counted as prompt time. Cost is what OpenRouter "
-           "charged for the run.\n\n"
-           "| Model | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped "
-           "| Cost $ |\n|---|--:|--:|--:|--:|--:|--:|\n"]
-    for r in rows:
-        out.append(f"| {label(r)} | {_num(r.get('gen_tokens_per_s'))} "
-                   f"| {_num(r.get('median_call_seconds'), '{:.0f}')} "
-                   f"| {_num(r.get('p90_call_seconds'), '{:.0f}')} "
-                   f"| {_num(r.get('mean_gen_tokens'), '{:.0f}')} "
-                   f"| {fmt_count(r.get('stopped_calls', 0))} "
-                   f"| {r.get('cost_usd') or 0:.3f} |\n")
-    if any(r.get("gen_tokens_per_s") for r in rows):
-        out.append("\n" + bar_chart(f"{example}: generation speed (tokens/s)",
-                                     _top_labels(ranked),
-                                     [r.get("gen_tokens_per_s") for r in ranked], "tokens/s"))
     return "".join(out)
 
 
@@ -625,8 +534,8 @@ def developer(model: str) -> str:
 
 
 def _cells(rows_by_example: dict[str, list[dict]], where: str = "") -> dict[str, dict]:
-    """{model and variant: its cells} for the runs of one machine: per example the
-    shares of its runs, each run's gain over the best mean gain of any model there."""
+    """{model and variant: its cells}: per example the shares of its runs, each run's
+    gain over the best mean gain of any model there."""
     per: dict[str, dict] = {}
     for example, rows in rows_by_example.items():
         runs: dict[str, list[dict]] = defaultdict(list)
@@ -638,7 +547,10 @@ def _cells(rows_by_example: dict[str, list[dict]], where: str = "") -> dict[str,
             continue
         winner = max(mean_gain, key=lambda k: mean_gain[k])
         for k, rs in runs.items():
-            e = per.setdefault(k, {"model": rs[0]["model"], "cells": {}, "wins": 0})
+            e = per.setdefault(k, {"model": rs[0]["model"], "cells": {}, "wins": 0,
+                                   "size_gb": 0.0,
+                                   "provider": rs[0].get("provider", "ollama")})
+            e["size_gb"] = max([e["size_gb"]] + [r.get("model_size_gb") or 0.0 for r in rs])
             e["wins"] += k == winner
             shares = [run_gain(r) / top for r in rs]
             share, sd = mean_sd(shares)
@@ -654,8 +566,7 @@ def _summary(name: str, e: dict) -> dict:
     """A model's mean share over its cells (one per example), with its standard
     error from the spread between repeated runs.
 
-    Per cell, the variance between its ``n`` repeats is used: runs on one machine,
-    or the machines' shares of a cell merged by ``_merge_machines``. A cell with a
+    Per cell, the variance between its ``n`` repeated runs is used. A cell with a
     single run takes the model's pooled variance from its cells with repeats. A
     model without any repeated cell has no deviation (None).
     """
@@ -669,14 +580,11 @@ def _summary(name: str, e: dict) -> dict:
         sd = math.sqrt(sum((pooled if c["var"] is None else c["var"]) / c["n"]
                            for c in cells)) / k
     by_example: dict[str, list[float]] = defaultdict(list)
-    by_machine: dict[str, list[float]] = defaultdict(list)
-    for (where, example), c in e["cells"].items():
+    for (_, example), c in e["cells"].items():
         by_example[example].append(c["share"])
-        for m, share in c.get("machines", {where: c["share"]}).items():
-            by_machine[m].append(share)
-    return {"label": name, "model": e["model"],
+    return {"label": name, "model": e["model"], "size_gb": e.get("size_gb") or 0.0,
+            "provider": e.get("provider", "ollama"),
             "by_example": {x: sum(v) / len(v) for x, v in by_example.items()},
-            "by_machine": {m: sum(v) / len(v) for m, v in by_machine.items()},
             "examples": len(by_example), "cells": k,
             "share": sum(c["share"] for c in cells) / k, "sd": sd,
             "runs": sum(c["runs"] for c in cells), "failed": sum(c["failed"] for c in cells),
@@ -716,7 +624,7 @@ def assign_ranks(entries: list[dict]) -> list[dict]:
 
 
 def ranking(rows_by_example: dict[str, list[dict]]) -> list[dict]:
-    """Rank models of one machine across examples whose scores are not comparable.
+    """Rank models across examples whose scores are not comparable.
 
     Per example, a run's gain is its improvement over the initial program relative
     to the initial score; its share is that gain over the best mean gain of any
@@ -727,53 +635,6 @@ def ranking(rows_by_example: dict[str, list[dict]]) -> list[dict]:
     equally; the geometric mean of its improvement factors is shown alongside.
     """
     return _ranked(_cells(rows_by_example))
-
-
-def _merge_machines(cells: dict[tuple[str, str], dict]) -> dict[tuple[str, str], dict]:
-    """A model's cells of one example on several machines become one cell: its
-    share is the mean of the machines' shares (each machine weighted equally) and
-    its spread the one between them, so the machines count as repeats. That spread
-    holds chance and the machine's effect (a faster machine gets more model calls
-    into the same minutes), hence it is wider than that of repeats on one machine."""
-    by_example: dict[str, dict[str, dict]] = defaultdict(dict)
-    for (where, example), c in cells.items():
-        by_example[example][where] = c
-    out = {}
-    for example, parts in by_example.items():
-        if len(parts) == 1:
-            ((where, c),) = parts.items()
-            out[(where, example)] = c
-            continue
-        share, sd = mean_sd(c["share"] for c in parts.values())
-        out[("", example)] = {
-            "share": float(share), "var": sd * sd, "n": len(parts),
-            "runs": sum(c["runs"] for c in parts.values()),
-            "failed": sum(c["failed"] for c in parts.values()),
-            "no_gain": all(c["no_gain"] for c in parts.values()),
-            "log_gain": sum(c["log_gain"] for c in parts.values()) / len(parts),
-            "machines": {w: c["share"] for w, c in parts.items()}}
-    return out
-
-
-def combined_ranking(by_machine: dict[str, dict[str, list[dict]]]) -> list[dict]:
-    """Rank models over several machines without pooling their raw scores: shares
-    are computed per machine (``ranking``), so a machine's timings or speed never
-    set another's reference, and a model's shares of one example on several
-    machines then count as repeats (``_merge_machines``). An example is won by the
-    model with the highest merged share there."""
-    per: dict[str, dict] = {}
-    for where, rows_by_example in by_machine.items():
-        for k, e in _cells(rows_by_example, where).items():
-            mine = per.setdefault(k, {"model": e["model"], "cells": {}, "wins": 0})
-            mine["cells"].update(e["cells"])
-    best: dict[str, float] = {}
-    for e in per.values():
-        e["cells"] = _merge_machines(e["cells"])
-        for (_, example), c in e["cells"].items():
-            best[example] = max(best.get(example, 0.0), c["share"])
-    for e in per.values():
-        e["wins"] = sum(c["share"] == best[x] for (_, x), c in e["cells"].items())
-    return _ranked(per)
 
 
 def developer_ranking(ranked: list[dict]) -> list[dict]:
@@ -867,7 +728,7 @@ def timeline_section(ranked: list[dict], releases: dict[str, dict], tag: str) ->
             labels = [f"{name} ({e['released'][:7]})"
                       for name, e in zip(chart_labels([{"model": e["model"]} for e in rows]), rows)]
             vals = ", ".join(f"{100 * e['share']:.4g}" for e in rows)
-            title = f"{who}, {tag}, {size}: share by release date"
+            title = f"{who}, " + (f"{tag}, " if tag else "") + f"{size}: share by release date"
             parts.append(f"\n```mermaid\nxychart-beta\n    title {_q(title)}\n"
                          f"    x-axis [{', '.join(_q(lbl) for lbl in labels)}]\n"
                          f"    y-axis {_q('% of the best gain')} 0 --> 100\n    line [{vals}]\n```\n")
@@ -904,27 +765,14 @@ def _split(ranked: list[dict]) -> tuple[list[dict], list[dict]]:
     return assign_ranks(full), [e for e in ranked if e not in full]
 
 
-def _is_local(r: dict) -> bool:
-    return r.get("provider", "ollama") == "ollama"
-
-
-def _groups(results: list[dict]):
-    """For local, then cloud models: (title, tag, ranked models, unranked models,
-    {machine: (ranked, unranked)}). The first ranking combines all machines from
-    their per-machine shares; with a single machine it is that machine's ranking."""
-    for title, local in (("Local models", True), ("Cloud models (OpenRouter)", False)):
-        by_machine: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
-        for r in sorted(results, key=lambda r: r.get("started", "")):
-            if _is_local(r) == local:
-                by_machine[machine(r)][r["example"]].append(r)
-        by_machine = {m: {x: rows for x, rows in by_x.items() if len({label(r) for r in rows}) > 1}
-                      for m, by_x in sorted(by_machine.items())}
-        full, rest = _split(combined_ranking(by_machine))
-        if not full and not rest:
-            continue
-        per = {m: _split(ranking(by_x)) for m, by_x in by_machine.items() if len(by_machine) > 1}
-        yield (title, "local" if local else "cloud", full, rest,
-               {m: fr for m, fr in per.items() if fr[0] or fr[1]})
+def overall(results: list[dict]) -> tuple[list[dict], list[dict]]:
+    """The ranked models and those without enough results to rank, over all runs
+    (local and cloud models alike); examples that only one model ran are left out."""
+    by_x: dict[str, list[dict]] = defaultdict(list)
+    for r in sorted(results, key=lambda r: r.get("started", "")):
+        by_x[r["example"]].append(r)
+    by_x = {x: rows for x, rows in by_x.items() if len({label(r) for r in rows}) > 1}
+    return _split(ranking(by_x))
 
 
 def _rank_cell(e: dict | None) -> str:
@@ -937,85 +785,47 @@ def _share_cell(e: dict) -> str:
     return f"**{e['share']:.0%}**" + (f" ± {e['sd']:.0%}" if e.get("sd") is not None else "")
 
 
-def _ranking_table(full: list[dict], rest: list[dict], releases, machines: list[str],
-                   chart_title: str) -> str:
-    """One ranking table; with several machines, each machine's share is a column."""
-    cols = "".join(f" | On {m}" for m in machines)
-    out = ["| # | Model | Released | Share of best gain" + cols + " | Geometric-mean gain "
-           "| Wins | No gain | Runs | Examples |\n"
-           "|--:|---|---|--:|" + "--:|" * len(machines) + "--:|--:|--:|--:|--:|\n"]
+def _ranking_table(full: list[dict], rest: list[dict], releases) -> str:
+    out = ["| # | Model | Size | Released | Score | Gain (geo. mean) | Best on | Runs |\n"
+           "|--:|---|--:|---|--:|--:|--:|--:|\n"]
     for e in full + rest:
-        per = "".join(" | " + (f"{e['by_machine'][m]:.0%}" if m in e["by_machine"] else "–")
-                      for m in machines)
-        cells = e["examples"] if not machines else f"{e['examples']} ({e['cells']} cells)"
         out.append(f"| {_rank_cell(e if e in full else None)} | {e['label']} | "
-                   f"{released(releases, e['model'])} | {_share_cell(e)}{per} | "
-                   f"×{e['geo_gain']:.2f} | {e['wins']} | {e['no_gain']} | "
-                   f"{fmt_runs({'runs': e['runs'], 'failed_runs': e['failed']})} | {cells} |\n")
+                   f"{fmt_size({'model_size_gb': e['size_gb'], 'provider': e['provider']})} | "
+                   f"{released(releases, e['model'])} | {_share_cell(e)} | "
+                   f"×{e['geo_gain']:.2f} | {e['wins']} of {e['examples']} | "
+                   f"{fmt_runs({'runs': e['runs'], 'failed_runs': e['failed']})} |\n")
     if len(full) > 1:
         out.append("\n" + bar_chart(
-            chart_title + (" (± standard error)" if any(e["sd"] is not None for e in full)
-                           else ""),
-            _top_labels([{"model": e["model"],  # the label is "model (mode)"
-                          "variant": e["label"][len(e["model"]) + 2:-1] or "default"}
-                         for e in full]),
-            [100 * e["share"] for e in full], "% of the best gain",
+            "Score of each model (%)" + (" ± standard error" if any(
+                e["sd"] is not None for e in full) else ""),
+            _top_labels([{"model": e["model"], "variant": label_variant(e)} for e in full]),
+            [100 * e["share"] for e in full], "% of the best result",
             [error_bar(100 * e["share"], None if e["sd"] is None else 100 * e["sd"])
              for e in full]))
     return "".join(out)
 
 
 def ranking_section(results: list[dict], releases: dict[str, dict] | None = None) -> str:
-    """The overall ranking, one table per group (local and cloud models); with
-    results from several machines, a combined table and one table per machine."""
+    """The overall ranking of all models, the score against the size, and the heatmap."""
+    full, rest = overall(results)
+    if not full and not rest:
+        return ""
     parts = ["\n## Overall ranking\n\n"
-             "Scores of different examples cannot be added up (a matrix multiply gains "
-             "×80, a route heuristic ×1.1), so every example is weighted equally: per "
-             "example, each run's gain over the starting program is divided by the best "
-             "**mean** gain of any model of its group there, so that one lucky run does "
-             "not set the bar. A model's **share** is the mean over its runs and then over "
-             "the examples (100% = the best model on every example, 0% = no gain; a run "
-             "whose model never answered counts as 0%). Where models were run more than "
-             "once, ± is the standard error of the share from the spread between repeated "
-             "runs; in the table of all machines, a model's results on several machines "
-             "count as such repeats. Ties: going down the table, a model whose range (share ± standard "
-             "error) reaches the range of the first model of the current tie group gets "
-             "that model's rank, marked =; without repeated runs only equal shares tie. "
-             "The geometric "
-             "mean of the improvement factors, the examples won, the examples without any "
-             "gain and the number of runs (failed ones in brackets) are shown alongside. "
-             "Only models with results on at least three quarters of the examples are "
-             "ranked; the others follow without a rank. The same ranking is grouped "
-             "[by developer](benchmarks/developers.md) and "
-             "[by country](benchmarks/countries.md) on pages of their own. Released is "
-             "the model's original publication on Hugging Face, or OpenRouter's listing "
-             "date.\n"]
-    for title, tag, full, rest, per_machine in _groups(results):
-        parts.append(f"\n### {title}\n\n")
-        if not per_machine:
-            parts.append(_ranking_table(full, rest, releases, [],
-                                        f"Overall, {tag}: mean share of the best gain (%)"))
-            parts.append(heatmap_text(title, tag, full, rest))
-            continue
-        machines = list(per_machine)
-        parts.append("Results come from several machines. Raw scores are not pooled: "
-                     "timing examples depend on the CPU and its C library, and a faster "
-                     "machine gets more model calls into the same minutes. Shares are "
-                     "computed per machine, against that machine's best mean gain; the "
-                     "combined ranking averages them over every (machine, example) cell, "
-                     "and each machine's own share is shown in a column. Each machine's "
-                     "own ranking follows.\n\n#### All machines\n\n")
-        parts.append(_ranking_table(full, rest, releases, machines,
-                                    f"Overall, {tag}, all machines: mean share (%)"))
-        parts.append(heatmap_text(title, tag, full, rest))
-        for m, (mfull, mrest) in per_machine.items():
-            parts.append(f"\n#### On {m}\n\n")
-            parts.append(_ranking_table(mfull, mrest, releases, [],
-                                        f"Overall, {tag}, {m}: mean share (%)"))
+             "Per example, each run's gain over the starting program is divided by the best "
+             "mean gain of any model there; a model's **score** is the mean of that share over "
+             "the examples, each weighted equally (scores of different examples cannot be "
+             "added up: a matrix multiply gains ×80, a route heuristic ×1.1). **Gain** is the "
+             "geometric mean of its improvement factors, **best on** the examples where it "
+             "came first. Models with results on fewer than three quarters of the examples "
+             "follow without a rank. The ranking is also grouped "
+             "[by developer](benchmarks/developers.md) and [by country](benchmarks/countries.md)."
+             "\n\n", _ranking_table(full, rest, releases)]
+    parts.append(size_section(full + rest, ranked={e["label"] for e in full}))
+    parts.append(heatmap_text("All models", full, rest))
     return "".join(parts)
 
 
-def heatmap_text(title: str, tag: str, full: list[dict], rest: list[dict]) -> str:
+def heatmap_text(title: str, full: list[dict], rest: list[dict]) -> str:
     """The overview's heatmap of a group: each model's share of the best gain on
     every example, rows in ranking order (``heatmap.heatmap`` draws it)."""
     from .heatmap import heatmap
@@ -1023,8 +833,8 @@ def heatmap_text(title: str, tag: str, full: list[dict], rest: list[dict]) -> st
              "rank": _rank_cell(e) if e in full else "", "ranked": e in full,
              "by_example": e["by_example"], "failed": e["failed_examples"]}
             for e in full + rest]
-    return (f"\nEach model's share of the best gain on every example, the numbers the "
-            f"{tag} ranking averages (hatched: all runs failed):\n\n"
+    return ("\n### Score per example\n\nEach model's share of the best result on every "
+            "example, the numbers the score averages (hatched: all runs failed):\n\n"
             + heatmap(rows, f"{title}: share of the best gain per example",
                       "Rows in ranking order"
                       + (", unranked models below the dashed line" if full and rest else "")
@@ -1063,14 +873,12 @@ def developers_page(results: list[dict], releases: dict[str, dict] | None = None
         for who in known:
             founded, where, about = DEVELOPER_INFO[who]
             parts.append(f"- **{who}** (founded {founded}, {where}): {about}\n")
-    for title, tag, full, _, _ in _groups(results):
-        devs = developer_ranking(full)
-        timeline_text = timeline_section(full, releases, tag) if releases else ""
-        if len(devs) < 2 and not timeline_text:
-            continue
-        parts.append(f"\n## {title}\n")
+    full, _ = overall(results)
+    devs = developer_ranking(full)
+    timeline_text = timeline_section(full, releases, "") if releases else ""
+    if len(devs) > 1 or timeline_text:
         if len(devs) > 1:
-            parts.append("\n### Ranking by developer\n\nThe developer's best single model, "
+            parts.append("\n## Ranking by developer\n\nThe developer's best single model, "
                          "the mean share over all its models, and the mean share when its "
                          "best model is picked for each example separately (which favours "
                          "developers with many models).\n\n"
@@ -1095,13 +903,11 @@ def countries_page(results: list[dict], releases: dict[str, dict] | None = None)
              "The lag is how far its share falls short of the leading country's, relative "
              "to that share. Released is the model's original publication on Hugging Face, "
              "or OpenRouter's listing date.\n"]
-    found = False
-    for title, _, full, _, _ in _groups(results):
-        countries = country_ranking(full)
-        if len(countries) < 2:
-            continue
-        found = True
-        parts.append(f"\n## {title}\n\n"
+    full, _ = overall(results)
+    countries = country_ranking(full)
+    found = len(countries) > 1
+    if found:
+        parts.append("\n"
                      "| # | Country | Best model | Released | Developer | Share "
                      "| Lag behind #1 | Models |\n|--:|---|---|---|---|--:|--:|--:|\n")
         for i, c in enumerate(countries, 1):
@@ -1110,33 +916,13 @@ def countries_page(results: list[dict], releases: dict[str, dict] | None = None)
                          f"{released(releases, c['model'])} | {c['developer']} | "
                          f"**{c['share']:.0%}** | {lag} | {c['models']} |\n")
     if not found:
-        parts.append("\nNo group has ranked models from more than one country yet.\n")
+        parts.append("\nNo ranked models from more than one country yet.\n")
     return "".join(parts)
 
 
 def model_check_page(check: dict | None) -> str:
     body = _promote(check_section(check)) if check else ""
     return PAGE_HEADER + (body or "\n# Model check\n\nNo model check has been recorded.\n")
-
-
-def _machine_text(m: dict) -> str:
-    model = f" ({m['model']})" if m.get("model") else ""
-    return (f"{m.get('cpu', '?')}{model}, {m.get('cores', '?')} cores, "
-            f"{m.get('memory_gb', '?')} GB" + "".join(
-                f", {n}x {g}" if n > 1 else f", {g}"
-                for g, n in Counter(m.get("gpus") or []).items()))
-
-
-def _machine(runs: list[dict]) -> str:
-    """Which machine the runs come from, or each machine with its number of runs."""
-    by: dict[str, list[dict]] = defaultdict(list)
-    for r in runs:
-        by[machine(r)].append(r)
-    if len(by) <= 1:
-        return f"\nMachine: {_machine_text(runs[-1].get('machine', {}))}.\n"
-    return ("\nMachines: " + "; ".join(
-        f"**{k}**: {_machine_text(rs[-1].get('machine', {}))}, {len(rs)} runs"
-        for k, rs in sorted(by.items())) + ".\n")
 
 
 def _placeholder(title: str) -> str:
@@ -1153,121 +939,108 @@ def render(results: list[dict], check: dict | None = None,
     pages = {"benchmarks/model-check.md": model_check_page(check)}
     for ex in examples:
         pages[f"benchmarks/{ex}.md"] = _placeholder(ex)
-    runs = results
-    if not runs:
+    if not results:
         pages["benchmarks.md"] = HEADER + "\nNo benchmark results have been committed yet.\n"
         pages["benchmarks/developers.md"] = _placeholder("Models by developer")
         pages["benchmarks/countries.md"] = _placeholder("Models by country")
         return pages
     groups = sorted(run_groups(results).items())
-    parts = [HEADER, "\n## Pages\n\n| Page | What it shows |\n|---|---|\n"]
+    parts = [HEADER, ranking_section(results, releases),
+             "\n## More pages\n\n| Page | What it shows |\n|---|---|\n"]
     for name, title, what in SUBPAGES:
         parts.append(f"| [{title}](benchmarks/{name}.md) | {what} |\n")
-    for example, by_group in groups:
-        models = len({lbl for lbl, _ in by_group})
-        n = sum(len(rs) for rs in by_group.values())
-        parts.append(f"| [{example}](benchmarks/{example}.md) | {models} models"
-                     + (f" in {n} runs" if n > models else "") + " on this example: "
-                     "scores, speed, memory and progress over time |\n")
-    parts.append(_machine(runs))
-    parts.append(ranking_section(results, releases))
+    for example, by_model in groups:
+        n = sum(len(rs) for rs in by_model.values())
+        parts.append(f"| [{example}](benchmarks/{example}.md) | {len(by_model)} models"
+                     + (f" in {n} runs" if n > len(by_model) else "")
+                     + ": scores, answers and progress |\n")
     pages["benchmarks.md"] = "".join(parts)
     pages["benchmarks/developers.md"] = developers_page(results, releases)
     pages["benchmarks/countries.md"] = countries_page(results, releases)
-    for example, by_group in groups:
-        rows = [aggregate(rs) for rs in by_group.values()]
-        mine = [r for rs in by_group.values() for r in rs]
-        budget = max(r.get("minutes_budget", 0) for r in mine)
-        patience = max(r.get("patience", 0) for r in mine)
-        models = len({lbl for lbl, _ in by_group})
+    for example, by_model in groups:
+        rows = [aggregate(rs) for rs in by_model.values()]
+        mine = [r for rs in by_model.values() for r in rs]
+        budget = max(r.get("answers_budget") or 0 for r in mine)
         repeated = any(r["runs"] > 1 for r in rows)
-        page = [PAGE_HEADER, f"\n# {example}\n\n{models} models, each run at most {budget:g} "
-                "minutes" + (f", ended earlier after {patience} answers in a row without "
-                             "progress" if patience else "") + "; "
-                + ("all runs per model: numbers are means over a model's runs, ± their "
-                   "standard deviation, and a run whose model never answered counts with "
-                   "its starting program; error bars in the charts mark ± 1 sd. "
+        page = [PAGE_HEADER, f"\n# {example}\n\n{len(by_model)} models, each run at most "
+                f"{budget} model answers; "
+                + ("numbers are means over a model's runs, ± their standard deviation, and a "
+                   "run whose model never answered counts with its starting program. "
                    if repeated else "one run per model. ")
-                + "The [overall ranking](../benchmarks.md#overall-ranking) "
-                "compares the models over all examples.\n", _machine(mine)]
-        machines = sorted({r["machine_key"] for r in rows})
-        for title, local, intro in (
-                ("Local models", True, "Ollama on this machine."),
-                ("Cloud models (OpenRouter)", False,
-                 "Free OpenRouter models; times include the network and the provider's queue.")):
-            for m in machines:
-                group = [r for r in rows if _is_local(r) == local and r["machine_key"] == m]
-                if group:
-                    where = m if len(machines) > 1 else None
-                    speed = speed_section(example, group, where) if local else ""
-                    page.append(_promote(group_section(
-                        example, f"{title} on {m}" if where else title, intro, group, budget,
-                        where, speed)))
+                + "The [overall ranking](../benchmarks.md#overall-ranking) compares the models "
+                "over all examples.\n", example_section(example, rows, budget)]
         pages[f"benchmarks/{example}.md"] = "".join(page)
     return pages
 
 
-def group_section(example: str, title: str, intro: str, rows: list[dict], budget: float,
-                  where: str | None = None, speed: str = "") -> str:
-    """Tables and charts of one group of models (local or cloud) on one example and
-    machine. ``rows`` come from ``aggregate`` (or are single runs); ``speed`` is the
-    quality-against-speed section (``scatter.speed_section``), placed after the
-    inference section."""
-    rows = sorted(rows, key=lambda r: -(r.get("best_score") or float("-inf")))
+STOP_NAMES = {"iterations": "answer budget", "no progress": "no progress",
+              "time limit": "time cap (not comparable)"}
+
+
+def stop_text(row: dict) -> str:
+    """Why the runs of a row ended, in the words of the tables."""
+    counts = row.get("stop_reasons") or Counter([row.get("stop_reason") or "-"])
+    named = Counter()
+    for k, n in counts.items():
+        named[STOP_NAMES.get(k, k)] += n
+    return stop_reasons({"stop_reasons": named})
+
+
+def example_section(example: str, rows: list[dict], budget: int) -> str:
+    """The table and charts of one example: every model's result, valid answers,
+    the tokens it generated, and its best score as the answers went by."""
+    rows = sorted(rows, key=lambda r: (bool(r.get("error")), -(
+        r.get("best_score") if r.get("best_score") is not None else float("-inf"))))
     ok_rows = [r for r in rows if not r.get("error")]
-    tag = ("local" if title.startswith("Local") else "cloud") + (f", {where}" if where else "")
     repeated = any(r.get("runs", 1) > 1 for r in rows)
     runs_col = " | Runs" if repeated else ""
-    parts = [f"\n### {title}\n\n{intro}\n\n",
-             f"| Model{runs_col} | Params | Initial | Best | Gain | LLM calls | s/call | Valid "
-             "| New bests | Min to best | Minutes | Stopped by |\n|---|" + "--:|" * repeated
-             + "---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|\n"]
+    parts = ["\n## Results\n\n**Best** is the best score a run reached, **gain** that score "
+             "over the starting program's. **Answers** is how many model answers the run used "
+             f"(at most {budget}), **valid** the share of them that produced a working "
+             "program, and **tokens** what the model generated in all of them.\n\n",
+             f"| Model | Size{runs_col} | Best | Gain | Answers | Valid | Answers to best "
+             "| Tokens | Ended by |\n|---|--:|" + "--:|" * repeated
+             + "--:|--:|--:|--:|--:|--:|---|\n"]
     for r in rows:
         runs = f" | {fmt_runs(r)}" if repeated else ""
         if r.get("error"):
-            parts.append(f"| {label(r)}{runs} | {r.get('model_params', '')} | | | | | | | | "
-                         f"| | failed: {r['error'][:60]} |\n")
+            parts.append(f"| {label(r)} | {fmt_size(r)}{runs} | | | | | | | "
+                         f"failed: {shorten(r['error'], 60).replace('|', '/')} |\n")
             continue
         gain = f"×{r['improvement']:.2f}" if r.get("improvement") else "-"
         if r.get("improvement") and r.get("improvement_sd") is not None:
             gain += f" ± {r['improvement_sd']:.2f}"
-        mtb = f"{r['minutes_to_best']:.1f}" if r.get("minutes_to_best") is not None else "-"
+        best = f"**{fmt_score(r.get('best_score'))}**" + (
+            f" ± {fmt_score(r['best_score_sd'])}" if r.get("best_score_sd") is not None else "")
+        atb = r.get("answers_to_best")
+        tokens = r.get("gen_tokens_total")
         parts.append(
-            f"| {label(r)}{runs} | {r.get('model_params', '')} | {fmt_score(r.get('initial_score'))} "
-            f"| **{fmt_score(r.get('best_score'))}**"
-            + (f" ± {fmt_score(r['best_score_sd'])}" if r.get("best_score_sd") is not None else "")
-            + f" | {gain} | {fmt_count(r.get('llm_calls', 0))} "
-            f"| {r.get('mean_llm_seconds', 0):.0f} | {_pct(r.get('ok', 0), r.get('attempts', 0))} "
-            f"| {fmt_count(r.get('improvements', 0))} | {mtb} "
-            f"| {_num(r.get('wall_minutes'))} | {stop_reasons(r)} |\n")
+            f"| {label(r)} | {fmt_size(r)}{runs} | {best} | {gain} "
+            f"| {fmt_count(r.get('llm_calls', 0))} | {_pct(r.get('ok', 0), r.get('attempts', 0))} "
+            f"| {'-' if atb is None else fmt_count(atb)} "
+            f"| {fmt_tokens(tokens)} | {stop_text(r)} |\n")
     if not ok_rows:
         return "".join(parts)
     labels = _top_labels(ok_rows)  # the charts keep the table's order, best first
     parts.append("\n" + bar_chart(
-        f"{example}, {tag}: best score" + (" (mean ± sd)" if repeated else ""), labels,
+        f"{example}: best score" + (" (mean ± sd)" if repeated else ""), labels,
         [r.get("best_score") for r in ok_rows], "score",
         [error_bar(r.get("best_score"), r.get("best_score_sd")) for r in ok_rows]))
     valid = [100 * r.get("ok", 0) / max(1, r.get("attempts", 0)) for r in ok_rows]
-    parts.append("\n" + bar_chart(f"{example}, {tag}: valid answers (%)", labels, valid,
+    parts.append("\n" + bar_chart(f"{example}: valid answers (%)", labels, valid,
                                   "% of answers",
                                   [error_bar(v, r.get("valid_pct_sd"), 0, 100)
                                    for v, r in zip(valid, ok_rows)]))
-    parts.append("\n" + bar_chart(f"{example}, {tag}: seconds per LLM call", labels,
-                                  [r.get("mean_llm_seconds") for r in ok_rows], "seconds",
-                                  [error_bar(r.get("mean_llm_seconds"),
-                                             r.get("mean_llm_seconds_sd")) for r in ok_rows]))
-    parts.append(inference_section(f"{example}, {tag}", ok_rows, level="####",
-                                   local=tag.startswith("local")))
-    parts.append(speed)
-    marks = [budget * f for f in (0.25, 0.5, 0.75, 1.0)]
-    parts.append("\n#### Best score over time\n\n| Model | "
-                 + " | ".join(f"{t:g} min" for t in marks) + " |\n|---|"
-                 + "--:|" * len(marks) + "\n")
-    for r in ok_rows:
-        parts.append(f"| {label(r)} | " + " | ".join(
-            fmt_score(score_over_time(r, t)) for t in marks) + " |\n")
+    marks = sorted({max(1, round(budget * f)) for f in (0.25, 0.5, 0.75, 1.0)}) if budget else []
+    if marks:
+        parts.append("\n## Best score as the answers went by\n\n| Model | "
+                     + " | ".join(f"after {t}" for t in marks) + " |\n|---|"
+                     + "--:|" * len(marks) + "\n")
+        for r in ok_rows:
+            parts.append(f"| {label(r)} | " + " | ".join(
+                fmt_score(score_after(r, t)) for t in marks) + " |\n")
     statuses = sorted({s for r in ok_rows for s in r.get("statuses", {})})
-    parts.append("\n#### Outcome of the LLM answers\n\n"
+    parts.append("\n## What the answers did\n\n"
                  + ("Mean per completed run.\n\n" if repeated else "") + "| Model | "
                  + " | ".join(s.replace("_", " ") for s in statuses)
                  + " |\n|---|" + "--:|" * len(statuses) + "\n")
@@ -1275,7 +1048,7 @@ def group_section(example: str, title: str, intro: str, rows: list[dict], budget
         st = r.get("statuses", {})
         parts.append(f"| {label(r)} | " + " | ".join(fmt_count(st.get(s, 0)) for s in statuses)
                      + " |\n")
-    parts.append("\n#### Best idea per model\n\n")
+    parts.append("\n## Best idea per model\n\n")
     for r in ok_rows:
         if r.get("best_idea"):
             parts.append(f"- **{label(r)}**: {shorten(r['best_idea'])}\n")
@@ -1309,7 +1082,7 @@ def write_report(results_dir, out: Path) -> Path:
         p.write_text(text, encoding="utf-8", newline="\n")
         written.add(p)
     for stale in [*sub.glob("*.md"), *assets.glob("heatmap-*.svg"),
-                  *assets.glob("*-speed*.svg")]:
+                  *assets.glob("*-speed*.svg"), *assets.glob("*-size*.svg")]:
         if stale not in written:
             stale.unlink()
     if assets.is_dir() and not any(assets.iterdir()):

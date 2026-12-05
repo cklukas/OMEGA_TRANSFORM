@@ -252,9 +252,9 @@ def cmd_bench(a) -> int:
             sys.exit("--parallel runs local models only; run --openrouter models separately")
         return _bench_parallel(a, models, examples, measured, think)
     hours = len(models) * len(examples) * a.minutes / 60
-    print(f"{len(models)} models x {len(examples)} examples x at most {a.minutes:g} min "
-          f"(patience {a.patience}{', escalating' if a.escalate else ', no escalation'}, reasoning "
-          f"{variant_name(think, a.escalate)}) = at most {hours:.1f} h:\n  "
+    print(f"{len(models)} models x {len(examples)} examples x at most {a.answers} answers "
+          f"(safety cap {a.minutes:g} min each, patience {a.patience}{', escalating' if a.escalate else ', no escalation'}, reasoning "
+          f"{variant_name(think, a.escalate)}); the cap allows at most {hours:.1f} h:\n  "
           + "\n  ".join(m["name"] for m in models))
     if a.dry_run:
         return 0
@@ -280,7 +280,7 @@ def cmd_bench(a) -> int:
                 log(f"=== skipping {m['name']} on {name}: a result exists in {out}")
                 continue
             run_bench([ex], [m], a.minutes, out, Path(a.runs), log=log, think=think,
-                      patience=a.patience, escalate=a.escalate,
+                      patience=a.patience, escalate=a.escalate, answers=a.answers,
                       reserve_gb=a.reserve_gb, measured=measured, max_cost_usd=a.max_cost_usd,
                       wait_ram_minutes=a.wait_ram_minutes)
             if a.report:
@@ -316,7 +316,8 @@ def _bench_parallel(a, models: list[dict], examples: list[Path], measured: dict[
     def child_args(lane, running: int) -> list[str]:
         args = [sys.executable, "-m", "omega_transform", "bench",
                 "--models", lane.model, "--examples", *[str(e) for e in examples],
-                "--minutes", str(a.minutes), "--patience", str(a.patience),
+                "--answers", str(a.answers), "--minutes", str(a.minutes),
+                "--patience", str(a.patience),
                 "--max-size-gb", str(a.max_size_gb), "--out", a.out, "--runs", a.runs,
                 "--report", "", "--reserve-gb", str(a.reserve_gb),
                 # Other lanes hold memory for a while; wait for it rather than skip.
@@ -580,8 +581,12 @@ def build_parser() -> argparse.ArgumentParser:
     bn.add_argument("--exclude", nargs="+", help="model names to leave out")
     bn.add_argument("--max-size-gb", type=float, default=22.0,
                     help="skip models whose weights exceed this size (default 22)")
-    bn.add_argument("--minutes", type=float, default=60.0,
-                    help="time limit per run (default 60)")
+    bn.add_argument("--answers", type=int, default=100,
+                    help="budget per run in model answers (default 100); runs on fast and "
+                         "slow machines get the same budget, so their results compare")
+    bn.add_argument("--minutes", type=float, default=360.0,
+                    help="safety cap per run in minutes (default 360); a run that reaches it "
+                         "is marked in the results")
     bn.add_argument("--patience", type=int, default=15,
                     help="end a run after this many model answers in a row without a new "
                          "best at least 0.1%% better (default 15; 0 = only the time limit)")

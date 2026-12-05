@@ -1,19 +1,17 @@
 # Copyright (c) 2026 by C. Klukas
 # SPDX-License-Identifier: GPL-3.0-only
-"""Quality against speed: one scatter chart per example page of the benchmark.
+"""Score against model size: one scatter chart on the benchmark overview.
 
 The chart is a Mermaid ``xychart-beta`` with point series (``scatter``), an
 extension that ckdocs renders (ck-git-hosting 3acdfe5 or later); ckdocs places
 the point labels and drops those it cannot place clear of the others.
 
-Each point is a local model (and reasoning mode) on one machine: x is its mean
-generation speed in tokens per second (a log scale when the speeds span more
-than ten times), y its share of the best mean gain on the example, the measure
-of the overall ranking (100% = the best model there, 0% = no gain). Points on
-the Pareto front, where no other model is both at least as fast and at least as
-good, are highlighted, always labelled and joined by a step line. Cloud models
-are left out: their speed is the provider's, measured through the network, and
-is not comparable with a model running on the machine.
+Each point is a local model (and reasoning mode): x is its download size in GB
+(a log scale when the sizes span more than ten times), y its score in the
+overall ranking (100% = the best model on every example). Points on the Pareto
+front, where no other model is both at most as large and at least as good, are
+highlighted, always labelled and joined by a step line: the best score each size
+buys. Cloud models have no size and are left out.
 
 Standard library only and deterministic: the same results give the same text.
 """
@@ -76,41 +74,26 @@ def unique_names(names: list[str]) -> list[str]:
 
 # ------------------------------------------------------------------ data
 def pareto(points: list[tuple[float, float]], tol: float = TOL) -> list[int]:
-    """Indices of the points (speed, quality) that no other point dominates, ordered
-    by speed. A point dominates another when it is at least as fast and at least as
-    good, and faster or better; qualities within ``tol`` of each other count as
-    equal, so a hair's breadth of quality does not put a much slower model on the
+    """Indices of the points (size, quality) that no other point dominates, ordered
+    by size. A point dominates another when it is at most as large and at least as
+    good, and smaller or better; qualities within ``tol`` of each other count as
+    equal, so a hair's breadth of quality does not put a much larger model on the
     front."""
     front = []
     for i, (x, y) in enumerate(points):
-        if not any(ox >= x and oy >= y - tol and (ox > x or oy > y + tol)
+        if not any(ox <= x and oy >= y - tol and (ox < x or oy > y + tol)
                    for j, (ox, oy) in enumerate(points) if j != i):
             front.append(i)
-    return sorted(front, key=lambda i: (points[i][0], -points[i][1], i))
+    return sorted(front, key=lambda i: (points[i][0], points[i][1], i))
 
 
-def speed_points(rows: list[dict]) -> list[dict]:
-    """One point per row (``report.aggregate`` rows of one example, machine and group):
-    {label, speed, quality}. Quality is the share of the best mean gain, as in the
-    ranking; rows without a measured speed or whose runs all failed get no point,
-    but still count for the best gain. Empty when no model gained anything."""
-    from .report import label, run_gain
-    gains = {}
-    for r in rows:
-        runs = r.get("_runs") or [r]
-        gains[label(r)] = sum(map(run_gain, runs)) / len(runs)
-    top = max(gains.values(), default=0.0)
-    if top <= 0:
-        return []
-    out = []
-    for r in rows:
-        speed = r.get("gen_tokens_per_s")
-        if r.get("error") or not speed or speed <= 0:
-            continue
-        out.append({"label": label(r), "speed": float(speed),
-                    "quality": gains[label(r)] / top,
-                    "think": r.get("variant") == "think"})
-    return sorted(out, key=lambda p: (p["label"], p["speed"]))
+def size_points(entries: list[dict]) -> list[dict]:
+    """One point per ranking entry (``report.overall``) with a size: {label, size,
+    quality, think}."""
+    out = [{"label": e["label"], "size": float(e["size_gb"]), "quality": e["share"],
+            "think": e["label"].endswith("(think)")}
+           for e in entries if e.get("size_gb") and e.get("provider", "ollama") == "ollama"]
+    return sorted(out, key=lambda p: (p["label"], p["size"]))
 
 
 # ------------------------------------------------------------------ the chart
@@ -128,10 +111,10 @@ def _num(v: float) -> str:
     return "0" if s == "-0" else s
 
 
-def x_range(speeds: list[float]) -> tuple[bool, float, float]:
-    """(log scale?, low, high) of the speed axis: a log scale when the speeds span
+def x_range(sizes: list[float]) -> tuple[bool, float, float]:
+    """(log scale?, low, high) of the size axis: a log scale when the sizes span
     more than ten times, with room on both sides; otherwise linear from 0."""
-    lo, hi = min(speeds), max(speeds)
+    lo, hi = min(sizes), max(sizes)
     if hi / lo > 10:
         return True, float(_num(lo / 1.3)), float(_num(hi * 1.3))
     step = _nice_step(hi * 1.05)
@@ -143,22 +126,22 @@ def _quote(text: str) -> str:
 
 
 def chart(points: list[dict], title: str) -> str | None:
-    """The Mermaid block for ``points`` ({label, speed, quality, think}); None without
+    """The Mermaid block for ``points`` ({label, size, quality, think}); None without
     points."""
     if not points:
         return None
-    pts = sorted(points, key=lambda p: (p["label"], p["speed"], p["quality"]))
-    log, lo, hi = x_range([p["speed"] for p in pts])
-    front = pareto([(p["speed"], p["quality"]) for p in pts])
+    pts = sorted(points, key=lambda p: (p["label"], p["size"], p["quality"]))
+    log, lo, hi = x_range([p["size"] for p in pts])
+    front = pareto([(p["size"], p["quality"]) for p in pts])
     on = set(front)
     names = unique_names([p["label"] for p in pts])
     others = sorted((i for i in range(len(pts)) if i not in on),
-                    key=lambda i: (-pts[i]["quality"], -pts[i]["speed"], names[i]))
+                    key=lambda i: (-pts[i]["quality"], pts[i]["size"], names[i]))
     ymin = min(0, math.floor(min(100 * p["quality"] for p in pts) / 10) * 10)
     scale = "log scale" if log else "linear scale"
 
     def xy(i: int) -> str:
-        return f"{_num(pts[i]['speed'])}, {_num(round(100 * pts[i]['quality'], 1))}"
+        return f"{_num(pts[i]['size'])}, {_num(round(100 * pts[i]['quality'], 1))}"
 
     def series(name: str, idx: list[int], color: str, think: bool, must: bool) -> str:
         idx = [i for i in idx if pts[i]["think"] == think]
@@ -173,9 +156,9 @@ def chart(points: list[dict], title: str) -> str | None:
            "    xAxis:\n      scale: log\n" if log else "",
            "    showLegend: true\n    legendPosition: bottom\n---\nxychart-beta\n",
            f"    title {_quote(title)}\n",
-           f'    x-axis "generation speed, tokens/s ({scale}), faster to the right" '
+           f'    x-axis "model size, GB ({scale}), smaller to the left" '
            f"{_num(lo)} --> {_num(hi)}\n",
-           f'    y-axis "share of the best mean gain (%), better upwards" {ymin} --> 110\n']
+           f'    y-axis "score (%), better upwards" {ymin} --> 110\n']
     if len(front) > 1:
         out.append(f'    line {{step: pre, marker: none, color: "{ACCENT}"}} ['
                    + ", ".join(f"({xy(i)})" for i in front) + "]\n")
@@ -188,19 +171,15 @@ def chart(points: list[dict], title: str) -> str | None:
 
 
 # ------------------------------------------------------------------ the page
-def speed_section(example: str, rows: list[dict], where: str | None = None) -> str:
-    """The "Quality against speed" sub-section for an example page's local models on
-    one machine (``where`` when the page has several); "" when there is nothing to
-    draw."""
-    title = f"{example}, local" + (f", {where}" if where else "") + ": quality against speed"
-    block = chart(speed_points(rows), title)
-    if block is None:
+def size_section(entries: list[dict], ranked: set[str] | None = None) -> str:
+    """The "Score against size" section of the overview; "" with fewer than two
+    local models to draw. ``ranked`` limits the points to the ranked models."""
+    pts = size_points([e for e in entries if ranked is None or e["label"] in ranked])
+    if len(pts) < 2:
         return ""
-    return ("\n#### Quality against speed\n\n"
-            "Each point is a model: its generation speed (tokens/s, mean over its runs) "
-            "against its share of the best mean gain on this example, the measure of the "
-            "[overall ranking](../benchmarks.md#overall-ranking). The Pareto front, joined "
-            "by a line, holds the models that no other model beats on both speed and "
-            "quality. Diamonds ran with reasoning; points without a label are in the "
-            "tables above. Cloud models are left out, as their speed is the provider's "
-            "and not comparable.\n\n" + block)
+    return ("\n### Score against model size\n\n"
+            "Each point is a local model: its download size against its score. The line "
+            "joins the models that no smaller model beats (the Pareto front): the best "
+            "score each size buys. Diamonds ran with reasoning; points without a label are "
+            "in the table above. Cloud models have no size and are left out.\n\n"
+            + chart(pts, "Score against model size"))

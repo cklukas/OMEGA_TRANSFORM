@@ -26,8 +26,9 @@ class HeatmapTest(unittest.TestCase):
                          ["Model-7B", "m", "x"])
         # the variant is shown only when the rows mix variants
         self.assertEqual(short_names([("a:1", "think"), ("b:2", "think")]), ["a:1", "b:2"])
+        # running without reasoning is the standard and is not named
         self.assertEqual(short_names([("a:1", "think"), ("a:1", "no-think")]),
-                         ["a:1 (think)", "a:1 (no-think)"])
+                         ["a:1 (think)", "a:1"])
         # names that would collide fall back to a longer form
         names = short_names([("one/m:free", "default"), ("two/m:free", "default"),
                              ("hf.co/u/q:Q4_K_M", "default"), ("hf.co/u/q:Q8_0", "default")])
@@ -49,7 +50,7 @@ class HeatmapTest(unittest.TestCase):
                  if line.startswith(("    row ", "    separator"))]
         self.assertEqual(rows_, [
             '    row "1" "a:1 (think)" [1, 0.5] [0.75]',
-            '    row "2" "b (no-think)" [0.5, failed] [0.25]',   # all runs failed on y
+            '    row "2" "b" [0.5, failed] [0.25]',              # all runs failed on y
             '    separator',                                   # ranked above, unranked below
             '    row "" "c (think)" [0.1, ] [0.1]',             # unranked, not run on y
         ])

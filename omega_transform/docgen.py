@@ -211,7 +211,8 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
     """One example: the problem, its starting program, and the best benchmark result
     with the path that led there."""
     from .prompt import fmt_score
-    from .report import aggregate, best_run, fmt_count, fmt_runs, label, run_groups, shorten
+    from .report import (aggregate, best_run, fmt_count, fmt_runs, fmt_size, label, run_groups,
+                         shorten)
     lang = "cpp" if cfg.language in ("cpp", "c++", "c") else cfg.language
     code = cfg.initial_path.read_text(encoding="utf-8")
     stages = ", ".join(s.name + (" (timed alone)" if s.exclusive else "")
@@ -243,14 +244,13 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
             else f"through {PROVIDER_NAMES.get(best['provider'], best['provider'])}"
         gain = f" (×{best['improvement']:.2f} the starting program's " \
                f"{fmt_score(best.get('initial_score'))})" if best.get("improvement") else ""
-        mtb = best.get("minutes_to_best")
+        atb = best.get("answers_to_best")
         out.append(
             f"The best result so far comes from **{label(best)}**, run {where} on "
             f"{best.get('started', '')[:10]}: a score of **{fmt_score(best['best_score'])}**"
-            f"{gain}, reached after "
-            + (f"{mtb:g} of {best.get('minutes_budget', 0):g} minutes" if mtb is not None
-               else "no improvement")
-            + f" with {best.get('llm_calls', 0)} model requests.\n")
+            f"{gain}"
+            + (f", reached after {atb} of {best.get('answers_budget', 0)} model answers"
+               if atb is not None else "") + ".\n")
         if _figure_panels(best):
             out.append(_figure_text(name, best))
         steps = best.get("best_lineage") or []
@@ -259,12 +259,12 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
                        "The best program's ancestry, from the starting program on. "
                        "\"Edit\" and \"rewrite\" are the model's changes; a parameter sweep "
                        "is the engine trying values for the constants the model exposed.\n\n"
-                       "| Step | Minute | Score | Kind | Idea |\n|--:|--:|--:|---|---|\n")
+                       "| Step | Score | Kind | Idea |\n|--:|--:|---|---|\n")
             for i, s in enumerate(steps):
                 idea = shorten(s.get("idea") or "", 260).replace("|", "/")
                 score = fmt_score(s.get("score")) if s.get("score") is not None else \
                     (s.get("status") or "-").replace("_", " ")
-                out.append(f"| {i} | {s.get('minutes', 0):.1f} | {score} "
+                out.append(f"| {i} | {score} "
                            f"| {step_kind(s.get('mode', ''))} | {idea} |\n")
         diff = best.get("best_diff") or ""
         if diff:
@@ -272,29 +272,23 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
                        "program:\n\n" f"{_fence(diff)}diff\n{diff.rstrip()}\n{_fence(diff)}\n")
         elif len(steps) == 1:
             out.append("\nNo model improved on the starting program.\n")
-        elif not steps and best.get("cut_at_budget"):
-            out.append("\nThe program behind this score was not kept: the run's later best "
-                       "came after the time limit, which does not count.\n")
         elif not steps:
             out.append("\nThe path to this result was not recorded (its run predates it).\n")
     rows = sorted((aggregate(rs) for rs in run_groups(mine).get(cfg.name, {}).values()),
                   key=lambda r: -(r.get("best_score") if r.get("best_score") is not None
                                   else float("-inf")))
-    machines = len({r["machine_key"] for r in rows}) > 1
     repeated = any(r["runs"] > 1 for r in rows)
-    extra = (" | Machine" if machines else "") + (" | Runs" if repeated else "")
+    extra = " | Runs" if repeated else ""
     out.append("\n### All models\n\n"
                + ("All runs per model and reasoning mode: best score and gain are means "
                   "± standard deviation; " if repeated else
                   "One run per model and reasoning mode; ")
-               + f"the [model benchmarks](../benchmarks/{cfg.name}.md) page has speed, memory "
-               "and progress over time.\n\n"
-               f"| Model | Where{extra} | Best | Gain | Minutes to best | New bests |\n"
-               "|---|---|" + "---|" * machines + "--:|" * repeated + "--:|--:|--:|--:|\n")
+               + f"the [model benchmarks](../benchmarks/{cfg.name}.md) page has more detail "
+               "and the progress over the answers.\n\n"
+               f"| Model | Size{extra} | Best | Gain | Answers to best | New bests |\n"
+               "|---|--:|" + "--:|" * repeated + "--:|--:|--:|--:|\n")
     for r in rows:
-        where = "local" if r.get("provider", "ollama") == "ollama" else "cloud"
-        where += (f" | {r['machine_key']}" if machines else "") \
-            + (f" | {fmt_runs(r)}" if repeated else "")
+        where = fmt_size(r) + (f" | {fmt_runs(r)}" if repeated else "")
         if r.get("error"):
             out.append(f"| {label(r)} | {where} | | | | failed: "
                        f"{shorten(r['error'], 60).replace('|', '/')} |\n")
@@ -304,9 +298,9 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
         gain = f"×{r['improvement']:.2f}" if r.get("improvement") else "-"
         if r.get("improvement_sd") is not None:
             gain += f" ± {r['improvement_sd']:.2f}"
-        mtb = r.get("minutes_to_best")
+        atb = r.get("answers_to_best")
         out.append(f"| {label(r)} | {where} | {best} | {gain} | "
-                   f"{'-' if mtb is None else f'{mtb:.1f}'} | "
+                   f"{'-' if atb is None else f'{atb:.0f}'} | "
                    f"{fmt_count(r.get('improvements', 0))} |\n")
     return "".join(out)
 

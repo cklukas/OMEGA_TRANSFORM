@@ -19,19 +19,17 @@ Usage measures popularity, not quality: it also reflects price, free periods and
 | 7 | minimax/minimax-m3.1-flash | 4,796 | 65.6 | 0.15 | 0.60 | 0.157 | - | yes | 1048k |
 | 8 | moonshotai/kimi-k3.1-pro | 4,756 | 58.7 | 0.25 | 8.80 | 0.343 | - | yes | 1048k |
 | 9 | google/gemini-4-neon | 4,612 | 40.9 | 3.00 | 15.00 | 3.239 | - | yes | 1048k |
-| 10 | nvidia/nemotron-3-ultra-550b-a55b:free ★ | 4,561 | 52.2 | 0.00 | 0.00 | 0.000 | yes | yes | 262k |
+| 10 | nvidia/nemotron-3-ultra-550b-a55b:free | 4,561 | 52.2 | 0.00 | 0.00 | 0.000 | yes | yes | 262k |
 | 11 | z-ai/glm-5.3 | 4,112 | 94.1 | 0.07 | 1.40 | 0.096 | - | yes | 1048k |
 | 12 | meta/muse-spark-1.3-contributor | 3,384 | 41.1 | 0.10 | 0.20 | 0.101 | - | yes | 1048k |
 | 13 | anthropic/claude-haiku-5.5 | 3,301 | 295.8 | 0.10 | 0.50 | 0.120 | - | yes | 1000k |
 | 14 | anthropic/claude-sonnet-5.5 | 3,058 | 69.5 | 2.00 | 10.00 | 2.131 | - | yes | 1000k |
 | 15 | baidu/ernie-5.5-flash-preview:free:free | 2,980 | 29.0 | 0.00 | 0.00 | 0.000 | yes | yes | 1024k |
 | 16 | typesafe/jev-1.13 (unlisted) | 2,832 | 872.5 | - | - | - | - | - | 0k |
-| 17 | nvidia/nemotron-3.5-super-vl:free ★ | 2,802 | 31.0 | 0.00 | 0.00 | 0.000 | yes | yes | 1048k |
+| 17 | nvidia/nemotron-3.5-super-vl:free | 2,802 | 31.0 | 0.00 | 0.00 | 0.000 | yes | yes | 1048k |
 | 18 | typesafe/jev-1.14 (unlisted) | 2,756 | 755.6 | - | - | - | - | - | 0k |
 | 19 | deepseek/deepseek-v4-flash-0731 | 2,482 | 472.3 | 0.05 | 0.27 | 0.060 | - | yes | 1048k |
 | 20 | openai/gpt-6.2-sol | 2,174 | 40.2 | 2.00 | 10.00 | 2.067 | - | yes | 1050k |
-
-★ benchmarked by OMEGA TRANSFORM, see [Model benchmarks](benchmarks.md).
 
 ```mermaid
 xychart-beta

@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Model benchmark: the same budgeted search per (model, example).
 
-Every run gets the same budget: at most ``--minutes`` (60) of search, ended earlier
-once ``--patience`` (15) model answers in a row brought no new best that is at
-least 0.1% better, and the same token limits per answer with and without
-reasoning, for local and OpenRouter models alike. Each result records why its run
-stopped.
+Every run gets the same budget, counted in model answers, not in time: at most
+``--answers`` (100) answers, ended earlier once ``--patience`` (15) answers in a
+row brought no new best that is at least 0.1% better (after the escalation), and
+the same token limits per answer with and without reasoning, for local and
+OpenRouter models alike. So a run's result does not depend on how fast the machine
+or the service is; ``--minutes`` is only a safety cap (a run that reaches it is
+marked, see ``stop_reason``). Each result records why its run stopped.
 
 Each run's summary is written as one JSON file (``bench/results/``) meant to
 be committed: the documentation's benchmark pages are rendered from these files
@@ -37,8 +39,13 @@ from .modelcheck import unload
 
 #: Version of the result files. 4: budgeted runs (time limit, patience, larger token
 #: limits) with their stop reason; 5: runs escalate (reasoning, a bold rewrite, another
-#: branch) before the patience ends them. The report reads no other version.
-RESULT_SCHEMA = 5
+#: branch) before the patience ends them; 6: the budget is a number of model answers
+#: (the time limit is only a safety cap), progress records the answer of each new best.
+#: The report reads no other version.
+RESULT_SCHEMA = 6
+#: Default budget of a benchmark run, in model answers, and its safety cap in minutes.
+ANSWER_BUDGET = 100
+SAFETY_CAP_MINUTES = 360.0
 # The best program's diff is cut after this many lines (a rewrite can be long).
 MAX_DIFF_LINES = 400
 
@@ -156,6 +163,7 @@ def inference_summary(calls: list[dict]) -> dict:
         "gen_tokens_per_s": rate("gen_tokens", "gen_seconds"),
         "mean_prompt_tokens": round(sum(c["prompt_tokens"] for c in done) / max(1, len(done))),
         "mean_gen_tokens": round(sum(c["gen_tokens"] for c in done) / max(1, len(done))),
+        "gen_tokens_total": sum(c["gen_tokens"] or 0 for c in calls),
         "stopped_calls": sum(1 for c in calls if c["stopped"]),
     }
 
@@ -317,7 +325,7 @@ class BenchResult:
     model_size_gb: float
     model_params: str
     started: str
-    minutes_budget: float  # the time limit
+    minutes_budget: float  # the safety cap (schema 6; before: the time limit)
     patience: int  # answers in a row without progress that end the run; 0 = none
     wall_minutes: float
     omega_version: str
@@ -336,8 +344,10 @@ class BenchResult:
     sweep_variants: int = 0
     improvements: int = 0
     minutes_to_best: float | None = None
+    answers_to_best: int | None = None
     best_idea: str = ""
-    progress: list = field(default_factory=list)  # [[minutes, best score], ...]
+    #: [[minutes, best score, model answers so far], ...]: each new best
+    progress: list = field(default_factory=list)
     # How the best program came about: its ancestors from the initial program on,
     # [{minutes, score, model, mode, status, idea}, ...], and its diff to the initial program.
     best_lineage: list = field(default_factory=list)
@@ -363,6 +373,10 @@ class BenchResult:
     mean_gen_tokens: int | None = None
     stopped_calls: int = 0
     provider: str = "ollama"
+    #: the run's budget in model answers (schema 6)
+    answers_budget: int = 0
+    #: tokens the model generated over the whole run (all answers, reasoning included)
+    gen_tokens_total: int | None = None
     cost_usd: float = 0.0  # what the run's model requests cost (OpenRouter); 0 for local models
     #: model answers written with reasoning on, and the new bests among them
     think_calls: int = 0
@@ -396,12 +410,17 @@ def summarize(db: Database) -> dict:
     for p in answers:
         statuses[p.status] = statuses.get(p.status, 0) + 1
     progress, best, improvements, best_prog = [], None, 0, root
+    answer_times = sorted(p.created for p in answers)
+
+    def answers_by(t: float) -> int:
+        import bisect
+        return bisect.bisect_right(answer_times, t)
     for p in sorted(progs, key=lambda p: p.created):
         if p.ok and (best is None or p.score > best):
             if best is not None:
                 improvements += 1
             best, best_prog = p.score, p
-            progress.append([round((p.created - t0) / 60, 2), p.score])
+            progress.append([round((p.created - t0) / 60, 2), p.score, answers_by(p.created)])
     think = {c["program_id"]: c.get("think") for c in db.calls()}
 
     def reasoned(p) -> bool:
@@ -432,6 +451,7 @@ def summarize(db: Database) -> dict:
         "sweep_variants": sum(1 for p in progs if p.status == "swept" or p.mode.startswith("sweep/")),
         "improvements": improvements,
         "minutes_to_best": progress[-1][0] if len(progress) > 1 else None,
+        "answers_to_best": progress[-1][2] if len(progress) > 1 else None,
         "best_idea": (best_prog.idea if best_prog else "")[:200],
         "progress": progress,
         **best_details(db, best_prog, root, t0),
@@ -466,10 +486,11 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
               runs_dir: Path, log=print, think: bool | str | None = False, patience: int = 15,
               reserve_gb: float = 6.0, measured: dict[str, float] | None = None,
               max_cost_usd: float = 1.0, wait_ram_minutes: float = 0.0,
-              escalate: bool = True) -> list[Path]:
-    """``think``: True, False, None (the model's default) or "mixed" (no reasoning,
-    except on stuck moments and some top-3 parents). ``escalate``: when patience runs
-    out, try thinking, a bold rewrite and another branch before stopping."""
+              escalate: bool = True, answers: int = ANSWER_BUDGET) -> list[Path]:
+    """``answers``: the budget in model answers; ``minutes``: the safety cap. ``think``:
+    True, False, None (the model's default) or "mixed" (no reasoning, except on stuck
+    moments and some top-3 parents). ``escalate``: when patience runs out, try thinking,
+    a bold rewrite and another branch before stopping."""
     from .engine import Engine
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -505,10 +526,10 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
                 if escalate else []
             cfg.search.max_minutes = minutes
             cfg.search.patience = patience
-            cfg.search.iterations = 100_000
+            cfg.search.iterations = answers
             run_dir = runs_dir / stamp / slug(cfg.name) / f"{slug(m['name'])}_{variant}"
-            log(f"=== {cfg.name} with {m['name']} ({variant}), at most {minutes:g} min, "
-                f"patience {patience} -> {run_dir}")
+            log(f"=== {cfg.name} with {m['name']} ({variant}), at most {answers} answers "
+                f"(cap {minutes:g} min), patience {patience} -> {run_dir}")
             details = m.get("details") or {}
             res = BenchResult(
                 schema=RESULT_SCHEMA, example=cfg.name, model=m["name"], variant=variant,
@@ -516,6 +537,7 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
                 model_size_gb=round(m.get("size", 0) / 1e9, 1),
                 model_params=details.get("parameter_size", ""),
                 started=time.strftime("%Y-%m-%dT%H:%M:%S"), minutes_budget=minutes,
+                answers_budget=answers,
                 patience=patience, wall_minutes=0.0, omega_version=__version__,
                 omega_commit=git_commit(Path(__file__).parent), machine=machine_info(),
                 settings={"think": think, "think_mode": cfg.search.think_mode,

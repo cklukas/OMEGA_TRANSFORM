@@ -16,7 +16,8 @@ Every run, local or cloud, with or without reasoning, gets the same budget:
 
 | Limit | Value | Option |
 |---|---|---|
-| Time | at most 60 minutes of search | `--minutes` |
+| Answers | at most 100 model answers | `--answers` |
+| Safety cap | at most 6 hours; a run that reaches it is marked as not comparable | `--minutes` |
 | Early stop | after 15 model answers in a row without progress, and after an escalation that brought none either | `--patience`, `--escalate` |
 | Progress | a new best that beats the previous best by at least 0.1% | `search.min_gain` |
 | Tokens per answer | 24,576, reasoning included, in both modes | `llm.max_tokens` |
@@ -25,8 +26,11 @@ Every run, local or cloud, with or without reasoning, gets the same budget:
 | Context window | 40,960 tokens; the prompt gets what the answer leaves | `llm.num_ctx` |
 | Cost (OpenRouter) | at most $1 of requests per run | `--max-cost-usd` |
 
-A model that keeps improving gets the full hour; a model that is stuck stops
-early, so the benchmark spends its time where it changes a result. Before it
+The budget counts model answers, not time. A slow model gets as many answers as
+a fast one, so it does not matter which machine or service ran a model: results
+from the Mac, a Windows workstation, a rented GPU or OpenRouter go into the same
+tables. A model that keeps improving gets all 100 answers; a model that is stuck
+stops early, so the benchmark spends its time where it changes a result. Before it
 stops, a stuck run escalates: 5 answers with reasoning (for models that have a
 reasoning mode), 5 that try a substantially different approach as a full
 rewrite, and 5 that continue from a strong program off the best one's branch
@@ -41,13 +45,11 @@ going. The answer's character limit is twice the program plus 24,000
 characters; a reasoning model may think for eight times that before its answer
 counts as a runaway and is stopped.
 
-The time limit is a hard one. An answer the model is still writing when the
-hour is up is abandoned: the request is closed, so the server stops generating,
-and the run ends with `time limit`. The cut-off answer does not count against
-the model. The report also counts every run with the best score it had at its
-time limit, so that results from before this cut-off (which let a slow model
-finish its last answer) compare fairly; when such a run's best came after the
-limit, the example page shows its best at the limit without that program's diff.
+The safety cap only stops runs that would otherwise go on for a very long time,
+for example a model that writes a few tokens per second. An answer the model is
+still writing at the cap is abandoned, and the run ends with `time limit`; the
+tables show it as "time cap (not comparable)", since the run did not get its
+full budget.
 
 Before a local run, the benchmark loads the model and compares the context
 window Ollama reports with the request (or with the model's own maximum, when
@@ -56,16 +58,16 @@ run with an error when the window stays short, so that no run gets less room
 than its budget. The result records the window the model ran with
 (`context_length`).
 
-Each result records why its run ended (`stop_reason`): `time limit`,
-`no progress`, `cost limit`, `model errors` (five failed requests in a row),
-`interrupted`, or `error` when the run failed as a whole. The example pages
-show it next to the minutes the run took.
+Each result records why its run ended (`stop_reason`): `iterations` (the
+answer budget is used up), `no progress`, `time limit` (the safety cap),
+`cost limit`, `model errors` (five failed requests in a row), `interrupted`, or
+`error` when the run failed as a whole. The example pages show it as "ended by".
 
-The result files carry a version (`schema`, now 5: runs escalate before they
-stop). The report reads only the current version: results made under an
-earlier budget are not comparable and are not shown.
+The result files carry a version (`schema`, now 6: the budget is counted in
+model answers). The report reads only the current version: results made under
+an earlier budget are not comparable and are not shown.
 
-Version 5 runs every model once, without reasoning: the escalation switches
+Every model runs once per example, without reasoning: the escalation switches
 reasoning on when a run is stuck, which is where it paid off. A model that can
 only answer with reasoning runs with `--think`.
 
@@ -111,13 +113,17 @@ models:
 scripts/run-benchmarks.sh
 ```
 
-With up to an hour per run this takes days for many models; on macOS the
-script keeps the machine awake. `MINUTES`, `PATIENCE` and `MODES` change the
-budget and the reasoning modes, and any `omega bench` option can be appended:
+With up to 100 answers per run this takes days for many models, and longer for
+slow ones; on macOS the script keeps the machine awake. `ANSWERS`, `MINUTES`
+(the safety cap), `PATIENCE` and `MODES` change the budget and the reasoning
+modes, and any `omega bench` option can be appended:
 
 ```bash
-MINUTES=5 MODES=think scripts/run-benchmarks.sh --models qwen3.5:latest --dry-run
+ANSWERS=10 MODES=think scripts/run-benchmarks.sh --models qwen3.5:latest --dry-run
 ```
+
+Large models, or many models at once, can run on a rented GPU instead: see
+[Benchmarks on a remote GPU host](remote-hosts.md).
 
 On a shared machine, the script can wait for room instead of skipping every
 model that does not fit: `WAIT_LOAD` waits until the 1-minute load average is
@@ -152,8 +158,10 @@ Useful options:
 | `--models A B` | Only these models (default: all installed) |
 | `--exclude A B` | Leave these out |
 | `--max-size-gb 22` | Skip models whose weights exceed this size; they would not fit next to the evaluator in memory |
-| `--minutes 60` | Time limit per run; the first call includes loading the model |
-| `--patience 15` | End a run after this many answers in a row without progress; 0 = time limit only |
+| `--answers 100` | Budget per run, in model answers |
+| `--minutes 360` | Safety cap per run; a run that reaches it is marked as not comparable |
+| `--patience 15` | End a run after this many answers in a row without progress; 0 = only the answer budget |
+| `--parallel [N]` | Run several models at once, as many as the GPU memory and the CPU cores hold (see [Several models at once](remote-hosts.md#several-models-at-once)) |
 | `--examples DIR …` | Problem directories (default: circle packing and the single-threaded matmul, whose CPU-time score stays comparable on a busy machine) |
 | `--think` | Enable the reasoning mode of models that support it |
 | `--escalate` | When the patience runs out, try reasoning, a bold rewrite and another branch (5 answers each) before ending the run (the default; see [When the search is stuck](how-it-works.md#when-the-search-is-stuck)); `--no-escalate` ends the run at once and adds `+no-escalate` to the variant |
@@ -167,8 +175,10 @@ fails to load is recorded as failed and the benchmark continues.
 Each run writes `bench/results/<time>_<example>_<model>.json` with:
 
 - the initial and best score, and their ratio;
-- why the run ended (`stop_reason`) and the minutes it took (`wall_minutes`),
-  with the time limit and the patience;
+- why the run ended (`stop_reason`), the answer budget (`answers_budget`), the
+  patience, and the minutes the run took (`wall_minutes`);
+- the answer that brought the best (`answers_to_best`) and the tokens the model
+  generated over the whole run (`gen_tokens_total`);
 - the number of model calls and their duration (mean, median, 90th percentile);
 - the model's inference speed: load time, prompt and generation tokens per
   second, and tokens per answer, as reported by Ollama for every call;
@@ -176,7 +186,8 @@ Each run writes `bench/results/<time>_<example>_<model>.json` with:
   cache and buffers; shared memory on Apple silicon);
 - the outcome of every answer (valid, edit not applicable, compile error,
   crash, timeout, runaway answer stopped);
-- the best score over time, the number of new bests, and the best idea;
+- each new best with its minute and the number of answers so far (`progress`),
+  the number of new bests, and the best idea;
 - the answers written with reasoning and the new bests among them
   (`think_calls`, `think_improvements`), and what the escalation did
   (`escalations`: when each stage began and which one found a new best);
@@ -184,7 +195,7 @@ Each run writes `bench/results/<time>_<example>_<model>.json` with:
   (minute, score, outcome, kind of change and idea per step), and its diff
   to the initial program;
 - the settings (including the token limits), the OMEGA TRANSFORM version and
-  commit, and the machine.
+  commit, and the machine (for reference only: the report does not group by it).
 
 The full run directories go to `bench/runs/`, which is not committed. They
 can be inspected with the usual commands (`status`, `lineage`, `stats`).
@@ -201,7 +212,7 @@ by step (for example LLM-jp-4 8B, whose upload needed a custom Modelfile).
 Scores of different examples are not comparable: a matrix multiply can gain
 ×80 while a route heuristic gains ×1.1, so adding up improvement factors would
 only rank the C++ kernels. The benchmark page therefore weights every example
-equally. Per example and machine, each run's gain over its starting program is
+equally. Per example, each run's gain over its starting program is
 divided by the best **mean** gain any model reached there, giving the run's
 share; the reference is a mean so that one lucky run does not set the bar for
 everyone (that run may then show more than 100%). A model's share on an
@@ -211,7 +222,8 @@ model never answered (its result has an `error`, for example "reasoning
 exceeded" in think mode) counts as 0%, never as missing; the tables show the
 number of runs with the failed ones in brackets. The geometric mean of the
 improvement factors, the number of examples won and the number without any
-gain are shown alongside, local and cloud models in separate tables. Models
+gain are shown alongside, local and cloud models in one table; the size column
+gives a local model's download size. Models
 with results on fewer than three quarters of the examples are listed without
 a rank.
 
@@ -227,7 +239,11 @@ with the group's first model rather than the previous one keeps a chain of
 small overlaps from tying the whole table. Without repeated runs the ranges are
 single points, so only equal shares tie.
 
-Below each group's ranking table, a heatmap shows the numbers behind it: one
+Below the ranking, a scatter chart plots each local model's score against its
+download size. The models that no smaller model beats (the Pareto front) are
+joined by a line: the best score each size buys.
+
+Then a heatmap shows the numbers behind it: one
 row per model in ranking order, one column per example, each cell coloured by
 the model's share of the best gain there (light for 0%, dark for 100%), and a
 last column with the overall share. A hatched cell means every run of the
@@ -235,7 +251,7 @@ model on that example failed (it counts as 0%); an empty one, that the model
 was not run there. The heatmap is a Mermaid `heatmap-beta` block in the page,
 a chart type that ckdocs adds to Mermaid.
 
-Below each ranking, the models are grouped by their developer (Google for
+On pages of their own, the models are grouped by their developer (Google for
 Gemma, OpenAI for gpt-oss, Alibaba for Qwen, and so on): the developer's best
 single model, the mean share over all its models, and the mean share when its
 best model is picked for each example separately. The last column favours
@@ -249,18 +265,24 @@ the relative shortfall of its share, 1 − share / leader's share.
 ## Repeated runs and several machines
 
 All runs are kept: a second or third run of the same example, model and
-reasoning mode adds to the statistics instead of replacing the earlier one.
-Runs are grouped by example, model, reasoning mode and machine. The machine is
-a short label from the `machine` record of each result file: the CPU without
-brand words, plus the NVIDIA GPUs, such as "Apple M1 Max" or
-"i7-8700K + 2x GTX 1080 Ti". Each example's benchmark page then shows the
+reasoning mode adds to the statistics instead of replacing the earlier one,
+whichever machine or service it ran on. The tables do not split results by
+machine: with the budget counted in answers, a run on a slow machine gets as
+many answers as one on a fast machine. Each example's benchmark page shows the
 number of runs, the mean best score and gain ± their standard deviation (a
-failed run counts with its starting program), means of the call statistics,
-speed and memory over the completed runs, and error bars of ± 1 standard
-deviation on the score, valid-answer, call-time and speed charts (the ranking
-chart shows ± the standard error of the share). An error bar is cut off where
-the chart's range ends: at 0, and at 100 for percentages. Memory has no error
-bars, and a single run shows no deviation.
+failed run counts with its starting program), means of the answer statistics
+over the completed runs, and error bars of ± 1 standard deviation on the score
+and valid-answer charts (the ranking chart shows ± the standard error of the
+score). An error bar is cut off where the chart's range ends: at 0, and at 100
+for percentages. A single run shows no deviation.
+
+The timing examples (`sort_u32`, `prefix_sum`, `float_parse`, the matrix
+multiplies) measure run time on the CPU that evaluates the programs, so their
+raw scores differ between machines (Windows' `strtod` is about 3.9 times slower
+than macOS's). The ranking does not compare raw scores: it uses each run's gain
+over its own starting program, measured on the same machine, which mostly
+cancels the machine out. The raw best scores of those examples on an example
+page are best read as a rough guide.
 
 The error bars use the `error` line of ckdocs' XY charts (ckdocs 0.9.0 and
 later), an extension of Mermaid's `xychart-beta`: GitHub's own Markdown
@@ -273,24 +295,9 @@ every chart has the same order, and it shows at most the best 15 models; the
 tables always list all of them. Chart labels are shortened: no `<org>/` or
 `hf.co/<user>/` prefix, no `:free` or `:latest` tag, no `-GGUF` suffix and no
 quantisation tag such as `Q4_K_M`, and the reasoning mode only where a chart
-mixes modes. Where two short names would be the same, those models keep a
-longer form; the tables keep the full names.
-
-Machines are never pooled blindly. Raw scores of the timing examples
-(`sort_u32`, `prefix_sum`, `float_parse`, the matrix multiplies) depend on the
-CPU and its C library (Windows' `strtod` is about 3.9 times slower than
-macOS's), and a faster machine gets more model calls into the same time
-(about 1.4 times more on an M1 Max than on an i7-8700K with two GTX 1080 Ti).
-So each example page has one section per machine, shares are computed per
-machine against that machine's own best mean gain, and with results from more
-than one machine the overall ranking comes in two forms: a combined table,
-with each machine's share in a column of its own, and one table per machine.
-In the combined table a model's shares of one example on several machines
-count as repeats: the example's share is their mean (each machine weighted
-equally), and the spread between them goes into the standard error, the ±
-and the error bars of the ranking chart. That spread holds chance and the
-machine's effect, so it is wider than that of repeats on one machine; a model
-run on one machine only keeps the deviation of its own repeats, if any.
+mixes modes ("think"; running without reasoning, the standard, is not named).
+Where two short names would be the same, those models keep a longer form; the
+tables keep the full names.
 
 To merge another machine's results, copy its result files into
 `bench/results/` and regenerate the pages; file names carry the start time,
@@ -375,13 +382,11 @@ python3 -m omega_transform model-releases
 After each run, the benchmark regenerates `docs/benchmarks.md`, the overview
 with the overall ranking, and its sub-pages in `docs/benchmarks/`: the
 comparisons by developer and by country, the model check, and one page per
-example. Each example page also plots quality against speed for the local
-models of each machine: generation speed (tokens/s, a log scale when the speeds
-span more than ten times) against the share of the best mean gain, the measure
-of the ranking, with the Pareto front (no other model both faster and better)
-highlighted. That chart is a Mermaid `xychart-beta` block with point series
-(`scatter`), a ckdocs extension that also places the point labels; cloud models
-are left out, as their speed is the provider's.
+example. The overview also plots score against model size for the local models
+(a log scale when the sizes span more than ten times), with the Pareto front
+(no other model both smaller and better) highlighted. That chart is a Mermaid
+`xychart-beta` block with point series (`scatter`), a ckdocs extension that
+also places the point labels; cloud models have no size and are left out.
 To publish, commit the new files in `bench/results/`. The CI build
 regenerates the pages from the committed results before it builds the site,
 so the published tables and charts always match the committed numbers. To
@@ -417,16 +422,15 @@ python3 -m omega_transform replay examples/matmul_cpp/runs/<run> -n 5 --think --
 
 ## Interpreting results
 
-Run benchmarks on an otherwise idle machine, and with nothing else using the
-Ollama server. Speeds that Ollama measures itself (tokens per second, load
-time) stay correct under load, but the wall-clock time per call includes
-waiting in the server's queue, and the C++ example's timings suffer from any
-other work.
+Run benchmarks on an otherwise idle machine, or give each run its own share of
+a large one (`--parallel` does this by memory and cores): the budget counts
+answers, so a busy machine only makes a run slower, but the C++ examples'
+timings suffer from any other work.
 
 One run is one sample of a random search. Differences of a few percent
 between models mean little unless repeated runs back them; ties in the
 ranking mark where they do not. A model that never produces a valid answer,
 or whose answers run away, is a clear signal. The C++ examples measure speed,
-so their scores also depend on the machine and on what else it was doing:
-compare raw scores from the same machine only, and machines through their
-shares.
+so their raw scores also depend on the machine and on what else it was doing;
+the ranking compares them through each run's gain over its own starting
+program.

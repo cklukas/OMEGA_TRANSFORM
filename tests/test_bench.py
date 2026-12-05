@@ -77,22 +77,21 @@ class BenchTest(unittest.TestCase):
         self.assertEqual((s["prompt_tokens_per_s"], s["gen_tokens_per_s"]), (1000.0, 50.0))
 
     def test_render(self):
-        base = {"example": "toy", "minutes_budget": 10, "initial_score": 1.0,
+        base = {"example": "toy", "answers_budget": 8, "initial_score": 1.0,
                 "machine": {"cpu": "M1"}, "statuses": {"ok": 3, "edit_error": 1},
                 "attempts": 4, "ok": 3, "llm_calls": 4, "mean_llm_seconds": 20}
         results = [
             dict(base, model="a:1b", best_score=2.0, improvement=2.0, started="1",
-                 progress=[[0, 1.0], [6, 2.0]], best_idea="did x", model_memory_gb=7.1,
-                 gen_tokens_per_s=42.5, load_seconds=12, median_call_seconds=30),
+                 progress=[[0, 1.0, 0], [6, 2.0, 3]], best_idea="did x", model_size_gb=1.2,
+                 gen_tokens_total=12000, answers_to_best=3),
             dict(base, model="b:7b", best_score=3.0, improvement=3.0, started="2",
-                 progress=[[0, 1.0], [2, 3.0]]),
+                 progress=[[0, 1.0, 0], [2, 3.0, 1]], model_size_gb=4.7),
             dict(base, model="c:big", error="model failed to load", started="3"),
         ]
         pages = render(results)
         self.assertEqual(set(pages), {"benchmarks.md", "benchmarks/toy.md",
                                       "benchmarks/developers.md", "benchmarks/countries.md",
                                       "benchmarks/model-check.md"})
-        self.assertIn("xychart-beta\n", pages["benchmarks/toy.md"])  # quality against speed
         self.assertIn("| [toy](benchmarks/toy.md) | 3 models", pages["benchmarks.md"])
         page = pages["benchmarks/toy.md"]
         self.assertTrue(page.split("-->\n")[-1].lstrip().startswith("# toy\n"))
@@ -100,11 +99,15 @@ class BenchTest(unittest.TestCase):
         self.assertIn("xychart-beta", page)
         self.assertIn('x-axis ["b:7b", "a:1b"]', page)
         self.assertIn("failed: model failed to load", page)
-        self.assertIn("\n## Local models\n", page)
-        self.assertIn("\n### Inference speed and memory\n", page)
-        self.assertIn("| a:1b |  | 7.1 | 12 |", page)
-        self.assertIn("generation speed (tokens/s)", page)
-        self.assertEqual(score_at([[0, 1.0], [6, 2.0]], 5), 1.0)
+        self.assertIn("each run at most 8 model answers", page)
+        self.assertIn("| a:1b | 1.2 GB | **2** | ×2.00 | 4 | 75% | 3 | 12k | - |", page)
+        # the best score as the answers went by: after 2, 4, 6 and 8 answers
+        self.assertIn("| after 2 | after 4 | after 6 | after 8 |", page)
+        self.assertIn("| a:1b | 1 | 2 | 2 | 2 |", page)
+        self.assertEqual(score_at([[0, 1.0, 0], [6, 2.0, 3]], 2), 1.0)
+        self.assertEqual(score_at([[0, 1.0, 0], [6, 2.0, 3]], 3), 2.0)
+        # no machine is named anywhere
+        self.assertNotIn("M1", "".join(pages.values()))
         self.assertIn("No benchmark results", render([])["benchmarks.md"])
 
     def test_write_report_removes_stale_sub_pages(self):
@@ -188,7 +191,7 @@ class BenchTest(unittest.TestCase):
         self.assertIn("[by developer](benchmarks/developers.md)", page)
         dev_page = developers_page(all_runs)
         self.assertIn("# Models by developer", dev_page)
-        self.assertIn("No group has ranked models", countries_page(all_runs))
+        self.assertIn("No ranked models from more than one country", countries_page(all_runs))
         from omega_transform.report import country, country_ranking
         self.assertEqual([country(w) for w in ("Google", "Mistral AI", "Swiss AI Initiative",
                                                "Alibaba (Qwen)", "nobody")],
@@ -210,26 +213,15 @@ class BenchTest(unittest.TestCase):
         g = developers_page(two)
         self.assertIn("- **Google** (founded 1998, Mountain View, USA):", g)
         self.assertNotIn("**Mistral AI**", g)  # only developers with results
-        self.assertIn("### Ranking by developer", g)
+        self.assertIn("## Ranking by developer", g)
         self.assertIn("| 2 | China | qwen3:8b | 2025-04-29 | Alibaba (Qwen) | **0%** | −100% | 1 |",
                       countries_page(two + [dict(run("x", "qwen3:8b", 1, 1))],
                                      {"qwen3:8b": {"released": "2025-04-29"}}))
         self.assertIn("| Google | 1 | gemma4:e2b | 2026-04-02 | **50%** |",
                       developers_page(two, {"gemma4:e2b": {"released": "2026-04-02"}}))
-        self.assertIn("| 1 | b | – | **83%** |", page)  # release date unknown
+        self.assertIn("| 1 | b | – | – | **83%** |", page)  # size and release date unknown
         dated = ranking_section(all_runs, {"b": {"released": "2026-01-02"}})
-        self.assertIn("| 1 | b | 2026-01-02 | **83%** |", dated)
-
-    def test_machine_key(self):
-        from omega_transform.report import machine_key
-        self.assertEqual(machine_key({"cpu": "Apple M1 Max", "model": "Mac13,1"}), "Apple M1 Max")
-        self.assertEqual(machine_key({"cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
-                                      "gpus": ["NVIDIA GeForce GTX 1080 Ti, 11264 MiB"] * 2}),
-                         "i7-8700K + 2x GTX 1080 Ti")
-        self.assertEqual(machine_key({"cpu": "AMD Ryzen 9 5950X 16-Core Processor",
-                                      "gpus": ["NVIDIA GeForce RTX 4090, 24564 MiB"]}),
-                         "AMD Ryzen 9 5950X + RTX 4090")
-        self.assertEqual(machine_key(None), "unknown machine")
+        self.assertIn("| 1 | b | – | 2026-01-02 | **83%** |", dated)
 
     def test_load_results_reads_only_the_current_version(self):
         import json
@@ -250,6 +242,7 @@ class BenchTest(unittest.TestCase):
         m, sd = mean_sd([1.0, 2.0, 3.0])
         self.assertEqual((m, sd), (2.0, 1.0))
         self.assertEqual(mean_sd([]), (None, None))
+        # runs from different machines are repeats of the same model like any other
         mac, win = {"cpu": "Apple M1 Max"}, {"cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz"}
 
         def run(best, started, where=mac, **kw):
@@ -260,18 +253,15 @@ class BenchTest(unittest.TestCase):
                 dict(run(1.0, "3"), error="answer stopped: reasoning exceeded"),
                 run(9.0, "4", where=win)]
         groups = run_groups(runs)["toy"]
-        self.assertEqual(sorted(groups), [("a (think)", "Apple M1 Max"), ("a (think)", "i7-8700K")])
-        row = aggregate(groups[("a (think)", "Apple M1 Max")])
-        self.assertEqual((row["runs"], row["failed_runs"]), (3, 1))
+        self.assertEqual(sorted(groups), ["a (think)"])
+        row = aggregate(groups["a (think)"])
+        self.assertEqual((row["runs"], row["failed_runs"]), (4, 1))
         # the failed run counts with its starting program (score 1, gain ×1)
-        self.assertAlmostEqual(row["best_score"], (2 + 4 + 1) / 3)
-        self.assertAlmostEqual(row["best_score_sd"], mean_sd([2.0, 4.0, 1.0])[1])
-        self.assertAlmostEqual(row["improvement"], (2 + 4 + 1) / 3)
-        self.assertEqual(row["llm_calls"], 15)  # speed and calls: completed runs only
+        self.assertAlmostEqual(row["best_score"], (2 + 4 + 1 + 9) / 4)
+        self.assertAlmostEqual(row["best_score_sd"], mean_sd([2.0, 4.0, 1.0, 9.0])[1])
+        self.assertAlmostEqual(row["improvement"], (2 + 4 + 1 + 9) / 4)
+        self.assertAlmostEqual(row["llm_calls"], 40 / 3)  # calls: completed runs only
         self.assertNotIn("error", row)
-        single = aggregate(groups[("a (think)", "i7-8700K")])
-        self.assertEqual((single["best_score"], single["best_score_sd"], single["llm_calls"]),
-                         (9.0, None, 10))
         all_failed = aggregate([dict(run(1.0, "1"), error="boom")])
         self.assertEqual((all_failed["error"], all_failed["failed_runs"]), ("boom", 1))
 
@@ -324,9 +314,10 @@ class BenchTest(unittest.TestCase):
         # The mode only where a chart mixes modes.
         self.assertEqual(chart_labels([{"model": "a:latest", "variant": "think"},
                                        {"model": "o/b:free", "variant": "think"}]), ["a", "b"])
+        # running without reasoning is the standard and is not named
         self.assertEqual(chart_labels([{"model": "a", "variant": "think"},
                                        {"model": "a", "variant": "no-think"}]),
-                         ["a (think)", "a (no-think)"])
+                         ["a (think)", "a"])
         self.assertEqual(chart_label({"model": "o/a:free", "variant": "think"}), "a (think)")
         # Unique: colliding short names fall back to a longer form.
         self.assertEqual(chart_labels([{"model": "a:q4_k_m"}, {"model": "a:q8_0"},
@@ -336,93 +327,64 @@ class BenchTest(unittest.TestCase):
         self.assertEqual(chart_labels([{"model": "a"}, {"model": "a"}]), ["a #1", "a #2"])
 
     def test_charts_follow_the_score_table(self):
-        from omega_transform.report import group_section
-        rows = [{"model": f"m{i}:q4_k_m", "best_score": float(i), "ok": 1, "attempts": 1,
-                 "mean_llm_seconds": 1.0, "model_memory_gb": float(20 - i),
-                 "gen_tokens_per_s": 10.0} for i in range(20)]
-        page = group_section("toy", "Local models", "", rows, 10)
+        from omega_transform.report import example_section
+        rows = [{"model": f"m{i}:q4_k_m", "best_score": float(i), "ok": 1, "attempts": 1}
+                for i in range(20)]
+        page = example_section("toy", rows, 10)
         axes = [line for line in page.splitlines() if line.lstrip().startswith("x-axis")]
-        self.assertEqual(len(axes), 5)  # score, valid, s/call, tokens/s, memory
+        self.assertEqual(len(axes), 2)  # score, valid answers
         best = "    x-axis [" + ", ".join(f'"m{i}"' for i in range(19, 4, -1)) + "]"
         self.assertEqual(set(axes), {best})
-        self.assertEqual(page.count("The best 15 of 20 models"), 5)
+        self.assertEqual(page.count("The best 15 of 20 models"), 2)
         self.assertIn("| m19:q4_k_m |", page)  # the tables keep full names
         self.assertIn("| m0:q4_k_m |", page)  # and all models
 
-    def test_example_page_with_repeats_and_machines(self):
+    def test_runs_from_several_machines_are_pooled(self):
         mac = {"cpu": "Apple M1 Max", "model": "Mac13,1", "cores": "10", "memory_gb": 32}
         win = {"cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz", "cores": "12",
                "memory_gb": 64, "gpus": ["NVIDIA GeForce GTX 1080 Ti, 11264 MiB"] * 2}
 
         def run(model, best, started, where, **kw):
-            return dict(example="toy", model=model, minutes_budget=5, initial_score=1.0,
+            return dict(example="toy", model=model, answers_budget=4, initial_score=1.0,
                         best_score=best, improvement=best, started=started, machine=where,
-                        attempts=4, ok=2, llm_calls=4, progress=[[0, 1.0], [2, best]], **kw)
+                        attempts=4, ok=2, llm_calls=4, model_size_gb=2.0,
+                        progress=[[0, 1.0, 0], [2, best, 2]], **kw)
         results = [run("a:1", 2.0, "1", mac), run("a:1", 4.0, "2", mac),
-                   run("b:1", 3.0, "3", mac), run("a:1", 1.5, "4", win),
+                   run("b:1", 3.0, "3", mac), run("a:1", 3.0, "4", win),
                    run("b:1", 1.0, "5", win, error="answer stopped: reasoning exceeded"),
                    run("b:1", 2.0, "6", win)]
         pages = render(results)
         self.assertIn("| [toy](benchmarks/toy.md) | 2 models in 6 runs", pages["benchmarks.md"])
         page = pages["benchmarks/toy.md"]
-        self.assertIn("all runs per model", page)
-        self.assertIn("**Apple M1 Max**: Apple M1 Max (Mac13,1), 10 cores, 32 GB, 3 runs", page)
-        self.assertIn("Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz, 12 cores", page)
-        self.assertIn("2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB", page)
-        self.assertLess(page.index("\n## Local models on Apple M1 Max\n"),
-                        page.index("\n## Local models on i7-8700K + 2x GTX 1080 Ti\n"))
-        self.assertIn("| a:1 | 2 |  | 1 | **3** ± 1.41421 | ×3.00 ± 1.41 | 4 |", page)
-        # the failed run counts with its starting program: (1 + 2) / 2
-        self.assertIn("| b:1 | 2 (1 failed) |  | 1 | **1.5** ± ", page)
-        self.assertIn('title "toy, local, Apple M1 Max: best score (mean ± sd)"', page)
-        # error bars only where there are repeats; the single run has an empty entry
-        self.assertIn("    bar [3, 3]\n    error [1.414, ]\n", page)
-        self.assertIn("    bar [1.5, 1.5]\n    error [, 0.7071]\n", page)
-        # the best score over time is the mean over the runs
+        self.assertIn("numbers are means over a model's runs", page)
+        for text in ("M1", "i7-8700K", "1080"):
+            self.assertNotIn(text, "".join(pages.values()))
+        self.assertIn("| a:1 | 2.0 GB | 3 | **3** ± 1 | ×3.00 ± 1.00 | 4 |", page)
+        # the failed run counts with its starting program: (3 + 1 + 2) / 3
+        self.assertIn("| b:1 | 2.0 GB | 3 (1 failed) | **2** ± 1 |", page)
+        self.assertIn('title "toy: best score (mean ± sd)"', page)
+        self.assertIn("    bar [3, 2]\n    error [1, 1]\n", page)
+        # the best score as the answers went by is the mean over the runs
         self.assertIn("| a:1 | 1 | 3 | 3 | 3 |", page)
         overview = pages["benchmarks.md"]
-        self.assertIn("#### All machines", overview)
-        self.assertIn("| On Apple M1 Max | On i7-8700K + 2x GTX 1080 Ti |", overview)
-        self.assertIn("#### On i7-8700K + 2x GTX 1080 Ti", overview)
+        self.assertEqual(overview.count("| # | Model |"), 1)  # one ranking
 
-    def test_shares_are_normalised_per_machine(self):
-        from omega_transform.report import combined_ranking, ranking
+    def test_shares(self):
+        from omega_transform.report import ranking
 
-        def run(model, gain, where, example="x", **kw):
+        def run(model, gain, example="x", **kw):
             return dict(example=example, model=model, initial_score=10.0,
-                        best_score=10.0 * (1 + gain), improvement=1 + gain, started="1",
-                        machine={"cpu": where}, **kw)
+                        best_score=10.0 * (1 + gain), improvement=1 + gain, started="1", **kw)
         # one lucky run of a does not set the bar: the reference is the best mean gain
-        mac = {"x": [run("a", 1.0, "M"), run("a", 3.0, "M"), run("b", 1.5, "M"),
-                     run("b", 1.5, "M")]}
-        ranked = {e["label"]: e for e in ranking(mac)}
+        runs = {"x": [run("a", 1.0), run("a", 3.0), run("b", 1.5), run("b", 1.5)]}
+        ranked = {e["label"]: e for e in ranking(runs)}
         self.assertAlmostEqual(ranked["a"]["share"], 1.0)  # runs at 50% and 150%
         self.assertAlmostEqual(ranked["b"]["share"], 0.75)
         self.assertEqual((ranked["a"]["runs"], ranked["a"]["wins"]), (2, 1))
         self.assertAlmostEqual(ranked["a"]["sd"], math.sqrt(0.5) / math.sqrt(2))
         self.assertAlmostEqual(ranked["b"]["sd"], 0.0)
-        # a slow machine's small raw gains are compared with its own best only
-        win = {"x": [run("a", 0.2, "W"), run("b", 0.2, "W"),
-                     dict(run("b", 0.0, "W"), error="answer stopped: reasoning exceeded")]}
-        both = {e["label"]: e for e in combined_ranking({"M": mac, "W": win})}
-        self.assertAlmostEqual(both["b"]["by_machine"]["W"], 0.5)  # (100% + 0%) / 2
-        self.assertAlmostEqual(both["a"]["by_machine"]["W"], 1.0)
-        self.assertAlmostEqual(both["a"]["share"], 1.0)
-        self.assertAlmostEqual(both["b"]["share"], (0.75 + 0.5) / 2)
-        self.assertEqual((both["b"]["runs"], both["b"]["failed"], both["b"]["cells"]), (4, 1, 1))
-        self.assertEqual(both["a"]["examples"], 1)
-        # the machines count as repeats of the example: its share's spread between them
-        self.assertAlmostEqual(both["a"]["sd"], 0.0)
-        self.assertAlmostEqual(both["b"]["sd"], 0.125)  # sd(75%, 50%) / sqrt(2)
-        self.assertEqual((both["a"]["wins"], both["b"]["wins"]), (1, 0))
-        # a model on one machine only keeps its own repeats' deviation
-        only = {e["label"]: e for e in combined_ranking(
-            {"M": mac, "W": {"x": [run("a", 0.2, "W"), run("c", 0.1, "W")]}})}
-        self.assertAlmostEqual(only["b"]["sd"], ranked["b"]["sd"])
-        self.assertIsNone(only["c"]["sd"])
-        self.assertEqual(both["b"]["by_example"], {"x": (0.75 + 0.5) / 2})
         # a model run only once has no deviation
-        self.assertIsNone(ranking({"x": [run("a", 1.0, "M"), run("b", 2.0, "M")]})[0]["sd"])
+        self.assertIsNone(ranking({"x": [run("a", 1.0), run("b", 2.0)]})[0]["sd"])
 
     def test_ties_from_overlapping_ranges(self):
         from omega_transform.report import assign_ranks
@@ -453,8 +415,8 @@ class BenchTest(unittest.TestCase):
                    dict(base, model="b", best_score=3.0, improvement=3.0)]
         page = ranking_section(results)
         # a: runs at 133% and 67% of the best mean gain; b: 0% (failed) and 133%
-        self.assertIn("| 1= | a | – | **100%** ± 33% | ×2.45 | 1 | 0 | 2 | 1 |", page)
-        self.assertIn("| 1= | b | – | **67%** ± 67% | ×1.73 | 0 | 0 | 2 (1 failed) | 1 |", page)
+        self.assertIn("| 1= | a | – | – | **100%** ± 33% | ×2.45 | 1 of 1 | 2 |", page)
+        self.assertIn("| 1= | b | – | – | **67%** ± 67% | ×1.73 | 0 of 1 | 2 (1 failed) |", page)
 
     def test_timeline_by_developer_and_size(self):
         from omega_transform.releases import params_b
@@ -516,18 +478,16 @@ class BenchTest(unittest.TestCase):
         self.assertEqual([c.verdict for c in checks], ["ok", "not enough RAM", "broken"])
         self.assertEqual(checks[0].gen_tokens_per_s, 30.0)
 
-    def test_local_and_cloud_models_are_separate_sections(self):
-        base = {"example": "toy", "minutes_budget": 5, "initial_score": 1.0, "attempts": 2,
+    def test_local_and_cloud_models_share_one_table(self):
+        base = {"example": "toy", "answers_budget": 5, "initial_score": 1.0, "attempts": 2,
                 "ok": 1, "best_score": 2.0}
-        page = render([dict(base, model="m:1", provider="ollama", started="1"),
-                       dict(base, model="v/x:free", provider="openrouter", started="2",
-                            gen_tokens_per_s=150.0, cost_usd=0.0)])["benchmarks/toy.md"]
-        local, cloud = page.index("## Local models"), page.index("## Cloud models (OpenRouter)")
-        self.assertLess(page.index("| m:1 |"), cloud)
-        self.assertGreater(page.index("| v/x:free |"), cloud)
-        self.assertIn("toy, cloud: best score", page)
-        self.assertIn("### Inference speed and cost", page)
-        self.assertLess(local, cloud)
+        page = render([dict(base, model="m:1", provider="ollama", started="1",
+                            model_size_gb=3.3),
+                       dict(base, model="v/x:free", provider="openrouter", started="2")]
+                      )["benchmarks/toy.md"]
+        self.assertEqual(page.count("| Model | Size |"), 1)
+        self.assertIn("| m:1 | 3.3 GB |", page)
+        self.assertIn("| v/x:free | cloud |", page)
 
     def test_variants_are_separate_rows(self):
         base = {"example": "toy", "model": "m:1", "minutes_budget": 5, "best_score": 2.0,
@@ -536,7 +496,7 @@ class BenchTest(unittest.TestCase):
                        dict(base, variant="no-think", started="2", best_score=1.5)])
         page = page["benchmarks/toy.md"]
         self.assertIn("| m:1 (think) |", page)
-        self.assertIn("| m:1 (no-think) |", page)
+        self.assertIn("| m:1 |", page)  # without reasoning: the standard, not named
 
 
 if __name__ == "__main__":

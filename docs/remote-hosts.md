@@ -83,9 +83,9 @@ omega host watch colab-g4
   4. runs `omega bench --parallel` over every example except `toy`
 
   Further arguments go to `omega bench` and override the script's defaults. For
-  example, this is a two-minute smoke test on two examples with at most two lanes:
-  `omega host start colab-g4 -- --models gemma4:e2b --minutes 2 --examples
-  examples/tammes examples/max_cut --parallel 2`.
+  example, this is a short smoke test: 3 answers per run on two examples, with at
+  most two lanes: `omega host start colab-g4 -- --models gemma4:e2b --answers 3
+  --examples examples/tammes examples/max_cut --parallel 2`.
 - `watch` copies new results into `bench/results` every few minutes, and the host's
   logs and model check into `bench/NAME-files`. It ends when the benchmark ends,
   and then it stops the host. It also stops the host:

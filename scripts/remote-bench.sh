@@ -14,13 +14,13 @@
 # Usage: scripts/remote-bench.sh --models M [M ...] [omega bench options]
 # Environment:
 #   OMEGA_REMOTE_OUT  output folder (results/, runs/, logs; default /content/omega/out)
-#   MINUTES, PATIENCE time limit and patience per run (default 60, 15)
+#   ANSWERS, PATIENCE budget in model answers and patience per run (default 100, 15)
 #   EXAMPLES          example directories (default: every example except toy)
 #   LANES             cap on parallel lanes (default: only memory and cores limit)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${OMEGA_REMOTE_OUT:-/content/omega/out}"
-MINUTES="${MINUTES:-60}"
+ANSWERS="${ANSWERS:-100}"
 PATIENCE="${PATIENCE:-15}"
 PYTHON="${PYTHON:-python3}"
 BASE="http://127.0.0.1:11434"
@@ -65,10 +65,10 @@ echo "== model check"
 "$PYTHON" -m omega_transform models --base-url "$BASE" --models "${models[@]}" \
   --max-size-gb 1000 --out "$OUT/model-check.json"
 
-echo "== benchmark: ${#models[@]} model(s) x ${#examples[@]} example(s), at most $MINUTES min each"
+echo "== benchmark: ${#models[@]} model(s) x ${#examples[@]} example(s), at most $ANSWERS answers each"
 "$PYTHON" -m omega_transform bench --parallel ${LANES:-} --base-url "$BASE" \
   --models "${models[@]}" --examples "${examples[@]}" --feasible "$OUT/model-check.json" \
-  --max-size-gb 1000 --minutes "$MINUTES" --patience "$PATIENCE" \
+  --max-size-gb 1000 --answers "$ANSWERS" --patience "$PATIENCE" \
   --out "$OUT/results" --runs "$OUT/runs" --report "" --lane-logs "$OUT/logs" \
   --stop-file "$OUT/STOP" --skip-existing "${rest[@]}"
 echo "== $(date -u +%FT%TZ) finished"

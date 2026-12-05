@@ -1,9 +1,9 @@
 # Copyright (c) 2026 by C. Klukas
 # SPDX-License-Identifier: GPL-3.0-only
 """The time limit holds: an answer still being written is abandoned at it
-(llm.TimeUp), the engine ends the run without counting that answer against the
-model, and the report counts a run with what it had at its limit
-(report.within_budget)."""
+(llm.TimeUp), and the engine ends the run without counting that answer against
+the model. (Benchmark runs are budgeted in model answers since result version 6;
+the time limit is their safety cap.)"""
 import json
 import random
 import tempfile
@@ -16,7 +16,6 @@ from pathlib import Path
 from omega_transform import llm
 from omega_transform.config import LLMConfig, ModelSpec, load_config
 from omega_transform.engine import Engine
-from omega_transform.report import within_budget
 
 TOY = Path(__file__).resolve().parent.parent / "examples" / "toy"
 
@@ -117,52 +116,6 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(eng.db.count("llm_error"), 0)
         self.assertEqual(model.calls, 3)
         self.assertTrue(all(d is not None for d in model.deadlines))
-
-
-def run(progress, lineage=None, budget=60.0):
-    return {"minutes_budget": budget, "initial_score": 1.0, "progress": progress,
-            "best_score": progress[-1][1], "improvement": progress[-1][1],
-            "improvements": len(progress) - 1, "minutes_to_best": progress[-1][0],
-            "best_lineage": lineage or [], "best_idea": "late idea",
-            "best_diff": "--- initial\n+++ best\n", "best_solution": {"x": 1}}
-
-
-class WithinBudgetTest(unittest.TestCase):
-    def test_a_run_within_its_limit_is_unchanged(self):
-        r = run([[0.0, 1.0], [30.0, 2.0]])
-        self.assertEqual(within_budget(dict(r)), r)
-
-    def test_a_best_after_the_limit_does_not_count(self):
-        lineage = [{"minutes": 0.0, "score": 1.0, "idea": "initial program"},
-                   {"minutes": 40.0, "score": 2.0, "idea": "early idea"},
-                   {"minutes": 75.0, "score": 3.0, "idea": "late idea"}]
-        r = within_budget(run([[0.0, 1.0], [40.0, 2.0], [75.0, 3.0]], lineage))
-        self.assertTrue(r["cut_at_budget"])
-        self.assertEqual(r["best_score"], 2.0)
-        self.assertEqual(r["improvement"], 2.0)
-        self.assertEqual(r["improvements"], 1)
-        self.assertEqual(r["minutes_to_best"], 40.0)
-        self.assertEqual(r["progress"], [[0.0, 1.0], [40.0, 2.0]])
-        # The best at the limit is an ancestor of the later best: its path is kept.
-        self.assertEqual([s["idea"] for s in r["best_lineage"]],
-                         ["initial program", "early idea"])
-        self.assertEqual(r["best_idea"], "early idea")
-        self.assertEqual(r["best_diff"], "")
-        self.assertIsNone(r["best_solution"])
-
-    def test_the_best_at_the_limit_on_another_branch_has_no_path(self):
-        lineage = [{"minutes": 0.0, "score": 1.0, "idea": "initial program"},
-                   {"minutes": 70.0, "score": 3.0, "idea": "late idea"}]
-        r = within_budget(run([[0.0, 1.0], [40.0, 2.0], [70.0, 3.0]], lineage))
-        self.assertEqual(r["best_score"], 2.0)
-        self.assertEqual(r["best_lineage"], [])
-        self.assertEqual(r["best_idea"], "")
-
-    def test_no_gain_before_the_limit_keeps_the_start(self):
-        r = within_budget(run([[0.0, 1.0], [65.0, 2.0]]))
-        self.assertEqual(r["best_score"], 1.0)
-        self.assertEqual(r["improvement"], 1.0)
-        self.assertIsNone(r["minutes_to_best"])
 
 
 if __name__ == "__main__":
