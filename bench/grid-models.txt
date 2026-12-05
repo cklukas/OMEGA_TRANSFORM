@@ -46,3 +46,7 @@ qwen3.5:122b
 qwen4:35b-a3b
 # Qwen4 at 6 bits (53 GB, one file; the 8-bit GGUFs come in several files)
 hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K
+# recent coding models (December 2026)
+mimo-v2.6:9b
+flint-1.1:40b-a2b
+ripple-preview:latest
