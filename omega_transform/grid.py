@@ -75,6 +75,63 @@ def save_state(state: dict) -> None:
     tmp.replace(p)
 
 
+def requests_path() -> Path:
+    return grid_dir() / "grid-requests.json"
+
+
+def apply_requests(state: dict, requests: list[dict], log=print) -> None:
+    """Changes asked for while the grid runs (``grid add``, ``grid stop``)."""
+    for req in requests:
+        for m in req.get("add", []):
+            if m not in state["models"]:
+                state["models"].append(m)
+                log(f"added {m} to the grid")
+        state.setdefault("sizes", {}).update(req.get("sizes", {}))
+        if req.get("stop"):
+            state["stopping"] = True
+            log("stopping: no new runs")
+
+
+def request(req: dict, log=print) -> None:
+    """Pass a change to the running dispatcher, which applies it at its next pass (it
+    owns the state file and would overwrite a direct edit); with no dispatcher
+    running, apply it at once."""
+    try:
+        lock = lock_dispatcher()
+    except H.HostError:
+        p = requests_path()
+        pending = []
+        if p.exists():
+            try:
+                pending = json.loads(p.read_text(encoding="utf-8"))
+            except ValueError:
+                pending = []
+        pending.append(req)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(pending, indent=1) + "\n", encoding="utf-8")
+        tmp.replace(p)
+        log("passed to the running dispatcher: it applies this at its next pass")
+        return
+    try:
+        state = load_state()
+        apply_requests(state, [req], log=log)
+        save_state(state)
+    finally:
+        lock.close()
+
+
+def take_requests() -> list[dict]:
+    p = requests_path()
+    if not p.exists():
+        return []
+    try:
+        reqs = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError:
+        reqs = []
+    p.unlink(missing_ok=True)
+    return reqs if isinstance(reqs, list) else []
+
+
 def registry_size_gb(model: str) -> float | None:
     """Download size of an Ollama tag from the public Ollama registry; None when the
     registry does not know it (a model made locally, a ``hf.co/`` tag) or cannot be
@@ -606,6 +663,7 @@ class Dispatcher:
                     self.log(f"{host.name}: stopping {job} failed: {e}")
 
     def tick(self) -> None:
+        apply_requests(self.state, take_requests(), log=self.log)
         self.watch_jobs()
         if self.state.get("stopping"):
             self.stop_all()
@@ -773,10 +831,21 @@ def main(a) -> int:
             if a.watch:
                 return gridstatus.watch(a.watch, live=not a.no_live)
             print(gridstatus.report(load_state(), H.load_hosts(), live=not a.no_live))
+        elif a.action == "add":
+            load_state()  # a grid must exist
+            if not a.models:
+                raise H.HostError("name the models: grid add --models M [M ...]")
+            sizes = {}
+            for m in a.models:
+                size = a.size_gb if a.size_gb else registry_size_gb(m)
+                if size:
+                    sizes[m] = size
+            request({"add": a.models, "sizes": sizes}, log=print)
+            print("added: " + ", ".join(f"{m} ({sizes[m]:g} GB)" if m in sizes else
+                                       f"{m} (size unknown)" for m in a.models))
         elif a.action == "stop":
-            state = load_state()
-            state["stopping"] = True
-            save_state(state)
+            load_state()
+            request({"stop": True}, log=print)
             print("stopping: running jobs finish their current runs; rented hosts are "
                   "stopped by `omega grid run` once their jobs end")
     except H.HostError as e:

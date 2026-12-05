@@ -41,8 +41,11 @@ python3 -m omega_transform grid run
 `init` records the models, the examples (all except `toy`), the answer budget
 and the hosts, and the commit whose code the hosts run: commit first. `run`
 dispatches until nothing is left that a host can run; keep it running (on macOS
-it keeps the machine awake). `stop` starts no new runs, lets the running ones
-finish and stops rented hosts.
+it keeps the machine awake). `add --models M …` adds models to a grid that is
+already running (`--size-gb` gives the size of an `hf.co/` model, which the
+Ollama registry does not know). `stop` starts no new runs, lets the running ones
+finish and stops rented hosts. Both are passed to the running dispatcher, which
+applies them at its next pass.
 
 `status` shows the whole picture; `status --watch` redraws it every minute (or
 every `--watch SECONDS`) until Ctrl-C:

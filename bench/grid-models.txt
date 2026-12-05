@@ -43,3 +43,6 @@ gpt-oss:120b
 llama4:scout
 devstral-2:123b
 qwen3.5:122b
+qwen4:35b-a3b
+# Qwen4 at 6 bits (53 GB, one file; the 8-bit GGUFs come in several files)
+hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K

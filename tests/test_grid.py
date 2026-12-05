@@ -297,6 +297,32 @@ class LockTest(unittest.TestCase):
             self.assertIn("another `omega grid run` is running", p.stderr)
 
 
+class RequestTest(unittest.TestCase):
+    def test_add_and_stop_reach_the_dispatcher(self):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"XDG_STATE_HOME": d}):
+            grid.save_state({"models": ["a"], "sizes": {}, "stopping": False})
+            # no dispatcher: applied at once
+            grid.request({"add": ["b"], "sizes": {"b": 5.0}}, log=lambda s: None)
+            self.assertEqual(grid.load_state()["models"], ["a", "b"])
+            # a dispatcher holds the lock (another process): queued for its next pass
+            import subprocess
+            import sys
+            holder = subprocess.Popen(
+                [sys.executable, "-c", "import time; from omega_transform import grid; "
+                 "l = grid.lock_dispatcher(); print('locked', flush=True); time.sleep(30)"],
+                stdout=subprocess.PIPE, text=True, env={**os.environ, "XDG_STATE_HOME": d})
+            self.addCleanup(holder.kill)
+            self.assertEqual(holder.stdout.readline().strip(), "locked")
+            grid.request({"add": ["c"]}, log=lambda s: None)
+            grid.request({"stop": True}, log=lambda s: None)
+            self.assertEqual(grid.load_state()["models"], ["a", "b"])  # not yet
+            state = grid.load_state()
+            grid.apply_requests(state, grid.take_requests(), log=lambda s: None)
+            self.assertEqual((state["models"], state["stopping"]), (["a", "b", "c"], True))
+            self.assertEqual(grid.take_requests(), [])  # taken once
+
+
 class PickTest(unittest.TestCase):
     def test_largest_that_fits_and_is_there(self):
         offer = grid.Offer("mac", 16.0, {"a": 2.0, "b": 12.0, "c": 30.0}, False)

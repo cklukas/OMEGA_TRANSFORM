@@ -649,12 +649,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     gr = sub.add_parser("grid", help="run the benchmark on every configured host, each "
                         "model once: free hosts first, rented ones for what nothing else runs")
-    gr.add_argument("action", choices=["init", "run", "status", "stop"],
+    gr.add_argument("action", choices=["init", "run", "status", "add", "stop"],
                     help="init: set up the models, examples and hosts; run: dispatch until "
                          "everything is done (keep it running); status: hosts, running "
-                         "jobs and their progress, the queue and an estimate; "
+                         "jobs and their progress, the queue and an estimate; add: add models to "
+                         "the running grid; "
                          "stop: start no new runs, end rented hosts")
-    gr.add_argument("--models", nargs="+", help="init: models to benchmark")
+    gr.add_argument("--models", nargs="+", help="init, add: models to benchmark")
+    gr.add_argument("--size-gb", type=float,
+                    help="add: download size of the added models, where the Ollama "
+                         "registry does not know it (hf.co/ tags)")
     gr.add_argument("--models-file", help="init: file with one model per line (# comments)")
     gr.add_argument("--examples", nargs="+",
                     help="init: example directories (default: all except toy)")
