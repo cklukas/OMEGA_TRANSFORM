@@ -39,14 +39,26 @@ def _benchmarks() -> int:
         return 0
 
 
-def probe(base_url: str = "http://localhost:11434") -> dict:
+def disk_free_gb(path: str | None) -> float | None:
+    """Free space where the models are stored (None: not configured or not there)."""
+    import shutil
+    if not path:
+        return None
+    try:
+        return round(shutil.disk_usage(os.path.expanduser(path)).free / 1e9, 1)
+    except OSError:
+        return None
+
+
+def probe(base_url: str = "http://localhost:11434", models_dir: str | None = None) -> dict:
     from .memory import available_gb, gpu_free_gb
     from .parallel import cpu_cores, gpu_total_gb
     info = {"platform": sys.platform, "cores": cpu_cores(), "load": _load(),
             "ram_available_gb": round(available_gb() or 0.0, 1),
             "gpu_total_gb": round(gpu_total_gb() or 0.0, 1),
             "gpu_free_gb": round(gpu_free_gb() or 0.0, 1),
-            "benchmarks": _benchmarks(), "ollama": False, "models": {}}
+            "benchmarks": _benchmarks(), "ollama": False, "models": {},
+            "disk_free_gb": disk_free_gb(models_dir)}
     try:
         from .bench import installed_models
         info["models"] = {m["name"]: round(m.get("size", 0) / 1e9, 1)
@@ -57,6 +69,6 @@ def probe(base_url: str = "http://localhost:11434") -> dict:
     return info
 
 
-def main() -> int:
-    print(json.dumps(probe()))
+def main(models_dir: str | None = None) -> int:
+    print(json.dumps(probe(models_dir=models_dir)))
     return 0

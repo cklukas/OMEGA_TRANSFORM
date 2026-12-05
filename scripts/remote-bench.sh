@@ -42,22 +42,82 @@ echo "== $(date -u +%FT%TZ) code $(cat COMMIT 2>/dev/null), ${OMEGA_HOST_LABEL:-
 echo "== ${#models[@]} model(s): ${models[*]}"
 "$PYTHON" -m omega_transform sandbox || { echo "no sandbox on this host: not running"; code=3; exit; }
 
-ready=()
-for m in "${models[@]}"; do
-  if ollama show "$m" >/dev/null 2>&1; then ready+=("$m")
-  elif [ "$pull" = "True" ] && ollama pull "$m" >> "$OUT/logs/pull.log" 2>&1; then ready+=("$m")
-  else echo "not available here, left out: $m"; fi
+# The models go in batches that fit the disk where Ollama keeps them (the job file's
+# models_dir and sizes; without them, one batch): pull a batch, check it, benchmark it
+# (side by side as GPU memory and cores allow), remove it again where the job file says
+# so (a rented host's disk goes with it), then the next batch.
+batch() {  # prints the next batch of the models given, one per line
+  "$PYTHON" - "$JOB" "$@" <<'PY'
+import json, os, shutil, subprocess, sys
+spec = json.load(open(sys.argv[1])); models = sys.argv[2:]
+d = spec.get("models_dir")
+if not d:
+    print("\n".join(models)); sys.exit()
+os.makedirs(d, exist_ok=True)
+free = shutil.disk_usage(d).free / 1e9 - spec.get("disk_reserve_gb", 25)
+try:
+    have = {l.split()[0] for l in subprocess.run(["ollama", "list"], capture_output=True,
+                                                 text=True).stdout.splitlines()[1:] if l.strip()}
+except OSError:
+    have = set()
+out = []
+for m in models:
+    if m in have or f"{m}:latest" in have:
+        out.append(m)
+        continue
+    size = (spec.get("sizes") or {}).get(m) or 60.0
+    if size <= free:
+        out.append(m)
+        free -= size
+if not out:  # not even one fits: try the first (its pull reports why it fails)
+    out = models[:1]
+print("\n".join(out))
+PY
+}
+remove_after=$(field remove_after)
+left=("${models[@]}")
+round=0
+any=0
+code=0
+while [ ${#left[@]} -gt 0 ]; do
+  round=$((round + 1))
+  this=(); while IFS= read -r l; do [ -n "$l" ] && this+=("$l"); done < <(batch "${left[@]}")
+  rest=(); for m in "${left[@]}"; do
+    skip=0; for t in "${this[@]}"; do [ "$m" = "$t" ] && skip=1; done
+    [ $skip = 1 ] || rest+=("$m"); done
+  left=(${rest[@]+"${rest[@]}"})
+  echo "== batch $round: ${this[*]} (later: ${#left[@]})"
+  ready=()
+  for m in "${this[@]}"; do
+    if ollama show "$m" >/dev/null 2>&1; then ready+=("$m")
+    elif [ "$pull" = "True" ] && ollama pull "$m" >> "$OUT/logs/pull.log" 2>&1; then ready+=("$m")
+    else echo "not available here, left out: $m"; ollama rm "$m" >/dev/null 2>&1; fi
+  done
+  [ ${#ready[@]} -gt 0 ] || continue
+  any=1
+  echo "== model check"
+  "$PYTHON" -m omega_transform models --base-url "$BASE" --models "${ready[@]}" \
+    --max-size-gb 1000 --reserve-gb "$reserve" --wait-ram-minutes 60 \
+    --out "$OUT/model-check-$round.json"
+  "$PYTHON" - "$OUT" <<'PY'
+import glob, json, os, sys
+out = sys.argv[1]; models = {}
+for p in sorted(glob.glob(os.path.join(out, "model-check-*.json"))):
+    for m in json.load(open(p)).get("models", []):
+        models[m["model"]] = m
+json.dump({"models": list(models.values())}, open(os.path.join(out, "model-check.json"), "w"),
+          indent=1)
+PY
+  echo "== benchmark: ${#ready[@]} model(s) x ${#examples[@]} example(s)"
+  "$PYTHON" -m omega_transform bench --parallel --base-url "$BASE" \
+    --models "${ready[@]}" --examples "${examples[@]}" --feasible "$OUT/model-check-$round.json" \
+    --max-size-gb 1000 --reserve-gb "$reserve" --out "$OUT/results" --runs "$OUT/runs" \
+    --report= --lane-logs "$OUT/logs" --stop-file "$OUT/STOP" --skip-existing ${args[@]+"${args[@]}"}
+  c=$?; [ $c -ne 0 ] && code=$c
+  if [ "$remove_after" = "True" ]; then
+    for m in "${ready[@]}"; do ollama rm "$m" >/dev/null 2>&1; done
+  fi
+  [ -e "$OUT/STOP" ] && { echo "== stop file found: no further batches"; break; }
 done
-[ ${#ready[@]} -gt 0 ] || { echo "no model available"; code=4; exit; }
-
-echo "== model check"
-"$PYTHON" -m omega_transform models --base-url "$BASE" --models "${ready[@]}" \
-  --max-size-gb 1000 --reserve-gb "$reserve" --wait-ram-minutes 60 --out "$OUT/model-check.json"
-
-echo "== benchmark: ${#ready[@]} model(s) x ${#examples[@]} example(s)"
-"$PYTHON" -m omega_transform bench --parallel --base-url "$BASE" \
-  --models "${ready[@]}" --examples "${examples[@]}" --feasible "$OUT/model-check.json" \
-  --max-size-gb 1000 --reserve-gb "$reserve" --out "$OUT/results" --runs "$OUT/runs" \
-  --report= --lane-logs "$OUT/logs" --stop-file "$OUT/STOP" --skip-existing ${args[@]+"${args[@]}"}
-code=$?
+[ $any = 1 ] || { echo "no model available"; code=4; exit; }
 echo "== $(date -u +%FT%TZ) finished ($code)"

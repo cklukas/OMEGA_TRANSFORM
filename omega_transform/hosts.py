@@ -114,6 +114,14 @@ class Host:
         return self.path("out", job)
 
     @property
+    def models_dir(self) -> str | None:
+        """Where the host's Ollama keeps its models (``models_dir``; on Colab the grid's
+        own folder): its free space decides which models may be pulled there."""
+        if self.options.get("models_dir"):
+            return self.options["models_dir"]
+        return self.path("ollama_models") if self.backend == "colab" else None
+
+    @property
     def python(self) -> str:
         return self.options.get("python") or ("python" if self.windows else "python3")
 
@@ -568,16 +576,20 @@ def upload_code(host: Host, repo: Path, rev: str = "HEAD", log=print) -> str:
 def probe(host: Host) -> dict:
     """What the host can take now (``omega probe`` there): cores, load, free memory,
     GPU memory, installed models, and whether another benchmark runs."""
+    md = host.models_dir
     if host.backend == "local":
-        p = subprocess.run([host.python, "-m", "omega_transform", "probe"], cwd=host.code_dir,
+        p = subprocess.run([host.python, "-m", "omega_transform", "probe"]
+                           + (["--models-dir", md] if md else []), cwd=host.code_dir,
                            capture_output=True, timeout=120)
     elif host.windows:
         p = subprocess.run(ssh_base(host) + [
-            f'cd /d "{host.code_dir}" && {host.python} -m omega_transform probe'],
+            f'cd /d "{host.code_dir}" && {host.python} -m omega_transform probe'
+            + (f' --models-dir "{md}"' if md else "")],
             capture_output=True, timeout=120)
     else:
         p = run(host, f"cd {shlex.quote(host.code_dir)} && {host.python} -m omega_transform "
-                      "probe", check=False, timeout=120)
+                      "probe" + (f" --models-dir {shlex.quote(md)}" if md else ""),
+                check=False, timeout=120)
     if p.returncode:
         raise HostError(f"probing {host.name} failed: "
                         f"{(p.stderr or b'').decode(errors='replace')[-300:]}")
@@ -587,15 +599,24 @@ def probe(host: Host) -> dict:
         raise HostError(f"probing {host.name}: unexpected answer {text(p)[-200:]!r}") from e
 
 
+#: disk space a job leaves free besides its models (runs, logs, the system), in GB
+DISK_RESERVE_GB = 25.0
+
+
 def start_job(host: Host, job: str, models: list[str], examples: list[str],
-              bench_args: list[str], log=print) -> None:
+              bench_args: list[str], log=print, sizes: dict[str, float] | None = None) -> None:
     """Start a job (the models on the examples, ``scripts/remote-bench``) on the host,
     detached: it survives this connection and, on Windows, sign-outs."""
     out = host.out_dir(job)
     spec = {"models": models, "examples": examples, "args": bench_args, "label": host.label,
             "path_prepend": host.options.get("path_prepend") or [],
             "env": host.options.get("env") or {}, "python": host.python,
-            "pull": host.pull, "reserve_gb": host.reserve_gb}
+            "pull": host.pull, "reserve_gb": host.reserve_gb,
+            # Models are pulled in batches that fit the disk; on a rented host, whose disk
+            # goes with it, a batch is removed again once it is benchmarked.
+            "sizes": {m: sizes[m] for m in models if sizes and sizes.get(m)},
+            "models_dir": host.models_dir, "disk_reserve_gb": DISK_RESERVE_GB,
+            "remove_after": host.backend == "colab"}
     spec_json = json.dumps(spec)
     if host.backend == "local":
         Path(out).mkdir(parents=True, exist_ok=True)

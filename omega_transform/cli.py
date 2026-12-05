@@ -405,7 +405,7 @@ def cmd_grid(a) -> int:
 
 def cmd_probe(a) -> int:
     from .probe import main
-    return main()
+    return main(a.models_dir)
 
 
 def cmd_sandbox(a) -> int:
@@ -689,6 +689,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pr = sub.add_parser("probe", help="what this machine can take on now (JSON; used by "
                         "the grid on each host)")
+    pr.add_argument("--models-dir", help="where Ollama keeps its models: report its free space")
     pr.set_defaults(fn=cmd_probe)
 
     hs = sub.add_parser("host", help="look at or stop one host of the user configuration "

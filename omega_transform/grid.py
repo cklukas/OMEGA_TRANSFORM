@@ -255,6 +255,8 @@ class Offer:
     capacity_gb: float
     installed: dict[str, float]
     can_pull: bool
+    disk_free_gb: float | None = None  # where its models live; None: not measured
+    sizes: dict | None = None          # download sizes of models not installed there
 
 
 def capacity(info: dict, reserve_gb: float) -> float:
@@ -274,6 +276,11 @@ def pick_for_free_host(offer: Offer, waiting: list[str], need: dict[str, float |
             continue
         if m not in offer.installed and not offer.can_pull:
             continue
+        if m not in offer.installed and offer.disk_free_gb is not None:
+            size = (offer.sizes or {}).get(m)
+            # a model to pull must fit the disk, with room for runs and the system
+            if size is None or size + H.DISK_RESERVE_GB > offer.disk_free_gb:
+                continue
         n = need.get(m)
         if n is None:
             n = need_from_size(offer.installed.get(m))
@@ -411,7 +418,10 @@ class Dispatcher:
 
     def start(self, host: H.Host, models: list[str], examples: list[str]) -> None:
         job = f"{time.strftime('%Y%m%d-%H%M%S')}-{host.name}-{len(self.state['jobs']) + 1}"
-        H.start_job(host, job, models, examples, self.job_args(), log=self.log)
+        sizes = dict(self.state.get("sizes", {}))
+        for hs in self.state["hosts"].values():
+            sizes.update(hs.get("installed", {}))
+        H.start_job(host, job, models, examples, self.job_args(), log=self.log, sizes=sizes)
         self.state["jobs"][job] = {"host": host.name, "models": models, "examples": examples,
                                    "started": self.now(), "last_seen": self.now(),
                                    "state": "running"}
@@ -610,7 +620,11 @@ class Dispatcher:
             hs["busy"] = "another benchmark runs there"
             return None
         hs.pop("busy", None)
-        return Offer(host.name, cap, info.get("models", {}), host.pull)
+        sizes = dict(self.state.get("sizes", {}))
+        for other in self.state["hosts"].values():
+            sizes.update(other.get("installed", {}))
+        return Offer(host.name, cap, info.get("models", {}), host.pull,
+                     info.get("disk_free_gb"), sizes)
 
     def plan_rented(self, waiting: list[str], left: dict[str, list[str]],
                     need: dict[str, float | None]) -> None:
