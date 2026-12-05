@@ -138,6 +138,15 @@ class ColabTest(HostTestCase):
             hosts.down(h, log=lambda s: None)
         self.assertIsNone(hosts.read_ledger(h)["sessions"][0]["end"])  # still counted
 
+    def test_no_connection_to_a_session_colab_does_not_list(self):
+        # `colab ssh` would create a new, billed runtime for a missing session.
+        h = hosts.load_host("g4")
+        with mock.patch.object(hosts.subprocess, "run", wraps=hosts.subprocess.run) as run, \
+                self.assertRaisesRegex(hosts.HostError, "not running.*new runtime"):
+            hosts.remote(h, "true")
+        self.assertFalse(any(c.args[0][0] == "ssh" for c in run.call_args_list))
+        self.assertEqual(hosts.remote_state(h), "gone")
+
     def test_a_failed_setup_stops_the_host(self):
         h = hosts.load_host("g4")
         with mock.patch.object(hosts, "ensure_key"), \

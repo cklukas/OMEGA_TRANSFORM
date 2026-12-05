@@ -213,9 +213,24 @@ def ssh_base(host: Host) -> list[str]:
     return common + [host.options["ssh_target"]]
 
 
+def require_alive(host: Host) -> None:
+    """``colab ssh`` creates a new runtime when the session does not exist: a lost or
+    stopped host must never come back that way, unnoticed and billed. So every
+    connection to a Colab host first makes sure Colab lists the session."""
+    if host.backend != "colab":
+        return
+    alive = colab_session_alive(host)
+    if alive is not True:
+        session = host.options.get("session", host.name)
+        raise HostError(f"colab session {session} is not running"
+                        + ("" if alive is False else " (cannot list the sessions)")
+                        + "; not connecting (that would start a new runtime)")
+
+
 def remote(host: Host, script: str, check: bool = True, capture: bool = False,
            timeout: float | None = None) -> subprocess.CompletedProcess:
     """Run a bash script on the host (sent on standard input)."""
+    require_alive(host)
     p = subprocess.run(ssh_base(host) + ["bash", "-s"], input=script.encode(),
                        capture_output=capture, timeout=timeout)
     if check and p.returncode != 0:
@@ -298,6 +313,7 @@ nproc; free -g | awk '/Mem:/{{print $2 " GB RAM"}}'
 def upload_code(host: Host, repo: Path, rev: str = "HEAD", log=print) -> str:
     """Copy the committed code at ``rev`` (``git archive``: the working tree's edits do
     not travel) to the host, replacing the previous copy. Returns the commit."""
+    require_alive(host)
     commit = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", rev],
                             capture_output=True, text=True, check=True).stdout.strip()
     arch = subprocess.Popen(["git", "-C", str(repo), "archive", "--format=tar", rev],
@@ -356,6 +372,7 @@ def sync(host: Host, dest: Path, log=print) -> list[str]:
     new = [n for n in listing if n.endswith(".json") and n not in have]
     extra = dest.parent / f"{host.name}-files"
     extra.mkdir(parents=True, exist_ok=True)
+    require_alive(host)
     tar = (f"cd {REMOTE_OUT} && tar -c "
            + " ".join(shlex.quote(f"results/{n}") for n in new)
            + " $(ls model-check*.json *.log logs/*.log 2>/dev/null)")
@@ -379,7 +396,11 @@ def sync(host: Host, dest: Path, log=print) -> list[str]:
 
 
 def remote_state(host: Host) -> str:
-    """"done", "running" or "idle" (no benchmark process, no DONE marker)."""
+    """"done", "running", "idle" (no benchmark process, no DONE marker) or "gone"."""
+    try:
+        require_alive(host)
+    except HostError:
+        return "gone"
     p = remote(host, f"""if [ -e {DONE_FILE} ]; then echo done
 elif pgrep -f remote-bench.sh >/dev/null; then echo running; else echo idle; fi""",
                capture=True, check=False)
@@ -456,6 +477,9 @@ def watch(host: Host, dest: Path, every_minutes: float = 5.0, keep: bool = False
                     sync(host, dest, log=log)
                 except HostError as e:
                     log(str(e))
+            if state == "gone":
+                log(f"{host.name} is gone (stopped or lost); results so far are copied")
+                return 1
             if state in ("done", "idle"):
                 log(f"benchmark on {host.name} {state}")
                 return 0
@@ -515,6 +539,7 @@ def main(a) -> int:
         elif a.action == "down":
             down(host)
         elif a.action == "ssh":
+            require_alive(host)
             return subprocess.call(ssh_base(host) + (a.bench_args or []))
     except HostError as e:
         print(f"error: {e}", file=sys.stderr)
