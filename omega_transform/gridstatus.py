@@ -26,74 +26,7 @@ from . import hosts as H
 
 DEFAULT_RUN_MINUTES = 40.0  # before any run of the grid has finished
 
-#: Runs on a host with the job's output folder as its argument and prints JSON: per lane
-#: the example and model of its current run, the answers so far (budgeted ones: a fix-up
-#: repeats its answer's number), when the run started, and whether it has ended.
-PROGRESS = r'''
-import glob, json, os, re, sys, time
-out = sys.argv[1]
-lanes = []
-for p in glob.glob(os.path.join(out, "logs", "lane-*.log")):
-    try:
-        with open(p, "rb") as f:
-            f.seek(0, 2)
-            n = f.tell()
-            f.seek(max(0, n - 600000))
-            t = f.read().decode("utf-8", "replace")
-    except OSError:
-        continue
-    i = t.rfind("\n=== ")
-    if i < 0:
-        i = 0 if t.startswith("=== ") else -1
-    if i < 0:
-        continue
-    run = t[i:].lstrip("\n")
-    head = run.split("\n", 1)[0]
-    m = re.match(r"=== (\S+) with (.+?) \(", head)
-    stamp = re.search(r"runs[\\/](\d{8}-\d{6})[\\/]", head)
-    its = {int(x) for x in re.findall(r"\bit +(\d+) i\d+", run)}
-    lanes.append({"example": m.group(1) if m else "?", "model": m.group(2) if m else "?",
-                  "answers": len(its), "started": stamp.group(1) if stamp else None,
-                  "ended": bool(re.search(r"\n  -> \S+\.json:", run)),
-                  "idle_s": round(time.time() - os.path.getmtime(p))})
-left_out = []
-try:
-    with open(os.path.join(out, "remote-bench.log"), encoding="utf-8", errors="replace") as f:
-        for line in f:
-            m = re.match(r"(?:not available here, left out|pull failed, left out): (\S+)", line)
-            if m:
-                left_out.append(m.group(1))
-except OSError:
-    pass
-print(json.dumps({"lanes": lanes, "left_out": left_out,
-                  "now": time.strftime("%Y%m%d-%H%M%S")}))
-'''
-
-
-def run_python(host: H.Host, code: str, args: list[str], timeout: float = 60) -> str:
-    """Run a small Python program on the host (it needs nothing but Python)."""
-    if host.backend == "local":
-        p = subprocess.run([host.python, "-c", code, *args], capture_output=True, timeout=timeout)
-    elif host.windows:
-        quoted = " ".join("'" + a.replace("'", "''") + "'" for a in args)
-        p = H.run(host, f"""$code = @'
-{code}
-'@
-$f = Join-Path $env:TEMP ('omega-' + $PID + '.py')
-Set-Content -Encoding UTF8 $f $code
-& {host.python} $f {quoted}
-Remove-Item $f -ErrorAction SilentlyContinue
-""", check=False, timeout=timeout)
-    else:
-        p = H.run(host, f"{host.python} - {' '.join(shlex.quote(a) for a in args)} <<'OMEGA_EOF'\n"
-                        f"{code}\nOMEGA_EOF\n", check=False, timeout=timeout)
-    if p.returncode:
-        raise H.HostError((p.stderr or b"").decode(errors="replace")[-200:])
-    return H.text(p).splitlines()[-1]
-
-
-def job_progress(host: H.Host, job: str) -> dict:
-    return json.loads(run_python(host, PROGRESS, [host.out_dir(job)]))
+from .jobwatch import PROGRESS, job_progress, run_python  # noqa: F401 - used here
 
 
 # ---------------------------------------------------------------- data
@@ -268,6 +201,12 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
     busy = {m for _, v in running for m in v["models"] if m not in left_out}
     waiting = [m for m in left if m not in busy]
 
+    try:
+        policy = spending.load_policy()
+    except H.HostError:
+        policy = spending.Policy()
+    warn_s = max(0.0, policy.hang_minutes - 15) * 60  # quiet jobs are shown from here
+
     # -- per host: what runs, what waits in its jobs, when they end
     host_state: dict[str, str] = {}     # host -> one-line summary
     rows_by_model: dict[str, list] = {}  # model -> [state, host, done, now, eta, order(, size)]
@@ -323,6 +262,10 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                 work += rest if remaining else 0.0
             if not active and live and not prog.get("error"):
                 summary = st.yellow("starting")
+            idle = prog.get("activity_s")
+            if idle is not None and idle >= warn_s:
+                summary += st.red(f", no activity for {idle / 60:.0f} min "
+                                  f"(ended at {policy.hang_minutes:g})")
             job_eta = work / max(1, len(active))
             if not h.free:
                 start = H.session_open(h) or info.get("started", now)
@@ -371,7 +314,6 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
     costs = ""
     if rented:
         try:
-            policy = spending.load_policy()
             colab = next((h for h in rented if h.backend == "colab"), None)
             usage = spending.colab_usage(colab) if (colab and live) else None
             units, hrs = spending.month_use(rented, now)
@@ -412,6 +354,11 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
     if paces:
         out.append(f"{st.bold('Per run')}   " + " · ".join(paces))
     out.append(f"{st.bold('Hosts')}     " + " · ".join(f"{n} {v}" for n, v in host_state.items()))
+    guards = f"a job without activity for {policy.hang_minutes:g} min is ended"
+    if any(h.backend == "colab" for h in rented):
+        guards += (f" · Colab runtimes release themselves after {policy.orphan_minutes:g} min "
+                   "without the dispatcher")
+    out.append(f"{st.bold('Guards')}    " + st.dim(guards))
     out.append("")
     n_ex = len(state["examples"])
     for m in state["models"]:  # finished models

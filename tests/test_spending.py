@@ -48,6 +48,14 @@ gpu = "G4"
         bad.write_text("[rented]\nreserve = -5\n")
         with self.assertRaisesRegex(H.HostError, "reserve must be"):
             S.load_policy(bad)
+        self.assertEqual((self.policy.hang_minutes, self.policy.orphan_minutes), (60, 120))
+        good = self.tmp / "good.toml"
+        good.write_text("[rented]\nhang_minutes = 45\norphan_minutes = 90\n")
+        self.assertEqual((S.load_policy(good).hang_minutes, S.load_policy(good).orphan_minutes),
+                         (45, 90))
+        bad.write_text("[rented]\norphan_minutes = 2\n")
+        with self.assertRaises(H.HostError):
+            S.load_policy(bad)
 
     def test_month_use_counts_this_month_only(self):
         now = time.mktime((2026, 12, 15, 12, 0, 0, 0, 0, -1))

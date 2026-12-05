@@ -27,6 +27,8 @@ class FakeWorld:
         self.checks: dict[str, dict] = {}
         self.unavailable: set[str] = set()
         self.done_code: dict[str, str] = {}
+        self.idle: dict[str, float] = {}  # seconds without activity, per job
+        self.killed: list[str] = []
 
     def probe(self, host):
         p = self.probes.get(host.name, RuntimeError("no answer"))
@@ -40,6 +42,13 @@ class FakeWorld:
 
     def job_state(self, host, job):
         return self.jobs.get(job, "lost")
+
+    def job_progress(self, host, job):
+        return {"lanes": [], "activity_s": self.idle.get(job, 30)}
+
+    def kill_job(self, host, job):
+        self.killed.append(job)
+        self.jobs[job] = "done"
 
     def sync(self, host, job, dest, keep, log=print):
         keep.mkdir(parents=True, exist_ok=True)
@@ -107,6 +116,13 @@ gpu_gb = 96
             p = mock.patch.object(H, name, getattr(w, name))
             p.start()
             self.addCleanup(p.stop)
+        from omega_transform import jobwatch
+        p = mock.patch.object(H, "kill_job", w.kill_job)
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(jobwatch, "job_progress", w.job_progress)
+        p.start()
+        self.addCleanup(p.stop)
         for name in ("upload_code", "stop_job"):
             p = mock.patch.object(H, name, lambda *a, **k: None)
             p.start()
@@ -286,6 +302,30 @@ gpu_gb = 96
         d.tick()
         self.assertEqual(w.downs, ["g4"])
         self.assertTrue(d.finished())
+
+    def test_a_job_without_activity_is_ended_and_its_rented_host_stopped(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {})
+        w.probes["win"] = free_probe(20.0, {})
+        self.state["models"] = ["big"]
+        self.dispatcher().tick()
+        job = self.job_of("big")
+        w.idle[job] = 59 * 60          # quiet, but within hang_minutes (60)
+        self.now += 600
+        self.dispatcher().tick()
+        self.assertEqual((w.killed, w.downs), ([], []))
+        w.idle[job] = 61 * 60
+        self.now += 120                # read again only every 5 min
+        self.dispatcher().tick()
+        self.assertEqual(w.killed, [])
+        self.now += 300
+        self.dispatcher().tick()
+        self.assertEqual(w.killed, [job])
+        self.assertEqual(w.downs, ["g4"])
+        info = self.state["jobs"][job]
+        self.assertEqual(info["state"], "ended")
+        self.assertTrue(info["how"].startswith("hung"))
+        self.assertEqual(self.state["failures"]["g4"]["big"], 1)
 
     def test_all_rented_hosts_are_asked_and_the_first_one_up_is_used(self):
         w = self.world

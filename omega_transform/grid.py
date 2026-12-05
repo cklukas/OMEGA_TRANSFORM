@@ -23,6 +23,11 @@ user configuration (omega_transform.hosts) busy:
   and ``max_hours``; the session is stopped as soon as the bundle is done.
 - A model whose check fails on a host (too slow, broken, does not load) is
   marked unsuitable there and goes to the next host.
+- A job that shows no activity for ``hang_minutes`` ([rented] policy, 60 by
+  default) is ended: its results are copied, it is killed, its models count a
+  failed job, and a rented host is stopped. Each Colab runtime also runs a
+  watchdog that releases it when the dispatcher has not been heard from for
+  ``orphan_minutes`` (scripts/colab-watchdog.sh).
 
 New results are copied into the results folder as they come in; logs and model
 checks into ``~/.local/state/omega/grid-files``. The state lives in
@@ -358,6 +363,10 @@ class Launcher:
         return self.finished()
 
 
+#: how often a running job's activity is read (seconds)
+HANG_CHECK_S = 300
+
+
 class Dispatcher:
     def __init__(self, state: dict, hosts: dict[str, H.Host], log=print, now=time.time,
                  launcher: Launcher | None = None, policy=None):
@@ -502,6 +511,8 @@ class Dispatcher:
                 info["last_seen"] = self.now()
                 self.mark_up(host.name, True)
                 self.collect(job, info)
+                if self.hung(host, job, info):
+                    continue
                 self.keep_within_limits(host, job, info)
             elif st in ("done", "lost"):
                 info["last_seen"] = self.now()
@@ -517,9 +528,37 @@ class Dispatcher:
                     self.finish(job, info, f"given up ({host.name} unreachable for "
                                            f"{GRACE_HOURS:g} h)")
 
+    def hung(self, host: H.Host, job: str, info: dict) -> bool:
+        """End a job that has shown no activity (no file in its folder changed) for
+        ``hang_minutes`` of the policy: copy its results, kill it, count a failure for
+        its models, and stop a rented host. Checked every ``HANG_CHECK_S``."""
+        from .jobwatch import job_progress
+        if self.now() - info.get("activity_checked", 0) < HANG_CHECK_S:
+            return False
+        try:
+            idle = job_progress(host, job).get("activity_s")
+        except (H.HostError, OSError, ValueError, subprocess.TimeoutExpired) as e:
+            self.log(f"{host.name}: cannot read the activity of {job}: {e}")
+            return False
+        info["activity_checked"], info["idle_s"] = self.now(), idle
+        limit = self.policy.hang_minutes * 60
+        if idle is None or idle <= limit:
+            return False
+        self.log(f"{host.name}: no activity in {job} for {idle / 60:.0f} min "
+                 f"(limit {self.policy.hang_minutes:g}): ending the job")
+        try:
+            H.kill_job(host, job)
+        except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
+            self.log(f"{host.name}: killing {job} failed: {e}")
+        self.collect(job, info)
+        self.finish(job, info, f"hung (no activity for {idle / 60:.0f} min)")
+        self.release(host)
+        return True
+
     def keep_within_limits(self, host: H.Host, job: str, info: dict) -> None:
-        """A rented host: no new runs once the budget or ``max_hours`` is reached; an
-        hour past ``max_hours`` it is stopped whatever runs."""
+        """A rented host: no new runs once the budget, the [rented] policy or the
+        optional ``max_hours`` is reached; an hour past ``max_hours`` it is stopped
+        whatever runs."""
         if host.free:
             return
         from . import spending

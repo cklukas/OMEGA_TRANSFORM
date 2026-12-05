@@ -6,6 +6,15 @@
 # Free hosts (no cost_per_hour) get jobs first; rented hosts only the models no
 # free host can run.
 
+# What rented hosts may spend, and the safeguards for them (docs/remote-hosts.md,
+# "Costs and approval").
+[rented]
+reserve = 0                          # balance never touched; -1: no estimate, may use it up
+max_units_per_month = 3000           # at most this many units per calendar month
+hang_minutes = 60                    # a job without activity for this long is ended
+orphan_minutes = 120                 # a Colab runtime releases itself after this long
+                                     # without the dispatcher
+
 # This machine, in a frozen copy of the committed code.
 [hosts.here]
 label = "My laptop (M2, 24 GB)"      # shown in the results
@@ -40,7 +49,7 @@ backend = "colab"
 cost_per_hour = 10.05                # what an hour costs (`colab usage` shows the rate)
 cost_unit = "Colab compute units"
 budget = 100                         # total for this host; no session starts beyond it
-max_hours = 12                       # per session: no new runs after it, stopped an hour later
+# max_hours = 18                     # optional: per session, no new runs after it, stopped an hour later
 
 [hosts.colab-g4.colab]
 session = "omega-g4"                 # Colab session name

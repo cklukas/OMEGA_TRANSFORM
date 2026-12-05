@@ -3,6 +3,7 @@
 """Remote GPU hosts (omega_transform.hosts) and parallel lanes (omega_transform.parallel)."""
 import os
 import stat
+import subprocess
 import tempfile
 import textwrap
 import unittest
@@ -161,6 +162,18 @@ class ColabTest(HostTestCase):
             hosts.run(h, "true")
         self.assertFalse(any(c.args[0][0] == "ssh" for c in run.call_args_list))
         self.assertEqual(hosts.job_state(h, "job1"), "gone")
+
+    def test_job_state_beats_the_heartbeat_and_setup_starts_the_watchdog(self):
+        h = hosts.load_host("g4")
+        self.listed.write_text("[omega-test] https://x | Hardware: G4 | Variant: GPU\n")
+        sent = []
+        with mock.patch.object(hosts, "run", lambda host, script, **k: sent.append(script) or
+                               subprocess.CompletedProcess([], 0, b"running", b"")):
+            self.assertEqual(hosts.job_state(h, "job1"), "running")
+        self.assertIn("touch /content/omega/HEARTBEAT", sent[0])
+        setup = hosts.colab_setup_script(h)
+        self.assertIn("colab-watchdog.sh /content/omega 120", setup)
+        self.assertIn("unassign", setup)  # the script itself travels with the setup
 
     def test_sessions_are_matched_by_their_bracketed_name(self):
         h = hosts.load_host("g4")

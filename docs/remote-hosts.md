@@ -29,7 +29,7 @@ Common settings: `label` (shown in the results), `slots` (jobs at once, default
 1), `max_load` (no new job while the load average is at or above it),
 `reserve_gb` (memory left free, default 6), `pull` (may models be pulled there;
 the default is yes on Colab, no elsewhere), and for rented hosts `cost_per_hour`,
-`cost_unit`, `budget` and `max_hours`. A host without `cost_per_hour` is free.
+`cost_unit`, `budget` and, optionally, `max_hours`. A host without `cost_per_hour` is free.
 
 ## Running the grid
 
@@ -100,8 +100,8 @@ What the dispatcher does every few minutes (`--every-minutes`, default 5):
    once. A host the provider has none of free right now is asked again after
    a minute. A model of unknown size goes only to the largest GPU. One job on
    a rented host runs its models side by side (see below). The host is stopped
-   as soon as the job ends; it starts no new runs once its budget or `max_hours`
-   is reached, and it is stopped an hour after `max_hours` whatever runs. When
+   as soon as the job ends; it starts no new runs once its budget or the
+   `[rented]` limits (see Costs and approval) would be exceeded. When
    the dispatcher ends, it waits for hosts still starting and stops those
    without a job; when it starts, it stops any rented host of the grid that runs
    without a job.
@@ -142,6 +142,9 @@ What rented hosts may spend is set in the `[rented]` table of your configuration
 reserve = 0                    # units of the account balance the grid never touches
 max_units_per_month = 3000     # what the grid may use per calendar month
 # max_hours_per_month = 300    # rented hours per calendar month, in addition
+hang_minutes = 60              # a job without activity for this long is ended
+orphan_minutes = 120           # a Colab runtime releases itself after this long
+                               # without the dispatcher
 ```
 
 - **The balance** is read from the provider (`colab usage`) whenever a rented
@@ -161,8 +164,26 @@ max_units_per_month = 3000     # what the grid may use per calendar month
 - **The monthly limits** count this grid's rented sessions in the current
   calendar month (from the hosts' ledgers, with the provider's measured rate)
   and start at 0 on the 1st.
-- `max_hours` per host still ends a single session, and a host's own `budget`
-  caps it on its own.
+- **Hung jobs** (`hang_minutes`, 60 by default, on every host): the dispatcher
+  reads each running job's activity every 5 minutes, i.e. when a file of the
+  job last changed (lane logs grow with every answer, the pull and model-check
+  logs during setup). A job that has shown nothing for `hang_minutes` is
+  ended: its results are copied, its processes killed, its models count one
+  failed job there (two make a model unsuitable on that host), and a rented
+  host is stopped. The longest normal silence (a model load, one request with
+  its retries) is well below an hour.
+- **Lost dispatcher** (`orphan_minutes`, 120 by default, Colab): every runtime
+  runs a watchdog (`scripts/colab-watchdog.sh`, started when the runtime is
+  prepared). The dispatcher touches `HEARTBEAT` on the runtime with every
+  pass; when that has not happened for `orphan_minutes` (the dispatcher ended,
+  the Mac sleeps or lost its network), the watchdog lets the jobs start no new
+  runs and releases the runtime itself, through Colab's runtime-management
+  service on the VM (`POST $TBE_RUNTIME_ADDR/unassign`, what
+  `google.colab.runtime.unassign()` does). It logs to `watchdog.log` in the
+  runtime's work folder.
+- `max_hours` per host (optional, not set by default) ends a single session:
+  no new runs after it, stopped an hour later. A host's own `budget` caps it on
+  its own.
 
 **Approval.** Before `grid run` uses rented hosts, it shows a warning, waits 10
 seconds, and then shows what may be spent: the hosts and their rates, the

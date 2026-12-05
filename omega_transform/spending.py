@@ -8,6 +8,9 @@ The user configuration's ``[rented]`` table (``~/.config/omega/config.toml``)::
     reserve = 0                    # units the grid never touches (see below)
     max_units_per_month = 3000     # what the grid may use per calendar month
     # max_hours_per_month = 300    # rented hours per calendar month, in addition
+    hang_minutes = 60              # a job silent this long is ended (any host)
+    orphan_minutes = 120           # a rented host without word from the dispatcher this
+                                   # long releases itself (its watchdog)
 
 - ``reserve >= 0``: the account balance (``colab usage``) is kept above the reserve.
   A session starts only when its setup and one run of every model it gets fit
@@ -47,11 +50,19 @@ MARGIN = 1.25             # on the estimate of the run in progress
 USAGE_TTL = 120.0         # seconds a balance reading is reused
 
 
+HANG_MINUTES = 60.0
+ORPHAN_MINUTES = 120.0
+
+
 @dataclass
 class Policy:
     reserve: float = 0.0
     max_units_per_month: float | None = None
     max_hours_per_month: float | None = None
+    #: a job that writes nothing for this long is ended (on any host)
+    hang_minutes: float = HANG_MINUTES
+    #: a rented host that hears nothing from the dispatcher for this long releases itself
+    orphan_minutes: float = ORPHAN_MINUTES
 
     @property
     def accept_empty(self) -> bool:
@@ -65,7 +76,8 @@ def load_policy(path=None) -> Policy:
             raw = tomllib.load(f).get("rented") or {}
     except (OSError, tomllib.TOMLDecodeError):
         raw = {}
-    unknown = set(raw) - {"reserve", "max_units_per_month", "max_hours_per_month"}
+    unknown = set(raw) - {"reserve", "max_units_per_month", "max_hours_per_month",
+                          "hang_minutes", "orphan_minutes"}
     if unknown:
         raise H.HostError(f"{p}: [rented] has unknown keys: {', '.join(sorted(unknown))}")
 
@@ -75,7 +87,14 @@ def load_policy(path=None) -> Policy:
     if reserve < 0 and reserve != -1:
         raise H.HostError(f"{p}: [rented] reserve must be >= 0, or -1 to accept the "
                           "provider's stop at an empty balance")
-    return Policy(reserve, num("max_units_per_month"), num("max_hours_per_month"))
+    hang, orphan = num("hang_minutes"), num("orphan_minutes")
+    for k, v in (("hang_minutes", hang), ("orphan_minutes", orphan)):
+        if v is not None and v < 10:
+            raise H.HostError(f"{p}: [rented] {k} must be at least 10 (a model load alone takes "
+                              "minutes)")
+    return Policy(reserve, num("max_units_per_month"), num("max_hours_per_month"),
+                  hang if hang is not None else HANG_MINUTES,
+                  orphan if orphan is not None else ORPHAN_MINUTES)
 
 
 # ---------------------------------------------------------------- the account

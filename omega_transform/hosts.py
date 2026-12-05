@@ -27,6 +27,7 @@ import io
 import json
 import os
 import shlex
+import signal
 import shutil
 import subprocess
 import sys
@@ -475,7 +476,27 @@ if ! curl -fs http://127.0.0.1:11434/api/tags >/dev/null; then
   OLLAMA_KEEP_ALIVE=30m setsid nohup ollama serve > {root}/ollama.log 2>&1 &
   for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
 fi
+touch {root}/HEARTBEAT
+{watchdog_start(host)}
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
+"""
+
+
+def watchdog_start(host: Host) -> str:
+    """Shell lines that install and (re)start the dead-man's switch on a Colab runtime
+    (scripts/colab-watchdog.sh): it releases the runtime when the dispatcher has not
+    touched ROOT/HEARTBEAT for ``orphan_minutes`` of the [rented] policy."""
+    from .spending import load_policy
+    minutes = int(round(load_policy().orphan_minutes))
+    body = (Path(__file__).resolve().parent.parent / "scripts" / "colab-watchdog.sh").read_text(
+        encoding="utf-8")
+    root = host.root
+    q = shlex.quote
+    return f"""cat > {q(root)}/colab-watchdog.sh <<'OMEGA_WATCHDOG_EOF'
+{body}OMEGA_WATCHDOG_EOF
+[ -e {q(root)}/watchdog.pid ] && kill "$(cat {q(root)}/watchdog.pid)" 2>/dev/null || true
+setsid nohup bash {q(root)}/colab-watchdog.sh {q(root)} {minutes} > /dev/null 2>&1 < /dev/null &
+echo "watchdog: releases this runtime after {minutes} min without the dispatcher"
 """
 
 
@@ -683,7 +704,10 @@ else {{ 'lost' }}""", check=False)
     except HostError:
         return "gone"
     q = shlex.quote(out)
-    p = run(host, f"""if [ -e {q}/DONE ]; then echo done
+    # The dispatcher's heartbeat for the runtime's watchdog (scripts/colab-watchdog.sh)
+    beat = f"touch {shlex.quote(host.path('HEARTBEAT'))} 2>/dev/null; " \
+        if host.backend == "colab" else ""
+    p = run(host, beat + f"""if [ -e {q}/DONE ]; then echo done
 elif [ -e {q}/PID ] && kill -0 "$(cat {q}/PID)" 2>/dev/null; then echo running
 else echo lost; fi""", check=False)
     if p.returncode:
@@ -703,6 +727,37 @@ def stop_job(host: Host, job: str) -> None:
         run(host, f"New-Item -ItemType File -Force '{out}\\STOP' | Out-Null", check=False)
     else:
         run(host, f"mkdir -p {shlex.quote(out)} && touch {shlex.quote(out)}/STOP", check=False)
+
+
+def kill_job(host: Host, job: str) -> None:
+    """End the job now, with all its processes (a hung job): the job script's process
+    group on Linux and macOS, the scheduled task and the job's processes on Windows.
+    Writes DONE with the code "killed" so the job does not look lost."""
+    out = host.out_dir(job)
+    if host.backend == "local":
+        (Path(out)).mkdir(parents=True, exist_ok=True)
+        (Path(out) / "STOP").touch()
+        try:
+            pid = int((Path(out) / "PID").read_text().strip())
+            os.killpg(pid, signal.SIGKILL)
+        except (OSError, ValueError):
+            pass
+        (Path(out) / "DONE").write_text("killed\n")
+        return
+    if host.windows:
+        run(host, f"""New-Item -ItemType File -Force '{out}\\STOP' | Out-Null
+Stop-ScheduledTask -TaskName '{WINDOWS_TASK}' -ErrorAction SilentlyContinue
+Set-Content -Encoding ASCII '{out}\\DONE' 'killed'
+Get-CimInstance Win32_Process | Where-Object {{ $_.ProcessId -ne $PID -and $_.CommandLine -and
+  $_.CommandLine.Contains('{out}\\') }} |
+  ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}""", check=False)
+        return
+    q = shlex.quote(out)
+    run(host, f"""touch {q}/STOP
+if [ -e {q}/PID ]; then kill -KILL -- -"$(cat {q}/PID)" 2>/dev/null || kill -KILL "$(cat {q}/PID)" 2>/dev/null; fi
+rm -f {q}/PID; echo killed > {q}/DONE
+for p in $(pgrep -f {shlex.quote(out + "/")}); do [ "$p" != $$ ] && [ "$p" != $PPID ] && kill -KILL "$p" 2>/dev/null; done
+true""", check=False)
 
 
 def fetch(host: Host, job: str) -> dict[str, bytes]:
