@@ -178,8 +178,10 @@ started it (`1234 python3 <- 1200 zsh <- 1100 Terminal <- 1 launchd`: a terminal
 a script, a scheduler or an assistant) and the full text shown to
 `~/.local/state/omega/colab_approvals.log`, so it can be checked later.
 
-`grid status` shows a COSTS line: the balance, the reserve, what was used this
-month and about how much may still be used.
+`grid status` shows a COSTS section: the provider's balance and current rate,
+what this grid used this month (against the monthly limit) and in all, the
+reserve, about how much may still be used this month and by which limit, and
+which rented host runs now, since when and at what cost so far.
 
 ## Google Colab
 

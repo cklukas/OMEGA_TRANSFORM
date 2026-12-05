@@ -160,6 +160,56 @@ def stamp_age_minutes(stamp: str | None, now_stamp: str | None) -> float | None:
 
 # ---------------------------------------------------------------- the report
 
+def costs_section(hosts: dict[str, H.Host], live: bool, now: float) -> list[str]:
+    """The COSTS section: the account balance, what this grid used (this month, all
+    time), the configured limits and what may still be used."""
+    from . import spending
+    rented = [h for h in hosts.values() if not h.free]
+    if not rented:
+        return []
+    out = ["", "COSTS (rented hosts)"]
+    try:
+        policy = spending.load_policy()
+    except H.HostError as e:
+        return out + [f"  {e}"]
+    colab = next((h for h in rented if h.backend == "colab"), None)
+    usage = spending.colab_usage(colab) if (colab and live) else None
+    unit = next((h.cost_unit for h in rented if h.cost_unit), "units")
+    if usage:
+        out.append(f"  balance        {usage['balance']:.1f} {unit} (provider: colab usage); "
+                   f"used now at {usage['rate']:g}/h, {usage['assignments']} runtime(s) running")
+    else:
+        out.append("  balance        " + ("not asked (--no-live)" if not live else
+                                         "cannot be read (colab usage)"))
+    units, hrs = spending.month_use(rented, now)
+    month = time.strftime("%B", time.localtime(now))
+    limit = (f" of {policy.max_units_per_month:g} allowed" if policy.max_units_per_month
+             is not None else " (no monthly unit limit)")
+    hlimit = (f" of {policy.max_hours_per_month:g} h" if policy.max_hours_per_month
+              is not None else "")
+    out.append(f"  this month     {units:.1f}{limit} in {month}, {hrs:.1f} h{hlimit}")
+    total = sum(H.spent(h, now) for h in rented)
+    total_h = sum(H.hours_used(h, now) for h in rented)
+    out.append(f"  all time       {total:.1f} in {total_h:.1f} h (this grid's sessions)")
+    out.append("  reserve        " + ("none (-1): the provider's stop at an empty balance is "
+                                      "accepted" if policy.accept_empty else
+                                      f"{policy.reserve:g} (never started into)"))
+    r = spending.room(policy, rented, usage, now) if (usage or policy.accept_empty) else None
+    if r is not None and r.units is not None:
+        out.append(f"  may still use  about {r.units:.0f} this month (tightest limit: {r.why})")
+    running = []
+    for h in rented:
+        start = H.session_open(h)
+        if start:
+            hours = (now - start) / 3600
+            rate = spending.rate_of(h, usage)
+            running.append(f"{h.name} since {time.strftime('%H:%M', time.localtime(start))} "
+                           f"({hours:.1f} h, ~{hours * rate:.1f} {unit} so far)")
+    out.append("  running now    " + ("; ".join(running) if running else "nothing"))
+    return out
+
+
+
 def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
            now: float | None = None) -> str:
     now = time.time() if now is None else now
@@ -185,6 +235,7 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
              if (p := pace.host_line(h.label))]
     if paces:
         out.append("Pace: " + ", ".join(paces))
+    out += costs_section(hosts, live, now)
 
     # -- hosts and their jobs
     out.append("")
@@ -205,7 +256,8 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
             if probe.get("load") is not None and not hs.get("down_since"):
                 cond += f", load {probe['load']}"
         else:
-            cond = f"spent {H.spent(h):.1f}/{h.budget if h.budget is not None else '-'}"
+            cond = f"used {H.spent(h, now):.1f}" + (
+                f" of its own budget {h.budget:g}" if h.budget is not None else "")
             if hs.get("unavailable_until", 0) > now:
                 cond += ", no GPU free"
             if hs.get("tries"):
@@ -252,33 +304,6 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                 out.append(f"      (progress not available: {prog['error']})")
             if h.free:
                 free_work += job_eta
-
-    # -- what rented hosts may still spend (omega_transform.spending)
-    rented_all = [h for h in hosts.values() if not h.free]
-    if rented_all:
-        from . import spending
-        try:
-            policy = spending.load_policy()
-            colab = next((h for h in rented_all if h.backend == "colab"), None)
-            usage = spending.colab_usage(colab) if (colab and live) else None
-            units, hrs = spending.month_use(rented_all, now)
-            r = spending.room(policy, rented_all, usage, now) if usage or policy.accept_empty \
-                else None
-            line = "COSTS  "
-            if usage:
-                line += f"balance {usage['balance']:.1f} (now {usage['rate']:g}/h), "
-            line += ("reserve: none (-1)" if policy.accept_empty else
-                     f"reserve {policy.reserve:g}")
-            line += f", used this month {units:.1f}"
-            if policy.max_units_per_month is not None:
-                line += f" of {policy.max_units_per_month:g}"
-            line += f" ({hrs:.1f} h)"
-            if r is not None and r.units is not None:
-                line += f"; may still use about {r.units:.0f}"
-            out.append("")
-            out.append(line)
-        except H.HostError as e:
-            out.append(f"COSTS  {e}")
 
     # -- the queue
     measured = G.measured_need(state)
