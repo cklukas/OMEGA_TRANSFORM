@@ -586,8 +586,10 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
             finally:
                 if eng is not None:
                     eng.close()
-                if not remote:
+                if not remote and not os.environ.get("OMEGA_KEEP_LOADED"):
                     # Free the memory now; Ollama alone would keep the model next to the next one.
+                    # (A rented GPU host keeps it: reloading a large model takes minutes there,
+                    # paid ones, and the next run of this lane needs it again.)
                     unload(cfg.llm.base_url, m["name"])
             res.wall_minutes = round((time.monotonic() - t0) / 60, 1)
             path = out_dir / f"{stamp}_{slug(cfg.name)}_{slug(m['name'])}_{variant}.json"

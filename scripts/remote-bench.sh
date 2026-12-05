@@ -75,6 +75,9 @@ print("\n".join(out))
 PY
 }
 remove_after=$(field remove_after)
+# On a rented host a lane keeps its model loaded between examples: reloading 60 GB takes
+# minutes of paid GPU time (OMEGA_KEEP_LOADED, read by omega bench).
+[ "$remove_after" = "True" ] && export OMEGA_KEEP_LOADED=1
 left=("${models[@]}")
 round=0
 any=0
