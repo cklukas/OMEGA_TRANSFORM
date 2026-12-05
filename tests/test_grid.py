@@ -25,6 +25,7 @@ class FakeWorld:
         self.ups: list[str] = []
         self.downs: list[str] = []
         self.checks: dict[str, dict] = {}
+        self.unavailable: set[str] = set()
 
     def probe(self, host):
         p = self.probes.get(host.name, RuntimeError("no answer"))
@@ -45,8 +46,10 @@ class FakeWorld:
             (keep / "model-check.json").write_text(json.dumps(self.checks[job]))
         return []
 
-    def up(self, host, log=print):
+    def up(self, host, log=print, tries=6):
         self.ups.append(host.name)
+        if host.name in self.unavailable:
+            raise H.Unavailable(f"no {host.name} free")
 
     def down(self, host, log=print):
         self.downs.append(host.name)
@@ -205,6 +208,29 @@ gpu_gb = 96
         d.tick()
         self.assertEqual(w.downs, ["g4"])
         self.assertTrue(d.finished())
+
+    def test_all_rented_hosts_are_asked_and_the_first_one_up_is_used(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["mid"]
+        self.state["sizes"] = {"mid": 15.0}  # fits both rented GPUs, no free host has it
+        self.dispatcher().tick()
+        self.assertEqual(sorted(w.ups), ["g4", "l4"])  # asked at once
+        self.assertIn(("l4", ["mid"]), w.started)    # the cheaper one came up: it runs mid
+        self.assertEqual(w.downs, ["g4"])             # nothing left for the other: stopped
+
+    def test_an_unavailable_host_is_asked_again_later(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        w.unavailable = {"l4"}
+        self.state["models"] = ["mid"]
+        self.state["sizes"] = {"mid": 15.0}
+        self.dispatcher().tick()
+        self.assertIn(("g4", ["mid"]), w.started)    # the L4 had none free: the G4 runs it
+        until = self.state["hosts"]["l4"]["unavailable_until"]
+        self.assertAlmostEqual(until - self.now, grid.RETRY_MINUTES * 60)
 
     def test_a_host_lost_for_long_gives_its_job_back(self):
         w = self.world

@@ -42,7 +42,8 @@ from . import hosts as H
 
 GRACE_HOURS = 2.0           # a host that stops answering keeps its job this long
 DOWN_IGNORED_HOURS = 6.0    # a free host down this long no longer holds models back
-UNAVAILABLE_MINUTES = 30.0  # a rented host without capacity is not asked again before
+RETRY_MINUTES = 5.0         # a rented host without capacity now is asked again after this
+FAILED_MINUTES = 30.0       # ... and one whose start failed otherwise
 MEASURED_MARGIN_GB = 0.5
 
 
@@ -236,9 +237,53 @@ def free_host_could_run(model: str, free_hosts: dict[str, dict], need: float | N
 
 # ---------------------------------------------------------------- the loop
 
+class Launcher:
+    """Starts rented hosts in the background, all at once: a start (one request to the
+    provider, then preparing the machine and copying the code) can take many minutes,
+    and the dispatcher keeps serving the other hosts meanwhile. ``sync`` runs a start
+    at once instead (tests)."""
+
+    def __init__(self, sync: bool = False):
+        from concurrent.futures import ThreadPoolExecutor
+        self.sync = sync
+        self.pool = None if sync else ThreadPoolExecutor(max_workers=8,
+                                                         thread_name_prefix="launch")
+        self.futures: dict = {}
+        self.results: dict = {}
+
+    def submit(self, name: str, fn) -> None:
+        if self.sync:
+            try:
+                self.results[name] = (fn(), None)
+            except Exception as e:  # noqa: BLE001 - reported by finished()
+                self.results[name] = (None, e)
+        else:
+            self.futures[name] = self.pool.submit(fn)
+
+    def pending(self, name: str) -> bool:
+        return name in self.futures or name in self.results
+
+    def finished(self) -> dict:
+        """{host: (result, exception)} of the starts that ended since the last call."""
+        for name, f in list(self.futures.items()):
+            if f.done():
+                del self.futures[name]
+                e = f.exception()
+                self.results[name] = (None if e else f.result(), e)
+        out, self.results = self.results, {}
+        return out
+
+    def wait_all(self) -> dict:
+        for f in self.futures.values():
+            f.exception()
+        return self.finished()
+
+
 class Dispatcher:
-    def __init__(self, state: dict, hosts: dict[str, H.Host], log=print, now=time.time):
+    def __init__(self, state: dict, hosts: dict[str, H.Host], log=print, now=time.time,
+                 launcher: Launcher | None = None):
         self.state, self.hosts, self.log, self.now = state, hosts, log, now
+        self.launcher = launcher or Launcher(sync=True)
 
     # -- helpers
     def hstate(self, name: str) -> dict:
@@ -432,8 +477,10 @@ class Dispatcher:
 
     def plan_rented(self, waiting: list[str], left: dict[str, list[str]],
                     need: dict[str, float | None]) -> None:
-        """Bundle the models no free host can run onto the cheapest rented host that
-        holds them, and start that host."""
+        """The models no free host can run go to rented hosts. Every rented host that
+        could take one of them is asked for at once, in the background; whichever comes
+        up first takes the waiting models it holds (the cheapest first, when several
+        came up), and one that comes up with nothing left is stopped at once."""
         now = self.now()
         free_info = {}
         for name, hs in self.state["hosts"].items():
@@ -446,50 +493,89 @@ class Dispatcher:
             free_info[name] = hs
         orphans = [m for m in waiting
                    if not free_host_could_run(m, free_info, need.get(m), self.state["unsuitable"])]
-        if not orphans:
-            return
         rented = sorted((h for h in self.hosts.values()
                          if not h.free and h.name in self.state["hosts"]),
                         key=lambda h: h.cost_per_hour)
-        for host in rented:
-            hs = self.hstate(host.name)
-            if self.running(host.name) or hs.get("unavailable_until", 0) > now \
-                    or H.over_budget(host):
-                continue
+        largest = max((float(h.options.get("gpu_gb") or 0) for h in rented), default=0.0)
+
+        def fitting(host: H.Host, models: list[str]) -> list[str]:
             gpu = float(host.options.get("gpu_gb") or 0)
             bad = self.unsuitable(host.name)
-            largest = max(float(h.options.get("gpu_gb") or 0) for h in rented)
-            # A model of unknown size goes only to the largest GPU: a smaller one would be
-            # started for nothing if it does not fit.
-            bundle = [m for m in orphans if m not in bad and (
+            # A model of unknown size goes only to the largest GPU: a smaller one would
+            # be started for nothing if it does not fit.
+            return [m for m in models if m not in bad and (
                 (need.get(m) is None and gpu >= largest) or
                 (need.get(m) is not None and (not gpu or need[m] <= gpu - 1)))]
+
+        orphans = self.use_started(rented, orphans, left, fitting)
+        # 2. ask every idle rented host that could take a waiting model
+        for host in rented:
+            hs = self.hstate(host.name)
+            if (self.running(host.name) or self.launcher.pending(host.name)
+                    or hs.get("unavailable_until", 0) > now or H.over_budget(host)):
+                continue
+            bundle = fitting(host, orphans)
             if not bundle:
+                continue
+            self.log(f"{host.name}: asking for it, for {len(bundle)} model(s) no free host "
+                     f"can run: {', '.join(bundle)}")
+            self.launcher.submit(host.name, lambda h=host: self.launch(h))
+        if self.launcher.sync:
+            self.use_started(rented, orphans, left, fitting)
+
+    def use_started(self, rented: list[H.Host], orphans: list[str],
+                    left: dict[str, list[str]], fitting) -> list[str]:
+        """Hosts whose start ended: the cheapest that came up takes the models it holds
+        first. Returns the models still waiting."""
+        now = self.now()
+        started = self.launcher.finished()
+        for host in rented:
+            if host.name not in started:
+                continue
+            commit, err = started[host.name]
+            hs = self.hstate(host.name)
+            if isinstance(err, H.Unavailable):
+                hs["unavailable_until"] = now + RETRY_MINUTES * 60
+                self.log(f"{host.name}: {err}; asking again in {RETRY_MINUTES:g} min")
+                continue
+            if err is not None:
+                self.log(f"{host.name}: starting failed: {err}")
+                hs["unavailable_until"] = now + FAILED_MINUTES * 60
+                self.safe_down(host)
+                continue
+            hs["code"] = commit
+            bundle = fitting(host, orphans)
+            if not bundle:
+                self.log(f"{host.name}: up, but nothing is left for it: stopping it")
+                self.safe_down(host)
                 continue
             examples = sorted({e for m in bundle for e in left[m]},
                               key=self.state["examples"].index)
-            self.log(f"{host.name}: {len(bundle)} model(s) no free host can run: "
-                     f"{', '.join(bundle)}; starting it")
             try:
-                H.up(host, log=self.log)
-                hs.pop("code", None)  # a new machine: copy the code again
-                self.ensure_code(host)
                 self.start(host, bundle, examples)
-            except H.Unavailable as e:
-                hs["unavailable_until"] = now + UNAVAILABLE_MINUTES * 60
-                self.log(f"{host.name}: {e}; asking again in {UNAVAILABLE_MINUTES:g} min")
-                continue
             except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
-                self.log(f"{host.name}: starting failed: {e}")
-                hs["unavailable_until"] = now + UNAVAILABLE_MINUTES * 60
-                try:
-                    H.down(host, log=self.log)
-                except H.HostError as e2:
-                    self.log(f"!!! {e2}")
+                self.log(f"{host.name}: starting the job failed: {e}")
+                hs["unavailable_until"] = now + FAILED_MINUTES * 60
+                self.safe_down(host)
                 continue
             orphans = [m for m in orphans if m not in bundle]
-            if not orphans:
-                return
+        return orphans
+
+    def launch(self, host: H.Host) -> str:
+        """Start a rented host and copy the code there (in the background)."""
+        H.up(host, log=lambda line: self.log(f"{host.name}: {line}"), tries=1)
+        try:
+            return H.upload_code(host, Path(self.state["repo"]), self.state["commit"],
+                                 log=self.log)
+        except BaseException:
+            self.safe_down(host)
+            raise
+
+    def safe_down(self, host: H.Host) -> None:
+        try:
+            H.down(host, log=self.log)
+        except H.HostError as e:
+            self.log(f"!!! {e}")
 
     # -- step 3: stopping
     def stop_all(self) -> None:
@@ -556,6 +642,21 @@ def status_text(state: dict, hosts: dict[str, H.Host]) -> str:
     return "\n".join(lines)
 
 
+def cleanup(state: dict, hosts: dict[str, H.Host], log=print) -> None:
+    """Stop any rented host of this grid that has no running job: left over from a
+    dispatcher that ended while the host was starting, it would only cost."""
+    busy = {v["host"] for v in state["jobs"].values() if v["state"] == "running"}
+    for name, host in hosts.items():
+        if host.free or name in busy:
+            continue
+        try:
+            if host.backend == "colab" and H.colab_session_alive(host):
+                log(f"{name}: running without a job: stopping it")
+                H.down(host, log=log)
+        except H.HostError as e:
+            log(f"!!! {e}")
+
+
 def run_loop(every_minutes: float, once: bool, log=print) -> int:
     import signal
 
@@ -566,19 +667,39 @@ def run_loop(every_minutes: float, once: bool, log=print) -> int:
     awake = None
     if shutil.which("caffeinate"):  # a sleeping Mac could neither dispatch nor stop hosts
         awake = subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
+    launcher = Launcher(sync=once)
+    state = load_state()
+    cleanup(state, {n: h for n, h in H.load_hosts().items() if n in state["hosts"]}, log)
     try:
         while True:
             state = load_state()
             hosts = {n: h for n, h in H.load_hosts().items() if n in state["hosts"]}
-            d = Dispatcher(state, hosts, log=log)
+            d = Dispatcher(state, hosts, log=log, launcher=launcher)
             d.tick()
             if once:
                 return 0
-            if d.finished():
+            if d.finished() and not launcher.futures:
                 log("grid finished: nothing left that a host can run")
                 return 0
-            time.sleep(every_minutes * 60)
+            # A short pause while rented hosts are starting: one that comes up is used
+            # (or stopped) within a minute, not only at the next regular pass.
+            pause = every_minutes * 60
+            end = time.monotonic() + pause
+            while time.monotonic() < end:
+                time.sleep(min(30.0, max(0.0, end - time.monotonic())))
+                if any(f.done() for f in launcher.futures.values()):
+                    break
     finally:
+        # Hosts still starting: wait for them, and stop those that came up without a job.
+        state = load_state()
+        hosts = {n: h for n, h in H.load_hosts().items() if n in state["hosts"]}
+        for name, (_, err) in launcher.wait_all().items():
+            if err is None and name in hosts:
+                log(f"{name}: came up as the dispatcher ends: stopping it")
+                try:
+                    H.down(hosts[name], log=log)
+                except H.HostError as e:
+                    log(f"!!! {e}")
         if awake is not None:
             awake.terminate()
 

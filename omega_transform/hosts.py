@@ -403,15 +403,16 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 """
 
 
-def up(host: Host, log=print) -> None:
-    """Start a rented host (Colab) and prepare it; other hosts are always there."""
+def up(host: Host, log=print, tries: int = 6) -> None:
+    """Start a rented host (Colab) and prepare it; other hosts are always there.
+    ``tries``: attempts while the provider has no machine free (Unavailable)."""
     if host.backend != "colab":
         return
     ensure_key(host)
     if over_budget(host):
         raise HostError(f"the budget of {host.budget:g} {host.cost_unit} for {host.name} "
                         f"is spent ({spent(host):.1f}); raise it in {user_config_path()}")
-    colab_new(host, log=log)
+    colab_new(host, tries=tries, log=log)
     open_session(host)
     try:
         log(f"preparing {host.name} ...")

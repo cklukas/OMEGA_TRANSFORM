@@ -63,12 +63,19 @@ What the dispatcher does every few minutes (`--every-minutes`, default 5):
    its free memory now and is installed there (or may be pulled).
 4. **Rented hosts second.** Models that no free host can run (too large for the
    memory any free host has shown, not installed and not pullable there, or
-   failed there) are bundled onto the cheapest rented host whose GPU holds them,
-   which is then started. A model of unknown size goes only to the largest GPU.
-   One job on a rented host runs its models side by side (see below). The host
-   is stopped as soon as the job ends; it starts no new runs once its budget or
-   `max_hours` is reached, and it is stopped an hour after `max_hours` whatever
-   runs.
+   failed there) go to rented hosts. Every rented host whose GPU holds at least
+   one of them is asked for at once, in the background, so the dispatcher keeps
+   serving the free hosts while a machine is being set up. Whichever comes up
+   first takes the waiting models it holds; when several come up together, the
+   cheapest chooses first, and one that comes up with nothing left is stopped at
+   once. A host the provider has none of free right now is asked again after
+   five minutes. A model of unknown size goes only to the largest GPU. One job on
+   a rented host runs its models side by side (see below). The host is stopped
+   as soon as the job ends; it starts no new runs once its budget or `max_hours`
+   is reached, and it is stopped an hour after `max_hours` whatever runs. When
+   the dispatcher ends, it waits for hosts still starting and stops those
+   without a job; when it starts, it stops any rented host of the grid that runs
+   without a job.
 5. **Unsuitable models.** Every job first checks its models on its host (does
    the model load, answer, follow the edit format, and is it fast enough?). A
    model that fails there is marked unsuitable on that host and waits for
@@ -116,7 +123,7 @@ Google's command line tool and sign in once (it opens your browser):
   the models and Ollama are deleted with it, and nothing is written to Google
   Drive.
 - Colab often has no runtime of a kind free (HTTP 503). The dispatcher then asks
-  again after half an hour.
+  again after five minutes, while the other GPU kinds are asked as well.
 
 Colab's terms allow ssh access only while the account has compute units. The
 Ollama server listens only on the runtime's own loopback address.
