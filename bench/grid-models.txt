@@ -1,0 +1,45 @@
+# Models of the benchmark (`omega grid init --models-file bench/grid-models.txt`),
+# one Ollama tag per line. Every model runs once on every example, on whichever
+# host can run it (docs/remote-hosts.md). Left out: Bored/GigaChat3.1-10B-A1.8B
+# (broken answers) and ki-krugle-jp/llm-jp-4-8b-thinking (does not load).
+
+# small and medium models (installed on the free hosts)
+hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M
+nemotron-3-nano:4b
+richardyoung/frognano-4b-2609:latest
+gemma4:e2b
+qwen2.5-coder:7b
+yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest
+MichelRosselli/apertus:8b-instruct-2509-q4_k_m
+hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M
+llm-jp-4-8b-omega:q4_k_m
+gemma4:e4b-it-qat
+qwen3.5:latest
+gemma4:latest
+gemma4:12b-it-qat
+ternary-bonsai-2.5:27b-q2_0
+underdog-saluki-27b:iq2-mix
+gpt-oss:20b
+devstral-small-2:24b
+gemma4:26b-a4b-it-qat
+qwen3.5:27b
+granite4.2:30b
+qwen3.8:27b-mtp-q4_K_M
+qwen3.6:27b-coding-mtp-q4_K_M
+muse-glimmer:30b
+hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M
+qwen3:30b-a3b-instruct-2507-q4_K_M
+qwen3-coder:30b
+inkling-2-mini:26b-a5b
+glm-4.7-flash:latest
+ingu627/exaone4.0:32b
+frob/sarvam:30b
+hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M
+
+# larger models (pulled on a rented GPU host)
+gemma4:31b
+qwen3-coder-next:latest
+gpt-oss:120b
+llama4:scout
+devstral-2:123b
+qwen3.5:122b

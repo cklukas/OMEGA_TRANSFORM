@@ -1,61 +1,50 @@
 # Copyright (c) 2026 by C. Klukas
 # SPDX-License-Identifier: GPL-3.0-only
-"""Remote GPU hosts: run a whole benchmark on a rented machine.
+"""Benchmark hosts: the machines a benchmark can run on, this one included.
 
-A host is described in the user's own configuration file, never in the
-repository: ``~/.config/omega/config.toml`` (or ``$OMEGA_USER_CONFIG``)::
+Hosts are described in the user's own configuration file, never in the
+repository: ``~/.config/omega/config.toml`` (or ``$OMEGA_USER_CONFIG``); see
+``scripts/omega-config.example.toml``. A benchmark job runs on the host itself:
+Ollama, the model requests and the evaluation of candidate programs. This
+machine copies the frozen code there, starts the job, copies the result files
+back and, for rented hosts, starts and stops the machine. Backends:
 
-    [hosts.colab-g4]
-    label = "Google Colab G4 (RTX PRO 6000, 96 GB)"
-    backend = "colab"
-    cost_per_hour = 10.05
-    cost_unit = "Colab compute units"
-    budget = 1800
-    [hosts.colab-g4.colab]
-    session = "omega-g4"
-    gpu = "G4"
-    ssh_key = "~/.ssh/id_ed25519_colab"
-
-The benchmark runs on the host itself: Ollama, the model requests and the
-evaluation of candidate programs. This machine only starts the host, copies the
-frozen code there, starts the run and copies the result files back. Backends:
-
+- ``local``: this machine, in a frozen copy of the code (``work_dir``).
+- ``ssh``: a Linux or macOS machine reachable with ssh (``ssh_target``).
+- ``windows``: a Windows machine reachable with ssh; jobs run as scheduled
+  tasks that survive sign-outs (S4U, highest privileges).
 - ``colab``: a Google Colab runtime, through Google's ``colab`` command line
   (``colab new``, ``colab ssh --proxy-mode`` as the ssh proxy, ``colab stop``).
-- ``ssh``: any machine reachable with plain ssh (``ssh_target``); nothing is
-  started or stopped.
 
-Time on a host costs money: every session is written to a ledger
-(``~/.local/state/omega/hosts/<name>.json``) and ``omega host watch`` stops the
-run and the host once the configured budget is spent.
+A host with ``cost_per_hour`` costs money while it runs: every session is
+written to a ledger (``~/.local/state/omega/hosts/<name>.json``), and no new
+session starts once the configured budget is spent. ``omega grid``
+(omega_transform.grid) decides which host runs which model.
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 import time
 import tomllib
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
-#: The Ollama release installed on hosts, checked against its sha256 before use.
+#: The Ollama release installed on Colab hosts, checked against its sha256 before use.
 OLLAMA_VERSION = "v0.40.21"
 OLLAMA_ASSET = "ollama-linux-amd64.tar.zst"
 OLLAMA_SHA256 = "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b"
 
-#: Where things live on the host.
-REMOTE_ROOT = "/content/omega"
-REMOTE_CODE = f"{REMOTE_ROOT}/code"
-REMOTE_OUT = f"{REMOTE_ROOT}/out"
-REMOTE_MODELS = f"{REMOTE_ROOT}/ollama_models"
-STOP_FILE = f"{REMOTE_OUT}/STOP"
-DONE_FILE = f"{REMOTE_OUT}/DONE"
-
-BACKENDS = ("colab", "ssh")
+BACKENDS = ("local", "ssh", "windows", "colab")
+#: The scheduled task a Windows host runs a job as.
+WINDOWS_TASK = "OmegaGrid"
 
 
 class HostError(Exception):
@@ -80,10 +69,53 @@ class Host:
     cost_per_hour: float = 0.0
     cost_unit: str = ""
     budget: float | None = None
-    #: hard limit for one session: ``watch`` stops the host after this many hours
+    #: hard limit for one session of a rented host, in hours
     max_hours: float | None = None
-    #: colab: session, gpu, ssh_key, colab_bin; ssh: ssh_target, ssh_key
+    #: jobs at once (each job is one or more models, see grid)
+    slots: int = 1
+    #: start no job while the host's 1-minute load average is at or above this
+    max_load: float | None = None
+    #: memory to leave free for the system and the evaluation, in GB
+    reserve_gb: float = 6.0
+    #: whether models that are not installed may be pulled there
+    pull: bool = False
+    #: backend options: work_dir, python, ssh_target, ssh_key, path_prepend, env (all);
+    #: session, gpu, gpu_gb, colab_bin (colab)
     options: dict = field(default_factory=dict)
+
+    @property
+    def free(self) -> bool:
+        return not self.cost_per_hour
+
+    @property
+    def windows(self) -> bool:
+        return self.backend == "windows"
+
+    def path(self, *parts: str) -> str:
+        """A path on the host, under its work directory."""
+        if self.windows:
+            return str(PureWindowsPath(self.root, *parts))
+        return str(PurePosixPath(self.root, *parts))
+
+    @property
+    def root(self) -> str:
+        default = {"colab": "/content/omega", "local": str(state_dir().parent / "work" / self.name),
+                   "ssh": "omega-work"}.get(self.backend)
+        root = self.options.get("work_dir") or default
+        if not root:
+            raise HostError(f"host {self.name}: set work_dir")
+        return str(Path(root).expanduser()) if self.backend == "local" else root
+
+    @property
+    def code_dir(self) -> str:
+        return self.path("code")
+
+    def out_dir(self, job: str) -> str:
+        return self.path("out", job)
+
+    @property
+    def python(self) -> str:
+        return self.options.get("python") or ("python" if self.windows else "python3")
 
     @property
     def ledger_path(self) -> Path:
@@ -96,7 +128,7 @@ class Host:
 
 
 _HOST_KEYS = {"label", "backend", "cost_per_hour", "cost_unit", "budget", "max_hours",
-              "colab", "ssh"}
+              "slots", "max_load", "reserve_gb", "pull", "options", *BACKENDS}
 
 
 def load_hosts(path: Path | None = None) -> dict[str, Host]:
@@ -119,15 +151,20 @@ def load_hosts(path: Path | None = None) -> dict[str, Host]:
         if backend not in BACKENDS:
             raise HostError(f"{p}: [hosts.{name}] backend must be one of {', '.join(BACKENDS)}")
         opts = dict(h.get(backend) or {})
-        if backend == "ssh" and not opts.get("ssh_target"):
-            raise HostError(f"{p}: [hosts.{name}.ssh] needs ssh_target (user@host)")
-        budget = h.get("budget")
+        if backend in ("ssh", "windows") and not opts.get("ssh_target"):
+            raise HostError(f"{p}: [hosts.{name}.{backend}] needs ssh_target")
+        if backend == "windows" and not opts.get("work_dir"):
+            raise HostError(f"{p}: [hosts.{name}.windows] needs work_dir (e.g. 'V:\\\\omega')")
+
+        def num(key, default=None):
+            v = h.get(key)
+            return default if v is None else float(v)
         out[name] = Host(name=name, label=str(h.get("label") or name), backend=backend,
-                         cost_per_hour=float(h.get("cost_per_hour") or 0.0),
-                         cost_unit=str(h.get("cost_unit") or ""),
-                         budget=None if budget is None else float(budget),
-                         max_hours=None if h.get("max_hours") is None
-                         else float(h["max_hours"]), options=opts)
+                         cost_per_hour=num("cost_per_hour", 0.0),
+                         cost_unit=str(h.get("cost_unit") or ""), budget=num("budget"),
+                         max_hours=num("max_hours"), slots=int(h.get("slots") or 1),
+                         max_load=num("max_load"), reserve_gb=num("reserve_gb", 6.0),
+                         pull=bool(h.get("pull", backend == "colab")), options=opts)
     return out
 
 
@@ -172,6 +209,12 @@ def close_session(host: Host, now: float | None = None) -> None:
     write_ledger(host, data)
 
 
+def session_open(host: Host) -> float | None:
+    """Start time of the open session, if any."""
+    return next((s["start"] for s in read_ledger(host)["sessions"] if s.get("end") is None),
+                None)
+
+
 def hours_used(host: Host, now: float | None = None) -> float:
     now = time.time() if now is None else now
     return sum(((s.get("end") or now) - s["start"]) / 3600 for s in read_ledger(host)["sessions"])
@@ -185,32 +228,33 @@ def over_budget(host: Host, now: float | None = None) -> bool:
     return host.budget is not None and spent(host, now) >= host.budget
 
 
-# ---------------------------------------------------------------- commands
+# ---------------------------------------------------------------- connections
 
 def colab_bin(host: Host) -> str:
     b = host.options.get("colab_bin")
     if b:
         return str(Path(b).expanduser())
-    found = shutil.which("colab") or str(Path.home() / ".local" / "bin" / "colab")
-    return found
+    return shutil.which("colab") or str(Path.home() / ".local" / "bin" / "colab")
 
 
 def ssh_base(host: Host) -> list[str]:
     """ssh arguments up to (and including) the destination."""
-    key = str(host.ssh_key)
-    known = str(state_dir() / f"{host.name}.known_hosts")
-    common = ["ssh", "-i", key, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
-              "-o", "ServerAliveInterval=20", "-o", "ServerAliveCountMax=6",
-              "-o", f"UserKnownHostsFile={known}"]
+    common = ["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=20",
+              "-o", "ServerAliveCountMax=6", "-o", "ConnectTimeout=30"]
     if host.backend == "colab":
+        key = str(host.ssh_key)
         session = host.options.get("session", host.name)
         proxy = " ".join(shlex.quote(x) for x in
                          [colab_bin(host), "ssh", "--proxy-mode", "-s", session, "-i", key])
+        known = str(state_dir() / f"{host.name}.known_hosts")
         # Every Colab runtime is a new machine with a new host key; the connection itself
         # is authenticated by the colab proxy, so the key is accepted on first use.
-        return common + ["-o", f"ProxyCommand={proxy}", "-o", "StrictHostKeyChecking=accept-new",
-                         "root@colab"]
-    return common + [host.options["ssh_target"]]
+        return common + ["-i", key, "-o", "IdentitiesOnly=yes",
+                         "-o", f"UserKnownHostsFile={known}", "-o", f"ProxyCommand={proxy}",
+                         "-o", "StrictHostKeyChecking=accept-new", "root@colab"]
+    key = ["-i", str(host.ssh_key), "-o", "IdentitiesOnly=yes"] \
+        if host.options.get("ssh_key") else []
+    return common + key + [host.options["ssh_target"]]
 
 
 def require_alive(host: Host) -> None:
@@ -227,19 +271,50 @@ def require_alive(host: Host) -> None:
                         + "; not connecting (that would start a new runtime)")
 
 
-def remote(host: Host, script: str, check: bool = True, capture: bool = False,
-           timeout: float | None = None) -> subprocess.CompletedProcess:
-    """Run a bash script on the host (sent on standard input)."""
-    require_alive(host)
-    p = subprocess.run(ssh_base(host) + ["bash", "-s"], input=script.encode(),
-                       capture_output=capture, timeout=timeout)
+def run(host: Host, script: str, check: bool = True,
+        timeout: float | None = 600) -> subprocess.CompletedProcess:
+    """Run a script on the host and capture its output: bash on Linux and macOS (this
+    machine included), PowerShell on Windows (copied there as a file first: a long
+    script does not fit a Windows command line)."""
+    if host.backend == "local":
+        p = subprocess.run(["bash", "-s"], input=script.encode(), capture_output=True,
+                           timeout=timeout)
+    elif host.windows:
+        name = f"omega-{os.getpid()}-{time.monotonic_ns()}.ps1"
+        with tempfile.TemporaryDirectory() as d:
+            local = Path(d) / name
+            local.write_text(script, encoding="utf-8-sig")
+            remote_tmp = host.path("tmp")
+            subprocess.run(ssh_base(host) + [f'if not exist "{remote_tmp}" mkdir "{remote_tmp}"'],
+                           capture_output=True, timeout=timeout)
+            dest = host.path("tmp", name).replace("\\", "/")
+            cp = subprocess.run(["scp", "-q", "-o", "BatchMode=yes", str(local),
+                                 f"{host.options['ssh_target']}:{dest}"],
+                                capture_output=True, timeout=timeout)
+            if cp.returncode:
+                raise HostError(f"copying a script to {host.name} failed: "
+                                f"{cp.stderr.decode(errors='replace')[-300:]}")
+        ps = host.path("tmp", name)
+        p = subprocess.run(ssh_base(host) + [
+            f'powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{ps}" '
+            f'& del "{ps}"'], capture_output=True, timeout=timeout)
+    else:
+        require_alive(host)
+        p = subprocess.run(ssh_base(host) + ["bash", "-s"], input=script.encode(),
+                           capture_output=True, timeout=timeout)
     if check and p.returncode != 0:
-        err = (p.stderr or b"").decode(errors="replace")[-500:] if capture else ""
-        raise HostError(f"remote command failed ({p.returncode}) on {host.name}: {err}")
+        err = (p.stderr or b"").decode(errors="replace")[-500:]
+        raise HostError(f"command failed ({p.returncode}) on {host.name}: {err.strip()}")
     return p
 
 
+def text(p: subprocess.CompletedProcess) -> str:
+    return (p.stdout or b"").decode(errors="replace").replace("\r", "").strip()
+
+
 def ensure_key(host: Host) -> None:
+    if host.backend != "colab":
+        return
     key = host.ssh_key
     if not key.exists():
         key.parent.mkdir(parents=True, exist_ok=True)
@@ -247,16 +322,20 @@ def ensure_key(host: Host) -> None:
                         f"omega host {host.name}", "-f", str(key)], check=True)
 
 
+# ---------------------------------------------------------------- colab life cycle
+
 _RETRY = ("503", "502", "504", "timed out", "timeout", "unavailable", "try again")
 _FATAL = ("401", "403", "429", "quota", "compute units", "not eligible", "permission")
 
 
-def colab_new(host: Host, tries: int = 6, log=print) -> None:
+class Unavailable(HostError):
+    """The provider has no machine of this kind free right now; try again later."""
+
+
+def colab_new(host: Host, tries: int = 6, log=print, pause: float = 30.0) -> None:
     session = host.options.get("session", host.name)
     gpu = host.options.get("gpu", "G4")
-    status = subprocess.run([colab_bin(host), "status", "-s", session], capture_output=True,
-                            text=True)
-    if status.returncode == 0 and "not found" not in (status.stdout + status.stderr).lower():
+    if colab_session_alive(host):
         log(f"colab session {session} exists")
         return
     for attempt in range(1, tries + 1):
@@ -273,143 +352,13 @@ def colab_new(host: Host, tries: int = 6, log=print) -> None:
         low = out.lower()
         if any(x in low for x in _FATAL):
             raise HostError(f"colab refused the {gpu} runtime: {out[-400:]}")
-        if attempt == tries or not any(x in low for x in _RETRY):
+        if not any(x in low for x in _RETRY):
             raise HostError(f"colab new failed: {out[-400:]}")
-        pause = min(120, 30 * attempt)
-        log(f"  not available now ({out.splitlines()[-1][:120] if out else p.returncode}); "
-            f"trying again in {pause} s")
-        time.sleep(pause)
-
-
-def setup_script(label: str) -> str:
-    """Prepare the host: packages, the pinned Ollama, and the Ollama server."""
-    url = f"https://github.com/ollama/ollama/releases/download/{OLLAMA_VERSION}/{OLLAMA_ASSET}"
-    return f"""set -euo pipefail
-mkdir -p {REMOTE_ROOT} {REMOTE_OUT} {REMOTE_MODELS}
-export DEBIAN_FRONTEND=noninteractive
-need=""
-for t in bwrap clang++ zstd curl; do command -v $t >/dev/null || need=1; done
-if [ -n "$need" ]; then
-  apt-get update -qq && apt-get install -y -qq bubblewrap clang zstd curl >/dev/null
-fi
-if [ "$(ollama --version 2>/dev/null | grep -o '[0-9][0-9.]*' | head -1)" != "{OLLAMA_VERSION.lstrip('v')}" ]; then
-  curl -fsSL -o {REMOTE_ROOT}/{OLLAMA_ASSET} {shlex.quote(url)}
-  echo "{OLLAMA_SHA256}  {REMOTE_ROOT}/{OLLAMA_ASSET}" | sha256sum -c -
-  tar --zstd -xf {REMOTE_ROOT}/{OLLAMA_ASSET} -C /usr/local
-  rm -f {REMOTE_ROOT}/{OLLAMA_ASSET}
-fi
-if ! curl -fs http://127.0.0.1:11434/api/tags >/dev/null; then
-  OLLAMA_HOST=127.0.0.1:11434 OLLAMA_MODELS={REMOTE_MODELS} OLLAMA_FLASH_ATTENTION=1 \\
-  OLLAMA_LOAD_TIMEOUT=15m OLLAMA_MAX_LOADED_MODELS=16 OLLAMA_NUM_PARALLEL=1 \\
-  OLLAMA_KEEP_ALIVE=30m setsid nohup ollama serve > {REMOTE_ROOT}/ollama.log 2>&1 &
-  for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
-fi
-echo {shlex.quote(label)} > {REMOTE_ROOT}/host-label
-nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
-nproc; free -g | awk '/Mem:/{{print $2 " GB RAM"}}'
-"""
-
-
-def upload_code(host: Host, repo: Path, rev: str = "HEAD", log=print) -> str:
-    """Copy the committed code at ``rev`` (``git archive``: the working tree's edits do
-    not travel) to the host, replacing the previous copy. Returns the commit."""
-    require_alive(host)
-    commit = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", rev],
-                            capture_output=True, text=True, check=True).stdout.strip()
-    arch = subprocess.Popen(["git", "-C", str(repo), "archive", "--format=tar", rev],
-                            stdout=subprocess.PIPE)
-    script = (f"rm -rf {REMOTE_CODE} && mkdir -p {REMOTE_CODE} && tar -x -C {REMOTE_CODE} && "
-              f"echo {commit} > {REMOTE_CODE}/COMMIT")
-    p = subprocess.run(ssh_base(host) + [script], stdin=arch.stdout)
-    arch.wait()
-    if p.returncode or arch.returncode:
-        raise HostError("copying the code to the host failed")
-    log(f"code at {commit} copied to {host.name}:{REMOTE_CODE}")
-    return commit
-
-
-def up(host: Host, repo: Path, log=print) -> None:
-    ensure_key(host)
-    if host.backend == "colab":
-        if over_budget(host):
-            raise HostError(f"the budget of {host.budget:g} {host.cost_unit} for {host.name} "
-                            f"is spent ({spent(host):.1f}); raise it in {user_config_path()}")
-        colab_new(host, log=log)
-        open_session(host)
-    try:
-        log(f"preparing {host.name} ...")
-        p = remote(host, setup_script(host.label), capture=True)
-        log(p.stdout.decode(errors="replace").strip())
-        upload_code(host, repo, log=log)
-    except BaseException:
-        # A host that cannot be used must not keep costing money.
-        log(f"preparing {host.name} failed: stopping it")
-        down(host, log=log)
-        raise
-
-
-def start(host: Host, bench_args: list[str], log=print) -> None:
-    """Start the benchmark on the host, detached (it survives this connection)."""
-    args = " ".join(shlex.quote(a) for a in bench_args)
-    script = f"""set -e
-cd {REMOTE_CODE}
-rm -f {STOP_FILE} {DONE_FILE}
-setsid nohup env OMEGA_HOST_LABEL="$(cat {REMOTE_ROOT}/host-label)" OMEGA_REMOTE_OUT={REMOTE_OUT} \\
-  bash scripts/remote-bench.sh {args} > {REMOTE_OUT}/remote-bench.log 2>&1 < /dev/null &
-echo "started (pid $!); log {REMOTE_OUT}/remote-bench.log"
-"""
-    p = remote(host, script, capture=True)
-    log(p.stdout.decode(errors="replace").strip())
-
-
-def sync(host: Host, dest: Path, log=print) -> list[str]:
-    """Copy result files the destination does not have yet (and the host's model check
-    and logs) back. Returns the names copied."""
-    dest.mkdir(parents=True, exist_ok=True)
-    have = {p.name for p in dest.glob("*.json")}
-    listing = remote(host, f"ls -1 {REMOTE_OUT}/results 2>/dev/null || true",
-                     capture=True).stdout.decode().split()
-    new = [n for n in listing if n.endswith(".json") and n not in have]
-    extra = dest.parent / f"{host.name}-files"
-    extra.mkdir(parents=True, exist_ok=True)
-    require_alive(host)
-    tar = (f"cd {REMOTE_OUT} && tar -c "
-           + " ".join(shlex.quote(f"results/{n}") for n in new)
-           + " $(ls model-check*.json *.log logs/*.log 2>/dev/null)")
-    p = subprocess.run(ssh_base(host) + [tar], capture_output=True)
-    if p.returncode:
-        raise HostError(f"copying results from {host.name} failed: "
-                        f"{p.stderr.decode(errors='replace')[-300:]}")
-    import io
-    import tarfile
-    with tarfile.open(fileobj=io.BytesIO(p.stdout)) as t:
-        for m in t.getmembers():
-            if not m.isfile() or ".." in Path(m.name).parts or m.name.startswith("/"):
-                continue
-            data = t.extractfile(m).read()
-            target = dest / Path(m.name).name if m.name.startswith("results/") \
-                else extra / Path(m.name).name
-            target.write_bytes(data)
-    if new:
-        log(f"copied {len(new)} new result(s) to {dest}")
-    return new
-
-
-def remote_state(host: Host) -> str:
-    """"done", "running", "idle" (no benchmark process, no DONE marker) or "gone"."""
-    try:
-        require_alive(host)
-    except HostError:
-        return "gone"
-    p = remote(host, f"""if [ -e {DONE_FILE} ]; then echo done
-elif pgrep -f remote-bench.sh >/dev/null; then echo running; else echo idle; fi""",
-               capture=True, check=False)
-    return (p.stdout or b"").decode().strip() or "unreachable"
-
-
-def stop_run(host: Host) -> None:
-    """No new runs start on the host; the running ones finish."""
-    remote(host, f"mkdir -p {REMOTE_OUT} && touch {STOP_FILE}", check=False)
+        if attempt == tries:
+            raise Unavailable(f"no {gpu} runtime available ({tries} attempts)")
+        wait = min(120.0, pause * attempt)
+        log(f"  not available now; trying again in {wait:.0f} s")
+        time.sleep(wait)
 
 
 def colab_session_alive(host: Host, orphans: bool = False) -> bool | None:
@@ -426,10 +375,57 @@ def colab_session_alive(host: Host, orphans: bool = False) -> bool | None:
     return any(line.strip().startswith(n) for line in p.stdout.splitlines() for n in names)
 
 
-def down(host: Host, log=print, tries: int = 3) -> None:
-    """Stop the host and make sure it is gone: a forgotten runtime keeps costing."""
+def colab_setup_script(host: Host) -> str:
+    """Prepare a Colab runtime: packages, the pinned Ollama, and the Ollama server."""
+    url = f"https://github.com/ollama/ollama/releases/download/{OLLAMA_VERSION}/{OLLAMA_ASSET}"
+    root, models = host.root, host.path("ollama_models")
+    return f"""set -euo pipefail
+mkdir -p {root} {models}
+export DEBIAN_FRONTEND=noninteractive
+need=""
+for t in bwrap clang++ zstd curl; do command -v $t >/dev/null || need=1; done
+if [ -n "$need" ]; then
+  apt-get update -qq && apt-get install -y -qq bubblewrap clang zstd curl >/dev/null
+fi
+if [ "$(ollama --version 2>/dev/null | grep -o '[0-9][0-9.]*' | head -1)" != "{OLLAMA_VERSION.lstrip('v')}" ]; then
+  curl -fsSL -o {root}/{OLLAMA_ASSET} {shlex.quote(url)}
+  echo "{OLLAMA_SHA256}  {root}/{OLLAMA_ASSET}" | sha256sum -c -
+  tar --zstd -xf {root}/{OLLAMA_ASSET} -C /usr/local
+  rm -f {root}/{OLLAMA_ASSET}
+fi
+if ! curl -fs http://127.0.0.1:11434/api/tags >/dev/null; then
+  OLLAMA_HOST=127.0.0.1:11434 OLLAMA_MODELS={models} OLLAMA_FLASH_ATTENTION=1 \\
+  OLLAMA_LOAD_TIMEOUT=15m OLLAMA_MAX_LOADED_MODELS=16 OLLAMA_NUM_PARALLEL=1 \\
+  OLLAMA_KEEP_ALIVE=30m setsid nohup ollama serve > {root}/ollama.log 2>&1 &
+  for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+fi
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
+"""
+
+
+def up(host: Host, log=print) -> None:
+    """Start a rented host (Colab) and prepare it; other hosts are always there."""
     if host.backend != "colab":
-        log(f"{host.name} is not managed by omega; nothing to stop")
+        return
+    ensure_key(host)
+    if over_budget(host):
+        raise HostError(f"the budget of {host.budget:g} {host.cost_unit} for {host.name} "
+                        f"is spent ({spent(host):.1f}); raise it in {user_config_path()}")
+    colab_new(host, log=log)
+    open_session(host)
+    try:
+        log(f"preparing {host.name} ...")
+        log(text(run(host, colab_setup_script(host), timeout=1800)))
+    except BaseException:
+        # A host that cannot be used must not keep costing money.
+        log(f"preparing {host.name} failed: stopping it")
+        down(host, log=log)
+        raise
+
+
+def down(host: Host, log=print, tries: int = 3) -> None:
+    """Stop a rented host and make sure it is gone: a forgotten runtime keeps costing."""
+    if host.backend != "colab":
         return
     session = host.options.get("session", host.name)
     for attempt in range(1, tries + 1):
@@ -450,101 +446,252 @@ def down(host: Host, log=print, tries: int = 3) -> None:
                     f"web UI under Manage sessions)")
 
 
-def watch(host: Host, dest: Path, every_minutes: float = 5.0, keep: bool = False,
-          log=print) -> int:
-    """Copy results back until the run ends; stop new runs once the budget is spent;
-    stop the host afterwards (unless ``keep``)."""
-    import signal
+# ---------------------------------------------------------------- code and jobs
 
-    def as_exit(signum, frame):
-        raise SystemExit(128 + signum)
-    for sig in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(sig, as_exit)
-    awake = None
-    if shutil.which("caffeinate"):  # a sleeping Mac could not stop the host
-        awake = subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
-    stopping = False
-    failures = 0
-    began = time.time()
+def archive(repo: Path, rev: str = "HEAD") -> tuple[str, bytes]:
+    """The committed code at ``rev`` as a tar archive (``git archive``: the working
+    tree's edits do not travel) and its short commit."""
+    commit = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", rev],
+                            capture_output=True, text=True, check=True).stdout.strip()
+    data = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", rev],
+                          capture_output=True, check=True).stdout
+    return commit, data
+
+
+def upload_code(host: Host, repo: Path, rev: str = "HEAD", log=print) -> str:
+    """Replace the host's copy of the code with the committed code at ``rev``."""
+    commit, data = archive(repo, rev)
+    code = host.code_dir
+    if host.backend == "local":
+        shutil.rmtree(code, ignore_errors=True)
+        Path(code).mkdir(parents=True)
+        with tarfile.open(fileobj=io.BytesIO(data)) as t:
+            t.extractall(code, filter="data")
+        (Path(code) / "COMMIT").write_text(commit + "\n", encoding="utf-8")
+    elif host.windows:
+        p = subprocess.run(ssh_base(host) + [
+            f'(if exist "{code}" rmdir /s /q "{code}") & mkdir "{code}" '
+            f'& tar -xf - -C "{code}" & echo {commit}> "{code}\\COMMIT"'],
+            input=data, capture_output=True, timeout=600)
+        if p.returncode:
+            raise HostError(f"copying the code to {host.name} failed: "
+                            f"{p.stderr.decode(errors='replace')[-300:]}")
+        # Files written over ssh belong to the Administrators group; the sandbox, which
+        # runs without elevation, could not add its access entries to them.
+        run(host, f'icacls "{host.root}" /setowner "$env:USERNAME" /T /Q /C | Out-Null')
+    else:
+        require_alive(host)
+        p = subprocess.run(ssh_base(host) + [
+            f"rm -rf {shlex.quote(code)} && mkdir -p {shlex.quote(code)} && "
+            f"tar -x -C {shlex.quote(code)} && echo {commit} > {shlex.quote(code)}/COMMIT"],
+            input=data, capture_output=True, timeout=600)
+        if p.returncode:
+            raise HostError(f"copying the code to {host.name} failed: "
+                            f"{p.stderr.decode(errors='replace')[-300:]}")
+    log(f"code at {commit} copied to {host.name}:{code}")
+    return commit
+
+
+def probe(host: Host) -> dict:
+    """What the host can take now (``omega probe`` there): cores, load, free memory,
+    GPU memory, installed models, and whether another benchmark runs."""
+    if host.backend == "local":
+        p = subprocess.run([host.python, "-m", "omega_transform", "probe"], cwd=host.code_dir,
+                           capture_output=True, timeout=120)
+    elif host.windows:
+        p = subprocess.run(ssh_base(host) + [
+            f'cd /d "{host.code_dir}" && {host.python} -m omega_transform probe'],
+            capture_output=True, timeout=120)
+    else:
+        p = run(host, f"cd {shlex.quote(host.code_dir)} && {host.python} -m omega_transform "
+                      "probe", check=False, timeout=120)
+    if p.returncode:
+        raise HostError(f"probing {host.name} failed: "
+                        f"{(p.stderr or b'').decode(errors='replace')[-300:]}")
     try:
-        while True:
-            state = remote_state(host)
-            if state == "unreachable":
-                failures += 1
-                log(f"{host.name} unreachable ({failures} in a row)")
-                if failures >= 6:
-                    log("giving up: the host is gone (results so far are copied)")
-                    return 1
-            else:
-                failures = 0
-                try:
-                    sync(host, dest, log=log)
-                except HostError as e:
-                    log(str(e))
-            if state == "gone":
-                log(f"{host.name} is gone (stopped or lost); results so far are copied")
-                return 1
-            if state in ("done", "idle"):
-                log(f"benchmark on {host.name} {state}")
-                return 0
-            if host.max_hours is not None and (time.time() - began) / 3600 >= host.max_hours:
-                log(f"max_hours ({host.max_hours:g} h) reached: stopping the host now")
-                return 1
-            if not stopping and over_budget(host):
-                log(f"budget spent ({spent(host):.1f} of {host.budget:g} {host.cost_unit}): "
-                    "no new runs start; waiting for the running ones")
-                stop_run(host)
-                stopping = True
-            time.sleep(every_minutes * 60)
-    finally:
-        if not keep:
-            down(host, log=log)
-        if awake is not None:
-            awake.terminate()
+        return json.loads(text(p).splitlines()[-1])
+    except (ValueError, IndexError) as e:
+        raise HostError(f"probing {host.name}: unexpected answer {text(p)[-200:]!r}") from e
+
+
+def start_job(host: Host, job: str, models: list[str], examples: list[str],
+              bench_args: list[str], log=print) -> None:
+    """Start a job (the models on the examples, ``scripts/remote-bench``) on the host,
+    detached: it survives this connection and, on Windows, sign-outs."""
+    out = host.out_dir(job)
+    spec = {"models": models, "examples": examples, "args": bench_args, "label": host.label,
+            "path_prepend": host.options.get("path_prepend") or [],
+            "env": host.options.get("env") or {}, "python": host.python,
+            "pull": host.pull, "reserve_gb": host.reserve_gb}
+    spec_json = json.dumps(spec)
+    if host.backend == "local":
+        Path(out).mkdir(parents=True, exist_ok=True)
+        (Path(out) / "job.json").write_text(spec_json, encoding="utf-8")
+        log_file = open(Path(out) / "remote-bench.log", "ab")
+        env = {**os.environ, **spec["env"], "OMEGA_REMOTE_OUT": out,
+               "OMEGA_HOST_LABEL": host.label, "PYTHON": host.python}
+        subprocess.Popen(["bash", "scripts/remote-bench.sh", "--job", f"{out}/job.json"],
+                         cwd=host.code_dir, stdout=log_file, stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+        log_file.close()
+    elif host.windows:
+        script = f"""$ErrorActionPreference = 'Stop'
+$out = '{out}'
+New-Item -ItemType Directory -Force $out | Out-Null
+Set-Content -Encoding UTF8 (Join-Path $out 'job.json') @'
+{spec_json}
+'@
+$me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+$cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File "{host.code_dir}\\scripts\\remote-bench.ps1" -Job "' + $out + '\\job.json" > "' + $out + '\\remote-bench.log" 2>&1'
+$action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument ('/c ' + $cmd) -WorkingDirectory '{host.code_dir}'
+$principal = New-ScheduledTaskPrincipal -UserId $me -LogonType S4U -RunLevel Highest
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName '{WINDOWS_TASK}' -Action $action -Principal $principal -Settings $settings -Force | Out-Null
+icacls "{host.root}" /setowner "$env:USERNAME" /T /Q /C | Out-Null
+Start-ScheduledTask -TaskName '{WINDOWS_TASK}'
+"started task {WINDOWS_TASK}"
+"""
+        log(text(run(host, script)))
+    else:
+        q = shlex.quote
+        script = f"""set -e
+mkdir -p {q(out)}
+cat > {q(out)}/job.json <<'OMEGA_JOB_EOF'
+{spec_json}
+OMEGA_JOB_EOF
+cd {q(host.code_dir)}
+setsid nohup env OMEGA_REMOTE_OUT={q(out)} OMEGA_HOST_LABEL={q(host.label)} \\
+  PYTHON={q(host.python)} bash scripts/remote-bench.sh --job {q(out)}/job.json \\
+  > {q(out)}/remote-bench.log 2>&1 < /dev/null &
+echo "started (pid $!)"
+"""
+        log(text(run(host, script)))
+
+
+def job_state(host: Host, job: str) -> str:
+    """"done", "running", "lost" (neither finished nor running) or "gone" (the host)."""
+    out = host.out_dir(job)
+    if host.backend == "local":
+        if (Path(out) / "DONE").exists():
+            return "done"
+        try:
+            os.kill(int((Path(out) / "PID").read_text().strip()), 0)
+            return "running"
+        except (OSError, ValueError):
+            return "lost"
+    if host.windows:
+        p = run(host, f"""if (Test-Path '{out}\\DONE') {{ 'done' }}
+elseif ((Get-ScheduledTask -TaskName '{WINDOWS_TASK}' -ErrorAction SilentlyContinue).State -eq 'Running') {{ 'running' }}
+else {{ 'lost' }}""", check=False)
+        return text(p) or "unreachable"
+    try:
+        require_alive(host)
+    except HostError:
+        return "gone"
+    q = shlex.quote(out)
+    p = run(host, f"""if [ -e {q}/DONE ]; then echo done
+elif [ -e {q}/PID ] && kill -0 "$(cat {q}/PID)" 2>/dev/null; then echo running
+else echo lost; fi""", check=False)
+    return text(p) or "unreachable"
+
+
+def stop_job(host: Host, job: str) -> None:
+    """No new runs start in the job; the running ones finish."""
+    out = host.out_dir(job)
+    if host.backend == "local":
+        Path(out).mkdir(parents=True, exist_ok=True)
+        (Path(out) / "STOP").touch()
+    elif host.windows:
+        run(host, f"New-Item -ItemType File -Force '{out}\\STOP' | Out-Null", check=False)
+    else:
+        run(host, f"mkdir -p {shlex.quote(out)} && touch {shlex.quote(out)}/STOP", check=False)
+
+
+def fetch(host: Host, job: str) -> dict[str, bytes]:
+    """The job's result files, model check, markers and logs: {relative path: bytes}.
+    Run directories (large) stay on the host."""
+    out = host.out_dir(job)
+    if host.backend == "local":
+        base = Path(out)
+        files = {}
+        for p in base.rglob("*"):
+            rel = p.relative_to(base).as_posix()
+            if p.is_file() and not rel.startswith(("runs/", "tmp/")):
+                files[rel] = p.read_bytes()
+        return files
+    if host.windows:
+        cmd = [f'tar -c -C "{out}" --exclude=runs --exclude=tmp .']
+    else:
+        require_alive(host)
+        cmd = [f"tar -c -C {shlex.quote(out)} --exclude=runs --exclude=tmp ."]
+    p = subprocess.run(ssh_base(host) + cmd, capture_output=True, timeout=600)
+    if p.returncode:
+        raise HostError(f"copying results from {host.name} failed: "
+                        f"{p.stderr.decode(errors='replace')[-300:]}")
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(p.stdout)) as t:
+        for m in t.getmembers():
+            rel = m.name.removeprefix("./")
+            if m.isfile() and ".." not in Path(rel).parts and not rel.startswith("/"):
+                files[rel] = t.extractfile(m).read()
+    return files
+
+
+def sync(host: Host, job: str, dest: Path, keep: Path, log=print) -> list[str]:
+    """Copy the job's new result files into ``dest`` (the results folder) and the rest
+    (model check, logs) into ``keep``. Returns the names of the new results."""
+    dest.mkdir(parents=True, exist_ok=True)
+    keep.mkdir(parents=True, exist_ok=True)
+    new = []
+    for rel, data in fetch(host, job).items():
+        if rel.startswith("results/") and rel.endswith(".json"):
+            target = dest / Path(rel).name
+            if not target.exists():
+                target.write_bytes(data)
+                new.append(target.name)
+        else:
+            target = keep / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    if new:
+        log(f"{host.name}: {len(new)} new result(s)")
+    return new
 
 
 def status(host: Host, log=print) -> None:
     used = hours_used(host)
-    line = f"{host.name}: {host.label} ({host.backend}); {used:.2f} h used"
+    line = f"{host.name}: {host.label} ({host.backend})"
     if host.cost_per_hour:
-        line += f", {spent(host):.1f} {host.cost_unit}"
-    if host.budget is not None:
-        line += f" of a budget of {host.budget:g}"
+        line += f"; {used:.2f} h used, {spent(host):.1f} {host.cost_unit}"
+        if host.budget is not None:
+            line += f" of a budget of {host.budget:g}"
     log(line)
     if host.backend == "colab":
         for args in (["sessions"], ["usage"]):
             p = subprocess.run([colab_bin(host)] + args, capture_output=True, text=True)
             log((p.stdout + p.stderr).strip())
-    log(f"benchmark: {remote_state(host)}")
 
 
 def main(a) -> int:
-    """``omega host ACTION NAME``."""
+    """``omega host ACTION NAME``: look at or stop a host by hand."""
     try:
         host = load_host(a.name)
         if host.backend == "colab" and not Path(colab_bin(host)).exists():
             raise HostError(f"the colab command line is not installed ({colab_bin(host)}): "
                             "uv tool install google-colab-cli, then sign in once with "
                             "`colab sessions`")
-        repo = Path(a.repo).resolve()
-        dest = Path(a.out)
-        if a.action == "up":
-            up(host, repo)
-        elif a.action == "start":
-            start(host, a.bench_args or [])
-        elif a.action == "sync":
-            sync(host, dest)
-        elif a.action == "watch":
-            return watch(host, dest, a.every_minutes, keep=a.keep)
-        elif a.action == "status":
+        if a.action == "status":
             status(host)
-        elif a.action == "stop":
-            stop_run(host)
+        elif a.action == "probe":
+            print(json.dumps(probe(host), indent=1))
+        elif a.action == "up":
+            up(host)
+            upload_code(host, Path(a.repo).resolve())
         elif a.action == "down":
             down(host)
         elif a.action == "ssh":
             require_alive(host)
-            return subprocess.call(ssh_base(host) + (a.bench_args or []))
+            return subprocess.call(ssh_base(host) + (a.command or []))
     except HostError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

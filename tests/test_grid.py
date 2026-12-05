@@ -1,0 +1,249 @@
+# Copyright (c) 2026 by C. Klukas
+# SPDX-License-Identifier: GPL-3.0-only
+"""The grid dispatcher (omega_transform.grid) with fake hosts: free hosts first,
+rented hosts only for what no free host can run, hosts that go and come back."""
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from omega_transform import grid, hosts as H
+from omega_transform.bench import RESULT_SCHEMA
+
+
+class FakeWorld:
+    """Stands in for the host operations: probes answer from ``probes`` (an exception
+    makes a host unreachable), jobs run until ``finish`` is called."""
+
+    def __init__(self, results: Path):
+        self.results = results
+        self.probes: dict[str, dict | Exception] = {}
+        self.jobs: dict[str, str] = {}
+        self.started: list[tuple[str, list[str]]] = []
+        self.ups: list[str] = []
+        self.downs: list[str] = []
+        self.checks: dict[str, dict] = {}
+
+    def probe(self, host):
+        p = self.probes.get(host.name, RuntimeError("no answer"))
+        if isinstance(p, Exception):
+            raise H.HostError(str(p))
+        return p
+
+    def start_job(self, host, job, models, examples, args, log=print):
+        self.jobs[job] = "running"
+        self.started.append((host.name, list(models)))
+
+    def job_state(self, host, job):
+        return self.jobs.get(job, "lost")
+
+    def sync(self, host, job, dest, keep, log=print):
+        if job in self.checks:
+            keep.mkdir(parents=True, exist_ok=True)
+            (keep / "model-check.json").write_text(json.dumps(self.checks[job]))
+        return []
+
+    def up(self, host, log=print):
+        self.ups.append(host.name)
+
+    def down(self, host, log=print):
+        self.downs.append(host.name)
+
+    def finish(self, job, model, examples, state):
+        for i, e in enumerate(examples):
+            (self.results / f"{job}-{i}.json").write_text(json.dumps({
+                "schema": RESULT_SCHEMA, "model": model, "example": e,
+                "answers_budget": state["answers"], "llm_calls": 5}))
+        self.jobs[job] = "done"
+
+
+def free_probe(ram, models, load=1.0, benchmarks=0):
+    return {"ram_available_gb": ram, "gpu_free_gb": 0.0, "load": load, "ollama": True,
+            "benchmarks": benchmarks, "models": models}
+
+
+class GridTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        cfg = self.tmp / "config.toml"
+        cfg.write_text("""
+[hosts.mac]
+backend = "local"
+max_load = 32
+[hosts.win]
+backend = "windows"
+[hosts.win.windows]
+ssh_target = "win"
+work_dir = 'V:\\\\grid'
+[hosts.l4]
+backend = "colab"
+cost_per_hour = 2
+budget = 100
+[hosts.l4.colab]
+gpu_gb = 24
+[hosts.g4]
+backend = "colab"
+cost_per_hour = 10
+budget = 100
+[hosts.g4.colab]
+gpu_gb = 96
+""")
+        env = mock.patch.dict(os.environ, {"OMEGA_USER_CONFIG": str(cfg),
+                                           "XDG_STATE_HOME": str(self.tmp / "state")})
+        env.start()
+        self.addCleanup(env.stop)
+        self.results = self.tmp / "results"
+        self.results.mkdir()
+        self.world = w = FakeWorld(self.results)
+        for name in ("probe", "start_job", "job_state", "sync", "up", "down"):
+            p = mock.patch.object(H, name, getattr(w, name))
+            p.start()
+            self.addCleanup(p.stop)
+        for name in ("upload_code", "stop_job"):
+            p = mock.patch.object(H, name, lambda *a, **k: None)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.object(H, "over_budget", lambda host, now=None: False)
+        p.start()
+        self.addCleanup(p.stop)
+        self.now = 1_000_000.0
+        self.lines = []
+        self.state = {"created": "t", "repo": str(self.tmp), "commit": "abc",
+                      "results": str(self.results), "models": ["small", "mid", "big"],
+                      "examples": ["examples/x", "examples/y"],
+                      "example_names": {"examples/x": "x", "examples/y": "y"},
+                      "answers": 10, "patience": 15, "args": [], "jobs": {}, "unsuitable": {},
+                      "stopping": False, "sizes": {"big": 65.0},
+                      "hosts": {"mac": {}, "win": {}, "l4": {}, "g4": {}}}
+
+    def dispatcher(self):
+        return grid.Dispatcher(self.state, H.load_hosts(), log=self.lines.append,
+                               now=lambda: self.now)
+
+    def job_of(self, model):
+        return next(j for j, v in self.state["jobs"].items() if model in v["models"]
+                    and v["state"] == "running")
+
+    def test_free_hosts_first_then_rented_for_what_nothing_free_runs(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0, "mid": 15.0})
+        w.probes["win"] = free_probe(60.0, {"small": 2.0, "mid": 15.0})
+        self.dispatcher().tick()
+        # the largest model that fits each free host (the Mac's 20 GB less the 6 GB
+        # reserve do not hold mid's 17.5); big is installed nowhere
+        self.assertEqual(sorted(w.started),
+                         [("g4", ["big"]), ("mac", ["small"]), ("win", ["mid"])])
+        # every free host was probed and big is on none of them: a rented host gets it,
+        # the cheapest whose GPU holds it (65 GB: not the 24 GB L4)
+        self.assertEqual(w.ups, ["g4"])
+        self.assertIn(("g4", ["big"]), w.started)
+
+    def test_a_host_that_comes_back_becomes_a_target(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        w.probes["win"] = RuntimeError("ssh: connect timed out")
+        self.state["models"] = ["small", "mid"]
+        self.dispatcher().tick()
+        self.assertEqual(w.started, [("mac", ["small"])])
+        self.assertTrue(self.state["hosts"]["win"]["down_since"])
+        # mid waits: the workstation was never probed, it may have it
+        self.assertEqual(w.ups, [])
+        w.probes["win"] = free_probe(60.0, {"mid": 15.0})
+        self.now += 600
+        self.dispatcher().tick()
+        self.assertIn(("win", ["mid"]), w.started)
+        self.assertTrue(any("win is back" in x for x in self.lines))
+
+    def test_busy_hosts_get_nothing(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0}, load=40.0)
+        w.probes["win"] = free_probe(60.0, {"small": 2.0}, benchmarks=2)
+        self.state["models"] = ["small"]
+        self.dispatcher().tick()
+        self.assertEqual(w.started, [])
+        self.assertEqual(self.state["hosts"]["mac"]["busy"], "load 40.0")
+        self.assertIn("another benchmark", self.state["hosts"]["win"]["busy"])
+
+    def test_done_runs_are_not_run_again_and_a_failed_check_moves_the_model(self):
+        w = self.world
+        w.probes["mac"] = free_probe(30.0, {"small": 2.0, "mid": 15.0})
+        w.probes["win"] = RuntimeError("off")
+        self.state["models"] = ["small", "mid"]
+        self.dispatcher().tick()
+        job = self.job_of("mid")
+        # mid is too slow on the Mac: its check says so, the job ends without results
+        w.checks[job] = {"models": [{"model": "mid", "verdict": "slow",
+                                     "reason": "4.2 tokens/s < 8"}]}
+        w.jobs[job] = "done"
+        self.now += 600
+        self.dispatcher().tick()
+        self.assertIn("mid", self.state["unsuitable"]["mac"])
+        self.assertEqual(w.started[-1], ("mac", ["small"]))  # the Mac takes the next one
+        w.finish(self.job_of("small"), "small", ["x", "y"], self.state)
+        self.now += 600
+        d = self.dispatcher()
+        d.tick()
+        self.assertEqual(grid.missing_examples(self.state, grid.done_runs(self.state)),
+                         {"mid": ["examples/x", "examples/y"]})
+        # the workstation is down for long: mid goes to a rented host
+        self.now += 7 * 3600
+        self.dispatcher().tick()
+        self.assertIn("l4", w.ups)  # mid (15 GB when installed) fits the cheapest
+
+    def test_a_rented_host_is_stopped_when_its_job_ends(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {})
+        w.probes["win"] = free_probe(20.0, {})
+        self.state["models"] = ["big"]
+        self.dispatcher().tick()
+        job = self.job_of("big")
+        w.finish(job, "big", ["x", "y"], self.state)
+        self.now += 600
+        d = self.dispatcher()
+        d.tick()
+        self.assertEqual(w.downs, ["g4"])
+        self.assertTrue(d.finished())
+
+    def test_a_host_lost_for_long_gives_its_job_back(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        w.probes["win"] = RuntimeError("off")
+        self.state["models"] = ["small"]
+        self.dispatcher().tick()
+        job = self.job_of("small")
+        with mock.patch.object(H, "job_state", side_effect=H.HostError("unreachable")):
+            self.now += 3600
+            self.dispatcher().tick()
+            self.assertEqual(self.state["jobs"][job]["state"], "running")  # grace period
+            self.now += 2 * 3600
+            self.dispatcher().tick()
+        self.assertEqual(self.state["jobs"][job]["state"], "ended")
+        # the Mac still answers its probe: the model is started there again
+        self.assertNotEqual(self.job_of("small"), job)
+
+    def test_stop(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        self.state["models"] = ["small"]
+        self.dispatcher().tick()
+        self.state["stopping"] = True
+        n = len(w.started)
+        self.dispatcher().tick()
+        self.assertEqual(len(w.started), n)
+        self.assertTrue(self.state["jobs"][self.job_of("small")]["stopping"])
+
+
+class PickTest(unittest.TestCase):
+    def test_largest_that_fits_and_is_there(self):
+        offer = grid.Offer("mac", 16.0, {"a": 2.0, "b": 12.0, "c": 30.0}, False)
+        need = {"a": 3.0, "b": 14.0, "c": 33.0, "d": 1.0}
+        self.assertEqual(grid.pick_for_free_host(offer, ["a", "b", "c", "d"], need, {}), "b")
+        self.assertEqual(grid.pick_for_free_host(offer, ["a", "b"], need, {"b": "slow"}), "a")
+        pull = grid.Offer("x", 16.0, {}, True)
+        self.assertEqual(grid.pick_for_free_host(pull, ["d"], need, {}), "d")
+
+
+if __name__ == "__main__":
+    unittest.main()

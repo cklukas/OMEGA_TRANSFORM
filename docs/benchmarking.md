@@ -123,7 +123,7 @@ ANSWERS=10 MODES=think scripts/run-benchmarks.sh --models qwen3.5:latest --dry-r
 ```
 
 Large models, or many models at once, can run on a rented GPU instead: see
-[Benchmarks on a remote GPU host](remote-hosts.md).
+[Benchmark grid: every machine at hand](remote-hosts.md).
 
 On a shared machine, the script can wait for room instead of skipping every
 model that does not fit: `WAIT_LOAD` waits until the 1-minute load average is

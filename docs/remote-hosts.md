@@ -1,14 +1,81 @@
-# Benchmarks on a remote GPU host
+# Benchmark grid: every machine at hand
 
-A benchmark can run on a rented machine with a larger GPU, such as a Google Colab
-runtime, a lab server, or any box you reach with ssh. The whole benchmark runs there:
-Ollama, the model requests and the evaluation of the candidate programs, in the
-host's own sandbox. Your machine only starts the host, copies the committed code to
-it, starts the run, copies the result files back, and stops the host.
+The model benchmark budgets a run in model answers, not in time, so a model's
+results do not depend on the machine that ran it. Every model therefore needs to
+run only once, on any machine that can hold it. `omega grid` spreads the models
+over all the machines you have: this one, other machines reachable with ssh
+(Linux, macOS or Windows), and rented GPUs such as Google Colab runtimes. Free
+machines come first; a rented one only gets what no free machine can run.
 
-Results from a host are separate results. They record the host's CPU, its GPUs and
-the host's label, so the reports list them as a machine of their own and never mix
-them with your local runs.
+Each job runs entirely on its host: Ollama, the model requests and the
+evaluation of the candidate programs, in the host's own sandbox, from a frozen
+copy of the committed code. This machine dispatches the jobs, watches the hosts
+and copies the new results into `bench/results`.
+
+## Your hosts
+
+Hosts are described in your own file, `~/.config/omega/config.toml` (or the file
+`$OMEGA_USER_CONFIG` names), never in the repository. Start from
+`scripts/omega-config.example.toml`. Each host has a backend:
+
+| Backend | What | Jobs run as |
+|---|---|---|
+| `local` | this machine | a detached process in `work_dir` |
+| `ssh` | a Linux or macOS machine (`ssh_target`) | a detached process |
+| `windows` | a Windows machine with OpenSSH (`ssh_target`, `work_dir`) | a scheduled task that survives sign-outs (S4U, highest privileges) |
+| `colab` | a Google Colab runtime (`gpu`, `gpu_gb`, `session`) | a detached process; the runtime is started for the job and stopped after it |
+
+Common settings: `label` (shown in the results), `slots` (jobs at once, default
+1), `max_load` (no new job while the load average is at or above it),
+`reserve_gb` (memory left free, default 6), `pull` (may models be pulled there;
+the default is yes on Colab, no elsewhere), and for rented hosts `cost_per_hour`,
+`cost_unit`, `budget` and `max_hours`. A host without `cost_per_hour` is free.
+
+## Running the grid
+
+```bash
+python3 -m omega_transform grid init --models-file bench/grid-models.txt
+python3 -m omega_transform grid run
+```
+
+`init` records the models, the examples (all except `toy`), the answer budget
+and the hosts, and the commit whose code the hosts run: commit first. `run`
+dispatches until nothing is left that a host can run; keep it running (on macOS
+it keeps the machine awake). `status` shows what runs where and what waits;
+`stop` starts no new runs, lets the running ones finish and stops rented hosts.
+
+What the dispatcher does every few minutes (`--every-minutes`, default 5):
+
+1. **What is left.** It reads the results folder: a model's example counts as
+   done when a result of the grid's answer budget exists, whichever machine made
+   it, unless it failed for a transient reason. Each model waits for the
+   examples it still lacks.
+2. **Watching the jobs.** Running jobs are asked for their state, and new result
+   files are copied into `bench/results` as they appear; logs and the hosts'
+   model checks go to `~/.local/state/omega/grid-files/`. A host that stops
+   answering keeps its job for two hours (a reboot does not lose work); after
+   that the job's models wait again.
+3. **Free hosts first.** Each free host with a free slot is probed
+   (`omega probe` runs there): its load, free memory and GPU memory, installed
+   models and other benchmarks. A host that answers again after being away is a
+   target again at once. A busy host (load at `max_load`, somebody else's
+   benchmark) gets nothing. Otherwise it gets the largest waiting model that fits
+   its free memory now and is installed there (or may be pulled).
+4. **Rented hosts second.** Models that no free host can run (too large for the
+   memory any free host has shown, not installed and not pullable there, or
+   failed there) are bundled onto the cheapest rented host whose GPU holds them,
+   which is then started. A model of unknown size goes only to the largest GPU.
+   One job on a rented host runs its models side by side (see below). The host
+   is stopped as soon as the job ends; it starts no new runs once its budget or
+   `max_hours` is reached, and it is stopped an hour after `max_hours` whatever
+   runs.
+5. **Unsuitable models.** Every job first checks its models on its host (does
+   the model load, answer, follow the edit format, and is it fast enough?). A
+   model that fails there is marked unsuitable on that host and waits for
+   another one: a model too slow on a free host's GPU ends up on a rented one.
+
+The state is kept in `~/.local/state/omega/grid.json`: stopping and starting
+`grid run` again continues where it was.
 
 ## Several models at once
 
@@ -23,81 +90,39 @@ runs all examples with that model. A lane starts once both of these hold:
 
 Both limits are read on the machine that runs the benchmark, when it starts. Large
 models start first, and small ones fill the room left over. `--parallel N` caps the
-number of lanes.
+number of lanes. Each grid job runs its models this way.
 
 Runs that share a machine also share its memory bandwidth and its cores, so a model
 generates fewer tokens per second than it would alone. Examples that score programs
 by their measured speed (the C++ examples) also get noisier timings. Each result
 records how many lanes ran when it started (`machine.parallel_runs`).
 
-## Your configuration
-
-Hosts are described in your own file, `~/.config/omega/config.toml` (or the file
-`$OMEGA_USER_CONFIG` names), never in the repository. Start from
-`scripts/omega-config.example.toml`:
-
-```toml
-[hosts.colab-g4]
-label = "Google Colab G4 (RTX PRO 6000, 96 GB)"
-backend = "colab"
-cost_per_hour = 10.05
-cost_unit = "Colab compute units"
-budget = 100        # total; no new runs start beyond it
-max_hours = 12      # per session: the host is stopped after it
-
-[hosts.colab-g4.colab]
-session = "omega-g4"
-gpu = "G4"
-ssh_key = "~/.ssh/id_ed25519_omega_colab"
-```
-
-Every session on a host is written to a ledger,
-`~/.local/state/omega/hosts/NAME.json`. The budget and `omega host status` are
-computed from it.
-
 ## Google Colab
 
 You need a Colab plan with compute units. Which GPUs it can use and what an hour
-costs depend on the plan: `colab usage` shows the rate and the balance.
+costs depend on the plan: `colab usage` shows the rate and the balance. Install
+Google's command line tool and sign in once (it opens your browser):
+`uv tool install google-colab-cli`, then `colab sessions`.
 
-1. Install Google's command line tool and sign in once (it opens your browser):
-   `uv tool install google-colab-cli`, then `colab sessions`.
-2. Copy the example configuration and adapt the host: GPU, budget, `max_hours`.
-3. Commit what you want to run: `omega host up` copies the committed `HEAD` (the
-   working tree's edits do not travel).
+- A Colab host gets bubblewrap, clang and a pinned Ollama release, checked
+  against its sha256, when it starts; the models are pulled there.
+- Every session is written to a ledger, `~/.local/state/omega/hosts/NAME.json`;
+  the budget is computed from it.
+- `colab ssh` would create a new runtime for a session that does not exist, so
+  no connection is made unless `colab sessions` lists the session: a lost
+  runtime never comes back unnoticed and billed.
+- Stopping checks with `colab sessions` that the runtime is gone, and says so
+  loudly when it cannot confirm it. A stopped runtime keeps nothing: its disk,
+  the models and Ollama are deleted with it, and nothing is written to Google
+  Drive.
+- Colab often has no runtime of a kind free (HTTP 503). The dispatcher then asks
+  again after half an hour.
 
-A run:
+Colab's terms allow ssh access only while the account has compute units. The
+Ollama server listens only on the runtime's own loopback address.
 
-```bash
-omega host up colab-g4
-omega host start colab-g4 -- --models gemma4:e2b qwen3-coder:30b
-omega host watch colab-g4
-```
+## By hand
 
-- `up` starts the runtime and installs bubblewrap, clang and a pinned Ollama
-  release, checked against its sha256. It then starts Ollama and copies the code.
-- `start` runs `scripts/remote-bench.sh` there, detached:
-  1. checks the sandbox
-  2. pulls the models
-  3. runs the model check, which measures each model's memory
-  4. runs `omega bench --parallel` over every example except `toy`
-
-  Further arguments go to `omega bench` and override the script's defaults. For
-  example, this is a short smoke test: 3 answers per run on two examples, with at
-  most two lanes: `omega host start colab-g4 -- --models gemma4:e2b --answers 3
-  --examples examples/tammes examples/max_cut --parallel 2`.
-- `watch` copies new results into `bench/results` every few minutes, and the host's
-  logs and model check into `bench/NAME-files`. It ends when the benchmark ends,
-  and then it stops the host. It also stops the host:
-  - once `max_hours` is reached
-  - on Ctrl-C or when it is killed
-
-  Once the budget is spent, no new runs start. On macOS it keeps the machine awake
-  while it runs.
-- `down` stops the runtime and checks with `colab sessions` that it is gone. If it
-  cannot confirm that, it says so loudly: a forgotten runtime keeps costing compute
-  units. A stopped runtime keeps nothing: its disk, the models and Ollama are
-  deleted with it. Nothing is written to Google Drive.
-
-Colab's terms allow ssh access only while the account has compute units. The Ollama
-server listens only on the runtime's own loopback address and is never exposed.
+`omega host status NAME` shows a host's costs and sessions; `probe` copies the
+committed code there and probes it; `up` and `down` start and stop a rented host;
+`ssh` opens a shell or runs a command there. `down` is always safe to run.

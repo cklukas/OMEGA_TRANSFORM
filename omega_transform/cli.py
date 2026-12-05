@@ -391,9 +391,21 @@ def cmd_models(a) -> int:
 
 def cmd_host(a) -> int:
     from .hosts import main
-    if a.bench_args and a.bench_args[0] == "--":
-        a.bench_args = a.bench_args[1:]
+    if a.command and a.command[0] == "--":
+        a.command = a.command[1:]
     return main(a)
+
+
+def cmd_grid(a) -> int:
+    import shlex
+    from .grid import main
+    a.bench_args = shlex.split(a.bench_args)
+    return main(a)
+
+
+def cmd_probe(a) -> int:
+    from .probe import main
+    return main()
 
 
 def cmd_sandbox(a) -> int:
@@ -635,22 +647,42 @@ def build_parser() -> argparse.ArgumentParser:
     bn.add_argument("--dry-run", action="store_true", help="only list what would run")
     bn.set_defaults(fn=cmd_bench)
 
-    hs = sub.add_parser("host", help="run a benchmark on a remote GPU host from the user "
-                        "configuration (~/.config/omega/config.toml)")
-    hs.add_argument("action", choices=["up", "start", "sync", "watch", "status", "stop",
-                                       "down", "ssh"],
-                    help="up: start and prepare the host, copy the committed code; start: "
-                         "start scripts/remote-bench.sh there with the arguments after --; "
-                         "sync: copy new results back; watch: sync until the run ends, keep "
-                         "the budget, then stop the host; stop: no new runs; down: stop the "
-                         "host; ssh: a shell or command there")
+    gr = sub.add_parser("grid", help="run the benchmark on every configured host, each "
+                        "model once: free hosts first, rented ones for what nothing else runs")
+    gr.add_argument("action", choices=["init", "run", "status", "stop"],
+                    help="init: set up the models, examples and hosts; run: dispatch until "
+                         "everything is done (keep it running); status: what runs where; "
+                         "stop: start no new runs, end rented hosts")
+    gr.add_argument("--models", nargs="+", help="init: models to benchmark")
+    gr.add_argument("--models-file", help="init: file with one model per line (# comments)")
+    gr.add_argument("--examples", nargs="+",
+                    help="init: example directories (default: all except toy)")
+    gr.add_argument("--answers", type=int, default=100, help="init: answers per run")
+    gr.add_argument("--patience", type=int, default=15, help="init: patience per run")
+    gr.add_argument("--hosts", nargs="+",
+                    help="init: hosts to use (default: all in the user configuration)")
+    gr.add_argument("--results", default="bench/results",
+                    help="init: results folder the new results are copied into")
+    gr.add_argument("--repo", default=".", help="init: repository whose HEAD the hosts run")
+    gr.add_argument("--force", action="store_true", help="init: replace a grid that has jobs")
+    gr.add_argument("--every-minutes", type=float, default=5.0, help="run: pause between passes")
+    gr.add_argument("--once", action="store_true", help="run: one pass only")
+    gr.add_argument("--bench-args", default="",
+                    help='init: further `omega bench` options, as one string ("--think")')
+    gr.set_defaults(fn=cmd_grid)
+
+    pr = sub.add_parser("probe", help="what this machine can take on now (JSON; used by "
+                        "the grid on each host)")
+    pr.set_defaults(fn=cmd_probe)
+
+    hs = sub.add_parser("host", help="look at or stop one host of the user configuration "
+                        "(~/.config/omega/config.toml) by hand")
+    hs.add_argument("action", choices=["status", "probe", "up", "down", "ssh"],
+                    help="status: costs and sessions; probe: copy the code and probe it; up: "
+                         "start a rented host; down: stop it; ssh: a shell or command there")
     hs.add_argument("name", help="host name ([hosts.NAME] in the user configuration)")
-    hs.add_argument("bench_args", nargs=argparse.REMAINDER,
-                    help="start: arguments for scripts/remote-bench.sh; ssh: the command")
-    hs.add_argument("--out", default="bench/results", help="where sync copies results to")
-    hs.add_argument("--repo", default=".", help="repository whose HEAD up copies")
-    hs.add_argument("--every-minutes", type=float, default=5.0, help="watch: sync interval")
-    hs.add_argument("--keep", action="store_true", help="watch: do not stop the host at the end")
+    hs.add_argument("command", nargs=argparse.REMAINDER, help="ssh: the command")
+    hs.add_argument("--repo", default=".", help="up: repository whose HEAD is copied")
     hs.set_defaults(fn=cmd_host)
 
 

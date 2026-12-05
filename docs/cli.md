@@ -121,23 +121,52 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 | `--stop-file` | start no further run once this file exists (running ones finish) |
 | `--dry-run` | only list what would run |
 
-## `host`
+## `grid`
 
-Run a benchmark on a remote GPU host from the user configuration (~/.config/omega/config.toml).
+Run the benchmark on every configured host, each model once: free hosts first, rented ones for what nothing else runs.
 
 ```text
-omega host [-h] [--out OUT] [--repo REPO] [--every-minutes EVERY_MINUTES] [--keep] {up,start,sync,watch,status,stop,down,ssh} name ...
+omega grid [-h] [--models MODELS [MODELS ...]] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--bench-args BENCH_ARGS] {init,run,status,stop}
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | up: start and prepare the host, copy the committed code; start: start scripts/remote-bench.sh there with the arguments after --; sync: copy new results back; watch: sync until the run ends, keep the budget, then stop the host; stop: no new runs; down: stop the host; ssh: a shell or command there |
+| `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: what runs where; stop: start no new runs, end rented hosts |
+| `--models` | init: models to benchmark |
+| `--models-file` | init: file with one model per line (# comments) |
+| `--examples` | init: example directories (default: all except toy) |
+| `--answers` | init: answers per run Default: `100`. |
+| `--patience` | init: patience per run Default: `15`. |
+| `--hosts` | init: hosts to use (default: all in the user configuration) |
+| `--results` | init: results folder the new results are copied into Default: `bench/results`. |
+| `--repo` | init: repository whose HEAD the hosts run Default: `.`. |
+| `--force` | init: replace a grid that has jobs |
+| `--every-minutes` | run: pause between passes Default: `5.0`. |
+| `--once` | run: one pass only |
+| `--bench-args` | init: further `omega bench` options, as one string ("--think") Default: ``. |
+
+## `probe`
+
+What this machine can take on now (JSON; used by the grid on each host).
+
+```text
+omega probe [-h]
+```
+
+## `host`
+
+Look at or stop one host of the user configuration (~/.config/omega/config.toml) by hand.
+
+```text
+omega host [-h] [--repo REPO] {status,probe,up,down,ssh} name ...
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | status: costs and sessions; probe: copy the code and probe it; up: start a rented host; down: stop it; ssh: a shell or command there |
 | `name` | host name ([hosts.NAME] in the user configuration) |
-| `bench_args` | start: arguments for scripts/remote-bench.sh; ssh: the command |
-| `--out` | where sync copies results to Default: `bench/results`. |
-| `--repo` | repository whose HEAD up copies Default: `.`. |
-| `--every-minutes` | watch: sync interval Default: `5.0`. |
-| `--keep` | watch: do not stop the host at the end |
+| `command` | ssh: the command |
+| `--repo` | up: repository whose HEAD is copied Default: `.`. |
 
 ## `models`
 

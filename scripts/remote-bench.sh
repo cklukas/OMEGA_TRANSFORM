@@ -2,73 +2,62 @@
 # Copyright (c) 2026 by C. Klukas
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# The benchmark on a remote GPU host, started there by `omega host start NAME -- ...`
-# (omega_transform/hosts.py) from the copied code. Steps:
+# One benchmark job on a Linux or macOS host (this machine included), started by
+# the grid dispatcher (omega_transform.grid, `omega grid run`) in the host's copy
+# of the code. The job file (JSON) names the models, the examples and further
+# `omega bench` options. Steps:
 #   1. check the sandbox (candidate programs never run outside it)
-#   2. pull the models into the host's Ollama
-#   3. model check -> $OUT/model-check.json (measures each model's memory)
-#   4. `omega bench --parallel`: as many models at once as this machine's GPU memory
-#      and CPU cores hold (read here, at the start; nothing is assumed)
-#   5. touch $OUT/DONE
+#   2. pull the models that are not installed, if the host may pull
+#   3. model check -> $OUT/model-check.json (memory and speed on this host)
+#   4. `omega bench --parallel`: as many models at once as this machine's memory
+#      and cores hold (read here, at the start; nothing is assumed)
+#   5. write $OUT/DONE with the exit code
+# $OUT/PID holds this script's process id while it runs; $OUT/STOP (written by
+# the dispatcher) lets the running runs finish and starts no new ones.
+# Works with bash 3.2 (macOS).
 #
-# Usage: scripts/remote-bench.sh --models M [M ...] [omega bench options]
-# Environment:
-#   OMEGA_REMOTE_OUT  output folder (results/, runs/, logs; default /content/omega/out)
-#   ANSWERS, PATIENCE budget in model answers and patience per run (default 100, 15)
-#   EXAMPLES          example directories (default: every example except toy)
-#   LANES             cap on parallel lanes (default: only memory and cores limit)
-set -euo pipefail
+# Usage: scripts/remote-bench.sh --job FILE
+# Environment: OMEGA_REMOTE_OUT (output folder), OMEGA_HOST_LABEL, PYTHON.
+set -uo pipefail
 cd "$(dirname "$0")/.."
-OUT="${OMEGA_REMOTE_OUT:-/content/omega/out}"
-ANSWERS="${ANSWERS:-100}"
-PATIENCE="${PATIENCE:-15}"
+[ "${1:-}" = "--job" ] && [ -n "${2:-}" ] || { echo "usage: $0 --job FILE"; exit 2; }
+JOB="$2"
+OUT="${OMEGA_REMOTE_OUT:?set OMEGA_REMOTE_OUT}"
 PYTHON="${PYTHON:-python3}"
 BASE="http://127.0.0.1:11434"
 mkdir -p "$OUT/results" "$OUT/runs" "$OUT/logs"
-trap 'touch "$OUT/DONE"' EXIT
+echo $$ > "$OUT/PID"
+code=1
+trap 'echo "$code" > "$OUT/DONE"; rm -f "$OUT/PID"' EXIT
 
-models=()
-rest=()
-while [ $# -gt 0 ]; do
-  if [ "$1" = "--models" ]; then
-    shift
-    while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do models+=("$1"); shift; done
-  else
-    rest+=("$1"); shift
-  fi
-done
-[ ${#models[@]} -gt 0 ] || { echo "usage: $0 --models M [M ...] [omega bench options]"; exit 2; }
-if [ -n "${EXAMPLES:-}" ]; then
-  read -r -a examples <<< "$EXAMPLES"
-else
-  examples=()
-  for d in examples/*/; do
-    [ "$d" = "examples/toy/" ] || [ ! -f "$d/omega.toml" ] || examples+=("${d%/}")
-  done
-fi
+field() { "$PYTHON" -c 'import json,sys; v=json.load(open(sys.argv[1]))[sys.argv[2]]
+print("\n".join(v) if isinstance(v, list) else v)' "$JOB" "$1"; }
+models=(); while IFS= read -r l; do [ -n "$l" ] && models+=("$l"); done < <(field models)
+examples=(); while IFS= read -r l; do [ -n "$l" ] && examples+=("$l"); done < <(field examples)
+args=(); while IFS= read -r l; do [ -n "$l" ] && args+=("$l"); done < <(field args)
+pull=$(field pull)
+reserve=$(field reserve_gb)
 
 echo "== $(date -u +%FT%TZ) code $(cat COMMIT 2>/dev/null), ${OMEGA_HOST_LABEL:-unknown host}"
-echo "== $(nproc) cores, $(free -g | awk '/Mem:/{print $2}') GB RAM"
-nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv,noheader || true
-"$PYTHON" -m omega_transform sandbox || { echo "no sandbox on this host: not running"; exit 3; }
+echo "== ${#models[@]} model(s): ${models[*]}"
+"$PYTHON" -m omega_transform sandbox || { echo "no sandbox on this host: not running"; code=3; exit; }
 
-echo "== pulling ${#models[@]} model(s)"
-pulled=()
+ready=()
 for m in "${models[@]}"; do
-  if ollama pull "$m" >> "$OUT/logs/pull.log" 2>&1; then pulled+=("$m")
-  else echo "pull failed, left out: $m (see logs/pull.log)"; fi
+  if ollama show "$m" >/dev/null 2>&1; then ready+=("$m")
+  elif [ "$pull" = "True" ] && ollama pull "$m" >> "$OUT/logs/pull.log" 2>&1; then ready+=("$m")
+  else echo "not available here, left out: $m"; fi
 done
-[ ${#pulled[@]} -gt 0 ] || { echo "no model could be pulled"; exit 4; }
-models=("${pulled[@]}")
+[ ${#ready[@]} -gt 0 ] || { echo "no model available"; code=4; exit; }
 
 echo "== model check"
-"$PYTHON" -m omega_transform models --base-url "$BASE" --models "${models[@]}" \
-  --max-size-gb 1000 --out "$OUT/model-check.json"
+"$PYTHON" -m omega_transform models --base-url "$BASE" --models "${ready[@]}" \
+  --max-size-gb 1000 --reserve-gb "$reserve" --wait-ram-minutes 60 --out "$OUT/model-check.json"
 
-echo "== benchmark: ${#models[@]} model(s) x ${#examples[@]} example(s), at most $ANSWERS answers each"
-"$PYTHON" -m omega_transform bench --parallel ${LANES:-} --base-url "$BASE" \
-  --models "${models[@]}" --examples "${examples[@]}" --feasible "$OUT/model-check.json" \
-  --max-size-gb 1000 --answers "$ANSWERS" --patience "$PATIENCE" \
-  --out "$OUT/results" --runs "$OUT/runs" --report "" --lane-logs "$OUT/logs" \
-  --stop-file "$OUT/STOP" --skip-existing "${rest[@]}"
-echo "== $(date -u +%FT%TZ) finished"
+echo "== benchmark: ${#ready[@]} model(s) x ${#examples[@]} example(s)"
+"$PYTHON" -m omega_transform bench --parallel --base-url "$BASE" \
+  --models "${ready[@]}" --examples "${examples[@]}" --feasible "$OUT/model-check.json" \
+  --max-size-gb 1000 --reserve-gb "$reserve" --out "$OUT/results" --runs "$OUT/runs" \
+  --report "" --lane-logs "$OUT/logs" --stop-file "$OUT/STOP" --skip-existing ${args[@]+"${args[@]}"}
+code=$?
+echo "== $(date -u +%FT%TZ) finished ($code)"

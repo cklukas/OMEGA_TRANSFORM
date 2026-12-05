@@ -143,9 +143,9 @@ class ColabTest(HostTestCase):
         h = hosts.load_host("g4")
         with mock.patch.object(hosts.subprocess, "run", wraps=hosts.subprocess.run) as run, \
                 self.assertRaisesRegex(hosts.HostError, "not running.*new runtime"):
-            hosts.remote(h, "true")
+            hosts.run(h, "true")
         self.assertFalse(any(c.args[0][0] == "ssh" for c in run.call_args_list))
-        self.assertEqual(hosts.remote_state(h), "gone")
+        self.assertEqual(hosts.job_state(h, "job1"), "gone")
 
     def test_sessions_are_matched_by_their_bracketed_name(self):
         h = hosts.load_host("g4")
@@ -159,10 +159,11 @@ class ColabTest(HostTestCase):
 
     def test_a_failed_setup_stops_the_host(self):
         h = hosts.load_host("g4")
+        self.listed.write_text("")
         with mock.patch.object(hosts, "ensure_key"), \
-                mock.patch.object(hosts, "remote", side_effect=hosts.HostError("boom")), \
+                mock.patch.object(hosts, "run", side_effect=hosts.HostError("boom")), \
                 self.assertRaisesRegex(hosts.HostError, "boom"):
-            hosts.up(h, self.tmp, log=lambda s: None)
+            hosts.up(h, log=lambda s: None)
         self.assertIn("stop -s omega-test", self.called())
 
     def test_up_refuses_once_the_budget_is_spent(self):
@@ -171,17 +172,16 @@ class ColabTest(HostTestCase):
         hosts.close_session(h, now=3 * 3600)
         with mock.patch.object(hosts, "ensure_key"), \
                 self.assertRaisesRegex(hosts.HostError, "budget .* is spent"):
-            hosts.up(h, self.tmp, log=lambda s: None)
+            hosts.up(h, log=lambda s: None)
         self.assertFalse(any(c.startswith("new") for c in self.called()))
 
 
 class CliTest(unittest.TestCase):
-    def test_host_start_passes_the_bench_arguments_on(self):
-        a = build_parser().parse_args(["host", "start", "g4", "--", "--models", "m1", "m2",
-                                       "--minutes", "2"])
-        self.assertEqual((a.action, a.name), ("start", "g4"))
-        args = a.bench_args[1:] if a.bench_args[:1] == ["--"] else a.bench_args
-        self.assertEqual(args, ["--models", "m1", "m2", "--minutes", "2"])
+    def test_grid_init_passes_the_bench_arguments_on(self):
+        a = build_parser().parse_args(["grid", "init", "--models", "m1", "m2", "--answers",
+                                       "3", "--bench-args", "--think --max-cost-usd 0.5"])
+        self.assertEqual((a.action, a.models, a.answers), ("init", ["m1", "m2"], 3))
+        self.assertEqual(a.bench_args, "--think --max-cost-usd 0.5")
 
     def test_parallel_flag(self):
         p = build_parser()

@@ -1,31 +1,49 @@
 # OMEGA user configuration: copy to ~/.config/omega/config.toml (or point
 # $OMEGA_USER_CONFIG at it) and adapt. It holds what belongs to you, not to the
-# repository: your remote GPU hosts and what they cost. Never commit it.
+# repository: the machines the benchmark grid may use and what they cost. Never
+# commit it. See docs/remote-hosts.md.
 #
-# Used by `omega host up|start|sync|watch|status|stop|down|ssh NAME`; see
-# docs/remote-hosts.md.
+# Free hosts (no cost_per_hour) get jobs first; rented hosts only the models no
+# free host can run.
 
-# A Google Colab runtime, driven by Google's `colab` command line
-# (uv tool install google-colab-cli; then sign in once with any colab command).
-[hosts.colab-g4]
-label = "Google Colab G4 (RTX PRO 6000, 96 GB)"   # shown in results and reports
-backend = "colab"
-cost_per_hour = 10.05            # what an hour costs on this runtime (Colab: `colab usage`)
-cost_unit = "Colab compute units"
-budget = 100                     # total for this host; `watch` starts no new runs beyond it
-max_hours = 12                   # hard limit per session: `watch` stops the host after it
+# This machine, in a frozen copy of the committed code.
+[hosts.here]
+label = "My laptop (M2, 24 GB)"      # shown in the results
+backend = "local"
+max_load = 16                        # no new job while the load average is at or above it
+reserve_gb = 6                       # memory left free for the system and the evaluation
 
-[hosts.colab-g4.colab]
-session = "omega-g4"             # Colab session name
-gpu = "G4"                       # T4, L4, A100, H100, G4 (what your plan offers)
-ssh_key = "~/.ssh/id_ed25519_omega_colab"   # created on first use (Ed25519; Colab rejects RSA)
-# colab_bin = "~/.local/bin/colab"          # if `colab` is not on PATH
+[hosts.here.local]
+work_dir = "~/omega-grid"
 
-# Any machine you reach with ssh (a lab server, a rented box): nothing is started
-# or stopped, only the code is copied and the benchmark started there.
+# A Windows machine with OpenSSH; jobs run as scheduled tasks (S4U).
+# [hosts.pc]
+# label = "Desktop (RTX 4090)"
+# backend = "windows"
+# [hosts.pc.windows]
+# ssh_target = "pc"                  # an ssh host or user@host
+# work_dir = 'D:\omega'
+# path_prepend = ['C:\Program Files\LLVM\bin']   # clang for the C++ examples
+
+# A Linux or macOS machine you reach with ssh.
 # [hosts.lab]
 # label = "Lab server (2x A6000)"
 # backend = "ssh"
+# pull = true                        # may pull models that are not installed
 # [hosts.lab.ssh]
 # ssh_target = "user@lab.example.org"
-# ssh_key = "~/.ssh/id_ed25519"
+
+# A Google Colab runtime (uv tool install google-colab-cli; sign in once).
+[hosts.colab-g4]
+label = "Google Colab G4 (RTX PRO 6000, 96 GB)"
+backend = "colab"
+cost_per_hour = 10.05                # what an hour costs (`colab usage` shows the rate)
+cost_unit = "Colab compute units"
+budget = 100                         # total for this host; no session starts beyond it
+max_hours = 12                       # per session: no new runs after it, stopped an hour later
+
+[hosts.colab-g4.colab]
+session = "omega-g4"                 # Colab session name
+gpu = "G4"                           # T4, L4, A100, H100, G4 (what your plan offers)
+gpu_gb = 96                          # its GPU memory: which models it can take
+ssh_key = "~/.ssh/id_ed25519_omega_colab"   # created on first use (Ed25519)
