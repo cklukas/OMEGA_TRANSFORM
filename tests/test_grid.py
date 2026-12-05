@@ -280,6 +280,23 @@ gpu_gb = 96
         self.assertTrue(self.state["jobs"][self.job_of("small")]["stopping"])
 
 
+class LockTest(unittest.TestCase):
+    def test_only_one_dispatcher(self):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"XDG_STATE_HOME": d}):
+            first = grid.lock_dispatcher()
+            self.addCleanup(first.close)
+            import subprocess
+            import sys
+            # another process cannot take it
+            p = subprocess.run([sys.executable, "-c",
+                                "from omega_transform import grid; grid.lock_dispatcher()"],
+                               capture_output=True, text=True,
+                               env={**os.environ, "XDG_STATE_HOME": d})
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("another `omega grid run` is running", p.stderr)
+
+
 class PickTest(unittest.TestCase):
     def test_largest_that_fits_and_is_there(self):
         offer = grid.Offer("mac", 16.0, {"a": 2.0, "b": 12.0, "c": 30.0}, False)

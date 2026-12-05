@@ -672,8 +672,36 @@ def cleanup(state: dict, hosts: dict[str, H.Host], log=print) -> None:
             log(f"!!! {e}")
 
 
+def lock_dispatcher():
+    """Hold the dispatcher lock for the life of the process, or raise: two dispatchers
+    would start the same jobs and rented hosts twice. The lock is the operating system's
+    (released when the process ends, however it ends)."""
+    path = grid_dir() / "grid.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(path, "a+")
+    try:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.seek(0)
+        other = f.read().strip()
+        f.close()
+        raise H.HostError(f"another `omega grid run` is running (pid {other or '?'}); "
+                          "stop it first")
+    f.seek(0)
+    f.truncate()
+    f.write(str(os.getpid()))
+    f.flush()
+    return f
+
+
 def run_loop(every_minutes: float, once: bool, log=print) -> int:
     import signal
+    lock = lock_dispatcher()  # noqa: F841 - held until the process ends
 
     def as_exit(signum, frame):
         raise SystemExit(128 + signum)
