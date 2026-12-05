@@ -681,6 +681,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "costs (needed when no terminal can ask, e.g. a background start)")
     gr.add_argument("--watch", type=float, nargs="?", const=60.0, metavar="SECONDS",
                     help="status: redraw every SECONDS (default 60) until Ctrl-C")
+    gr.add_argument("--all", action="store_true",
+                    help="status: list every waiting model (default: the 10 largest)")
     gr.add_argument("--no-live", action="store_true",
                     help="status: do not ask the hosts for the running runs' progress")
     gr.add_argument("--bench-args", default="",

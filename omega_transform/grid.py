@@ -937,8 +937,9 @@ def main(a) -> int:
         elif a.action == "status":
             from . import gridstatus
             if a.watch:
-                return gridstatus.watch(a.watch, live=not a.no_live)
-            print(gridstatus.report(load_state(), H.load_hosts(), live=not a.no_live))
+                return gridstatus.watch(a.watch, live=not a.no_live, all_models=a.all)
+            print(gridstatus.report(load_state(), H.load_hosts(), live=not a.no_live,
+                                    colour=gridstatus.use_colour(), all_models=a.all))
         elif a.action == "add":
             load_state()  # a grid must exist
             if not a.models:

@@ -126,7 +126,7 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 Run the benchmark on every configured host, each model once: free hosts first, rented ones for what nothing else runs.
 
 ```text
-omega grid [-h] [--models MODELS [MODELS ...]] [--host HOST] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--skip-cost-confirmation] [--watch [SECONDS]] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,clear,code,stop}
+omega grid [-h] [--models MODELS [MODELS ...]] [--host HOST] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--skip-cost-confirmation] [--watch [SECONDS]] [--all] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,clear,code,stop}
 ```
 
 | Argument | Meaning |
@@ -147,6 +147,7 @@ omega grid [-h] [--models MODELS [MODELS ...]] [--host HOST] [--size-gb SIZE_GB]
 | `--once` | run: one pass only |
 | `--skip-cost-confirmation` | run: use the rented hosts without asking for approval of their costs (needed when no terminal can ask, e.g. a background start) |
 | `--watch` | status: redraw every SECONDS (default 60) until Ctrl-C |
+| `--all` | status: list every waiting model (default: the 10 largest) |
 | `--no-live` | status: do not ask the hosts for the running runs' progress |
 | `--bench-args` | init: further `omega bench` options, as one string ("--think") Default: ``. |
 
@@ -155,8 +156,12 @@ omega grid [-h] [--models MODELS [MODELS ...]] [--host HOST] [--size-gb SIZE_GB]
 What this machine can take on now (JSON; used by the grid on each host).
 
 ```text
-omega probe [-h]
+omega probe [-h] [--models-dir MODELS_DIR]
 ```
+
+| Argument | Meaning |
+|---|---|
+| `--models-dir` | where Ollama keeps its models: report its free space |
 
 ## `host`
 

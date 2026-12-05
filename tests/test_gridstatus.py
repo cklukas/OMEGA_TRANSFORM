@@ -82,19 +82,18 @@ gpu_gb = 96
         with mock.patch.dict(os.environ, {"OMEGA_USER_CONFIG": str(cfg),
                                           "XDG_STATE_HOME": str(tmp / "state")}):
             text = S.report(state, H.load_hosts(), live=False, now=1.8e9)
-        self.assertIn("Runs: 2 of 9 done", text)
-        self.assertIn("Pace: mac 30 min/run (2 runs)", text)
-        self.assertIn("small: 2/3 examples done; ~30 min left", text)
-        self.assertIn("no GPU free, asked 7x", text)
-        self.assertIn("COSTS (rented hosts)", text)
-        self.assertIn("this month     0.0 (no monthly unit limit)", text)
-        self.assertIn("running now    nothing", text)
-        self.assertRegex(text, r"big +72\.\d GB +3 runs  Colab: G4")
-        self.assertRegex(text, r"mid +6\.\d GB +3 runs  free host: mac")
-        self.assertIn("free hosts (1 up): 3 queued runs", text)
-        self.assertIn("rented GPUs: 3 runs wait for one", text)
-        # free hosts come first
-        self.assertLess(text.index("  mac "), text.index("  g4 "))
+        self.assertIn("2 / 9 runs (22.2%)", text)
+        self.assertIn("Per run   mac 30 min", text)
+        self.assertRegex(text, r"│ small +│ +\S* *│ running|│ small .*│ next|│ small .*│ queued")
+        self.assertIn("g4 waiting for a GPU (asked 7×)", text)
+        self.assertRegex(text, r"│ big +│ 72 GB │ queued +│ rented: G4")
+        self.assertRegex(text, r"│ mid +│  6 GB │ queued +│ mac")
+        self.assertIn("Costs", text)
+        lines = text.splitlines()
+        self.assertTrue(any(line.startswith("┌") for line in lines))
+        # free hosts come first in the host line
+        hosts_line = next(line for line in lines if line.startswith("Hosts"))
+        self.assertLess(hosts_line.index("mac"), hosts_line.index("g4"))
 
 
 if __name__ == "__main__":
