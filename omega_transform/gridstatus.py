@@ -253,6 +253,33 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
             if h.free:
                 free_work += job_eta
 
+    # -- what rented hosts may still spend (omega_transform.spending)
+    rented_all = [h for h in hosts.values() if not h.free]
+    if rented_all:
+        from . import spending
+        try:
+            policy = spending.load_policy()
+            colab = next((h for h in rented_all if h.backend == "colab"), None)
+            usage = spending.colab_usage(colab) if (colab and live) else None
+            units, hrs = spending.month_use(rented_all, now)
+            r = spending.room(policy, rented_all, usage, now) if usage or policy.accept_empty \
+                else None
+            line = "COSTS  "
+            if usage:
+                line += f"balance {usage['balance']:.1f} (now {usage['rate']:g}/h), "
+            line += ("reserve: none (-1)" if policy.accept_empty else
+                     f"reserve {policy.reserve:g}")
+            line += f", used this month {units:.1f}"
+            if policy.max_units_per_month is not None:
+                line += f" of {policy.max_units_per_month:g}"
+            line += f" ({hrs:.1f} h)"
+            if r is not None and r.units is not None:
+                line += f"; may still use about {r.units:.0f}"
+            out.append("")
+            out.append(line)
+        except H.HostError as e:
+            out.append(f"COSTS  {e}")
+
     # -- the queue
     measured = G.measured_need(state)
     sizes = dict(state.get("sizes", {}))

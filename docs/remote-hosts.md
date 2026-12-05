@@ -133,6 +133,54 @@ generates fewer tokens per second than it would alone. Examples that score progr
 by their measured speed (the C++ examples) also get noisier timings. Each result
 records how many lanes ran when it started (`machine.parallel_runs`).
 
+## Costs and approval
+
+What rented hosts may spend is set in the `[rented]` table of your configuration:
+
+```toml
+[rented]
+reserve = 0                    # units of the account balance the grid never touches
+max_units_per_month = 3000     # what the grid may use per calendar month
+# max_hours_per_month = 300    # rented hours per calendar month, in addition
+```
+
+- **The balance** is read from the provider (`colab usage`) whenever a rented
+  host is about to be used.
+- **The estimate**: what a run costs is its expected duration on that kind of
+  host (measured from this grid's results, per model where known; 60 minutes
+  before any data) times the provider's current hourly rate (or the host's
+  `cost_per_hour`).
+- **`reserve` of 0 or more**: a rented host is started only when its setup and
+  one run of each of its models fit between the balance and the reserve and
+  within the monthly limits; a running job starts no new runs once its run in
+  progress, with a margin, would no longer fit (it finishes, then the host
+  stops). With 0, the grid never runs the balance empty.
+- **`reserve = -1`**: no estimate. Runs may use the balance up; the provider then
+  stops them, and no host starts until the balance is positive again. The
+  monthly limits still apply.
+- **The monthly limits** count this grid's rented sessions in the current
+  calendar month (from the hosts' ledgers, with the provider's measured rate)
+  and start at 0 on the 1st.
+- `max_hours` per host still ends a single session, and a host's own `budget`
+  caps it on its own.
+
+**Approval.** Before `grid run` uses rented hosts, it shows a warning, waits 10
+seconds, and then shows what may be spent: the hosts and their rates, the
+current balance, the reserve, the monthly limits and what of them is used, the
+most that can still be used this month, and what happens when a new month
+starts. It asks `Confirm usage [y/N]`; Enter alone means no, and the grid does
+not start. Without a terminal (a background start) it does not start either,
+unless `--skip-cost-confirmation` is given, which approves the costs without
+asking. A decline also stops the rented hosts that still run a job of
+the grid (after copying their results), so none goes on costing unattended. Every decision (approved, declined, not asked, skipped by the option) is
+appended with the time, the user, the command, the chain of processes that
+started it (`1234 python3 <- 1200 zsh <- 1100 Terminal <- 1 launchd`: a terminal,
+a script, a scheduler or an assistant) and the full text shown to
+`~/.local/state/omega/colab_approvals.log`, so it can be checked later.
+
+`grid status` shows a COSTS line: the balance, the reserve, what was used this
+month and about how much may still be used.
+
 ## Google Colab
 
 You need a Colab plan with compute units. Which GPUs it can use and what an hour

@@ -353,9 +353,30 @@ class Launcher:
 
 class Dispatcher:
     def __init__(self, state: dict, hosts: dict[str, H.Host], log=print, now=time.time,
-                 launcher: Launcher | None = None):
+                 launcher: Launcher | None = None, policy=None):
+        from . import spending
         self.state, self.hosts, self.log, self.now = state, hosts, log, now
         self.launcher = launcher or Launcher(sync=True)
+        self.policy = policy if policy is not None else spending.load_policy()
+        self._pace = None
+
+    # -- spending (omega_transform.spending)
+    def rented_hosts(self) -> list[H.Host]:
+        return [h for h in self.hosts.values() if not h.free]
+
+    def usage(self, host: H.Host) -> dict | None:
+        from . import spending
+        return spending.colab_usage(host) if host.backend == "colab" else None
+
+    def run_minutes(self, host: H.Host, models: list[str]) -> float:
+        """Estimated minutes of one run on ``host`` for the slowest of ``models``."""
+        from . import gridstatus, spending
+        if self._pace is None:
+            self._pace = gridstatus.Pace(gridstatus.grid_results(self.state))
+        known = [self._pace.by_model.get((host.label, m)) or self._pace.by_host.get(host.label)
+                 for m in models]
+        mins = [sum(k) / len(k) for k in known if k]
+        return max(mins) if mins else spending.DEFAULT_RUN_MINUTES
 
     # -- helpers
     def hstate(self, name: str) -> dict:
@@ -491,11 +512,24 @@ class Dispatcher:
         hour past ``max_hours`` it is stopped whatever runs."""
         if host.free:
             return
+        from . import spending
         started = H.session_open(host) or info["started"]
         hours = (self.now() - started) / 3600
-        if not info.get("stopping") and (H.over_budget(host) or (
-                host.max_hours is not None and hours >= host.max_hours)):
-            self.log(f"{host.name}: budget or max_hours reached: no new runs in {job}")
+        usage = self.usage(host)
+        rate = spending.rate_of(host, usage)
+        if rate and rate != host.cost_per_hour:
+            H.set_session_rate(host, rate)  # the provider's measured rate, for the month count
+        why = None
+        if H.over_budget(host):
+            why = "its own budget is spent"
+        elif host.max_hours is not None and hours >= host.max_hours:
+            why = f"max_hours ({host.max_hours:g} h) reached"
+        else:
+            why = spending.must_wind_down(self.policy, self.rented_hosts(), usage, host,
+                                          self.run_minutes(host, info["models"]),
+                                          now=self.now())
+        if why and not info.get("stopping"):
+            self.log(f"{host.name}: {why}: no new runs in {job}; the run in progress finishes")
             H.stop_job(host, job)
             info["stopping"] = True
         if host.max_hours is not None and hours >= host.max_hours + 1:
@@ -621,6 +655,15 @@ class Dispatcher:
             bundle = fitting(host, orphans)
             if not bundle:
                 continue
+            from . import spending
+            ok, why = spending.may_start(self.policy, self.rented_hosts(), self.usage(host),
+                                         host, self.run_minutes(host, bundle), now=now)
+            if not ok:
+                if hs.get("held") != why:
+                    self.log(f"{host.name}: not asked for: {why}")
+                hs["held"] = why
+                continue
+            hs.pop("held", None)
             self.log(f"{host.name}: asking for it, for {len(bundle)} model(s) no free host "
                      f"can run: {', '.join(bundle)}")
             self.launcher.submit(host.name, lambda h=host: self.launch(h))
@@ -790,9 +833,27 @@ def lock_dispatcher():
     return f
 
 
-def run_loop(every_minutes: float, once: bool, log=print) -> int:
+def run_loop(every_minutes: float, once: bool, log=print, skip_confirmation: bool = False,
+             confirm=None) -> int:
     import signal
+    from . import spending
     lock = lock_dispatcher()  # noqa: F841 - held until the process ends
+    state = load_state()
+    rented = [h for n, h in H.load_hosts().items() if n in state["hosts"] and not h.free]
+    ask = confirm or spending.confirm
+    if rented and not ask(spending.load_policy(), rented, skip_confirmation):
+        # Not approved: no rented host may go on costing unattended either.
+        hosts = {h.name: h for h in rented}
+        d = Dispatcher(state, hosts, log=log)
+        for job, info in d.running():
+            if info["host"] in hosts:
+                log(f"{info['host']}: costs not approved: copying the results of {job} and "
+                    "stopping the host")
+                d.collect(job, info)
+                info.update(state="ended", ended=time.time(), how="costs not approved")
+                d.safe_down(hosts[info["host"]])
+        save_state(state)
+        return 3
 
     def as_exit(signum, frame):
         raise SystemExit(128 + signum)
@@ -857,7 +918,8 @@ def main(a) -> int:
                          Path(a.results), a.bench_args or [], force=a.force)
             print(status_text(state, H.load_hosts()))
         elif a.action == "run":
-            return run_loop(a.every_minutes, a.once, log=log)
+            return run_loop(a.every_minutes, a.once, log=log,
+                            skip_confirmation=a.skip_cost_confirmation)
         elif a.action == "status":
             from . import gridstatus
             if a.watch:

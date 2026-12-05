@@ -676,6 +676,9 @@ def build_parser() -> argparse.ArgumentParser:
     gr.add_argument("--force", action="store_true", help="init: replace a grid that has jobs")
     gr.add_argument("--every-minutes", type=float, default=5.0, help="run: pause between passes")
     gr.add_argument("--once", action="store_true", help="run: one pass only")
+    gr.add_argument("--skip-cost-confirmation", action="store_true",
+                    help="run: use the rented hosts without asking for approval of their "
+                         "costs (needed when no terminal can ask, e.g. a background start)")
     gr.add_argument("--watch", type=float, nargs="?", const=60.0, metavar="SECONDS",
                     help="status: redraw every SECONDS (default 60) until Ctrl-C")
     gr.add_argument("--no-live", action="store_true",

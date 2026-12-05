@@ -215,13 +215,26 @@ def session_open(host: Host) -> float | None:
                 None)
 
 
+def set_session_rate(host: Host, rate: float) -> None:
+    """Record the provider's measured hourly rate on the open session."""
+    data = read_ledger(host)
+    for sess in data["sessions"]:
+        if sess.get("end") is None and sess.get("rate") != rate:
+            sess["rate"] = rate
+            write_ledger(host, data)
+            return
+
+
 def hours_used(host: Host, now: float | None = None) -> float:
     now = time.time() if now is None else now
     return sum(((s.get("end") or now) - s["start"]) / 3600 for s in read_ledger(host)["sessions"])
 
 
 def spent(host: Host, now: float | None = None) -> float:
-    return hours_used(host, now) * host.cost_per_hour
+    """Units used by the host's sessions: hours times the measured rate where known."""
+    now = time.time() if now is None else now
+    return sum(((s.get("end") or now) - s["start"]) / 3600 * (s.get("rate") or host.cost_per_hour)
+               for s in read_ledger(host)["sessions"])
 
 
 def over_budget(host: Host, now: float | None = None) -> bool:

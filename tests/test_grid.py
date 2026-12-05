@@ -114,6 +114,11 @@ gpu_gb = 96
         p = mock.patch.object(H, "over_budget", lambda host, now=None: False)
         p.start()
         self.addCleanup(p.stop)
+        from omega_transform import spending
+        self.usage = {"balance": 1000.0, "rate": 0.0, "assignments": 0}
+        p = mock.patch.object(spending, "colab_usage", lambda host, fresh=False: self.usage)
+        p.start()
+        self.addCleanup(p.stop)
         self.now = 1_000_000.0
         self.lines = []
         self.state = {"created": "t", "repo": str(self.tmp), "commit": "abc",
@@ -235,6 +240,39 @@ gpu_gb = 96
         grid.apply_requests(self.state, [{"clear": {"host": "g4"}}], log=lambda s: None)
         self.assertNotIn("broken", self.state["hosts"]["g4"])
 
+    def test_no_request_when_the_balance_would_not_last(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["big"]
+        self.usage["balance"] = 5.0  # g4: 10 units/h, setup + a 60-minute run need 12.5
+        self.dispatcher().tick()
+        self.assertEqual(w.ups, [])
+        self.assertIn("units needed", self.state["hosts"]["g4"]["held"])
+        self.usage["balance"] = 500.0
+        self.now += 600
+        self.dispatcher().tick()
+        self.assertEqual(w.ups, ["g4"])
+
+    def test_a_running_job_winds_down_before_the_balance_runs_out(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["big"]
+        self.dispatcher().tick()
+        job = self.job_of("big")
+        stopped = []
+        with mock.patch.object(H, "stop_job", lambda host, j: stopped.append(j)):
+            self.usage["balance"] = 100.0
+            self.now += 600
+            self.dispatcher().tick()
+            self.assertEqual(stopped, [])
+            self.usage["balance"] = 10.0  # a run (60 min x 1.25 at 10/h) needs 12.5
+            self.now += 600
+            self.dispatcher().tick()
+        self.assertEqual(stopped, [job])
+        self.assertTrue(self.state["jobs"][job]["stopping"])
+
     def test_a_rented_host_is_stopped_when_its_job_ends(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {})
@@ -316,6 +354,24 @@ class LockTest(unittest.TestCase):
                                env={**os.environ, "XDG_STATE_HOME": d})
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("another `omega grid run` is running", p.stderr)
+
+
+class DeclineTest(GridTest):
+    def test_declined_costs_stop_running_rented_hosts(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["big"]
+        self.dispatcher().tick()
+        job = self.job_of("big")
+        grid.save_state(self.state)
+        with mock.patch.object(grid, "lock_dispatcher", lambda: None):
+            code = grid.run_loop(1, once=True, log=self.lines.append,
+                                 confirm=lambda *a, **k: False)
+        self.assertEqual(code, 3)
+        state = grid.load_state()
+        self.assertEqual(state["jobs"][job]["how"], "costs not approved")
+        self.assertEqual(w.downs, ["g4"])
 
 
 class RequestTest(unittest.TestCase):
