@@ -683,6 +683,7 @@ def main(a) -> int:
         if a.action == "status":
             status(host)
         elif a.action == "probe":
+            upload_code(host, Path(a.repo).resolve())
             print(json.dumps(probe(host), indent=1))
         elif a.action == "up":
             up(host)
