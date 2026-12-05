@@ -123,7 +123,7 @@ class ColabTest(HostTestCase):
     def test_down_confirms_the_session_is_gone_and_closes_the_ledger(self):
         h = hosts.load_host("g4")
         hosts.open_session(h, now=0)
-        self.listed.write_text("omega-test  G4  RUNNING\n")
+        self.listed.write_text("[omega-test] https://x | Hardware: G4 | Shape: Standard | Variant: GPU\n")
         hosts.down(h, log=lambda s: None)
         self.assertIn("stop -s omega-test", self.called())
         self.assertIsNotNone(hosts.read_ledger(h)["sessions"][0]["end"])
@@ -132,7 +132,7 @@ class ColabTest(HostTestCase):
         h = hosts.load_host("g4")
         hosts.open_session(h, now=0)
         self.colab.write_text(f"#!/bin/sh\necho \"$@\" >> {self.calls}\n"
-                              f"[ \"$1\" = sessions ] && echo 'omega-test G4 RUNNING'\nexit 0\n")
+                              f"[ \"$1\" = sessions ] && echo '[omega-test] https://x | Hardware: G4 | Variant: GPU'\nexit 0\n")
         with mock.patch.object(hosts.time, "sleep"), \
                 self.assertRaisesRegex(hosts.HostError, "STILL RUN"):
             hosts.down(h, log=lambda s: None)
@@ -146,6 +146,16 @@ class ColabTest(HostTestCase):
             hosts.remote(h, "true")
         self.assertFalse(any(c.args[0][0] == "ssh" for c in run.call_args_list))
         self.assertEqual(hosts.remote_state(h), "gone")
+
+    def test_sessions_are_matched_by_their_bracketed_name(self):
+        h = hosts.load_host("g4")
+        self.listed.write_text("[omega-test2] https://y | Hardware: L4 | Variant: GPU\n")
+        self.assertFalse(hosts.colab_session_alive(h))
+        self.listed.write_text("[?] https://z | Hardware: G4 | Variant: GPU\n")
+        self.assertFalse(hosts.colab_session_alive(h))
+        self.assertTrue(hosts.colab_session_alive(h, orphans=True))
+        self.listed.write_text("[omega-test] https://x | Hardware: G4 | Variant: GPU\n")
+        self.assertTrue(hosts.colab_session_alive(h))
 
     def test_a_failed_setup_stops_the_host(self):
         h = hosts.load_host("g4")

@@ -412,14 +412,18 @@ def stop_run(host: Host) -> None:
     remote(host, f"mkdir -p {REMOTE_OUT} && touch {STOP_FILE}", check=False)
 
 
-def colab_session_alive(host: Host) -> bool | None:
-    """Whether Colab still lists the session: True, False, or None (cannot tell)."""
+def colab_session_alive(host: Host, orphans: bool = False) -> bool | None:
+    """Whether Colab still lists the session: True, False, or None (cannot tell).
+
+    ``colab sessions`` prints one line per runtime, ``[NAME] ENDPOINT | Hardware: ...``,
+    with ``[?]`` for a runtime the command line has no local name for. ``orphans``
+    counts those too: after a stop, any unnamed runtime may still be ours."""
     session = host.options.get("session", host.name)
     p = subprocess.run([colab_bin(host), "sessions"], capture_output=True, text=True)
     if p.returncode != 0:
         return None
-    return any(session in line.split() or f" {session} " in f" {line} "
-               for line in p.stdout.splitlines())
+    names = [f"[{session}] "] + (["[?] "] if orphans else [])
+    return any(line.strip().startswith(n) for line in p.stdout.splitlines() for n in names)
 
 
 def down(host: Host, log=print, tries: int = 3) -> None:
@@ -432,7 +436,7 @@ def down(host: Host, log=print, tries: int = 3) -> None:
         p = subprocess.run([colab_bin(host), "stop", "-s", session], capture_output=True,
                            text=True)
         log((p.stdout + p.stderr).strip() or f"colab stop -s {session}")
-        alive = colab_session_alive(host)
+        alive = colab_session_alive(host, orphans=True)
         if alive is False:
             close_session(host)
             (state_dir() / f"{host.name}.known_hosts").unlink(missing_ok=True)
