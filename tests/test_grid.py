@@ -34,7 +34,7 @@ class FakeWorld:
             raise H.HostError(str(p))
         return p
 
-    def start_job(self, host, job, models, examples, args, log=print):
+    def start_job(self, host, job, models, examples, args, log=print, sizes=None):
         self.jobs[job] = "running"
         self.started.append((host.name, list(models)))
 
