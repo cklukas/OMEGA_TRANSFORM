@@ -1,0 +1,388 @@
+{
+ "schema": 5,
+ "example": "feature_engineering",
+ "model": "gemma4:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "7.5B",
+ "started": "2026-12-05T04:41:43",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 37.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.942,
+ "improvement": 1.5120385232744782,
+ "llm_calls": 160,
+ "mean_llm_seconds": 13.2,
+ "attempts": 160,
+ "ok": 136,
+ "statuses": {
+  "ok": 136,
+  "duplicate": 11,
+  "invalid": 12,
+  "edit_error": 1
+ },
+ "sweeps": 9,
+ "sweep_variants": 61,
+ "improvements": 14,
+ "minutes_to_best": 26.14,
+ "best_idea": "Replace the simple sign indicators for relative ordering features with pairwise products of signs to capture more complex quadrant/interaction patterns among $x_1, x_2, x_6$, as suggested by previous ",
+ "progress": [
+  [
+   0.0,
+   0.623
+  ],
+  [
+   0.14,
+   0.714
+  ],
+  [
+   0.52,
+   0.726
+  ],
+  [
+   0.57,
+   0.727
+  ],
+  [
+   0.71,
+   0.738
+  ],
+  [
+   0.83,
+   0.801
+  ],
+  [
+   5.77,
+   0.877
+  ],
+  [
+   6.3,
+   0.881
+  ],
+  [
+   10.98,
+   0.884
+  ],
+  [
+   12.29,
+   0.885
+  ],
+  [
+   13.99,
+   0.888
+  ],
+  [
+   21.54,
+   0.939
+  ],
+  [
+   22.55,
+   0.94
+  ],
+  [
+   25.6,
+   0.941
+  ],
+  [
+   26.14,
+   0.942
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.14,
+   "score": 0.714,
+   "model": "gemma4:latest",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Apply logarithmic transformation to the right-skewed input $x_3$ and introduce pairwise products of pairs of inputs to capture potential non-linear interactions."
+  },
+  {
+   "minutes": 1.44,
+   "score": 0.792,
+   "model": "gemma4:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace some high-order pairwise products with squared terms for $x_3, x_4, x_5$ as suggested by leaderboards, since they are inputs with known non-linear characteristics, to better capture potential quadratic relationships."
+  },
+  {
+   "minutes": 5.77,
+   "score": 0.877,
+   "model": "gemma4:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the dense set of pairwise product features with features capturing the structure of the inputs, specifically using quadrant/sign features for the standard-normal-like inputs ($x_1, x_2, x_6$) and targeted interactions with the skewed input ($x_3$), aiming for a more principled feature space representation."
+  },
+  {
+   "minutes": 8.81,
+   "score": 0.877,
+   "model": "gemma4:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add cross-interaction features between the bounded uniform inputs ($x_4, x_5$) and the log-transformed skewed input ($\\log(x_3)$) using sign indicators, as suggested by promising directions to capture interaction between skewness and uniformity."
+  },
+  {
+   "minutes": 21.54,
+   "score": 0.939,
+   "model": "gemma4:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace raw inputs $x_1, x_2, x_6$ with sign indicators, and systematically introduce three indicator features for $x_3$ based on defined thresholds to capture non-linear structure in the skewed variable."
+  },
+  {
+   "minutes": 22.55,
+   "score": 0.94,
+   "model": "gemma4:latest",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Introduce features capturing the relative positioning between the standard-normal-like inputs ($x_1, x_2, x_6$) to capture more complex relationships that linear separation might exploit better than just their signs."
+  },
+  {
+   "minutes": 26.14,
+   "score": 0.942,
+   "model": "gemma4:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the simple sign indicators for relative ordering features with pairwise products of signs to capture more complex quadrant/interaction patterns among $x_1, x_2, x_6$, as suggested by previous high-scoring attempts."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,16 +10,50 @@\n \n # OMEGA-BLOCK-START\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n+    x1, x2, x3, x4, x5, x6 = row\n+    \n+    # Helper function for sign\n+    def sgn(z):\n+        if z > 0: return 1.0\n+        if z < 0: return -1.0\n+        return 0.0\n \n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    # Define thresholds for x3 (lognormal-like)\n+    T1 = 1.0\n+    T2 = 20.0\n+    \n+    # Sign indicators for standard-normal-like inputs (x1, x2, x6)\n+    features = [\n+        sgn(x1),\n+        sgn(x2),\n+        sgn(x6)\n+    ]\n+    \n+    log_x3 = math.log(x3)\n+    \n+    # Log transform of x3\n+    features.append(log_x3)\n+    \n+    # Indicator features for x3 (binning)\n+    features.append(1.0 if x3 <= T1 else 0.0) # x3 <= T1\n+    features.append(1.0 if T1 < x3 <= T2 else 0.0) # T1 < x3 <= T2\n+    features.append(1.0 if x3 > T2 else 0.0) # x3 > T2\n+    \n+    # Squared terms for bounded uniform inputs\n+    features.append(x4 * x4)\n+    features.append(x5 * x5)\n+    \n+    # Key interaction terms based on log(x3)\n+    features.append(sgn(log_x3 * x4))\n+    features.append(sgn(log_x3 * x5))\n+    \n+    # Cross interaction between signed inputs\n+    features.append(sgn(x1 * x2))\n+    \n+    # New relative ordering features using sign products\n+    features.append(sgn(x1 * x2)) # Already present, but adding related ones\n+    features.append(sgn(x1 * x6))\n+    features.append(sgn(x2 * x6))\n+    \n+    return features\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 15,
+  "test_correct": "1111111111111111111111011111111101111111111111111001111111111111111101111111111111111011111111111011101111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111101011111110111111101110111111111011111111011111111111111111111111111111111111011111111011111111111111111111110101111111111111111111110111111110111111111111111111111011111111111111111111110111011111111110111111111111111111011111111111101110111111111111111111111011111111111111111111111111111111111101111111111111011111111111101111111111111111111011111111111111111111111111111101111111111111111111111111111111111111111111111111111111111110100111111101111111101111111111101111111011111111111111111111101111111111101011111111111111111011111010111111111111111101111111111111111111110111111111111111111111111111111111111111110111111111111011111111111111110111111111111111111111111111111011011111111001111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 8.4,
+ "p90_call_seconds": 29.2,
+ "prompt_tokens_per_s": 2056.3,
+ "gen_tokens_per_s": 87.2,
+ "mean_prompt_tokens": 4755,
+ "mean_gen_tokens": 759,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 43,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 2.55,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.15,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 5.77,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 8.67,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 10.98,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 16.45,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.11,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.54,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.02,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.6,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 28.2,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.13,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 33.5,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

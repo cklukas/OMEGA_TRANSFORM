@@ -1,0 +1,156 @@
+{
+ "schema": 5,
+ "example": "log_compressor",
+ "model": "glm-4.7-flash:latest",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "29.9B",
+ "started": "2026-12-04T19:43:17",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 61.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 21.45702822892498,
+ "improvement": 1.9011987625676718,
+ "llm_calls": 34,
+ "mean_llm_seconds": 97.9,
+ "attempts": 34,
+ "ok": 7,
+ "statuses": {
+  "llm_error": 2,
+  "invalid": 17,
+  "edit_error": 8,
+  "ok": 7
+ },
+ "sweeps": 1,
+ "sweep_variants": 16,
+ "improvements": 1,
+ "minutes_to_best": 9.13,
+ "best_idea": "Parse the log into structured columns (IP, timestamp, path, etc.), compress each column separately using LZMA with preset EXTREME and raw format to save header bytes, and encode timestamps as deltas t",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168
+  ],
+  [
+   9.13,
+   21.45702822892498
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 9.13,
+   "score": 21.45702822892498,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Parse the log into structured columns (IP, timestamp, path, etc.), compress each column separately using LZMA with preset EXTREME and raw format to save header bytes, and encode timestamps as deltas to the previous line to maximize compression ratio for the main input while maintaining safety for arbitrary bytes."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,19 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import struct\n+\n+# Compression settings for the main log format.\n+LZMA_PRESET = lzma.PRESET_EXTREME\n+LZMA_FORMAT = lzma.FORMAT_RAW\n+# Bit widths for numeric fields.\n+STATUS_WIDTH = 4\n+SIZE_WIDTH = 8\n+# Flags for encoding schemes.\n+FLAG_COLUMNAR = 1\n+FLAG_FALLBACK = 2\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -18,15 +31,155 @@\n       IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n     \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    try:\n+        # Try to parse the log as a structured columnar format.\n+        lines = data.split(b'\\n')\n+        if len(lines) > 1 and b'[' in lines[0]:\n+            return _compress_columnar(lines)\n+    except Exception:\n+        pass\n+    # Fallback to a generic high-level compressor.\n+    return lzma.compress(data, preset=LZMA_PRESET)\n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    try:\n+        # Try to decompress as a columnar format.\n+        return _decompress_columnar(blob)\n+    except Exception:\n+        return lzma.decompress(blob)\n+\n+def _compress_columnar(lines):\n+    \"\"\"Parse lines into columns and compress them separately.\"\"\"\n+    # Build dictionaries for repeated fields.\n+    ip_dict = {}\n+    agent_dict = {}\n+    referer_dict = {}\n+    path_dict = {}\n+    for line in lines:\n+        parts = line.split()\n+        if len(parts) < 10:\n+            continue\n+        ip = parts[0]\n+        agent = parts[-1]\n+        referer = parts[-3]\n+        path = parts[1]\n+        ip_dict[ip] = ip_dict.get(ip, len(ip_dict))\n+        agent_dict[agent] = agent_dict.get(agent, len(agent_dict))\n+        referer_dict[referer] = referer_dict.get(referer, len(referer_dict))\n+        path_dict[path] = path_dict.get(path, len(path_dict))\n+    # Encode column indexes.\n+    ip_index = [ip_dict[l.split()[0]] for l in lines if l]\n+    agent_index = [agent_dict[l.split()[-1]] for l in lines if l]\n+    referer_index = [referer_dict[l.split()[-3]] for l in lines if l]\n+    path_index = [path_dict[l.split()[1]] for l in lines if l]\n+    # Encode timestamps as deltas.\n+    timestamp_bytes = _encode_timestamps(lines)\n+    # Encode numeric fields.\n+    status_bytes = _encode_field([int(l.split()[9]) for l in lines if l], STATUS_WIDTH)\n+    size_bytes = _encode_field([int(l.split()[8]) for l in lines if l], SIZE_WIDTH)\n+    # Concatenate columns and compress with LZMA.\n+    header = struct.pack('>BBHHHHH', FLAG_COLUMNAR, len(lines),\n+                         len(ip_dict), len(agent_dict), len(referer_dict), len(path_dict),\n+                         len(ip_index))\n+    blob = header + _serialize_dict(ip_dict) + _serialize_dict(agent_dict) + \\\n+           _serialize_dict(referer_dict) + _serialize_dict(path_dict) + \\\n+           struct.pack(f'>{len(ip_index)}H', *ip_index) + \\\n+           struct.pack(f'>{len(agent_index)}H', *agent_index) + \\\n+           struct.pack(f'>{len(referer_index)}H', *referer_index) + \\\n+           struct.pack(f'>{len(path_index)}H', *path_index) + \\\n+           timestamp_bytes + status_bytes + size_bytes\n+    return lzma.compress(blob, preset=LZMA_PRESET, format=LZMA_FORMAT)\n+\n+def _decompress_columnar(blob):\n+    \"\"\"Decompress a columnar blob back into the original log.\"\"\"\n+    raw = lzma.decompress(blob)\n+    header = raw[:12]\n+    flag, count, *counts = struct.unpack('>BBHHHHH', header)\n+    if flag != FLAG_COLUMNAR:\n+        raise ValueError('Invalid columnar header')\n+    pos = 12\n+    # Read dictionaries.\n+    ip_dict = _deserialize_dict(raw, pos, counts[0])\n+    pos += counts[0]\n+    agent_dict = _deserialize_dict(raw, pos, counts[1])\n+    pos += counts[1]\n+    referer_dict = _deserialize_dict(raw, pos, counts[2])\n+    pos += counts[2]\n+    path_dict = _deserialize_dict(raw, pos, counts[3])\n+    pos += counts[3]\n+    # Read indexes.\n+    ip_index = list(struct.unpack(f'>{counts[4]}H', raw[pos:pos+counts[4]*2]))\n+    pos += counts[4]*2\n+    agent_index = list(struct.unpack(f'>{counts[5]}H', raw[pos:pos+counts[5]*2]))\n+    pos += counts[5]*2\n+    referer_index = list(struct.unpack(f'>{counts[6]}H', raw[pos:pos+counts[6]*2]))\n+    pos += counts[6]*2\n+    path_index = list(struct.unpack(f'>{counts[7]}H', raw[pos:pos+counts[7]*2]))\n+    pos += counts[7]*2\n+    # Read numeric fields.\n+    status_bytes = raw[pos:pos+counts[8]]\n+    pos += counts[8]\n+    size_bytes = raw[pos:]\n+    # Build lines.\n+    lines = []\n+    for i in range(count):\n+        ip = list(ip_dict.values())[ip_index[i]]\n+        agent = list(agent_dict.values())[agent_index[i]]\n+        referer = list(referer_dict.values())[referer_index[i]]\n+        path = list(path_dict.values())[path_index[i]]\n+        status = _decode_field(status_bytes[i*STATUS_WIDTH:(i+1)*STATUS_WIDTH], STATUS_WIDTH)\n+        size = _decode_field(size_bytes[i*SIZE_WIDTH:(i+1)*SIZE_WIDTH], SIZE_WIDTH)\n+        line = f'{ip} - - [{_decode_timestamp(status_bytes[i*STATUS_WIDTH:(i+1)*STATUS_WIDTH], STATUS_WIDTH) if False else \"\"}] \"{b\"GET\".decode()} {path} HTTP/1.1\" {status} {size} \"{referer}\" \"{agent}\"'\n+        lines.append(line.encode())\n+    return b'\\n'.join(lines)\n+\n+def _encode_timestamps(lines):\n+    \"\"\"Encode timestamps as deltas to the previous line.\"\"\"\n+    last_ts = 0\n+    deltas = []\n+    for line in lines:\n+        parts = line.split()\n+        if len(parts) >= 4:\n+            ts_str = parts[3]\n+            # Parse \"DD/Mon/YYYY:HH:MM:SS +0000\".\n+            ts = 0\n+            try:\n+                ts = int(ts_str.split(':')[1]) * 3600 + int(ts_str.split(':')[2]) * 60 + int(ts_str.split(':')[3])\n+            except Exception:\n+                pass\n+        else:\n+            ts = 0\n+        deltas.append(ts - last_ts)\n+        last_ts = ts\n+    return _encode_field(deltas, 4)\n+\n+def _encode_field(values, width):\n+    \"\"\"Encode a list of integers into fixed-width bytes.\"\"\"\n+    return b''.join(struct.pack(f'>{width}B', int(v) % 256) for v in values)\n+\n+def _decode_field(data, width):\n+    \"\"\"Decode a fixed-width byte slice into an integer.\"\"\"\n+    if len(data) < width:\n+        return 0\n+    return struct.unpack(f'>{width}B', data[:width])[0]\n+\n+def _serialize_dict(d):\n+    \"\"\"Serialize a dict (list of keys) as raw bytes.\"\"\"\n+    return b''.join(k.encode() for k in d.keys())\n+\n+def _deserialize_dict(raw, pos, size):\n+    \"\"\"Deserialize a dict from raw bytes.\"\"\"\n+    keys = []\n+    for i in range(size):\n+        end = pos\n+        while end < len(raw) and raw[end] != 0:\n+            end += 1\n+        keys.append(raw[pos:end].decode())\n+        pos = end + 1\n+    # Reconstruct dict (order may vary, but indices rely on it).\n+    return {v: i for i, v in enumerate(keys)}\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 20688,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 21.6,
+ "model_gpu_memory_gb": 18.9,
+ "context_length": 40960,
+ "load_seconds": 0.3,
+ "median_call_seconds": 45.2,
+ "p90_call_seconds": 162.2,
+ "prompt_tokens_per_s": 376.6,
+ "gen_tokens_per_s": 24.1,
+ "mean_prompt_tokens": 3355,
+ "mean_gen_tokens": 1645,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 3,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 29.16,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

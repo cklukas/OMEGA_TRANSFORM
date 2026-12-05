@@ -10,12 +10,12 @@ Each country is represented by its best model in the [overall ranking](../benchm
 
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gemma4:12b-it-qat (no-think) | 2026-05-23 | Google | **100%** | – | 11 |
-| 2 | China | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 2025-07-28 | Alibaba (Qwen) | **96%** | −4% | 7 |
-| 3 | Japan | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | NII (LLM-jp) | **71%** | −29% | 2 |
-| 4 | India | frob/sarvam:30b (no-think) | 2026-03-03 | Sarvam AI | **49%** | −51% | 1 |
-| 5 | Russia | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | Yandex | **27%** | −73% | 1 |
-| 6 | Switzerland | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | Swiss AI Initiative | **1%** | −99% | 2 |
+| 1 | USA | gemma4:26b-a4b-it-qat (no-think) | 2026-03-11 | Google | **99%** | – | 11 |
+| 2 | China | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | – | Alibaba (Qwen) | **96%** | −3% | 7 |
+| 3 | Japan | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | NII (LLM-jp) | **61%** | −38% | 2 |
+| 4 | India | frob/sarvam:30b (no-think) | 2026-03-03 | Sarvam AI | **33%** | −67% | 1 |
+| 5 | Russia | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | Yandex | **30%** | −69% | 1 |
+| 6 | Switzerland | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2025-08-13 | Swiss AI Initiative | **26%** | −74% | 2 |
 
 ## Cloud models (OpenRouter)
 

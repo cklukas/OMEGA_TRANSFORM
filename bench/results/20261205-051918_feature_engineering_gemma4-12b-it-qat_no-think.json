@@ -1,0 +1,348 @@
+{
+ "schema": 5,
+ "example": "feature_engineering",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-05T05:19:18",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 61.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.906,
+ "improvement": 1.4542536115569824,
+ "llm_calls": 69,
+ "mean_llm_seconds": 50.8,
+ "attempts": 69,
+ "ok": 51,
+ "statuses": {
+  "ok": 51,
+  "invalid": 17,
+  "duplicate": 1
+ },
+ "sweeps": 9,
+ "sweep_variants": 121,
+ "improvements": 10,
+ "minutes_to_best": 56.98,
+ "best_idea": "Replace the current arbitrary interaction terms with high-performing sigmoid-based indicators and specific cross-products of log-transformed x3 and the polar features.",
+ "progress": [
+  [
+   0.0,
+   0.623
+  ],
+  [
+   0.27,
+   0.81
+  ],
+  [
+   4.3,
+   0.813
+  ],
+  [
+   5.77,
+   0.82
+  ],
+  [
+   7.88,
+   0.821
+  ],
+  [
+   8.72,
+   0.843
+  ],
+  [
+   12.07,
+   0.887
+  ],
+  [
+   40.82,
+   0.892
+  ],
+  [
+   53.01,
+   0.897
+  ],
+  [
+   54.71,
+   0.899
+  ],
+  [
+   56.98,
+   0.906
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.46,
+   "score": 0.727,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a logarithmic transformation for the right-skewed x3 and a squared term for x1 to capture nonlinear dependencies, as x3 is lognormal-like and x1/x2 are likely part of a circular/quadratic boundary."
+  },
+  {
+   "minutes": 1.42,
+   "score": 0.748,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Introduce multiple non-linear mappings including radial distances, sign-based indicators, and binning for the skewed x3 to capture complex boundaries that raw squares and logs might miss."
+  },
+  {
+   "minutes": 4.34,
+   "score": 0.725,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current binning for x3 is very coarse and uses hard boundaries; refining the bin boundaries and adding a smooth sigmoid-like transformation for x3 and x4/x5 to capture softer thresholds should improve the linear model's ability to represent the hidden nonlinearities."
+  },
+  {
+   "minutes": 4.34,
+   "score": 0.737,
+   "model": "gemma4:12b-it-qat",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned B1=1.5, B2=3.5, B3=4, S_X4=2 on top of: The current binning for x3 is very coarse and uses hard boundaries; refining the bin boundaries and adding a smooth sigmoid-like transformation for x3 and x4/x5 to capture softer thresholds should improve the linear model's ability to represent the hidde"
+  },
+  {
+   "minutes": 5.77,
+   "score": 0.799,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Introduce a more comprehensive set of interaction terms and squared features for the uniform variables x4 and x5, as they are likely part of a multi-dimensional boundary."
+  },
+  {
+   "minutes": 5.77,
+   "score": 0.82,
+   "model": "gemma4:12b-it-qat",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned T_X3=1.5, T_X4=1, S_X3=1, S_X4=2 on top of: Introduce a more comprehensive set of interaction terms and squared features for the uniform variables x4 and x5, as they are likely part of a multi-dimensional boundary."
+  },
+  {
+   "minutes": 6.64,
+   "score": 0.819,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add an interaction between the log-transformed x3 and the sign of x1 to capture joint dependencies between the skewed and normal variables."
+  },
+  {
+   "minutes": 20.23,
+   "score": 0.806,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the hard-coded binning for x3 with a smoother interaction between the log-transformed x3 and a radial feature of x4, x5, as the evaluator feedback suggests high weights for radial and interaction terms."
+  },
+  {
+   "minutes": 33.68,
+   "score": 0.887,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the less-useful `lx3*s1` and `lx3*r45` with `x2*r45` and `s1*s2` to capture interaction between the strong `x2` and `r45` features, and to incorporate quadrant-based sign interactions."
+  },
+  {
+   "minutes": 49.62,
+   "score": 0.89,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the existing feature set with a multi-resolution radial and angular decomposition of the (x4, x5) plane, as the evaluator feedback suggests \"hotspots\" or angular dependencies are key."
+  },
+  {
+   "minutes": 56.98,
+   "score": 0.906,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the current arbitrary interaction terms with high-performing sigmoid-based indicators and specific cross-products of log-transformed x3 and the polar features."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,20 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n+# Bin boundaries for x3 (log-space)\n+# B1, B2, B3 represent the upper edges of the bins\n+B1 = 1.5\n+B2 = 3.5\n+B3 = 4.0\n+# Threshold for sigmoid-like activation\n+T_X3 = 1.5\n+T_X4 = 1.0\n+# Slope for sigmoid-like activation\n+S_X3 = 1.0\n+S_X4 = 2.0\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -21,5 +35,39 @@\n \n     Current method: the raw inputs.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    # Log transform for skewed x3\n+    lx3 = math.log(x3) if x3 > 0 else -10\n+    \n+    # Polar coordinates for the x4-x5 plane (the most likely source of \"hotspots\")\n+    r45 = math.sqrt(x4**2 + x5**2)\n+    theta = math.atan2(x5, x4)\n+    \n+    # Optimized features based on previous successes\n+    # Using tuned sigmoid constants and specific interaction terms\n+    S_X3 = 8.388\n+    T_X3 = 0.217\n+    S_X4 = 7.154\n+    T_X4 = 0.637\n+\n+    f_x3 = 1 / (1 + math.exp(-S_X3 * (lx3 - T_X3)))\n+    f_x4 = 1 / (1 + math.exp(-S_X4 * (x4 - T_X4)))\n+\n+    fs = [\n+        x1, x2, x3, x4, x5, x6,\n+        lx3, r45, r45**2,\n+        math.sin(theta), math.cos(theta),\n+        math.sin(2*theta), math.cos(2*theta),\n+        f_x3, f_x4,\n+        x1*x2, x1*x6, x2*x6,\n+        x4*x5, x1*x4, x1*x5, x2*x4, x2*x5,\n+        x1*r45,\n+        (1 if x4 > 0 else -1) * (1 if x5 > 0 else -1),\n+        (1 if x1 > 0 else -1) * (1 if x2 > 0 else -1),\n+        lx3 * r45,\n+        lx3 * f_x3,\n+        (x1 + x2 + x6)\n+    ]\n+    \n+    return fs\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 29,
+  "test_correct": "0111111111111111011111011111111101111111111111111001111111111111111111111111111111111011111111111011111111011111111111111111110111111101111111111111111111011111111111111111111111011111111111011111011111110111111101111111111111011011111011111010110111111111111100111111111111111100011111011011111111111110101111111111111111111111111111110111111111111101111111011111111111111111111110110011111111110101111111111110111010111111111101100111111111111111111111011111111100011111111111111111111111111111111111111011111111111101111110111111111111110111111111111111111111111111110111111111111111111011111110111111111011111111111110111101110000111111101111011100111111111101111110010111111111111111111101111111011111011111111111111111011111111111111111111111101111010111111111111111111111111011111111111111111010111111111110111111111111111011101111111111011101111111111111011111111111011011111111001111111111111111111101111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 11.0,
+ "model_gpu_memory_gb": 11.0,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 29.4,
+ "p90_call_seconds": 56.0,
+ "prompt_tokens_per_s": 678.0,
+ "gen_tokens_per_s": 28.3,
+ "mean_prompt_tokens": 5046,
+ "mean_gen_tokens": 1157,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 4,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 20.23,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 40.82,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

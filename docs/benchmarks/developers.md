@@ -51,19 +51,19 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| Google | 5 | gemma4:12b-it-qat (no-think) | 2026-05-23 | **100%** | 96% | 100% |
-| OpenAI | 1 | gpt-oss:20b (no-think) | 2025-08-04 | **97%** | 97% | 97% |
-| Alibaba (Qwen) | 6 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 2025-07-28 | **96%** | 68% | 96% |
-| Z.ai | 1 | glm-4.7-flash:latest (no-think) | 2026-01-19 | **90%** | 90% | 90% |
-| Microsoft | 1 | richardyoung/frognano-4b-2609:latest (no-think) | 2026-09-17 | **83%** | 83% | 83% |
-| PrismML | 1 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **81%** | 81% | 81% |
-| Conway | 1 | underdog-saluki-27b:iq2-mix (no-think) | 2026-10-08 | **77%** | 77% | 77% |
-| NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | **71%** | 36% | 71% |
-| Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 2026-10-23 | **49%** | 49% | 49% |
-| Sarvam AI | 1 | frob/sarvam:30b (no-think) | 2026-03-03 | **49%** | 49% | 49% |
-| Yandex | 1 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | **27%** | 27% | 27% |
-| NVIDIA | 1 | nemotron-3-nano:4b (no-think) | 2026-03-07 | **23%** | 23% | 23% |
-| Swiss AI Initiative | 2 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | – | **1%** | 0% | 1% |
+| Google | 5 | gemma4:26b-a4b-it-qat (no-think) | 2026-03-11 | **99%** | 94% | 100% |
+| Alibaba (Qwen) | 6 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | – | **96%** | 70% | 95% |
+| OpenAI | 1 | gpt-oss:20b (no-think) | 2025-08-04 | **87%** | 87% | 87% |
+| Z.ai | 1 | glm-4.7-flash:latest (no-think) | 2026-01-19 | **82%** | 82% | 82% |
+| Microsoft | 1 | richardyoung/frognano-4b-2609:latest (no-think) | 2026-09-17 | **66%** | 66% | 66% |
+| Conway | 1 | underdog-saluki-27b:iq2-mix (no-think) | 2026-10-08 | **65%** | 65% | 65% |
+| PrismML | 1 | ternary-bonsai-2.5:27b-q2_0 (no-think) | – | **65%** | 65% | 65% |
+| NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | – | **61%** | 38% | 61% |
+| Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 2026-10-23 | **47%** | 47% | 47% |
+| NVIDIA | 1 | nemotron-3-nano:4b (no-think) | 2026-03-07 | **33%** | 33% | 33% |
+| Sarvam AI | 1 | frob/sarvam:30b (no-think) | 2026-03-03 | **33%** | 33% | 33% |
+| Yandex | 1 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 2025-03-28 | **30%** | 30% | 30% |
+| Swiss AI Initiative | 2 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 2025-08-13 | **26%** | 20% | 31% |
 
 ### Progress over time
 
@@ -71,33 +71,33 @@ Each developer's ranked models by release date (the original publication on Hugg
 
 | Developer | Size class | Released | Model | Parameters | Share |
 |---|---|---|---|--:|--:|
-| Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b (no-think) | 7.6B | 28% |
-| Alibaba (Qwen) | under 15B | 2026-02-27 | qwen3.5:latest (no-think) | 9.7B | 49% |
-| Alibaba (Qwen) | 15B and up | 2025-07-28 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 96% |
-| Alibaba (Qwen) | 15B and up | 2025-07-31 | qwen3-coder:30b (no-think) | 30.5B | 49% |
-| Alibaba (Qwen) | 15B and up | 2026-04-21 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 95% |
-| Conway | 15B and up | 2026-10-08 | underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 77% |
-| Google | under 15B | 2026-03-02 | gemma4:e2b (no-think) | 5.1B | 98% |
+| Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b (no-think) | 7.6B | 45% |
+| Alibaba (Qwen) | under 15B | 2026-02-27 | qwen3.5:latest (no-think) | 9.7B | 71% |
+| Alibaba (Qwen) | 15B and up | 2025-07-28 | qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 82% |
+| Alibaba (Qwen) | 15B and up | 2025-07-31 | qwen3-coder:30b (no-think) | 30.5B | 46% |
+| Alibaba (Qwen) | 15B and up | 2026-04-21 | qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 81% |
+| Conway | 15B and up | 2026-10-08 | underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 65% |
+| Google | under 15B | 2026-03-02 | gemma4:e2b (no-think) | 5.1B | 86% |
 | Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat (no-think) | 7.5B | 92% |
-| Google | under 15B | 2026-03-02 | gemma4:latest (no-think) | 8.1B | 90% |
-| Google | under 15B | 2026-05-23 | gemma4:12b-it-qat (no-think) | 11.9B | 100% |
-| Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat (no-think) | 25.2B | 98% |
-| Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 49% |
-| Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 83% |
-| NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 0% |
-| NVIDIA | under 15B | 2026-03-07 | nemotron-3-nano:4b (no-think) | 4B | 23% |
-| OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b (no-think) | 20.9B | 97% |
-| Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b (no-think) | 32.2B | 49% |
-| Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 0% |
-| Yandex | under 15B | 2025-03-28 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8B | 27% |
-| Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest (no-think) | 29.9B | 90% |
+| Google | under 15B | 2026-03-02 | gemma4:latest (no-think) | 8.1B | 95% |
+| Google | under 15B | 2026-05-23 | gemma4:12b-it-qat (no-think) | 11.9B | 97% |
+| Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat (no-think) | 25.2B | 99% |
+| Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 47% |
+| Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 66% |
+| NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 16% |
+| NVIDIA | under 15B | 2026-03-07 | nemotron-3-nano:4b (no-think) | 4B | 33% |
+| OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b (no-think) | 20.9B | 87% |
+| Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b (no-think) | 32.2B | 33% |
+| Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 26% |
+| Yandex | under 15B | 2025-03-28 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8B | 30% |
+| Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest (no-think) | 29.9B | 82% |
 
 ```mermaid
 xychart-beta
     title "Alibaba (Qwen), local, 15B and up: share by release date"
     x-axis ["qwen3:30b-a3b-instruct-2507 (2025-07)", "qwen3-coder:30b (2025-07)", "qwen3.6:27b-coding-mtp (2026-04)"]
     y-axis "% of the best gain" 0 --> 100
-    line [95.53, 49.1, 95.11]
+    line [81.62, 46.32, 81.34]
 ```
 
 ## Cloud models (OpenRouter)

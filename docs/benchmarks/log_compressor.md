@@ -4,9 +4,255 @@
 
 # log_compressor
 
-5 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Local models
+
+Ollama on this machine.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:e4b-it-qat (no-think) | 7.5B | 11.2861 | **26.8544** | ×2.38 | 68 | 24 | 16% | 2 | 8.3 | 28.8 | no progress |
+| qwen3.5:latest (no-think) | 9.0B | 11.2861 | **26.8544** | ×2.38 | 54 | 49 | 50% | 2 | 16.3 | 45.4 | no progress |
+| gemma4:latest (no-think) | 7.5B | 11.2861 | **26.8544** | ×2.38 | 70 | 18 | 20% | 3 | 8.0 | 22.0 | no progress |
+| gemma4:12b-it-qat (no-think) | 11.9B | 11.2861 | **26.8544** | ×2.38 | 40 | 83 | 38% | 2 | 16.0 | 61.4 | time limit |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 30.5B | 11.2861 | **26.8544** | ×2.38 | 50 | 69 | 34% | 2 | 27.3 | 61.3 | time limit |
+| gemma4:26b-a4b-it-qat (no-think) | 25.2B | 11.2861 | **26.8511** | ×2.38 | 53 | 67 | 51% | 4 | 54.3 | 61.3 | time limit |
+| gpt-oss:20b (no-think) | 20.9B | 11.2861 | **21.5518** | ×1.91 | 56 | 21 | 54% | 3 | 4.7 | 21.3 | no progress |
+| gemma4:e2b (no-think) | 4.6B | 11.2861 | **21.4570** | ×1.90 | 41 | 13 | 27% | 1 | 0.8 | 9.8 | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 11.2861 | **21.4570** | ×1.90 | 35 | 20 | 6% | 1 | 4.1 | 12.5 | no progress |
+| glm-4.7-flash:latest (no-think) | 29.9B | 11.2861 | **21.4570** | ×1.90 | 34 | 98 | 21% | 1 | 9.1 | 61.6 | time limit |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 11.2861 | **19.6626** | ×1.74 | 47 | 76 | 38% | 1 | 11.3 | 60.5 | time limit |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 11.2861 | **19.6626** | ×1.74 | 38 | 58 | 24% | 1 | 3.4 | 38.3 | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 11.2861 | **19.6617** | ×1.74 | 8 | 436 | 25% | 2 | 19.9 | 61.3 | time limit |
+| nemotron-3-nano:4b (no-think) | 4.0B | 11.2861 | **17.6320** | ×1.56 | 42 | 17 | 2% | 1 | 1.9 | 12.9 | no progress |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 11.2861 | **17.6320** | ×1.56 | 35 | 34 | 46% | 1 | 0.6 | 20.8 | no progress |
+| qwen2.5-coder:7b (no-think) | 7.6B | 11.2861 | **17.6320** | ×1.56 | 30 | 22 | 3% | 1 | 1.0 | 11.7 | no progress |
+| underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 11.2861 | **17.6320** | ×1.56 | 21 | 168 | 43% | 1 | 27.8 | 61.9 | time limit |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 32.1B | 11.2861 | **17.6320** | ×1.56 | 22 | 147 | 14% | 1 | 15.7 | 63.6 | time limit |
+| qwen3-coder:30b (no-think) | 30.5B | 11.2861 | **17.6313** | ×1.56 | 34 | 90 | 68% | 1 | 7.3 | 52.9 | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 11.2861 | **11.2861** | ×1.00 | 28 | 22 | 0% | 0 | - | 10.9 | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 11.2861 | **11.2861** | ×1.00 | 27 | 13 | 0% | 0 | - | 6.6 | no progress |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 11.2861 | **11.2861** | ×1.00 | 28 | 46 | 0% | 0 | - | 22.8 | no progress |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 11.2861 | **11.2861** | ×1.00 | 17 | 200 | 0% | 0 | - | 60.8 | time limit |
+| frob/sarvam:30b (no-think) | 32.2B | 11.2861 | **11.2861** | ×1.00 | 6 | 532 | 0% | 0 | - | 61.3 | time limit |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "log_compressor, local: best score"
+    x-axis ["gemma4:e4b-it-qat", "qwen3.5", "gemma4", "gemma4:12b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "gemma4:e2b", "apertus:8b-instruct-2509", "glm-4.7-flash", "LFM3-1.7B", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "nemotron-3-nano:4b", "frognano-4b-2609"]
+    y-axis "score" 0 --> 29.54
+    bar [26.85, 26.85, 26.85, 26.85, 26.85, 26.85, 21.55, 21.46, 21.46, 21.46, 19.66, 19.66, 19.66, 17.63, 17.63]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "log_compressor, local: valid answers (%)"
+    x-axis ["gemma4:e4b-it-qat", "qwen3.5", "gemma4", "gemma4:12b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "gemma4:e2b", "apertus:8b-instruct-2509", "glm-4.7-flash", "LFM3-1.7B", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "nemotron-3-nano:4b", "frognano-4b-2609"]
+    y-axis "% of answers" 0 --> 58.93
+    bar [16.18, 50, 20, 37.5, 34, 50.94, 53.57, 26.83, 5.714, 20.59, 38.3, 23.68, 25, 2.381, 45.71]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "log_compressor, local: seconds per LLM call"
+    x-axis ["gemma4:e4b-it-qat", "qwen3.5", "gemma4", "gemma4:12b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "gemma4:e2b", "apertus:8b-instruct-2509", "glm-4.7-flash", "LFM3-1.7B", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "nemotron-3-nano:4b", "frognano-4b-2609"]
+    y-axis "seconds" 0 --> 479.6
+    bar [24.3, 48.9, 17.7, 82.7, 68.9, 67.2, 21.2, 13, 19.9, 97.9, 76.2, 57.7, 436, 17.2, 34.3]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+### Inference speed and memory
+
+RAM is what Ollama reports for the loaded model (weights, context cache and buffers; on Apple silicon this is shared memory). Load is the time to bring the model into memory. Prompt and generation speeds are tokens per second over all calls of the run.
+
+| Model | Params | RAM GB | Load s | Prompt tok/s | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| gemma4:e2b (no-think) | 4.6B | 0.8 | 0 | 6179 | 110.8 | 6 | 29 | 1148 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 1.6 | 0 | 4431 | 104.3 | 56 | 193 | 8138 | 15 |
+| gemma4:latest (no-think) | 7.5B | 2.1 | 0 | 2155 | 76.0 | 9 | 43 | 1063 | 0 |
+| nemotron-3-nano:4b (no-think) | 4.0B | 3.9 | 0 | 1926 | 78.7 | 14 | 30 | 1067 | 1 |
+| gemma4:e4b-it-qat (no-think) | 7.5B | 4.8 | 0 | 2624 | 47.6 | 14 | 55 | 990 | 0 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 4.8 | 0 | 1806 | 59.1 | 22 | 77 | 1812 | 4 |
+| qwen2.5-coder:7b (no-think) | 7.6B | 6.6 | 0 | 1711 | 44.5 | 13 | 38 | 800 | 0 |
+| qwen3.5:latest (no-think) | 9.0B | 9.4 | 0 | 982 | 37.1 | 28 | 112 | 1402 | 2 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 10.2 | 0 | 1698 | 44.7 | 17 | 40 | 802 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 10.9 | 0 | 461 | 19.6 | 136 | 300 | 3741 | 0 |
+| gemma4:12b-it-qat (no-think) | 11.9B | 11.0 | 0 | 715 | 28.1 | 27 | 230 | 1045 | 7 |
+| underdog-saluki-27b:iq2-mix (no-think) | 26.9B | 11.2 | 0 | 423 | 16.2 | 133 | 374 | 1908 | 2 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 12.6 | 0 | 1583 | 43.4 | 13 | 34 | 450 | 4 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 12.6 | 0 | 1531 | 44.8 | 10 | 19 | 403 | 0 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 13.0 | 0 | 1513 | 40.9 | 49 | 88 | 1709 | 0 |
+| gpt-oss:20b (no-think) | 20.9B | 13.9 | 0 | 1814 | 59.2 | 18 | 40 | 1008 | 0 |
+| gemma4:26b-a4b-it-qat (no-think) | 25.2B | 16.1 | 0 | 845 | 41.4 | 21 | 213 | 2176 | 3 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 27.3B | 19.9 | 0 | 201 | 8.2 | 433 | 720 | 3426 | 0 |
+| frob/sarvam:30b (no-think) | 32.2B | 21.2 | 0 | 1635 | 46.5 | 531 | 537 | 24576 | 0 |
+| glm-4.7-flash:latest (no-think) | 29.9B | 21.6 | 0 | 377 | 24.1 | 45 | 162 | 1645 | 2 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 30.5B | 23.0 | 0 | 787 | 31.9 | 59 | 138 | 1909 | 5 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 30.5B | 23.0 | 0 | 626 | 31.0 | 23 | 144 | 1116 | 5 |
+| qwen3-coder:30b (no-think) | 30.5B | 23.0 | 0 | 489 | 29.6 | 95 | 150 | 2228 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 32.1B | 24.9 | 0 | 589 | 25.7 | 84 | 309 | 2436 | 0 |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "log_compressor, local: generation speed (tokens/s)"
+    x-axis ["gemma4:e4b-it-qat", "qwen3.5", "gemma4", "gemma4:12b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "gemma4:e2b", "apertus:8b-instruct-2509", "glm-4.7-flash", "LFM3-1.7B", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "nemotron-3-nano:4b", "frognano-4b-2609"]
+    y-axis "tokens/s" 0 --> 121.9
+    bar [47.6, 37.1, 76, 28.1, 31.9, 41.4, 59.2, 110.8, 43.4, 24.1, 104.3, 31, 8.2, 78.7, 59.1]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 520
+---
+xychart-beta horizontal
+    title "log_compressor, local: model memory (GB)"
+    x-axis ["gemma4:e4b-it-qat", "qwen3.5", "gemma4", "gemma4:12b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:26b-a4b-it-qat", "gpt-oss:20b", "gemma4:e2b", "apertus:8b-instruct-2509", "glm-4.7-flash", "LFM3-1.7B", "qwen3:30b-a3b-instruct-2507", "qwen3.6:27b-coding-mtp", "nemotron-3-nano:4b", "frognano-4b-2609"]
+    y-axis "GB" 0 --> 25.3
+    bar [4.8, 9.4, 2.1, 11, 23, 16.1, 13.9, 0.8, 12.6, 21.6, 1.6, 23, 19.9, 3.9, 4.8]
+```
+
+The best 15 of 24 models; all are in the table above.
+
+### Quality against speed
+
+Each point is a model: its generation speed (tokens/s, mean over its runs) against its share of the best mean gain on this example, the measure of the [overall ranking](../benchmarks.md#overall-ranking). The Pareto front, joined by a line, holds the models that no other model beats on both speed and quality. Diamonds ran with reasoning; points without a label are in the tables above. Cloud models are left out, as their speed is the provider's and not comparable.
+
+```mermaid
+---
+config:
+  xyChart:
+    width: 760
+    height: 500
+    xAxis:
+      scale: log
+    showLegend: true
+    legendPosition: bottom
+---
+xychart-beta
+    title "log_compressor, local: quality against speed"
+    x-axis "generation speed, tokens/s (log scale), faster to the right" 6.31 --> 144
+    y-axis "share of the best mean gain (%), better upwards" 0 --> 110
+    line {step: pre, marker: none, color: "#7b6cff"} [(76, 100), (111, 65.3)]
+    scatter "other models" {color: "#9aa0b8"} [(47.6, 100, "gemma4:e4b-it-qat"), (37.1, 100, "qwen3.5"), (31.9, 100, "Qwen3-Swallow-30B-A3B-R…"), (28.1, 100, "gemma4:12b-it-qat"), (41.4, 100, "gemma4:26b-a4b-it-qat"), (59.2, 65.9, "gpt-oss:20b"), (43.4, 65.3, "apertus:8b-instruct-2509"), (24.1, 65.3, "glm-4.7-flash"), (104, 53.8, "LFM3-1.7B"), (31, 53.8, "qwen3:30b-a3b-instruct…"), (8.2, 53.8, "qwen3.6:27b-coding-mtp"), (78.7, 40.8, "nemotron-3-nano:4b"), (59.1, 40.8, "frognano-4b-2609"), (44.5, 40.8, "qwen2.5-coder:7b"), (25.7, 40.8, "llm-jp-4.1-32b-a3b-thin…"), (16.2, 40.8, "underdog-saluki-27b"), (29.6, 40.8, "qwen3-coder:30b"), (46.5, 0, "sarvam:30b"), (44.8, 0, "apertus-v1.5-8b-text"), (44.7, 0, "YandexGPT-5-Lite-8B-ins…"), (40.9, 0, "llm-jp-4-8b-omega"), (19.6, 0, "ternary-bonsai-2.5:27b")]
+    scatter "Pareto front" {color: "#7b6cff"} [(76, 100, !"gemma4"), (111, 65.3, !"gemma4:e2b")]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| gemma4:e4b-it-qat (no-think) | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
+| qwen3.5:latest (no-think) | 17.6320 | 26.8544 | 26.8544 | 26.8544 |
+| gemma4:latest (no-think) | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
+| gemma4:12b-it-qat (no-think) | 19.6626 | 26.8544 | 26.8544 | 26.8544 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 17.6320 | 26.8544 | 26.8544 | 26.8544 |
+| gemma4:26b-a4b-it-qat (no-think) | 11.2861 | 11.2861 | 21.4882 | 26.8511 |
+| gpt-oss:20b (no-think) | 21.5518 | 21.5518 | 21.5518 | 21.5518 |
+| gemma4:e2b (no-think) | 21.4570 | 21.4570 | 21.4570 | 21.4570 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 21.4570 | 21.4570 | 21.4570 | 21.4570 |
+| glm-4.7-flash:latest (no-think) | 21.4570 | 21.4570 | 21.4570 | 21.4570 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 19.6626 | 19.6626 | 19.6626 | 19.6626 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 19.6626 | 19.6626 | 19.6626 | 19.6626 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 11.2861 | 19.6617 | 19.6617 | 19.6617 |
+| nemotron-3-nano:4b (no-think) | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
+| qwen2.5-coder:7b (no-think) | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
+| underdog-saluki-27b:iq2-mix (no-think) | 11.2861 | 17.6320 | 17.6320 | 17.6320 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 11.2861 | 17.6320 | 17.6320 | 17.6320 |
+| qwen3-coder:30b (no-think) | 17.6313 | 17.6313 | 17.6313 | 17.6313 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| frob/sarvam:30b (no-think) | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gemma4:e4b-it-qat (no-think) | 11 | 13 | 33 | 0 | 11 |
+| qwen3.5:latest (no-think) | 2 | 11 | 12 | 2 | 27 |
+| gemma4:latest (no-think) | 16 | 14 | 26 | 0 | 14 |
+| gemma4:12b-it-qat (no-think) | 5 | 1 | 12 | 7 | 15 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think) | 3 | 9 | 16 | 5 | 17 |
+| gemma4:26b-a4b-it-qat (no-think) | 1 | 7 | 15 | 3 | 27 |
+| gpt-oss:20b (no-think) | 2 | 12 | 12 | 0 | 30 |
+| gemma4:e2b (no-think) | 5 | 8 | 17 | 0 | 11 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 3 | 12 | 14 | 4 | 2 |
+| glm-4.7-flash:latest (no-think) | 0 | 8 | 17 | 2 | 7 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0 | 9 | 5 | 15 | 18 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M (no-think) | 9 | 3 | 12 | 5 | 9 |
+| qwen3.6:27b-coding-mtp-q4_K_M (no-think) | 0 | 2 | 4 | 0 | 2 |
+| nemotron-3-nano:4b (no-think) | 0 | 27 | 13 | 1 | 1 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 0 | 8 | 7 | 4 | 16 |
+| qwen2.5-coder:7b (no-think) | 15 | 0 | 14 | 0 | 1 |
+| underdog-saluki-27b:iq2-mix (no-think) | 0 | 7 | 3 | 2 | 9 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think) | 0 | 14 | 4 | 1 | 3 |
+| qwen3-coder:30b (no-think) | 1 | 5 | 5 | 0 | 23 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8 | 2 | 18 | 0 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0 | 18 | 9 | 0 | 0 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 0 | 11 | 17 | 0 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 0 | 8 | 9 | 0 | 0 |
+| frob/sarvam:30b (no-think) | 0 | 6 | 0 | 0 | 0 |
+
+### Best idea per model
+
+- **gemma4:e4b-it-qat (no-think)**: Switch from LZMA to BZ2 compression, as BZ2 achieved a higher compression ratio (26.854 vs 21.490) in prior benchmarks, offering a direct path to improved scoring without …
+- **qwen3.5:latest (no-think)**: Switch from lzma FORMAT_RAW to try bz2 first (level 9 gives ratio 26.854 vs 17.632 for raw lzma), then fall back to lzma raw, then zlib as final fallback for arbitrary bytes.
+- **gemma4:latest (no-think)**: Import the bz2 module to resolve the NameError, allowing the compression attempt to proceed and potentially improve the score using high-level bz2 compression.
+- **gemma4:12b-it-qat (no-think)**: Switch from lzma to bz2 with compresslevel 9 to achieve a significantly better compression ratio as indicated by the reference ratios.
+- **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M (no-think)**: replace the zlib compressor with high‑level bzip2 compression (bz2 at level 9), which yields a much better compression ratio for the structured log text while still being lossless …
+- **gemma4:26b-a4b-it-qat (no-think)**: Switch from `lzma` to `bz2` with maximum compression, as the `bz2` ratio for this specific structured log format is significantly higher than `lzma`.
+- **gpt-oss:20b (no-think)**: Use raw LZMA with maximum preset (9|PRESET_EXTREME) for the main compression, falling back to standard LZMA if round‑trip fails; this saves header bytes and yields a higher ratio …
+- **gemma4:e2b (no-think)**: Switch to lzma with the highest preset to leverage better compression capabilities for structured log data, as suggested by past feedback.
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think)**: Use LZMA with preset 9 | lzma.PRESET_EXTREME to achieve better compression ratio and apply it to the entire input to leverage its field-aware capabilities.
+- **glm-4.7-flash:latest (no-think)**: Parse the log into structured columns (IP, timestamp, path, etc.), compress each column separately using LZMA with preset EXTREME and raw format to save header bytes, and encode …
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think)**: Try LZMA compression with a raw filter (no container header) first via `lzma.compress`, and fall back to ZLIB if that fails; this yields higher ratio for the log and stays …
+- **qwen3:30b-a3b-instruct-2507-q4_K_M (no-think)**: Replace plain zlib with lzma at preset 9 to significantly improve compression ratio on structured log data while staying within CPU limits, and expose the compression preset as a …
+- **qwen3.6:27b-coding-mtp-q4_K_M (no-think)**: tuned ZLIB_LEVEL=9, USE_LZMA=True, LZMA_PRESET=9 on top of: Implement a field-aware columnar compression scheme that parses log lines into separate columns (IP, timestamp, method …
+- **nemotron-3-nano:4b (no-think)**: Replace zlib compression with column-wise structured compression using lzma for better ratio on log-like data with repeated fields and delta encoding
+- **richardyoung/frognano-4b-2609:latest (no-think)**: Replace plain zlib with raw LZMA2 (no container header) using FORMAT_RAW to eliminate header overhead and enable better tuning for the structured log data, which should yield a …
+- **qwen2.5-coder:7b (no-think)**: Upgrade from zlib level 1 to level 9 for better compression.
+- **underdog-saluki-27b:iq2-mix (no-think)**: Field-aware columnar encoding with per-column entropy/dictionary encoding and LZMA2 per column, with a safe fallback for any non-parsing input.
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M (no-think)**: tuned ZLIB_LEVEL=9, LZMA_PRESET=9 on top of: Replace the plain zlib‑1 wrapper with a high‑ratio LZMA‑9 compressor that falls back to zlib on errors; this boosts the compression …
+- **qwen3-coder:30b (no-think)**: Replace plain zlib compression with a field-aware log compressor that parses lines, extracts fields, and applies tailored compression to each field column, leveraging repeated …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)**: initial program
+- **llm-jp-4-8b-omega:q4_k_m (no-think)**: initial program
+- **ternary-bonsai-2.5:27b-q2_0 (no-think)**: initial program
+- **frob/sarvam:30b (no-think)**: initial program
 
 ## Cloud models (OpenRouter)
 

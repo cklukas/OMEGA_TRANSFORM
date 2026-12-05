@@ -1,0 +1,275 @@
+{
+ "schema": 5,
+ "example": "feature_engineering",
+ "model": "qwen2.5-coder:7b",
+ "variant": "no-think",
+ "model_size_gb": 4.7,
+ "model_params": "7.6B",
+ "started": "2026-12-05T01:10:04",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 22.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.883,
+ "improvement": 1.4173354735152488,
+ "llm_calls": 54,
+ "mean_llm_seconds": 23.0,
+ "attempts": 54,
+ "ok": 38,
+ "statuses": {
+  "ok": 38,
+  "invalid": 14,
+  "edit_error": 2
+ },
+ "sweeps": 23,
+ "sweep_variants": 289,
+ "improvements": 8,
+ "minutes_to_best": 10.53,
+ "best_idea": "Introduce polynomial features for x4 and x5 to capture potential non-linear relationships while keeping the feature count within the limit.",
+ "progress": [
+  [
+   0.0,
+   0.623
+  ],
+  [
+   0.25,
+   0.699
+  ],
+  [
+   1.08,
+   0.726
+  ],
+  [
+   1.2,
+   0.74
+  ],
+  [
+   1.76,
+   0.743
+  ],
+  [
+   3.94,
+   0.813
+  ],
+  [
+   3.94,
+   0.815
+  ],
+  [
+   4.93,
+   0.817
+  ],
+  [
+   10.53,
+   0.883
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.25,
+   "score": 0.699,
+   "model": "qwen2.5-coder:7b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Convert the inputs to logarithmic scale to capture the right-skewed nature of x3 and explore the possibility of capturing non-linear relationships through logarithmic transformations."
+  },
+  {
+   "minutes": 1.99,
+   "score": 0.722,
+   "model": "qwen2.5-coder:7b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Introduce interaction terms between standard-normal inputs to capture potential non-linear relationships without overfitting."
+  },
+  {
+   "minutes": 10.53,
+   "score": 0.883,
+   "model": "qwen2.5-coder:7b",
+   "mode": "explore/rewrite/tune",
+   "status": "ok",
+   "idea": "Introduce polynomial features for x4 and x5 to capture potential non-linear relationships while keeping the feature count within the limit."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,8 @@\n import math\n \n # OMEGA-BLOCK-START\n+POLY_DEGREE = 2\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -21,5 +23,23 @@\n \n     Current method: the raw inputs.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    x4_soft = x4 ** POLY_DEGREE\n+    x5_soft = x5 ** POLY_DEGREE\n+    return [\n+        math.log(1 + x3), x1, x2, x6, x4_soft, x5_soft,\n+        x1*x2, x1*x6, x2*x6, x1*x4_soft, x1*x5_soft,\n+        x2*x4_soft, x2*x5_soft, x3*x4_soft, x3*x5_soft,\n+        x4_soft*x5_soft,\n+        abs(x1*x2), abs(x1*x3), abs(x1*x4_soft), abs(x1*x5_soft),\n+        abs(x2*x3), abs(x2*x4_soft), abs(x2*x5_soft),\n+        abs(x3*x4_soft), abs(x3*x5_soft),\n+        abs(x4_soft*x5_soft),\n+        sign(x1*x2), sign(x1*x3), sign(x1*x4_soft), sign(x1*x5_soft),\n+        sign(x2*x3), sign(x2*x4_soft), sign(x2*x5_soft),\n+        sign(x3*x4_soft), sign(x3*x5_soft),\n+        sign(x4_soft*x5_soft)\n+    ][:30]\n+def sign(x):\n+    return 1 if x >= 0 else -1\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1111111111111111011111011111101001111111111101110001111011111111111111111111111111111111110111111010101111011110111111110111111111111111111111110111101110011111111111111111111111011111111111111101011101111111111111111111111111010011111111111110111111111111111100111111111111111100011111011011111111111111001111111111111111010011111111110111111111111101110111011111111111111111110110100011111111110111111111111110111010111011101101011111111111110111111111011110111110011111111111111111111101111111111111011011111111111101110111111111111111010111111111111111111111111111111111111011111111011111111011111111111011111110111011111101111000110111111111011101111111111101111111010111111111111001111101111111111111111111111111111111001111011101101111111111101111111111111111111111111111111011111111111110011010111110111110111111111111011011101111111111011111111111111111111111111111011111111111011111111111111110101101111111111111111111010111111111111011111111111111111111111111111011111111111111111110011111"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 6.6,
+ "model_gpu_memory_gb": 6.6,
+ "context_length": 32768,
+ "load_seconds": 0.2,
+ "median_call_seconds": 23.7,
+ "p90_call_seconds": 31.0,
+ "prompt_tokens_per_s": 1223.7,
+ "gen_tokens_per_s": 43.6,
+ "mean_prompt_tokens": 4638,
+ "mean_gen_tokens": 736,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 15.77,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 18.71,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

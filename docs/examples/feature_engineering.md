@@ -160,7 +160,21 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/featu
 | Model | Where | Best | Gain | Minutes to best | New bests |
 |---|---|--:|--:|--:|--:|
 | nvidia/nemotron-3.5-super-vl:free (no-think) | cloud | 0.969 | ×1.56 | 46.6 | 13 |
+| gemma4:latest (no-think) | local | 0.942 | ×1.51 | 26.1 | 14 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | local | 0.935 | ×1.50 | 44.9 | 7 |
+| gemma4:12b-it-qat (no-think) | local | 0.906 | ×1.45 | 57.0 | 10 |
+| qwen3.5:latest (no-think) | local | 0.899 | ×1.44 | 53.8 | 4 |
+| gemma4:e4b-it-qat (no-think) | local | 0.892 | ×1.43 | 26.0 | 10 |
+| gemma4:e2b (no-think) | local | 0.883 | ×1.42 | 13.0 | 11 |
+| qwen2.5-coder:7b (no-think) | local | 0.883 | ×1.42 | 10.5 | 8 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | local | 0.836 | ×1.34 | 10.9 | 4 |
 | nvidia/nemotron-3-ultra-550b-a55b:free (no-think) | cloud | 0.826 | ×1.33 | 6.2 | 4 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | local | 0.821 | ×1.32 | 8.8 | 3 |
+| richardyoung/frognano-4b-2609:latest (no-think) | local | 0.809 | ×1.30 | 14.1 | 5 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | local | 0.802 | ×1.29 | 4.9 | 2 |
+| nemotron-3-nano:4b (no-think) | local | 0.767 | ×1.23 | 2.4 | 2 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | local | 0.747 | ×1.20 | 14.1 | 5 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | local | 0.736 | ×1.18 | 2.0 | 2 |
 | nvidia/nemotron-3.5-lightning:free (no-think) | cloud | | | | failed: all 6 model requests failed … |
 | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (no-think) | cloud | | | | failed: all 6 model requests failed … |
 | baidu/ernie-5.5-flash-preview:free (no-think) | cloud | | | | failed: all 6 model requests failed … |

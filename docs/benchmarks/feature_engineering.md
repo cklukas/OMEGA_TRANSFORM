@@ -4,9 +4,193 @@
 
 # feature_engineering
 
-5 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+19 models, each run at most 60 minutes, ended earlier after 15 answers in a row without progress; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 Machine: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz (MS-7A98), 12 cores, 64 GB, 2x NVIDIA GeForce GTX 1080 Ti, 11264 MiB.
+
+## Local models
+
+Ollama on this machine.
+
+| Model | Params | Initial | Best | Gain | LLM calls | s/call | Valid | New bests | Min to best | Minutes | Stopped by |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:latest (no-think) | 7.5B | 0.623 | **0.942** | ×1.51 | 160 | 13 | 85% | 14 | 26.1 | 37.6 | no progress |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 0.623 | **0.935** | ×1.50 | 49 | 71 | 69% | 7 | 44.9 | 62.4 | time limit |
+| gemma4:12b-it-qat (no-think) | 11.9B | 0.623 | **0.906** | ×1.45 | 69 | 51 | 74% | 10 | 57.0 | 61.1 | time limit |
+| qwen3.5:latest (no-think) | 9.0B | 0.623 | **0.899** | ×1.44 | 72 | 49 | 81% | 4 | 53.8 | 60.9 | time limit |
+| gemma4:e4b-it-qat (no-think) | 7.5B | 0.623 | **0.892** | ×1.43 | 115 | 23 | 88% | 10 | 26.0 | 46.2 | no progress |
+| gemma4:e2b (no-think) | 4.6B | 0.623 | **0.883** | ×1.42 | 127 | 10 | 77% | 11 | 13.0 | 22.5 | no progress |
+| qwen2.5-coder:7b (no-think) | 7.6B | 0.623 | **0.883** | ×1.42 | 54 | 23 | 70% | 8 | 10.5 | 22.1 | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 0.623 | **0.836** | ×1.34 | 63 | 22 | 89% | 4 | 10.9 | 24.3 | no progress |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 0.623 | **0.821** | ×1.32 | 48 | 26 | 31% | 3 | 8.8 | 22.0 | no progress |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 0.623 | **0.809** | ×1.30 | 66 | 42 | 64% | 5 | 14.1 | 47.2 | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 0.623 | **0.802** | ×1.29 | 44 | 15 | 36% | 2 | 4.9 | 12.0 | no progress |
+| nemotron-3-nano:4b (no-think) | 4.0B | 0.623 | **0.767** | ×1.23 | 52 | 12 | 33% | 2 | 2.4 | 11.4 | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 0.623 | **0.747** | ×1.20 | 65 | 20 | 26% | 5 | 14.1 | 23.9 | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 0.623 | **0.736** | ×1.18 | 41 | 85 | 41% | 2 | 2.0 | 59.0 | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
+xychart-beta horizontal
+    title "feature_engineering, local: best score"
+    x-axis ["gemma4", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "qwen3.5", "gemma4:e4b-it-qat", "gemma4:e2b", "qwen2.5-coder:7b", "YandexGPT-5-Lite-8B-instruct", "llm-jp-4-8b-omega", "frognano-4b-2609", "apertus-v1.5-8b-text", "nemotron-3-nano:4b", "apertus:8b-instruct-2509", "LFM3-1.7B"]
+    y-axis "score" 0 --> 1.036
+    bar [0.942, 0.935, 0.906, 0.899, 0.892, 0.883, 0.883, 0.836, 0.821, 0.809, 0.802, 0.767, 0.747, 0.736]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
+xychart-beta horizontal
+    title "feature_engineering, local: valid answers (%)"
+    x-axis ["gemma4", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "qwen3.5", "gemma4:e4b-it-qat", "gemma4:e2b", "qwen2.5-coder:7b", "YandexGPT-5-Lite-8B-instruct", "llm-jp-4-8b-omega", "frognano-4b-2609", "apertus-v1.5-8b-text", "nemotron-3-nano:4b", "apertus:8b-instruct-2509", "LFM3-1.7B"]
+    y-axis "% of answers" 0 --> 97.78
+    bar [85, 69.39, 73.91, 80.56, 87.83, 77.17, 70.37, 88.89, 31.25, 63.64, 36.36, 32.69, 26.15, 41.46]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
+xychart-beta horizontal
+    title "feature_engineering, local: seconds per LLM call"
+    x-axis ["gemma4", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "qwen3.5", "gemma4:e4b-it-qat", "gemma4:e2b", "qwen2.5-coder:7b", "YandexGPT-5-Lite-8B-instruct", "llm-jp-4-8b-omega", "frognano-4b-2609", "apertus-v1.5-8b-text", "nemotron-3-nano:4b", "apertus:8b-instruct-2509", "LFM3-1.7B"]
+    y-axis "seconds" 0 --> 93.83
+    bar [13.2, 70.9, 50.8, 48.7, 23, 9.9, 23, 21.6, 25.6, 41.7, 15, 12.1, 20.5, 85.3]
+```
+
+### Inference speed and memory
+
+RAM is what Ollama reports for the loaded model (weights, context cache and buffers; on Apple silicon this is shared memory). Load is the time to bring the model into memory. Prompt and generation speeds are tokens per second over all calls of the run.
+
+| Model | Params | RAM GB | Load s | Prompt tok/s | Gen tok/s | Median s/call | p90 s/call | Tokens/answer | Stopped |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| gemma4:e2b (no-think) | 4.6B | 0.8 | 0 | 5154 | 121.1 | 6 | 23 | 833 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 1.73B | 1.6 | 0 | 4099 | 104.1 | 36 | 194 | 9856 | 8 |
+| gemma4:latest (no-think) | 7.5B | 2.1 | 0 | 2056 | 87.2 | 8 | 29 | 759 | 0 |
+| nemotron-3-nano:4b (no-think) | 4.0B | 3.9 | 0 | 1978 | 74.4 | 8 | 22 | 606 | 1 |
+| gemma4:e4b-it-qat (no-think) | 7.5B | 4.8 | 0 | 2359 | 50.4 | 12 | 53 | 952 | 0 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 4.3B | 4.8 | 0 | 1648 | 57.8 | 30 | 77 | 2079 | 7 |
+| qwen2.5-coder:7b (no-think) | 7.6B | 6.6 | 0 | 1224 | 43.6 | 24 | 31 | 736 | 0 |
+| qwen3.5:latest (no-think) | 9.0B | 9.4 | 0 | 1026 | 37.7 | 28 | 65 | 1551 | 1 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 8.0B | 10.2 | 0 | 1588 | 44.2 | 22 | 30 | 734 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 26.9B | 10.9 | 0 | 486 | 19.7 | 48 | 88 | 1152 | 1 |
+| gemma4:12b-it-qat (no-think) | 11.9B | 11.0 | 0 | 678 | 28.3 | 29 | 56 | 1157 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 8.05B | 12.6 | 0 | 1396 | 44.2 | 15 | 21 | 461 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 8.1B | 12.6 | 1 | 1412 | 42.6 | 17 | 26 | 475 | 5 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 8.6B | 13.0 | 0 | 1400 | 40.4 | 26 | 35 | 782 | 1 |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
+xychart-beta horizontal
+    title "feature_engineering, local: generation speed (tokens/s)"
+    x-axis ["gemma4", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "qwen3.5", "gemma4:e4b-it-qat", "gemma4:e2b", "qwen2.5-coder:7b", "YandexGPT-5-Lite-8B-instruct", "llm-jp-4-8b-omega", "frognano-4b-2609", "apertus-v1.5-8b-text", "nemotron-3-nano:4b", "apertus:8b-instruct-2509", "LFM3-1.7B"]
+    y-axis "tokens/s" 0 --> 133.2
+    bar [87.2, 19.7, 28.3, 37.7, 50.4, 121.1, 43.6, 44.2, 40.4, 57.8, 44.2, 74.4, 42.6, 104.1]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 494
+---
+xychart-beta horizontal
+    title "feature_engineering, local: model memory (GB)"
+    x-axis ["gemma4", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "qwen3.5", "gemma4:e4b-it-qat", "gemma4:e2b", "qwen2.5-coder:7b", "YandexGPT-5-Lite-8B-instruct", "llm-jp-4-8b-omega", "frognano-4b-2609", "apertus-v1.5-8b-text", "nemotron-3-nano:4b", "apertus:8b-instruct-2509", "LFM3-1.7B"]
+    y-axis "GB" 0 --> 14.3
+    bar [2.1, 10.9, 11, 9.4, 4.8, 0.8, 6.6, 10.2, 13, 4.8, 12.6, 3.9, 12.6, 1.6]
+```
+
+### Quality against speed
+
+Each point is a model: its generation speed (tokens/s, mean over its runs) against its share of the best mean gain on this example, the measure of the [overall ranking](../benchmarks.md#overall-ranking). The Pareto front, joined by a line, holds the models that no other model beats on both speed and quality. Diamonds ran with reasoning; points without a label are in the tables above. Cloud models are left out, as their speed is the provider's and not comparable.
+
+```mermaid
+---
+config:
+  xyChart:
+    width: 760
+    height: 500
+    showLegend: true
+    legendPosition: bottom
+---
+xychart-beta
+    title "feature_engineering, local: quality against speed"
+    x-axis "generation speed, tokens/s (linear scale), faster to the right" 0 --> 150
+    y-axis "share of the best mean gain (%), better upwards" 0 --> 110
+    line {step: pre, marker: none, color: "#7b6cff"} [(87.2, 100), (121, 81.5)]
+    scatter "other models" {color: "#9aa0b8"} [(19.7, 97.8, "ternary-bonsai-2.5:27b"), (28.3, 88.7, "gemma4:12b-it-qat"), (37.7, 86.5, "qwen3.5"), (50.4, 84.3, "gemma4:e4b-it-qat"), (43.6, 81.5, "qwen2.5-coder:7b"), (44.2, 66.8, "YandexGPT-5-Lite-8B-ins…"), (40.4, 62.1, "llm-jp-4-8b-omega"), (57.8, 58.3, "frognano-4b-2609"), (44.2, 56.1, "apertus-v1.5-8b-text"), (74.4, 45.1, "nemotron-3-nano:4b"), (42.6, 38.9, "apertus:8b-instruct-2509"), (104, 35.4, "LFM3-1.7B")]
+    scatter "Pareto front" {color: "#7b6cff"} [(87.2, 100, !"gemma4"), (121, 81.5, !"gemma4:e2b")]
+```
+
+### Best score over time
+
+| Model | 15 min | 30 min | 45 min | 60 min |
+|---|--:|--:|--:|--:|
+| gemma4:latest (no-think) | 0.888 | 0.942 | 0.942 | 0.942 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 0.931 | 0.934 | 0.935 | 0.935 |
+| gemma4:12b-it-qat (no-think) | 0.887 | 0.887 | 0.892 | 0.906 |
+| qwen3.5:latest (no-think) | 0.87 | 0.879 | 0.879 | 0.899 |
+| gemma4:e4b-it-qat (no-think) | 0.89 | 0.892 | 0.892 | 0.892 |
+| gemma4:e2b (no-think) | 0.883 | 0.883 | 0.883 | 0.883 |
+| qwen2.5-coder:7b (no-think) | 0.883 | 0.883 | 0.883 | 0.883 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 0.836 | 0.836 | 0.836 | 0.836 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 0.821 | 0.821 | 0.821 | 0.821 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 0.809 | 0.809 | 0.809 | 0.809 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0.802 | 0.802 | 0.802 | 0.802 |
+| nemotron-3-nano:4b (no-think) | 0.767 | 0.767 | 0.767 | 0.767 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 0.747 | 0.747 | 0.747 | 0.747 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0.736 | 0.736 | 0.736 | 0.736 |
+
+### Outcome of the LLM answers
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gemma4:latest (no-think) | 11 | 1 | 12 | 0 | 136 |
+| ternary-bonsai-2.5:27b-q2_0 (no-think) | 2 | 6 | 6 | 1 | 34 |
+| gemma4:12b-it-qat (no-think) | 1 | 0 | 17 | 0 | 51 |
+| qwen3.5:latest (no-think) | 1 | 1 | 11 | 1 | 58 |
+| gemma4:e4b-it-qat (no-think) | 5 | 2 | 7 | 0 | 101 |
+| gemma4:e2b (no-think) | 4 | 11 | 14 | 0 | 98 |
+| qwen2.5-coder:7b (no-think) | 0 | 2 | 14 | 0 | 38 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think) | 1 | 2 | 4 | 0 | 56 |
+| llm-jp-4-8b-omega:q4_k_m (no-think) | 0 | 19 | 13 | 1 | 15 |
+| richardyoung/frognano-4b-2609:latest (no-think) | 0 | 11 | 6 | 7 | 42 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think) | 0 | 21 | 7 | 0 | 16 |
+| nemotron-3-nano:4b (no-think) | 0 | 29 | 5 | 1 | 17 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think) | 3 | 18 | 22 | 5 | 17 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think) | 0 | 10 | 6 | 8 | 17 |
+
+### Best idea per model
+
+- **gemma4:latest (no-think)**: Replace the simple sign indicators for relative ordering features with pairwise products of signs to capture more complex quadrant/interaction patterns among $x_1, x_2, x_6$, as …
+- **ternary-bonsai-2.5:27b-q2_0 (no-think)**: tuned TANH_WIDTH=1, X3_THRESHOLD=0.1 on top of: Implement the proven 30-feature nonlinear set (raw inputs, log of skewed x3, pairwise products, squares, radii, quadrant signs …
+- **gemma4:12b-it-qat (no-think)**: Replace the current arbitrary interaction terms with high-performing sigmoid-based indicators and specific cross-products of log-transformed x3 and the polar features.
+- **qwen3.5:latest (no-think)**: Remove redundant raw input features to reduce regularization penalty, replace smooth tanh with piecewise-linear ReLU-like thresholds for kinked boundaries, and introduce sweepable …
+- **gemma4:e4b-it-qat (no-think)**: The feedback indicates that the interactions between the skewed feature log(x3+1) and the standard-normal features, and interactions between standard-normal features themselves …
+- **gemma4:e2b (no-think)**: Introduce threshold features for $x_3$ and interaction features involving $x_6$ to explicitly model step-like decisions and capture input dependencies missed by purely …
+- **qwen2.5-coder:7b (no-think)**: Introduce polynomial features for x4 and x5 to capture potential non-linear relationships while keeping the feature count within the limit.
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest (no-think)**: Adjust the threshold for x4 and x5 to potentially improve their classification effectiveness.
+- **llm-jp-4-8b-omega:q4_k_m (no-think)**: Replace the single log‑scaled feature with a *richer radial‑product representation* that captures circular/elliptical regions (e.g., √(x₄²+x₅²)), combines x₁·x₂ to encode quadrant …
+- **richardyoung/frognano-4b-2609:latest (no-think)**: Add missing pairwise products for x4 and x5 with x1, x2, x3, x6 to capture interactions between the uniform variables and the standard-normal ones, which the current feature set …
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M (no-think)**: Replace the raw inputs with derived nonlinear features—pairwise products (x_i*x_j), their signs, and a log transformation of x3—to expose the hidden linear structure and raise the …
+- **nemotron-3-nano:4b (no-think)**: Add a logistic-like interaction between x1 and x3 and use the sign of x1·x2 to detect quadrant membership, while also including log of x3 to amplify the skewed input.
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m (no-think)**: tuned PRODUCT_FEATURE_CUTOFF=0.01 on top of: edit: PRODUCT_FEATURE_CUTOFF = 0.05 # cutoff for product feature to be significant / row[0] * row[1] if abs(row[0] * row[1]) > …
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M (no-think)**: edit: import math / # ---------- OMEGA-BLOCK START ----------
 
 ## Cloud models (OpenRouter)
 

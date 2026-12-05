@@ -1,0 +1,161 @@
+{
+ "schema": 5,
+ "example": "log_compressor",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-04T16:09:22",
+ "minutes_budget": 60.0,
+ "patience": 15,
+ "wall_minutes": 61.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "40a96cf",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ]
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 19.661735394427957,
+ "improvement": 1.7421269433494262,
+ "llm_calls": 8,
+ "mean_llm_seconds": 436.0,
+ "attempts": 8,
+ "ok": 2,
+ "statuses": {
+  "invalid": 4,
+  "edit_error": 2,
+  "ok": 2
+ },
+ "sweeps": 1,
+ "sweep_variants": 11,
+ "improvements": 2,
+ "minutes_to_best": 19.92,
+ "best_idea": "tuned ZLIB_LEVEL=9, USE_LZMA=True, LZMA_PRESET=9 on top of: Implement a field-aware columnar compression scheme that parses log lines into separate columns (IP, timestamp, method, path, status, size, ",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168
+  ],
+  [
+   19.92,
+   17.63129046351829
+  ],
+  [
+   19.92,
+   19.661735394427957
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 19.92,
+   "score": 17.63129046351829,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Implement a field-aware columnar compression scheme that parses log lines into separate columns (IP, timestamp, method, path, status, size, referer, user-agent), encodes them using delta encoding for timestamps and dictionary indexing for repeated fields, and compresses each column individually with zlib; this exploits the high redundancy within columns (especially IPs and user-agents in sessions)"
+  },
+  {
+   "minutes": 19.92,
+   "score": 19.661735394427957,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned ZLIB_LEVEL=9, USE_LZMA=True, LZMA_PRESET=9 on top of: Implement a field-aware columnar compression scheme that parses log lines into separate columns (IP, timestamp, method, path, status, size, referer, user-agent), encodes them using delta encoding for timestamps and dictionary indexing for r"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,287 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+# Constants for tuning\n+ZLIB_LEVEL = 9\n+USE_LZMA = True\n+LZMA_PRESET = 9\n+FALLBACK_THRESHOLD = 1.0  # If compression ratio < this, use fallback\n+\n+def _parse_log_line(line: bytes):\n+    \"\"\"Parse a single Apache combined log line into fields.\n+    Format: IP - - [timestamp] \"METHOD PATH PROTO\" STATUS SIZE \"REF\" \"UA\"\n+    Returns tuple of fields or None if parsing fails.\n+    \"\"\"\n+    try:\n+        # Use regex to parse the line\n+        pattern = rb'^(\\S+) \\S+ \\S+ \\[([^\\]]+)\\] \"(\\S+) (\\S+) (\\S+)\" (\\d+) (\\S+) \"([^\"]*)\" \"([^\"]*)\"$'\n+        m = re.match(pattern, line)\n+        if not m:\n+            return None\n+        ip, ts, method, path, proto, status, size, ref, ua = m.groups()\n+        return (ip, ts, method, path, proto, status, size, ref, ua)\n+    except:\n+        return None\n+\n+def _parse_timestamp(ts: bytes):\n+    \"\"\"Parse timestamp string to seconds since epoch.\"\"\"\n+    try:\n+        # DD/Mon/YYYY:HH:MM:SS +0000\n+        dt = datetime.strptime(ts.decode('ascii'), '%d/%b/%Y:%H:%M:%S %z')\n+        return int(dt.timestamp())\n+    except:\n+        return None\n+\n+def _encode_varint(n: int) -> bytes:\n+    \"\"\"Encode a non-negative integer as a varint.\"\"\"\n+    if n < 0:\n+        raise ValueError(\"Varint must be non-negative\")\n+    result = bytearray()\n+    while n > 0x7F:\n+        result.append((n & 0x7F) | 0x80)\n+        n >>= 7\n+    result.append(n & 0x7F)\n+    return bytes(result)\n+\n+def _decode_varint(data: bytes, pos: int) -> tuple[int, int]:\n+    \"\"\"Decode a varint from data at pos. Returns (value, new_pos).\"\"\"\n+    result = 0\n+    shift = 0\n+    while pos < len(data):\n+        b = data[pos]\n+        pos += 1\n+        result |= (b & 0x7F) << shift\n+        shift += 7\n+        if not (b & 0x80):\n+            break\n+    return result, pos\n+\n+def _compress_columnar(data: bytes) -> bytes:\n+    \"\"\"Compress data using columnar encoding if it looks like a log file.\"\"\"\n+    if not data:\n+        return b'\\x00'  # Empty data marker\n+    \n+    lines = data.split(b'\\n')\n+    # Remove trailing empty line if present\n+    if lines and lines[-1] == b'':\n+        lines = lines[:-1]\n+    \n+    if not lines:\n+        return b'\\x00'\n+    \n+    # Try to parse all lines\n+    parsed = []\n+    for line in lines:\n+        if not line:\n+            continue\n+        p = _parse_log_line(line)\n+        if p is None:\n+            return None  # Parsing failed, use fallback\n+        parsed.append(p)\n+    \n+    if not parsed:\n+        return b'\\x00'\n+    \n+    # Extract columns\n+    ips = [p[0] for p in parsed]\n+    timestamps = [p[1] for p in parsed]\n+    methods = [p[2] for p in parsed]\n+    paths = [p[3] for p in parsed]\n+    protos = [p[4] for p in parsed]\n+    statuses = [p[5] for p in parsed]\n+    sizes = [p[6] for p in parsed]\n+    refs = [p[7] for p in parsed]\n+    uas = [p[8] for p in parsed]\n+    \n+    # Build dictionaries for repeated fields\n+    def build_dict(items):\n+        d = {}\n+        idx = 0\n+        result = []\n+        for item in items:\n+            if item not in d:\n+                d[item] = idx\n+                idx += 1\n+            result.append(d[item])\n+        return d, result\n+    \n+    ip_dict, ip_indices = build_dict(ips)\n+    method_dict, method_indices = build_dict(methods)\n+    proto_dict, proto_indices = build_dict(protos)\n+    status_dict, status_indices = build_dict(statuses)\n+    ref_dict, ref_indices = build_dict(refs)\n+    ua_dict, ua_indices = build_dict(uas)\n+    \n+    # Parse timestamps and compute deltas\n+    ts_seconds = [_parse_timestamp(ts) for ts in timestamps]\n+    if any(t is None for t in ts_seconds):\n+        return None\n+    \n+    ts_deltas = []\n+    prev_ts = 0\n+    for t in ts_seconds:\n+        delta = t - prev_ts\n+        ts_deltas.append(delta)\n+        prev_ts = t\n+    \n+    # Encode paths: split into prefix and suffix numbers\n+    # For now, just use dictionary\n+    path_dict, path_indices = build_dict(paths)\n+    \n+    # Encode sizes as integers\n+    size_ints = []\n+    for s in sizes:\n+        if s == b'-':\n+            size_ints.append(0)  # Special value for \"-\"\n+        else:\n+            try:\n+                size_ints.append(int(s))\n+            except:\n+                return None\n+    \n+    # Serialize everything\n+    out = bytearray()\n+    \n+    # Header: number of lines\n+    out.extend(_encode_varint(len(parsed)))\n+    \n+    # Encode dictionaries\n+    def encode_dict(d):\n+        parts = bytearray()\n+        parts.extend(_encode_varint(len(d)))\n+        for k, v in d.items():\n+            parts.extend(_encode_varint(len(k)))\n+            parts.extend(k)\n+        return parts\n+    \n+    out.extend(encode_dict(ip_dict))\n+    out.extend(encode_dict(method_dict))\n+    out.extend(encode_dict(proto_dict))\n+    out.extend(encode_dict(status_dict))\n+    out.extend(encode_dict(ref_dict))\n+    out.extend(encode_dict(ua_dict))\n+    out.extend(encode_dict(path_dict))\n+    \n+    # Encode indices and deltas\n+    def encode_indices(indices):\n+        parts = bytearray()\n+        for idx in indices:\n+            parts.extend(_encode_varint(idx))\n+        return parts\n+    \n+    out.extend(encode_indices(ip_indices))\n+    out.extend(encode_indices(method_indices))\n+    out.extend(encode_indices(proto_indices))\n+    out.extend(encode_indices(status_indices))\n+    out.extend(encode_indices(ref_indices))\n+    out.extend(encode_indices(ua_indices))\n+    out.extend(encode_indices(path_indices))\n+    \n+    # Encode timestamp deltas\n+    out.extend(encode_indices(ts_deltas))\n+    \n+    # Encode sizes\n+    out.extend(encode_indices(size_ints))\n+    \n+    # Compress the serialized data\n+    if USE_LZMA:\n+        import lzma\n+        compressed = lzma.compress(bytes(out), preset=LZMA_PRESET)\n+    else:\n+        compressed = zlib.compress(bytes(out), ZLIB_LEVEL)\n+    \n+    # Prepend marker byte 1 for columnar format\n+    return b'\\x01' + compressed\n+\n+def _decompress_columnar(compressed: bytes) -> bytes:\n+    \"\"\"Decompress data that was compressed using columnar encoding.\"\"\"\n+    if not compressed:\n+        return b''\n+    \n+    if USE_LZMA:\n+        import lzma\n+        data = lzma.decompress(compressed)\n+    else:\n+        data = zlib.decompress(compressed)\n+    \n+    pos = 0\n+    \n+    # Read number of lines\n+    n_lines, pos = _decode_varint(data, pos)\n+    \n+    if n_lines == 0:\n+        return b''\n+    \n+    # Read dictionaries\n+    def decode_dict(data, pos):\n+        d = {}\n+        n, pos = _decode_varint(data, pos)\n+        for i in range(n):\n+            klen, pos = _decode_varint(data, pos)\n+            k = data[pos:pos+klen]\n+            pos += klen\n+            d[i] = k\n+        return d, pos\n+    \n+    ip_dict, pos = decode_dict(data, pos)\n+    method_dict, pos = decode_dict(data, pos)\n+    proto_dict, pos = decode_dict(data, pos)\n+    status_dict, pos = decode_dict(data, pos)\n+    ref_dict, pos = decode_dict(data, pos)\n+    ua_dict, pos = decode_dict(data, pos)\n+    path_dict, pos = decode_dict(data, pos)\n+    \n+    # Read indices\n+    def decode_indices(data, pos, n):\n+        indices = []\n+        for _ in range(n):\n+            idx, pos = _decode_varint(data, pos)\n+            indices.append(idx)\n+        return indices, pos\n+    \n+    ip_indices, pos = decode_indices(data, pos, n_lines)\n+    method_indices, pos = decode_indices(data, pos, n_lines)\n+    proto_indices, pos = decode_indices(data, pos, n_lines)\n+    status_indices, pos = decode_indices(data, pos, n_lines)\n+    ref_indices, pos = decode_indices(data, pos, n_lines)\n+    ua_indices, pos = decode_indices(data, pos, n_lines)\n+    path_indices, pos = decode_indices(data, pos, n_lines)\n+    \n+    ts_deltas, pos = decode_indices(data, pos, n_lines)\n+    size_indices, pos = decode_indices(data, pos, n_lines)\n+    \n+    # Reconstruct lines\n+    lines = []\n+    prev_ts = 0\n+    for i in range(n_lines):\n+        ip = ip_dict[ip_indices[i]]\n+        method = method_dict[method_indices[i]]\n+        proto = proto_dict[proto_indices[i]]\n+        status = status_dict[status_indices[i]]\n+        ref = ref_dict[ref_indices[i]]\n+        ua = ua_dict[ua_indices[i]]\n+        path = path_dict[path_indices[i]]\n+        \n+        # Reconstruct timestamp\n+        ts = prev_ts + ts_deltas[i]\n+        prev_ts = ts\n+        dt = datetime.fromtimestamp(ts, tz=__import__('datetime').timezone.utc)\n+        ts_str = dt.strftime('%d/%b/%Y:%H:%M:%S +0000').encode('ascii')\n+        \n+        # Reconstruct size\n+        sz = size_indices[i]\n+        if sz == 0:\n+            size_str = b'-'\n+        else:\n+            size_str = str(sz).encode('ascii')\n+        \n+        line = b'%s - - [%s] \"%s %s %s\" %s %s \"%s\" \"%s\"' % (\n+            ip, ts_str, method, path, proto, status, size_str, ref, ua\n+        )\n+        lines.append(line)\n+    \n+    return b'\\n'.join(lines) + b'\\n'\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,14 +300,50 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Current method: columnar compression with fallback to plain zlib.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        return b'\\x00'\n+    \n+    # Try columnar compression\n+    try:\n+        col_compressed = _compress_columnar(data)\n+        if col_compressed is not None:\n+            # Verify round-trip\n+            restored = _decompress_columnar(col_compressed[1:])\n+            if restored == data:\n+                return col_compressed\n+    except:\n+        pass\n+    \n+    # Fallback: plain compression\n+    if USE_LZMA:\n+        import lzma\n+        return b'\\x02' + lzma.compress(data, preset=LZMA_PRESET)\n+    else:\n+        return b'\\x02' + zlib.compress(data, ZLIB_LEVEL)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    \n+    marker = blob[0]\n+    rest = blob[1:]\n+    \n+    if marker == 0:\n+        return b''\n+    elif marker == 1:\n+        return _decompress_columnar(rest)\n+    elif marker == 2:\n+        if USE_LZMA:\n+            import lzma\n+            return lzma.decompress(rest)\n+        else:\n+            return zlib.decompress(rest)\n+    else:\n+        raise ValueError(f\"Unknown marker: {marker}\")\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 22577,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 19.9,
+ "model_gpu_memory_gb": 14.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 433.4,
+ "p90_call_seconds": 720.2,
+ "prompt_tokens_per_s": 201.2,
+ "gen_tokens_per_s": 8.2,
+ "mean_prompt_tokens": 3464,
+ "mean_gen_tokens": 3426,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}
