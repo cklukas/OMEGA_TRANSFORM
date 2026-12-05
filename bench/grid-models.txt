@@ -50,3 +50,4 @@ hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K
 mimo-v2.6:9b
 flint-1.1:40b-a2b
 ripple-preview:latest
+phi4:14b
