@@ -6,6 +6,7 @@ import stat
 import subprocess
 import tempfile
 import textwrap
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -177,6 +178,35 @@ class ColabTest(HostTestCase):
         setup = hosts.colab_setup_script(h)
         self.assertIn("colab-watchdog.sh /content/omega 120", setup)
         self.assertIn("unassign", setup)  # the script itself travels with the setup
+
+    def test_a_hanging_colab_call_is_ended_and_counts_as_failed(self):
+        # A `colab sessions` that hung 4.5 h (2026-12-06) stopped the whole dispatcher.
+        self.colab.write_text(f"#!/bin/sh\necho \"$@\" >> {self.calls}\nexec sleep 30\n")
+        h = hosts.load_host("g4")
+        start = time.monotonic()
+        with mock.patch.dict(hosts.COLAB_TIMEOUTS, {"sessions": 0.5}):
+            self.assertIsNone(hosts.colab_session_alive(h))
+        self.assertLess(time.monotonic() - start, 10)
+        with mock.patch.dict(hosts.COLAB_TIMEOUTS, {"stop": 0.5, "sessions": 0.5}), \
+                mock.patch.object(hosts.time, "sleep"), \
+                self.assertRaisesRegex(hosts.HostError, "STILL RUN"):
+            hosts.down(h, tries=2, log=lambda s: None)
+        self.assertLess(time.monotonic() - start, 20)
+
+    def test_a_new_that_runs_out_of_time_but_made_the_runtime_counts(self):
+        self.colab.write_text(textwrap.dedent(f"""\
+            #!/bin/sh
+            echo "$@" >> {self.calls}
+            case "$1" in
+              sessions) cat {self.listed} 2>/dev/null; exit 0;;
+              new) echo '[omega-test] https://x | Hardware: G4 | Variant: GPU' > {self.listed}
+                   exec sleep 30;;
+            esac
+            """))
+        with mock.patch.dict(hosts.COLAB_TIMEOUTS, {"new": 0.5}), \
+                mock.patch.object(hosts.time, "sleep"):
+            hosts.colab_new(hosts.load_host("g4"), log=lambda s: None)
+        self.assertEqual(len([c for c in self.called() if c.startswith("new")]), 1)
 
     def test_sessions_are_matched_by_their_bracketed_name(self):
         h = hosts.load_host("g4")

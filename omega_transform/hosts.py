@@ -413,15 +413,19 @@ def colab_new(host: Host, tries: int = 6, log=print, pause: float = 30.0) -> Non
         log(f"colab session {session} exists")
         return
     for attempt in range(1, tries + 1):
-        cmd = [colab_bin(host), "new", "-s", session, "--gpu", gpu]
+        # An attempt that ran out of time may still have created the runtime.
+        if attempt > 1 and colab_session_alive(host):
+            log(f"colab session {session} exists")
+            return
+        args = ["new", "-s", session, "--gpu", gpu]
         if host.options.get("high_mem"):
-            cmd.append("--high-mem")
-        log(f"$ {' '.join(cmd)}  (attempt {attempt} of {tries})")
-        p = subprocess.run(cmd, capture_output=True, text=True,
-                           # The command line's own quick retries (3, after 10, 20 and 40 s):
-                           # a freed GPU is often taken again within minutes.
-                           env={**os.environ, "COLAB_CLI_ASSIGN_RETRIES":
-                                str(host.options.get("assign_retries", 3))})
+            args.append("--high-mem")
+        log(f"$ {colab_bin(host)} {' '.join(args)}  (attempt {attempt} of {tries})")
+        p = colab(host, args,
+                  # The command line's own quick retries (3, after 10, 20 and 40 s):
+                  # a freed GPU is often taken again within minutes.
+                  env={**os.environ, "COLAB_CLI_ASSIGN_RETRIES":
+                       str(host.options.get("assign_retries", 3))})
         out = (p.stdout + p.stderr).strip()
         if p.returncode == 0:
             log(out[-400:])
@@ -438,6 +442,26 @@ def colab_new(host: Host, tries: int = 6, log=print, pause: float = 30.0) -> Non
         time.sleep(wait)
 
 
+# Time limits of the colab command line's calls. Without one, a call that hangs (a
+# `colab sessions` hung 4.5 h on 2026-12-06) stops the dispatcher: it collects no
+# results and stops no rented host, and the runtimes release themselves after 120
+# min, losing their work. `new` includes the command line's own assignment retries.
+COLAB_TIMEOUTS = {"sessions": 120.0, "usage": 120.0, "stop": 180.0, "new": 900.0}
+
+
+def colab(host: Host, args: list[str], env: dict | None = None) -> subprocess.CompletedProcess:
+    """Run the colab command line with a time limit. A call that runs out of time is
+    ended and comes back as a failed call (exit status 124, "timed out" in stderr)."""
+    limit = COLAB_TIMEOUTS.get(args[0], 300.0)
+    try:
+        return subprocess.run([colab_bin(host)] + args, capture_output=True, text=True,
+                              timeout=limit, env=env)
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        return subprocess.CompletedProcess(e.cmd, 124, out,
+                                           f"colab {args[0]} timed out after {limit:g} s")
+
+
 def colab_session_alive(host: Host, orphans: bool = False) -> bool | None:
     """Whether Colab still lists the session: True, False, or None (cannot tell).
 
@@ -445,7 +469,7 @@ def colab_session_alive(host: Host, orphans: bool = False) -> bool | None:
     with ``[?]`` for a runtime the command line has no local name for. ``orphans``
     counts those too: after a stop, any unnamed runtime may still be ours."""
     session = host.options.get("session", host.name)
-    p = subprocess.run([colab_bin(host), "sessions"], capture_output=True, text=True)
+    p = colab(host, ["sessions"])
     if p.returncode != 0:
         return None
     names = [f"[{session}] "] + (["[?] "] if orphans else [])
@@ -531,8 +555,7 @@ def down(host: Host, log=print, tries: int = 3) -> None:
     except (OSError, subprocess.TimeoutExpired):
         pass
     for attempt in range(1, tries + 1):
-        p = subprocess.run([colab_bin(host), "stop", "-s", session], capture_output=True,
-                           text=True)
+        p = colab(host, ["stop", "-s", session])
         log((p.stdout + p.stderr).strip() or f"colab stop -s {session}")
         alive = colab_session_alive(host, orphans=True)
         if alive is False:
@@ -821,7 +844,7 @@ def status(host: Host, log=print) -> None:
     log(line)
     if host.backend == "colab":
         for args in (["sessions"], ["usage"]):
-            p = subprocess.run([colab_bin(host)] + args, capture_output=True, text=True)
+            p = colab(host, args)
             log((p.stdout + p.stderr).strip())
 
 
