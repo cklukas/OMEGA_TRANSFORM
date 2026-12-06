@@ -42,7 +42,9 @@ class HostTestCase(unittest.TestCase):
         self.listed = self.tmp / "listed"
         self.write_colab()
         cfg = self.tmp / "config.toml"
-        cfg.write_text(CONFIG.format(key=self.tmp / "key", colab=self.colab))
+        # TOML strings take "/" on every system (the "\U" of C:\Users would be an escape)
+        cfg.write_text(CONFIG.format(key=(self.tmp / "key").as_posix(),
+                                     colab=self.colab.as_posix()))
         env = mock.patch.dict(os.environ, {"OMEGA_USER_CONFIG": str(cfg),
                                            "XDG_STATE_HOME": str(self.tmp / "state")})
         env.start()
@@ -105,6 +107,7 @@ class LedgerTest(HostTestCase):
         self.assertTrue(hosts.over_budget(h, now=7200 + 3 * 3600))
 
 
+@unittest.skipIf(os.name == "nt", "the fake `colab` is a shell script")
 class ColabTest(HostTestCase):
     def test_ssh_goes_through_the_colab_proxy(self):
         args = hosts.ssh_base(hosts.load_host("g4"))

@@ -859,6 +859,10 @@ def cleanup(state: dict, hosts: dict[str, H.Host], log=print) -> None:
             log(f"!!! {e}")
 
 
+#: the byte locked on Windows (beyond the pid written at the start of the file)
+LOCK_BYTE = 1 << 20
+
+
 def lock_dispatcher():
     """Hold the dispatcher lock for the life of the process, or raise: two dispatchers
     would start the same jobs and rented hosts twice. The lock is the operating system's
@@ -869,6 +873,9 @@ def lock_dispatcher():
     try:
         if os.name == "nt":
             import msvcrt
+            # A locked byte can be neither read nor written on Windows: lock one far
+            # behind the pid, so the pid stays writable here and readable for others.
+            f.seek(LOCK_BYTE)
             msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
         else:
             import fcntl

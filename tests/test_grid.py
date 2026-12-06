@@ -135,7 +135,7 @@ gpu_gb = 96
         p = mock.patch.object(spending, "colab_usage", lambda host, fresh=False: self.usage)
         p.start()
         self.addCleanup(p.stop)
-        self.now = 1_000_000.0
+        self.now = 1_800_000_000.0  # 2027: month starts in 1970 overflow mktime on Windows
         self.lines = []
         self.state = {"created": "t", "repo": str(self.tmp), "commit": "abc",
                       "results": str(self.results), "models": ["small", "mid", "big"],
@@ -384,14 +384,16 @@ class LockTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.dict(os.environ, {"XDG_STATE_HOME": d}):
             first = grid.lock_dispatcher()
-            self.addCleanup(first.close)
             import subprocess
             import sys
             # another process cannot take it
-            p = subprocess.run([sys.executable, "-c",
-                                "from omega_transform import grid; grid.lock_dispatcher()"],
-                               capture_output=True, text=True,
-                               env={**os.environ, "XDG_STATE_HOME": d})
+            try:
+                p = subprocess.run([sys.executable, "-c",
+                                    "from omega_transform import grid; grid.lock_dispatcher()"],
+                                   capture_output=True, text=True,
+                                   env={**os.environ, "XDG_STATE_HOME": d})
+            finally:
+                first.close()  # before the folder goes: Windows deletes no open file
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("another `omega grid run` is running", p.stderr)
 
@@ -429,10 +431,14 @@ class RequestTest(unittest.TestCase):
                 [sys.executable, "-c", "import time; from omega_transform import grid; "
                  "l = grid.lock_dispatcher(); print('locked', flush=True); time.sleep(30)"],
                 stdout=subprocess.PIPE, text=True, env={**os.environ, "XDG_STATE_HOME": d})
-            self.addCleanup(holder.kill)
-            self.assertEqual(holder.stdout.readline().strip(), "locked")
-            grid.request({"add": ["c"]}, log=lambda s: None)
-            grid.request({"stop": True}, log=lambda s: None)
+            try:
+                self.assertEqual(holder.stdout.readline().strip(), "locked")
+                grid.request({"add": ["c"]}, log=lambda s: None)
+                grid.request({"stop": True}, log=lambda s: None)
+            finally:
+                holder.kill()  # before the folder goes: Windows deletes no open file
+                holder.wait()
+                holder.stdout.close()
             self.assertEqual(grid.load_state()["models"], ["a", "b"])  # not yet
             state = grid.load_state()
             grid.apply_requests(state, grid.take_requests(), log=lambda s: None)

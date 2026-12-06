@@ -45,7 +45,7 @@ class SandboxProbeTest(unittest.TestCase):
         self.assertEqual(prefix[:3], ["unshare", "-n", "bwrap"])
         self.assertNotIn("--unshare-net", prefix)  # the namespace comes from unshare
         self.assertIn("unshare -n", status)
-        self.assertEqual(prefix[-3:], ["--bind", "/w", "/w"])
+        self.assertEqual(prefix[-3:], ["--bind", str(Path("/w")), str(Path("/w"))])
         self.assertIn("--tmpfs", prefix)
 
     def test_no_namespace_at_all_means_no_sandbox(self):
