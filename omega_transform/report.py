@@ -417,7 +417,31 @@ DEVELOPERS = [("gemma", "Google"), ("gpt-oss", "OpenAI"), ("qwen", "Alibaba (Qwe
               ("yandex", "Yandex"), ("apertus", "Swiss AI Initiative"),
               ("swiss-ai/", "Swiss AI Initiative"), ("sarvam", "Sarvam AI"),
               ("underdog", "Conway"), ("conwayresearch/", "Conway"),
-              ("ternary-bonsai", "PrismML"), ("bonsai", "PrismML"), ("prism-ml/", "PrismML")]
+              ("ternary-bonsai", "PrismML"), ("bonsai", "PrismML"), ("prism-ml/", "PrismML"),
+              ("mimo", "Xiaomi"), ("inkling", "Thinking Machines Lab"),
+              ("flint", "Recursive"), ("ripple", "Ricursive Intelligence")]
+
+#: Hugging Face organisations of the developers. A model whose original repository is
+#: known (bench/model-releases.json) gets its developer from the repository's owner,
+#: so a fine-tune is credited to who made it, not to the model it started from; an
+#: owner not listed here is shown as it is.
+HF_OWNERS = {
+    "Qwen": "Alibaba (Qwen)", "google": "Google", "openai": "OpenAI", "nvidia": "NVIDIA",
+    "meta-llama": "Meta", "meta-models": "Meta", "facebook": "Meta",
+    "microsoft": "Microsoft", "mistralai": "Mistral AI", "zai-org": "Z.ai",
+    "THUDM": "Z.ai", "ibm-granite": "IBM", "LGAI-EXAONE": "LG", "llm-jp": "NII (LLM-jp)",
+    "ai-sage": "Sber", "yandex": "Yandex", "swiss-ai": "Swiss AI Initiative",
+    "sarvamai": "Sarvam AI", "ConwayResearch": "Conway", "prism-ml": "PrismML",
+    "LiquidAI": "Liquid AI", "deepseek-ai": "DeepSeek", "moonshotai": "Moonshot AI",
+    "MiniMaxAI": "MiniMax", "allenai": "Allen AI", "CohereLabs": "Cohere",
+    "CohereForAI": "Cohere", "SakanaAI": "Sakana AI", "Aleph-Alpha": "Aleph Alpha",
+    "XiaomiMiMo": "Xiaomi", "tokyotech-llm": "Science Tokyo (Swallow)",
+    "thinkingmachines": "Thinking Machines Lab", "RecursiveSI": "Recursive",
+    "ricursiveAI": "Ricursive Intelligence",
+}
+
+#: {model: original Hugging Face repository}, set by ``render`` from the release file
+REPOS: dict[str, str] = {}
 
 
 # Short profiles of the developers, as of October 2026: (founded, headquarters, about).
@@ -510,6 +534,28 @@ DEVELOPER_INFO = {
                 "(Apache 2.0, since March 2026) stores weights in 1 bit or as ternary "
                 "values. Ternary Bonsai 2.5 27B (November 2026) is a ternary build of "
                 "Alibaba's Qwen3.8-27B for agentic work, about 7.7 GB as a Q2_0 file."),
+    "Xiaomi": ("2010", "Beijing, China",
+               "Consumer electronics maker (phones, home devices, cars); its MiMo team "
+               "publishes open-weight reasoning models, among them the MiMo-V2.6 family "
+               "(September 2026) with a 9B model distilled onto Alibaba's Qwen."),
+    "Science Tokyo (Swallow)": ("2024", "Tokyo, Japan",
+                                "The Swallow team of the Institute of Science Tokyo (formed "
+                                "in 2024 from Tokyo Tech and Tokyo Medical and Dental "
+                                "University) trains open models for Japanese on top of other "
+                                "open models; Qwen3-Swallow (February 2026) builds on "
+                                "Alibaba's Qwen3."),
+    "Thinking Machines Lab": ("2025", "San Francisco, USA",
+                              "AI lab founded by former OpenAI CTO Mira Murati; Inkling 2 "
+                              "Mini (November 2026) is one of its open-weight models."),
+    "Recursive": ("2025", "San Francisco, USA",
+                  "Recursive Superintelligence, an AI lab led by Richard Socher that came out "
+                  "of stealth in May 2026 and works on AI that automates AI research; its "
+                  "first model, Flint (October 2026), is a 40B mixture-of-experts coding "
+                  "model with about 2.5B active parameters that runs on laptops."),
+    "Ricursive Intelligence": ("2025", "Palo Alto, USA",
+                               "AI lab founded by two former Google researchers that applies "
+                               "AI to chip design; Ripple-65B Preview (November 2026, Apache "
+                               "2.0) is a dense open-weight model for agentic coding."),
     "Liquid AI": ("2023", "Cambridge, USA",
                   "A spin-off of MIT's computer science lab; its LFM models use a hybrid "
                   "architecture built for running on devices. LFM3 (October 2026, LFM "
@@ -526,11 +572,17 @@ def country(who: str) -> str:
 
 
 def developer(model: str) -> str:
+    """Who made a model: the owner of its original repository where that is known and
+    listed (``HF_OWNERS``), else by its name (``DEVELOPERS``), else the repository's
+    owner as it is, else "other"."""
+    owner = REPOS.get(model, "").split("/")[0]
+    if owner in HF_OWNERS:
+        return HF_OWNERS[owner]
     name = model.lower()
     for prefix, who in DEVELOPERS:
         if name.startswith(prefix) or name.split("/")[-1].startswith(prefix):
             return who
-    return "other"
+    return owner or "other"
 
 
 def _cells(rows_by_example: dict[str, list[dict]], where: str = "") -> dict[str, dict]:
@@ -930,12 +982,46 @@ def _placeholder(title: str) -> str:
             "this page fills in as the runs come in.\n")
 
 
+def with_result_params(releases: dict[str, dict] | None,
+                       results: list[dict]) -> dict[str, dict]:
+    """The release entries, with the parameter count the results recorded (Ollama's
+    ``parameter_size`` on the host that ran the model) where an entry has none."""
+    from .releases import params_b
+    out = {m: dict(e) for m, e in (releases or {}).items()}
+    for r in results:
+        size = params_b(r.get("model_params"))
+        if size and not (out.get(r["model"]) or {}).get("params_b"):
+            out.setdefault(r["model"], {})["params_b"] = size
+    return out
+
+
+def missing_metadata(results: list[dict], releases: dict[str, dict] | None) -> list[str]:
+    """Lines naming the benchmarked models whose release date or developer profile
+    (country) the pages lack."""
+    from .releases import released
+    lines = []
+    REPOS.clear()
+    REPOS.update({m: e["repo"] for m, e in (releases or {}).items() if e.get("repo")})
+    for m in sorted({r["model"] for r in results}):
+        why = []
+        if not released(releases or {}, m):
+            why.append("no release date")
+        if developer(m) not in DEVELOPER_INFO:
+            why.append(f"no profile for developer {developer(m)!r} (report.DEVELOPER_INFO)")
+        if why:
+            lines.append(f"{m}: " + "; ".join(why))
+    return lines
+
+
 def render(results: list[dict], check: dict | None = None,
            releases: dict[str, dict] | None = None, examples=()) -> dict[str, str]:
     """All benchmark pages: ``benchmarks.md`` (the overview and overall ranking) and the
     sub-pages under ``benchmarks/``, keyed by their path relative to the docs directory.
     ``examples`` (benchmark names) get a page each, a placeholder until they have results,
     so the site's navigation can list them all from the start."""
+    REPOS.clear()
+    REPOS.update({m: e["repo"] for m, e in (releases or {}).items() if e.get("repo")})
+    releases = with_result_params(releases, results)
     pages = {"benchmarks/model-check.md": model_check_page(check)}
     for ex in examples:
         pages[f"benchmarks/{ex}.md"] = _placeholder(ex)

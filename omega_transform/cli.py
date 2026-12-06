@@ -414,28 +414,42 @@ def cmd_sandbox(a) -> int:
     return 0 if sandbox_available() else 1
 
 
+def fill_releases(results_dir: Path, file: Path, only_missing: bool, log=print) -> dict:
+    """Look up release dates, repositories and parameter counts of the benchmarked
+    models (omega_transform.releases) and save them in ``file``."""
+    from .releases import load, params_b, refresh, save
+    from .report import load_results
+    results = load_results(results_dir)
+    cloud = sorted({r["model"] for r in results if r.get("provider", "ollama") != "ollama"})
+    local = {}
+    for r in results:
+        if r.get("provider", "ollama") == "ollama":
+            local[r["model"]] = local.get(r["model"]) or params_b(r.get("model_params"))
+    models = refresh(load(file), cloud, log=log, local=local, only_missing=only_missing)
+    save(models, file)
+    return models
+
+
 def cmd_model_releases(a) -> int:
     """Fill in the release dates of the benchmarked models."""
-    from .releases import load, refresh, save
-    from .report import load_results
-    results = load_results(Path(a.results))
-    cloud = sorted({r["model"] for r in results if r.get("provider", "ollama") != "ollama"})
-    models = refresh(load(Path(a.file)), cloud)
-    save(models, Path(a.file))
+    models = fill_releases(Path(a.results), Path(a.file), only_missing=False)
     dated = sum(1 for m in models.values() if m.get("released"))
-    local = {r["model"] for r in results if r.get("provider", "ollama") == "ollama"}
-    missing = sorted(local - set(models))
     print(f"wrote {a.file}: {dated} of {len(models)} models dated")
-    if missing:
-        print("local models without a repository entry: " + ", ".join(missing))
     return 0
 
 
 def cmd_report(a) -> int:
-    from .report import write_report
+    from .report import load_results, missing_metadata, write_report
+    from .releases import load
     results = Path(a.results)
+    releases_file = results.parent / "model-releases.json"
+    if not a.offline:
+        # models benchmarked since the last run get their release date and developer
+        fill_releases(results, releases_file, only_missing=True)
     path = write_report(results, Path(a.output))
     print(f"wrote {path}")
+    for line in missing_metadata(load_results(results), load(releases_file)):
+        print(f"  missing: {line}")
     from .landscape import load_snapshots, render
     snaps = load_snapshots(Path(a.openrouter_snapshots))
     if snaps:
@@ -736,6 +750,10 @@ def build_parser() -> argparse.ArgumentParser:
     rpt.add_argument("-o", "--output", default="docs/benchmarks.md",
                      help="overview page to write; its sub-pages go to the directory "
                           "of the same name")
+    rpt.add_argument("--offline", action="store_true",
+                     help="do not look up release dates of newly benchmarked models "
+                          "(Hugging Face, ollama.com, OpenRouter); use bench/model-releases.json "
+                          "as it is")
     rpt.add_argument("--openrouter-snapshots", default="bench/openrouter",
                      help="OpenRouter snapshots; the newest becomes docs/openrouter-models.md")
     rpt.set_defaults(fn=cmd_report)

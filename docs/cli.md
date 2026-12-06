@@ -211,13 +211,14 @@ omega sandbox [-h]
 Render bench results into the docs page.
 
 ```text
-omega report [-h] [--results DIR] [-o OUTPUT] [--openrouter-snapshots OPENROUTER_SNAPSHOTS]
+omega report [-h] [--results DIR] [-o OUTPUT] [--offline] [--openrouter-snapshots OPENROUTER_SNAPSHOTS]
 ```
 
 | Argument | Meaning |
 |---|---|
 | `--results` | result JSON directory (default: bench/results) Default: `bench/results`. |
 | `-o, --output` | overview page to write; its sub-pages go to the directory of the same name Default: `docs/benchmarks.md`. |
+| `--offline` | do not look up release dates of newly benchmarked models (Hugging Face, ollama.com, OpenRouter); use bench/model-releases.json as it is |
 | `--openrouter-snapshots` | OpenRouter snapshots; the newest becomes docs/openrouter-models.md Default: `bench/openrouter`. |
 
 ## `model-releases`

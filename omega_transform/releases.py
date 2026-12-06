@@ -18,6 +18,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import urllib.parse
 from pathlib import Path
 
 from .llm import OPENROUTER_URL, urlopen
@@ -64,9 +65,206 @@ def ollama_params(base_url: str, model: str) -> float | None:
         return params_b((json.loads(r.read()).get("details") or {}).get("parameter_size"))
 
 
-def _get_json(url: str):
-    with urlopen(url, timeout=30) as r:
-        return json.loads(r.read())
+_CACHE: dict[str, object] = {}
+
+
+def _get_json(url: str, tries: int = 4):
+    """GET a JSON document, once per process; waits and retries when the service
+    limits the rate (HTTP 429)."""
+    import time
+    import urllib.error
+    if url in _CACHE:
+        return _CACHE[url]
+    for attempt in range(tries):
+        try:
+            with urlopen(url, timeout=30) as r:
+                _CACHE[url] = json.loads(r.read())
+                return _CACHE[url]
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == tries - 1:
+                raise
+            wait = float(e.headers.get("Retry-After") or 0) or 15.0 * (attempt + 1)
+            time.sleep(min(wait, 120.0))
+
+
+# ------------------------------------------------------------ finding the repository
+
+OLLAMA_SITE = "https://ollama.com"
+#: a found repository's parameter count may differ this much from the model's
+PARAMS_TOL = 0.15
+_QUANTIZED = re.compile(r"gguf|awq|gptq|mlx|exl2|int4|int8|fp8|bnb|-4bit|-8bit", re.I)
+
+
+def hf_info(repo: str) -> dict:
+    return _get_json(f"{HF_API}/{repo}")
+
+
+def hf_params_b(info: dict) -> float | None:
+    total = (info.get("safetensors") or {}).get("total")
+    return round(total / 1e9, 1) if total else None
+
+
+def quantized_from(info: dict) -> str | None:
+    """The repository a quantized copy was made from (Hugging Face's
+    ``base_model:quantized:ORG/NAME`` tag)."""
+    for t in info.get("tags") or []:
+        if t.startswith("base_model:quantized:"):
+            return t.split(":", 2)[2]
+    return None
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _core(name: str) -> str:
+    """A repository or model name without GGUF marker and quantisation suffix."""
+    name = re.sub(r"[-_.]gguf$", "", name.split("/")[-1], flags=re.I)
+    name = re.sub(r"[-_.](i?q\d[a-z0-9_]*|f16|bf16|fp16|mlx.*|\d+bit)$", "", name, flags=re.I)
+    return re.sub(r"[-_.]gguf$", "", name, flags=re.I)
+
+
+def _same_name(repo: str, name: str) -> bool:
+    """Whether a repository carries the model's name (so a quantized copy is followed
+    to its original, not to the model it was built from)."""
+    return bool(_norm(_core(name))) and _norm(_core(name)) in _norm(repo.split("/")[-1])
+
+
+def original(repo: str, depth: int = 3) -> str:
+    """Follow a quantized copy (GGUF, MLX ...) back to the original repository, as long
+    as that carries the same name; an official GGUF repository without such a link
+    leads to the same name without "-GGUF" in its organisation, if that exists."""
+    name = _core(repo)
+    for _ in range(depth):
+        try:
+            src = quantized_from(hf_info(repo))
+        except (OSError, ValueError):
+            return repo
+        if not src or src == repo or not _same_name(src, name):
+            break
+        repo = src
+    if re.search(r"gguf", repo.split("/")[-1], re.I):
+        plain = re.sub(r"[-_.]gguf$", "", repo, flags=re.I)
+        if plain != repo:
+            try:
+                hf_info(plain)
+                return plain
+            except (OSError, ValueError):
+                pass
+    return repo
+
+
+def _exists(repo: str) -> bool:
+    try:
+        hf_info(repo)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _base_name(model: str) -> str:
+    """"hf.co/org/Name-GGUF:Q4_K_M" -> "Name"; "user/phi4:14b" -> "phi4"."""
+    return _core(model.removeprefix("hf.co/").split(":")[0])
+
+
+def _params_gap(found: float | None, want: float | None) -> float | None:
+    """Relative difference of two parameter counts (None: one is unknown)."""
+    if not found or not want:
+        return None
+    return abs(found - want) / want
+
+
+def ollama_page_repos(model: str) -> list[str]:
+    """Hugging Face repositories linked on the model's ollama.com page (library models
+    and ``user/model``), in the order they appear."""
+    name = model.split(":")[0]
+    path = name if "/" in name else f"library/{name}"
+    with urlopen(f"{OLLAMA_SITE}/{path}", timeout=30) as r:
+        html = r.read().decode("utf-8", errors="replace")
+    out = []
+    for m in re.finditer(r"huggingface\.co/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", html):
+        repo = m.group(1).rstrip(".")
+        if repo not in out and not _QUANTIZED.search(repo) and not repo.startswith(
+                ("datasets/", "spaces/", "docs/", "blog/", "papers/", "collections/",
+                 "organizations/", "models/", "settings/")):
+            out.append(repo)
+    return out
+
+
+def hf_search(model: str) -> list[str]:
+    """Repositories a Hugging Face search for the model's name finds (the most
+    downloaded first), with and without the size from the tag."""
+    base = _base_name(model)
+    tag = model.split(":")[1] if ":" in model and not model.startswith("hf.co/") else ""
+    hyphen = re.sub(r"(?<=[a-z])(?=\d)", "-", base, flags=re.I)   # phi4 -> phi-4
+    size = re.match(r"(e?\d+(?:\.\d+)?b)", tag, re.I)
+    queries = [hyphen, base] + ([f"{hyphen}-{size.group(1)}", f"{base}-{size.group(1)}"]
+                                if size else [])
+    out = []
+    for q in dict.fromkeys(queries):
+        url = f"{HF_API}?search={urllib.parse.quote(q)}&sort=downloads&direction=-1&limit=20"
+        for m in _get_json(url):
+            if m["id"] not in out:
+                out.append(m["id"])
+    return out
+
+
+def _pick(candidates: list[str], name: str, params: float | None) -> str | None:
+    """The original among search hits: quantized copies are followed to their source;
+    a repository must carry the model's name and, where both are known, its parameter
+    count (within ``PARAMS_TOL``). Of those left, the oldest: derivatives come later."""
+    seen: dict[str, dict] = {}
+    for repo in candidates:
+        try:
+            src = original(repo)
+            if not _same_name(src, name) or src in seen:
+                continue
+            seen[src] = hf_info(src)
+        except (OSError, ValueError):
+            continue
+    fits = []
+    for repo, info in seen.items():
+        gap = _params_gap(hf_params_b(info), params)
+        if gap is None or gap <= PARAMS_TOL:
+            fits.append((gap is None, bool(_QUANTIZED.search(repo)),
+                         info.get("createdAt") or "9999", repo))
+    # a checked size beats an unknown one, a full-precision repository a quantized one
+    return min(fits)[3] if fits else None
+
+
+def find_repo(model: str, params: float | None, log=print) -> tuple[str, str] | None:
+    """(repository, how it was found) of a local model's original Hugging Face
+    repository, or None: for ``hf.co/`` models the repository itself, followed back
+    from a quantized copy; else the one the model's ollama.com page links (several:
+    the one whose parameter count fits best), else a Hugging Face search."""
+    if model.startswith("hf.co/"):
+        repo = "/".join(model.removeprefix("hf.co/").split(":")[0].split("/")[:2])
+        src = original(repo)
+        return src, ("source of the quantized copy" if src != repo else "hf.co name")
+    try:
+        page = ollama_page_repos(model)
+    except (OSError, ValueError):
+        page = []  # not an ollama.com model (e.g. imported from a file)
+    page = [r for r in page if _exists(r)]
+    if len(page) == 1:
+        return original(page[0]), "ollama.com page"
+    if page:
+        scored = []
+        for repo in page:
+            try:
+                gap = _params_gap(hf_params_b(hf_info(repo)), params)
+            except (OSError, ValueError):
+                continue
+            if gap is not None and gap <= PARAMS_TOL:
+                scored.append((gap, repo))
+        if scored:
+            return original(min(scored)[1]), "ollama.com page"
+    try:
+        repo = _pick(hf_search(model), _base_name(model), params)
+    except (OSError, ValueError) as e:
+        log(f"  {model}: Hugging Face search not available ({e})")
+        return None
+    return (repo, "Hugging Face search") if repo else None
 
 
 def hf_created(repo: str) -> str | None:
@@ -82,14 +280,30 @@ def openrouter_created() -> dict[str, str]:
 
 
 def refresh(models: dict[str, dict], cloud_models: list[str], log=print,
-            ollama_url: str | None = "http://localhost:11434") -> dict[str, dict]:
+            ollama_url: str | None = "http://localhost:11434",
+            local: dict[str, float | None] | None = None,
+            only_missing: bool = False) -> dict[str, dict]:
     """Fill in release dates: from Hugging Face for entries with a ``repo``, from
     OpenRouter for the given cloud models. Entries that cannot be resolved keep
-    their earlier date. Parameter counts (``params_b``) come from Ollama for local
-    models and from the name for cloud models."""
+    their earlier date. Parameter counts (``params_b``) come from the results
+    (``local``: {model: billions}), else from Ollama for local models and from the
+    name for cloud models. A local model without a repository gets one from
+    ``find_repo``. ``only_missing``: look up only models without a date."""
     out = {k: dict(v) for k, v in models.items()}
+    for name, params in (local or {}).items():
+        entry = out.setdefault(name, {})
+        if params and not entry.get("params_b"):
+            entry["params_b"] = params
+        if entry.get("repo") or entry.get("released"):
+            continue
+        found = find_repo(name, params, log=log)
+        if found:
+            entry["repo"], entry["found_by"] = found
+            log(f"  {name}: {found[0]} ({found[1]})")
+        else:
+            log(f"  {name}: no Hugging Face repository found; name one in the file")
     for name, entry in out.items():
-        if entry.get("repo") and ollama_url:
+        if entry.get("repo") and ollama_url and not entry.get("params_b"):
             try:
                 size = ollama_params(ollama_url, name)
             except (OSError, ValueError):
@@ -97,7 +311,7 @@ def refresh(models: dict[str, dict], cloud_models: list[str], log=print,
             if size:
                 entry["params_b"] = size
     for name, entry in out.items():
-        if not entry.get("repo"):
+        if not entry.get("repo") or (only_missing and entry.get("released")):
             continue
         try:
             date = hf_created(entry["repo"])
@@ -106,6 +320,8 @@ def refresh(models: dict[str, dict], cloud_models: list[str], log=print,
             continue
         if date:
             entry.update(released=date, source="huggingface")
+    if only_missing:
+        cloud_models = [m for m in cloud_models if not (out.get(m) or {}).get("released")]
     if cloud_models:
         try:
             created = openrouter_created()

@@ -365,13 +365,32 @@ without a launcher.
 
 Under each ranking, the page lists every developer's models by release date,
 to show whether a developer's newer models do better. Release dates come from
-the original publication: the creation date of the model's Hugging Face
-repository for local models (`bench/model-releases.json` names the repository
-of each Ollama model, since an Ollama name does not tell), and OpenRouter's
-listing date for cloud models. Models are compared only within a size class
-(under 15B and 15B and up, total parameters), so that a newer but smaller
-model does not read as a step back. Add a newly benchmarked local model's
-repository to the file, then fill in the dates and sizes:
+the original publication: the creation date of the model's original Hugging
+Face repository for local models, and OpenRouter's listing date for cloud
+models. Models are compared only within a size class (under 15B and 15B and
+up, total parameters), so that a newer but smaller model does not read as a
+step back.
+
+`omega report` fills these in by itself for every newly benchmarked model and
+keeps them in `bench/model-releases.json` (commit it with the results); with
+`--offline` it uses the file as it is. It finds a local model's repository so:
+
+- an `hf.co/` model: the repository it names; a quantized copy (GGUF, MLX ...)
+  is followed back to the repository it was made from, as long as that carries
+  the same name (a ternary build of another model stays itself);
+- an Ollama model: the Hugging Face repository its ollama.com page links (of
+  several, the one whose parameter count fits); else a Hugging Face search for
+  its name, keeping repositories that carry the name and the parameter count
+  the benchmark recorded, and taking the oldest of them (fine-tunes and copies
+  come later).
+
+The parameter count comes from the results (what Ollama reported on the host
+that ran the model). The developer is the owner of the original repository
+(`HF_OWNERS` in `omega_transform/report.py`), so a fine-tune is credited to who
+made it; models without one are matched by name. A developer's country comes
+from its profile (`DEVELOPER_INFO`); `omega report` lists every benchmarked
+model that still lacks a date or a developer profile. A wrong repository is
+corrected by naming the right one as `repo` in the file and running:
 
 ```bash
 python3 -m omega_transform model-releases
