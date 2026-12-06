@@ -75,4 +75,119 @@ extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, ui
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **qwen3-coder-next:latest**, run locally with Ollama on 2026-12-06: a score of **21.7838** (×2.38 the starting program's 9.15084), reached after 60 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by qwen3-coder-next:latest produces (right):
+
+![prefix_sum_cpp: the starting program's solution and the best one](../assets/examples/prefix_sum_cpp.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 9.15084 | start | initial program |
+| 1 | 14.9075 | edit | Use NEON vectorized loads and byte-extraction to compute histogram indices in parallel with a scalar prefix sum, while using 4 sub-histograms to reduce store-to-load dependency chains on hot bins; process 8 elements per NEON iteration to amortize overhead. |
+| 2 | 20.3431 | edit | Replace the overly complex NEON byte-extraction with a simpler and faster scalar approach that uses direct masking and shifts, since NEON’s vgetq_lane operations and zip/unzip chains are too slow; keep the 4-sub-histogram trick but process 4 elements per loop … |
+| 3 | 21.5592 | rewrite | Use 8 private sub-histograms (instead of 4) to break the store-to-load dependency chain on hot bins more effectively, while keeping the scalar prefix sum unrolled with 8 elements per loop to improve instruction-level parallelism and hide memory latency on … |
+| 4 | 21.6386 | edit | Replace the modulo-based sub-histogram indexing (`i % CHUNKS`) with a counter-based wrap (`idx = (idx + 1) & (CHUNKS - 1)`) to eliminate expensive division/modulo operations in the hot loop, while keeping the 8 private sub-histograms to break store-to-load … |
+| 5 | 21.7838 | edit | Replace the per-element `idx = (idx + 1) & ...` with a per-unroll-cycle counter (`c_idx` that increments once per 8 elements) to reduce redundant bit-masking and break store-to-load chains on the same histogram bin more effectively, while keeping `CHUNKS=16` … |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -28,12 +28,74 @@
+ // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums
+ // never overflow int64.
+ extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {
+-    for (int b = 0; b < 256; ++b) hist[b] = 0;
++    constexpr int CHUNKS = 16;
++    alignas(64) uint32_t sub_hist[CHUNKS][256] = {};
++
++    // Zero sub-histograms
++    for (int c = 0; c < CHUNKS; ++c) {
++        for (int b = 0; b < 256; ++b) sub_hist[c][b] = 0;
++    }
++
++    size_t i = 0;
+     int64_t sum = 0;
+-    for (size_t i = 0; i < n; ++i) {
+-        sum += in[i];
++    int c_idx = 0;
++
++    constexpr int UNROLL = 8;
++    for (; i + UNROLL <= n; i += UNROLL) {
++        int64_t v0 = in[i];
++        int64_t v1 = in[i + 1];
++        int64_t v2 = in[i + 2];
++        int64_t v3 = in[i + 3];
++        int64_t v4 = in[i + 4];
++        int64_t v5 = in[i + 5];
++        int64_t v6 = in[i + 6];
++        int64_t v7 = in[i + 7];
++
++        int b0 = static_cast<int>(v0 & 255);
++        int b1 = static_cast<int>(v1 & 255);
++        int b2 = static_cast<int>(v2 & 255);
++        int b3 = static_cast<int>(v3 & 255);
++        int b4 = static_cast<int>(v4 & 255);
++        int b5 = static_cast<int>(v5 & 255);
++        int b6 = static_cast<int>(v6 & 255);
++        int b7 = static_cast<int>(v7 & 255);
++
++        sub_hist[c_idx     ][b0]++;
++        sub_hist[c_idx + 1 ][b1]++;
++        sub_hist[c_idx + 2 ][b2]++;
++        sub_hist[c_idx + 3 ][b3]++;
++        sub_hist[c_idx + 4 ][b4]++;
++        sub_hist[c_idx + 5 ][b5]++;
++        sub_hist[c_idx + 6 ][b6]++;
++        sub_hist[c_idx + 7 ][b7]++;
++
++        c_idx = (c_idx + CHUNKS) & (CHUNKS - 1);
++
++        sum += v0; out[i]     = sum;
++        sum += v1; out[i + 1] = sum;
++        sum += v2; out[i + 2] = sum;
++        sum += v3; out[i + 3] = sum;
++        sum += v4; out[i + 4] = sum;
++        sum += v5; out[i + 5] = sum;
++        sum += v6; out[i + 6] = sum;
++        sum += v7; out[i + 7] = sum;
++    }
++
++    // Handle remaining elements
++    for (; i < n; ++i) {
++        int64_t v = in[i];
++        int b = v & 255;
++        sub_hist[c_idx][b]++;
++        c_idx = (c_idx + 1) & (CHUNKS - 1);
++        sum += v;
+         out[i] = sum;
+-        hist[in[i] & 255]++;
++    }
++
++    // Accumulate sub-histograms
++    for (int b = 0; b < 256; ++b) {
++        uint64_t acc = 0;
++        for (int c = 0; c < CHUNKS; ++c) acc += sub_hist[c][b];
++        hist[b] = acc;
+     }
+ }
+ // OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefix_sum_histogram_single_thread.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| qwen3-coder-next:latest | 51.7 GB | 21.7838 | ×2.38 | 60 | 6 |
+| gpt-oss:120b | 65.4 GB | 21.6923 | ×2.38 | 43 | 5 |
+| llama4:scout | 67.4 GB | 9.14229 | ×1.00 | 18 | 2 |

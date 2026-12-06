@@ -1,0 +1,490 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "granite4.2:30b",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "29.3B",
+ "started": "2026-12-05T21:20:15",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 86.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.1666666666666665,
+ "improvement": 1.4540391819830936,
+ "llm_calls": 76,
+ "mean_llm_seconds": 67.3,
+ "attempts": 76,
+ "ok": 41,
+ "statuses": {
+  "ok": 41,
+  "invalid": 29,
+  "duplicate": 4,
+  "llm_error": 1,
+  "edit_error": 1
+ },
+ "sweeps": 14,
+ "sweep_variants": 162,
+ "improvements": 5,
+ "minutes_to_best": 30.66,
+ "answers_to_best": 46,
+ "fix_retries": 17,
+ "best_idea": "tuned SPACING_FACTOR=1 on top of: Replace the iterative pairwise shrinkage radius assignment with a greedy sequential algorithm that assigns the maximum feasible radius to each circle in order of incr",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   3.93,
+   1.495547778038665,
+   12
+  ],
+  [
+   4.25,
+   1.5862365870588777,
+   13
+  ],
+  [
+   16.08,
+   1.850035255351258,
+   30
+  ],
+  [
+   30.66,
+   2.1239999999999997,
+   46
+  ],
+  [
+   30.66,
+   2.1666666666666665,
+   46
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.46,
+   "score": 1.4901019817854253,
+   "model": "granite4.2:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the greedy pairwise shrinkage in `max_radii` with a repeated global scaling pass that converges to a tighter, more balanced radius distribution, which improves the overall sum of radii by avoiding early over-shrinking of some circles."
+  },
+  {
+   "minutes": 4.25,
+   "score": 1.5862365870588777,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the uniform grid placement with a heuristic that allocates larger circles in interior positions and smaller ones near edges, then iteratively optimize centers and radii jointly using a simple penalty method to increase total sum of radii."
+  },
+  {
+   "minutes": 22.59,
+   "score": 1.5862365870588777,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the grid spacing multiplier and wall-limit re-application frequency as tunable parameters to improve initial circle placement and constraint enforcement during radius optimization."
+  },
+  {
+   "minutes": 22.59,
+   "score": 1.5984498325519223,
+   "model": "granite4.2:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned SPACING_FACTOR=1.02, WALL_LIMIT_REFRESH_ITER=8 on top of: Expose the grid spacing multiplier and wall-limit re-application frequency as tunable parameters to improve initial circle placement and constraint enforcement during radius optimization."
+  },
+  {
+   "minutes": 30.66,
+   "score": 2.1239999999999997,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the iterative pairwise shrinkage radius assignment with a greedy sequential algorithm that assigns the maximum feasible radius to each circle in order of increasing distance from the square center, ensuring larger interior circles get larger radii and avoiding the need for iterative shrinking."
+  },
+  {
+   "minutes": 30.66,
+   "score": 2.1666666666666665,
+   "model": "granite4.2:30b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned SPACING_FACTOR=1 on top of: Replace the iterative pairwise shrinkage radius assignment with a greedy sequential algorithm that assigns the maximum feasible radius to each circle in order of increasing distance from the square center, ensuring larger interior circles get larger radii and avoidi"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,26 +9,33 @@\n # OMEGA-BLOCK-START\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n+    SPACING_FACTOR = 1.0\n+    WALL_LIMIT_REFRESH_ITER = 8\n+    # Sort indices by distance from center to prioritize larger radii for interior positions\n+    indices = list(range(n))\n+    indices.sort(key=lambda k: (k % math.ceil(math.sqrt(n))) ** 2 + (k // math.ceil(math.sqrt(n))) ** 2)\n     cols = math.ceil(math.sqrt(n))\n     rows = math.ceil(n / cols)\n     centers = []\n-    for k in range(n):\n+    for k in indices:\n         i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+        centers.append(((i + 0.5) * SPACING_FACTOR / cols, (j + 0.5) * SPACING_FACTOR / rows))\n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n \n def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    \"\"\"Assign radii greedily: each circle gets the maximum radius that fits walls and previously placed circles.\"\"\"\n+    n = len(centers)\n+    radii = [0.0] * n\n+    for i in range(n):\n+        x, y = centers[i]\n+        wall_limit = min(x, y, 1 - x, 1 - y)\n+        max_r = wall_limit\n+        for j in range(i):\n+            d = math.dist(centers[i], centers[j])\n+            max_r = min(max_r, d - radii[j])\n+        radii[i] = max_r\n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.083333
+   ],
+   [
+    0.25,
+    0.1,
+    0.083333
+   ],
+   [
+    0.083333,
+    0.3,
+    0.083333
+   ],
+   [
+    0.25,
+    0.3,
+    0.083333
+   ],
+   [
+    0.416667,
+    0.1,
+    0.083333
+   ],
+   [
+    0.083333,
+    0.5,
+    0.083333
+   ],
+   [
+    0.416667,
+    0.3,
+    0.083333
+   ],
+   [
+    0.25,
+    0.5,
+    0.083333
+   ],
+   [
+    0.416667,
+    0.5,
+    0.083333
+   ],
+   [
+    0.583333,
+    0.1,
+    0.083333
+   ],
+   [
+    0.083333,
+    0.7,
+    0.083333
+   ],
+   [
+    0.583333,
+    0.3,
+    0.083333
+   ],
+   [
+    0.25,
+    0.7,
+    0.083333
+   ],
+   [
+    0.583333,
+    0.5,
+    0.083333
+   ],
+   [
+    0.416667,
+    0.7,
+    0.083333
+   ],
+   [
+    0.75,
+    0.1,
+    0.083333
+   ],
+   [
+    0.083333,
+    0.9,
+    0.083333
+   ],
+   [
+    0.75,
+    0.3,
+    0.083333
+   ],
+   [
+    0.25,
+    0.9,
+    0.083333
+   ],
+   [
+    0.583333,
+    0.7,
+    0.083333
+   ],
+   [
+    0.75,
+    0.5,
+    0.083333
+   ],
+   [
+    0.916667,
+    0.1,
+    0.083333
+   ],
+   [
+    0.75,
+    0.7,
+    0.083333
+   ],
+   [
+    0.916667,
+    0.3,
+    0.083333
+   ],
+   [
+    0.916667,
+    0.5,
+    0.083333
+   ],
+   [
+    0.916667,
+    0.7,
+    0.083333
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 28.8,
+ "model_gpu_memory_gb": 28.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 20.9,
+ "p90_call_seconds": 221.0,
+ "prompt_tokens_per_s": 1933.7,
+ "gen_tokens_per_s": 43.9,
+ "mean_prompt_tokens": 4073,
+ "mean_gen_tokens": 2850,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 213759,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 7.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.08,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 26.12,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.66,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 35.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 46.88,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 65.5,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

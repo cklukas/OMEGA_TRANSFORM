@@ -1,0 +1,482 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T00:35:14",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 7.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.958,
+ "improvement": 1.537720706260032,
+ "llm_calls": 113,
+ "mean_llm_seconds": 3.6,
+ "attempts": 113,
+ "ok": 77,
+ "statuses": {
+  "duplicate": 5,
+  "ok": 77,
+  "invalid": 15,
+  "edit_error": 15,
+  "llm_error": 1
+ },
+ "sweeps": 27,
+ "sweep_variants": 230,
+ "improvements": 20,
+ "minutes_to_best": 6.57,
+ "answers_to_best": 102,
+ "fix_retries": 13,
+ "best_idea": "add a triple interaction term\u202fx1\u00b7x2\u00b7x6 and a sign indicator of\u202fx1\u00b7x2 to capture higher\u2011order relationships that the hidden rule may use, while staying within the feature limit.",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.08,
+   0.726,
+   2
+  ],
+  [
+   0.21,
+   0.8,
+   5
+  ],
+  [
+   0.33,
+   0.801,
+   8
+  ],
+  [
+   0.43,
+   0.802,
+   10
+  ],
+  [
+   0.72,
+   0.803,
+   18
+  ],
+  [
+   1.21,
+   0.805,
+   29
+  ],
+  [
+   1.39,
+   0.809,
+   33
+  ],
+  [
+   1.59,
+   0.82,
+   38
+  ],
+  [
+   1.59,
+   0.825,
+   38
+  ],
+  [
+   1.97,
+   0.849,
+   43
+  ],
+  [
+   2.06,
+   0.851,
+   45
+  ],
+  [
+   2.37,
+   0.852,
+   51
+  ],
+  [
+   2.48,
+   0.855,
+   54
+  ],
+  [
+   2.66,
+   0.857,
+   56
+  ],
+  [
+   4.07,
+   0.87,
+   74
+  ],
+  [
+   5.33,
+   0.873,
+   89
+  ],
+  [
+   5.91,
+   0.874,
+   94
+  ],
+  [
+   5.99,
+   0.875,
+   95
+  ],
+  [
+   6.27,
+   0.881,
+   98
+  ],
+  [
+   6.57,
+   0.958,
+   102
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.16,
+   "score": 0.726,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "add a log\u2011transformed skewed input and a product of two normal\u2011like inputs to give the linear model nonlinear signals, which should raise accuracy."
+  },
+  {
+   "minutes": 0.3,
+   "score": 0.8,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "add sign indicators for x4 and x5 and a radial feature x4\u00b2 + x5\u00b2 to capture quadrant and circular patterns that the hidden rule may use."
+  },
+  {
+   "minutes": 0.54,
+   "score": null,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "add an indicator for being outside the unit circle (r2>1) and an XOR sign indicator for x4 and x5 to capture quadrant\u2011dependent patterns missed by the simple sign flags."
+  },
+  {
+   "minutes": 0.72,
+   "score": 0.803,
+   "model": "gpt-oss:120b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Compute the radial distance `rad_x4_x5` before using it in the outside\u2011circle indicator, fixing the UnboundLocalError and restoring the intended feature set. This enables the classifier to use the circle\u2011based feature, likely improving accuracy."
+  },
+  {
+   "minutes": 1.21,
+   "score": 0.805,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "add a binary indicator for high log\u2011transformed x3 to give the linear model a step\u2011like signal that may match the hidden rule\u2019s dependence on large skewed values."
+  },
+  {
+   "minutes": 1.53,
+   "score": 0.805,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "expose the radius\u2011threshold for the \u201coutside\u2011circle\u201d indicator as a tunable constant; sweeping it can better match the hidden rule\u2019s circular decision boundary."
+  },
+  {
+   "minutes": 1.69,
+   "score": 0.819,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add interaction between log_x3 and xor_sign and a squared radius feature to capture higher\u2011order circular patterns."
+  },
+  {
+   "minutes": 1.97,
+   "score": 0.817,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "add three bucketed indicator features for log_x3 (low, medium, high) to let the linear model capture step\u2011like effects of the skewed variable."
+  },
+  {
+   "minutes": 1.97,
+   "score": 0.849,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned LOG_X3_T1=0, LOG_X3_T2=0.5 on top of: add three bucketed indicator features for log_x3 (low, medium, high) to let the linear model capture step\u2011like effects of the skewed variable."
+  },
+  {
+   "minutes": 2.66,
+   "score": 0.849,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "add a square\u2011root of the (x4,x5) radius and an interaction of that root with the log\u2011x3 value; also expose the radial threshold as a tunable constant to better capture circular decision boundaries."
+  },
+  {
+   "minutes": 2.66,
+   "score": 0.857,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned RAD_THRESH=1.5, LOG_X3_T2=1 on top of: add a square\u2011root of the (x4,x5) radius and an interaction of that root with the log\u2011x3 value; also expose the radial threshold as a tunable constant to better capture circular decision boundaries."
+  },
+  {
+   "minutes": 4.07,
+   "score": 0.854,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "add logarithmic radius feature, its interaction with log x\u2083, and three bucketed radius indicators to give the linear model richer circular information."
+  },
+  {
+   "minutes": 4.07,
+   "score": 0.87,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned RAD_T1=0.2, RAD_T2=3 on top of: add logarithmic radius feature, its interaction with log x\u2083, and three bucketed radius indicators to give the linear model richer circular information."
+  },
+  {
+   "minutes": 5.33,
+   "score": 0.868,
+   "model": "gpt-oss:120b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "add a smooth tanh\u2011scaled version of log(x\u2083) to give the linear model a more expressive, near\u2011step signal around the useful threshold, which should improve discrimination without adding many extra features."
+  },
+  {
+   "minutes": 5.33,
+   "score": 0.873,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/explore/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned TANH_SCALE=2 on top of: add a smooth tanh\u2011scaled version of log(x\u2083) to give the linear model a more expressive, near\u2011step signal around the useful threshold, which should improve discrimination without adding many extra features."
+  },
+  {
+   "minutes": 5.99,
+   "score": 0.875,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "add an interaction between the log\u2011x\u2083 value and the mid\u2011radius bucket indicator to capture cases where the decision depends on both skewed magnitude and being in an intermediate radius region."
+  },
+  {
+   "minutes": 6.27,
+   "score": 0.881,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Adjust the log\u2011x\u2083 tanh threshold and radial bucket thresholds to better capture decision boundaries."
+  },
+  {
+   "minutes": 6.57,
+   "score": 0.958,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "add a triple interaction term x1\u00b7x2\u00b7x6 and a sign indicator of x1\u00b7x2 to capture higher\u2011order relationships that the hidden rule may use, while staying within the feature limit."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,17 +9,75 @@\n import math\n \n # OMEGA-BLOCK-START\n+# threshold for high log\u2011x3 indicator\n+LOG_X3_THRESH = 0.5\n+# bucket thresholds for log\u2011x3 (low/mid/high)\n+LOG_X3_T1 = 0.0\n+LOG_X3_T2 = 1.0\n+# radial threshold for outside\u2011circle indicator\n+RAD_THRESH = 1.5\n+# bucket thresholds for radius (low/mid/high)\n+RAD_T1 = 0.1\n+RAD_T2 = 2.5\n+# scale for tanh smoothing of log_x3\n+TANH_SCALE = 2.0\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n+    row: list of 6 floats [x1, x2, x3, x4, x5, x6].\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    # safe log of the skewed positive variable\n+    log_x3 = math.log(x3) if x3 > 0 else 0.0\n+    # smooth tanh version of log_x3\n+    tanh_logx3 = math.tanh((log_x3 - LOG_X3_THRESH) / TANH_SCALE)\n+    # bucketed indicators for log\u2011x3\n+    ind_logx3_low = 1.0 if log_x3 < LOG_X3_T1 else 0.0\n+    ind_logx3_mid = 1.0 if LOG_X3_T1 <= log_x3 < LOG_X3_T2 else 0.0\n+    ind_logx3_high = 1.0 if log_x3 >= LOG_X3_T2 else 0.0\n+    # interaction between two normal\u2011like variables\n+    prod_x1_x2 = x1 * x2\n+    # triple interaction\n+    prod_x1_x2_x6 = prod_x1_x2 * x6\n+    # sign indicator of product x1*x2\n+    sign_prod_x1_x2 = 1.0 if prod_x1_x2 > 0 else 0.0\n+    # sign indicators for x4 and x5\n+    ind_x4_pos = 1.0 if x4 > 0 else 0.0\n+    ind_x5_pos = 1.0 if x5 > 0 else 0.0\n+    # XOR sign indicator\n+    xor_sign = 1.0 if (x4 > 0) != (x5 > 0) else 0.0\n+    # radial distance and its transformations\n+    rad_x4_x5 = x4 * x4 + x5 * x5\n+    rad_x4_x5_sq = rad_x4_x5 * rad_x4_x5\n+    rad_x4_x5_sqrt = math.sqrt(rad_x4_x5)\n+    # logarithmic radius (guarded)\n+    log_rad = math.log(rad_x4_x5 + 1.0)\n+    # bucketed radius indicators\n+    rad_ind_low = 1.0 if rad_x4_x5 < RAD_T1 else 0.0\n+    rad_ind_mid = 1.0 if RAD_T1 <= rad_x4_x5 < RAD_T2 else 0.0\n+    rad_ind_high = 1.0 if rad_x4_x5 >= RAD_T2 else 0.0\n+    # interaction of log_x3 with log radius\n+    logx3_lograd = log_x3 * log_rad\n+    # outside\u2011circle indicator\n+    ind_outside = 1.0 if rad_x4_x5 > RAD_THRESH else 0.0\n+    # interactions with log_x3\n+    logx3_xor = log_x3 * xor_sign\n+    logx3_rad_sqrt = log_x3 * rad_x4_x5_sqrt\n+    # new interaction: log_x3 * mid\u2011radius bucket\n+    logx3_rad_mid = log_x3 * rad_ind_mid\n+    return [\n+        x1, x2, x3, x4, x5, x6,\n+        log_x3, prod_x1_x2,\n+        prod_x1_x2_x6, sign_prod_x1_x2,\n+        ind_x4_pos, ind_x5_pos, rad_x4_x5,\n+        xor_sign, ind_outside,\n+        ind_logx3_low, ind_logx3_mid, ind_logx3_high,\n+        logx3_xor, rad_x4_x5_sq, rad_x4_x5_sqrt,\n+        logx3_rad_sqrt,\n+        log_rad, rad_ind_low, rad_ind_mid, rad_ind_high,\n+        logx3_lograd,\n+        tanh_logx3,\n+        logx3_rad_mid\n+    ]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 29,
+  "test_correct": "1111111111111111111111011111111111111111111111110101111111111111111101111111111111111111111111111011111111111111111111111111110111111111111111111111111101111111111111111111111101111111111101111111011101110111111111110111111111011111111011111111111111111111111111111111111111111111111111111111111111111110101111111111111111111111111111110111111111111111111111011111111111111111111110111111111111111111111111111111111011111111111101110111111111111111111111011111111111111111111111111111111111111111111111111011111111111101111111111111111111011111111111111111111111111111111111111111111111111011111111111111111111111111111111111111110110111111101111111101111111111111111111111111101111101111111111111111111111111111111111111111011111010111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111011111111111111111111111111111111111111111111111111111111111111111111111111110111101111111111111111111111111111111111011111111111111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 3.2,
+ "p90_call_seconds": 6.0,
+ "prompt_tokens_per_s": 11454.0,
+ "gen_tokens_per_s": 180.2,
+ "mean_prompt_tokens": 5920,
+ "mean_gen_tokens": 550,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 61645,
+ "cost_usd": 0,
+ "think_calls": 3,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 3.59,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.07,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 5.21,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.33,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

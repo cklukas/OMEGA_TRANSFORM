@@ -59,4 +59,76 @@ def run():
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **0.01331** (×2.78 the starting program's 0.00479), reached after 53 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+
+![heilbronn: the starting program's solution and the best one](../assets/examples/heilbronn.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 0.00479 | start | initial program |
+| 1 | 0.01331 | edit | Increase the circle radius to 0.5, which spreads points further across the square and raises the minimum triangle area. |
+| 2 | 0.01226 | rewrite | Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and increasing the smallest triangle area. |
+| 3 | 0.01331 | parameter sweep | tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and increasing the smallest triangle area. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -8,14 +8,31 @@
+ def construct(n=13):
+     """Return a list of n points (x, y) inside the closed unit square [0,1]^2.
+ 
+-    The score is the smallest area among all triangles with corners at three of
+-    the points, so no three points may be (nearly) collinear. This start puts
+-    the points on a regular polygon on a small circle around the center, which
+-    avoids collinear triples but wastes most of the square.
++    Points are placed on a slightly smaller circle (radius RADIUS) centred at
++    (0.5,0.5) and shifted by a tiny tangential jitter EPS to avoid exact
++    collinearity on the square edges.
+     """
+-    radius = 0.3
+-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),
+-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]
++    centre = (0.5, 0.5)
++    pts = []
++    for k in range(n):
++        ang = 2 * math.pi * k / n
++        # base circle coordinates
++        cx = centre[0] + RADIUS * math.cos(ang)
++        cy = centre[1] + RADIUS * math.sin(ang)
++        # tangential jitter (perpendicular to radius)
++        tx = EPS * math.sin(ang)
++        ty = -EPS * math.cos(ang)
++        x = cx + tx
++        y = cy + ty
++        # clamp to stay inside the unit square
++        x = min(1.0, max(0.0, x))
++        y = min(1.0, max(0.0, y))
++        pts.append((x, y))
++    return pts
++
++# parameters (swept)
++RADIUS = 0.5          # radius of the circle (≤0.5)
++EPS = 1e-05             # tangential jitter magnitude
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilbronn_13.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 0.01331 | ×2.78 | 53 | 4 |
+| llama4:scout | 67.4 GB | 0.01331 | ×2.78 | 4 | 1 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.00568 | ×1.19 | 22 | 1 |
+| qwen3-coder-next:latest | 51.7 GB | 0.00479 | ×1.00 | - | 0 |

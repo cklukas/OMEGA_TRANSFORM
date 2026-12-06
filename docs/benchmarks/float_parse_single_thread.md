@@ -4,4 +4,72 @@
 
 # float_parse_single_thread
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+5 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **419.6380** | ×2.57 | 113 | 77% | 106 | 62k | answer budget |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **349.3590** | ×1.10 | 60 | 15% | 28 | 161k | no progress |
+| gemma4:e4b-it-qat | 6.1 GB | **347.1880** | ×1.08 | 104 | 55% | 69 | 135k | no progress |
+| qwen3-coder-next:latest | 51.7 GB | **192.0520** | ×1.18 | 48 | 35% | 26 | 189k | no progress |
+| llama4:scout | 67.4 GB | **162.9210** | ×1.00 | 27 | 0% | - | 25k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 260
+---
+xychart-beta horizontal
+    title "float_parse_single_thread: best score"
+    x-axis ["gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen3-coder-next", "llama4:scout"]
+    y-axis "score" 0 --> 461.6
+    bar [419.6, 349.4, 347.2, 192.1, 162.9]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 260
+---
+xychart-beta horizontal
+    title "float_parse_single_thread: valid answers (%)"
+    x-axis ["gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen3-coder-next", "llama4:scout"]
+    y-axis "% of answers" 0 --> 84.69
+    bar [76.99, 15, 54.81, 35.42, 0]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 403.3490 | 414.1990 | 416.6080 | 419.1190 |
+| richardyoung/frognano-4b-2609:latest | 339.0040 | 349.3590 | 349.3590 | 349.3590 |
+| gemma4:e4b-it-qat | 344.6050 | 346.4470 | 347.1880 | 347.1880 |
+| qwen3-coder-next:latest | 191.9550 | 192.0520 | 192.0520 | 192.0520 |
+| llama4:scout | 162.9210 | 162.9210 | 162.9210 | 162.9210 |
+
+## What the answers did
+
+| Model | compile error | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 7 | 8 | 2 | 8 | 1 | 87 | 0 |
+| richardyoung/frognano-4b-2609:latest | 17 | 3 | 6 | 3 | 21 | 9 | 1 |
+| gemma4:e4b-it-qat | 31 | 0 | 7 | 9 | 0 | 57 | 0 |
+| qwen3-coder-next:latest | 8 | 1 | 4 | 17 | 1 | 17 | 0 |
+| llama4:scout | 6 | 0 | 12 | 9 | 0 | 0 | 0 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: tuned PREFETCH_DISTANCE=851 on top of: Increase the prefetch distance to better hide memory latency and improve throughput.
+- **richardyoung/frognano-4b-2609:latest**: Replace the manual loop that skips newlines with a direct pointer increment after `strtod` returns, removing the `while` branch and reducing instruction overhead per number.
+- **gemma4:e4b-it-qat**: Optimize the loop by replacing array indexing with direct pointer arithmetic for the output array, reducing index calculations and potentially aiding compiler vectorization.
+- **qwen3-coder-next:latest**: Optimize the fast-path exit condition by adding a stricter upper bound on the mantissa for the Clinger fast path to avoid expensive fallbacks on values near the 53-bit boundary …
+- **llama4:scout**: initial program

@@ -1,0 +1,238 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen3-coder-next:latest",
+ "variant": "no-think",
+ "model_size_gb": 51.7,
+ "model_params": "79.7B",
+ "started": "2026-12-06T03:52:22",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 11.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.15084,
+ "best_score": 21.7838,
+ "improvement": 2.380524629432926,
+ "llm_calls": 87,
+ "mean_llm_seconds": 7.7,
+ "attempts": 87,
+ "ok": 57,
+ "statuses": {
+  "ok": 57,
+  "invalid": 13,
+  "compile_error": 2,
+  "duplicate": 13,
+  "edit_error": 2
+ },
+ "sweeps": 26,
+ "sweep_variants": 171,
+ "improvements": 6,
+ "minutes_to_best": 7.98,
+ "answers_to_best": 60,
+ "fix_retries": 11,
+ "best_idea": "Replace the per-element `idx = (idx + 1) & ...` with a per-unroll-cycle counter (`c_idx` that increments once per 8 elements) to reduce redundant bit-masking and break store-to-load chains on the same",
+ "progress": [
+  [
+   0.0,
+   9.15084,
+   0
+  ],
+  [
+   0.13,
+   20.3098,
+   1
+  ],
+  [
+   2.68,
+   20.3431,
+   16
+  ],
+  [
+   4.99,
+   21.5592,
+   35
+  ],
+  [
+   6.51,
+   21.6219,
+   49
+  ],
+  [
+   7.12,
+   21.6386,
+   53
+  ],
+  [
+   7.98,
+   21.7838,
+   60
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.15084,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.52,
+   "score": 14.9075,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use NEON vectorized loads and byte-extraction to compute histogram indices in parallel with a scalar prefix sum, while using 4 sub-histograms to reduce store-to-load dependency chains on hot bins; process 8 elements per NEON iteration to amortize overhead."
+  },
+  {
+   "minutes": 2.68,
+   "score": 20.3431,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the overly complex NEON byte-extraction with a simpler and faster scalar approach that uses direct masking and shifts, since NEON\u2019s vgetq_lane operations and zip/unzip chains are too slow; keep the 4-sub-histogram trick but process 4 elements per loop to reduce overhead and dependency chains."
+  },
+  {
+   "minutes": 4.99,
+   "score": 21.5592,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Use 8 private sub-histograms (instead of 4) to break the store-to-load dependency chain on hot bins more effectively, while keeping the scalar prefix sum unrolled with 8 elements per loop to improve instruction-level parallelism and hide memory latency on Apple Silicon."
+  },
+  {
+   "minutes": 7.12,
+   "score": 21.6386,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the modulo-based sub-histogram indexing (`i % CHUNKS`) with a counter-based wrap (`idx = (idx + 1) & (CHUNKS - 1)`) to eliminate expensive division/modulo operations in the hot loop, while keeping the 8 private sub-histograms to break store-to-load dependency chains on hot bins."
+  },
+  {
+   "minutes": 7.98,
+   "score": 21.7838,
+   "model": "qwen3-coder-next:latest",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the per-element `idx = (idx + 1) & ...` with a per-unroll-cycle counter (`c_idx` that increments once per 8 elements) to reduce redundant bit-masking and break store-to-load chains on the same histogram bin more effectively, while keeping `CHUNKS=16` (optimal from leaderboard sweep)."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,74 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    constexpr int CHUNKS = 16;\n+    alignas(64) uint32_t sub_hist[CHUNKS][256] = {};\n+\n+    // Zero sub-histograms\n+    for (int c = 0; c < CHUNKS; ++c) {\n+        for (int b = 0; b < 256; ++b) sub_hist[c][b] = 0;\n+    }\n+\n+    size_t i = 0;\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n+    int c_idx = 0;\n+\n+    constexpr int UNROLL = 8;\n+    for (; i + UNROLL <= n; i += UNROLL) {\n+        int64_t v0 = in[i];\n+        int64_t v1 = in[i + 1];\n+        int64_t v2 = in[i + 2];\n+        int64_t v3 = in[i + 3];\n+        int64_t v4 = in[i + 4];\n+        int64_t v5 = in[i + 5];\n+        int64_t v6 = in[i + 6];\n+        int64_t v7 = in[i + 7];\n+\n+        int b0 = static_cast<int>(v0 & 255);\n+        int b1 = static_cast<int>(v1 & 255);\n+        int b2 = static_cast<int>(v2 & 255);\n+        int b3 = static_cast<int>(v3 & 255);\n+        int b4 = static_cast<int>(v4 & 255);\n+        int b5 = static_cast<int>(v5 & 255);\n+        int b6 = static_cast<int>(v6 & 255);\n+        int b7 = static_cast<int>(v7 & 255);\n+\n+        sub_hist[c_idx     ][b0]++;\n+        sub_hist[c_idx + 1 ][b1]++;\n+        sub_hist[c_idx + 2 ][b2]++;\n+        sub_hist[c_idx + 3 ][b3]++;\n+        sub_hist[c_idx + 4 ][b4]++;\n+        sub_hist[c_idx + 5 ][b5]++;\n+        sub_hist[c_idx + 6 ][b6]++;\n+        sub_hist[c_idx + 7 ][b7]++;\n+\n+        c_idx = (c_idx + CHUNKS) & (CHUNKS - 1);\n+\n+        sum += v0; out[i]     = sum;\n+        sum += v1; out[i + 1] = sum;\n+        sum += v2; out[i + 2] = sum;\n+        sum += v3; out[i + 3] = sum;\n+        sum += v4; out[i + 4] = sum;\n+        sum += v5; out[i + 5] = sum;\n+        sum += v6; out[i + 6] = sum;\n+        sum += v7; out[i + 7] = sum;\n+    }\n+\n+    // Handle remaining elements\n+    for (; i < n; ++i) {\n+        int64_t v = in[i];\n+        int b = v & 255;\n+        sub_hist[c_idx][b]++;\n+        c_idx = (c_idx + 1) & (CHUNKS - 1);\n+        sum += v;\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+    }\n+\n+    // Accumulate sub-histograms\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t acc = 0;\n+        for (int c = 0; c < CHUNKS; ++c) acc += sub_hist[c][b];\n+        hist[b] = acc;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 53.3,
+ "model_gpu_memory_gb": 53.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 7.4,
+ "p90_call_seconds": 12.1,
+ "prompt_tokens_per_s": 13220.4,
+ "gen_tokens_per_s": 224.2,
+ "mean_prompt_tokens": 7900,
+ "mean_gen_tokens": 1579,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 137366,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 4.51,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 4.87,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 4.99,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 6.5,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.51,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 10.26,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 10.78,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,518 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T00:04:17",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 14.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.4972749727058456,
+ "improvement": 1.6759087654615663,
+ "llm_calls": 96,
+ "mean_llm_seconds": 4.6,
+ "attempts": 96,
+ "ok": 72,
+ "statuses": {
+  "edit_error": 8,
+  "ok": 72,
+  "duplicate": 3,
+  "invalid": 11,
+  "llm_error": 1,
+  "timeout": 1
+ },
+ "sweeps": 23,
+ "sweep_variants": 188,
+ "improvements": 12,
+ "minutes_to_best": 8.76,
+ "answers_to_best": 91,
+ "fix_retries": 11,
+ "best_idea": "tuned RESTARTS=16, ITERATIONS=25000, STEP=0.015, START_TEMP=0.008 on top of: Use simulated\u2011annealing style hill\u2011climbing that sometimes accepts worsening moves with a decaying temperature, combined wi",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.18,
+   2.1666666666666665,
+   3
+  ],
+  [
+   0.9,
+   2.24928556845359,
+   18
+  ],
+  [
+   2.88,
+   2.336000085810895,
+   43
+  ],
+  [
+   2.88,
+   2.349446451112443,
+   43
+  ],
+  [
+   3.13,
+   2.380573552377273,
+   45
+  ],
+  [
+   3.43,
+   2.4074626646959945,
+   52
+  ],
+  [
+   3.77,
+   2.4193609857193357,
+   55
+  ],
+  [
+   3.77,
+   2.441327387480221,
+   55
+  ],
+  [
+   3.98,
+   2.4423392604257765,
+   58
+  ],
+  [
+   4.03,
+   2.4740477230339875,
+   59
+  ],
+  [
+   8.76,
+   2.487800746383771,
+   91
+  ],
+  [
+   8.76,
+   2.4972749727058456,
+   91
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.94,
+   "score": 2.1666666666666665,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Compute each circle\u2019s radius as the minimum of its distance to the square walls and half the distance to its nearest neighbor, which yields significantly larger radii than the simple pairwise scaling."
+  },
+  {
+   "minutes": 4.03,
+   "score": 2.4123085556063604,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a lightweight stochastic hill\u2011climbing refinement to the regular grid layout, perturbing circle centers and keeping improvements, which should increase the total sum of feasible radii."
+  },
+  {
+   "minutes": 4.03,
+   "score": 2.4740477230339875,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned ITERATIONS=10000, STEP=0.02 on top of: Add a lightweight stochastic hill\u2011climbing refinement to the regular grid layout, perturbing circle centers and keeping improvements, which should increase the total sum of feasible radii."
+  },
+  {
+   "minutes": 8.76,
+   "score": 2.487800746383771,
+   "model": "gpt-oss:120b",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Use simulated\u2011annealing style hill\u2011climbing that sometimes accepts worsening moves with a decaying temperature, combined with several restarts, to escape local optima and achieve a higher total radius sum."
+  },
+  {
+   "minutes": 8.76,
+   "score": 2.4972749727058456,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/explore/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned RESTARTS=16, ITERATIONS=25000, STEP=0.015, START_TEMP=0.008 on top of: Use simulated\u2011annealing style hill\u2011climbing that sometimes accepts worsening moves with a decaying temperature, combined with several restarts, to escape local optima and achieve a higher total radius sum."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,27 +9,74 @@\n # OMEGA-BLOCK-START\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n+    # ---- parameters (can be swept) ----\n+    DEFAULT_COLS = math.ceil(math.sqrt(n))\n+    DEFAULT_ROWS = math.ceil(n / DEFAULT_COLS)\n+    ITERATIONS = 25000          # total proposals per restart\n+    STEP = 0.015                 # max coordinate perturbation\n+    RESTARTS = 16               # independent annealing runs\n+    START_TEMP = 0.008          # initial temperature\n+    END_TEMP = 1e-6             # final temperature\n+\n+    # ---- helper: compute maximal feasible radii for fixed centers ----\n+    def max_radii(centers):\n+        radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+        for i, (xi, yi) in enumerate(centers):\n+            min_half = radii[i]\n+            for j, (xj, yj) in enumerate(centers):\n+                if i == j:\n+                    continue\n+                d = math.hypot(xi - xj, yi - yj)\n+                half = d * 0.5\n+                if half < min_half:\n+                    min_half = half\n+            radii[i] = min_half\n+        return radii\n+\n+    import random\n+\n+    best_overall_sum = -1.0\n+    best_overall_centers = None\n+    best_overall_radii = None\n+\n+    # ---- base grid (regular rectangular) used for every restart ----\n+    base_centers = []\n     for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+        i, j = k % DEFAULT_COLS, k // DEFAULT_COLS\n+        base_centers.append(((i + 0.5) / DEFAULT_COLS, (j + 0.5) / DEFAULT_ROWS))\n \n+    for _ in range(RESTARTS):\n+        # start each annealing run from the regular grid\n+        cur_centers = list(base_centers)\n+        cur_radii = max_radii(cur_centers)\n+        cur_sum = sum(cur_radii)\n \n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+        for it in range(ITERATIONS):\n+            # linear temperature schedule\n+            t = START_TEMP * (1 - it / ITERATIONS) + END_TEMP * (it / ITERATIONS)\n+\n+            idx = random.randrange(n)\n+            ox, oy = cur_centers[idx]\n+            nx = min(1.0, max(0.0, ox + (random.random() * 2 - 1) * STEP))\n+            ny = min(1.0, max(0.0, oy + (random.random() * 2 - 1) * STEP))\n+\n+            trial = cur_centers.copy()\n+            trial[idx] = (nx, ny)\n+            trial_radii = max_radii(trial)\n+            trial_sum = sum(trial_radii)\n+\n+            delta = trial_sum - cur_sum\n+            if delta > 0 or random.random() < math.exp(delta / t):\n+                cur_centers = trial\n+                cur_radii = trial_radii\n+                cur_sum = trial_sum\n+\n+        if cur_sum > best_overall_sum:\n+            best_overall_sum = cur_sum\n+            best_overall_centers = cur_centers\n+            best_overall_radii = cur_radii\n+\n+    return [(x, y, r) for (x, y), r in zip(best_overall_centers, best_overall_radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.091071,
+    0.091516,
+    0.091071
+   ],
+   [
+    0.251712,
+    0.178545,
+    0.09135
+   ],
+   [
+    0.411132,
+    0.085913,
+    0.085913
+   ],
+   [
+    0.59542,
+    0.09131,
+    0.09131
+   ],
+   [
+    0.754815,
+    0.181279,
+    0.08874
+   ],
+   [
+    0.906375,
+    0.088319,
+    0.088319
+   ],
+   [
+    0.092704,
+    0.276526,
+    0.092509
+   ],
+   [
+    0.267801,
+    0.363239,
+    0.092495
+   ],
+   [
+    0.423503,
+    0.263349,
+    0.088933
+   ],
+   [
+    0.601942,
+    0.277207,
+    0.089463
+   ],
+   [
+    0.76085,
+    0.359444,
+    0.088876
+   ],
+   [
+    0.911367,
+    0.264892,
+    0.088321
+   ],
+   [
+    0.099093,
+    0.475403,
+    0.099093
+   ],
+   [
+    0.280883,
+    0.566605,
+    0.101692
+   ],
+   [
+    0.455273,
+    0.45737,
+    0.098303
+   ],
+   [
+    0.645651,
+    0.520328,
+    0.098937
+   ],
+   [
+    0.898823,
+    0.657372,
+    0.100906
+   ],
+   [
+    0.911138,
+    0.455936,
+    0.088862
+   ],
+   [
+    0.102569,
+    0.677914,
+    0.10127
+   ],
+   [
+    0.284612,
+    0.77014,
+    0.101785
+   ],
+   [
+    0.484798,
+    0.678304,
+    0.110103
+   ],
+   [
+    0.643798,
+    0.901268,
+    0.098732
+   ],
+   [
+    0.702645,
+    0.710454,
+    0.099243
+   ],
+   [
+    0.872816,
+    0.885726,
+    0.114274
+   ],
+   [
+    0.109536,
+    0.892217,
+    0.106717
+   ],
+   [
+    0.443693,
+    0.899693,
+    0.100055
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 4.3,
+ "p90_call_seconds": 8.8,
+ "prompt_tokens_per_s": 10633.1,
+ "gen_tokens_per_s": 181.5,
+ "mean_prompt_tokens": 4179,
+ "mean_gen_tokens": 744,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 70707,
+ "cost_usd": 0,
+ "think_calls": 31,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 1.73,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 2.12,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 2.88,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 4.92,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.86,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.6,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 8.76,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

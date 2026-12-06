@@ -71,9 +71,9 @@ def pack(sizes, capacity):
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:20b**, run locally with Ollama on 2026-12-05: a score of **0.95304** (×1.20 the starting program's 0.79426), reached after 20 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gemma4:26b-a4b-it-qat**, run locally with Ollama on 2026-12-05: a score of **0.97624** (×1.23 the starting program's 0.79426), reached after 65 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:20b produces (right), drawn for the instance `u300`:
+What the starting program produces (left) and what the best program by gemma4:26b-a4b-it-qat produces (right), drawn for the instance `u300`:
 
 ![bin_packing: the starting program's solution and the best one](../assets/examples/bin_packing.svg)
 
@@ -84,11 +84,12 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.79426 | start | initial program |
-| 1 | 0.95128 | edit | Replace next‑fit with First‑Fit Decreasing (FFD) packing, sorting items by size descending and placing each into the first bin that fits, which typically reduces bin count significantly. |
-| 2 | invalid | edit | Replace first‑fit with best‑fit decreasing to reduce slack and lower bin count. |
-| 3 | 0.95128 | fix-up | Replace the flawed best‑fit loop with a correct first‑fit decreasing logic that ensures each item is added to exactly one bin and removes the duplicate bin‑creation bug. |
-| 4 | 0.95128 | edit | Replace first‑fit decreasing with best‑fit decreasing to pack items into the fullest bin that still fits, reducing slack and improving bin count. |
-| 5 | 0.95304 | edit | Add a post‑processing local improvement that moves items from lightly loaded bins into fuller ones, reducing the bin count while staying well within the time limit. |
+| 1 | 0.95128 | edit | Implement First Fit Decreasing (FFD) which is a strong heuristic for bin packing, providing a much better initial packing than next-fit. |
+| 2 | 0.95128 | edit | Implement a First Fit Decreasing (FFD) initial solution followed by an iterative local search that attempts to empty bins with the smallest loads by re-inserting their items into other bins. |
+| 3 | 0.95128 | edit | Implement a randomized local search that repeatedly tries to empty a bin and re-insert its items into other bins using a randomized first-fit or best-fit approach to escape local minima and find better packings. |
+| 4 | 0.97513 | rewrite | Introduce constants for the random bin selection probability and the time threshold, then implement 1-1 swaps to increase density, which helps create slack for emptying bins. |
+| 5 | 0.97435 | edit | Increase `SWAP_ATTEMPTS` and refine the 1-1 swap to prioritize swapping a large item for a smaller one to create slack, improving the density-driven bin reduction. |
+| 6 | 0.97624 | rewrite | Implement a "1-for-2" swap strategy to create 1-item bins from 3-item bins, which facilitates emptying bins in the difficult 250-500 size instance. |
 
 ### The best program
 
@@ -97,23 +98,50 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -10,6 +10,8 @@
- import time
+@@ -11,25 +11,157 @@
  
  # OMEGA-BLOCK-START
-+THRESHOLD = 0.5  # fraction of capacity below which a bin is considered lightly loaded
-+
  def pack(sizes, capacity):
-     """Return a list of bins; each bin is a list of item indices into sizes.
+-    """Return a list of bins; each bin is a list of item indices into sizes.
++    """Return a list of bins; each bin is a list of item indices into sizes."""
++    import time
++    import random
++    
++    # 1. Initial Solution: Best Fit Decreasing (BFD)
++    indexed_sizes = sorted(enumerate(sizes), key=lambda x: x[1], reverse=True)
++    bins = []
++    bin_loads = []
++    
++    for idx, s in indexed_sizes:
++        best_bin_idx = -1
++        min_slack = capacity + 1
++        for i in range(len(bins)):
++            if bin_loads[i] + s <= capacity:
++                slack = capacity - (bin_loads[i] + s)
++                if slack < min_slack:
++                    min_slack = slack
++                    best_bin_idx = i
++        if best_bin_idx != -1:
++            bins[best_bin_idx].append(idx)
++            bin_loads[best_bin_idx] += s
++        else:
++            bins.append([idx])
++            bin_loads.append(s)
  
-@@ -19,17 +21,73 @@
-     (time.process_time(); more than 1.5 x the limit makes the program invalid).
-     Only the Python standard library may be used.
+-    sizes: list of ints, each between 1 and capacity; capacity: int bin capacity.
+-    Every item index must appear in exactly one bin and the sizes in a bin must sum
+-    to at most capacity. Fewer bins is better. The call has a CPU time limit of 2.0 s
+-    (time.process_time(); more than 1.5 x the limit makes the program invalid).
+-    Only the Python standard library may be used.
++    start_time = time.process_time()
++    
++    # Hyperparameters for Local Search
++    RANDOM_PROB = 0.15
++    SWAP_ATTEMPTS = 400
++    TIME_LIMIT = 1.75
  
 -    Current method: next fit (open a new bin whenever the next item does not fit).
-+    New method: best‑fit decreasing followed by a lightweight post‑processing
-+    improvement that moves items from lightly loaded bins into fuller ones.
-     """
+-    """
 -    bins = []
 -    current, load = [], 0
 -    for i, s in enumerate(sizes):
@@ -124,72 +152,128 @@ What changed compared with the starting program:
 -        load += s
 -    if current:
 -        bins.append(current)
-+    # Sort items by size descending, keep original indices
-+    sorted_indices = sorted(range(len(sizes)), key=lambda i: sizes[i], reverse=True)
-+    bins = []          # list of lists of indices
-+    loads = []         # current load of each bin
-+    for idx in sorted_indices:
-+        s = sizes[idx]
-+        # best‑fit: place in bin with minimal remaining space that fits
-+        best_b = None
-+        best_rem = capacity + 1
-+        for b, load in enumerate(loads):
-+            rem = capacity - load
-+            if s <= rem and rem < best_rem:
-+                best_rem = rem
-+                best_b = b
-+        if best_b is not None:
-+            bins[best_b].append(idx)
-+            loads[best_b] += s
+-    return bins
++    best_bins = [list(b) for b in bins]
++    best_count = len(bins)
++
++    while time.process_time() - start_time < TIME_LIMIT:
++        improved = False
++        
++        # Strategy A: Try to empty a bin (randomly or by load)
++        if random.random() < RANDOM_PROB:
++            target_idx = random.randrange(len(bins))
 +        else:
-+            bins.append([idx])
-+            loads.append(s)
++            target_idx = sorted(range(len(bins)), key=lambda i: bin_loads[i])[0]
 +
-+    # Post‑processing improvement
-+    start_time = time.process_time()
-+    time_limit = 1.4  # seconds
-+    bins = improve_bins(bins, sizes, capacity, start_time, time_limit)
-     return bins
++        if len(bins) > 1:
++            items_to_reinsert = bins[target_idx]
++            temp_bins = [list(b) for b in bins]
++            temp_loads = list(bin_loads)
++            temp_loads[target_idx] = 0
++            temp_bins[target_idx] = []
++            
++            success = True
++            shuffled_items = sorted(items_to_reinsert, key=lambda x: sizes[x], reverse=True)
++            
++            for item_idx in shuffled_items:
++                s = sizes[item_idx]
++                best_f_idx = -1
++                min_f_slack = capacity + 1
++                for i in range(len(temp_bins)):
++                    if i != target_idx and temp_loads[i] + s <= capacity:
++                        slack = capacity - (temp_loads[i] + s)
++                        if slack < min_f_slack:
++                            min_f_slack = slack
++                            best_f_idx = i
++                if best_f_idx != -1:
++                    temp_bins[best_f_idx].append(item_idx)
++                    temp_loads[best_f_idx] += s
++                else:
++                    success = False
++                    break
++            
++            if success:
++                new_bins_raw = []
++                new_loads_raw = []
++                for i in range(len(temp_bins)):
++                    if temp_bins[i]:
++                        new_bins_raw.append(temp_bins[i])
++                        new_loads_raw.append(temp_loads[i])
++                
++                if len(new_bins_raw) < best_count:
++                    best_bins = new_bins_raw
++                    best_count = len(new_bins_raw)
++                    bins = best_bins
++                    bin_loads = new_loads_raw
++                    improved = True
++                elif len(new_bins_raw) == best_count:
++                    if sum(l*l for l in new_loads_raw) > sum(l*l for l in bin_loads):
++                        bins = new_bins_raw
++                        bin_loads = new_loads_raw
++                        improved = True
 +
-+def improve_bins(bins, sizes, capacity, start_time, time_limit):
-+    """Move items from lightly loaded bins into fuller ones to reduce bin count."""
-+    loads = [sum(sizes[i] for i in bin_) for bin_ in bins]
-+    bin_indices = sorted(range(len(bins)), key=lambda b: loads[b])
-+    for bi in bin_indices:
-+        if time.process_time() - start_time > time_limit:
-+            break
-+        if bi >= len(bins):
-+            continue  # bin may have been removed
-+        bin_items = bins[bi]
-+        for item in list(bin_items):
-+            s = sizes[item]
-+            # find a better bin
-+            best_b = None
-+            best_rem = capacity + 1
-+            for j, load in enumerate(loads):
-+                if j == bi:
-+                    continue
-+                rem = capacity - load
-+                if s <= rem and rem < best_rem:
-+                    best_rem = rem
-+                    best_b = j
-+            if best_b is not None:
-+                bins[best_b].append(item)
-+                loads[best_b] += s
-+                bin_items.remove(item)
-+                loads[bi] -= s
-+        # remove empty bin
-+        if not bin_items:
-+            del bins[bi]
-+            del loads[bi]
-+    # clean up any remaining empty bins
-+    new_bins = []
-+    new_loads = []
-+    for bin_, load in zip(bins, loads):
-+        if bin_:
-+            new_bins.append(bin_)
-+            new_loads.append(load)
-+    return new_bins
++        # Strategy B: 1-1 Swap to increase variance
++        if not improved:
++            for _ in range(SWAP_ATTEMPTS):
++                i = random.randrange(len(bins))
++                j = random.randrange(len(bins))
++                if i == j: continue
++                idx_i = random.randrange(len(bins[i]))
++                idx_j = random.randrange(len(bins[j]))
++                s_i, s_j = sizes[bins[i][idx_i]], sizes[bins[j][idx_j]]
++                if s_i == s_j: continue
++                
++                new_load_i = bin_loads[i] - s_i + s_j
++                new_load_j = bin_loads[j] - s_j + s_i
++                if new_load_i <= capacity and new_load_j <= capacity:
++                    if (new_load_i**2 + new_load_j**2) > (bin_loads[i]**2 + bin_loads[j]**2):
++                        bins[i][idx_i], bins[j][idx_j] = bins[j][idx_j], bins[i][idx_i]
++                        bin_loads[i], bin_loads[j] = new_load_i, new_load_j
++                        improved = True
++                        break
++
++        # Strategy C: 1-for-2 Swap (to create 1-item bins)
++        if not improved:
++            for _ in range(SWAP_ATTEMPTS // 2):
++                i = random.randrange(len(bins))
++                j = random.randrange(len(bins))
++                if i == j or len(bins[i]) < 2 or len(bins[j]) < 1: continue
++                
++                idx_i1 = random.randrange(len(bins[i]))
++                idx_i2 = random.randrange(len(bins[i]))
++                if idx_i1 == idx_i2: continue
++                idx_j = random.randrange(len(bins[j]))
++                
++                s_i1, s_i2, s_j = sizes[bins[i][idx_i1]], sizes[bins[i][idx_i2]], sizes[bins[j][idx_j]]
++                if bin_loads[i] - s_i1 - s_i2 + s_j <= capacity and \
++                   bin_loads[j] - s_j + s_i1 + s_i2 <= capacity:
++                    old_i, old_j = list(bins[i]), list(bins[j])
++                    new_i = [idx for idx in old_i if idx != bins[i][idx_i1] and idx != bins[i][idx_i2]]
++                    new_i.append(bins[j][idx_j])
++                    new_j = [idx for idx in old_j if idx != bins[j][idx_j]]
++                    new_j.append(bins[i][idx_i1])
++                    new_j.append(bins[i][idx_i2])
++                    bins[i], bins[j] = new_i, new_j
++                    bin_loads[i], bin_loads[j] = bin_loads[i] - s_i1 - s_i2 + s_j, bin_loads[j] - s_j + s_i1 + s_i2
++                    improved = True
++                    break
++        
++        if not improved and random.random() > 0.95:
++            i, j = random.randrange(len(bins)), random.randrange(len(bins))
++            if i != j and bins[i] and bins[j]:
++                idx_i, idx_j = random.randrange(len(bins[i])), random.randrange(len(bins[j]))
++                s_i, s_j = sizes[bins[i][idx_i]], sizes[bins[j][idx_j]]
++                if bin_loads[i] - s_i + s_j <= capacity and bin_loads[j] - s_j + s_i <= capacity:
++                    bins[i][idx_i], bins[j][idx_j] = bins[j][idx_j], bins[i][idx_i]
++                    bin_loads[i] += (s_j - s_i)
++                    bin_loads[j] += (s_i - s_j)
++                    improved = True
++
++        if len(bins) < best_count:
++            best_count = len(bins)
++            best_bins = [list(b) for b in bins]
++
++    return [b for b in best_bins if b]
  # OMEGA-BLOCK-END
 ```
 
@@ -199,5 +283,11 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/bin_p
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gemma4:26b-a4b-it-qat | 15.6 GB | 0.97624 | ×1.23 | 65 | 9 |
+| llama4:scout | 67.4 GB | 0.95635 | ×1.20 | 46 | 4 |
 | gpt-oss:20b | 13.8 GB | 0.95304 | ×1.20 | 20 | 2 |
+| gpt-oss:120b | 65.4 GB | 0.95304 | ×1.20 | 13 | 2 |
+| granite4.2:30b | 17.7 GB | 0.95199 | ×1.20 | 18 | 2 |
 | gemma4:e4b-it-qat | 6.1 GB | 0.95128 | ×1.20 | 1 | 1 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.95128 | ×1.20 | 7 | 2 |
+| qwen3-coder-next:latest | 51.7 GB | 0.95128 | ×1.20 | 1 | 1 |

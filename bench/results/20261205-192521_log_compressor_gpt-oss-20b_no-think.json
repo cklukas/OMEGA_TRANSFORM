@@ -1,0 +1,299 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "gpt-oss:20b",
+ "variant": "no-think",
+ "model_size_gb": 13.8,
+ "model_params": "20.9B",
+ "started": "2026-12-05T19:25:21",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 55.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 29.02275253350768,
+ "improvement": 2.571559333115397,
+ "llm_calls": 115,
+ "mean_llm_seconds": 27.7,
+ "attempts": 115,
+ "ok": 66,
+ "statuses": {
+  "edit_error": 22,
+  "ok": 66,
+  "invalid": 18,
+  "duplicate": 9
+ },
+ "sweeps": 16,
+ "sweep_variants": 147,
+ "improvements": 8,
+ "minutes_to_best": 52.5,
+ "answers_to_best": 110,
+ "best_idea": "Replace fixed\u20112\u2011byte timestamp deltas with varint encoding to reduce the epoch column size and improve compression ratio.",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   0.76,
+   17.631990784874482,
+   4
+  ],
+  [
+   1.52,
+   21.490269171185126,
+   10
+  ],
+  [
+   3.28,
+   21.515267545560295,
+   20
+  ],
+  [
+   3.64,
+   21.551827936107202,
+   22
+  ],
+  [
+   13.77,
+   26.77986245173745,
+   47
+  ],
+  [
+   27.44,
+   27.629963898916966,
+   70
+  ],
+  [
+   37.92,
+   28.727866942790577,
+   89
+  ],
+  [
+   52.5,
+   29.02275253350768,
+   110
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.92,
+   "score": 17.631990784874482,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Increase zlib compression level from 1 to 9 to improve ratio while staying within CPU limits."
+  },
+  {
+   "minutes": 2.1,
+   "score": 17.631990784874482,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the zlib compression level as a named constant so the evaluator can sweep it for a better ratio."
+  },
+  {
+   "minutes": 2.55,
+   "score": 17.631990784874482,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Use the exposed ZLIB_LEVEL constant in compress() so the evaluator can sweep compression level for better ratio."
+  },
+  {
+   "minutes": 3.64,
+   "score": 21.551827936107202,
+   "model": "gpt-oss:20b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Switch from zlib to raw LZMA2 with extreme preset for better compression of structured logs while still handling arbitrary bytes."
+  },
+  {
+   "minutes": 13.77,
+   "score": 26.77986245173745,
+   "model": "gpt-oss:20b",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Use a two\u2011mode compressor: try to parse the input as Apache combined logs, encode each column separately (IP, date, method, path, HTTP version, status, size, referer, user\u2011agent) and compress each column with raw LZMA2; if parsing fails, fall back to raw LZMA2 of the whole data. This leverages columnar locality for logs while remaining lossless for arbitrary bytes."
+  },
+  {
+   "minutes": 27.44,
+   "score": 27.629963898916966,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Add delta\u2011encoded epoch timestamps to the columnar format \u2013 store the first epoch as 4\u2011byte and subsequent deltas as 2\u2011byte, then reconstruct the original timestamp strings during decompression. This shrinks the huge date column to ~4 KB from ~19 KB, improving the overall ratio."
+  },
+  {
+   "minutes": 37.92,
+   "score": 28.727866942790577,
+   "model": "gpt-oss:20b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Encode the numeric status and size columns as varints instead of raw strings to reduce column size and improve compression ratio."
+  },
+  {
+   "minutes": 52.5,
+   "score": 29.02275253350768,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace fixed\u20112\u2011byte timestamp deltas with varint encoding to reduce the epoch column size and improve compression ratio."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,205 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import re\n+import struct\n+import datetime\n+from datetime import timezone\n+\n+LZMA_PRESET = lzma.PRESET_EXTREME | 9\n+FLAG_RAW = 1\n+FLAG_COLUMNAR = 0\n+\n+LOG_RE = re.compile(\n+    r'(?P<ip>\\S+) - - \\[(?P<date>[^]]+)\\] '\n+    r'\"(?P<method>\\S+) (?P<path>\\S+) HTTP/(?P<version>\\S+)\" '\n+    r'(?P<status>\\d{3}) (?P<size>\\S+) '\n+    r'\"(?P<referer>[^\"]*)\" \"(?P<ua>[^\"]*)\"'\n+)\n+\n+def _date_to_epoch(date_str: str) -> int:\n+    dt = datetime.datetime.strptime(date_str, \"%d/%b/%Y:%H:%M:%S +0000\")\n+    return int(dt.replace(tzinfo=timezone.utc).timestamp())\n+\n+def _epoch_to_date(epoch: int) -> str:\n+    dt = datetime.datetime.utcfromtimestamp(epoch)\n+    return dt.strftime(\"%d/%b/%Y:%H:%M:%S +0000\")\n+\n+def _parse_log(data: bytes):\n+    try:\n+        text = data.decode('utf-8')\n+    except UnicodeDecodeError:\n+        return None\n+    cols = [[] for _ in range(8)]\n+    epochs = []\n+    for line in text.splitlines():\n+        m = LOG_RE.match(line)\n+        if not m:\n+            return None\n+        cols[0].append(m.group('ip').encode('utf-8'))\n+        cols[1].append(m.group('method').encode('utf-8'))\n+        cols[2].append(m.group('path').encode('utf-8'))\n+        cols[3].append(m.group('version').encode('utf-8'))\n+        cols[4].append(m.group('status').encode('utf-8'))\n+        cols[5].append(m.group('size').encode('utf-8'))\n+        cols[6].append(m.group('referer').encode('utf-8'))\n+        cols[7].append(m.group('ua').encode('utf-8'))\n+        epochs.append(_date_to_epoch(m.group('date')))\n+    return cols, epochs\n+\n+def _encode_epochs_varint(epochs):\n+    if not epochs:\n+        return b''\n+    out = bytearray()\n+    out.extend(struct.pack('>I', epochs[0]))\n+    for i in range(1, len(epochs)):\n+        delta = epochs[i] - epochs[i-1]\n+        out.extend(_pack_varint(delta))\n+    return bytes(out)\n+\n+def _decode_epochs_varint(data: bytes):\n+    if not data:\n+        return []\n+    first = struct.unpack('>I', data[:4])[0]\n+    epochs = [first]\n+    pos = 4\n+    while pos < len(data):\n+        n = 0\n+        shift = 0\n+        while True:\n+            b = data[pos]\n+            pos += 1\n+            n |= (b & 0x7F) << shift\n+            if not (b & 0x80):\n+                break\n+            shift += 7\n+        epochs.append(epochs[-1] + n)\n+    return epochs\n+\n+def _pack_varint(n: int) -> bytes:\n+    res = bytearray()\n+    while n >= 0x80:\n+        res.append((n & 0x7F) | 0x80)\n+        n >>= 7\n+    res.append(n)\n+    return bytes(res)\n+\n+def _unpack_varints(data: bytes, count: int):\n+    res = []\n+    i = 0\n+    for _ in range(count):\n+        n = 0\n+        shift = 0\n+        while True:\n+            b = data[i]\n+            i += 1\n+            n |= (b & 0x7F) << shift\n+            if not (b & 0x80):\n+                break\n+            shift += 7\n+        res.append(n)\n+    return res\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    if not data:\n+        return bytes([FLAG_RAW]) + lzma.compress(\n+            data, format=lzma.FORMAT_RAW,\n+            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+        )\n+    parsed = _parse_log(data)\n+    if parsed is None:\n+        return bytes([FLAG_RAW]) + lzma.compress(\n+            data, format=lzma.FORMAT_RAW,\n+            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+        )\n+    cols, epochs = parsed\n+    parts = [bytes([FLAG_COLUMNAR])]\n+    num_lines = len(cols[0])\n+    parts.append(struct.pack('>I', num_lines))\n+    for idx, col in enumerate(cols):\n+        if idx in (4, 5):  # status or size\n+            buf = bytearray()\n+            for val in col:\n+                if idx == 5 and val == b'-':\n+                    buf += _pack_varint(0)\n+                else:\n+                    buf += _pack_varint(int(val))\n+            comp = lzma.compress(\n+                bytes(buf), format=lzma.FORMAT_RAW,\n+                filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+            )\n+        else:\n+            col_bytes = b'\\0'.join(col)\n+            comp = lzma.compress(\n+                col_bytes, format=lzma.FORMAT_RAW,\n+                filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+            )\n+        parts.append(struct.pack('>I', len(comp)))\n+        parts.append(comp)\n+    epoch_bytes = _encode_epochs_varint(epochs)\n+    epoch_comp = lzma.compress(\n+        epoch_bytes, format=lzma.FORMAT_RAW,\n+        filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+    )\n+    parts.append(struct.pack('>I', len(epoch_comp)))\n+    parts.append(epoch_comp)\n+    parts.append(struct.pack('B', 1 if data.endswith(b'\\n') else 0))\n+    return b''.join(parts)\n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    flag = blob[0]\n+    if flag == FLAG_RAW:\n+        return lzma.decompress(\n+            blob[1:], format=lzma.FORMAT_RAW,\n+            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+        )\n+    offset = 1\n+    num_lines = struct.unpack_from('>I', blob, offset)[0]\n+    offset += 4\n+    cols = []\n+    for idx in range(8):\n+        clen = struct.unpack_from('>I', blob, offset)[0]\n+        offset += 4\n+        comp = blob[offset:offset+clen]\n+        offset += clen\n+        col_bytes = lzma.decompress(\n+            comp, format=lzma.FORMAT_RAW,\n+            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+        )\n+        if idx in (4, 5):\n+            ints = _unpack_varints(col_bytes, num_lines)\n+            if idx == 5:\n+                vals = [b'-' if v == 0 else str(v).encode() for v in ints]\n+            else:\n+                vals = [str(v).encode() for v in ints]\n+            cols.append(vals)\n+        else:\n+            cols.append(col_bytes.split(b'\\0'))\n+    epoch_len = struct.unpack_from('>I', blob, offset)[0]\n+    offset += 4\n+    epoch_comp = blob[offset:offset+epoch_len]\n+    offset += epoch_len\n+    epoch_bytes = lzma.decompress(\n+        epoch_comp, format=lzma.FORMAT_RAW,\n+        filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]\n+    )\n+    epochs = _decode_epochs_varint(epoch_bytes)\n+    trailing = struct.unpack_from('B', blob, offset)[0]\n+    lines = []\n+    for i in range(num_lines):\n+        date_str = _epoch_to_date(epochs[i])\n+        line = b'%s - - [%s] \"%s %s HTTP/%s\" %s %s \"%s\" \"%s\"' % (\n+            cols[0][i], date_str.encode('utf-8'), cols[1][i], cols[2][i],\n+            cols[3][i], cols[4][i], cols[5][i], cols[6][i], cols[7][i]\n+        )\n+        lines.append(line)\n+    data = b'\\n'.join(lines)\n+    if trailing:\n+        data += b'\\n'\n+    return data\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 15295,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 13.8,
+ "model_gpu_memory_gb": 13.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 17.8,
+ "p90_call_seconds": 55.0,
+ "prompt_tokens_per_s": 1782.3,
+ "gen_tokens_per_s": 58.7,
+ "mean_prompt_tokens": 4969,
+ "mean_gen_tokens": 1332,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 153148,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 7.5,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 11.35,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.77,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 21.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.4,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 27.44,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 35.59,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 37.92,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 44.72,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 52.5,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

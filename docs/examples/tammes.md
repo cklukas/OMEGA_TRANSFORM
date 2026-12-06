@@ -65,4 +65,250 @@ def run():
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **38.5728** (×12.05 the starting program's 3.20136), reached after 90 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+
+![tammes: the starting program's solution and the best one](../assets/examples/tammes.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 3.20136 | start | initial program |
+| 1 | 32.7402 | edit | Replace the random point generation with a deterministic Fibonacci (golden‑spiral) sphere layout to start from a far more uniform distribution, which greatly increases the minimum pairwise angle. |
+| 2 | 36.7063 | edit | Add a short 1/d³ repulsive relaxation after the Fibonacci start to push points apart and increase the minimum angle. |
+| 3 | 38.0217 | edit | Add a final max‑min polish that repeatedly pushes the closest pair apart with a tiny tangent step, which typically raises the smallest angle after the main relaxation. |
+| 4 | 38.1786 | edit | Increase the max‑min polish iterations and use a smaller step size to fine‑tune the closest pair more precisely, which should raise the minimum angle. |
+| 5 | 38.3750 | rewrite | Add a uniformity sweep that repeatedly moves each point away from its nearest neighbor (projected onto the tangent plane) after the existing repulsive relaxation and max‑min polish, which smooths local irregularities and raises the minimum angle. |
+| 6 | 38.4079 | parameter sweep | tuned POLISH_STEPS=600, POLISH_STEP=0.004, UNIF_STEPS=400, UNIF_STEP=0.0005 on top of: Add a uniformity sweep that repeatedly moves each point away from its nearest neighbor (projected onto the tangent plane) after the existing repulsive relaxation and … |
+| 7 | 38.4187 | rewrite | Increase the number and size of the max‑min polish and uniformity sweeps, exposing their parameters for a sweep; larger polish steps and more iterations have previously raised the minimum angle. |
+| 8 | 38.5576 | rewrite | add a deterministic simulated‑annealing phase that randomly perturbs points on the sphere and accepts changes that improve (or occasionally worsen) the minimum pairwise angle, allowing the configuration to escape local minima and increase the final score. |
+| 9 | 38.5728 | parameter sweep | tuned ANNEAL_STEPS=20000, ANNEAL_STEP=0.02, INIT_TEMP=5e-05, COOLING_RATE=0.9999 on top of: add a deterministic simulated‑annealing phase that randomly perturbs points on the sphere and accepts changes that improve (or occasionally worsen) the minimum … |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -9,18 +9,196 @@
+ def construct(n=30):
+     """Return a list of n points (x, y, z) on the unit sphere.
+ 
+-    Vectors need not be normalized (the evaluator normalizes them), but none may be
+-    zero. The score is the minimum angle in degrees between any two points. This
+-    start draws uniformly random points with a fixed seed, so some pairs end up
+-    close together.
++    Uses a Fibonacci (golden‑spiral) start, a short 1/d³ repulsion,
++    a simulated‑annealing refinement, then the classic max‑min polish
++    and uniformity sweep.
+     """
+-    rng = random.Random(1)
++    # ---- sweepable parameters ----
++    STEP_SIZE = 0.05          # repulsive step size
++    STEPS = 80                # repulsive iterations
++    POLISH_STEPS = 800        # max‑min polish iterations
++    POLISH_STEP = 0.006       # polish step size
++    UNIF_STEPS = 520          # uniformity sweep iterations
++    UNIF_STEP = 0.0005        # uniformity step size
++
++    ANNEAL_STEPS = 20000      # annealing iterations
++    ANNEAL_STEP = 0.02        # max perturbation on tangent plane
++    INIT_TEMP = 5e-05          # initial temperature
++    COOLING_RATE = 0.9999    # temperature decay factor
++
++    # ----- initial Fibonacci distribution -----
+     points = []
+-    for _ in range(n):
+-        z = rng.uniform(-1.0, 1.0)
+-        phi = rng.uniform(0.0, 2 * math.pi)
+-        s = math.sqrt(1.0 - z * z)
+-        points.append((s * math.cos(phi), s * math.sin(phi), z))
++    golden_angle = math.pi * (3.0 - math.sqrt(5.0))
++    for i in range(n):
++        z = 1.0 - (2.0 * i + 1.0) / n
++        radius = math.sqrt(max(0.0, 1.0 - z * z))
++        phi = golden_angle * i
++        x = radius * math.cos(phi)
++        y = radius * math.sin(phi)
++        points.append((x, y, z))
++
++    # ----- short 1/d³ repulsive relaxation -----
++    for _ in range(STEPS):
++        forces = [(0.0, 0.0, 0.0) for _ in range(n)]
++        for i in range(n):
++            xi, yi, zi = points[i]
++            for j in range(i + 1, n):
++                xj, yj, zj = points[j]
++                dx = xi - xj
++                dy = yi - yj
++                dz = zi - zj
++                d2 = dx * dx + dy * dy + dz * dz
++                if d2 == 0.0:
++                    continue
++                inv_d3 = 1.0 / (d2 * math.sqrt(d2))
++                fx = dx * inv_d3
++                fy = dy * inv_d3
++                fz = dz * inv_d3
++                fxi, fyi, fzi = forces[i]
++                fxj, fyj, fzj = forces[j]
++                forces[i] = (fxi + fx, fyi + fy, fzi + fz)
++                forces[j] = (fxj - fx, fyj - fy, fzj - fz)
++        new_pts = []
++        for i in range(n):
++            x, y, z = points[i]
++            fx, fy, fz = forces[i]
++            dot = fx * x + fy * y + fz * z
++            tx = fx - dot * x
++            ty = fy - dot * y
++            tz = fz - dot * z
++            x_new = x + STEP_SIZE * tx
++            y_new = y + STEP_SIZE * ty
++            z_new = z + STEP_SIZE * tz
++            norm = math.sqrt(x_new * x_new + y_new * y_new + z_new * z_new)
++            if norm == 0.0:
++                new_pts.append((x, y, z))
++            else:
++                new_pts.append((x_new / norm, y_new / norm, z_new / norm))
++        points = new_pts
++
++    # ----- helper to compute minimum chord distance squared -----
++    def min_chord_sq(pts):
++        mind2 = float('inf')
++        for i in range(n):
++            xi, yi, zi = pts[i]
++            for j in range(i + 1, n):
++                xj, yj, zj = pts[j]
++                dx = xi - xj
++                dy = yi - yj
++                dz = zi - zj
++                d2 = dx * dx + dy * dy + dz * dz
++                if d2 < mind2:
++                    mind2 = d2
++        return mind2
++
++    # ----- simulated annealing refinement -----
++    rng = random.Random(123456789)
++    temp = INIT_TEMP
++    for _ in range(ANNEAL_STEPS):
++        i = rng.randrange(n)
++        x, y, z = points[i]
++
++        # random tangent perturbation
++        rx, ry, rz = rng.random() - 0.5, rng.random() - 0.5, rng.random() - 0.5
++        dot = rx * x + ry * y + rz * z
++        vx = rx - dot * x
++        vy = ry - dot * y
++        vz = rz - dot * z
++        vnorm = math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-12
++        vx, vy, vz = vx / vnorm, vy / vnorm, vz / vnorm
++
++        nx = x + ANNEAL_STEP * vx
++        ny = y + ANNEAL_STEP * vy
++        nz = z + ANNEAL_STEP * vz
++        nlen = math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12
++        nx, ny, nz = nx / nlen, ny / nlen, nz / nlen
++
++        old_min = min_chord_sq(points)
++        old_pt = points[i]
++        points[i] = (nx, ny, nz)
++        new_min = min_chord_sq(points)
++        delta = new_min - old_min
++
++        if delta >= 0 or rng.random() < math.exp(delta / temp):
++            # accept new point
++            pass
++        else:
++            points[i] = old_pt  # revert
++
++        temp *= COOLING_RATE
++        if temp < 1e-12:
++            temp = 1e-12
++
++    # ----- max‑min polish -----
++    for _ in range(POLISH_STEPS):
++        min_d2 = float('inf')
++        wi = wj = 0
++        for i in range(n):
++            xi, yi, zi = points[i]
++            for j in range(i + 1, n):
++                xj, yj, zj = points[j]
++                dx = xi - xj
++                dy = yi - yj
++                dz = zi - zj
++                d2 = dx * dx + dy * dy + dz * dz
++                if d2 < min_d2:
++                    min_d2 = d2
++                    wi, wj = i, j
++        xi, yi, zi = points[wi]
++        xj, yj, zj = points[wj]
++        dx = xj - xi
++        dy = yj - yi
++        dz = zj - zi
++        for idx, sign in ((wi, -1), (wj, 1)):
++            x, y, z = points[idx]
++            dot = x * dx + y * dy + z * dz
++            tx = dx - dot * x
++            ty = dy - dot * y
++            tz = dz - dot * z
++            x2 = x + sign * POLISH_STEP * tx
++            y2 = y + sign * POLISH_STEP * ty
++            z2 = z + sign * POLISH_STEP * tz
++            norm = math.sqrt(x2 * x2 + y2 * y2 + z2 * z2) + 1e-12
++            points[idx] = (x2 / norm, y2 / norm, z2 / norm)
++
++    # ----- uniformity sweep -----
++    for _ in range(UNIF_STEPS):
++        nearest = [0] * n
++        for i in range(n):
++            xi, yi, zi = points[i]
++            best_d2 = float('inf')
++            best_j = i
++            for j in range(n):
++                if i == j:
++                    continue
++                xj, yj, zj = points[j]
++                dx = xi - xj
++                dy = yi - yj
++                dz = zi - zj
++                d2 = dx * dx + dy * dy + dz * dz
++                if d2 < best_d2:
++                    best_d2 = d2
++                    best_j = j
++            nearest[i] = best_j
++        new_pts = []
++        for i in range(n):
++            x, y, z = points[i]
++            j = nearest[i]
++            xj, yj, zj = points[j]
++            dx = x - xj
++            dy = y - yj
++            dz = z - zj
++            dot = dx * x + dy * y + dz * z
++            tx = dx - dot * x
++            ty = dy - dot * y
++            tz = dz - dot * z
++            x2 = x + UNIF_STEP * tx
++            y2 = y + UNIF_STEP * ty
++            z2 = z + UNIF_STEP * tz
++            norm = math.sqrt(x2 * x2 + y2 * y2 + z2 * z2) + 1e-12
++            new_pts.append((x2 / norm, y2 / norm, z2 / norm))
++        points = new_pts
++
+     return points
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/tammes_30.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 38.5728 | ×12.05 | 90 | 20 |
+| qwen3-coder-next:latest | 51.7 GB | 38.3701 | ×11.99 | 99 | 14 |
+| llama4:scout | 67.4 GB | 37.4212 | ×11.69 | 42 | 4 |

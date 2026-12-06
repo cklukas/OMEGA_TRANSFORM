@@ -1,0 +1,187 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "richardyoung/frognano-4b-2609:latest",
+ "variant": "no-think",
+ "model_size_gb": 3.5,
+ "model_params": "4.3B",
+ "started": "2026-12-06T02:31:18",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 108.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 316.356,
+ "best_score": 349.359,
+ "improvement": 1.104322345711793,
+ "llm_calls": 60,
+ "mean_llm_seconds": 107.0,
+ "attempts": 60,
+ "ok": 9,
+ "statuses": {
+  "compile_error": 17,
+  "llm_error": 21,
+  "edit_error": 6,
+  "timeout": 1,
+  "ok": 9,
+  "duplicate": 3,
+  "invalid": 3
+ },
+ "sweeps": 1,
+ "sweep_variants": 3,
+ "improvements": 2,
+ "minutes_to_best": 46.42,
+ "answers_to_best": 28,
+ "fix_retries": 12,
+ "best_idea": "Replace the manual loop that skips newlines with a direct pointer increment after `strtod` returns, removing the `while` branch and reducing instruction overhead per number.",
+ "progress": [
+  [
+   0.0,
+   316.356,
+   0
+  ],
+  [
+   45.3,
+   339.004,
+   25
+  ],
+  [
+   46.42,
+   349.359,
+   28
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 316.356,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 46.42,
+   "score": 349.359,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Replace the manual loop that skips newlines with a direct pointer increment after `strtod` returns, removing the `while` branch and reducing instruction overhead per number."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -37,8 +37,8 @@\n     while (p < end) {\n         char* next;\n         out[count++] = std::strtod(p, &next);\n+        ++next; // Skip guaranteed '\\n' after strtod stops here\n         p = next;\n-        while (p < end && *p == '\\n') ++p;\n     }\n     return count;\n }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.9,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 74.8,
+ "p90_call_seconds": 210.1,
+ "prompt_tokens_per_s": 1056.7,
+ "gen_tokens_per_s": 46.8,
+ "mean_prompt_tokens": 7246,
+ "mean_gen_tokens": 4125,
+ "stopped_calls": 21,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 160867,
+ "cost_usd": 0,
+ "think_calls": 28,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 23.38,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 35.91,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 45.3,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 72.8,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 90.81,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 101.55,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

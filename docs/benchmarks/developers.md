@@ -12,12 +12,20 @@ Every benchmarked model and the company that develops it, which the comparisons 
 
 | Developer | Local models (Ollama) | Cloud models (OpenRouter) |
 |---|---|---|
-| Google | gemma4:e4b-it-qat | – |
-| OpenAI | gpt-oss:20b | – |
+| Alibaba (Qwen) | qwen3-coder-next:latest | – |
+| Google | gemma4:26b-a4b-it-qat, gemma4:e4b-it-qat | – |
+| IBM | granite4.2:30b | – |
+| Meta | llama4:scout | – |
+| Microsoft | richardyoung/frognano-4b-2609:latest | – |
+| OpenAI | gpt-oss:120b, gpt-oss:20b | – |
 
 **About the developers** (as of October 2026; many of these companies and their open models are only a few years old):
 
+- **Alibaba (Qwen)** (founded 1999, Hangzhou, China): China's largest e-commerce and cloud group. Its Qwen team has released open-weight models since 2023, in many sizes and mostly under Apache 2.0; Qwen is among the most widely used open model families.
 - **Google** (founded 1998, Mountain View, USA): Publishes the Gemma family as open-weight models since 2024, built from the research behind its larger proprietary models, from phone-sized to mid-sized models.
+- **IBM** (founded 1911, Armonk, USA): Publishes the Granite family for enterprise use (coding, RAG, tool use) as open-weight models under Apache 2.0.
+- **Meta** (founded 2004, Menlo Park, USA): Opened up large models with Llama (2023–2025); its newer Muse family is mostly proprietary, with Muse Glimmer (30B, Apache 2.0, August 2026) and a large Muse Spark released as open weights.
+- **Microsoft** (founded 1975, Redmond, USA): Publishes small open models under the MIT license: the Phi family since 2023 and, in 2026, FrogNano, a 4B coding agent built on Qwen3.5-4B and trained with reinforcement learning on software-engineering tasks.
 - **OpenAI** (founded 2015, San Francisco, USA): Best known for ChatGPT and its proprietary GPT models; gpt-oss (August 2025, Apache 2.0) were its first open-weight language models since GPT-2 in 2019.
 
 ## Ranking by developer
@@ -26,14 +34,6 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| OpenAI | 1 | gpt-oss:20b | 2025-08-04 | **100%** | 100% | 100% |
-| Google | 1 | gemma4:e4b-it-qat | 2026-03-02 | **92%** | 92% | 92% |
-
-### Progress over time
-
-Each developer's ranked models by release date (the original publication on Hugging Face, or OpenRouter's listing date), with the share of the better of their two modes. Models are compared only within a size class (total parameters, under 15B, 15B and up), so that a newer but smaller model does not read as a step back; mixture-of-experts models use only part of their parameters per token. Variants of one release share its date. A chart is drawn where a developer has three or more release dates in one size class.
-
-| Developer | Size class | Released | Model | Parameters | Share |
-|---|---|---|---|--:|--:|
-| Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat | 7.5B | 92% |
-| OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 100% |
+| OpenAI | 1 | gpt-oss:120b | – | **98%** | 98% | 98% |
+| Alibaba (Qwen) | 1 | qwen3-coder-next:latest | – | **72%** | 72% | 72% |
+| Meta | 1 | llama4:scout | – | **52%** | 52% | 52% |

@@ -4,4 +4,64 @@
 
 # tammes_30
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+3 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **38.5728** | ×12.05 | 105 | 83% | 90 | 88k | answer budget |
+| qwen3-coder-next:latest | 51.7 GB | **38.3701** | ×11.99 | 99 | 77% | 99 | 145k | no progress |
+| llama4:scout | 67.4 GB | **37.4212** | ×11.69 | 67 | 24% | 42 | 56k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "tammes_30: best score"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "score" 0 --> 42.43
+    bar [38.57, 38.37, 37.42]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "tammes_30: valid answers (%)"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "% of answers" 0 --> 91.14
+    bar [82.86, 76.77, 23.88]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 38.0217 | 38.1821 | 38.4079 | 38.5728 |
+| qwen3-coder-next:latest | 38.0541 | 38.0954 | 38.3141 | 38.3701 |
+| llama4:scout | 35.8646 | 37.4212 | 37.4212 | 37.4212 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 9 | 2 | 5 | 2 | 87 |
+| qwen3-coder-next:latest | 8 | 3 | 11 | 1 | 76 |
+| llama4:scout | 0 | 38 | 12 | 1 | 16 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: tuned ANNEAL_STEPS=20000, ANNEAL_STEP=0.02, INIT_TEMP=5e-05, COOLING_RATE=0.9999 on top of: add a deterministic simulated‑annealing phase that randomly perturbs points on the …
+- **qwen3-coder-next:latest**: Replace the fixed-step-size max-min polish with an adaptive step-size scheme that starts with a larger move (0.005) and decays linearly to 0.001 over 529 iterations, as …
+- **llama4:scout**: tuned REPULSION_STRENGTH=10, NUM_ITERATIONS=1000 on top of: Implement a repulsion energy optimization step to improve the minimum angle between points.

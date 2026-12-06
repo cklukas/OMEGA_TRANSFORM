@@ -61,9 +61,9 @@ def features(row):
 
 ## Benchmark results
 
-The best result so far comes from **gemma4:e4b-it-qat**, run locally with Ollama on 2026-12-05: a score of **0.772** (×1.24 the starting program's 0.623), reached after 60 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **0.958** (×1.54 the starting program's 0.623), reached after 102 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gemma4:e4b-it-qat produces (right):
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
 
 ![feature_engineering: the starting program's solution and the best one](../assets/examples/feature_engineering.svg)
 
@@ -74,13 +74,24 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.623 | start | initial program |
-| 1 | 0.761 | edit | Introduce interaction features between the standard-normal-like inputs ($x_1, x_2, x_6$) and the skewed/uniform inputs ($x_3, x_4, x_5$) to capture non-linear relationships in a linear feature space. |
-| 2 | 0.765 | edit | Incorporate the logarithmic transformation for the skewed input $x_3$ as suggested by previous attempts and the input distribution, as this is known to be effective for lognormal-like variables. |
-| 3 | 0.769 | edit | Introduce squared terms for $x_1, x_2, x_6$ as suggested by promising direction 1 in the lessons learned, to capture magnitude effects missed by linear interactions. |
-| 4 | 0.768 | edit | Introduce features based on combinations of the uniform variables $x_4$ and $x_5$, as they represent bounded, potentially related features that might capture simple interactions not covered by the existing features. |
-| 5 | 0.769 | rewrite | Introduce a three-way interaction feature $x_1 \cdot x_2 \cdot \log(x_3)$ to capture complex non-linear relationships suggested by the combination of the standard-normal-like inputs and the transformed skewed variable. |
-| 6 | invalid | edit | Introduce interaction features between the log-transformed skewed variable ($\log(x_3)$) and the squared terms of the standard-normal-like inputs ($x_1^2, x_2^2, x_6^2$) to capture more complex magnitude relationships. |
-| 7 | 0.772 | fix-up | Fix the NameError by replacing undefined variables `x1_sq`, `x2_sq`, and `x6_sq` with their computed values (`x1*x1`, `x2*x2`, `x6*x6`) to correctly implement the planned interaction features. |
+| 1 | 0.726 | edit | add a log‑transformed skewed input and a product of two normal‑like inputs to give the linear model nonlinear signals, which should raise accuracy. |
+| 2 | 0.8 | edit | add sign indicators for x4 and x5 and a radial feature x4² + x5² to capture quadrant and circular patterns that the hidden rule may use. |
+| 3 | invalid | edit | add an indicator for being outside the unit circle (r2>1) and an XOR sign indicator for x4 and x5 to capture quadrant‑dependent patterns missed by the simple sign flags. |
+| 4 | 0.803 | fix-up | Compute the radial distance `rad_x4_x5` before using it in the outside‑circle indicator, fixing the UnboundLocalError and restoring the intended feature set. This enables the classifier to use the circle‑based feature, likely improving accuracy. |
+| 5 | 0.805 | edit | add a binary indicator for high log‑transformed x3 to give the linear model a step‑like signal that may match the hidden rule’s dependence on large skewed values. |
+| 6 | 0.805 | edit | expose the radius‑threshold for the “outside‑circle” indicator as a tunable constant; sweeping it can better match the hidden rule’s circular decision boundary. |
+| 7 | 0.819 | edit | add interaction between log_x3 and xor_sign and a squared radius feature to capture higher‑order circular patterns. |
+| 8 | 0.817 | edit | add three bucketed indicator features for log_x3 (low, medium, high) to let the linear model capture step‑like effects of the skewed variable. |
+| 9 | 0.849 | parameter sweep | tuned LOG_X3_T1=0, LOG_X3_T2=0.5 on top of: add three bucketed indicator features for log_x3 (low, medium, high) to let the linear model capture step‑like effects of the skewed variable. |
+| 10 | 0.849 | rewrite | add a square‑root of the (x4,x5) radius and an interaction of that root with the log‑x3 value; also expose the radial threshold as a tunable constant to better capture circular decision boundaries. |
+| 11 | 0.857 | parameter sweep | tuned RAD_THRESH=1.5, LOG_X3_T2=1 on top of: add a square‑root of the (x4,x5) radius and an interaction of that root with the log‑x3 value; also expose the radial threshold as a tunable constant to better capture circular decision boundaries. |
+| 12 | 0.854 | edit | add logarithmic radius feature, its interaction with log x₃, and three bucketed radius indicators to give the linear model richer circular information. |
+| 13 | 0.87 | parameter sweep | tuned RAD_T1=0.2, RAD_T2=3 on top of: add logarithmic radius feature, its interaction with log x₃, and three bucketed radius indicators to give the linear model richer circular information. |
+| 14 | 0.868 | rewrite | add a smooth tanh‑scaled version of log(x₃) to give the linear model a more expressive, near‑step signal around the useful threshold, which should improve discrimination without adding many extra features. |
+| 15 | 0.873 | parameter sweep | tuned TANH_SCALE=2 on top of: add a smooth tanh‑scaled version of log(x₃) to give the linear model a more expressive, near‑step signal around the useful threshold, which should improve discrimination without adding many extra features. |
+| 16 | 0.875 | edit | add an interaction between the log‑x₃ value and the mid‑radius bucket indicator to capture cases where the decision depends on both skewed magnitude and being in an intermediate radius region. |
+| 17 | 0.881 | edit | Adjust the log‑x₃ tanh threshold and radial bucket thresholds to better capture decision boundaries. |
+| 18 | 0.958 | rewrite | add a triple interaction term x1·x2·x6 and a sign indicator of x1·x2 to capture higher‑order relationships that the hidden rule may use, while staying within the feature limit. |
 
 ### The best program
 
@@ -89,35 +100,90 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -21,5 +21,28 @@
+@@ -9,17 +9,75 @@
+ import math
  
-     Current method: the raw inputs.
+ # OMEGA-BLOCK-START
++# threshold for high log‑x3 indicator
++LOG_X3_THRESH = 0.5
++# bucket thresholds for log‑x3 (low/mid/high)
++LOG_X3_T1 = 0.0
++LOG_X3_T2 = 1.0
++# radial threshold for outside‑circle indicator
++RAD_THRESH = 1.5
++# bucket thresholds for radius (low/mid/high)
++RAD_T1 = 0.1
++RAD_T2 = 2.5
++# scale for tanh smoothing of log_x3
++TANH_SCALE = 2.0
++
+ def features(row):
+     """Return the feature vector (a list of at most 30 finite floats) for one row.
+ 
+-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are
+-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5
+-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.
+-    Every row must give the same number of features. The classifier is linear in the
+-    features (they are standardized and a bias is added), so nonlinear structure only
+-    helps if a feature expresses it. Only the Python standard library may be used.
+-
+-    Current method: the raw inputs.
++    row: list of 6 floats [x1, x2, x3, x4, x5, x6].
      """
 -    return list(row)
 +    x1, x2, x3, x4, x5, x6 = row
-+    features_list = [x1, x2, x3, x4, x5, x6]
-+    # Interaction features: x_i * x_j
-+    log_x3 = math.log(x3)
-+    features_list.append(log_x3)
-+    features_list.append(x1*x1)
-+    features_list.append(x2*x2)
-+    features_list.append(x6*x6)
-+    features_list.append(x1 * x2)
-+    features_list.append(x1 * log_x3)
-+    features_list.append(x2 * x4)
-+    features_list.append(log_x3 * x5)
-+    # New interactions targeting magnitude effects
-+    features_list.append(log_x3 * (x1*x1))
-+    features_list.append(log_x3 * (x2*x2))
-+    features_list.append(log_x3 * (x6*x6))
-+    features_list.append(x4 * x5)
-+    features_list.append(x4 / 2.0)
-+    # Three-way interaction
-+    features_list.append(x1 * x2 * log_x3)
-+    # Sign features (useful for quadrant dependence)
-+    features_list.append(math.copysign(1.0, x1 * x2))
-+    features_list.append(math.copysign(1.0, x1 * log_x3))
-+    return features_list
++    # safe log of the skewed positive variable
++    log_x3 = math.log(x3) if x3 > 0 else 0.0
++    # smooth tanh version of log_x3
++    tanh_logx3 = math.tanh((log_x3 - LOG_X3_THRESH) / TANH_SCALE)
++    # bucketed indicators for log‑x3
++    ind_logx3_low = 1.0 if log_x3 < LOG_X3_T1 else 0.0
++    ind_logx3_mid = 1.0 if LOG_X3_T1 <= log_x3 < LOG_X3_T2 else 0.0
++    ind_logx3_high = 1.0 if log_x3 >= LOG_X3_T2 else 0.0
++    # interaction between two normal‑like variables
++    prod_x1_x2 = x1 * x2
++    # triple interaction
++    prod_x1_x2_x6 = prod_x1_x2 * x6
++    # sign indicator of product x1*x2
++    sign_prod_x1_x2 = 1.0 if prod_x1_x2 > 0 else 0.0
++    # sign indicators for x4 and x5
++    ind_x4_pos = 1.0 if x4 > 0 else 0.0
++    ind_x5_pos = 1.0 if x5 > 0 else 0.0
++    # XOR sign indicator
++    xor_sign = 1.0 if (x4 > 0) != (x5 > 0) else 0.0
++    # radial distance and its transformations
++    rad_x4_x5 = x4 * x4 + x5 * x5
++    rad_x4_x5_sq = rad_x4_x5 * rad_x4_x5
++    rad_x4_x5_sqrt = math.sqrt(rad_x4_x5)
++    # logarithmic radius (guarded)
++    log_rad = math.log(rad_x4_x5 + 1.0)
++    # bucketed radius indicators
++    rad_ind_low = 1.0 if rad_x4_x5 < RAD_T1 else 0.0
++    rad_ind_mid = 1.0 if RAD_T1 <= rad_x4_x5 < RAD_T2 else 0.0
++    rad_ind_high = 1.0 if rad_x4_x5 >= RAD_T2 else 0.0
++    # interaction of log_x3 with log radius
++    logx3_lograd = log_x3 * log_rad
++    # outside‑circle indicator
++    ind_outside = 1.0 if rad_x4_x5 > RAD_THRESH else 0.0
++    # interactions with log_x3
++    logx3_xor = log_x3 * xor_sign
++    logx3_rad_sqrt = log_x3 * rad_x4_x5_sqrt
++    # new interaction: log_x3 * mid‑radius bucket
++    logx3_rad_mid = log_x3 * rad_ind_mid
++    return [
++        x1, x2, x3, x4, x5, x6,
++        log_x3, prod_x1_x2,
++        prod_x1_x2_x6, sign_prod_x1_x2,
++        ind_x4_pos, ind_x5_pos, rad_x4_x5,
++        xor_sign, ind_outside,
++        ind_logx3_low, ind_logx3_mid, ind_logx3_high,
++        logx3_xor, rad_x4_x5_sq, rad_x4_x5_sqrt,
++        logx3_rad_sqrt,
++        log_rad, rad_ind_low, rad_ind_mid, rad_ind_high,
++        logx3_lograd,
++        tanh_logx3,
++        logx3_rad_mid
++    ]
  # OMEGA-BLOCK-END
 ```
 
@@ -127,4 +193,9 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/featu
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 0.958 | ×1.54 | 102 | 20 |
+| qwen3-coder-next:latest | 51.7 GB | 0.939 | ×1.51 | 32 | 5 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.935 | ×1.50 | 92 | 10 |
+| granite4.2:30b | 17.7 GB | 0.889 | ×1.43 | 107 | 18 |
 | gemma4:e4b-it-qat | 6.1 GB | 0.772 | ×1.24 | 60 | 4 |
+| llama4:scout | 67.4 GB | 0.747 | ×1.20 | 10 | 5 |

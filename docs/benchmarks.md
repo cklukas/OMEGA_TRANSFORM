@@ -29,8 +29,14 @@ Per example, each run's gain over the starting program is divided by the best me
 
 | # | Model | Size | Released | Score | Gain (geo. mean) | Best on | Runs |
 |--:|---|--:|---|--:|--:|--:|--:|
-| 1 | gpt-oss:20b | 13.8 GB | 2025-08-04 | **100%** | ×1.32 | 3 of 3 | 3 |
-| 2 | gemma4:e4b-it-qat | 6.1 GB | 2026-03-02 | **92%** | ×1.30 | 0 of 3 | 3 |
+| 1 | gpt-oss:120b | 65.4 GB | – | **98%** | ×4.89 | 11 of 15 | 15 |
+| 2 | qwen3-coder-next:latest | 51.7 GB | – | **72%** | ×3.79 | 1 of 15 | 15 |
+| 3 | llama4:scout | 67.4 GB | – | **52%** | ×3.40 | 0 of 15 | 15 |
+| – | gemma4:26b-a4b-it-qat | 15.6 GB | 2026-03-11 | **99%** | ×1.38 | 1 of 3 | 3 |
+| – | gpt-oss:20b | 13.8 GB | 2025-08-04 | **89%** | ×1.56 | 1 of 4 | 4 |
+| – | granite4.2:30b | 17.7 GB | 2026-08-07 | **83%** | ×1.50 | 0 of 5 | 5 |
+| – | gemma4:e4b-it-qat | 6.1 GB | 2026-03-02 | **62%** | ×1.38 | 0 of 6 | 6 |
+| – | richardyoung/frognano-4b-2609:latest | 3.5 GB | 2026-09-17 | **47%** | ×1.26 | 1 of 10 | 10 |
 
 ```mermaid
 ---
@@ -40,9 +46,9 @@ config:
 ---
 xychart-beta horizontal
     title "Score of each model (%)"
-    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
-    y-axis "% of the best result" 0 --> 110
-    bar [100, 92.16]
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "% of the best result" 0 --> 108.2
+    bar [98.34, 71.58, 52.08]
 ```
 
 ### Score against model size
@@ -60,10 +66,11 @@ config:
 ---
 xychart-beta
     title "Score against model size"
-    x-axis "model size, GB (linear scale), smaller to the left" 0 --> 15
+    x-axis "model size, GB (linear scale), smaller to the left" 0 --> 80
     y-axis "score (%), better upwards" 0 --> 110
-    line {step: pre, marker: none, color: "#7b6cff"} [(6.1, 92.2), (13.8, 100)]
-    scatter "Pareto front" {color: "#7b6cff"} [(6.1, 92.2, !"gemma4:e4b-it-qat"), (13.8, 100, !"gpt-oss:20b")]
+    line {step: pre, marker: none, color: "#7b6cff"} [(51.7, 71.6), (65.4, 98.3)]
+    scatter "other models" {color: "#9aa0b8"} [(67.4, 52.1, "llama4:scout")]
+    scatter "Pareto front" {color: "#7b6cff"} [(51.7, 71.6, !"qwen3-coder-next"), (65.4, 98.3, !"gpt-oss:120b")]
 ```
 
 ### Score per example
@@ -84,11 +91,18 @@ config:
 ---
 heatmap-beta
     title "All models: share of the best gain per example"
-    subtitle "Rows in ranking order; the last column is the overall share the ranking uses."
-    columns ["bin_packing_1d", "circle_packing_26", "circles_in_circle_21"]
+    subtitle "Rows in ranking order, unranked models below the dashed line; the last column is the overall share the ranking uses."
+    columns ["bin_packing_1d", "circle_packing_26", "circles_in_circle_21", "feature_engineering", "float_parse_single_thread", "heilbronn_13", "log_compressor", "matmul_f32", "matmul_f32_single_thread", "max_cut", "prefix_sum_histogram_single_thread", "sort_u32_single_thread", "symbolic_regression", "tammes_30", "tsp_heuristic"]
     summary "overall"
-    row "1" "gpt-oss:20b" [1, 1, 1] [1]
-    row "2" "gemma4:e4b-it-qat" [0.9889, 0.9469, 0.829] [0.9216]
+    row "1" "gpt-oss:120b" [0.8725, 0.9973, 1, 1, 1, 1, 0.8851, 1, 1, 1, 0.9966, 1, 1, 1, 1] [0.9834]
+    row "2" "qwen3-coder-next" [0.8628, 0.6571, 0.8148, 0.9433, 0.1137, 0, 0.8777, 0.4657, 0.8428, 0.9176, 1, 0.4225, 0.9686, 0.9943, 0.8561] [0.7158]
+    row "3" "llama4:scout" [0.8907, 0, 0.7604, 0.3701, 0, 1, 0.8777, 0.6793, 0.6299, 0.9906, 0.0006, 0.3957, 0.1012, 0.9674, 0.1484] [0.5208]
+    separator
+    row "" "gemma4:26b-a4b-it-qat" [1, 0.994, 0.9812, , , , , , , , , , , , ] [0.9917]
+    row "" "gpt-oss:20b" [0.8725, 0.7734, 0.9173, , , , 1, , , , , , , , ] [0.8908]
+    row "" "granite4.2:30b" [0.8667, 0.6699, 0.922, 0.794, , , 0.8777, , , , , , , , ] [0.8261]
+    row "" "gemma4:e4b-it-qat" [0.8628, 0.7323, 0.7604, 0.4448, 0.0522, , 0.8777, , , , , , , , ] [0.6217]
+    row "" "frognano-4b-2609" [0.8628, 1, 0.4067, 0.9313, 0.0666, 0.1044, 0.3578, 0, 0, 0.9911, , , , , ] [0.4721]
 ```
 
 ## More pages
@@ -98,8 +112,18 @@ heatmap-beta
 | [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
 | [Models by country](benchmarks/countries.md) | the best model of each country |
 | [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
-| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 2 models: scores, answers and progress |
-| [circle_packing_26](benchmarks/circle_packing_26.md) | 2 models: scores, answers and progress |
-| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 2 models: scores, answers and progress |
-| [feature_engineering](benchmarks/feature_engineering.md) | 1 models: scores, answers and progress |
-| [log_compressor](benchmarks/log_compressor.md) | 1 models: scores, answers and progress |
+| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 8 models: scores, answers and progress |
+| [circle_packing_26](benchmarks/circle_packing_26.md) | 8 models: scores, answers and progress |
+| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 8 models: scores, answers and progress |
+| [feature_engineering](benchmarks/feature_engineering.md) | 6 models: scores, answers and progress |
+| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 5 models: scores, answers and progress |
+| [heilbronn_13](benchmarks/heilbronn_13.md) | 4 models: scores, answers and progress |
+| [log_compressor](benchmarks/log_compressor.md) | 7 models: scores, answers and progress |
+| [matmul_f32](benchmarks/matmul_f32.md) | 4 models: scores, answers and progress |
+| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 4 models: scores, answers and progress |
+| [max_cut](benchmarks/max_cut.md) | 4 models: scores, answers and progress |
+| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 3 models: scores, answers and progress |
+| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 3 models: scores, answers and progress |
+| [symbolic_regression](benchmarks/symbolic_regression.md) | 3 models: scores, answers and progress |
+| [tammes_30](benchmarks/tammes_30.md) | 3 models: scores, answers and progress |
+| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 3 models: scores, answers and progress |

@@ -68,4 +68,145 @@ extern "C" void matmul(int n, const float* A, const float* B, float* C) {
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **1045.6500** (×1896.59 the starting program's 0.55133), reached after 110 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+
+![matmul_cpp: the starting program's solution and the best one](../assets/examples/matmul_cpp.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 0.55133 | start | initial program |
+| 1 | 741.4860 | edit | Parallelize over rows and switch loop order to i‑k‑j, reducing memory traffic and using all cores. |
+| 2 | 778.7570 | edit | Add ARM NEON vectorized inner‑j loop with FMA and prefetch next B row to increase per‑core throughput while keeping existing parallel row partitioning. |
+| 3 | 891.6500 | edit | Add a K_BLOCK cache‑blocking with per‑thread packing of B panels to improve L1 reuse and reduce memory traffic, keeping existing threading and NEON vectorisation. |
+| 4 | 1034.5700 | rewrite | Align the packed B buffer to 64 bytes using `posix_memalign` to improve NEON load/store efficiency and reduce cache‑line splits. |
+| 5 | 1045.6500 | rewrite | Unroll the NEON inner‑j loop to handle 8 columns per iteration (two SIMD vectors), reducing loop overhead and increasing instruction‑level parallelism while keeping the effective K‑block = 64 and per‑thread packed B panel. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -19,14 +19,95 @@
+ #endif
+ 
+ // OMEGA-BLOCK-START
+-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be
+-// used (std::thread is available); n is any size from 1 to 2048.
+ extern "C" void matmul(int n, const float* A, const float* B, float* C) {
+-    for (int i = 0; i < n; ++i)
+-        for (int j = 0; j < n; ++j) {
+-            float s = 0.0f;
+-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];
+-            C[i * n + j] = s;
+-        }
++    // Determine thread count (max 10 cores, not more than rows)
++    unsigned max_threads = std::thread::hardware_concurrency();
++    if (max_threads == 0) max_threads = 1;
++    unsigned num_threads = std::min<unsigned>(max_threads, static_cast<unsigned>(n));
++
++    constexpr int K_BLOCK = 64;                 // cache‑block size for k dimension
++
++    std::vector<std::thread> workers;
++    workers.reserve(num_threads);
++
++    int rows_per_thread = n / num_threads;
++    int extra = n % num_threads;
++    int start = 0;
++
++    for (unsigned t = 0; t < num_threads; ++t) {
++        int cnt = rows_per_thread + (t < static_cast<unsigned>(extra) ? 1 : 0);
++        int end = start + cnt;
++
++        workers.emplace_back([=]() {
++            // Allocate aligned packed B buffer (K_BLOCK × n floats, 64‑byte aligned)
++            float* packedB = nullptr;
++            if (posix_memalign(reinterpret_cast<void**>(&packedB),
++                               64, static_cast<size_t>(K_BLOCK) * n * sizeof(float)) != 0) {
++                packedB = new float[K_BLOCK * n];
++            }
++
++            // Zero rows owned by this thread
++            for (int i = start; i < end; ++i) {
++                std::fill(C + i * n, C + i * n + n, 0.0f);
++            }
++
++            // Outer loop over k in blocks
++            for (int kk = 0; kk < n; kk += K_BLOCK) {
++                int kb = std::min(K_BLOCK, n - kk);
++
++                // Pack current k‑block of B into contiguous buffer
++                for (int p = 0; p < kb; ++p) {
++                    const float* src = B + (kk + p) * n;
++                    float* dst = packedB + p * n;
++                    std::memcpy(dst, src, static_cast<size_t>(n) * sizeof(float));
++                }
++
++                // Compute this block for rows assigned to the thread
++                for (int i = start; i < end; ++i) {
++                    const float* arow = A + i * n + kk;   // start of k‑block in this row
++                    float* crow = C + i * n;
++
++                    for (int p = 0; p < kb; ++p) {
++                        float a_val = arow[p];
++#if defined(__ARM_NEON)
++                        float32x4_t a_vec = vdupq_n_f32(a_val);
++                        const float* bptr = packedB + p * n;
++                        int j = 0;
++                        // Process 8 columns per iteration (two SIMD vectors)
++                        for (; j + 7 < n; j += 8) {
++                            float32x4_t c0 = vld1q_f32(crow + j);
++                            float32x4_t c1 = vld1q_f32(crow + j + 4);
++                            float32x4_t b0 = vld1q_f32(bptr + j);
++                            float32x4_t b1 = vld1q_f32(bptr + j + 4);
++                            c0 = vfmaq_f32(c0, a_vec, b0);
++                            c1 = vfmaq_f32(c1, a_vec, b1);
++                            vst1q_f32(crow + j, c0);
++                            vst1q_f32(crow + j + 4, c1);
++                        }
++                        // Tail scalar loop
++                        for (; j < n; ++j) {
++                            crow[j] += a_val * bptr[j];
++                        }
++#else
++                        const float* bptr = packedB + p * n;
++                        for (int j = 0; j < n; ++j) {
++                            crow[j] += a_val * bptr[j];
++                        }
++#endif
++                    }
++                }
++            }
++
++            // Free the packed buffer
++            if (reinterpret_cast<uintptr_t>(packedB) % 64 == 0) {
++                free(packedB);
++            } else {
++                delete[] packedB;
++            }
++        });
++        start = end;
++    }
++
++    for (auto& th : workers) th.join();
+ }
+ // OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmul_f32.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 1045.6500 | ×1896.59 | 110 | 9 |
+| llama4:scout | 67.4 GB | 703.5350 | ×1288.69 | 78 | 6 |
+| qwen3-coder-next:latest | 51.7 GB | 484.5200 | ×883.79 | 31 | 4 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.65527 | ×1.00 | - | 0 |

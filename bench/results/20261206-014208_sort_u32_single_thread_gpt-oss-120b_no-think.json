@@ -1,0 +1,317 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T01:42:08",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 10.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 30.95031189541507,
+ "best_score": 863.7596092684246,
+ "improvement": 27.90794523128475,
+ "llm_calls": 109,
+ "mean_llm_seconds": 5.1,
+ "attempts": 109,
+ "ok": 86,
+ "statuses": {
+  "ok": 86,
+  "compile_error": 9,
+  "duplicate": 7,
+  "edit_error": 5,
+  "invalid": 2
+ },
+ "sweeps": 12,
+ "sweep_variants": 180,
+ "improvements": 14,
+ "minutes_to_best": 10.23,
+ "answers_to_best": 109,
+ "fix_retries": 9,
+ "best_idea": "expose RADIX_BITS and SMALL_THRESHOLD as sweepable constants so the optimizer can find the best radix size and small-array cutoff for this hardware.",
+ "progress": [
+  [
+   0.0,
+   30.95031189541507,
+   0
+  ],
+  [
+   0.23,
+   546.4536615208038,
+   1
+  ],
+  [
+   0.43,
+   740.5971846383972,
+   4
+  ],
+  [
+   0.9,
+   756.6816792813922,
+   11
+  ],
+  [
+   1.06,
+   786.6274580188766,
+   14
+  ],
+  [
+   1.72,
+   786.845037422019,
+   24
+  ],
+  [
+   1.98,
+   787.2016689555425,
+   27
+  ],
+  [
+   2.58,
+   788.3598075464997,
+   34
+  ],
+  [
+   4.66,
+   790.5291324835712,
+   57
+  ],
+  [
+   5.28,
+   790.7013526688974,
+   65
+  ],
+  [
+   5.63,
+   797.6381848639198,
+   69
+  ],
+  [
+   7.86,
+   828.1753092669218,
+   88
+  ],
+  [
+   8.25,
+   846.460848913477,
+   93
+  ],
+  [
+   8.59,
+   856.5589147042198,
+   95
+  ],
+  [
+   10.23,
+   863.7596092684246,
+   109
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 30.95031189541507,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.23,
+   "score": 546.4536615208038,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the recursive merge\u2011sort with a 4\u2011pass 8\u2011bit LSD radix sort using two buffers; this reduces the O(n log n) work to linear passes and leverages cache\u2011friendly counting, greatly speeding up the benchmark."
+  },
+  {
+   "minutes": 0.54,
+   "score": 607.4935089254005,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Skip remaining radix passes when all keys share the same digit value, reducing work for already\u2011sorted, reverse\u2011sorted, or low\u2011entropy data."
+  },
+  {
+   "minutes": 1.06,
+   "score": 786.6274580188766,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase radix digit size to 11 bits, reducing passes from 4 to 3 and thus lowering total work while keeping the single\u2011bucket early\u2011exit logic."
+  },
+  {
+   "minutes": 3.5,
+   "score": 788.051532842148,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add a small\u2011size fast path that delegates to `std::sort` for arrays up to a modest threshold, avoiding the overhead of radix passes on tiny inputs while preserving the high\u2011performance radix for large arrays."
+  },
+  {
+   "minutes": 4.66,
+   "score": 790.5291324835712,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Reuse a persistent buffer and histogram across calls to eliminate per\u2011call allocations, and lower the std::sort fallback threshold to the previously optimal value (\u2248578) to reduce overhead on small inputs."
+  },
+  {
+   "minutes": 7.05,
+   "score": 791.8207611709843,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a fast\u2011path that detects when all values fit into a single radix digit (max\u2011min < 2^RADIX_BITS) and sorts the array with a single counting\u2011sort pass, avoiding three full radix passes on low\u2011entropy data."
+  },
+  {
+   "minutes": 7.57,
+   "score": 791.464475694827,
+   "model": "gpt-oss:120b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Add ARM NEON\u2011vectorized histogram counting for both the main radix passes and the fast single\u2011range counting\u2011sort path, reducing loop overhead on large inputs and improving throughput on ARM Apple Silicon."
+  },
+  {
+   "minutes": 7.96,
+   "score": 793.731181146665,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace manual zero\u2011initialisation loops for histograms with `std::fill` (or `memset`) to let the compiler generate highly\u2011optimised bulk stores, reducing overhead in the hot counting paths."
+  },
+  {
+   "minutes": 8.25,
+   "score": 846.460848913477,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Combine sorted\u2011order, reverse\u2011order detection and min/max scanning into a single pass to eliminate an extra O(n) scan, reducing overhead for all inputs."
+  },
+  {
+   "minutes": 10.23,
+   "score": 863.7596092684246,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "expose RADIX_BITS and SMALL_THRESHOLD as sweepable constants so the optimizer can find the best radix size and small-array cutoff for this hardware."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,189 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+constexpr int SW_RADIX_BITS = 11; // sweepable\n+constexpr int RADIX_BITS = SW_RADIX_BITS;\n+constexpr int RADIX_BUCKETS = 1 << RADIX_BITS;   // bucket count\n+\n+// Persistent buffers reused across calls to avoid repeated allocations.\n+static std::vector<uint32_t> buf;               // temporary storage for radix passes\n+static std::vector<uint32_t> hist(RADIX_BUCKETS); // histogram storage\n+static std::vector<uint32_t> small_hist;       // histogram for single\u2011range path\n+\n+// Perform a single LSD radix pass for the given shift.\n+static bool radix_pass(const uint32_t* src, uint32_t* dst, size_t n, int shift, uint32_t* count) {\n+    // Zero histogram\n+    std::fill(count, count + RADIX_BUCKETS, 0u);\n+\n+#if defined(__ARM_NEON)\n+    // Vectorised histogram: 4 keys at a time.\n+    const uint32x4_t vmask = vdupq_n_u32(RADIX_BUCKETS - 1);\n+    const int vshift = shift;\n+    size_t i = 0;\n+    for (; i + 4 <= n; i += 4) {\n+        uint32x4_t v = vld1q_u32(src + i);\n+        v = vshrq_n_u32(v, vshift);\n+        v = vandq_u32(v, vmask);\n+        uint32_t buckets[4];\n+        vst1q_u32(buckets, v);\n+        ++count[buckets[0]];\n+        ++count[buckets[1]];\n+        ++count[buckets[2]];\n+        ++count[buckets[3]];\n+    }\n+    // Tail elements\n+    for (; i < n; ++i) {\n+        ++count[(src[i] >> shift) & (RADIX_BUCKETS - 1)];\n+    }\n+#else\n+    // Scalar histogram\n+    for (size_t i = 0; i < n; ++i) {\n+        ++count[(src[i] >> shift) & (RADIX_BUCKETS - 1)];\n+    }\n+#endif\n+\n+    // Detect if all keys fall into one bucket\n+    int single_bucket = -1;\n+    for (int i = 0; i < RADIX_BUCKETS; ++i) {\n+        if (count[i] == n) { single_bucket = i; break; }\n+    }\n+    if (single_bucket != -1) {\n+        if (dst != src) std::memcpy(dst, src, n * sizeof(uint32_t));\n+        return true; // further passes can be skipped\n+    }\n+\n+    // Prefix sum\n+    uint32_t sum = 0;\n+    for (int i = 0; i < RADIX_BUCKETS; ++i) {\n+        uint32_t tmp = count[i];\n+        count[i] = sum;\n+        sum += tmp;\n+    }\n+\n+    // Scatter\n+    for (size_t i = 0; i < n; ++i) {\n+        uint32_t key = src[i];\n+        uint32_t idx = (key >> shift) & (RADIX_BUCKETS - 1);\n+        dst[count[idx]++] = key;\n+    }\n+    return false;\n+}\n+\n+// Detect if the array is already sorted (or reverse sorted) in a single scan.\n+static bool is_sorted_asc(const uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i - 1] > a[i]) return false;\n+    }\n+    return true;\n+}\n+static bool is_sorted_desc(const uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i - 1] < a[i]) return false;\n+    }\n+    return true;\n+}\n+\n+// Reverse the array in place.\n+static void reverse_array(uint32_t* a, size_t n) {\n+    size_t i = 0, j = n - 1;\n+    while (i < j) {\n+        uint32_t tmp = a[i];\n+        a[i++] = a[j];\n+        a[j--] = tmp;\n+    }\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    if (n <= 1) return;\n+    // Small arrays: use std::sort for better constant factors.\n+    constexpr size_t SW_SMALL_THRESHOLD = 578; // sweepable\n+    constexpr size_t SMALL_THRESHOLD = SW_SMALL_THRESHOLD;\n+    if (n <= SMALL_THRESHOLD) {\n+        std::sort(a, a + n);\n+        return;\n+    }\n+    // Fast path for already sorted or reverse\u2011sorted data and min/max detection.\n+    bool asc = true, desc = true;\n+    uint32_t minv = a[0], maxv = a[0];\n+    for (size_t i = 1; i < n; ++i) {\n+        uint32_t cur = a[i];\n+        uint32_t prev = a[i - 1];\n+        if (cur < prev) asc = false;\n+        if (cur > prev) desc = false;\n+        if (cur < minv) minv = cur;\n+        if (cur > maxv) maxv = cur;\n+    }\n+    if (asc) return;\n+    if (desc) {\n+        reverse_array(a, n);\n+        return;\n+    }\n+\n+    // Ensure buffers are large enough.\n+    if (buf.size() < n) buf.resize(n);\n+    if (hist.size() < RADIX_BUCKETS) hist.resize(RADIX_BUCKETS);\n+\n+    // Fast path: if all keys lie within one radix digit, use a single counting sort.\n+    if (n > 0) {\n+        if (maxv - minv < (uint32_t)RADIX_BUCKETS) {\n+            if (small_hist.size() < RADIX_BUCKETS) small_hist.resize(RADIX_BUCKETS);\n+            uint32_t* cnt = small_hist.data();\n+            // Zero histogram.\n+            std::fill(cnt, cnt + RADIX_BUCKETS, 0u);\n+\n+#if defined(__ARM_NEON)\n+            // Vectorised count.\n+            const uint32x4_t vmask = vdupq_n_u32(RADIX_BUCKETS - 1);\n+            const uint32x4_t vmin = vdupq_n_u32(minv);\n+            size_t i = 0;\n+            for (; i + 4 <= n; i += 4) {\n+                uint32x4_t v = vld1q_u32(a + i);\n+                v = vsubq_u32(v, vmin);\n+                v = vandq_u32(v, vmask);\n+                uint32_t buckets[4];\n+                vst1q_u32(buckets, v);\n+                ++cnt[buckets[0]];\n+                ++cnt[buckets[1]];\n+                ++cnt[buckets[2]];\n+                ++cnt[buckets[3]];\n+            }\n+            for (; i < n; ++i) ++cnt[a[i] - minv];\n+#else\n+            for (size_t i = 0; i < n; ++i) ++cnt[a[i] - minv];\n+#endif\n+            // Prefix sum.\n+            uint32_t sum = 0;\n+            for (int i = 0; i < RADIX_BUCKETS; ++i) {\n+                uint32_t tmp = cnt[i];\n+                cnt[i] = sum;\n+                sum += tmp;\n+            }\n+            // Scatter into buffer.\n+            for (size_t i = 0; i < n; ++i) {\n+                uint32_t v = a[i];\n+                buf[cnt[v - minv]++] = v;\n+            }\n+            // Copy back.\n+            std::memcpy(a, buf.data(), n * sizeof(uint32_t));\n+            return;\n+        }\n+    }\n+\n+    uint32_t* src = a;\n+    uint32_t* dst = buf.data();\n+\n+    // 3 passes covering 32 bits (11+11+10)\n+    for (int pass = 0, shift = 0; pass < 3; ++pass, shift += RADIX_BITS) {\n+        bool done = radix_pass(src, dst, n, shift, hist.data());\n+        if (done) {\n+            if (dst != a) std::memcpy(a, dst, n * sizeof(uint32_t));\n+            return;\n+        }\n+        std::swap(src, dst);\n+    }\n+    // After odd number of passes (3) src may point to buffer.\n+    if (src != a) {\n+        std::memcpy(a, src, n * sizeof(uint32_t));\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 3.8,
+ "p90_call_seconds": 9.6,
+ "prompt_tokens_per_s": 13920.4,
+ "gen_tokens_per_s": 179.2,
+ "mean_prompt_tokens": 7544,
+ "mean_gen_tokens": 808,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 88027,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 2.16,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 2.58,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 3.5,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.36,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 4.66,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 7.23,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 7.86,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

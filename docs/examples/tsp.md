@@ -69,4 +69,204 @@ def solve(points, time_limit):
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **1.17391** (×1.17 the starting program's 1), reached after 94 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right), drawn for the instance `n200`:
+
+![tsp: the starting program's solution and the best one](../assets/examples/tsp.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 1 | start | initial program |
+| 1 | 1.11173 | edit | add a simple 2‑opt local search after the nearest‑neighbour construction, restarting improvements while time remains, to shorten the tour. |
+| 2 | 1.11031 | edit | restrict 2‑opt edge swaps to a small candidate list of nearest neighbours for each city, drastically reducing inner‑loop work and allowing more improvements within the time budget, especially for the 1000‑city instance. |
+| 3 | 1.04232 | edit | Restrict the 2‑opt search to edges whose second endpoint is among the K nearest neighbours of the first endpoint, using the pre‑computed neighbour lists, which cuts work dramatically and lets more improvements be found within the time budget, especially for … |
+| 4 | 1.03161 | edit | expose the 2‑opt time‑budget fraction and the neighbour‑list size as sweepable constants so the optimizer can find a better trade‑off between search depth and speed. |
+| 5 | 1.1471 | parameter sweep | tuned K_NEIGH=19, TIME_FRACTION=0.9 on top of: expose the 2‑opt time‑budget fraction and the neighbour‑list size as sweepable constants so the optimizer can find a better trade‑off between search depth and speed. |
+| 6 | 1.15092 | rewrite | add a short multi‑start nearest‑neighbour phase (few random starts) to obtain a better initial tour before the 2‑opt search, using a small time slice, which typically yields a shorter tour and improves the final score. |
+| 7 | 1.15951 | parameter sweep | tuned START_ATTEMPTS=3, K_NEIGH=27, TIME_FRACTION=0.95, START_TIME_FRACTION=0.1 on top of: add a short multi‑start nearest‑neighbour phase (few random starts) to obtain a better initial tour before the 2‑opt search, using a small time slice, which typically … |
+| 8 | 1.17215 | rewrite | add a lightweight double‑bridge perturbation loop after the main 2‑opt phase to escape local minima and allow further improvements within the remaining time budget. |
+| 9 | 1.17391 | parameter sweep | tuned K_NEIGH=21, TIME_FRACTION=0.85, DB_TIME_FRACTION=0.1, START_ATTEMPTS=2 on top of: add a lightweight double‑bridge perturbation loop after the main 2‑opt phase to escape local minima and allow further improvements within the remaining time budget. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -11,23 +11,142 @@
+ 
+ # OMEGA-BLOCK-START
+ def solve(points, time_limit):
+-    """Return a closed tour through all cities as a permutation of range(len(points)).
++    """Return a closed tour through all cities as a permutation of range(len(points))."""
++    n = len(points)
+ 
+-    points: list of (x, y) float tuples in the unit square; time_limit: CPU seconds
+-    allowed for this call (measured with time.process_time(); more than 1.5 x the limit
+-    makes the program invalid). The tour returns from the last city to the first.
+-    Only the Python standard library may be used.
++    # ---- configurable parameters ----
++    K_NEIGH = 21                 # candidate neighbour list size
++    TIME_FRACTION = 0.85         # fraction of time_limit for initial 2‑opt
++    DB_TIME_FRACTION = 0.1      # fraction of time_limit for double‑bridge iterations
++    START_ATTEMPTS = 2           # number of random NN starts to try
++    START_TIME_FRACTION = 0.1    # fraction of time_limit reserved for start phase
++    GAIN_EPS = 1e-12             # minimal gain to accept a 2‑opt move
++    MIN_DB_INTERVAL = 0.05       # stop DB loop when remaining time < this fraction
+ 
+-    Current method: plain nearest-neighbour construction starting at city 0.
+-    """
+-    n = len(points)
+-    unvisited = set(range(1, n))
+-    tour = [0]
+-    x, y = points[0]
+-    while unvisited:
+-        nxt = min(unvisited, key=lambda j: (points[j][0] - x) ** 2 + (points[j][1] - y) ** 2)
+-        unvisited.remove(nxt)
+-        tour.append(nxt)
+-        x, y = points[nxt]
+-    return tour
++    start_time = time.process_time()
++    deadline = start_time + time_limit
++
++    # ---- helper distance (squared) for neighbour lists ----
++    def sqdist(i, j):
++        xi, yi = points[i]
++        xj, yj = points[j]
++        dx = xi - xj
++        dy = yi - yj
++        return dx * dx + dy * dy
++
++    # ---- build K‑nearest neighbour lists (exclude self) ----
++    neigh = [[] for _ in range(n)]
++    for i in range(n):
++        dlist = [(sqdist(i, j), j) for j in range(n) if j != i]
++        dlist.sort(key=lambda x: x[0])
++        neigh[i] = [j for _, j in dlist[:K_NEIGH]]
++
++    # ---- Euclidean distance for gain calculation ----
++    def dist(i, j):
++        return math.hypot(points[i][0] - points[j][0],
++                          points[i][1] - points[j][1])
++
++    # ---- nearest‑neighbour construction (single start) ----
++    def nn_construct(start):
++        unvisited = set(range(n))
++        unvisited.remove(start)
++        tour = [start]
++        x, y = points[start]
++        while unvisited:
++            nxt = min(unvisited,
++                      key=lambda j: (points[j][0] - x) ** 2 + (points[j][1] - y) ** 2)
++            unvisited.remove(nxt)
++            tour.append(nxt)
++            x, y = points[nxt]
++        return tour
++
++    # ---- initial multi‑start phase ----
++    best_tour = nn_construct(0)
++    best_len = sum(dist(best_tour[i], best_tour[(i + 1) % n]) for i in range(n))
++
++    attempts = 1
++    while (attempts < START_ATTEMPTS and
++           time.process_time() < start_time + time_limit * START_TIME_FRACTION):
++        start_city = random.randrange(n)
++        tour = nn_construct(start_city)
++        length = sum(dist(tour[i], tour[(i + 1) % n]) for i in range(n))
++        if length < best_len:
++            best_len = length
++            best_tour = tour
++        attempts += 1
++
++    tour = best_tour[:]
++    pos = [0] * n
++    for i, v in enumerate(tour):
++        pos[v] = i
++
++    # ---- candidate‑list 2‑opt improvement ----
++    def two_opt_once():
++        """Perform a single improving 2‑opt move if found; return True if improved."""
++        for i in range(n):
++            a = tour[i]
++            b = tour[(i + 1) % n]
++            dab = dist(a, b)
++            for c in neigh[a]:
++                k = pos[c]
++                if k == i or k == (i + 1) % n:
++                    continue
++                if i == 0 and k == n - 1:
++                    continue
++                d = tour[(k + 1) % n]
++                gain = (dab + dist(c, d)) - (dist(a, c) + dist(b, d))
++                if gain > GAIN_EPS:
++                    # reverse segment (i+1 .. k)
++                    if i < k:
++                        tour[i + 1:k + 1] = reversed(tour[i + 1:k + 1])
++                    else:  # wrap‑around (rare)
++                        seg = tour[i + 1:] + tour[:k + 1]
++                        seg.reverse()
++                        tour[i + 1:] = seg[:n - i - 1]
++                        tour[:k + 1] = seg[n - i - 1:]
++                    # update positions for affected indices
++                    start, end = (i + 1, k) if i < k else (i + 1, k + n)
++                    for idx in range(start, end + 1):
++                        ii = idx % n
++                        pos[tour[ii]] = ii
++                    return True
++        return False
++
++    # initial 2‑opt loop
++    while (time.process_time() - start_time) < time_limit * TIME_FRACTION:
++        if not two_opt_once():
++            break
++
++    best_tour = tour[:]
++    best_len = sum(dist(best_tour[i], best_tour[(i + 1) % n]) for i in range(n))
++
++    # ---- double‑bridge perturbation with follow‑up 2‑opt ----
++    while (time.process_time() - start_time) < time_limit * (TIME_FRACTION + DB_TIME_FRACTION):
++        remaining = deadline - time.process_time()
++        if remaining < time_limit * MIN_DB_INTERVAL:
++            break
++
++        # pick four cut points
++        i1, i2, i3, i4 = sorted(random.sample(range(n), 4))
++        # construct new tour via double‑bridge
++        new_tour = (tour[0:i1 + 1] +
++                    tour[i3 + 1:i4 + 1] +
++                    tour[i2 + 1:i3 + 1] +
++                    tour[i1 + 1:i2 + 1] +
++                    tour[i4 + 1:])
++        tour = new_tour
++        for idx, city in enumerate(tour):
++            pos[city] = idx
++
++        # improve perturbed tour
++        while (time.process_time() - start_time) < time_limit * (TIME_FRACTION + DB_TIME_FRACTION):
++            if not two_opt_once():
++                break
++
++        cur_len = sum(dist(tour[i], tour[(i + 1) % n]) for i in range(n))
++        if cur_len < best_len:
++            best_len = cur_len
++            best_tour = tour[:]
++
++    return best_tour
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_heuristic.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 1.17391 | ×1.17 | 94 | 10 |
+| qwen3-coder-next:latest | 51.7 GB | 1.14888 | ×1.15 | 26 | 4 |
+| llama4:scout | 67.4 GB | 1.02581 | ×1.03 | 47 | 5 |

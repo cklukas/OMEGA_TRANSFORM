@@ -4,4 +4,68 @@
 
 # heilbronn_13
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+4 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **0.01331** | ×2.78 | 64 | 84% | 53 | 44k | no progress |
+| llama4:scout | 67.4 GB | **0.01331** | ×2.78 | 31 | 55% | 4 | 14k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.00568** | ×1.19 | 55 | 35% | 22 | 104k | no progress |
+| qwen3-coder-next:latest | 51.7 GB | **0.00479** | ×1.00 | 27 | 63% | - | 22k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "heilbronn_13: best score"
+    x-axis ["gpt-oss:120b", "llama4:scout", "frognano-4b-2609", "qwen3-coder-next"]
+    y-axis "score" 0 --> 0.01464
+    bar [0.01331, 0.01331, 0.00568, 0.004791]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "heilbronn_13: valid answers (%)"
+    x-axis ["gpt-oss:120b", "llama4:scout", "frognano-4b-2609", "qwen3-coder-next"]
+    y-axis "% of answers" 0 --> 92.81
+    bar [84.38, 54.84, 34.55, 62.96]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 0.01078 | 0.01331 | 0.01331 | 0.01331 |
+| llama4:scout | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| richardyoung/frognano-4b-2609:latest | 0.00568 | 0.00568 | 0.00568 | 0.00568 |
+| qwen3-coder-next:latest | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 2 | 3 | 5 | 0 | 54 | 0 |
+| llama4:scout | 2 | 11 | 1 | 0 | 17 | 0 |
+| richardyoung/frognano-4b-2609:latest | 0 | 15 | 18 | 2 | 19 | 1 |
+| qwen3-coder-next:latest | 0 | 2 | 8 | 0 | 17 | 0 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and …
+- **llama4:scout**: tuned RADIUS=0.5, CENTER=0.5 on top of: Expose the radius and center of the circle used to distribute points as named constants to allow the engine to find optimal values.
+- **richardyoung/frognano-4b-2609:latest**: Replace the missing `random` module with a custom LCG-based random number generator using only `math` and built-ins to satisfy the "no outside import" constraint and fix the …
+- **qwen3-coder-next:latest**: initial program

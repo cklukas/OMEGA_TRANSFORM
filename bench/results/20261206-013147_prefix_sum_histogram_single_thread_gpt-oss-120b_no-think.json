@@ -1,0 +1,238 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T01:31:47",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 10.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.13033,
+ "best_score": 21.6923,
+ "improvement": 2.3758505990473506,
+ "llm_calls": 78,
+ "mean_llm_seconds": 7.6,
+ "attempts": 78,
+ "ok": 60,
+ "statuses": {
+  "ok": 60,
+  "duplicate": 8,
+  "edit_error": 4,
+  "compile_error": 3,
+  "invalid": 2,
+  "llm_error": 1
+ },
+ "sweeps": 5,
+ "sweep_variants": 67,
+ "improvements": 5,
+ "minutes_to_best": 4.52,
+ "answers_to_best": 43,
+ "fix_retries": 4,
+ "best_idea": "Transpose the private sub\u2011histograms to\u202f[256][16] so that each hot bin\u2019s counters lie in one cache line; then merge them with NEON vector adds, reducing scalar work and loop overhead while preserving ",
+ "progress": [
+  [
+   0.0,
+   9.13033,
+   0
+  ],
+  [
+   0.15,
+   20.6503,
+   1
+  ],
+  [
+   0.78,
+   21.107,
+   8
+  ],
+  [
+   0.93,
+   21.2053,
+   10
+  ],
+  [
+   1.17,
+   21.2853,
+   16
+  ],
+  [
+   4.52,
+   21.6923,
+   43
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.13033,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.15,
+   "score": 20.6503,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "use 8 independent uint32_t sub\u2011histograms to eliminate hot\u2011bin write\u2011dependency chains and unroll the main loop 8\u00d7, then merge the sub\u2011histograms into the final uint64_t hist at the end."
+  },
+  {
+   "minutes": 0.78,
+   "score": 21.107,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "increase the number of private sub\u2011histograms to 16 and unroll the main loop 16\u00d7, further breaking hot\u2011bin write\u2011dependency chains and allowing more parallelism."
+  },
+  {
+   "minutes": 0.93,
+   "score": 21.2053,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "replace manual zero\u2011initialisation loops for `hist` and `subhist` with `memset` calls to reduce overhead and improve cache usage."
+  },
+  {
+   "minutes": 1.17,
+   "score": 21.2853,
+   "model": "gpt-oss:120b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the manually unrolled merge of the 16 sub\u2011histograms with a compact nested loop so the compiler can better optimize and possibly vector\u2011ize the accumulation, reducing instruction overhead."
+  },
+  {
+   "minutes": 1.86,
+   "score": 21.022,
+   "model": "gpt-oss:120b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Unroll the final histogram merge loop to reduce loop overhead and allow the compiler to vectorize the accumulation of the 16 sub\u2011histograms."
+  },
+  {
+   "minutes": 4.52,
+   "score": 21.6923,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Transpose the private sub\u2011histograms to [256][16] so that each hot bin\u2019s counters lie in one cache line; then merge them with NEON vector adds, reducing scalar work and loop overhead while preserving the 16\u2011way unrolled, low\u2011dependency main loop."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,127 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    // zero final histogram\n+    std::memset(hist, 0, 256 * sizeof(uint64_t));\n+\n+    // sixteen private sub\u2011histograms, transposed: subhist[bin][sub]\n+    alignas(64) static uint32_t subhist[256][16];\n+    std::memset(subhist, 0, sizeof(subhist));\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+    constexpr size_t stride = 16;\n+\n+    // main loop, unrolled 16\u00d7\n+    for (; i + stride <= n; i += stride) {\n+        // iteration 0\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        subhist[in[i] & 255][0]++;\n+\n+        // iteration 1\n+        sum += in[i + 1];\n+        out[i + 1] = sum;\n+        subhist[in[i + 1] & 255][1]++;\n+\n+        // iteration 2\n+        sum += in[i + 2];\n+        out[i + 2] = sum;\n+        subhist[in[i + 2] & 255][2]++;\n+\n+        // iteration 3\n+        sum += in[i + 3];\n+        out[i + 3] = sum;\n+        subhist[in[i + 3] & 255][3]++;\n+\n+        // iteration 4\n+        sum += in[i + 4];\n+        out[i + 4] = sum;\n+        subhist[in[i + 4] & 255][4]++;\n+\n+        // iteration 5\n+        sum += in[i + 5];\n+        out[i + 5] = sum;\n+        subhist[in[i + 5] & 255][5]++;\n+\n+        // iteration 6\n+        sum += in[i + 6];\n+        out[i + 6] = sum;\n+        subhist[in[i + 6] & 255][6]++;\n+\n+        // iteration 7\n+        sum += in[i + 7];\n+        out[i + 7] = sum;\n+        subhist[in[i + 7] & 255][7]++;\n+\n+        // iteration 8\n+        sum += in[i + 8];\n+        out[i + 8] = sum;\n+        subhist[in[i + 8] & 255][8]++;\n+\n+        // iteration 9\n+        sum += in[i + 9];\n+        out[i + 9] = sum;\n+        subhist[in[i + 9] & 255][9]++;\n+\n+        // iteration 10\n+        sum += in[i + 10];\n+        out[i + 10] = sum;\n+        subhist[in[i + 10] & 255][10]++;\n+\n+        // iteration 11\n+        sum += in[i + 11];\n+        out[i + 11] = sum;\n+        subhist[in[i + 11] & 255][11]++;\n+\n+        // iteration 12\n+        sum += in[i + 12];\n+        out[i + 12] = sum;\n+        subhist[in[i + 12] & 255][12]++;\n+\n+        // iteration 13\n+        sum += in[i + 13];\n+        out[i + 13] = sum;\n+        subhist[in[i + 13] & 255][13]++;\n+\n+        // iteration 14\n+        sum += in[i + 14];\n+        out[i + 14] = sum;\n+        subhist[in[i + 14] & 255][14]++;\n+\n+        // iteration 15\n+        sum += in[i + 15];\n+        out[i + 15] = sum;\n+        subhist[in[i + 15] & 255][15]++;\n     }\n+\n+    // tail handling\n+    for (; i < n; ++i) {\n+        sum += in[i];\n+        out[i] = sum;\n+        subhist[in[i] & 255][i & 15]++;\n+    }\n+\n+    // merge sub\u2011histograms into final 64\u2011bit histogram using NEON\n+#if defined(__ARM_NEON)\n+    for (int b = 0; b < 256; ++b) {\n+        uint32x4_t v0 = vld1q_u32(&subhist[b][0]);\n+        uint32x4_t v1 = vld1q_u32(&subhist[b][4]);\n+        uint32x4_t v2 = vld1q_u32(&subhist[b][8]);\n+        uint32x4_t v3 = vld1q_u32(&subhist[b][12]);\n+\n+        uint32x4_t sum32 = vaddq_u32(vaddq_u32(v0, v1), vaddq_u32(v2, v3));\n+        uint64x2_t sum64 = vpaddlq_u32(sum32);               // widen & pairwise add\n+        uint64_t total = vgetq_lane_u64(sum64, 0) + vgetq_lane_u64(sum64, 1);\n+        hist[b] = total;\n+    }\n+#else\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t total = 0;\n+        for (int s = 0; s < 16; ++s) total += subhist[b][s];\n+        hist[b] = total;\n+    }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 5.2,
+ "p90_call_seconds": 17.5,
+ "prompt_tokens_per_s": 13158.1,
+ "gen_tokens_per_s": 178.8,
+ "mean_prompt_tokens": 7037,
+ "mean_gen_tokens": 1221,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 94018,
+ "cost_usd": 0,
+ "think_calls": 29,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 2.64,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 3.48,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 4.52,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 5.55,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.92,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.66,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

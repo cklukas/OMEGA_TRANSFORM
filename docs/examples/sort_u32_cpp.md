@@ -76,4 +76,247 @@ extern "C" void sort_u32(uint32_t* a, size_t n) {
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **863.7596** (×27.91 the starting program's 30.9503), reached after 109 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+
+![sort_u32_cpp: the starting program's solution and the best one](../assets/examples/sort_u32_cpp.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 30.9503 | start | initial program |
+| 1 | 546.4537 | edit | Replace the recursive merge‑sort with a 4‑pass 8‑bit LSD radix sort using two buffers; this reduces the O(n log n) work to linear passes and leverages cache‑friendly counting, greatly speeding up the benchmark. |
+| 2 | 607.4935 | edit | Skip remaining radix passes when all keys share the same digit value, reducing work for already‑sorted, reverse‑sorted, or low‑entropy data. |
+| 3 | 786.6275 | edit | Increase radix digit size to 11 bits, reducing passes from 4 to 3 and thus lowering total work while keeping the single‑bucket early‑exit logic. |
+| 4 | 788.0515 | edit | Add a small‑size fast path that delegates to `std::sort` for arrays up to a modest threshold, avoiding the overhead of radix passes on tiny inputs while preserving the high‑performance radix for large arrays. |
+| 5 | 790.5291 | rewrite | Reuse a persistent buffer and histogram across calls to eliminate per‑call allocations, and lower the std::sort fallback threshold to the previously optimal value (≈578) to reduce overhead on small inputs. |
+| 6 | 791.8208 | edit | Add a fast‑path that detects when all values fit into a single radix digit (max‑min < 2^RADIX_BITS) and sorts the array with a single counting‑sort pass, avoiding three full radix passes on low‑entropy data. |
+| 7 | 791.4645 | rewrite | Add ARM NEON‑vectorized histogram counting for both the main radix passes and the fast single‑range counting‑sort path, reducing loop overhead on large inputs and improving throughput on ARM Apple Silicon. |
+| 8 | 793.7312 | edit | Replace manual zero‑initialisation loops for histograms with `std::fill` (or `memset`) to let the compiler generate highly‑optimised bulk stores, reducing overhead in the hot counting paths. |
+| 9 | 846.4608 | edit | Combine sorted‑order, reverse‑order detection and min/max scanning into a single pass to eliminate an extra O(n) scan, reducing overhead for all inputs. |
+| 10 | 863.7596 | edit | expose RADIX_BITS and SMALL_THRESHOLD as sweepable constants so the optimizer can find the best radix size and small-array cutoff for this hardware. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -21,20 +21,189 @@
+ // OMEGA-BLOCK-START
+ // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from
+ // 0 to 2'000'000. Extra memory may be allocated freely.
+-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {
+-    if (hi - lo < 2) return;
+-    size_t mid = lo + (hi - lo) / 2;
+-    merge_sort_rec(a, tmp, lo, mid);
+-    merge_sort_rec(a, tmp, mid, hi);
+-    size_t i = lo, j = mid, k = lo;
+-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];
+-    while (i < mid) tmp[k++] = a[i++];
+-    while (j < hi) tmp[k++] = a[j++];
+-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];
++constexpr int SW_RADIX_BITS = 11; // sweepable
++constexpr int RADIX_BITS = SW_RADIX_BITS;
++constexpr int RADIX_BUCKETS = 1 << RADIX_BITS;   // bucket count
++
++// Persistent buffers reused across calls to avoid repeated allocations.
++static std::vector<uint32_t> buf;               // temporary storage for radix passes
++static std::vector<uint32_t> hist(RADIX_BUCKETS); // histogram storage
++static std::vector<uint32_t> small_hist;       // histogram for single‑range path
++
++// Perform a single LSD radix pass for the given shift.
++static bool radix_pass(const uint32_t* src, uint32_t* dst, size_t n, int shift, uint32_t* count) {
++    // Zero histogram
++    std::fill(count, count + RADIX_BUCKETS, 0u);
++
++#if defined(__ARM_NEON)
++    // Vectorised histogram: 4 keys at a time.
++    const uint32x4_t vmask = vdupq_n_u32(RADIX_BUCKETS - 1);
++    const int vshift = shift;
++    size_t i = 0;
++    for (; i + 4 <= n; i += 4) {
++        uint32x4_t v = vld1q_u32(src + i);
++        v = vshrq_n_u32(v, vshift);
++        v = vandq_u32(v, vmask);
++        uint32_t buckets[4];
++        vst1q_u32(buckets, v);
++        ++count[buckets[0]];
++        ++count[buckets[1]];
++        ++count[buckets[2]];
++        ++count[buckets[3]];
++    }
++    // Tail elements
++    for (; i < n; ++i) {
++        ++count[(src[i] >> shift) & (RADIX_BUCKETS - 1)];
++    }
++#else
++    // Scalar histogram
++    for (size_t i = 0; i < n; ++i) {
++        ++count[(src[i] >> shift) & (RADIX_BUCKETS - 1)];
++    }
++#endif
++
++    // Detect if all keys fall into one bucket
++    int single_bucket = -1;
++    for (int i = 0; i < RADIX_BUCKETS; ++i) {
++        if (count[i] == n) { single_bucket = i; break; }
++    }
++    if (single_bucket != -1) {
++        if (dst != src) std::memcpy(dst, src, n * sizeof(uint32_t));
++        return true; // further passes can be skipped
++    }
++
++    // Prefix sum
++    uint32_t sum = 0;
++    for (int i = 0; i < RADIX_BUCKETS; ++i) {
++        uint32_t tmp = count[i];
++        count[i] = sum;
++        sum += tmp;
++    }
++
++    // Scatter
++    for (size_t i = 0; i < n; ++i) {
++        uint32_t key = src[i];
++        uint32_t idx = (key >> shift) & (RADIX_BUCKETS - 1);
++        dst[count[idx]++] = key;
++    }
++    return false;
++}
++
++// Detect if the array is already sorted (or reverse sorted) in a single scan.
++static bool is_sorted_asc(const uint32_t* a, size_t n) {
++    for (size_t i = 1; i < n; ++i) {
++        if (a[i - 1] > a[i]) return false;
++    }
++    return true;
++}
++static bool is_sorted_desc(const uint32_t* a, size_t n) {
++    for (size_t i = 1; i < n; ++i) {
++        if (a[i - 1] < a[i]) return false;
++    }
++    return true;
++}
++
++// Reverse the array in place.
++static void reverse_array(uint32_t* a, size_t n) {
++    size_t i = 0, j = n - 1;
++    while (i < j) {
++        uint32_t tmp = a[i];
++        a[i++] = a[j];
++        a[j--] = tmp;
++    }
+ }
+ 
+ extern "C" void sort_u32(uint32_t* a, size_t n) {
+-    std::vector<uint32_t> tmp(n);
+-    merge_sort_rec(a, tmp.data(), 0, n);
++    if (n <= 1) return;
++    // Small arrays: use std::sort for better constant factors.
++    constexpr size_t SW_SMALL_THRESHOLD = 578; // sweepable
++    constexpr size_t SMALL_THRESHOLD = SW_SMALL_THRESHOLD;
++    if (n <= SMALL_THRESHOLD) {
++        std::sort(a, a + n);
++        return;
++    }
++    // Fast path for already sorted or reverse‑sorted data and min/max detection.
++    bool asc = true, desc = true;
++    uint32_t minv = a[0], maxv = a[0];
++    for (size_t i = 1; i < n; ++i) {
++        uint32_t cur = a[i];
++        uint32_t prev = a[i - 1];
++        if (cur < prev) asc = false;
++        if (cur > prev) desc = false;
++        if (cur < minv) minv = cur;
++        if (cur > maxv) maxv = cur;
++    }
++    if (asc) return;
++    if (desc) {
++        reverse_array(a, n);
++        return;
++    }
++
++    // Ensure buffers are large enough.
++    if (buf.size() < n) buf.resize(n);
++    if (hist.size() < RADIX_BUCKETS) hist.resize(RADIX_BUCKETS);
++
++    // Fast path: if all keys lie within one radix digit, use a single counting sort.
++    if (n > 0) {
++        if (maxv - minv < (uint32_t)RADIX_BUCKETS) {
++            if (small_hist.size() < RADIX_BUCKETS) small_hist.resize(RADIX_BUCKETS);
++            uint32_t* cnt = small_hist.data();
++            // Zero histogram.
++            std::fill(cnt, cnt + RADIX_BUCKETS, 0u);
++
++#if defined(__ARM_NEON)
++            // Vectorised count.
++            const uint32x4_t vmask = vdupq_n_u32(RADIX_BUCKETS - 1);
++            const uint32x4_t vmin = vdupq_n_u32(minv);
++            size_t i = 0;
++            for (; i + 4 <= n; i += 4) {
++                uint32x4_t v = vld1q_u32(a + i);
++                v = vsubq_u32(v, vmin);
++                v = vandq_u32(v, vmask);
++                uint32_t buckets[4];
++                vst1q_u32(buckets, v);
++                ++cnt[buckets[0]];
++                ++cnt[buckets[1]];
++                ++cnt[buckets[2]];
++                ++cnt[buckets[3]];
++            }
++            for (; i < n; ++i) ++cnt[a[i] - minv];
++#else
++            for (size_t i = 0; i < n; ++i) ++cnt[a[i] - minv];
++#endif
++            // Prefix sum.
++            uint32_t sum = 0;
++            for (int i = 0; i < RADIX_BUCKETS; ++i) {
++                uint32_t tmp = cnt[i];
++                cnt[i] = sum;
++                sum += tmp;
++            }
++            // Scatter into buffer.
++            for (size_t i = 0; i < n; ++i) {
++                uint32_t v = a[i];
++                buf[cnt[v - minv]++] = v;
++            }
++            // Copy back.
++            std::memcpy(a, buf.data(), n * sizeof(uint32_t));
++            return;
++        }
++    }
++
++    uint32_t* src = a;
++    uint32_t* dst = buf.data();
++
++    // 3 passes covering 32 bits (11+11+10)
++    for (int pass = 0, shift = 0; pass < 3; ++pass, shift += RADIX_BITS) {
++        bool done = radix_pass(src, dst, n, shift, hist.data());
++        if (done) {
++            if (dst != a) std::memcpy(a, dst, n * sizeof(uint32_t));
++            return;
++        }
++        std::swap(src, dst);
++    }
++    // After odd number of passes (3) src may point to buffer.
++    if (src != a) {
++        std::memcpy(a, src, n * sizeof(uint32_t));
++    }
+ }
+ // OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_u32_single_thread.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 863.7596 | ×27.91 | 109 | 14 |
+| qwen3-coder-next:latest | 51.7 GB | 382.5064 | ×12.37 | 1 | 1 |
+| llama4:scout | 67.4 GB | 360.2140 | ×11.65 | 23 | 5 |

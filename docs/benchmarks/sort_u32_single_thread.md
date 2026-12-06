@@ -4,4 +4,64 @@
 
 # sort_u32_single_thread
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+3 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **863.7596** | ×27.91 | 109 | 79% | 109 | 88k | answer budget |
+| qwen3-coder-next:latest | 51.7 GB | **382.5064** | ×12.37 | 30 | 53% | 1 | 46k | no progress |
+| llama4:scout | 67.4 GB | **360.2140** | ×11.65 | 49 | 31% | 23 | 44k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "sort_u32_single_thread: best score"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "score" 0 --> 950.1
+    bar [863.8, 382.5, 360.2]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "sort_u32_single_thread: valid answers (%)"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "% of answers" 0 --> 86.79
+    bar [78.9, 53.33, 30.61]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 786.8450 | 788.3598 | 797.6382 | 856.5589 |
+| qwen3-coder-next:latest | 382.5064 | 382.5064 | 382.5064 | 382.5064 |
+| llama4:scout | 360.2140 | 360.2140 | 360.2140 | 360.2140 |
+
+## What the answers did
+
+| Model | compile error | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 9 | 7 | 5 | 2 | 0 | 86 | 0 |
+| qwen3-coder-next:latest | 3 | 2 | 0 | 6 | 1 | 16 | 2 |
+| llama4:scout | 22 | 0 | 12 | 0 | 0 | 15 | 0 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: expose RADIX_BITS and SMALL_THRESHOLD as sweepable constants so the optimizer can find the best radix size and small-array cutoff for this hardware.
+- **qwen3-coder-next:latest**: Replace merge sort with a cache-efficient, branchless radix sort using 8-bit LSD passes with early-exit when histograms show all keys share the same digit, plus a …
+- **llama4:scout**: Expose `RADIX_BITS` for sweeping to find the optimal value for radix sort performance.

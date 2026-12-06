@@ -6,4 +6,7 @@
 
 Each country is represented by its best model in the [overall ranking](../benchmarks.md#overall-ranking); the country of a model is that of its developer's headquarters (see [Models by developer](developers.md)). The lag is how far its share falls short of the leading country's, relative to that share. Released is the model's original publication on Hugging Face, or OpenRouter's listing date.
 
-No ranked models from more than one country yet.
+| # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
+|--:|---|---|---|---|--:|--:|--:|
+| 1 | USA | gpt-oss:120b | – | OpenAI | **98%** | – | 2 |
+| 2 | China | qwen3-coder-next:latest | – | Alibaba (Qwen) | **72%** | −27% | 1 |

@@ -32,21 +32,33 @@
 <circle cx="253.17" cy="305.03" r="4.5" fill="#4b3fc4"/>
 <circle cx="282.88" cy="271.50" r="4.5" fill="#4b3fc4"/>
 <rect x="420.5" y="0.5" width="399" height="419" rx="10" fill="#fbfbfe" stroke="#dcdfea"/>
-<text x="436" y="26" font-size="15" font-weight="600" fill="#1d2033">Best · score 0.0224</text>
-<text x="436" y="46" font-size="12" fill="#5d6178">smallest triangle 0.0224 (×n² = 3.786) · 1 at the minimum</text>
+<text x="436" y="26" font-size="15" font-weight="600" fill="#1d2033">Best · score 0.01331</text>
+<text x="436" y="46" font-size="12" fill="#5d6178">smallest triangle 0.01331 (×n² = 2.249) · 13 at the minimum</text>
 <rect x="464.00" y="72.00" width="312.00" height="312.00" fill="#fff" stroke="#1d2033" stroke-width="1.5"/>
-<polygon points="767.60,359.97 732.26,98.87 774.56,287.97" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
-<circle cx="599.29" cy="212.37" r="4.5" fill="#4b3fc4"/>
-<circle cx="767.60" cy="359.97" r="4.5" fill="#4b3fc4"/>
-<circle cx="599.55" cy="353.97" r="4.5" fill="#4b3fc4"/>
-<circle cx="483.33" cy="82.13" r="4.5" fill="#4b3fc4"/>
-<circle cx="566.01" cy="106.54" r="4.5" fill="#4b3fc4"/>
-<circle cx="732.26" cy="98.87" r="4.5" fill="#4b3fc4"/>
-<circle cx="492.78" cy="268.34" r="4.5" fill="#4b3fc4"/>
-<circle cx="474.60" cy="375.48" r="4.5" fill="#4b3fc4"/>
-<circle cx="774.56" cy="287.97" r="4.5" fill="#4b3fc4"/>
-<circle cx="694.97" cy="384.00" r="4.5" fill="#4b3fc4"/>
-<circle cx="464.27" cy="179.14" r="4.5" fill="#4b3fc4"/>
-<circle cx="675.92" cy="72.66" r="4.5" fill="#4b3fc4"/>
-<circle cx="699.89" cy="201.28" r="4.5" fill="#4b3fc4"/>
+<polygon points="708.62,99.62 638.81,73.14 564.68,82.14" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="564.68,373.86 638.80,382.86 708.62,356.39" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="503.23,124.55 468.53,190.66 468.53,265.33" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="776.00,228.00 758.13,155.51 708.62,99.62" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="468.53,265.33 503.23,331.44 564.68,373.86" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="468.53,190.66 468.53,265.33 503.23,331.44" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="776.00,228.00 758.13,155.51 758.13,300.50" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="758.13,155.51 708.62,99.62 638.81,73.14" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="503.23,331.44 564.68,373.86 638.80,382.86" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="638.80,382.86 708.62,356.39 758.13,300.50" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="638.81,73.14 564.68,82.14 503.23,124.55" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="564.68,82.14 503.23,124.55 468.53,190.66" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="776.00,228.00 708.62,356.39 758.13,300.50" fill="#e8590c" fill-opacity="0.25" stroke="#e8590c" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="776.00" cy="228.00" r="4.5" fill="#4b3fc4"/>
+<circle cx="758.13" cy="155.51" r="4.5" fill="#4b3fc4"/>
+<circle cx="708.62" cy="99.62" r="4.5" fill="#4b3fc4"/>
+<circle cx="638.81" cy="73.14" r="4.5" fill="#4b3fc4"/>
+<circle cx="564.68" cy="82.14" r="4.5" fill="#4b3fc4"/>
+<circle cx="503.23" cy="124.55" r="4.5" fill="#4b3fc4"/>
+<circle cx="468.53" cy="190.66" r="4.5" fill="#4b3fc4"/>
+<circle cx="468.53" cy="265.33" r="4.5" fill="#4b3fc4"/>
+<circle cx="503.23" cy="331.44" r="4.5" fill="#4b3fc4"/>
+<circle cx="564.68" cy="373.86" r="4.5" fill="#4b3fc4"/>
+<circle cx="638.80" cy="382.86" r="4.5" fill="#4b3fc4"/>
+<circle cx="708.62" cy="356.39" r="4.5" fill="#4b3fc4"/>
+<circle cx="758.13" cy="300.50" r="4.5" fill="#4b3fc4"/>
 </svg>

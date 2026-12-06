@@ -1,0 +1,235 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T00:55:22",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 14.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.551333,
+ "best_score": 1045.65,
+ "improvement": 1896.5851853598463,
+ "llm_calls": 119,
+ "mean_llm_seconds": 5.7,
+ "attempts": 119,
+ "ok": 83,
+ "statuses": {
+  "invalid": 5,
+  "ok": 83,
+  "compile_error": 20,
+  "edit_error": 10,
+  "duplicate": 1
+ },
+ "sweeps": 8,
+ "sweep_variants": 128,
+ "improvements": 9,
+ "minutes_to_best": 12.2,
+ "answers_to_best": 110,
+ "fix_retries": 19,
+ "best_idea": "Unroll the NEON inner\u2011j loop to handle 8 columns per iteration (two SIMD vectors), reducing loop overhead and increasing instruction\u2011level parallelism while keeping the effective K\u2011block = 64 and per\u2011",
+ "progress": [
+  [
+   0.0,
+   0.551333,
+   0
+  ],
+  [
+   0.49,
+   481.87,
+   2
+  ],
+  [
+   0.75,
+   741.486,
+   7
+  ],
+  [
+   4.03,
+   778.757,
+   36
+  ],
+  [
+   5.11,
+   884.554,
+   47
+  ],
+  [
+   6.18,
+   891.65,
+   58
+  ],
+  [
+   6.93,
+   894.867,
+   67
+  ],
+  [
+   7.74,
+   897.043,
+   76
+  ],
+  [
+   8.97,
+   1044.69,
+   86
+  ],
+  [
+   12.2,
+   1045.65,
+   110
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.551333,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.75,
+   "score": 741.486,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Parallelize over rows and switch loop order to i\u2011k\u2011j, reducing memory traffic and using all cores."
+  },
+  {
+   "minutes": 4.03,
+   "score": 778.757,
+   "model": "gpt-oss:120b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add ARM NEON vectorized inner\u2011j loop with FMA and prefetch next B row to increase per\u2011core throughput while keeping existing parallel row partitioning."
+  },
+  {
+   "minutes": 6.18,
+   "score": 891.65,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a K_BLOCK cache\u2011blocking with per\u2011thread packing of B panels to improve L1 reuse and reduce memory traffic, keeping existing threading and NEON vectorisation."
+  },
+  {
+   "minutes": 9.7,
+   "score": 1034.57,
+   "model": "gpt-oss:120b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Align the packed B buffer to 64 bytes using `posix_memalign` to improve NEON load/store efficiency and reduce cache\u2011line splits."
+  },
+  {
+   "minutes": 12.2,
+   "score": 1045.65,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Unroll the NEON inner\u2011j loop to handle 8 columns per iteration (two SIMD vectors), reducing loop overhead and increasing instruction\u2011level parallelism while keeping the effective K\u2011block = 64 and per\u2011thread packed B panel."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,95 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    // Determine thread count (max 10 cores, not more than rows)\n+    unsigned max_threads = std::thread::hardware_concurrency();\n+    if (max_threads == 0) max_threads = 1;\n+    unsigned num_threads = std::min<unsigned>(max_threads, static_cast<unsigned>(n));\n+\n+    constexpr int K_BLOCK = 64;                 // cache\u2011block size for k dimension\n+\n+    std::vector<std::thread> workers;\n+    workers.reserve(num_threads);\n+\n+    int rows_per_thread = n / num_threads;\n+    int extra = n % num_threads;\n+    int start = 0;\n+\n+    for (unsigned t = 0; t < num_threads; ++t) {\n+        int cnt = rows_per_thread + (t < static_cast<unsigned>(extra) ? 1 : 0);\n+        int end = start + cnt;\n+\n+        workers.emplace_back([=]() {\n+            // Allocate aligned packed B buffer (K_BLOCK \u00d7 n floats, 64\u2011byte aligned)\n+            float* packedB = nullptr;\n+            if (posix_memalign(reinterpret_cast<void**>(&packedB),\n+                               64, static_cast<size_t>(K_BLOCK) * n * sizeof(float)) != 0) {\n+                packedB = new float[K_BLOCK * n];\n+            }\n+\n+            // Zero rows owned by this thread\n+            for (int i = start; i < end; ++i) {\n+                std::fill(C + i * n, C + i * n + n, 0.0f);\n+            }\n+\n+            // Outer loop over k in blocks\n+            for (int kk = 0; kk < n; kk += K_BLOCK) {\n+                int kb = std::min(K_BLOCK, n - kk);\n+\n+                // Pack current k\u2011block of B into contiguous buffer\n+                for (int p = 0; p < kb; ++p) {\n+                    const float* src = B + (kk + p) * n;\n+                    float* dst = packedB + p * n;\n+                    std::memcpy(dst, src, static_cast<size_t>(n) * sizeof(float));\n+                }\n+\n+                // Compute this block for rows assigned to the thread\n+                for (int i = start; i < end; ++i) {\n+                    const float* arow = A + i * n + kk;   // start of k\u2011block in this row\n+                    float* crow = C + i * n;\n+\n+                    for (int p = 0; p < kb; ++p) {\n+                        float a_val = arow[p];\n+#if defined(__ARM_NEON)\n+                        float32x4_t a_vec = vdupq_n_f32(a_val);\n+                        const float* bptr = packedB + p * n;\n+                        int j = 0;\n+                        // Process 8 columns per iteration (two SIMD vectors)\n+                        for (; j + 7 < n; j += 8) {\n+                            float32x4_t c0 = vld1q_f32(crow + j);\n+                            float32x4_t c1 = vld1q_f32(crow + j + 4);\n+                            float32x4_t b0 = vld1q_f32(bptr + j);\n+                            float32x4_t b1 = vld1q_f32(bptr + j + 4);\n+                            c0 = vfmaq_f32(c0, a_vec, b0);\n+                            c1 = vfmaq_f32(c1, a_vec, b1);\n+                            vst1q_f32(crow + j, c0);\n+                            vst1q_f32(crow + j + 4, c1);\n+                        }\n+                        // Tail scalar loop\n+                        for (; j < n; ++j) {\n+                            crow[j] += a_val * bptr[j];\n+                        }\n+#else\n+                        const float* bptr = packedB + p * n;\n+                        for (int j = 0; j < n; ++j) {\n+                            crow[j] += a_val * bptr[j];\n+                        }\n+#endif\n+                    }\n+                }\n+            }\n+\n+            // Free the packed buffer\n+            if (reinterpret_cast<uintptr_t>(packedB) % 64 == 0) {\n+                free(packedB);\n+            } else {\n+                delete[] packedB;\n+            }\n+        });\n+        start = end;\n+    }\n+\n+    for (auto& th : workers) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 4.7,
+ "p90_call_seconds": 11.0,
+ "prompt_tokens_per_s": 11962.1,
+ "gen_tokens_per_s": 180.5,
+ "mean_prompt_tokens": 5087,
+ "mean_gen_tokens": 946,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 112601,
+ "cost_usd": 0,
+ "think_calls": 24,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 2.17,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 3.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 4.03,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 10.83,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 12.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.49,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

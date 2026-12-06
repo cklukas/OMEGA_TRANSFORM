@@ -1,0 +1,240 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T00:24:48",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 10.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 26.98498480243161,
+ "improvement": 2.3910030395136777,
+ "llm_calls": 98,
+ "mean_llm_seconds": 6.1,
+ "attempts": 98,
+ "ok": 64,
+ "statuses": {
+  "edit_error": 16,
+  "ok": 64,
+  "invalid": 16,
+  "llm_error": 2
+ },
+ "sweeps": 2,
+ "sweep_variants": 15,
+ "improvements": 6,
+ "minutes_to_best": 4.12,
+ "answers_to_best": 63,
+ "fix_retries": 12,
+ "best_idea": "Extend the ASCII token map with high\u2011value single\u2011byte tokens for month abbreviations and common path prefixes, increasing redundancy before BZ2 compression and thus improving the compression ratio.",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   0.06,
+   21.490269171185126,
+   2
+  ],
+  [
+   0.55,
+   21.551827936107202,
+   17
+  ],
+  [
+   1.35,
+   21.748223996864436,
+   31
+  ],
+  [
+   1.63,
+   21.769555195919768,
+   36
+  ],
+  [
+   2.25,
+   26.95385269293825,
+   44
+  ],
+  [
+   4.12,
+   26.98498480243161,
+   63
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.09,
+   "score": 17.631990784874482,
+   "model": "gpt-oss:120b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Use maximum zlib compression level (9) to improve compression ratio for the log."
+  },
+  {
+   "minutes": 0.67,
+   "score": 21.551827936107202,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace plain zlib compression with raw LZMA2 using a large dictionary to reduce overhead and improve compression ratio on the structured log."
+  },
+  {
+   "minutes": 1.72,
+   "score": 21.75781786099402,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Introduce safe ASCII\u2011only tokenisation (replacing frequent substrings with high\u2011value single\u2011byte tokens) before raw LZMA2 compression and store a flag byte, which increases redundancy for the main log and raises the compression ratio while preserving exact round\u2011trip for any input."
+  },
+  {
+   "minutes": 3.33,
+   "score": 26.95385269293825,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Switch to maximum\u2011level BZ2 compression (which achieved a higher ratio on the reference log) and use a flag byte to select between BZ2 and the existing LZMA fallback, improving overall compression."
+  },
+  {
+   "minutes": 4.12,
+   "score": 26.98498480243161,
+   "model": "gpt-oss:120b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Extend the ASCII token map with high\u2011value single\u2011byte tokens for month abbreviations and common path prefixes, increasing redundancy before BZ2 compression and thus improving the compression ratio."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,97 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+# Tokenisation constants\n+_TOKEN_MAP = [\n+    (b'GET ', b'\\x80'),\n+    (b'POST ', b'\\x81'),\n+    (b'PUT ', b'\\x82'),\n+    (b'DELETE ', b'\\x83'),\n+    (b'HEAD ', b'\\x84'),\n+    (b'OPTIONS ', b'\\x85'),\n+    (b'PATCH ', b'\\x86'),\n+    (b'HTTP/1.1', b'\\x87'),\n+    (b' - - [', b'\\x88'),\n+    (b'] \"', b'\\x89'),\n+    (b'\" ', b'\\x8a'),\n+    (b'\"', b'\\x8b'),\n+    (b'/', b'\\x8c'),\n+    # Additional tokens for month names (common in timestamps)\n+    (b'Jan', b'\\x8d'),\n+    (b'Feb', b'\\x8e'),\n+    (b'Mar', b'\\x8f'),\n+    (b'Apr', b'\\x90'),\n+    (b'May', b'\\x91'),\n+    (b'Jun', b'\\x92'),\n+    (b'Jul', b'\\x93'),\n+    (b'Aug', b'\\x94'),\n+    (b'Sep', b'\\x95'),\n+    (b'Oct', b'\\x96'),\n+    (b'Nov', b'\\x97'),\n+    (b'Dec', b'\\x98'),\n+    # Tokens for frequent path prefixes\n+    (b'/static/', b'\\x99'),\n+    (b'/products/', b'\\x9a'),\n+    (b'/search?', b'\\x9b'),\n+    (b'/api/v1/', b'\\x9c'),\n+    # Tokens for common query components\n+    (b'page=', b'\\x9d'),\n+    (b'q=', b'\\x9e'),\n+]\n+\n+_ALLOWED_ASCII = set(b'\\t\\n\\r ' + bytes(range(0x20, 0x7f)))\n+\n+def _is_ascii_text(b: bytes) -> bool:\n+    \"\"\"True if all bytes are printable ASCII or common whitespace.\"\"\"\n+    return all(byte in _ALLOWED_ASCII for byte in b)\n+\n+def _tokenise(b: bytes) -> bytes:\n+    \"\"\"Replace frequent substrings with single\u2011byte tokens.\"\"\"\n+    for src, dst in _TOKEN_MAP:\n+        b = b.replace(src, dst)\n+    return b\n+\n+def _detokenise(b: bytes) -> bytes:\n+    \"\"\"Restore original substrings from tokens.\"\"\"\n+    for src, dst in _TOKEN_MAP:\n+        b = b.replace(dst, src)\n+    return b\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n+    \"\"\"Compress arbitrary bytes losslessly.\n \n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n+    Uses tokenisation for pure ASCII logs, then BZ2 compression at level 9.\n+    The first byte is a flag (0x02 = tokenised BZ2, 0x00 = raw BZ2, 0x01 = legacy LZMA).\n     \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    import bz2\n+    if _is_ascii_text(data):\n+        payload = _tokenise(data)\n+        flag = b'\\x02'                     # tokenised payload, BZ2\n+    else:\n+        payload = data\n+        flag = b'\\x00'                     # raw payload, BZ2\n+    compressed = bz2.compress(payload, compresslevel=9)\n+    return flag + compressed\n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    \"\"\"Inverse of compress().\"\"\"\n+    flag, data = blob[0:1], blob[1:]\n+    if flag == b'\\x02':\n+        import bz2\n+        decompressed = bz2.decompress(data)\n+        return _detokenise(decompressed)\n+    elif flag == b'\\x00':\n+        import bz2\n+        return bz2.decompress(data)\n+    else:  # legacy LZMA fallback for older blobs\n+        import lzma\n+        FILTERS = [{\"id\": lzma.FILTER_LZMA2,\n+                    \"preset\": 9 | lzma.PRESET_EXTREME,\n+                    \"dict_size\": 1 << 25}]\n+        decompressed = lzma.decompress(data, format=lzma.FORMAT_RAW, filters=FILTERS)\n+        if flag == b'\\x01':\n+            return _detokenise(decompressed)\n+        return decompressed\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 16450,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 4.5,
+ "p90_call_seconds": 13.4,
+ "prompt_tokens_per_s": 11925.9,
+ "gen_tokens_per_s": 180.7,
+ "mean_prompt_tokens": 4453,
+ "mean_gen_tokens": 991,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 95129,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 3.62,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.12,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 6.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 7.41,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.8,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

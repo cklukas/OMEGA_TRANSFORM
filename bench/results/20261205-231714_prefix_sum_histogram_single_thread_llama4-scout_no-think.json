@@ -1,0 +1,176 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "llama4:scout",
+ "variant": "no-think",
+ "model_size_gb": 67.4,
+ "model_params": "108.6B",
+ "started": "2026-12-05T23:17:14",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 5.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.13423,
+ "best_score": 9.14229,
+ "improvement": 1.0008823951225225,
+ "llm_calls": 25,
+ "mean_llm_seconds": 12.1,
+ "attempts": 25,
+ "ok": 7,
+ "statuses": {
+  "ok": 7,
+  "edit_error": 8,
+  "invalid": 5,
+  "compile_error": 5
+ },
+ "sweeps": 1,
+ "sweep_variants": 3,
+ "improvements": 2,
+ "minutes_to_best": 3.39,
+ "answers_to_best": 18,
+ "fix_retries": 6,
+ "best_idea": "edit: // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and / // hist[b] = number of i < n with (in[i] & 255) == b",
+ "progress": [
+  [
+   0.0,
+   9.13423,
+   0
+  ],
+  [
+   3.23,
+   9.13688,
+   17
+  ],
+  [
+   3.39,
+   9.14229,
+   18
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.13423,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.14,
+   "score": 8.97648,
+   "model": "llama4:scout",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use multiple private sub-histograms and NEON instructions to improve performance."
+  },
+  {
+   "minutes": 1.9,
+   "score": 9.00421,
+   "model": "llama4:scout",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "edit: // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and / // hist[b] = number of i < n with (in"
+  },
+  {
+   "minutes": 3.39,
+   "score": 9.14229,
+   "model": "llama4:scout",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "edit: // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and / // hist[b] = number of i < n with (in[i] & 255) == b"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,76 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    uint32_t hist_buf[256] = {};\n     int64_t sum = 0;\n+#if defined(__ARM_NEON)\n+    int64_t v0, v1, v2, v3;\n+    for (size_t i = 0; i < n; i += 4) {\n+        v0 = in[i];\n+        v1 = in[i + 1];\n+        v2 = in[i + 2];\n+        v3 = in[i + 3];\n+        sum += v0;\n+        out[i] = sum;\n+        sum += v1;\n+        out[i + 1] = sum;\n+        sum += v2;\n+        out[i + 2] = sum;\n+        sum += v3;\n+        out[i + 3] = sum;\n+        uint8_t bin0 = v0 & 255;\n+        uint8_t bin1 = v1 & 255;\n+        uint8_t bin2 = v2 & 255;\n+        uint8_t bin3 = v3 & 255;\n+        hist_buf[bin0]++;\n+        hist_buf[bin1]++;\n+        hist_buf[bin2]++;\n+        hist_buf[bin3]++;\n+    }\n+    if (n % 4 == 1) {\n+        v0 = in[n - 1];\n+        sum += v0;\n+        out[n - 1] = sum;\n+        uint8_t bin0 = v0 & 255;\n+        hist_buf[bin0]++;\n+    } else if (n % 4 == 2) {\n+        v0 = in[n - 2];\n+        v1 = in[n - 1];\n+        sum += v0;\n+        out[n - 2] = sum;\n+        sum += v1;\n+        out[n - 1] = sum;\n+        uint8_t bin0 = v0 & 255;\n+        uint8_t bin1 = v1 & 255;\n+        hist_buf[bin0]++;\n+        hist_buf[bin1]++;\n+    } else if (n % 4 == 3) {\n+        v0 = in[n - 3];\n+        v1 = in[n - 2];\n+        v2 = in[n - 1];\n+        sum += v0;\n+        out[n - 3] = sum;\n+        sum += v1;\n+        out[n - 2] = sum;\n+        sum += v2;\n+        out[n - 1] = sum;\n+        uint8_t bin0 = v0 & 255;\n+        uint8_t bin1 = v1 & 255;\n+        uint8_t bin2 = v2 & 255;\n+        hist_buf[bin0]++;\n+        hist_buf[bin1]++;\n+        hist_buf[bin2]++;\n+    }\n+#else\n     for (size_t i = 0; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        uint8_t bin = in[i] & 255;\n+        hist_buf[bin]++;\n+    }\n+#endif\n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = hist_buf[b];\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 66.8,
+ "model_gpu_memory_gb": 66.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 11.1,
+ "p90_call_seconds": 17.6,
+ "prompt_tokens_per_s": 3901.1,
+ "gen_tokens_per_s": 90.6,
+ "mean_prompt_tokens": 5293,
+ "mean_gen_tokens": 964,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 24089,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 2.81,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 3.51,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

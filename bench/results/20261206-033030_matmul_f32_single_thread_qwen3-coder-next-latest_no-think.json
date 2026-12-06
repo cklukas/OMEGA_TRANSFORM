@@ -1,0 +1,284 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "qwen3-coder-next:latest",
+ "variant": "no-think",
+ "model_size_gb": 51.7,
+ "model_params": "79.7B",
+ "started": "2026-12-06T03:30:30",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 14.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.63993,
+ "best_score": 52.8255,
+ "improvement": 32.21204563609422,
+ "llm_calls": 109,
+ "mean_llm_seconds": 7.4,
+ "attempts": 109,
+ "ok": 70,
+ "statuses": {
+  "compile_error": 17,
+  "ok": 70,
+  "llm_error": 4,
+  "invalid": 3,
+  "duplicate": 13,
+  "edit_error": 2
+ },
+ "sweeps": 22,
+ "sweep_variants": 175,
+ "improvements": 13,
+ "minutes_to_best": 8.85,
+ "answers_to_best": 83,
+ "fix_retries": 14,
+ "best_idea": "Fix compilation error by adding missing NEON type definitions and intrinsic declarations inside `#if defined(__ARM_NEON)` guards, and replace the broken micro_kernel_4x4 with a correct 4\u00d71 scalar-unro",
+ "progress": [
+  [
+   0.0,
+   1.63993,
+   0
+  ],
+  [
+   0.34,
+   17.6111,
+   3
+  ],
+  [
+   0.34,
+   24.0214,
+   3
+  ],
+  [
+   0.87,
+   24.1462,
+   8
+  ],
+  [
+   1.5,
+   27.3162,
+   16
+  ],
+  [
+   1.85,
+   27.3858,
+   20
+  ],
+  [
+   2.17,
+   28.09,
+   26
+  ],
+  [
+   2.65,
+   28.1199,
+   34
+  ],
+  [
+   2.93,
+   36.546,
+   37
+  ],
+  [
+   4.85,
+   43.2543,
+   52
+  ],
+  [
+   5.72,
+   43.4897,
+   60
+  ],
+  [
+   8.52,
+   43.5341,
+   81
+  ],
+  [
+   8.52,
+   43.6344,
+   81
+  ],
+  [
+   8.85,
+   52.8255,
+   83
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.63993,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.34,
+   "score": 17.6111,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement cache-blocked matrix multiplication with a 32x32 tile and NEON vectorization using 4-wide floats to improve memory bandwidth utilization and reduce cache misses, while keeping the inner loop as i-k-j for streaming access."
+  },
+  {
+   "minutes": 0.34,
+   "score": 24.0214,
+   "model": "qwen3-coder-next:latest",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=64 on top of: Implement cache-blocked matrix multiplication with a 32x32 tile and NEON vectorization using 4-wide floats to improve memory bandwidth utilization and reduce cache misses, while keeping the inner loop as i-k-j for streaming access."
+  },
+  {
+   "minutes": 2.17,
+   "score": 24.0675,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the NEON load-compute-store pattern with fused multiply-add (`vfmaq_n_f32`) to reduce instruction count and improve throughput, while keeping the scalar remainder loop (as shown to be optimal for small tails); this should increase GFLOPS by ~4\u20135% on Apple Silicon."
+  },
+  {
+   "minutes": 2.17,
+   "score": 28.09,
+   "model": "qwen3-coder-next:latest",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=124 on top of: Replace the NEON load-compute-store pattern with fused multiply-add (`vfmaq_n_f32`) to reduce instruction count and improve throughput, while keeping the scalar remainder loop (as shown to be optimal for small tails); this should increase GFLOPS by ~4\u20135% on Apple Sili"
+  },
+  {
+   "minutes": 2.93,
+   "score": 36.546,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Introduce a small register-level micro-kernel unrolling the k-loop by 2 to reduce loop overhead and expose instruction-level parallelism, while keeping the NEON FMA main body unchanged \u2014 this targets Apple Silicon\u2019s deep pipeline and should improve throughput by ~2\u20133%."
+  },
+  {
+   "minutes": 4.75,
+   "score": 36.4423,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Unroll the j-loop by 2 within the vectorized inner loop to increase instruction-level parallelism and reduce loop overhead, computing two 4-wide NEON tiles per iteration while reusing the same k-unrolled a0/a1 values."
+  },
+  {
+   "minutes": 7.88,
+   "score": null,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "compile_error",
+   "idea": "Replace the current 2\u00d71 k-unrolled micro-kernel with a 4\u00d74 register-tiled micro-kernel that computes a 4\u00d74 tile of C in NEON registers using explicit lane-based FMAs, then writes it back once per tile to maximize FMA throughput and reduce memory traffic."
+  },
+  {
+   "minutes": 8.85,
+   "score": 52.8255,
+   "model": "qwen3-coder-next:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix compilation error by adding missing NEON type definitions and intrinsic declarations inside `#if defined(__ARM_NEON)` guards, and replace the broken micro_kernel_4x4 with a correct 4\u00d71 scalar-unrolled kernel using NEON FMA intrinsics with proper lane loading."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,14 +21,125 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n-// n is any size from 1 to 2048.\n+// Cache-blocked matrix multiplication with 4\u00d71 NEON vectorized micro-kernel\n+// Tile size tuned for Apple Silicon L1 cache\n+constexpr int BLOCK_SIZE = 128;\n+\n+#if defined(__ARM_NEON)\n+static inline void micro_kernel_4x1(int i, int j, int n, const float* A, const float* B, float* C) {\n+    float32x4_t c0 = vdupq_n_f32(0.0f);\n+    const float* a_ptr0 = &A[i * n];\n+    const float* a_ptr1 = &A[(i + 1) * n];\n+    const float* a_ptr2 = &A[(i + 2) * n];\n+    const float* a_ptr3 = &A[(i + 3) * n];\n+    const float* b_ptr = &B[j * n];\n+\n+    int k = 0;\n+    int k_end = n;\n+    for (; k + 1 < k_end; k += 2) {\n+        float32x4_t b0 = vld1q_f32(&b_ptr[k + 0]);\n+        float32x4_t b1 = vld1q_f32(&b_ptr[k + 4]);\n+\n+        float32x4_t a0 = vld1q_lane_f32(&a_ptr0[k], vdupq_n_f32(0.0f), 0);\n+        float32x4_t a1 = vld1q_lane_f32(&a_ptr1[k], vdupq_n_f32(0.0f), 0);\n+        float32x4_t a2 = vld1q_lane_f32(&a_ptr2[k], vdupq_n_f32(0.0f), 0);\n+        float32x4_t a3 = vld1q_lane_f32(&a_ptr3[k], vdupq_n_f32(0.0f), 0);\n+\n+        c0 = vfmaq_f32(c0, b0, a0);\n+        c0 = vfmaq_f32(c0, b1, a1);\n+\n+        a0 = vld1q_lane_f32(&a_ptr0[k + 1], vdupq_n_f32(0.0f), 0);\n+        a1 = vld1q_lane_f32(&a_ptr1[k + 1], vdupq_n_f32(0.0f), 0);\n+        a2 = vld1q_lane_f32(&a_ptr2[k + 1], vdupq_n_f32(0.0f), 0);\n+        a3 = vld1q_lane_f32(&a_ptr3[k + 1], vdupq_n_f32(0.0f), 0);\n+\n+        c0 = vfmaq_f32(c0, b0, a2);\n+        c0 = vfmaq_f32(c0, b1, a3);\n+    }\n+    for (; k < k_end; ++k) {\n+        float32x4_t b_vec = vld1q_f32(&b_ptr[k]);\n+        float32x4_t a_vec = vdupq_n_f32(0.0f);\n+        a_vec = vld1q_lane_f32(&a_ptr0[k], a_vec, 0);\n+        a_vec = vld1q_lane_f32(&a_ptr1[k], a_vec, 1);\n+        a_vec = vld1q_lane_f32(&a_ptr2[k], a_vec, 2);\n+        a_vec = vld1q_lane_f32(&a_ptr3[k], a_vec, 3);\n+        c0 = vfmaq_f32(c0, b_vec, a_vec);\n+    }\n+    vst1q_f32(&C[i * n + j], c0);\n+}\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+    for (int ii = 0; ii < n; ii += BLOCK_SIZE) {\n+        for (int kk = 0; kk < n; kk += BLOCK_SIZE) {\n+            for (int jj = 0; jj < n; jj += BLOCK_SIZE) {\n+                int i_end = std::min(ii + BLOCK_SIZE, n);\n+                int k_end = std::min(kk + BLOCK_SIZE, n);\n+                int j_end = std::min(jj + BLOCK_SIZE, n);\n+\n+                for (int i = ii; i + 3 < i_end; i += 4) {\n+                    for (int k = kk; k < k_end; ++k) {\n+                        float a0 = A[(i + 0) * n + k];\n+                        float a1 = A[(i + 1) * n + k];\n+                        float a2 = A[(i + 2) * n + k];\n+                        float a3 = A[(i + 3) * n + k];\n+\n+                        int j = jj;\n+                        for (; j + 3 < j_end; j += 4) {\n+                            float32x4_t c = vld1q_f32(&C[(i + 0) * n + j]);\n+                            float32x4_t b = vld1q_f32(&B[k * n + j]);\n+\n+                            c = vfmaq_n_f32(c, b, a0);\n+                            vst1q_f32(&C[(i + 0) * n + j], c);\n+                            c = vld1q_f32(&C[(i + 1) * n + j]);\n+                            c = vfmaq_n_f32(c, b, a1);\n+                            vst1q_f32(&C[(i + 1) * n + j], c);\n+                            c = vld1q_f32(&C[(i + 2) * n + j]);\n+                            c = vfmaq_n_f32(c, b, a2);\n+                            vst1q_f32(&C[(i + 2) * n + j], c);\n+                            c = vld1q_f32(&C[(i + 3) * n + j]);\n+                            c = vfmaq_n_f32(c, b, a3);\n+                            vst1q_f32(&C[(i + 3) * n + j], c);\n+                        }\n+                        for (; j < j_end; ++j) {\n+                            float b_val = B[k * n + j];\n+                            C[(i + 0) * n + j] += a0 * b_val;\n+                            C[(i + 1) * n + j] += a1 * b_val;\n+                            C[(i + 2) * n + j] += a2 * b_val;\n+                            C[(i + 3) * n + j] += a3 * b_val;\n+                        }\n+                    }\n+                }\n+\n+                for (int i = (i_end / 4) * 4; i < i_end; ++i) {\n+                    for (int k = kk; k < k_end; ++k) {\n+                        float a_val = A[i * n + k];\n+                        int j = jj;\n+                        for (; j + 3 < j_end; j += 4) {\n+                            float32x4_t c = vld1q_f32(&C[i * n + j]);\n+                            float32x4_t b = vld1q_f32(&B[k * n + j]);\n+                            c = vfmaq_n_f32(c, b, a_val);\n+                            vst1q_f32(&C[i * n + j], c);\n+                        }\n+                        for (; j < j_end; ++j) {\n+                            C[i * n + j] += a_val * B[k * n + j];\n+                        }\n+                    }\n+                }\n+            }\n+        }\n+    }\n+}\n+#else\n+extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n     for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[(size_t)i * n + k];\n+            for (int j = 0; j < n; ++j)\n+                C[(size_t)i * n + j] += a * B[(size_t)k * n + j];\n         }\n }\n+#endif\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 53.3,
+ "model_gpu_memory_gb": 53.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 6.1,
+ "p90_call_seconds": 15.0,
+ "prompt_tokens_per_s": 10078.0,
+ "gen_tokens_per_s": 223.9,
+ "mean_prompt_tokens": 7502,
+ "mean_gen_tokens": 1406,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 147667,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 4.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 4.85,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 7.14,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.02,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 8.52,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 11.44,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 12.42,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

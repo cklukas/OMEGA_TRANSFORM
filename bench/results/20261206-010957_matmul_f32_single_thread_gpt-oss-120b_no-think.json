@@ -1,0 +1,249 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T01:09:57",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 10.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.64501,
+ "best_score": 62.5673,
+ "improvement": 38.03460161336405,
+ "llm_calls": 100,
+ "mean_llm_seconds": 5.8,
+ "attempts": 100,
+ "ok": 53,
+ "statuses": {
+  "compile_error": 27,
+  "ok": 53,
+  "invalid": 7,
+  "edit_error": 8,
+  "duplicate": 4,
+  "llm_error": 1
+ },
+ "sweeps": 15,
+ "sweep_variants": 213,
+ "improvements": 10,
+ "minutes_to_best": 4.57,
+ "answers_to_best": 68,
+ "fix_retries": 24,
+ "best_idea": "tuned BS=129 on top of: Vectorize the inner j\u2011loop with ARM NEON 4\u2011wide fused multiply\u2011adds, keeping the i\u2011k\u2011j tiled order; this reduces instruction overhead and increases arithmetic throughput while ",
+ "progress": [
+  [
+   0.0,
+   1.64501,
+   0
+  ],
+  [
+   0.18,
+   52.2511,
+   2
+  ],
+  [
+   0.32,
+   59.8712,
+   7
+  ],
+  [
+   0.32,
+   60.9635,
+   7
+  ],
+  [
+   0.68,
+   61.0972,
+   14
+  ],
+  [
+   0.74,
+   61.1634,
+   16
+  ],
+  [
+   0.77,
+   61.202,
+   17
+  ],
+  [
+   0.83,
+   61.6108,
+   18
+  ],
+  [
+   1.62,
+   62.0798,
+   30
+  ],
+  [
+   2.53,
+   62.1601,
+   42
+  ],
+  [
+   4.57,
+   62.5673,
+   68
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.64501,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.18,
+   "score": null,
+   "model": "gpt-oss:120b",
+   "mode": "best/diff/refine",
+   "status": "invalid",
+   "idea": "Change loop order to i\u2011k\u2011j so the inner loop streams B and C rows, improving cache locality."
+  },
+  {
+   "minutes": 0.36,
+   "score": 51.8027,
+   "model": "gpt-oss:120b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Zero each row of C before accumulating to ensure correct results."
+  },
+  {
+   "minutes": 0.83,
+   "score": 61.6108,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add L1 cache blocking (tile size 64) to improve data locality and reduce memory traffic, keeping i\u2011k\u2011j order inside blocks."
+  },
+  {
+   "minutes": 1.62,
+   "score": 62.0798,
+   "model": "gpt-oss:120b",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Expose the cache\u2011tiling block size as a sweepable integer constant so the optimizer can find the best tile size for the ARM L1/L2 hierarchy."
+  },
+  {
+   "minutes": 4.57,
+   "score": 62.1187,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Vectorize the inner j\u2011loop with ARM NEON 4\u2011wide fused multiply\u2011adds, keeping the i\u2011k\u2011j tiled order; this reduces instruction overhead and increases arithmetic throughput while preserving correct edge handling."
+  },
+  {
+   "minutes": 4.57,
+   "score": 62.5673,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned BS=129 on top of: Vectorize the inner j\u2011loop with ARM NEON 4\u2011wide fused multiply\u2011adds, keeping the i\u2011k\u2011j tiled order; this reduces instruction overhead and increases arithmetic throughput while preserving correct edge handling."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,12 +23,50 @@\n // OMEGA-BLOCK-START\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n+constexpr int BS = 129;   // block size for cache tiling (swept)\n+constexpr int VEC = 4;    // NEON vector width (floats)\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    // Zero C\n+    for (int i = 0; i < n; ++i) {\n+        float* c_row = C + i * n;\n+        for (int j = 0; j < n; ++j) c_row[j] = 0.0f;\n+    }\n+\n+    // Tiled i\u2011k\u2011j loops\n+    for (int ii = 0; ii < n; ii += BS) {\n+        int i_max = std::min(ii + BS, n);\n+        for (int kk = 0; kk < n; kk += BS) {\n+            int k_max = std::min(kk + BS, n);\n+            for (int i = ii; i < i_max; ++i) {\n+                const float* a_row = A + i * n;\n+                float* c_row = C + i * n;\n+                for (int k = kk; k < k_max; ++k) {\n+                    float a_val = a_row[k];\n+                    const float* b_row = B + k * n;\n+#if defined(__ARM_NEON)\n+                    int j = 0;\n+                    // Process VEC elements per iteration\n+                    for (; j + VEC - 1 < n; j += VEC) {\n+                        float32x4_t c_vec = vld1q_f32(c_row + j);\n+                        float32x4_t b_vec = vld1q_f32(b_row + j);\n+                        // c += a_val * b\n+                        c_vec = vmlaq_n_f32(c_vec, b_vec, a_val);\n+                        vst1q_f32(c_row + j, c_vec);\n+                    }\n+                    // Remainder scalar loop\n+                    for (; j < n; ++j) {\n+                        c_row[j] += a_val * b_row[j];\n+                    }\n+#else\n+                    // Fallback scalar path if NEON not available\n+                    for (int j = 0; j < n; ++j) {\n+                        c_row[j] += a_val * b_row[j];\n+                    }\n+#endif\n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 3.7,
+ "p90_call_seconds": 13.1,
+ "prompt_tokens_per_s": 12973.6,
+ "gen_tokens_per_s": 180.0,
+ "mean_prompt_tokens": 5230,
+ "mean_gen_tokens": 943,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 93385,
+ "cost_usd": 0,
+ "think_calls": 27,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 3.48,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 3.88,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 4.57,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 5.87,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.95,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.6,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

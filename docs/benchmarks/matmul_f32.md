@@ -4,4 +4,68 @@
 
 # matmul_f32
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+4 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **1045.6500** | ×1896.59 | 119 | 70% | 110 | 113k | answer budget |
+| llama4:scout | 67.4 GB | **703.5350** | ×1288.69 | 80 | 32% | 78 | 75k | no progress |
+| qwen3-coder-next:latest | 51.7 GB | **484.5200** | ×883.79 | 66 | 44% | 31 | 108k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.65527** | ×1.00 | 33 | 3% | - | 55k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "matmul_f32: best score"
+    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3-coder-next", "frognano-4b-2609"]
+    y-axis "score" 0 --> 1150
+    bar [1046, 703.5, 484.5, 1.655]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "matmul_f32: valid answers (%)"
+    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3-coder-next", "frognano-4b-2609"]
+    y-axis "% of answers" 0 --> 76.72
+    bar [69.75, 32.5, 43.94, 3.03]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 741.4860 | 884.5540 | 894.8670 | 1044.6900 |
+| llama4:scout | 483.6920 | 698.2050 | 698.2050 | 703.5350 |
+| qwen3-coder-next:latest | 482.0310 | 484.5200 | 484.5200 | 484.5200 |
+| richardyoung/frognano-4b-2609:latest | 1.65527 | 1.65527 | 1.65527 | 1.65527 |
+
+## What the answers did
+
+| Model | compile error | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 20 | 1 | 10 | 5 | 0 | 83 |
+| llama4:scout | 19 | 2 | 12 | 21 | 0 | 26 |
+| qwen3-coder-next:latest | 14 | 3 | 1 | 17 | 2 | 29 |
+| richardyoung/frognano-4b-2609:latest | 14 | 0 | 2 | 8 | 8 | 1 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: Unroll the NEON inner‑j loop to handle 8 columns per iteration (two SIMD vectors), reducing loop overhead and increasing instruction‑level parallelism while keeping the effective …
+- **llama4:scout**: edit: constexpr int NUM_THREADS = 16; / constexpr int BLOCK_KSIZE = 32;
+- **qwen3-coder-next:latest**: Replace the naive triple-loop worker function with a cache-blocked i-k-j loop that uses NEON vectorization (4-wide float32x4_t) inside the innermost j-loop, and handle residual …
+- **richardyoung/frognano-4b-2609:latest**: initial program

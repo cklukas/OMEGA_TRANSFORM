@@ -1,0 +1,413 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "richardyoung/frognano-4b-2609:latest",
+ "variant": "no-think",
+ "model_size_gb": 3.5,
+ "model_params": "4.3B",
+ "started": "2026-12-06T00:46:40",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 104.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.935,
+ "improvement": 1.5008025682182986,
+ "llm_calls": 121,
+ "mean_llm_seconds": 50.7,
+ "attempts": 121,
+ "ok": 74,
+ "statuses": {
+  "edit_error": 13,
+  "invalid": 25,
+  "ok": 74,
+  "llm_error": 6,
+  "duplicate": 3
+ },
+ "sweeps": 10,
+ "sweep_variants": 115,
+ "improvements": 10,
+ "minutes_to_best": 69.28,
+ "answers_to_best": 92,
+ "fix_retries": 21,
+ "best_idea": "Fix the feature count to exactly 30 by adding 2 more x6-pairs to reach 12 products, keeping 12 signs, 3 squares, and 3 thresholds to match the proven 0.934 configuration from INSPIRATION PROGRAM 1",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   1.58,
+   0.756,
+   4
+  ],
+  [
+   1.84,
+   0.759,
+   5
+  ],
+  [
+   17.65,
+   0.762,
+   28
+  ],
+  [
+   19.35,
+   0.767,
+   29
+  ],
+  [
+   19.35,
+   0.818,
+   29
+  ],
+  [
+   27.19,
+   0.826,
+   47
+  ],
+  [
+   29.4,
+   0.844,
+   50
+  ],
+  [
+   34.47,
+   0.93,
+   56
+  ],
+  [
+   40.57,
+   0.934,
+   65
+  ],
+  [
+   69.28,
+   0.935,
+   92
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.84,
+   "score": 0.759,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace raw inputs with pairwise products and sign-binned features to linearize the hidden XOR-like boundary, while removing raw features to reduce dimensionality and regularization penalty."
+  },
+  {
+   "minutes": 19.35,
+   "score": 0.767,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Add threshold/bin features on x3 (skewed) and x4/x5 (uniform) alongside products to capture distribution-specific boundaries, reduce signs from 15 to 10 to accommodate them while keeping exactly 30 features"
+  },
+  {
+   "minutes": 29.4,
+   "score": 0.826,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Switch to the proven 30-feature configuration from the leaderboard (#50a622) which uses exactly 15 products, 3 thresholds, and 12 signs (total 30) instead of the current 28 features with only 10 signs, matching the known optimal weights and avoiding truncation errors."
+  },
+  {
+   "minutes": 29.4,
+   "score": 0.844,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned THRESH_X3=1, THRESH_X4=1, THRESH_X5=1 on top of: Switch to the proven 30-feature configuration from the leaderboard (#50a622) which uses exactly 15 products, 3 thresholds, and 12 signs (total 30) instead of the current 28 features with only 10 signs, matching the known optimal weights and avoi"
+  },
+  {
+   "minutes": 30.52,
+   "score": 0.844,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Fix the buggy product calculation in the loop (it was multiplying all 6 variables instead of just row[i] and row[j]) which produces NaNs or wrong values, causing instability; also ensure the sign features are computed from the correct product indices without relying on the potentially broken `feats` list growth during iteration."
+  },
+  {
+   "minutes": 34.47,
+   "score": 0.93,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Exclude variable x6 from all features (products, signs, squares) under the hypothesis that it is noise, and instead fill the 30 slots with 10 pairwise products, 10 signs, 5 squares (magnitude for skewed/uniform), and 5 thresholds (magnitude/sign for x1-x5) for a cleaner, noise-free feature space."
+  },
+  {
+   "minutes": 38.42,
+   "score": null,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/rewrite/refine",
+   "status": "invalid",
+   "idea": "Remove noisy x1/x2 squares and thresholds, include x6 in pairwise products to diversify interactions, maintain exactly 30 features with 12 products/12 signs, 3 squares, 3 thresholds; sweep thresholds for optimal boundary."
+  },
+  {
+   "minutes": 40.57,
+   "score": 0.934,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Remove the invalid `SWEEP` block and `intrange` usage from the OMEGA-BLOCK since the evaluator only runs `features(row)`; keep the feature logic but ensure no syntax errors and maintain exactly 30 features."
+  },
+  {
+   "minutes": 58.05,
+   "score": 0.929,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Fix the hardcoded ALL_PAIRS to exclude x6 (proven noise) and match the verified 10-products + 10-signs + 5-squares + 5-thresholds configuration, then sweep THRESH_X4 to find optimal threshold value"
+  },
+  {
+   "minutes": 58.05,
+   "score": 0.93,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned THRESH_X4=0.5 on top of: Fix the hardcoded ALL_PAIRS to exclude x6 (proven noise) and match the verified 10-products + 10-signs + 5-squares + 5-thresholds configuration, then sweep THRESH_X4 to find optimal threshold value"
+  },
+  {
+   "minutes": 69.28,
+   "score": 0.935,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "restart/diff/bold",
+   "status": "ok",
+   "idea": "Fix the feature count to exactly 30 by adding 2 more x6-pairs to reach 12 products, keeping 12 signs, 3 squares, and 3 thresholds to match the proven 0.934 configuration from INSPIRATION PROGRAM 1"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,18 @@\n import math\n \n # OMEGA-BLOCK-START\n+THRESH_X3 = 1.0\n+THRESH_X4 = 0.5\n+THRESH_X5 = 0.5\n+\n+# Fixed list of 12 pairwise indices for x1..x5 and x6 (15 total would be ideal but x6 pairs needed)\n+ALL_PAIRS = [\n+    (0, 1), (0, 2), (0, 3), (0, 4),\n+    (1, 2), (1, 3), (1, 4),\n+    (2, 3), (2, 4), (3, 4),\n+    (0, 5), (1, 5)\n+]\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -19,7 +31,31 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Strategy: Use 12 products + 12 signs + 3 squares (x3,x4,x5) + 3 thresholds (x3,x4,x5) for exactly 30 features.\n+    Exclude x1, x2 thresholds and squares to reduce noise, include x6 in products.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    feats = []\n+\n+    # Add 12 pairwise products (include x6)\n+    for idx, (i, j) in enumerate(ALL_PAIRS):\n+        prod = row[i] * row[j]\n+        feats.append(prod)\n+\n+    # Add 12 signs\n+    for k in range(12):\n+        feats.append(1.0 if feats[k] >= 0 else -1.0)\n+\n+    # Add 3 squares (only x3, x4, x5)\n+    feats.append(x3 * x3)\n+    feats.append(x4 * x4)\n+    feats.append(x5 * x5)\n+\n+    # Add 3 thresholds (only x3, x4, x5)\n+    feats.append(1.0 if x3 > THRESH_X3 else 0.0)\n+    feats.append(1.0 if x4 > THRESH_X4 else 0.0)\n+    feats.append(1.0 if x5 > THRESH_X5 else 0.0)\n+\n+    # Exactly 30 features\n+    return feats\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1101111111111111011111011111111101111111111111111001111111111111111101111111111111111011111111111011101111111111111111111101110111111111111111111111111110011111111111111111111111011111111111111111011111111111111111110111111111011111111011111111110111111111111111111111111011111111011111111111111111111111101111111111111111111111111111110111111111111101111111011111111111111111111110110011111111110111111111111111111011111011111101111111101111111111111111011111111101111111111111111111111111111111111111111011111111111101111111111111111111011111111111111111111111111111101111111111111111111111111111111111111111111111111111111111110110111111101111111101111111111101111111011111111111111111111101111111111111011111111111111111011111010111111111111111101111111111111111111110111111111111111111111111111111111111111110111111111111011011101111111111111101111111111111011111111111011011111111001111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 4.9,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 2.8,
+ "median_call_seconds": 34.9,
+ "p90_call_seconds": 103.2,
+ "prompt_tokens_per_s": 570.8,
+ "gen_tokens_per_s": 47.6,
+ "mean_prompt_tokens": 5314,
+ "mean_gen_tokens": 1918,
+ "stopped_calls": 6,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 220616,
+ "cost_usd": 0,
+ "think_calls": 34,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 8.71,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 14.54,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 17.65,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.59,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 27.19,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 49.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 58.05,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 67.47,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 69.28,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 83.61,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 94.65,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 102.89,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

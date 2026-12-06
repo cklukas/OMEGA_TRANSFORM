@@ -4,7 +4,7 @@
 
 # log_compressor
 
-1 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+7 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,32 +12,38 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:20b | 13.8 GB | **29.0228** | ×2.57 | 115 | 57% | 110 | 153k | answer budget |
+| gpt-oss:120b | 65.4 GB | **26.9850** | ×2.39 | 98 | 65% | 63 | 95k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **26.8544** | ×2.38 | 87 | 25% | 52 | 95k | no progress |
+| llama4:scout | 67.4 GB | **26.8544** | ×2.38 | 45 | 44% | 16 | 36k | no progress |
+| granite4.2:30b | 17.7 GB | **26.8544** | ×2.38 | 62 | 48% | 52 | 333k | no progress |
+| qwen3-coder-next:latest | 51.7 GB | **26.8544** | ×2.38 | 54 | 61% | 26 | 114k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **17.6320** | ×1.56 | 54 | 37% | 19 | 64k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 312
 ---
 xychart-beta horizontal
     title "log_compressor: best score"
-    x-axis ["gemma4:e4b-it-qat"]
-    y-axis "score" 0 --> 29.54
-    bar [26.85]
+    x-axis ["gpt-oss:20b", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "frognano-4b-2609"]
+    y-axis "score" 0 --> 31.93
+    bar [29.02, 26.98, 26.85, 26.85, 26.85, 26.85, 17.63]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 312
 ---
 xychart-beta horizontal
     title "log_compressor: valid answers (%)"
-    x-axis ["gemma4:e4b-it-qat"]
-    y-axis "% of answers" 0 --> 27.82
-    bar [25.29]
+    x-axis ["gpt-oss:20b", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "frognano-4b-2609"]
+    y-axis "% of answers" 0 --> 71.84
+    bar [57.39, 65.31, 25.29, 44.44, 48.39, 61.11, 37.04]
 ```
 
 ## Best score as the requests went by
@@ -46,14 +52,32 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| gpt-oss:20b | 21.5518 | 26.7799 | 27.6300 | 28.7279 |
+| gpt-oss:120b | 21.5518 | 26.9539 | 26.9850 | 26.9850 |
 | gemma4:e4b-it-qat | 21.4570 | 21.4570 | 26.8544 | 26.8544 |
+| llama4:scout | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
+| granite4.2:30b | 17.6320 | 26.8528 | 26.8544 | 26.8544 |
+| qwen3-coder-next:latest | 21.4570 | 26.8544 | 26.8544 | 26.8544 |
+| richardyoung/frognano-4b-2609:latest | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 
 ## What the answers did
 
 | Model | duplicate | edit error | invalid | llm error | ok |
 |---|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 9 | 22 | 18 | 0 | 66 |
+| gpt-oss:120b | 0 | 16 | 16 | 2 | 64 |
 | gemma4:e4b-it-qat | 16 | 13 | 35 | 1 | 22 |
+| llama4:scout | 0 | 12 | 12 | 1 | 20 |
+| granite4.2:30b | 5 | 6 | 19 | 2 | 30 |
+| qwen3-coder-next:latest | 5 | 6 | 9 | 1 | 33 |
+| richardyoung/frognano-4b-2609:latest | 0 | 8 | 17 | 9 | 20 |
 
 ## Best idea per model
 
+- **gpt-oss:20b**: Replace fixed‑2‑byte timestamp deltas with varint encoding to reduce the epoch column size and improve compression ratio.
+- **gpt-oss:120b**: Extend the ASCII token map with high‑value single‑byte tokens for month abbreviations and common path prefixes, increasing redundancy before BZ2 compression and thus improving the …
 - **gemma4:e4b-it-qat**: Switch the underlying compression algorithm from LZMA to BZ2, as the evaluation metrics showed BZ2 achieving a significantly higher ratio (26.854) compared to LZMA (21.490) on …
+- **llama4:scout**: Replace `lzma.PRESET_EXTREME` compression with `bz2` compression to potentially improve the compression ratio.
+- **granite4.2:30b**: Remove the invalid preset=9 argument from bz2.compress to fix the TypeError and allow processing of empty input, while keeping bz2 compression for better ratio.
+- **qwen3-coder-next:latest**: Use zstd compression via the standard library's fallback to `bz2` with high compression level, which has shown superior ratio (26.8544) on this data, beating lzma; implement a …
+- **richardyoung/frognano-4b-2609:latest**: Switch from zlib to raw LZMA with proper filters and preset tuning, add robust round-trip verification with fallback for any input, and fix the missing lzma import that caused all …

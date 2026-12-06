@@ -4,4 +4,64 @@
 
 # symbolic_regression
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+3 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **0.99781** | ×3.19 | 34 | 76% | 22 | 19k | no progress |
+| qwen3-coder-next:latest | 51.7 GB | **0.97633** | ×3.12 | 78 | 95% | 59 | 68k | no progress |
+| llama4:scout | 67.4 GB | **0.38215** | ×1.22 | 29 | 52% | 16 | 14k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "symbolic_regression: best score"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "score" 0 --> 1.098
+    bar [0.9978, 0.9763, 0.3822]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "symbolic_regression: valid answers (%)"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "% of answers" 0 --> 104.4
+    bar [76.47, 94.87, 51.72]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 0.99781 | 0.99781 | 0.99781 | 0.99781 |
+| qwen3-coder-next:latest | 0.82724 | 0.96807 | 0.97633 | 0.97633 |
+| llama4:scout | 0.38215 | 0.38215 | 0.38215 | 0.38215 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 2 | 2 | 3 | 1 | 26 |
+| qwen3-coder-next:latest | 2 | 1 | 1 | 0 | 74 |
+| llama4:scout | 0 | 11 | 3 | 0 | 15 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability …
+- **qwen3-coder-next:latest**: Replace the fixed `ALPHA=0.9, BETA=0.3` with learned `ALPHA=1.0, BETA=0.2` based on the leaderboard leader (#79a099), which achieved 0.97593—0.0076 higher than the current …
+- **llama4:scout**: tuned POW_1=4, POW_2=1, COEF_1=2, RIDGE=1e-05 on top of: I will expose the powers and coefficients used in the polynomial basis functions as named constants to allow the engine to …

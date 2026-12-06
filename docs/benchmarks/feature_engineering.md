@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-1 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+6 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,32 +12,37 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **0.958** | ×1.54 | 113 | 68% | 102 | 62k | answer budget |
+| qwen3-coder-next:latest | 51.7 GB | **0.939** | ×1.51 | 60 | 83% | 32 | 63k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.935** | ×1.50 | 121 | 61% | 92 | 221k | answer budget |
+| granite4.2:30b | 17.7 GB | **0.889** | ×1.43 | 108 | 86% | 107 | 267k | answer budget |
 | gemma4:e4b-it-qat | 6.1 GB | **0.772** | ×1.24 | 60 | 88% | 60 | 49k | no progress |
+| llama4:scout | 67.4 GB | **0.747** | ×1.20 | 37 | 24% | 10 | 17k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 286
 ---
 xychart-beta horizontal
     title "feature_engineering: best score"
-    x-axis ["gemma4:e4b-it-qat"]
-    y-axis "score" 0 --> 0.8492
-    bar [0.772]
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "frognano-4b-2609", "granite4.2:30b", "gemma4:e4b-it-qat", "llama4:scout"]
+    y-axis "score" 0 --> 1.054
+    bar [0.958, 0.939, 0.935, 0.889, 0.772, 0.747]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 286
 ---
 xychart-beta horizontal
     title "feature_engineering: valid answers (%)"
-    x-axis ["gemma4:e4b-it-qat"]
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "frognano-4b-2609", "granite4.2:30b", "gemma4:e4b-it-qat", "llama4:scout"]
     y-axis "% of answers" 0 --> 97.17
-    bar [88.33]
+    bar [68.14, 83.33, 61.16, 86.11, 88.33, 24.32]
 ```
 
 ## Best score as the requests went by
@@ -46,14 +51,29 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| gpt-oss:120b | 0.803 | 0.851 | 0.87 | 0.881 |
+| qwen3-coder-next:latest | 0.938 | 0.939 | 0.939 | 0.939 |
+| richardyoung/frognano-4b-2609:latest | 0.759 | 0.844 | 0.934 | 0.935 |
+| granite4.2:30b | 0.843 | 0.852 | 0.886 | 0.886 |
 | gemma4:e4b-it-qat | 0.769 | 0.769 | 0.772 | 0.772 |
+| llama4:scout | 0.747 | 0.747 | 0.747 | 0.747 |
 
 ## What the answers did
 
-| Model | duplicate | edit error | invalid | ok |
-|---|--:|--:|--:|--:|
-| gemma4:e4b-it-qat | 3 | 2 | 2 | 53 |
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 5 | 15 | 15 | 1 | 77 |
+| qwen3-coder-next:latest | 2 | 0 | 8 | 0 | 50 |
+| richardyoung/frognano-4b-2609:latest | 3 | 13 | 25 | 6 | 74 |
+| granite4.2:30b | 7 | 0 | 8 | 0 | 93 |
+| gemma4:e4b-it-qat | 3 | 2 | 2 | 0 | 53 |
+| llama4:scout | 0 | 23 | 5 | 0 | 9 |
 
 ## Best idea per model
 
+- **gpt-oss:120b**: add a triple interaction term x1·x2·x6 and a sign indicator of x1·x2 to capture higher‑order relationships that the hidden rule may use, while staying within the feature limit.
+- **qwen3-coder-next:latest**: Add a set of interaction binning features for (x1, x2) quadrant combinations (one-hot over 4 quadrants) plus an additional radial bin feature for log-radius to explicitly encode …
+- **richardyoung/frognano-4b-2609:latest**: Fix the feature count to exactly 30 by adding 2 more x6-pairs to reach 12 products, keeping 12 signs, 3 squares, and 3 thresholds to match the proven 0.934 configuration from …
+- **granite4.2:30b**: Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.
 - **gemma4:e4b-it-qat**: Fix the NameError by replacing undefined variables `x1_sq`, `x2_sq`, and `x6_sq` with their computed values (`x1*x1`, `x2*x2`, `x6*x6`) to correctly implement the planned …
+- **llama4:scout**: edit: THRESHOLD_X3 = 1.0 / SCALE_X3 = 0.1

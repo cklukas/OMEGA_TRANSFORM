@@ -70,4 +70,98 @@ extern "C" void matmul(int n, const float* A, const float* B, float* C) {
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **62.5673** (×38.03 the starting program's 1.64501), reached after 68 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+
+![matmul_st_cpp: the starting program's solution and the best one](../assets/examples/matmul_st_cpp.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 1.64501 | start | initial program |
+| 1 | invalid | edit | Change loop order to i‑k‑j so the inner loop streams B and C rows, improving cache locality. |
+| 2 | 51.8027 | fix-up | Zero each row of C before accumulating to ensure correct results. |
+| 3 | 61.6108 | edit | Add L1 cache blocking (tile size 64) to improve data locality and reduce memory traffic, keeping i‑k‑j order inside blocks. |
+| 4 | 62.0798 | edit | Expose the cache‑tiling block size as a sweepable integer constant so the optimizer can find the best tile size for the ARM L1/L2 hierarchy. |
+| 5 | 62.1187 | rewrite | Vectorize the inner j‑loop with ARM NEON 4‑wide fused multiply‑adds, keeping the i‑k‑j tiled order; this reduces instruction overhead and increases arithmetic throughput while preserving correct edge handling. |
+| 6 | 62.5673 | parameter sweep | tuned BS=129 on top of: Vectorize the inner j‑loop with ARM NEON 4‑wide fused multiply‑adds, keeping the i‑k‑j tiled order; this reduces instruction overhead and increases arithmetic throughput while preserving correct edge handling. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -23,12 +23,50 @@
+ // OMEGA-BLOCK-START
+ // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.
+ // n is any size from 1 to 2048.
++constexpr int BS = 129;   // block size for cache tiling (swept)
++constexpr int VEC = 4;    // NEON vector width (floats)
++
+ extern "C" void matmul(int n, const float* A, const float* B, float* C) {
+-    for (int i = 0; i < n; ++i)
+-        for (int j = 0; j < n; ++j) {
+-            float s = 0.0f;
+-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];
+-            C[i * n + j] = s;
++    // Zero C
++    for (int i = 0; i < n; ++i) {
++        float* c_row = C + i * n;
++        for (int j = 0; j < n; ++j) c_row[j] = 0.0f;
++    }
++
++    // Tiled i‑k‑j loops
++    for (int ii = 0; ii < n; ii += BS) {
++        int i_max = std::min(ii + BS, n);
++        for (int kk = 0; kk < n; kk += BS) {
++            int k_max = std::min(kk + BS, n);
++            for (int i = ii; i < i_max; ++i) {
++                const float* a_row = A + i * n;
++                float* c_row = C + i * n;
++                for (int k = kk; k < k_max; ++k) {
++                    float a_val = a_row[k];
++                    const float* b_row = B + k * n;
++#if defined(__ARM_NEON)
++                    int j = 0;
++                    // Process VEC elements per iteration
++                    for (; j + VEC - 1 < n; j += VEC) {
++                        float32x4_t c_vec = vld1q_f32(c_row + j);
++                        float32x4_t b_vec = vld1q_f32(b_row + j);
++                        // c += a_val * b
++                        c_vec = vmlaq_n_f32(c_vec, b_vec, a_val);
++                        vst1q_f32(c_row + j, c_vec);
++                    }
++                    // Remainder scalar loop
++                    for (; j < n; ++j) {
++                        c_row[j] += a_val * b_row[j];
++                    }
++#else
++                    // Fallback scalar path if NEON not available
++                    for (int j = 0; j < n; ++j) {
++                        c_row[j] += a_val * b_row[j];
++                    }
++#endif
++                }
++            }
+         }
++    }
+ }
+ // OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmul_f32_single_thread.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 62.5673 | ×38.03 | 68 | 10 |
+| qwen3-coder-next:latest | 51.7 GB | 52.8255 | ×32.21 | 83 | 13 |
+| llama4:scout | 67.4 GB | 40.1179 | ×24.33 | 34 | 5 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.71061 | ×1.00 | - | 0 |

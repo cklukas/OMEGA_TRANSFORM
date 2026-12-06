@@ -71,9 +71,9 @@ def roundtrip(data: bytes) -> tuple[bytes, bytes]:
 
 ## Benchmark results
 
-The best result so far comes from **gemma4:e4b-it-qat**, run locally with Ollama on 2026-12-05: a score of **26.8544** (×2.38 the starting program's 11.2861), reached after 52 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gpt-oss:20b**, run locally with Ollama on 2026-12-05: a score of **29.0228** (×2.57 the starting program's 11.2861), reached after 110 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gemma4:e4b-it-qat produces (right):
+What the starting program produces (left) and what the best program by gpt-oss:20b produces (right):
 
 ![compressor: the starting program's solution and the best one](../assets/examples/compressor.svg)
 
@@ -84,9 +84,14 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 11.2861 | start | initial program |
-| 1 | 21.4570 | edit | Replace the standard zlib compression with LZMA compression utilizing `lzma.PRESET_EXTREME` for superior compression ratio on structured log data. |
-| 2 | 19.6626 | edit | Removing the explicit `preset=lzma.PRESET_EXTREME` argument and relying on the default maximum compression settings for `lzma.compress` as suggested by external benchmarks (`lzma -9e`) might yield a slightly higher compression ratio. |
-| 3 | 26.8544 | rewrite | Switch the underlying compression algorithm from LZMA to BZ2, as the evaluation metrics showed BZ2 achieving a significantly higher ratio (26.854) compared to LZMA (21.490) on this structured log data, suggesting BZ2 might be better suited for the specific … |
+| 1 | 17.6320 | rewrite | Increase zlib compression level from 1 to 9 to improve ratio while staying within CPU limits. |
+| 2 | 17.6320 | edit | Expose the zlib compression level as a named constant so the evaluator can sweep it for a better ratio. |
+| 3 | 17.6320 | rewrite | Use the exposed ZLIB_LEVEL constant in compress() so the evaluator can sweep compression level for better ratio. |
+| 4 | 21.5518 | edit | Switch from zlib to raw LZMA2 with extreme preset for better compression of structured logs while still handling arbitrary bytes. |
+| 5 | 26.7799 | rewrite | Use a two‑mode compressor: try to parse the input as Apache combined logs, encode each column separately (IP, date, method, path, HTTP version, status, size, referer, user‑agent) and compress each column with raw LZMA2; if parsing fails, fall back to raw … |
+| 6 | 27.6300 | rewrite | Add delta‑encoded epoch timestamps to the columnar format – store the first epoch as 4‑byte and subsequent deltas as 2‑byte, then reconstruct the original timestamp strings during decompression. This shrinks the huge date column to ~4 KB from ~19 KB … |
+| 7 | 28.7279 | rewrite | Encode the numeric status and size columns as varints instead of raw strings to reduce column size and improve compression ratio. |
+| 8 | 29.0228 | edit | Replace fixed‑2‑byte timestamp deltas with varint encoding to reduce the epoch column size and improve compression ratio. |
 
 ### The best program
 
@@ -95,30 +100,223 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -10,6 +10,8 @@
+@@ -10,23 +10,205 @@
  import zlib
  
  # OMEGA-BLOCK-START
-+import bz2
++import lzma
++import re
++import struct
++import datetime
++from datetime import timezone
++
++LZMA_PRESET = lzma.PRESET_EXTREME | 9
++FLAG_RAW = 1
++FLAG_COLUMNAR = 0
++
++LOG_RE = re.compile(
++    r'(?P<ip>\S+) - - \[(?P<date>[^]]+)\] '
++    r'"(?P<method>\S+) (?P<path>\S+) HTTP/(?P<version>\S+)" '
++    r'(?P<status>\d{3}) (?P<size>\S+) '
++    r'"(?P<referer>[^"]*)" "(?P<ua>[^"]*)"'
++)
++
++def _date_to_epoch(date_str: str) -> int:
++    dt = datetime.datetime.strptime(date_str, "%d/%b/%Y:%H:%M:%S +0000")
++    return int(dt.replace(tzinfo=timezone.utc).timestamp())
++
++def _epoch_to_date(epoch: int) -> str:
++    dt = datetime.datetime.utcfromtimestamp(epoch)
++    return dt.strftime("%d/%b/%Y:%H:%M:%S +0000")
++
++def _parse_log(data: bytes):
++    try:
++        text = data.decode('utf-8')
++    except UnicodeDecodeError:
++        return None
++    cols = [[] for _ in range(8)]
++    epochs = []
++    for line in text.splitlines():
++        m = LOG_RE.match(line)
++        if not m:
++            return None
++        cols[0].append(m.group('ip').encode('utf-8'))
++        cols[1].append(m.group('method').encode('utf-8'))
++        cols[2].append(m.group('path').encode('utf-8'))
++        cols[3].append(m.group('version').encode('utf-8'))
++        cols[4].append(m.group('status').encode('utf-8'))
++        cols[5].append(m.group('size').encode('utf-8'))
++        cols[6].append(m.group('referer').encode('utf-8'))
++        cols[7].append(m.group('ua').encode('utf-8'))
++        epochs.append(_date_to_epoch(m.group('date')))
++    return cols, epochs
++
++def _encode_epochs_varint(epochs):
++    if not epochs:
++        return b''
++    out = bytearray()
++    out.extend(struct.pack('>I', epochs[0]))
++    for i in range(1, len(epochs)):
++        delta = epochs[i] - epochs[i-1]
++        out.extend(_pack_varint(delta))
++    return bytes(out)
++
++def _decode_epochs_varint(data: bytes):
++    if not data:
++        return []
++    first = struct.unpack('>I', data[:4])[0]
++    epochs = [first]
++    pos = 4
++    while pos < len(data):
++        n = 0
++        shift = 0
++        while True:
++            b = data[pos]
++            pos += 1
++            n |= (b & 0x7F) << shift
++            if not (b & 0x80):
++                break
++            shift += 7
++        epochs.append(epochs[-1] + n)
++    return epochs
++
++def _pack_varint(n: int) -> bytes:
++    res = bytearray()
++    while n >= 0x80:
++        res.append((n & 0x7F) | 0x80)
++        n >>= 7
++    res.append(n)
++    return bytes(res)
++
++def _unpack_varints(data: bytes, count: int):
++    res = []
++    i = 0
++    for _ in range(count):
++        n = 0
++        shift = 0
++        while True:
++            b = data[i]
++            i += 1
++            n |= (b & 0x7F) << shift
++            if not (b & 0x80):
++                break
++            shift += 7
++        res.append(n)
++    return res
 +
  def compress(data: bytes) -> bytes:
-     """Compress arbitrary bytes losslessly and return the compressed blob.
- 
-@@ -19,14 +21,14 @@
-     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
-     Compress plus decompress of the main input must stay within 20 CPU seconds.
- 
+-    """Compress arbitrary bytes losslessly and return the compressed blob.
+-
+-    decompress(compress(data)) must equal data exactly for EVERY input, including
+-    b"" and non-text bytes. The main input is an access log, one request per line:
+-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] "METHOD PATH HTTP/1.1" STATUS SIZE "REFERER" "USER-AGENT"
+-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
+-    Compress plus decompress of the main input must stay within 20 CPU seconds.
+-
 -    Current method: plain zlib at level 1.
-+    Current method: BZ2 compression at level 9.
-     """
+-    """
 -    return zlib.compress(data, 1)
-+    return bz2.compress(data, compresslevel=9)
- 
+-
++    if not data:
++        return bytes([FLAG_RAW]) + lzma.compress(
++            data, format=lzma.FORMAT_RAW,
++            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++        )
++    parsed = _parse_log(data)
++    if parsed is None:
++        return bytes([FLAG_RAW]) + lzma.compress(
++            data, format=lzma.FORMAT_RAW,
++            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++        )
++    cols, epochs = parsed
++    parts = [bytes([FLAG_COLUMNAR])]
++    num_lines = len(cols[0])
++    parts.append(struct.pack('>I', num_lines))
++    for idx, col in enumerate(cols):
++        if idx in (4, 5):  # status or size
++            buf = bytearray()
++            for val in col:
++                if idx == 5 and val == b'-':
++                    buf += _pack_varint(0)
++                else:
++                    buf += _pack_varint(int(val))
++            comp = lzma.compress(
++                bytes(buf), format=lzma.FORMAT_RAW,
++                filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++            )
++        else:
++            col_bytes = b'\0'.join(col)
++            comp = lzma.compress(
++                col_bytes, format=lzma.FORMAT_RAW,
++                filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++            )
++        parts.append(struct.pack('>I', len(comp)))
++        parts.append(comp)
++    epoch_bytes = _encode_epochs_varint(epochs)
++    epoch_comp = lzma.compress(
++        epoch_bytes, format=lzma.FORMAT_RAW,
++        filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++    )
++    parts.append(struct.pack('>I', len(epoch_comp)))
++    parts.append(epoch_comp)
++    parts.append(struct.pack('B', 1 if data.endswith(b'\n') else 0))
++    return b''.join(parts)
  
  def decompress(blob: bytes) -> bytes:
-     """Invert compress() exactly."""
+-    """Invert compress() exactly."""
 -    return zlib.decompress(blob)
-+    return bz2.decompress(blob)
++    if not blob:
++        return b''
++    flag = blob[0]
++    if flag == FLAG_RAW:
++        return lzma.decompress(
++            blob[1:], format=lzma.FORMAT_RAW,
++            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++        )
++    offset = 1
++    num_lines = struct.unpack_from('>I', blob, offset)[0]
++    offset += 4
++    cols = []
++    for idx in range(8):
++        clen = struct.unpack_from('>I', blob, offset)[0]
++        offset += 4
++        comp = blob[offset:offset+clen]
++        offset += clen
++        col_bytes = lzma.decompress(
++            comp, format=lzma.FORMAT_RAW,
++            filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++        )
++        if idx in (4, 5):
++            ints = _unpack_varints(col_bytes, num_lines)
++            if idx == 5:
++                vals = [b'-' if v == 0 else str(v).encode() for v in ints]
++            else:
++                vals = [str(v).encode() for v in ints]
++            cols.append(vals)
++        else:
++            cols.append(col_bytes.split(b'\0'))
++    epoch_len = struct.unpack_from('>I', blob, offset)[0]
++    offset += 4
++    epoch_comp = blob[offset:offset+epoch_len]
++    offset += epoch_len
++    epoch_bytes = lzma.decompress(
++        epoch_comp, format=lzma.FORMAT_RAW,
++        filters=[{'id': lzma.FILTER_LZMA2, 'preset': LZMA_PRESET}]
++    )
++    epochs = _decode_epochs_varint(epoch_bytes)
++    trailing = struct.unpack_from('B', blob, offset)[0]
++    lines = []
++    for i in range(num_lines):
++        date_str = _epoch_to_date(epochs[i])
++        line = b'%s - - [%s] "%s %s HTTP/%s" %s %s "%s" "%s"' % (
++            cols[0][i], date_str.encode('utf-8'), cols[1][i], cols[2][i],
++            cols[3][i], cols[4][i], cols[5][i], cols[6][i], cols[7][i]
++        )
++        lines.append(line)
++    data = b'\n'.join(lines)
++    if trailing:
++        data += b'\n'
++    return data
  # OMEGA-BLOCK-END
 ```
 
@@ -128,4 +326,10 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/log_c
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gpt-oss:20b | 13.8 GB | 29.0228 | ×2.57 | 110 | 8 |
+| gpt-oss:120b | 65.4 GB | 26.9850 | ×2.39 | 63 | 6 |
 | gemma4:e4b-it-qat | 6.1 GB | 26.8544 | ×2.38 | 52 | 3 |
+| llama4:scout | 67.4 GB | 26.8544 | ×2.38 | 16 | 3 |
+| granite4.2:30b | 17.7 GB | 26.8544 | ×2.38 | 52 | 4 |
+| qwen3-coder-next:latest | 51.7 GB | 26.8544 | ×2.38 | 26 | 2 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 17.6320 | ×1.56 | 19 | 1 |

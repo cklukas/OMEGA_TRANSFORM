@@ -1,0 +1,464 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen3-coder-next:latest",
+ "variant": "no-think",
+ "model_size_gb": 51.7,
+ "model_params": "79.7B",
+ "started": "2026-12-06T02:24:17",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 10.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.153657963044372,
+ "improvement": 1.44530910593373,
+ "llm_calls": 57,
+ "mean_llm_seconds": 7.8,
+ "attempts": 57,
+ "ok": 40,
+ "statuses": {
+  "ok": 40,
+  "invalid": 11,
+  "edit_error": 6
+ },
+ "sweeps": 12,
+ "sweep_variants": 143,
+ "improvements": 4,
+ "minutes_to_best": 4.03,
+ "answers_to_best": 34,
+ "fix_retries": 8,
+ "best_idea": "tuned BOUNDARY_Y=0.09, CORNER_X=0.05 on top of: Replace the fixed hexagonal-like grid initialization with a hybrid layout combining a dense interior hexagonal core (19 circles in 4 rows) and 7 strateg",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.58,
+   1.5741478521804955,
+   7
+  ],
+  [
+   0.85,
+   2.0904761904761906,
+   9
+  ],
+  [
+   4.03,
+   2.1145338848052275,
+   34
+  ],
+  [
+   4.03,
+   2.153657963044372,
+   34
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.08,
+   "score": 1.2120218091354202,
+   "model": "qwen3-coder-next:latest",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use a hexagonal close packing layout with 5 rows (alternating 5-6-5-6-4 circles) and optimize radii via iterative constraint relaxation, starting from a larger initial radius and shrinking only where necessary."
+  },
+  {
+   "minutes": 0.85,
+   "score": 2.0904761904761906,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use a greedy iterative placement strategy that adds circles one by one at the position and radius that maximize the *marginal gain* in total radius while respecting constraints, seeded with a smarter layout that mimics best-known packings: a central hexagonal-like arrangement with 5 rows of alternating 6/5/6/5/4 circles, then fill gaps with small circles."
+  },
+  {
+   "minutes": 1.67,
+   "score": 2.0904761904761906,
+   "model": "qwen3-coder-next:latest",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Replace the fixed row y-coordinates with optimized parameters that can be swept to find the best vertical arrangement for the hexagonal-like seed layout, significantly improving the initial configuration before greedy refinement."
+  },
+  {
+   "minutes": 4.03,
+   "score": 2.1145338848052275,
+   "model": "qwen3-coder-next:latest",
+   "mode": "restart/diff/bold",
+   "status": "ok",
+   "idea": "Replace the fixed hexagonal-like grid initialization with a hybrid layout combining a dense interior hexagonal core (19 circles in 4 rows) and 7 strategically placed boundary circles (4 corners + 3 mid-edges), with all positions optimized via a few rounds of gradient-free local search that perturbs centers while recomputing radii to enforce feasibility."
+  },
+  {
+   "minutes": 4.03,
+   "score": 2.153657963044372,
+   "model": "qwen3-coder-next:latest",
+   "mode": "sweep/restart/diff/bold",
+   "status": "ok",
+   "idea": "tuned BOUNDARY_Y=0.09, CORNER_X=0.05 on top of: Replace the fixed hexagonal-like grid initialization with a hybrid layout combining a dense interior hexagonal core (19 circles in 4 rows) and 7 strategically placed boundary circles (4 corners + 3 mid-edges), with all positions optimized via a few rou"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,21 +7,135 @@\n import math\n \n # OMEGA-BLOCK-START\n+# Constants for greedy placement refinement\n+GREEDY_ITERATIONS = 30\n+SEARCH_GRID_SIZE = 40\n+\n+# Hybrid layout parameters\n+CORE_ROWS = 4\n+CORE_CIRCLES_PER_ROW = [6, 5, 6, 5]  # Total 22, will trim to 19 for core\n+BOUNDARY_CIRCLE_COUNT = 7\n+\n+# Boundary circle positions (4 corners + 3 mid-edges)\n+BOUNDARY_Y = 0.09\n+CORNER_X = 0.05\n+MID_EDGE_X = [0.5, 0.95, 0.5]  # top, right, bottom mid-edges\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    \n+    # Place core hexagonal-like circles (19 circles in 4 rows)\n+    row_counts = CORE_CIRCLES_PER_ROW[:CORE_ROWS]\n+    # Base vertical spacing based on optimal hexagonal spacing\n+    base_spacing = 0.165  # slightly less than sqrt(3)/2 * (1/7) \u2248 0.124 to allow larger radii\n+    \n+    for row_idx, count in enumerate(row_counts):\n+        if row_idx == 0:\n+            y = 0.15\n+        elif row_idx == 1:\n+            y = 0.315\n+        elif row_idx == 2:\n+            y = 0.48\n+        else:\n+            y = 0.645\n+            \n+        dx = 1.0 / (count + 1) if count > 0 else 0.5\n+        for j in range(count):\n+            x = (j + 1) * dx\n+            # shift odd rows for hex pattern\n+            if row_idx % 2 == 1:\n+                x += dx / 2\n+            # clamp to unit square with margin\n+            x = max(0.1, min(0.9, x))\n+            y = max(0.1, min(0.9, y))\n+            centers.append((x, y))\n+    \n+    # Trim core to 19 circles\n+    centers = centers[:19]\n+    \n+    # Place boundary circles (7 circles)\n+    # 4 corners\n+    boundary_centers = [\n+        (CORNER_X, CORNER_X),               # bottom-left\n+        (1 - CORNER_X, CORNER_X),           # bottom-right\n+        (CORNER_X, 1 - CORNER_X),           # top-left\n+        (1 - CORNER_X, 1 - CORNER_X),       # top-right\n+        (0.5, BOUNDARY_Y),                  # bottom mid-edge\n+        (1 - BOUNDARY_Y, 0.5),              # right mid-edge\n+        (0.5, 1 - BOUNDARY_Y),              # top mid-edge\n+    ]\n+    \n+    # Add boundary circles\n+    centers.extend(boundary_centers[:n - len(centers)])\n+    \n+    # Ensure we have exactly n centers\n+    centers = centers[:n]\n+    while len(centers) < n:\n+        centers.append((0.5, 0.5))\n+    \n+    # Compute initial radii\n     radii = max_radii(centers)\n+    \n+    # Local optimization: perturb centers and recompute radii\n+    for _ in range(10):\n+        improved = False\n+        for i in range(len(centers)):\n+            x, y = centers[i]\n+            best_r = radii[i]\n+            best_pos = (x, y)\n+            \n+            # Try small perturbations\n+            for dx in [-0.02, -0.01, 0, 0.01, 0.02]:\n+                for dy in [-0.02, -0.01, 0, 0.01, 0.02]:\n+                    nx, ny = x + dx, y + dy\n+                    if nx < 0.05 or nx > 0.95 or ny < 0.05 or ny > 0.95:\n+                        continue\n+                    centers[i] = (nx, ny)\n+                    test_radii = max_radii(centers)\n+                    if test_radii[i] >= best_r - 1e-12:\n+                        if test_radii[i] > best_r + 1e-9:\n+                            best_r = test_radii[i]\n+                            best_pos = (nx, ny)\n+                            improved = True\n+            centers[i] = best_pos\n+        \n+        if not improved:\n+            break\n+    \n+    # Final refinement: greedy radius increase\n+    for _ in range(GREEDY_ITERATIONS):\n+        improved = False\n+        for i in range(len(centers)):\n+            new_r = min(centers[i][0], centers[i][1], 1 - centers[i][0], 1 - centers[i][1])\n+            for j, (cx, cy) in enumerate(centers):\n+                if i == j:\n+                    continue\n+                d = math.dist(centers[i], (cx, cy))\n+                new_r = min(new_r, d - radii[j])\n+            if new_r > radii[i] + 1e-9:\n+                radii[i] = new_r\n+                improved = True\n+        \n+        if not improved:\n+            break\n+    \n+    # Final overlap resolution pass\n+    for _ in range(5):\n+        for i in range(len(centers)):\n+            for j in range(i + 1, len(centers)):\n+                d = math.dist(centers[i], centers[j])\n+                if radii[i] + radii[j] > d:\n+                    s = d / (radii[i] + radii[j])\n+                    radii[i] *= s * 0.999\n+                    radii[j] *= s * 0.999\n+    \n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n \n def max_radii(centers):\n     \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+    radii = [min(x, y, 1-x, 1-y) for x, y in centers]\n     for a in range(len(centers)):\n         for b in range(a + 1, len(centers)):\n             d = math.dist(centers[a], centers[b])\n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.072857,
+    0.16,
+    0.040045
+   ],
+   [
+    0.175714,
+    0.06,
+    0.056186
+   ],
+   [
+    0.288571,
+    0.06,
+    0.056671
+   ],
+   [
+    0.601429,
+    0.11,
+    0.085028
+   ],
+   [
+    0.714286,
+    0.15,
+    0.034708
+   ],
+   [
+    0.847143,
+    0.13,
+    0.069476
+   ],
+   [
+    0.15,
+    0.155,
+    0.037259
+   ],
+   [
+    0.276667,
+    0.175,
+    0.058944
+   ],
+   [
+    0.523333,
+    0.255,
+    0.079665
+   ],
+   [
+    0.72,
+    0.255,
+    0.070447
+   ],
+   [
+    0.9,
+    0.295,
+    0.098865
+   ],
+   [
+    0.092857,
+    0.28,
+    0.08161
+   ],
+   [
+    0.085714,
+    0.46,
+    0.085714
+   ],
+   [
+    0.288571,
+    0.35,
+    0.116461
+   ],
+   [
+    0.551429,
+    0.48,
+    0.094047
+   ],
+   [
+    0.674286,
+    0.65,
+    0.1157
+   ],
+   [
+    0.727143,
+    0.41,
+    0.084717
+   ],
+   [
+    0.22,
+    0.615,
+    0.119365
+   ],
+   [
+    0.466667,
+    0.635,
+    0.082615
+   ],
+   [
+    0.07,
+    0.07,
+    0.05
+   ],
+   [
+    0.94,
+    0.06,
+    0.046694
+   ],
+   [
+    0.13,
+    0.87,
+    0.13
+   ],
+   [
+    0.85,
+    0.85,
+    0.15
+   ],
+   [
+    0.43,
+    0.12,
+    0.084457
+   ],
+   [
+    0.88,
+    0.58,
+    0.101598
+   ],
+   [
+    0.56,
+    0.86,
+    0.123384
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 53.3,
+ "model_gpu_memory_gb": 53.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 7.5,
+ "p90_call_seconds": 13.2,
+ "prompt_tokens_per_s": 10132.6,
+ "gen_tokens_per_s": 226.0,
+ "mean_prompt_tokens": 5028,
+ "mean_gen_tokens": 1640,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 93463,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 2.43,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 3.25,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 4.03,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 6.0,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.46,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

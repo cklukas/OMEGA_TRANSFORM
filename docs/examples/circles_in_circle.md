@@ -65,9 +65,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:20b**, run locally with Ollama on 2026-12-05: a score of **4.05121** (×1.27 the starting program's 3.18905), reached after 76 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **4.12896** (×1.29 the starting program's 3.18905), reached after 64 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:20b produces (right):
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
 
 ![circles_in_circle: the starting program's solution and the best one](../assets/examples/circles_in_circle.svg)
 
@@ -78,11 +78,14 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 3.18905 | start | initial program |
-| 1 | 3.9302 | rewrite | Use two concentric rings with independently tuned radii and compute distinct circle sizes for each ring and a center circle, allowing each ring to reach its maximal size and improving the total radius sum. |
-| 2 | 3.9302 | edit | Make the number of inner ring circles a tunable constant so the sweep can explore 6‑9 counts, potentially increasing the total radius sum. |
-| 3 | 4.00881 | parameter sweep | tuned INNER_COUNT_DEFAULT=7, R1_DEFAULT=0.4159, R2_DEFAULT=0.8069 on top of: Make the number of inner ring circles a tunable constant so the sweep can explore 6‑9 counts, potentially increasing the total radius sum. |
-| 4 | 4.00881 | edit | Remove the unnecessary (R2‑R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 and R2 around the previously best values to explore slight improvements. |
-| 5 | 4.05121 | parameter sweep | tuned R1_DEFAULT=0.428, R2_DEFAULT=0.807 on top of: Remove the unnecessary (R2‑R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 and R2 around the previously best values to explore slight improvements. |
+| 1 | 3.24829 | edit | Assign each circle its maximal feasible radius greedily from outermost to innermost, allowing varied radii and increasing the total sum. |
+| 2 | 3.24829 | edit | expose the inner and outer ring radii as constants and sweep them to find better placement, which can increase the total sum of radii. |
+| 3 | 3.94425 | parameter sweep | tuned R_INNER=0.45, R_OUTER=0.8 on top of: expose the inner and outer ring radii as constants and sweep them to find better placement, which can increase the total sum of radii. |
+| 4 | 3.95144 | edit | introduce a tunable angular offset for the inner ring to avoid alignment with the outer ring, which can increase available space and raise the total sum of radii. |
+| 5 | 4.10154 | edit | add a lightweight multi‑restart stochastic local search that perturbs circle centers and recomputes greedy maximal radii, keeping the best layout found, which typically increases the total sum of radii. |
+| 6 | 4.12269 | parameter sweep | tuned STEP_SCALE=0.025, RESTARTS=7, SEARCH_MAX_ITER=4000 on top of: add a lightweight multi‑restart stochastic local search that perturbs circle centers and recomputes greedy maximal radii, keeping the best layout found, which typically increases the total … |
+| 7 | 4.12269 | edit | Adjust the inner/outer ring radii and inner‑ring angular offset (which strongly affect packing density) and expose them for sweeping to discover a better configuration such as R_INNER≈0.4, R_OUTER≈0.85, ANGLE_OFFSET_INNER≈0.125. |
+| 8 | 4.12896 | parameter sweep | tuned R_INNER=0.42, R_OUTER=0.85, ANGLE_OFFSET_INNER=0.25 on top of: Adjust the inner/outer ring radii and inner‑ring angular offset (which strongly affect packing density) and expose them for sweeping to discover a better configuration such as R_INNER≈0.4 … |
 
 ### The best program
 
@@ -91,39 +94,28 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -4,24 +4,45 @@
+@@ -4,24 +4,103 @@
  import math
  
  # OMEGA-BLOCK-START
--def construct(n=21):
--    """Return a list of n circles (x, y, r) inside the unit circle (center (0,0),
--    radius 1) without overlaps.
-+# Tunable ring radii
-+R1_DEFAULT = 0.428
-+R2_DEFAULT = 0.807
-+INNER_COUNT_DEFAULT = 7
++# configurable ring radii (sweepable)
++R_INNER = 0.42      # inner ring radius
++R_OUTER = 0.85       # outer ring radius
++
++# angular offset for inner ring (radians, sweepable)
++ANGLE_OFFSET_INNER = 0.25
++
+ def construct(n=21):
+     """Return a list of n circles (x, y, r) inside the unit circle (center (0,0),
+     radius 1) without overlaps.
  
 -    This start places one circle at the center and two concentric rings of 7 and
 -    13 circles, all with the same radius: the largest one that keeps every pair
 -    apart and every circle inside the container.
--    """
-+def construct(n=21, R1=R1_DEFAULT, R2=R2_DEFAULT, inner_count=INNER_COUNT_DEFAULT):
-+    """Pack 21 circles using two concentric rings with separate radii."""
-+    # Circle counts
-+    inner_count = inner_count
-+    outer_count = n - 1 - inner_count  # exclude center
-+
-+    # Maximal radius for inner ring circles – use chord and wall limits only
-+    r1 = min(1.0 - R1, R1 * math.sin(math.pi / inner_count))
-+
-+    # Maximal radius for outer ring circles – use chord and wall limits only
-+    r2 = min(1.0 - R2, R2 * math.sin(math.pi / outer_count))
-+
-+    # Center circle radius limited by gaps to both rings
-+    r0 = min(R1 - r1, R2 - r2)
-+
-+    # Build centers
-     centers = [(0.0, 0.0)]
++    Uses several random‑restart hill‑climbing attempts and keeps the best
++    configuration found.
+     """
+-    centers = [(0.0, 0.0)]
 -    for count, ring in ((7, 0.35), (n - 8, 0.75)):
 -        centers += [(ring * math.cos(2 * math.pi * k / count),
 -                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]
@@ -133,23 +125,89 @@ What changed compared with the starting program:
 -            r = min(r, math.dist(centers[a], centers[b]) / 2)
 -    r *= 1 - 1e-12  # stay strictly feasible despite rounding
 -    return [(x, y, r) for x, y in centers]
-+    for k in range(inner_count):
-+        theta = 2 * math.pi * k / inner_count
-+        centers.append((R1 * math.cos(theta), R1 * math.sin(theta)))
-+    for k in range(outer_count):
-+        theta = 2 * math.pi * k / outer_count
-+        centers.append((R2 * math.cos(theta), R2 * math.sin(theta)))
++    import random
++    random.seed(0)
 +
-+    # Assign radii to circles
-+    circles = []
-+    for x, y in centers:
-+        if (x, y) == (0.0, 0.0):
-+            circles.append((x, y, r0))
-+        elif math.isclose(math.hypot(x, y), R1, rel_tol=1e-9):
-+            circles.append((x, y, r1))
-+        else:
-+            circles.append((x, y, r2))
-+    return circles
++    # search parameters (sweepable)
++    RESTARTS = 7
++    SEARCH_MAX_ITER = 4000
++    STEP_SCALE = 0.025
++
++    # helper: compute greedy maximal radii for a given center list
++    def compute_radii(centers_list):
++        order = sorted(range(n), key=lambda i: -math.hypot(centers_list[i][0],
++                                                          centers_list[i][1]))
++        rad = [0.0] * n
++        for i in order:
++            x, y = centers_list[i]
++            max_r = 1.0 - math.hypot(x, y)
++            for j in range(n):
++                if rad[j] <= 0.0:
++                    continue
++                d = math.hypot(x - centers_list[j][0],
++                               y - centers_list[j][1])
++                max_r = min(max_r, d - rad[j])
++            rad[i] = max_r * (1.0 - 1e-12)
++        return rad
++
++    best_centers = None
++    best_radii = None
++    best_sum = -1.0
++
++    for _ in range(RESTARTS):
++        # initialise centres on rings (with small random jitter)
++        centers = [(0.0, 0.0)]
++        for k in range(7):
++            angle = 2 * math.pi * (k + ANGLE_OFFSET_INNER) / 7
++            cx = R_INNER * math.cos(angle)
++            cy = R_INNER * math.sin(angle)
++            cx += (random.random()*2-1) * STEP_SCALE
++            cy += (random.random()*2-1) * STEP_SCALE
++            if math.hypot(cx, cy) < 1.0:
++                centers.append((cx, cy))
++            else:
++                centers.append((R_INNER * math.cos(angle),
++                               R_INNER * math.sin(angle)))
++        count_outer = n - 8
++        for k in range(count_outer):
++            angle = 2 * math.pi * k / count_outer
++            cx = R_OUTER * math.cos(angle)
++            cy = R_OUTER * math.sin(angle)
++            cx += (random.random()*2-1) * STEP_SCALE
++            cy += (random.random()*2-1) * STEP_SCALE
++            if math.hypot(cx, cy) < 1.0:
++                centers.append((cx, cy))
++            else:
++                centers.append((R_OUTER * math.cos(angle),
++                               R_OUTER * math.sin(angle)))
++
++        radii = compute_radii(centers)
++        cur_sum = sum(radii)
++
++        # stochastic local search
++        for __ in range(SEARCH_MAX_ITER):
++            i = random.randrange(n)
++            dx = (random.random()*2-1) * STEP_SCALE
++            dy = (random.random()*2-1) * STEP_SCALE
++            new_x = centers[i][0] + dx
++            new_y = centers[i][1] + dy
++            if math.hypot(new_x, new_y) >= 1.0:
++                continue
++            new_centers = centers.copy()
++            new_centers[i] = (new_x, new_y)
++            new_radii = compute_radii(new_centers)
++            new_sum = sum(new_radii)
++            if new_sum > cur_sum:
++                centers = new_centers
++                radii = new_radii
++                cur_sum = new_sum
++
++        if cur_sum > best_sum:
++            best_sum = cur_sum
++            best_centers = centers
++            best_radii = radii
++
++    return [(best_centers[i][0], best_centers[i][1], best_radii[i]) for i in range(n)]
  # OMEGA-BLOCK-END
 ```
 
@@ -159,5 +217,11 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/circl
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 4.12896 | ×1.29 | 64 | 12 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 4.11129 | ×1.29 | 87 | 6 |
+| granite4.2:30b | 17.7 GB | 4.05563 | ×1.27 | 97 | 13 |
 | gpt-oss:20b | 13.8 GB | 4.05121 | ×1.27 | 76 | 10 |
+| qwen3-coder-next:latest | 51.7 GB | 3.95492 | ×1.24 | 64 | 6 |
 | gemma4:e4b-it-qat | 6.1 GB | 3.90376 | ×1.22 | 12 | 3 |
+| llama4:scout | 67.4 GB | 3.90376 | ×1.22 | 7 | 2 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 3.57134 | ×1.12 | 13 | 2 |

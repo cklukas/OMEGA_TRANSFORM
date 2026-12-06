@@ -4,4 +4,64 @@
 
 # tsp_heuristic
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+3 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **1.17391** | ×1.17 | 110 | 70% | 94 | 109k | answer budget |
+| qwen3-coder-next:latest | 51.7 GB | **1.14888** | ×1.15 | 52 | 65% | 26 | 98k | no progress |
+| llama4:scout | 67.4 GB | **1.02581** | ×1.03 | 48 | 19% | 47 | 35k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "tsp_heuristic: best score"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "score" 0 --> 1.291
+    bar [1.174, 1.149, 1.026]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "tsp_heuristic: valid answers (%)"
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    y-axis "% of answers" 0 --> 77
+    bar [70, 65.38, 18.75]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 1.1471 | 1.15214 | 1.16316 | 1.17391 |
+| qwen3-coder-next:latest | 1.13145 | 1.14888 | 1.14888 | 1.14888 |
+| llama4:scout | 1.01599 | 1.02581 | 1.02581 | 1.02581 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 6 | 11 | 14 | 2 | 77 | 0 |
+| qwen3-coder-next:latest | 1 | 3 | 14 | 0 | 34 | 0 |
+| llama4:scout | 0 | 22 | 16 | 0 | 9 | 1 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: tuned K_NEIGH=21, TIME_FRACTION=0.85, DB_TIME_FRACTION=0.1, START_ATTEMPTS=2 on top of: add a lightweight double‑bridge perturbation loop after the main 2‑opt phase to escape …
+- **qwen3-coder-next:latest**: Fix the `TypeError` by ensuring the tour list remains a list of city indices (not integers) throughout the Lin-Kernighan loop and double-bridge kick, and properly handle the …
+- **llama4:scout**: tuned num_start_cities=20 on top of: edit: import math / import random

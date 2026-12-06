@@ -1,0 +1,166 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen3-coder-next:latest",
+ "variant": "no-think",
+ "model_size_gb": 51.7,
+ "model_params": "79.7B",
+ "started": "2026-12-06T03:17:40",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 12.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.548231,
+ "best_score": 484.52,
+ "improvement": 883.7880382539477,
+ "llm_calls": 66,
+ "mean_llm_seconds": 8.1,
+ "attempts": 66,
+ "ok": 29,
+ "statuses": {
+  "compile_error": 14,
+  "invalid": 17,
+  "ok": 29,
+  "duplicate": 3,
+  "edit_error": 1,
+  "llm_error": 2
+ },
+ "sweeps": 4,
+ "sweep_variants": 28,
+ "improvements": 4,
+ "minutes_to_best": 5.45,
+ "answers_to_best": 31,
+ "fix_retries": 19,
+ "best_idea": "Replace the naive triple-loop worker function with a cache-blocked i-k-j loop that uses NEON vectorization (4-wide float32x4_t) inside the innermost j-loop, and handle residual columns with scalar fal",
+ "progress": [
+  [
+   0.0,
+   0.548231,
+   0
+  ],
+  [
+   1.34,
+   15.7721,
+   6
+  ],
+  [
+   1.75,
+   373.954,
+   8
+  ],
+  [
+   3.48,
+   482.031,
+   19
+  ],
+  [
+   5.45,
+   484.52,
+   31
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.548231,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.48,
+   "score": 482.031,
+   "model": "qwen3-coder-next:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a cache-blocked i-k-j loop with NEON vectorization using 4-element wide vectors for the inner loop, with a small block size (e.g., 32) for B and tiling over L1 cache, plus multithreading over row blocks."
+  },
+  {
+   "minutes": 5.45,
+   "score": 484.52,
+   "model": "qwen3-coder-next:latest",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive triple-loop worker function with a cache-blocked i-k-j loop that uses NEON vectorization (4-wide float32x4_t) inside the innermost j-loop, and handle residual columns with scalar fallback\u2014this improves memory traffic and vectorization while maintaining correctness for all n."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,12 +21,66 @@\n // OMEGA-BLOCK-START\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n+\n+// Tunable parameters\n+constexpr int BLOCK_SIZE = 64;\n+\n+#if defined(__ARM_NEON)\n+#include <arm_neon.h>\n+#endif\n+\n+static void matmul_worker(int n, const float* A, const float* B, float* C,\n+                          int i_start, int i_end) {\n+    for (int i = i_start; i < i_end; ++i) {\n+        for (int k = 0; k < n; ++k) {\n+            float a_val = A[i * n + k];\n+\n+#if defined(__ARM_NEON)\n+            int j = 0;\n+            int j_vec_end = (n / 4) * 4;\n+            for (; j < j_vec_end; j += 4) {\n+                float32x4_t vb = vld1q_f32(&B[k * n + j]);\n+                float32x4_t vc = vld1q_f32(&C[i * n + j]);\n+                float32x4_t res = vfmaq_f32(vc, vb, vdupq_n_f32(a_val));\n+                vst1q_f32(&C[i * n + j], res);\n+            }\n+            for (; j < n; ++j) {\n+                C[i * n + j] += a_val * B[k * n + j];\n+            }\n+#else\n+            for (int j = 0; j < n; ++j) {\n+                C[i * n + j] += a_val * B[k * n + j];\n+            }\n+#endif\n+        }\n+    }\n+}\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    if (n <= 0) return;\n+\n+    // Zero C first (required per harness: \"C is NOT zeroed by the caller\" but we\n+    // must initialize before accumulation)\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+    // Use multithreading over row blocks\n+    int num_threads = std::min(10, n / BLOCK_SIZE + 1);\n+    if (num_threads < 1) num_threads = 1;\n+\n+    std::vector<std::thread> threads;\n+    threads.reserve(num_threads);\n+\n+    int rows_per_thread = (n + num_threads - 1) / num_threads;\n+    for (int t = 0; t < num_threads; ++t) {\n+        int start_row = t * rows_per_thread;\n+        int end_row = std::min(start_row + rows_per_thread, n);\n+        if (start_row < n) {\n+            threads.emplace_back(matmul_worker, n, A, B, C, start_row, end_row);\n         }\n+    }\n+\n+    for (auto& th : threads) {\n+        if (th.joinable()) th.join();\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 53.3,
+ "model_gpu_memory_gb": 53.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 7.7,
+ "p90_call_seconds": 12.6,
+ "prompt_tokens_per_s": 10576.0,
+ "gen_tokens_per_s": 226.4,
+ "mean_prompt_tokens": 5003,
+ "mean_gen_tokens": 1695,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 108495,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 8.37,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 9.54,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

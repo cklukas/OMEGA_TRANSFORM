@@ -4,4 +4,68 @@
 
 # max_cut
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+4 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | **0.76745** | ×1.50 | 107 | 81% | 96 | 84k | answer budget |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.76518** | ×1.49 | 71 | 68% | 69 | 120k | no progress |
+| llama4:scout | 67.4 GB | **0.76505** | ×1.49 | 106 | 47% | 91 | 78k | answer budget |
+| qwen3-coder-next:latest | 51.7 GB | **0.74643** | ×1.46 | 57 | 91% | 42 | 89k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "max_cut: best score"
+    x-axis ["gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "qwen3-coder-next"]
+    y-axis "score" 0 --> 0.8442
+    bar [0.7675, 0.7652, 0.765, 0.7464]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 234
+---
+xychart-beta horizontal
+    title "max_cut: valid answers (%)"
+    x-axis ["gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "qwen3-coder-next"]
+    y-axis "% of answers" 0 --> 100.4
+    bar [81.31, 67.61, 47.17, 91.23]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| gpt-oss:120b | 0.76221 | 0.76357 | 0.76573 | 0.76745 |
+| richardyoung/frognano-4b-2609:latest | 0.75737 | 0.7648 | 0.76518 | 0.76518 |
+| llama4:scout | 0.7271 | 0.738 | 0.74781 | 0.76505 |
+| qwen3-coder-next:latest | 0.74201 | 0.74643 | 0.74643 | 0.74643 |
+
+## What the answers did
+
+| Model | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 5 | 7 | 7 | 1 | 87 |
+| richardyoung/frognano-4b-2609:latest | 0 | 8 | 10 | 5 | 48 |
+| llama4:scout | 2 | 48 | 6 | 0 | 50 |
+| qwen3-coder-next:latest | 0 | 0 | 4 | 1 | 52 |
+
+## Best idea per model
+
+- **gpt-oss:120b**: implement a simple tabu search that allows occasional worsening moves and uses incremental gain updates, giving the algorithm a way to escape local optima beyond random …
+- **richardyoung/frognano-4b-2609:latest**: tuned base_tenure=50 on top of: Fix the gain update to directly negate neighbor gains (faster than re-computing via get_gain), and make tenure graph-size adaptive with sweep to …
+- **llama4:scout**: tuned CROSSOVER_RATE=0.7, MUTATION_RATE=0.1, MAX_FLIPS_FRACTION=0.2 on top of: edit: CROSSOVER_RATE = 0.7 # Increased crossover rate / MUTATION_RATE = 0.05 # Decreased mutation …
+- **qwen3-coder-next:latest**: tuned NUM_RESTARTS=4, TIME_FRACTION=0.76, LOCAL_SEARCH_ITERATIONS=4, GREEDY_BIAS=3 on top of: Apply the known best practice from the leaderboard — tune `GREEDY_BIAS` to its …

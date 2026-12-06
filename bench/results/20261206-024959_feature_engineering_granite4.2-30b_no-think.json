@@ -1,0 +1,463 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "granite4.2:30b",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "29.3B",
+ "started": "2026-12-06T02:49:59",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 115.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.889,
+ "improvement": 1.4269662921348314,
+ "llm_calls": 108,
+ "mean_llm_seconds": 62.7,
+ "attempts": 108,
+ "ok": 93,
+ "statuses": {
+  "ok": 93,
+  "invalid": 8,
+  "duplicate": 7
+ },
+ "sweeps": 33,
+ "sweep_variants": 462,
+ "improvements": 18,
+ "minutes_to_best": 114.93,
+ "answers_to_best": 107,
+ "fix_retries": 8,
+ "best_idea": "Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.35,
+   0.823,
+   1
+  ],
+  [
+   5.42,
+   0.83,
+   17
+  ],
+  [
+   7.56,
+   0.831,
+   21
+  ],
+  [
+   9.12,
+   0.843,
+   24
+  ],
+  [
+   11.32,
+   0.85,
+   30
+  ],
+  [
+   11.88,
+   0.852,
+   32
+  ],
+  [
+   37.11,
+   0.856,
+   52
+  ],
+  [
+   42.68,
+   0.857,
+   57
+  ],
+  [
+   43.79,
+   0.858,
+   59
+  ],
+  [
+   43.79,
+   0.862,
+   59
+  ],
+  [
+   45.46,
+   0.864,
+   62
+  ],
+  [
+   45.46,
+   0.865,
+   62
+  ],
+  [
+   47.69,
+   0.876,
+   67
+  ],
+  [
+   50.9,
+   0.884,
+   71
+  ],
+  [
+   50.9,
+   0.885,
+   71
+  ],
+  [
+   52.18,
+   0.886,
+   73
+  ],
+  [
+   112.03,
+   0.887,
+   103
+  ],
+  [
+   114.93,
+   0.889,
+   107
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.11,
+   "score": 0.728,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add log-transformed feature for the skewed positive input x3 and a few pairwise products to capture nonlinear interactions that likely improve decision boundary linearity."
+  },
+  {
+   "minutes": 2.76,
+   "score": 0.817,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add a threshold-like feature for the uniform inputs (x4, x5) to capture potential circular or stepwise decision boundaries, and increase feature count slightly to allow the linear model to learn more nuanced patterns, while keeping computation low."
+  },
+  {
+   "minutes": 4.02,
+   "score": 0.82,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "replace the raw uniform inputs (x4, x5) with binned soft indicators and soft step features derived from their radius, avoiding raw features that have near\u2011zero weights and capturing step-like decision boundaries more directly."
+  },
+  {
+   "minutes": 4.72,
+   "score": 0.817,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "remove the near-zero soft step features for individual uniform inputs (t_x4_* and t_x5_*) that have negligible weights and instead add a more informative radius-based feature (sqrt(r2_sq)) to better capture circular decision boundaries, which should improve test accuracy while keeping feature count low."
+  },
+  {
+   "minutes": 7.56,
+   "score": 0.831,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "tune the radius threshold constants and add a tanh-based step for the log-transformed x3 to better capture the hidden nonlinear decision boundary, which should improve accuracy based on the observed weight patterns and recent successful sweeps."
+  },
+  {
+   "minutes": 10.02,
+   "score": null,
+   "model": "granite4.2:30b",
+   "mode": "explore/diff/refine",
+   "status": "invalid",
+   "idea": "replace the hard\u2011coded radius threshold constants and the log\u2011x3 threshold with the values that produced the best swept result (T_R2_THRESH_0\u22482.308, T_R2_THRESH_1=1.0, T_R2_THRESH_2=10.0, T_LOG_X3_THRESH=0.0) to align the soft\u2011step features with the hidden decision boundary and drop the redundant raw radius feature that often carries near\u2011zero weight."
+  },
+  {
+   "minutes": 11.88,
+   "score": 0.852,
+   "model": "granite4.2:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "fix the undefined variable name by correcting r2 to r2_sq in the return list, preserving the tuned soft-step features and avoiding a NameError while maintaining the previously successful feature structure."
+  },
+  {
+   "minutes": 42.68,
+   "score": 0.855,
+   "model": "granite4.2:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Add angular soft\u2011step features for the (x1, x2) pair to capture directional patterns, which have shown consistent gains in prior sweeps, and keep all existing tuned constants to avoid degrading the current 0.852 baseline."
+  },
+  {
+   "minutes": 42.68,
+   "score": 0.857,
+   "model": "granite4.2:30b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned T_ANGLE_THRESH=0, T_ANGLE_SCALE=2 on top of: Add angular soft\u2011step features for the (x1, x2) pair to capture directional patterns, which have shown consistent gains in prior sweeps, and keep all existing tuned constants to avoid degrading the current 0.852 baseline."
+  },
+  {
+   "minutes": 43.41,
+   "score": 0.853,
+   "model": "granite4.2:30b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "add a soft-step feature for the standard-normal-like pair (x1, x2) radius (r1_sq) to capture potential circular structure, which was previously observed to improve performance, and keep all tuned constants fixed to avoid degrading the current baseline."
+  },
+  {
+   "minutes": 57.21,
+   "score": 0.886,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "replace raw features and pairwise products with compact signed soft\u2011step features (tanh of scaled inputs) and keep only tuned angular and radius soft\u2011step features, avoiding redundancy and aligning with the high\u2011scoring pattern in the leaderboard."
+  },
+  {
+   "minutes": 105.58,
+   "score": 0.886,
+   "model": "granite4.2:30b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Remove duplicate log(x3) computation and tune the log(x3) threshold constant to better align with the decision boundary, which has shown high classifier weight."
+  },
+  {
+   "minutes": 113.4,
+   "score": null,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/bold",
+   "status": "invalid",
+   "idea": "Replace the fixed tanh soft-step features with explicit indicator-like binning of key variables (log(x3), r2_sq, angle components) using sigmoid-style thresholds and include a low-order interaction term between log(x3) and angle of (x1, x2) to capture joint decision structure, avoiding redundant features and focusing on the strongest signals."
+  },
+  {
+   "minutes": 114.93,
+   "score": 0.889,
+   "model": "granite4.2:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,7 +19,73 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Current method: binned soft indicators and soft steps for uniform inputs, plus log(x3) and key pairwise products, now extended with angle features for (x1,x2) pair.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+\n+    # guard against non-positive values for log\n+    log_x3 = math.log(max(x3, 1e-12))\n+\n+    # keep raw signed soft-step for standard-normal-like inputs (s1, s2, s6) as they capture quadrant info\n+    s1 = math.tanh(x1)\n+    s2 = math.tanh(x2)\n+    s6 = math.tanh(x6)\n+\n+    # single interaction quadrant feature between x1 and x2; drop others to reduce redundancy\n+    sp12 = math.tanh(s1 * s2)\n+\n+    # radius for uniform circle\n+    r2_sq = x4 * x4 + x5 * x5\n+\n+    # tunable radius threshold constants for r2_sq (uniform inputs in [-2, 2]); square of radius, max 8\n+    T_R2_THRESH_0 = 2.307581788814489\n+    T_R2_THRESH_1 = 1.0\n+    T_R2_THRESH_2 = 10.0\n+    t_r2_0 = math.tanh(r2_sq - T_R2_THRESH_0)\n+    t_r2_1 = math.tanh(r2_sq - T_R2_THRESH_1)\n+    t_r2_2 = math.tanh(r2_sq - T_R2_THRESH_2)\n+\n+    # soft step feature for log_x3 to capture threshold behavior in x3\n+    T_LOG_X3_THRESH = 0.0\n+    t_log_x3 = math.tanh(log_x3 - T_LOG_X3_THRESH)\n+\n+    # angle for standard-normal-like pair (x1, x2) to capture directional patterns\n+    r1_sq = x1 * x1 + x2 * x2\n+    if r1_sq > 1e-12:\n+        angle1 = math.atan2(x2, x1)\n+        cos1 = math.cos(angle1)\n+        sin1 = math.sin(angle1)\n+    else:\n+        cos1 = 0.0\n+        sin1 = 0.0\n+\n+    # tunable angle threshold and scale for (x1, x2)\n+    T_ANGLE_THRESH = -1.0\n+    T_ANGLE_SCALE = 2.0\n+    t_angle1_0 = math.tanh(T_ANGLE_SCALE * cos1 - T_ANGLE_THRESH)\n+    t_angle1_1 = math.tanh(T_ANGLE_SCALE * sin1 - T_ANGLE_THRESH)\n+\n+    # interaction feature: combine log(x3) with angle information of (x1, x2)\n+    # compute a scalar angular indicator; use angle1 to create a position feature\n+    angle_indicator = math.cos(angle1)  # ranges [-1, 1]\n+    T_INTERACTION_ANGLE_SCALE = 1.0\n+    t_angle_log_inter = math.tanh(T_INTERACTION_ANGLE_SCALE * log_x3 * angle_indicator)\n+\n+    # angular features for uniform circle (x4, x5) with soft step and tunable thresholds\n+    if r2_sq > 1e-12:\n+        angle = math.atan2(x5, x4)\n+        cos_angle = math.cos(angle)\n+        sin_angle = math.sin(angle)\n+    else:\n+        cos_angle = 0.0\n+        sin_angle = 0.0\n+\n+    # angular features for uniform circle (x4, x5) with soft step and tunable thresholds\n+    T_ANGLE_THRESH_UV = -0.5\n+    T_ANGLE_SCALE_UV = 2.0\n+    t_angle_uv_0 = math.tanh(T_ANGLE_SCALE_UV * cos_angle - T_ANGLE_THRESH_UV)\n+    t_angle_uv_1 = math.tanh(T_ANGLE_SCALE_UV * sin_angle - T_ANGLE_THRESH_UV)\n+\n+    # return compact set: signed steps, single interaction, angle steps, uniform radius steps, log step, and new interaction\n+    return [s1, s2, s6, log_x3, sp12, t_angle1_0, t_angle1_1, t_r2_0, t_r2_1, t_r2_2, t_log_x3, t_angle_uv_0, t_angle_uv_1, t_angle_log_inter]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 14,
+  "test_correct": "1111101111111111111111011111111011111111101111110001111111111111110111111111111111111111111101111011111111111111111111111101111111011111111111111101110111011111111111111111111101111111111101011111011101110111111111010110111001011111111001111111111111111111111111111111111111111100111101011111101111111110000111111111111111111111111101110111110111111111111111011111111111111111111111000111111101111111011111111110111111111111011101100111101111111111111111011111110100111111111111111111111111111111111110111011111111111101111111011001011111011101110111111111111111111111101101111111111111011111111111111111111011111110111111111111100000111111101110111101111111111111111101111111101111101101111101011111111111111111111111111111011111010111111110111111111111101111111111101111111111111111111111111101010111111110111110111111111111001111101111111111011111111111111111011111111111111011111110111111111111111111111101111110111111111111111111110111111111111011111111111111111111111011111110111111111110111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 28.8,
+ "model_gpu_memory_gb": 28.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 28.3,
+ "p90_call_seconds": 203.6,
+ "prompt_tokens_per_s": 1800.3,
+ "gen_tokens_per_s": 42.8,
+ "mean_prompt_tokens": 6924,
+ "mean_gen_tokens": 2468,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 266509,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 5.42,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.42,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 17.47,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 29.4,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 37.11,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 59.66,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 78.79,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 94.41,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 112.03,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

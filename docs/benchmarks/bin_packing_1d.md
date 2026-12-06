@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-2 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+8 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,33 +12,39 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:26b-a4b-it-qat | 15.6 GB | **0.97624** | ×1.23 | 72 | 68% | 65 | 378k | no progress |
+| llama4:scout | 67.4 GB | **0.95635** | ×1.20 | 48 | 33% | 46 | 35k | no progress |
 | gpt-oss:20b | 13.8 GB | **0.95304** | ×1.20 | 55 | 62% | 20 | 73k | no progress |
+| gpt-oss:120b | 65.4 GB | **0.95304** | ×1.20 | 48 | 90% | 13 | 46k | no progress |
+| granite4.2:30b | 17.7 GB | **0.95199** | ×1.20 | 35 | 69% | 18 | 192k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **0.95128** | ×1.20 | 36 | 75% | 1 | 44k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.95128** | ×1.20 | 42 | 50% | 7 | 57k | no progress |
+| qwen3-coder-next:latest | 51.7 GB | **0.95128** | ×1.20 | 29 | 45% | 1 | 44k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 338
 ---
 xychart-beta horizontal
     title "bin_packing_1d: best score"
-    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
-    y-axis "score" 0 --> 1.048
-    bar [0.953, 0.9513]
+    x-axis ["gemma4:26b-a4b-it-qat", "llama4:scout", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next"]
+    y-axis "score" 0 --> 1.074
+    bar [0.9762, 0.9564, 0.953, 0.953, 0.952, 0.9513, 0.9513, 0.9513]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 338
 ---
 xychart-beta horizontal
     title "bin_packing_1d: valid answers (%)"
-    x-axis ["gpt-oss:20b", "gemma4:e4b-it-qat"]
-    y-axis "% of answers" 0 --> 82.5
-    bar [61.82, 75]
+    x-axis ["gemma4:26b-a4b-it-qat", "llama4:scout", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next"]
+    y-axis "% of answers" 0 --> 98.54
+    bar [68.06, 33.33, 61.82, 89.58, 68.57, 75, 50, 44.83]
 ```
 
 ## Best score as the requests went by
@@ -47,17 +53,35 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| gemma4:26b-a4b-it-qat | 0.95304 | 0.97513 | 0.97624 | 0.97624 |
+| llama4:scout | 0.95562 | 0.95635 | 0.95635 | 0.95635 |
 | gpt-oss:20b | 0.95304 | 0.95304 | 0.95304 | 0.95304 |
+| gpt-oss:120b | 0.95304 | 0.95304 | 0.95304 | 0.95304 |
+| granite4.2:30b | 0.95199 | 0.95199 | 0.95199 | 0.95199 |
 | gemma4:e4b-it-qat | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| richardyoung/frognano-4b-2609:latest | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| qwen3-coder-next:latest | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 
 ## What the answers did
 
-| Model | duplicate | edit error | invalid | ok | timeout |
-|---|--:|--:|--:|--:|--:|
-| gpt-oss:20b | 3 | 12 | 6 | 34 | 0 |
-| gemma4:e4b-it-qat | 0 | 0 | 7 | 27 | 2 |
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| gemma4:26b-a4b-it-qat | 1 | 13 | 5 | 4 | 49 | 0 |
+| llama4:scout | 1 | 15 | 15 | 1 | 16 | 0 |
+| gpt-oss:20b | 3 | 12 | 6 | 0 | 34 | 0 |
+| gpt-oss:120b | 0 | 2 | 3 | 0 | 43 | 0 |
+| granite4.2:30b | 3 | 1 | 6 | 1 | 24 | 0 |
+| gemma4:e4b-it-qat | 0 | 0 | 7 | 0 | 27 | 2 |
+| richardyoung/frognano-4b-2609:latest | 0 | 4 | 15 | 1 | 21 | 1 |
+| qwen3-coder-next:latest | 2 | 2 | 12 | 0 | 13 | 0 |
 
 ## Best idea per model
 
+- **gemma4:26b-a4b-it-qat**: Implement a "1-for-2" swap strategy to create 1-item bins from 3-item bins, which facilitates emptying bins in the difficult 250-500 size instance.
+- **llama4:scout**: tuned MIN_BIN_SLACK=0.01, MAX_LOCAL_SEARCH_ITERATIONS=2000 on top of: edit: MIN_BIN_SLACK = 0.1 # threshold for considering a bin "full" / Current method: best-fit decreasing with …
 - **gpt-oss:20b**: Add a post‑processing local improvement that moves items from lightly loaded bins into fuller ones, reducing the bin count while staying well within the time limit.
+- **gpt-oss:120b**: Add a quick local improvement that empties the least‑filled bins by moving their items into other bins when possible, reducing the bin count without exceeding the time limit.
+- **granite4.2:30b**: tuned use_triples_prepack=False, triplet_tolerance=50, attempt_limit=10, swap_rounds_limit=50000 on top of: edit: use_triples_prepack = True # whether to try packing triples …
 - **gemma4:e4b-it-qat**: Implement First Fit Decreasing (FFD) by sorting items by size in decreasing order, which is known to perform much better than Next Fit.
+- **richardyoung/frognano-4b-2609:latest**: Fix the bug where `bins` is initialized as a list of lists but `load` is not initialized correctly before the loop, and ensure `bins` is properly structured with empty lists …
+- **qwen3-coder-next:latest**: Implement Best Fit Decreasing (BFD) heuristic with time-aware fallback to improve bin usage by sorting items in decreasing order and inserting each item into the bin where it fits …

@@ -1,0 +1,292 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T00:50:41",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 4.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.013307809779558175,
+ "improvement": 2.7777777788888893,
+ "llm_calls": 64,
+ "mean_llm_seconds": 4.1,
+ "attempts": 64,
+ "ok": 54,
+ "statuses": {
+  "ok": 54,
+  "invalid": 5,
+  "duplicate": 2,
+  "edit_error": 3
+ },
+ "sweeps": 19,
+ "sweep_variants": 220,
+ "improvements": 4,
+ "minutes_to_best": 3.26,
+ "answers_to_best": 53,
+ "fix_retries": 5,
+ "best_idea": "tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and increasing the smallest triang",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   0.78,
+   0.008516998255510434,
+   16
+  ],
+  [
+   1.34,
+   0.010779325917130394,
+   25
+  ],
+  [
+   1.74,
+   0.013307809774235053,
+   33
+  ],
+  [
+   3.26,
+   0.013307809779558175,
+   53
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.72,
+   "score": 0.013307809774235053,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the circle radius to 0.5, which spreads points further across the square and raises the minimum triangle area."
+  },
+  {
+   "minutes": 3.26,
+   "score": 0.012264477493258149,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and increasing the smallest triangle area."
+  },
+  {
+   "minutes": 3.26,
+   "score": 0.013307809779558175,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and increasing the smallest triangle area."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -8,14 +8,31 @@\n def construct(n=13):\n     \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n+    Points are placed on a slightly smaller circle (radius RADIUS) centred at\n+    (0.5,0.5) and shifted by a tiny tangential jitter EPS to avoid exact\n+    collinearity on the square edges.\n     \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    centre = (0.5, 0.5)\n+    pts = []\n+    for k in range(n):\n+        ang = 2 * math.pi * k / n\n+        # base circle coordinates\n+        cx = centre[0] + RADIUS * math.cos(ang)\n+        cy = centre[1] + RADIUS * math.sin(ang)\n+        # tangential jitter (perpendicular to radius)\n+        tx = EPS * math.sin(ang)\n+        ty = -EPS * math.cos(ang)\n+        x = cx + tx\n+        y = cy + ty\n+        # clamp to stay inside the unit square\n+        x = min(1.0, max(0.0, x))\n+        y = min(1.0, max(0.0, y))\n+        pts.append((x, y))\n+    return pts\n+\n+# parameters (swept)\n+RADIUS = 0.5          # radius of the circle (\u22640.5)\n+EPS = 1e-05             # tangential jitter magnitude\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    1.0,
+    0.49999
+   ],
+   [
+    0.9427326600583253,
+    0.7323527314616277
+   ],
+   [
+    0.7840406032042369,
+    0.9114862522993609
+   ],
+   [
+    0.5602782672164025,
+    0.9963532316822243
+   ],
+   [
+    0.32270690664115914,
+    0.9675116673915779
+   ],
+   [
+    0.1257512571410318,
+    0.8315688142278793
+   ],
+   [
+    0.01453148444361687,
+    0.6196675415619531
+   ],
+   [
+    0.014526698130331063,
+    0.3803518772743955
+   ],
+   [
+    0.12573799468786695,
+    0.16844615598708423
+   ],
+   [
+    0.3226882063163052,
+    0.03249542470616307
+   ],
+   [
+    0.5602584130389205,
+    0.0036443575841704602
+   ],
+   [
+    0.7840241435269185,
+    0.08850238640570418
+   ],
+   [
+    0.9427233655948846,
+    0.2676295594178593
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 3.7,
+ "p90_call_seconds": 6.8,
+ "prompt_tokens_per_s": 11457.0,
+ "gen_tokens_per_s": 182.9,
+ "mean_prompt_tokens": 3540,
+ "mean_gen_tokens": 686,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 43900,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 0.76,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 0.78,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 2.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 3.26,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 3.87,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -4,4 +4,64 @@
 
 # prefix_sum_histogram_single_thread
 
-No benchmark results have been committed yet; this page fills in as the runs come in.
+3 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+
+## Results
+
+**Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
+
+| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| qwen3-coder-next:latest | 51.7 GB | **21.7838** | ×2.38 | 87 | 66% | 60 | 137k | no progress |
+| gpt-oss:120b | 65.4 GB | **21.6923** | ×2.38 | 78 | 77% | 43 | 94k | no progress |
+| llama4:scout | 67.4 GB | **9.14229** | ×1.00 | 25 | 28% | 18 | 24k | no progress |
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "prefix_sum_histogram_single_thread: best score"
+    x-axis ["qwen3-coder-next", "gpt-oss:120b", "llama4:scout"]
+    y-axis "score" 0 --> 23.96
+    bar [21.78, 21.69, 9.142]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 208
+---
+xychart-beta horizontal
+    title "prefix_sum_histogram_single_thread: valid answers (%)"
+    x-axis ["qwen3-coder-next", "gpt-oss:120b", "llama4:scout"]
+    y-axis "% of answers" 0 --> 84.62
+    bar [65.52, 76.92, 28]
+```
+
+## Best score as the requests went by
+
+The best score after this many model requests (fix-ups included).
+
+| Model | after 25 | after 50 | after 75 | after 100 |
+|---|--:|--:|--:|--:|
+| qwen3-coder-next:latest | 20.3431 | 21.6219 | 21.7838 | 21.7838 |
+| gpt-oss:120b | 21.2853 | 21.6923 | 21.6923 | 21.6923 |
+| llama4:scout | 9.14229 | 9.14229 | 9.14229 | 9.14229 |
+
+## What the answers did
+
+| Model | compile error | duplicate | edit error | invalid | llm error | ok |
+|---|--:|--:|--:|--:|--:|--:|
+| qwen3-coder-next:latest | 2 | 13 | 2 | 13 | 0 | 57 |
+| gpt-oss:120b | 3 | 8 | 4 | 2 | 1 | 60 |
+| llama4:scout | 5 | 0 | 8 | 5 | 0 | 7 |
+
+## Best idea per model
+
+- **qwen3-coder-next:latest**: Replace the per-element `idx = (idx + 1) & ...` with a per-unroll-cycle counter (`c_idx` that increments once per 8 elements) to reduce redundant bit-masking and break …
+- **gpt-oss:120b**: Transpose the private sub‑histograms to [256][16] so that each hot bin’s counters lie in one cache line; then merge them with NEON vector adds, reducing scalar work and loop …
+- **llama4:scout**: edit: // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and / // hist[b] = number of i < n with (in[i] & 255) == b

@@ -1,0 +1,519 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "richardyoung/frognano-4b-2609:latest",
+ "variant": "no-think",
+ "model_size_gb": 3.5,
+ "model_params": "4.3B",
+ "started": "2026-12-05T22:10:17",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 99.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.500000001,
+ "improvement": 1.6777375183438956,
+ "llm_calls": 115,
+ "mean_llm_seconds": 50.6,
+ "attempts": 115,
+ "ok": 57,
+ "statuses": {
+  "ok": 57,
+  "invalid": 39,
+  "edit_error": 14,
+  "llm_error": 3,
+  "duplicate": 2
+ },
+ "sweeps": 27,
+ "sweep_variants": 263,
+ "improvements": 10,
+ "minutes_to_best": 91.09,
+ "answers_to_best": 109,
+ "fix_retries": 26,
+ "best_idea": "Revert to the proven 5x6 hex grid configuration that achieved 2.5, fix all coordinate generation to match the winning baseline exactly, use simple max_radii with proper wall/neighbor clamping, and add",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   2.16,
+   1.5238610389884317,
+   4
+  ],
+  [
+   2.16,
+   1.6040642515667702,
+   4
+  ],
+  [
+   16.87,
+   1.6040642515667705,
+   24
+  ],
+  [
+   26.77,
+   1.7555197047431985,
+   32
+  ],
+  [
+   30.81,
+   1.7969390843723436,
+   42
+  ],
+  [
+   32.88,
+   1.872395122921955,
+   48
+  ],
+  [
+   53.89,
+   2.305240934787446,
+   71
+  ],
+  [
+   53.89,
+   2.3154202052726607,
+   71
+  ],
+  [
+   63.89,
+   2.4999999999999996,
+   82
+  ],
+  [
+   91.09,
+   2.500000001,
+   109
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.16,
+   "score": 1.5238610389884317,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the heuristic grid spacing with a fixed hexagonal lattice offset parameter and a central radius scaling factor, exposing them as constants to sweep for optimal density and wall clearance."
+  },
+  {
+   "minutes": 2.16,
+   "score": 1.6040642515667702,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned ROW_SPACING_RATIO=0, CIRCULAR_SCALE=1 on top of: Replace the heuristic grid spacing with a fixed hexagonal lattice offset parameter and a central radius scaling factor, exposing them as constants to sweep for optimal density and wall clearance."
+  },
+  {
+   "minutes": 18.14,
+   "score": null,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "explore/rewrite/bold",
+   "status": "invalid",
+   "idea": "Replace the fixed grid with a dense hexagonal lattice initialized with proper sqrt(3)/2 staggering, then apply a simple local hill-climbing optimization over all 26 centers and radii to escape the grid limitations and approach the theoretical optimum."
+  },
+  {
+   "minutes": 26.77,
+   "score": 1.7555197047431985,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix hexagonal lattice coordinate generation to properly fit in unit square and calculate initial radii from mutual distances instead of just boundary, then validate all overlaps before returning to avoid crashes and overlap violations."
+  },
+  {
+   "minutes": 91.09,
+   "score": 2.500000001,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Revert to the proven 5x6 hex grid configuration that achieved 2.5, fix all coordinate generation to match the winning baseline exactly, use simple max_radii with proper wall/neighbor clamping, and add explicit negative radius filtering to prevent crashes."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,28 +7,87 @@\n import math\n \n # OMEGA-BLOCK-START\n+# Constants for hexagonal packing with optimization\n+COLS = 5\n+ROWS = 6\n+ROW_SHIFT_RATIO = 0.0\n+ROW_HEIGHT_SCALE = 1.2\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    import math\n+    \n+    # Generate hexagonal lattice positions - properly constrained to [0,1]\n+    DX = 1.0 / COLS\n+    DY = 1.0 / ROWS * ROW_HEIGHT_SCALE\n+    \n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    count = 0\n+    \n+    for r in range(ROWS):\n+        for c in range(COLS):\n+            if count >= n:\n+                break\n+            \n+            # Staggered row generation\n+            if r % 2 == 0:\n+                x = (c + 0.5) * DX\n+            else:\n+                x = (c + 0.5) * DX + ROW_SHIFT_RATIO * DX\n+            \n+            y = (r + 0.5) * DY\n+            \n+            # Clamp to bounds\n+            x = max(0.0, min(1.0, x))\n+            y = max(0.0, min(1.0, y))\n+            \n+            centers.append((x, y))\n+            count += 1\n+        \n+        if count >= n:\n+            break\n+    \n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n \n def max_radii(centers):\n     \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    n = len(centers)\n+    radii = []\n+    for i, (x, y) in enumerate(centers):\n+        # Wall limits\n+        r_wall = min(x, y, 1 - x, 1 - y)\n+        radii.append(r_wall)\n+\n+    # Iteratively adjust for overlaps\n+    changed = True\n+    max_iter = 1000\n+    iteration = 0\n+    while changed and iteration < max_iter:\n+        changed = False\n+        iteration += 1\n+        for a in range(n):\n+            for b in range(a + 1, n):\n+                d = math.hypot(centers[a][0] - centers[b][0], centers[a][1] - centers[b][1])\n+                if radii[a] + radii[b] > d + 1e-9:\n+                    # Reduce the smaller one to fit, or scale both if both equal\n+                    if radii[a] >= radii[b]:\n+                        target = d - radii[b]\n+                        radii[a] = min(radii[a], target)\n+                    else:\n+                        target = d - radii[a]\n+                        radii[b] = min(radii[b], target)\n+                    changed = True\n+\n+    # Final wall check to ensure no violation after adjustments\n+    for i in range(n):\n+        r = radii[i]\n+        if r <= 0:\n+            radii[i] = 1e-9\n+        if r > min(centers[i][0], centers[i][1], 1 - centers[i][0], 1 - centers[i][1]):\n+            radii[i] = min(centers[i][0], centers[i][1], 1 - centers[i][0], 1 - centers[i][1])\n+\n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0.3,
+    0.1,
+    0.1
+   ],
+   [
+    0.5,
+    0.1,
+    0.1
+   ],
+   [
+    0.7,
+    0.1,
+    0.1
+   ],
+   [
+    0.9,
+    0.1,
+    0.1
+   ],
+   [
+    0.1,
+    0.3,
+    0.1
+   ],
+   [
+    0.3,
+    0.3,
+    0.1
+   ],
+   [
+    0.5,
+    0.3,
+    0.1
+   ],
+   [
+    0.7,
+    0.3,
+    0.1
+   ],
+   [
+    0.9,
+    0.3,
+    0.1
+   ],
+   [
+    0.1,
+    0.5,
+    0.1
+   ],
+   [
+    0.3,
+    0.5,
+    0.1
+   ],
+   [
+    0.5,
+    0.5,
+    0.1
+   ],
+   [
+    0.7,
+    0.5,
+    0.1
+   ],
+   [
+    0.9,
+    0.5,
+    0.1
+   ],
+   [
+    0.1,
+    0.7,
+    0.1
+   ],
+   [
+    0.3,
+    0.7,
+    0.1
+   ],
+   [
+    0.5,
+    0.7,
+    0.1
+   ],
+   [
+    0.7,
+    0.7,
+    0.1
+   ],
+   [
+    0.9,
+    0.7,
+    0.1
+   ],
+   [
+    0.1,
+    0.9,
+    0.1
+   ],
+   [
+    0.3,
+    0.9,
+    0.1
+   ],
+   [
+    0.5,
+    0.9,
+    0.1
+   ],
+   [
+    0.7,
+    0.9,
+    0.1
+   ],
+   [
+    0.9,
+    0.9,
+    0.1
+   ],
+   [
+    0.1,
+    1.0,
+    0.0
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.9,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 1.3,
+ "median_call_seconds": 37.5,
+ "p90_call_seconds": 105.1,
+ "prompt_tokens_per_s": 542.5,
+ "gen_tokens_per_s": 49.2,
+ "mean_prompt_tokens": 6321,
+ "mean_gen_tokens": 1772,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 198506,
+ "cost_usd": 0,
+ "think_calls": 40,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 11.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.87,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 24.45,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 26.77,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 40.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 48.0,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 53.89,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 73.25,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 78.71,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 90.2,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

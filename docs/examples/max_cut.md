@@ -61,4 +61,161 @@ def cut(n, edges):
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **0.76745** (×1.50 the starting program's 0.51218), reached after 96 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right), drawn for the instance `g100`:
+
+![max_cut: the starting program's solution and the best one](../assets/examples/max_cut.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 0.51218 | start | initial program |
+| 1 | 0.75775 | edit | Replace the trivial alternating assignment with a greedy construction followed by a fast one‑flip local search, using adjacency lists and incremental gain updates, and repeat with random restarts until the time budget is exhausted. |
+| 2 | 0.75889 | edit | Add a single random perturbation (flip ~5% of nodes) after the initial hill‑climb and then run another hill‑climb, which often escapes local optima and improves the cut especially on the medium‑size graph. |
+| 3 | 0.76221 | edit | Increase the perturbation fraction from 5 % to a tunable value (default 0.1) to escape local optima more effectively, especially on the medium‑size graph. |
+| 4 | 0.76037 | edit | Reduce the safety margin from 0.9 to 0.95 of the time limit, allowing more restart iterations within the CPU budget and improving solution quality on the hardest graph. |
+| 5 | 0.76121 | edit | Increase perturbation fraction to flip more nodes (0.2) and reduce the time‑margin to 0.9 so more restarts can be performed, improving exploration especially on the medium graph. |
+| 6 | 0.76136 | edit | add optional weighted‑degree ordering for the greedy construction (controlled by a constant) and set default parameters to the best‑known values (PERTURB_FRACTION = 0.15, MARGIN = 0.95) to improve the weakest graph. |
+| 7 | 0.7631 | parameter sweep | tuned PERTURB_FRACTION=0.18, MARGIN=0.95, WEIGHTED_GREEDY=False on top of: add optional weighted‑degree ordering for the greedy construction (controlled by a constant) and set default parameters to the best‑known values (PERTURB_FRACTION = 0.15, MARGIN = … |
+| 8 | 0.76745 | rewrite | implement a simple tabu search that allows occasional worsening moves and uses incremental gain updates, giving the algorithm a way to escape local optima beyond random perturbations. |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -13,13 +13,108 @@
+ def cut(n, edges):
+     """Return a list of n values, side[i] in {0, 1} for node i.
+ 
+-    n: number of nodes (0..n-1); edges: list of (u, v, w) with 0 <= u < v < n, no
+-    duplicate pairs, integer weight 1 <= w <= 10. The cut weight is the sum of w over
+-    edges whose endpoints are on different sides; larger is better. The call has a CPU
+-    time limit of 2.0 s (time.process_time(); more than 1.5 x the limit makes the program
+-    invalid). Only the Python standard library may be used.
++    Uses a weighted‑degree greedy construction followed by a tabu‑search
++    local optimisation with incremental gain updates.
++    """
++    import random, time
+ 
+-    Current method: alternate the sides by node index (ignores the edges entirely).
+-    """
+-    return [i % 2 for i in range(n)]
++    # ----- parameters (sweepable) -----
++    TIME_LIMIT = 2.0                # total CPU seconds allowed
++    TABU_TENURE_FRAC = 0.12         # fraction of n used as tabu tenure
++    WEIGHTED_GREEDY = False         # order nodes by weighted degree in greedy build
++
++    start_time = time.process_time()
++
++    # ----- adjacency list -----
++    adj = [[] for _ in range(n)]
++    total_weight = 0
++    for u, v, w in edges:
++        adj[u].append((v, w))
++        adj[v].append((u, w))
++        total_weight += w
++
++    # ----- helper: evaluate cut and per‑node gains -----
++    def evaluate(side):
++        gain = [0] * n
++        cut_val = 0
++        for u in range(n):
++            su = side[u]
++            for v, w in adj[u]:
++                if u < v and su != side[v]:
++                    cut_val += w
++                if side[v] == su:
++                    gain[u] += w
++                else:
++                    gain[u] -= w
++        return cut_val, gain
++
++    # ----- greedy construction -----
++    order = list(range(n))
++    if WEIGHTED_GREEDY:
++        deg = [0] * n
++        for u in range(n):
++            deg[u] = sum(w for _, w in adj[u])
++        order.sort(key=lambda x: deg[x], reverse=True)
++    else:
++        random.shuffle(order)
++
++    side = [0] * n
++    placed = [False] * n
++    for u in order:
++        w0 = w1 = 0
++        for v, w in adj[u]:
++            if placed[v]:
++                if side[v] == 0:
++                    w1 += w
++                else:
++                    w0 += w
++        side[u] = 1 if w1 > w0 else 0
++        placed[u] = True
++
++    cut_val, gain = evaluate(side)
++
++    # ----- tabu search -----
++    best_cut = cut_val
++    best_side = side[:]
++
++    tabu_until = [0] * n
++    tenure = max(1, int(TABU_TENURE_FRAC * n))
++    iteration = 0
++
++    while time.process_time() - start_time < TIME_LIMIT:
++        # select best admissible move (allow worsening moves)
++        best_gain = -10**9
++        best_node = -1
++        for i in range(n):
++            g = gain[i]
++            if iteration >= tabu_until[i] or cut_val + g > best_cut:  # aspiration
++                if g > best_gain:
++                    best_gain = g
++                    best_node = i
++
++        if best_node == -1:  # no move found (should not happen)
++            break
++
++        # perform flip
++        i = best_node
++        side[i] ^= 1
++        cut_val += best_gain
++        # update gains of neighbours
++        for nb, w in adj[i]:
++            if side[nb] == side[i]:
++                gain[nb] += 2 * w
++            else:
++                gain[nb] -= 2 * w
++        gain[i] = -gain[i]
++
++        # update tabu status
++        tabu_until[i] = iteration + tenure
++        iteration += 1
++
++        # record best solution
++        if cut_val > best_cut:
++            best_cut = cut_val
++            best_side = side[:]
++
++    return best_side
+ # OMEGA-BLOCK-END
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_cut.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 0.76745 | ×1.50 | 96 | 11 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.76518 | ×1.49 | 69 | 8 |
+| llama4:scout | 67.4 GB | 0.76505 | ×1.49 | 91 | 9 |
+| qwen3-coder-next:latest | 51.7 GB | 0.74643 | ×1.46 | 42 | 7 |

@@ -1,0 +1,300 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "gpt-oss:120b",
+ "variant": "no-think",
+ "model_size_gb": 65.4,
+ "model_params": "116.8B",
+ "started": "2026-12-06T00:42:41",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 8.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 163.483,
+ "best_score": 419.638,
+ "improvement": 2.5668601628303858,
+ "llm_calls": 113,
+ "mean_llm_seconds": 3.5,
+ "attempts": 113,
+ "ok": 87,
+ "statuses": {
+  "invalid": 8,
+  "compile_error": 7,
+  "ok": 87,
+  "duplicate": 8,
+  "llm_error": 1,
+  "edit_error": 2
+ },
+ "sweeps": 28,
+ "sweep_variants": 401,
+ "improvements": 13,
+ "minutes_to_best": 7.06,
+ "answers_to_best": 106,
+ "fix_retries": 13,
+ "best_idea": "tuned PREFETCH_DISTANCE=851 on top of: Increase the prefetch distance to better hide memory latency and improve throughput.",
+ "progress": [
+  [
+   0.0,
+   163.483,
+   0
+  ],
+  [
+   0.22,
+   163.887,
+   4
+  ],
+  [
+   0.39,
+   403.349,
+   8
+  ],
+  [
+   1.56,
+   413.571,
+   32
+  ],
+  [
+   2.71,
+   414.199,
+   44
+  ],
+  [
+   3.25,
+   414.257,
+   55
+  ],
+  [
+   4.03,
+   415.653,
+   64
+  ],
+  [
+   4.03,
+   416.608,
+   64
+  ],
+  [
+   5.07,
+   416.632,
+   77
+  ],
+  [
+   5.17,
+   416.869,
+   78
+  ],
+  [
+   5.28,
+   418.244,
+   80
+  ],
+  [
+   5.82,
+   418.345,
+   92
+  ],
+  [
+   6.29,
+   419.119,
+   98
+  ],
+  [
+   7.06,
+   419.638,
+   106
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 163.483,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.07,
+   "score": null,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/bold",
+   "status": "invalid",
+   "idea": "replace std::strtod with std::from_chars for each line to avoid locale handling and function call overhead, improving parsing speed while preserving exact rounding."
+  },
+  {
+   "minutes": 0.39,
+   "score": 403.349,
+   "model": "gpt-oss:120b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Add error checking for std::from_chars and fall back to std::strtod when parsing fails, ensuring all edge cases are handled correctly."
+  },
+  {
+   "minutes": 2.13,
+   "score": 412.261,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Remove the manual newline scan and let `std::from_chars` stop at the newline, advancing the pointer using the returned position; this eliminates per\u2011character scanning and speeds up the loop."
+  },
+  {
+   "minutes": 3.07,
+   "score": 412.914,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Add a prefetch of upcoming input bytes inside the parsing loop, exposing the distance as a tunable constant, to hide memory latency and improve throughput."
+  },
+  {
+   "minutes": 3.07,
+   "score": 413.223,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned PREFETCH_DISTANCE=799 on top of: Add a prefetch of upcoming input bytes inside the parsing loop, exposing the distance as a tunable constant, to hide memory latency and improve throughput."
+  },
+  {
+   "minutes": 5.52,
+   "score": 416.786,
+   "model": "gpt-oss:120b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Use a moving output pointer and advance past the newline unconditionally to eliminate the index variable and branch, letting the compiler keep pointers in registers for higher throughput."
+  },
+  {
+   "minutes": 7.06,
+   "score": 415.13,
+   "model": "gpt-oss:120b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the prefetch distance to better hide memory latency and improve throughput."
+  },
+  {
+   "minutes": 7.06,
+   "score": 419.638,
+   "model": "gpt-oss:120b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned PREFETCH_DISTANCE=851 on top of: Increase the prefetch distance to better hide memory latency and improve throughput."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -30,16 +30,26 @@\n // optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n // spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n // bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+#include <charconv>\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n-    size_t count = 0;\n+    double* outp = out;\n+    constexpr size_t PREFETCH_DISTANCE = 851;\n     while (p < end) {\n-        char* next;\n-        out[count++] = std::strtod(p, &next);\n-        p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        __builtin_prefetch(p + PREFETCH_DISTANCE, 0, 1);\n+        // try fast parsing with from_chars; it stops at the first non\u2011numeric char (the '\\n')\n+        auto [ptr, ec] = std::from_chars(p, end, *outp);\n+        if (ec != std::errc()) {\n+            // fallback to std::strtod for cases from_chars cannot handle\n+            char* dummy;\n+            *outp = std::strtod(p, &dummy);\n+            ptr = dummy;\n+        }\n+        ++outp;\n+        // ptr points to the newline; advance past it unconditionally\n+        p = ptr + 1;\n     }\n-    return count;\n+    return static_cast<size_t>(outp - out);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 64.5,
+ "model_gpu_memory_gb": 64.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 3.0,
+ "p90_call_seconds": 5.9,
+ "prompt_tokens_per_s": 18127.0,
+ "gen_tokens_per_s": 179.1,
+ "mean_prompt_tokens": 7056,
+ "mean_gen_tokens": 545,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 61542,
+ "cost_usd": 0,
+ "think_calls": 11,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 1.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 1.56,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 3.46,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.03,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 6.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.29,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

@@ -96,4 +96,76 @@ def predict(params, x1, x2, x3):
 
 ## Benchmark results
 
-This example has not been benchmarked yet. See [Benchmarking models](../benchmarking.md) for how to run it.
+The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **0.99781** (×3.19 the starting program's 0.31284), reached after 22 model requests (budget: 100 answers plus fix-ups).
+
+What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+
+![symbolic_regression: the starting program's solution and the best one](../assets/examples/symbolic_regression.svg)
+
+### How it got there
+
+The best program's ancestry, from the starting program on. "Edit" and "rewrite" are the model's changes; a parameter sweep is the engine trying values for the constants the model exposed.
+
+| Step | Score | Kind | Idea |
+|--:|--:|---|---|
+| 0 | 0.31284 | start | initial program |
+| 1 | 0.37836 | edit | Expand the basis to include quadratic, interaction, and sinusoidal terms which capture the underlying nonlinear formula, then fit linear coefficients on this richer set. |
+| 2 | 0.9978 | edit | Add interaction terms between sine of one variable and another variable to capture possible nonlinear coupling, improving extrapolation performance. |
+| 3 | 0.99781 | edit | Add sine‑variable interaction terms for x3 to capture remaining nonlinear coupling and improve extrapolation accuracy. |
+| 4 | 0.99781 | edit | Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability and overall R². |
+| 5 | 0.99781 | parameter sweep | tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability and overall R². |
+
+### The best program
+
+What changed compared with the starting program:
+
+```diff
+--- initial
++++ best
+@@ -33,9 +33,24 @@
+ 
+ 
+ # OMEGA-BLOCK-START
++RIDGE = 0.0001
++
+ def basis(x1, x2, x3):
+-    """Basis functions of the model; the prediction is a weighted sum of them."""
+-    return [1.0, x1, x2, x3]
++    """Basis functions including constants, linear, quadratic, interactions, sin terms and sine‑variable couplings."""
++    return [
++        1.0,
++        x1, x2, x3,
++        x1*x1, x2*x2, x3*x3,
++        x1*x2, x1*x3, x2*x3,
++        math.sin(x1), math.sin(x2), math.sin(x3),
++        math.cos(x1), math.cos(x2), math.cos(x3),
++        # sine‑variable interaction terms
++        math.sin(x1) * x2,
++        math.sin(x2) * x1,
++        # additional sine‑variable interaction terms for x3
++        math.sin(x3) * x1,
++        math.sin(x3) * x2,
++    ]
+ 
+ 
+ def fit(rows):
+@@ -51,7 +66,7 @@
+     Current method: linear regression on the raw inputs.
+     """
+     cols = list(zip(*[basis(x1, x2, x3) for x1, x2, x3, _ in rows]))
+-    return least_squares([list(c) for c in cols], [y for *_, y in rows])
++    return least_squares([list(c) for c in cols], [y for *_, y in rows], ridge=RIDGE)
+ 
+ 
+ def predict(params, x1, x2, x3):
+```
+
+### All models
+
+One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbolic_regression.md) page has more detail and the progress over the answers.
+
+| Model | Size | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 0.99781 | ×3.19 | 22 | 4 |
+| qwen3-coder-next:latest | 51.7 GB | 0.97633 | ×3.12 | 59 | 11 |
+| llama4:scout | 67.4 GB | 0.38215 | ×1.22 | 16 | 5 |

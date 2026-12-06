@@ -1,0 +1,230 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "llama4:scout",
+ "variant": "no-think",
+ "model_size_gb": 67.4,
+ "model_params": "108.6B",
+ "started": "2026-12-05T22:26:07",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 23.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.545932,
+ "best_score": 703.535,
+ "improvement": 1288.686136734978,
+ "llm_calls": 80,
+ "mean_llm_seconds": 11.4,
+ "attempts": 80,
+ "ok": 26,
+ "statuses": {
+  "invalid": 21,
+  "duplicate": 2,
+  "ok": 26,
+  "edit_error": 12,
+  "compile_error": 19
+ },
+ "sweeps": 14,
+ "sweep_variants": 184,
+ "improvements": 6,
+ "minutes_to_best": 22.25,
+ "answers_to_best": 78,
+ "fix_retries": 27,
+ "best_idea": "edit: constexpr int NUM_THREADS    = 16; / constexpr int BLOCK_KSIZE   = 32;",
+ "progress": [
+  [
+   0.0,
+   0.545932,
+   0
+  ],
+  [
+   2.71,
+   5.09189,
+   6
+  ],
+  [
+   3.76,
+   469.131,
+   10
+  ],
+  [
+   8.2,
+   483.692,
+   24
+  ],
+  [
+   16.11,
+   566.021,
+   47
+  ],
+  [
+   16.42,
+   698.205,
+   50
+  ],
+  [
+   22.25,
+   703.535,
+   78
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.545932,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.43,
+   "score": 0.482593,
+   "model": "llama4:scout",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Apply cache blocking and loop ordering with NEON vectorization to improve locality and reduce memory access latency."
+  },
+  {
+   "minutes": 5.43,
+   "score": 0.569439,
+   "model": "llama4:scout",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=64 on top of: Apply cache blocking and loop ordering with NEON vectorization to improve locality and reduce memory access latency."
+  },
+  {
+   "minutes": 6.23,
+   "score": null,
+   "model": "llama4:scout",
+   "mode": "exploit/diff/bold",
+   "status": "compile_error",
+   "idea": "edit: constexpr int NUM_THREADS = 10; / std::fill(C, C + (size_t)n * n, 0.0f); // Zero C before computation"
+  },
+  {
+   "minutes": 8.2,
+   "score": 483.692,
+   "model": "llama4:scout",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the compile error by correctly capturing variables in the lambda function."
+  },
+  {
+   "minutes": 16.42,
+   "score": 474.297,
+   "model": "llama4:scout",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Expose block size and number of threads as named constants to optimize their values for better performance."
+  },
+  {
+   "minutes": 16.42,
+   "score": 698.205,
+   "model": "llama4:scout",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK_KSIZE=32, NUM_THREADS=16, BLOCK_JNORM=2 on top of: Expose block size and number of threads as named constants to optimize their values for better performance."
+  },
+  {
+   "minutes": 22.25,
+   "score": 703.535,
+   "model": "llama4:scout",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "edit: constexpr int NUM_THREADS = 16; / constexpr int BLOCK_KSIZE = 32;"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,40 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+constexpr int NUM_THREADS    = 16;\n+constexpr int BLOCK_KSIZE   = 32;\n+constexpr int BLOCK_JNORM   = 2;\n+constexpr int BLOCK_ISIZE   = 1;\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+    int blockSize = (n + NUM_THREADS - 1) / NUM_THREADS;\n+    std::vector<std::thread> threads;\n+    for (int i = 0; i < NUM_THREADS; ++i) {\n+        int start = i * blockSize;\n+        int end = std::min((i + 1) * blockSize, n);\n+        threads.emplace_back([&, A, B, C, start, end, n]() {\n+            for (int ii = start; ii < end; ii += BLOCK_ISIZE) {\n+                for (int k = 0; k < n; ++k) {\n+                    float a = A[ii * n + k];\n+#if defined(__ARM_NEON)\n+                    float32x4_t a_vec = vdupq_n_f32(a);\n+                    for (int j = 0; j < n; j += BLOCK_JNORM) {\n+                        float32x4_t b_vec = vld1q_f32(B + k * n + j);\n+                        float32x4_t c_vec = vld1q_f32(C + ii * n + j);\n+                        c_vec = vfmaq_f32(c_vec, a_vec, b_vec);\n+                        vst1q_f32(C + ii * n + j, c_vec);\n+                    }\n+#else\n+                    for (int j = 0; j < n; ++j) {\n+                        C[ii * n + j] += a * B[k * n + j];\n+                    }\n+#endif\n+                }\n+            }\n+        });\n+    }\n+    for (auto& thread : threads) thread.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 66.8,
+ "model_gpu_memory_gb": 66.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 10.2,
+ "p90_call_seconds": 17.4,
+ "prompt_tokens_per_s": 4903.6,
+ "gen_tokens_per_s": 91.5,
+ "mean_prompt_tokens": 4616,
+ "mean_gen_tokens": 936,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 74854,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 14.67,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 16.11,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 20.18,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.31,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 22.25,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}
