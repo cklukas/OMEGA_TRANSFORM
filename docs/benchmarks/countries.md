@@ -8,5 +8,5 @@ Each country is represented by its best model in the [overall ranking](../benchm
 
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gpt-oss:120b | – | OpenAI | **98%** | – | 2 |
-| 2 | China | qwen3-coder-next:latest | – | Alibaba (Qwen) | **72%** | −27% | 1 |
+| 1 | USA | gpt-oss:120b | 2025-08-04 | OpenAI | **98%** | – | 2 |
+| 2 | China | qwen3-coder-next:latest | 2026-01-30 | Alibaba (Qwen) | **72%** | −27% | 1 |

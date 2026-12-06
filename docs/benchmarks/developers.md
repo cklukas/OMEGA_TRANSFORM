@@ -34,6 +34,16 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| OpenAI | 1 | gpt-oss:120b | – | **98%** | 98% | 98% |
-| Alibaba (Qwen) | 1 | qwen3-coder-next:latest | – | **72%** | 72% | 72% |
-| Meta | 1 | llama4:scout | – | **52%** | 52% | 52% |
+| OpenAI | 1 | gpt-oss:120b | 2025-08-04 | **98%** | 98% | 98% |
+| Alibaba (Qwen) | 1 | qwen3-coder-next:latest | 2026-01-30 | **72%** | 72% | 72% |
+| Meta | 1 | llama4:scout | 2025-04-02 | **52%** | 52% | 52% |
+
+### Progress over time
+
+Each developer's ranked models by release date (the original publication on Hugging Face, or OpenRouter's listing date), with the share of the better of their two modes. Models are compared only within a size class (total parameters, under 15B, 15B and up), so that a newer but smaller model does not read as a step back; mixture-of-experts models use only part of their parameters per token. Variants of one release share its date. A chart is drawn where a developer has three or more release dates in one size class.
+
+| Developer | Size class | Released | Model | Parameters | Share |
+|---|---|---|---|--:|--:|
+| Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 72% |
+| Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 52% |
+| OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 98% |

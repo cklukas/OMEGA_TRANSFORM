@@ -85,6 +85,13 @@
    "source": "openrouter",
    "params_b": 31.0
   },
+  "gpt-oss:120b": {
+   "repo": "openai/gpt-oss-120b",
+   "released": "2025-08-04",
+   "source": "huggingface",
+   "params_b": 116.8,
+   "params_note": "from the Hugging Face repository's weights (not installed on this machine)"
+  },
   "gpt-oss:20b": {
    "repo": "openai/gpt-oss-20b",
    "released": "2025-08-04",
@@ -122,6 +129,13 @@
    "source": "huggingface",
    "params_b": 1.7,
    "note": "Ollama library build: MLX, NVFP4 (Apple Silicon only), see docs/model-notes.md"
+  },
+  "llama4:scout": {
+   "repo": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+   "released": "2025-04-02",
+   "source": "huggingface",
+   "params_b": 108.6,
+   "params_note": "from the Hugging Face repository's weights (not installed on this machine)"
   },
   "llm-jp-4-8b-omega:q4_k_m": {
    "repo": "llm-jp/llm-jp-4-8b-thinking",
@@ -190,6 +204,13 @@
    "released": "2024-09-17",
    "source": "huggingface",
    "params_b": 7.6
+  },
+  "qwen3-coder-next:latest": {
+   "repo": "Qwen/Qwen3-Coder-Next",
+   "released": "2026-01-30",
+   "source": "huggingface",
+   "params_b": 79.7,
+   "params_note": "from the Hugging Face repository's weights (not installed on this machine)"
   },
   "qwen3-coder:30b": {
    "repo": "Qwen/Qwen3-Coder-30B-A3B-Instruct",

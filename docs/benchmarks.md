@@ -29,9 +29,9 @@ Per example, each run's gain over the starting program is divided by the best me
 
 | # | Model | Size | Released | Score | Gain (geo. mean) | Best on | Runs |
 |--:|---|--:|---|--:|--:|--:|--:|
-| 1 | gpt-oss:120b | 65.4 GB | – | **98%** | ×4.89 | 11 of 15 | 15 |
-| 2 | qwen3-coder-next:latest | 51.7 GB | – | **72%** | ×3.79 | 1 of 15 | 15 |
-| 3 | llama4:scout | 67.4 GB | – | **52%** | ×3.40 | 0 of 15 | 15 |
+| 1 | gpt-oss:120b | 65.4 GB | 2025-08-04 | **98%** | ×4.89 | 11 of 15 | 15 |
+| 2 | qwen3-coder-next:latest | 51.7 GB | 2026-01-30 | **72%** | ×3.79 | 1 of 15 | 15 |
+| 3 | llama4:scout | 67.4 GB | 2025-04-02 | **52%** | ×3.40 | 0 of 15 | 15 |
 | – | gemma4:26b-a4b-it-qat | 15.6 GB | 2026-03-11 | **99%** | ×1.38 | 1 of 3 | 3 |
 | – | gpt-oss:20b | 13.8 GB | 2025-08-04 | **89%** | ×1.56 | 1 of 4 | 4 |
 | – | granite4.2:30b | 17.7 GB | 2026-08-07 | **83%** | ×1.50 | 0 of 5 | 5 |
