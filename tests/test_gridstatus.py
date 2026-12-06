@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from omega_transform import grid as G
 from omega_transform import gridstatus as S
 from omega_transform import hosts as H
 from omega_transform.bench import RESULT_SCHEMA
@@ -94,6 +95,57 @@ gpu_gb = 96
         # free hosts come first in the host line
         hosts_line = next(line for line in lines if line.startswith("Hosts"))
         self.assertLess(hosts_line.index("mac"), hosts_line.index("g4"))
+
+
+
+class DispatcherHealthTest(unittest.TestCase):
+    """The hosts work on without the dispatcher, so their progress alone looks healthy
+    when it has died or hangs; the status must say so (2026-12-06: 4.5 h unnoticed)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        env = mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.tmp / "state")})
+        env.start()
+        self.addCleanup(env.stop)
+        G.save_state({"x": 1})
+        self.now = G.state_path().stat().st_mtime
+
+    def test_no_dispatcher_is_an_alarm_unless_the_grid_is_finished(self):
+        line, alarm = S.dispatcher_health(self.now + 60, finished=False)
+        self.assertTrue(line.startswith("NOT RUNNING"))
+        self.assertIn("NOT RUNNING", alarm)
+        self.assertIsNone(S.dispatcher_health(self.now, finished=True)[1])
+
+    def test_a_dead_pid_in_the_lock_file_is_not_a_dispatcher(self):
+        (G.grid_dir() / "grid.lock").write_text("999999999")
+        self.assertIsNone(G.dispatcher_pid())
+        (G.grid_dir() / "grid.lock").write_text(str(os.getpid()))  # alive, but not one
+        self.assertIsNone(G.dispatcher_pid())
+
+    def test_a_dispatcher_without_a_pass_for_long_is_an_alarm_naming_its_wait(self):
+        hung = [("04:36:23", "/Users/x/.local/bin/colab sessions")]
+        with mock.patch.object(G, "dispatcher_pid", return_value=42), \
+                mock.patch.object(S, "dispatcher_children", return_value=hung):
+            line, alarm = S.dispatcher_health(self.now + 60, finished=False)
+            self.assertIsNone(alarm)
+            self.assertNotIn("waiting", line)
+            line, alarm = S.dispatcher_health(self.now + 15 * 60, finished=False)
+            self.assertIsNone(alarm)
+            self.assertIn("waiting 04:36:23 on: /Users/x/.local/bin/colab sessions", line)
+            line, alarm = S.dispatcher_health(self.now + 4.5 * 3600, finished=False)
+        self.assertIn("NO PASS FOR 4.5 h", alarm)
+        self.assertIn("colab sessions", alarm)
+
+    def test_children_skip_the_expected_ones_and_sort_longest_first(self):
+        ps = ("  42 20:03:12 caffeinate -i -w 42\n"
+              "  42 07:09:34 bash scripts/remote-bench.sh --job j\n"
+              "  42    01:05 colab new -s a\n"
+              "  42 1-02:00:00 colab sessions\n"
+              "  43 9-00:00:00 other\n")
+        with mock.patch.object(S.subprocess, "run",
+                               return_value=mock.Mock(stdout=ps, returncode=0)):
+            self.assertEqual(S.dispatcher_children(42),
+                             [("1-02:00:00", "colab sessions"), ("01:05", "colab new -s a")])
 
 
 if __name__ == "__main__":

@@ -863,6 +863,31 @@ def cleanup(state: dict, hosts: dict[str, H.Host], log=print) -> None:
 LOCK_BYTE = 1 << 20
 
 
+def dispatcher_pid() -> int | None:
+    """The pid of the running `omega grid run`, or None when none runs. The lock file
+    keeps the pid of the last dispatcher after it ends, so the process is checked too."""
+    try:
+        with open(grid_dir() / "grid.lock", encoding="utf-8", errors="replace") as f:
+            pid = int(f.read(32).strip() or 0)
+    except (OSError, ValueError):
+        return None
+    if pid <= 0:
+        return None
+    if os.name == "nt":
+        p = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True,
+                           text=True, timeout=30)
+        return pid if str(pid) in p.stdout else None
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return None
+    except PermissionError:
+        pass
+    p = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True,
+                       text=True, timeout=30)
+    return pid if "grid" in p.stdout and "run" in p.stdout else None  # not a reused pid
+
+
 def lock_dispatcher():
     """Hold the dispatcher lock for the life of the process, or raise: two dispatchers
     would start the same jobs and rented hosts twice. The lock is the operating system's

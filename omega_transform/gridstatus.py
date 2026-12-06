@@ -173,6 +173,70 @@ def short(model: str) -> str:
 
 # ---------------------------------------------------------------- the report
 
+#: minutes without a finished dispatcher pass before the status warns, and alarms
+STALL_WARN_MINUTES = 10.0
+STALL_ALARM_MINUTES = 20.0
+#: the dispatcher's own long-lived children, not signs of a stall
+_EXPECTED_CHILDREN = ("caffeinate", "remote-bench.sh")
+
+
+def dispatcher_children(pid: int) -> list[tuple[str, str]]:
+    """(elapsed, command) of what the dispatcher waits on now, longest first; empty
+    where ``ps`` is not available."""
+    try:
+        p = subprocess.run(["ps", "-A", "-o", "ppid=,etime=,command="], capture_output=True,
+                           text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    kids = []
+    for line in p.stdout.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) == 3 and parts[0] == str(pid) and \
+                not any(x in parts[2] for x in _EXPECTED_CHILDREN):
+            kids.append((parts[1], parts[2]))
+
+    def secs(etime: str) -> int:
+        days, _, rest = etime.rpartition("-")
+        n = 0
+        for x in rest.split(":"):
+            n = n * 60 + int(x or 0)
+        return n + int(days or 0) * 86400
+    return sorted(kids, key=lambda k: -secs(k[0]))
+
+
+def dispatcher_health(now: float, finished: bool) -> tuple[str, str | None]:
+    """The status's dispatcher line, and an alarm for the top of the status (or None).
+
+    The dispatcher is the only thing that collects results, starts jobs and stops rented
+    hosts; the hosts go on working without it, so their progress alone looks healthy
+    when it has died or hangs (a `colab sessions` call hung 4.5 h on 2026-12-06,
+    unnoticed). Every pass ends by saving the grid state: its age is the last pass."""
+    try:
+        age = (now - G.state_path().stat().st_mtime) / 60
+        last = time.strftime("%H:%M", time.localtime(now - age * 60))
+        since = f"last pass {last} ({fmt_dur(age)} ago)"
+    except OSError:
+        age, since = None, "no pass recorded"
+    pid = G.dispatcher_pid()
+    if pid is None:
+        if finished:
+            return f"not running (nothing left to do) · {since}", None
+        return (f"NOT RUNNING · {since}",
+                "THE DISPATCHER IS NOT RUNNING: nothing is collected, no job starts and no "
+                "rented host is stopped. Start `omega grid run`.")
+    line = f"pid {pid} · {since}"
+    if age is None or age < STALL_WARN_MINUTES:
+        return line, None
+    kids = dispatcher_children(pid)
+    if kids:
+        line += f" · waiting {kids[0][0]} on: {clip(kids[0][1], 60)}"
+    if age < STALL_ALARM_MINUTES:
+        return line, None
+    return line, (f"THE DISPATCHER HAS MADE NO PASS FOR {fmt_dur(age)}: it may hang; "
+                  "nothing is collected and no rented host is stopped meanwhile"
+                  + (f". It waits on: {clip(kids[0][1], 70)} (for {kids[0][0]})" if kids else ""))
+
+
 def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
            now: float | None = None, colour: bool = False, all_models: bool = False) -> str:
     from . import spending
@@ -354,6 +418,11 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
     if paces:
         out.append(f"{st.bold('Per run')}   " + " · ".join(paces))
     out.append(f"{st.bold('Hosts')}     " + " · ".join(f"{n} {v}" for n, v in host_state.items()))
+    disp, alarm = dispatcher_health(now, finished=not left and not running)
+    out.append(f"{st.bold('Dispatcher')} " + (st.red(disp) if alarm else
+                                             st.yellow(disp) if "waiting" in disp else disp))
+    if alarm:
+        out[2:2] = [st.red(st.bold("!!! " + alarm)), ""]
     guards = f"a job without activity for {policy.hang_minutes:g} min is ended"
     if any(h.backend == "colab" for h in rented):
         guards += (f" · Colab runtimes release themselves after {policy.orphan_minutes:g} min "
@@ -385,7 +454,8 @@ def watch(every_seconds: float, live: bool, all_models: bool = False) -> int:
         while True:
             text = report(G.load_state(), {n: h for n, h in H.load_hosts().items()}, live=live,
                           colour=use_colour(), all_models=all_models)
-            sys.stdout.write("\033[2J\033[H" + text + f"\n\n(refreshing every "
+            bell = "\a" if "!!! " in text else ""  # an alarm also rings, every refresh
+            sys.stdout.write(bell + "\033[2J\033[H" + text + f"\n\n(refreshing every "
                              f"{every_seconds:g} s; Ctrl-C to quit)\n")
             sys.stdout.flush()
             time.sleep(every_seconds)
