@@ -29,6 +29,7 @@ class FakeWorld:
         self.done_code: dict[str, str] = {}
         self.idle: dict[str, float] = {}  # seconds without activity, per job
         self.killed: list[str] = []
+        self.done_given: dict[str, dict] = {}  # per job: the stand-ins for done runs
 
     def probe(self, host):
         p = self.probes.get(host.name, RuntimeError("no answer"))
@@ -36,9 +37,10 @@ class FakeWorld:
             raise H.HostError(str(p))
         return p
 
-    def start_job(self, host, job, models, examples, args, log=print, sizes=None):
+    def start_job(self, host, job, models, examples, args, log=print, sizes=None, done=None):
         self.jobs[job] = "running"
         self.started.append((host.name, list(models)))
+        self.done_given[job] = dict(done or {})
 
     def job_state(self, host, job):
         return self.jobs.get(job, "lost")
@@ -337,6 +339,28 @@ gpu_gb = 96
         self.assertEqual(sorted(w.ups), ["g4", "l4"])  # asked at once
         self.assertIn(("l4", ["mid"]), w.started)    # the cheaper one came up: it runs mid
         self.assertEqual(w.downs, ["g4"])             # nothing left for the other: stopped
+
+    def test_a_job_of_several_models_skips_the_runs_already_done(self):
+        # A job runs all its models on the union of what they lack: "mid" lacks only
+        # y, "big" lacks x and y. The job gets a stand-in for mid on x, so that run is
+        # not repeated (2026-12-06: devstral ran 5 done examples again on the G4).
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["mid", "big"]
+        self.state["sizes"] = {"mid": 30.0, "big": 65.0}
+        (self.results / "r-mid-x.json").write_text(json.dumps({
+            "schema": RESULT_SCHEMA, "model": "mid", "example": "x", "variant": "no-think",
+            "answers_budget": 10, "llm_calls": 5}))
+        self.dispatcher().tick()
+        self.assertIn(("g4", ["mid", "big"]), w.started)
+        job = self.job_of("big")
+        self.assertEqual(self.state["jobs"][job]["examples"], ["examples/x", "examples/y"])
+        self.assertEqual(list(w.done_given[job]), ["r-mid-x.json"])
+        marker = json.loads(w.done_given[job]["r-mid-x.json"])
+        self.assertEqual((marker["model"], marker["example"], marker["variant"]),
+                         ("mid", "x", "no-think"))
+        self.assertNotIn("schema", marker)  # never counted as a result
 
     def test_an_unavailable_host_is_asked_again_later(self):
         w = self.world

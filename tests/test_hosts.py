@@ -319,3 +319,52 @@ class ParallelTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DoneMarkerTest(HostTestCase):
+    """Stand-ins for runs already done (grid.done_markers): a job skips them, and they
+    never come back as results."""
+
+    MARKER = ('{"%s": true, "example": "x", "model": "m", "variant": "no-think", '
+              '"llm_calls": 1}' % hosts.DONE_MARKER)
+
+    def local_host(self):
+        cfg = self.tmp / "local.toml"
+        cfg.write_text(f'[hosts.here]\nbackend = "local"\n[hosts.here.local]\n'
+                       f'work_dir = "{(self.tmp / "work").as_posix()}"\n')
+        return hosts.load_hosts(cfg)["here"]
+
+    def test_a_local_job_finds_them_and_skips_those_runs(self):
+        from omega_transform.bench import finished_runs
+        h = self.local_host()
+        with mock.patch.object(hosts.subprocess, "Popen") as popen:
+            hosts.start_job(h, "j1", ["m"], ["examples/x"], [], log=lambda s: None,
+                            done={"r-m-x.json": self.MARKER})
+        popen.assert_called_once()
+        results = Path(h.out_dir("j1")) / "results"
+        self.assertEqual(finished_runs(results), {("x", "m", "no-think")})
+        # a real result of the job comes back, the stand-in does not
+        (results / "new.json").write_text('{"schema": 6, "example": "y", "model": "m"}')
+        dest, keep = self.tmp / "dest", self.tmp / "keep"
+        self.assertEqual(hosts.sync(h, "j1", dest, keep, log=lambda s: None), ["new.json"])
+        self.assertFalse((dest / "r-m-x.json").exists())
+
+    def test_a_remote_job_script_writes_them_first(self):
+        scripts = []
+        with mock.patch.object(hosts, "run", lambda host, script, **k: scripts.append(script)
+                               or subprocess.CompletedProcess([], 0, "", "")):
+            hosts.start_job(hosts.load_host("lab"), "j1", ["m"], ["examples/x"], [],
+                            log=lambda s: None, done={"r-m-x.json": self.MARKER})
+        script = scripts[0]
+        self.assertLess(script.index("/results/r-m-x.json"), script.index("remote-bench.sh"))
+        # the part before the job starts, run here with the output folder moved to tmp
+        out = hosts.load_host("lab").out_dir("j1")
+        head = script[:script.index("\ncd ")].replace(out, (self.tmp / "out").as_posix())
+        subprocess.run(["bash", "-c", head], check=True)
+        self.assertEqual((self.tmp / "out" / "results" / "r-m-x.json").read_text().strip(),
+                         self.MARKER)
+
+    def test_odd_file_names_are_refused(self):
+        with self.assertRaises(hosts.HostError):
+            hosts.start_job(hosts.load_host("lab"), "j1", ["m"], ["examples/x"], [],
+                            log=lambda s: None, done={"../x.json; rm -rf /": "{}"})

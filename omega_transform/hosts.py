@@ -26,6 +26,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shlex
 import signal
 import shutil
@@ -647,11 +648,22 @@ def probe(host: Host) -> dict:
 DISK_RESERVE_GB = 25.0
 
 
+#: Key of a stand-in for a run that is already done (``grid.done_markers``).
+DONE_MARKER = "omega_done_marker"
+
+
 def start_job(host: Host, job: str, models: list[str], examples: list[str],
-              bench_args: list[str], log=print, sizes: dict[str, float] | None = None) -> None:
+              bench_args: list[str], log=print, sizes: dict[str, float] | None = None,
+              done: dict[str, str] | None = None) -> None:
     """Start a job (the models on the examples, ``scripts/remote-bench``) on the host,
-    detached: it survives this connection and, on Windows, sign-outs."""
+    detached: it survives this connection and, on Windows, sign-outs. ``done``
+    ({file name: JSON}) goes into the job's results folder first: stand-ins for the
+    runs already done, which the job then skips."""
     out = host.out_dir(job)
+    done = done or {}
+    for name in done:
+        if not re.fullmatch(r"[A-Za-z0-9._:-]+\.json", name):
+            raise HostError(f"unexpected result file name: {name!r}")
     spec = {"models": models, "examples": examples, "args": bench_args, "label": host.label,
             "path_prepend": host.options.get("path_prepend") or [],
             "env": host.options.get("env") or {}, "python": host.python,
@@ -665,6 +677,9 @@ def start_job(host: Host, job: str, models: list[str], examples: list[str],
     if host.backend == "local":
         Path(out).mkdir(parents=True, exist_ok=True)
         (Path(out) / "job.json").write_text(spec_json, encoding="utf-8")
+        (Path(out) / "results").mkdir(exist_ok=True)
+        for name, data in done.items():
+            (Path(out) / "results" / name).write_text(data, encoding="utf-8")
         log_file = open(Path(out) / "remote-bench.log", "ab")
         env = {**os.environ, **spec["env"], "OMEGA_REMOTE_OUT": out,
                "OMEGA_HOST_LABEL": host.label, "PYTHON": host.python}
@@ -673,13 +688,19 @@ def start_job(host: Host, job: str, models: list[str], examples: list[str],
                          stdin=subprocess.DEVNULL, env=env, start_new_session=True)
         log_file.close()
     elif host.windows:
+        # Without a byte order mark (Set-Content -Encoding UTF8 writes one): Python's
+        # json reading would not take the file.
+        win_done = "".join(
+            f"[IO.File]::WriteAllText((Join-Path $out 'results\\{name}'), @'\n{data}\n'@)\n"
+            for name, data in done.items())
         script = f"""$ErrorActionPreference = 'Stop'
 $out = '{out}'
 New-Item -ItemType Directory -Force $out | Out-Null
 Set-Content -Encoding UTF8 (Join-Path $out 'job.json') @'
 {spec_json}
 '@
-$me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+New-Item -ItemType Directory -Force (Join-Path $out 'results') | Out-Null
+{win_done}$me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 $cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File "{host.code_dir}\\scripts\\remote-bench.ps1" -Job "' + $out + '\\job.json" > "' + $out + '\\remote-bench.log" 2>&1'
 $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument ('/c ' + $cmd) -WorkingDirectory '{host.code_dir}'
 $principal = New-ScheduledTaskPrincipal -UserId $me -LogonType S4U -RunLevel Highest
@@ -692,12 +713,15 @@ Start-ScheduledTask -TaskName '{WINDOWS_TASK}'
         log(text(run(host, script)))
     else:
         q = shlex.quote
+        posix_done = "".join(f"cat > {q(out)}/results/{name} <<'OMEGA_DONE_EOF'\n{data}\n"
+                             "OMEGA_DONE_EOF\n" for name, data in done.items())
         script = f"""set -e
 mkdir -p {q(out)}
 cat > {q(out)}/job.json <<'OMEGA_JOB_EOF'
 {spec_json}
 OMEGA_JOB_EOF
-cd {q(host.code_dir)}
+mkdir -p {q(out)}/results
+{posix_done}cd {q(host.code_dir)}
 setsid nohup env OMEGA_REMOTE_OUT={q(out)} OMEGA_HOST_LABEL={q(host.label)} \\
   PYTHON={q(host.python)} bash scripts/remote-bench.sh --job {q(out)}/job.json \\
   > {q(out)}/remote-bench.log 2>&1 < /dev/null &
@@ -821,6 +845,8 @@ def sync(host: Host, job: str, dest: Path, keep: Path, log=print) -> list[str]:
     new = []
     for rel, data in fetch(host, job).items():
         if rel.startswith("results/") and rel.endswith(".json"):
+            if DONE_MARKER.encode() in data[:200]:
+                continue  # a stand-in placed by start_job, not a result
             target = dest / Path(rel).name
             if not target.exists():
                 target.write_bytes(data)

@@ -202,9 +202,15 @@ def init(repo: Path, models: list[str], examples: list[str], answers: int, patie
 def done_runs(state: dict) -> set[tuple[str, str]]:
     """(model, example name) of the runs in the results folder that count: the grid's
     answer budget and version, and not failed for a transient reason."""
+    return set(done_files(state))
+
+
+def done_files(state: dict) -> dict[tuple[str, str], tuple[str, str]]:
+    """{(model, example name): (result file name, variant)} of the runs that count (see
+    ``done_runs``)."""
     from .bench import RESULT_SCHEMA, to_retry
-    out = set()
-    for p in Path(state["results"]).glob("*.json"):
+    out = {}
+    for p in sorted(Path(state["results"]).glob("*.json")):
         try:
             r = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -212,7 +218,23 @@ def done_runs(state: dict) -> set[tuple[str, str]]:
         if (isinstance(r, dict) and r.get("schema") == RESULT_SCHEMA
                 and r.get("answers_budget") == state["answers"]
                 and (r.get("llm_calls") or r.get("error")) and not to_retry(r)):
-            out.add((r.get("model"), r.get("example")))
+            out[(r.get("model"), r.get("example"))] = (p.name, r.get("variant"))
+    return out
+
+
+def done_markers(state: dict, models: list[str], examples: list[str]) -> dict[str, str]:
+    """Stand-ins for the runs of a job's models and examples that are already done:
+    {file name: JSON}. A job runs every model on all of its examples, the union of
+    what its models lack; placed in the job's results folder, these make
+    ``bench --skip-existing`` there skip the done ones (it reads only example, model
+    and variant). They carry no result schema, so nothing counts them as results, and
+    copying a job's results back leaves them out (``hosts.sync``)."""
+    names = {state["example_names"][e] for e in examples}
+    out = {}
+    for (m, ex), (fname, variant) in done_files(state).items():
+        if m in models and ex in names:
+            out[fname] = json.dumps({H.DONE_MARKER: True, "example": ex, "model": m,
+                                     "variant": variant, "llm_calls": 1})
     return out
 
 
@@ -430,7 +452,8 @@ class Dispatcher:
         sizes = dict(self.state.get("sizes", {}))
         for hs in self.state["hosts"].values():
             sizes.update(hs.get("installed", {}))
-        H.start_job(host, job, models, examples, self.job_args(), log=self.log, sizes=sizes)
+        H.start_job(host, job, models, examples, self.job_args(), log=self.log, sizes=sizes,
+                    done=done_markers(self.state, models, examples))
         self.state["jobs"][job] = {"host": host.name, "models": models, "examples": examples,
                                    "started": self.now(), "last_seen": self.now(),
                                    "state": "running"}
