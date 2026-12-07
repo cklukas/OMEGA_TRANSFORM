@@ -1,0 +1,344 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T11:55:12",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 14.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.023589084053276414,
+ "improvement": 4.92381801310275,
+ "llm_calls": 76,
+ "mean_llm_seconds": 11.0,
+ "attempts": 76,
+ "ok": 63,
+ "statuses": {
+  "ok": 63,
+  "duplicate": 7,
+  "invalid": 3,
+  "timeout": 1,
+  "edit_error": 2
+ },
+ "sweeps": 45,
+ "sweep_variants": 661,
+ "improvements": 9,
+ "minutes_to_best": 8.8,
+ "answers_to_best": 50,
+ "fix_retries": 3,
+ "best_idea": "tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized \"perimeter-heavy\" lattice configuration known ",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   0.44,
+   0.016715045388633023,
+   3
+  ],
+  [
+   0.44,
+   0.018877123258428614,
+   3
+  ],
+  [
+   1.24,
+   0.020046650953009743,
+   8
+  ],
+  [
+   2.78,
+   0.020527728298100827,
+   17
+  ],
+  [
+   3.26,
+   0.020770667544424984,
+   20
+  ],
+  [
+   6.69,
+   0.0208498266133541,
+   35
+  ],
+  [
+   6.77,
+   0.021544373064216683,
+   36
+  ],
+  [
+   7.09,
+   0.02197816661084466,
+   38
+  ],
+  [
+   8.8,
+   0.023589084053276414,
+   50
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 4.21,
+   "score": 0.020046650953009743,
+   "model": "qwen3.5:122b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the ineffective central circle initialization with a symmetric lattice-like seed that utilizes the full unit square (corners, edges, center, and inner points) and add a minimal simulated annealing loop with a soft-min surrogate to escape local minima and maximize the minimum triangle area."
+  },
+  {
+   "minutes": 6.04,
+   "score": 0.012981568069754201,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Increase the initial temperature to 1.0 and the initial beta to 10.0 to improve the balance between exploration and exploitation, as the sweep of the previous best program indicated these values yield the highest score (0.02077)."
+  },
+  {
+   "minutes": 6.04,
+   "score": 0.02018689397910685,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned INITIAL_TEMP=0.7, BETA_INIT=12.5, MAX_STEP=0.25, MAX_ITERATIONS=20000 on top of: Increase the initial temperature to 1.0 and the initial beta to 10.0 to improve the balance between exploration and exploitation, as the sweep of the previous best program indicated these values yield the highest"
+  },
+  {
+   "minutes": 8.8,
+   "score": 0.01578550092412677,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the generic symmetric inner-square seed with the specialized \"perimeter-heavy\" lattice configuration known to unlock higher scores (>0.021) by distributing points more effectively along the boundaries and corners, as proven by the top-scoring program #280d8f."
+  },
+  {
+   "minutes": 8.8,
+   "score": 0.023589084053276414,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized \"perimeter-heavy\" lattice configuration known to unlock higher scores (>0.021) by distributing points more effectively along the boundaries and co"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,133 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+\n+# Optimization parameters\n+INITIAL_SEED = 42\n+MAX_ITERATIONS = 15000\n+INITIAL_TEMP = 1.2\n+COOLING_RATE = 0.995\n+MIN_STEP = 1e-5\n+MAX_STEP = 0.22\n+BETA_INIT = 15\n+BETA_FACTOR = 1.05\n+\n+def get_min_area(points):\n+    \"\"\"Calculate the smallest triangle area for a given set of points.\"\"\"\n+    n = len(points)\n+    min_area = float('inf')\n+    for i in range(n):\n+        for j in range(i + 1, n):\n+            for k in range(j + 1, n):\n+                x1, y1 = points[i]\n+                x2, y2 = points[j]\n+                x3, y3 = points[k]\n+                area = 0.5 * abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2))\n+                if area < min_area:\n+                    min_area = area\n+    return min_area\n+\n+def get_soft_min_area(points, beta):\n+    \"\"\"Smooth surrogate for min area using log-sum-exp.\"\"\"\n+    n = len(points)\n+    areas = []\n+    for i in range(n):\n+        for j in range(i + 1, n):\n+            for k in range(j + 1, n):\n+                x1, y1 = points[i]\n+                x2, y2 = points[j]\n+                x3, y3 = points[k]\n+                area = 0.5 * abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2))\n+                areas.append(area)\n+    \n+    if not areas:\n+        return 0.0\n+    \n+    max_area = max(areas)\n+    # Avoid overflow by subtracting max\n+    sum_exp = sum(math.exp(-beta * (a - max_area)) for a in areas)\n+    return max_area - (1.0 / beta) * math.log(sum_exp)\n+\n+def clamp(val, low=0.0, high=1.0):\n+    return max(low, min(high, val))\n+\n def construct(n=13):\n     \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n+    \n+    Uses a symmetric lattice-like seed utilizing the full square and simulated\n+    annealing with a soft-min surrogate to maximize the minimum triangle area.\n     \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    random.seed(INITIAL_SEED)\n+    \n+    # Specialized 13-point seed for Heilbronn problem (boundary-heavy)\n+    # Based on known configurations: points on perimeter + specific interior\n+    # Avoids exact symmetry to prevent immediate collinearity issues\n+    points = [\n+        (0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0),  # 4 Corners\n+        (0.0, 0.333333), (0.0, 0.666667),  # Left edge\n+        (0.333333, 0.0), (0.666667, 0.0),  # Bottom edge\n+        (1.0, 0.333333), (1.0, 0.666667),  # Right edge\n+        (0.333333, 1.0), (0.666667, 1.0),  # Top edge\n+        (0.5, 0.5)  # Center\n+    ]\n+    \n+    # Perturb to break symmetries and avoid exact collinearities\n+    # Larger perturbation to ensure points are not stuck on grid lines\n+    for i in range(len(points)):\n+        points[i] = (clamp(points[i][0] + random.uniform(-0.015, 0.015)),\n+                     clamp(points[i][1] + random.uniform(-0.015, 0.015)))\n+    \n+    best_points = [p for p in points]\n+    best_score = get_min_area(best_points)\n+    \n+    current_points = [p for p in points]\n+    current_score = best_score\n+    temp = INITIAL_TEMP\n+    beta = BETA_INIT\n+    \n+    for iteration in range(MAX_ITERATIONS):\n+        idx = random.randint(0, n - 1)\n+        old_point = current_points[idx]\n+        \n+        # Decay step size\n+        step = MAX_STEP * (1.0 - iteration / MAX_ITERATIONS)\n+        step = max(step, MIN_STEP)\n+        \n+        dx = random.uniform(-step, step)\n+        dy = random.uniform(-step, step)\n+        \n+        new_x = clamp(old_point[0] + dx)\n+        new_y = clamp(old_point[1] + dy)\n+        new_point = (new_x, new_y)\n+        \n+        current_points[idx] = new_point\n+        \n+        # Use soft-min for first half, hard-min for second half\n+        if iteration < MAX_ITERATIONS // 2:\n+            new_score = get_soft_min_area(current_points, beta)\n+        else:\n+            new_score = get_min_area(current_points)\n+        \n+        # Acceptance logic\n+        if new_score > current_score:\n+            current_score = new_score\n+            if new_score > best_score:\n+                best_score = new_score\n+                best_points = [p for p in current_points]\n+        else:\n+            # Metropolis acceptance\n+            diff = new_score - current_score\n+            if random.random() < math.exp(diff / (temp + 1e-9)):\n+                current_score = new_score\n+            else:\n+                current_points[idx] = old_point\n+        \n+        temp *= COOLING_RATE\n+        if iteration > MAX_ITERATIONS // 2:\n+            beta *= BETA_FACTOR\n+    \n+    return best_points\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.32760738658365146,
+    0.0004126360856559403
+   ],
+   [
+    0.09495738115737457,
+    0.39052614087388426
+   ],
+   [
+    0.479201951027838,
+    1.0
+   ],
+   [
+    0.9830328922226027,
+    0.8055809934626741
+   ],
+   [
+    0.9920548732229002,
+    0.00874747509240871
+   ],
+   [
+    0.916565463264127,
+    0.9898113363903221
+   ],
+   [
+    0.003665754042516992,
+    0.7523494464731988
+   ],
+   [
+    0.27775493566021425,
+    0.4165161077461484
+   ],
+   [
+    0.00045108224953499965,
+    0.0850036944847756
+   ],
+   [
+    0.09779151705120973,
+    0.9010157356836049
+   ],
+   [
+    0.6961547634903952,
+    0.07961379225110654
+   ],
+   [
+    0.7179153757624516,
+    0.7372605115677845
+   ],
+   [
+    0.8250161872125477,
+    0.2357137392802983
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 9.3,
+ "p90_call_seconds": 21.5,
+ "prompt_tokens_per_s": 4326.3,
+ "gen_tokens_per_s": 146.1,
+ "mean_prompt_tokens": 8200,
+ "mean_gen_tokens": 1320,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 100351,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 6.04,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.68,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 8.68,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.8,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 10.37,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 11.74,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 12.93,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

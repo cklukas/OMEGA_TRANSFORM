@@ -1,0 +1,168 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T11:45:26",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 9.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 163.402,
+ "best_score": 163.919,
+ "improvement": 1.0031639759611266,
+ "llm_calls": 40,
+ "mean_llm_seconds": 14.2,
+ "attempts": 40,
+ "ok": 18,
+ "statuses": {
+  "compile_error": 4,
+  "invalid": 16,
+  "ok": 18,
+  "duplicate": 1,
+  "edit_error": 1
+ },
+ "sweeps": 11,
+ "sweep_variants": 152,
+ "improvements": 1,
+ "minutes_to_best": 1.31,
+ "answers_to_best": 5,
+ "fix_retries": 12,
+ "best_idea": "Expose the buffer prefetch distance and the lookahead window size as named constants to allow the engine to tune the balance between memory bandwidth and branch prediction overhead.",
+ "progress": [
+  [
+   0.0,
+   163.402,
+   0
+  ],
+  [
+   1.31,
+   163.919,
+   5
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 163.402,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.31,
+   "score": 163.919,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Expose the buffer prefetch distance and the lookahead window size as named constants to allow the engine to tune the balance between memory bandwidth and branch prediction overhead."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,6 +24,13 @@\n #endif\n \n // OMEGA-BLOCK-START\n+// Tunable constants for the parsing loop:\n+// PREFETCH_DIST: bytes ahead to prefetch data to hide memory latency.\n+// LOOKAHEAD: number of bytes to inspect ahead to detect the next delimiter.\n+// These are exposed to allow the engine to sweep for optimal values on the target hardware.\n+constexpr size_t PREFETCH_DIST = 128;\n+constexpr size_t LOOKAHEAD = 64;\n+\n // Parses the numbers in buf[0..len) into out[0..) and returns how many there are.\n // Every number is followed by exactly one '\\n'; buf[len] is '\\0'. Grammar of a\n // number: optional '-', one or more digits, optionally '.' and one or more digits,\n@@ -34,11 +41,24 @@\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n+    \n     while (p < end) {\n+        // Prefetch next chunk to hide memory latency\n+        if (p + PREFETCH_DIST < end) {\n+            __builtin_prefetch(p + PREFETCH_DIST, 0, 1);\n+        }\n+        \n         char* next;\n         out[count++] = std::strtod(p, &next);\n         p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        \n+        // Skip the newline (guaranteed by input format)\n+        if (p < end && *p == '\\n') {\n+            ++p;\n+        } else {\n+            // Fallback for safety if format is violated, though spec says always '\\n'\n+            while (p < end && *p == '\\n') ++p;\n+        }\n     }\n     return count;\n }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 13.2,
+ "p90_call_seconds": 24.1,
+ "prompt_tokens_per_s": 4353.2,
+ "gen_tokens_per_s": 146.3,
+ "mean_prompt_tokens": 7719,
+ "mean_gen_tokens": 1807,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 72288,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 5.04,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.6,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 7.53,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

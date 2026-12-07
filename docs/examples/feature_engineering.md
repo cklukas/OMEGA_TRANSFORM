@@ -197,8 +197,10 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3-coder-next:latest | 51.7 GB | 1 | 0.939 | ×1.51 | 32 | 5 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 0.937 | ×1.50 | 103 | 11 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 0.935 | ×1.50 | 92 | 10 |
+| qwen3.5:latest | 6.6 GB | 1 | 0.935 | ×1.50 | 29 | 5 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 0.934 | ×1.50 | 18 | 5 |
 | granite4.2:30b | 17.7 GB | 1 | 0.889 | ×1.43 | 107 | 18 |
+| qwen3.5:122b | 81.4 GB | 1 | 0.879 | ×1.41 | 20 | 10 |
 | devstral-2:123b | 74.9 GB | 2 | 0.848 ± 0.02687 | ×1.36 ± 0.04 | 50 | 13.5 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 0.772 | ×1.24 | 60 | 4 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.76 | ×1.22 | 117 | 8 |

@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-9 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| qwen3.5:122b | 81.4 GB | **22.1217** | ×2.42 | 107 | 63% | 76 | 222k | no progress |
 | devstral-2:123b | 74.9 GB | **21.9915** | ×2.41 | 50 | 56% | 42 | 43k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **21.7838** | ×2.38 | 87 | 66% | 60 | 137k | no progress |
 | gpt-oss:120b | 65.4 GB | **21.6923** | ×2.38 | 78 | 77% | 43 | 94k | no progress |
@@ -26,26 +27,26 @@
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: best score"
-    x-axis ["devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
-    y-axis "score" 0 --> 24.19
-    bar [21.99, 21.78, 21.69, 14.28, 9.142, 8.245, 6.244, 4.747, 3.997]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
+    y-axis "score" 0 --> 24.33
+    bar [22.12, 21.99, 21.78, 21.69, 14.28, 9.142, 8.245, 6.244, 4.747, 3.997]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: valid answers (%)"
-    x-axis ["devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
     y-axis "% of answers" 0 --> 87.17
-    bar [56, 65.52, 76.92, 28.57, 28, 79.25, 9.722, 0, 59.09]
+    bar [62.62, 56, 65.52, 76.92, 28.57, 28, 79.25, 9.722, 0, 59.09]
 ```
 
 ## Best score as the requests went by
@@ -54,6 +55,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| qwen3.5:122b | 16.2976 | 16.4469 | 22.0412 | 22.1217 |
 | devstral-2:123b | 20.5016 | 21.9915 | 21.9915 | 21.9915 |
 | qwen3-coder-next:latest | 20.3431 | 21.6219 | 21.7838 | 21.7838 |
 | gpt-oss:120b | 21.2853 | 21.6923 | 21.6923 | 21.6923 |
@@ -68,6 +70,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | compile error | duplicate | edit error | invalid | llm error | ok |
 |---|--:|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 11 | 11 | 1 | 11 | 6 | 67 |
 | devstral-2:123b | 18 | 4 | 0 | 0 | 0 | 28 |
 | qwen3-coder-next:latest | 2 | 13 | 2 | 13 | 0 | 57 |
 | gpt-oss:120b | 3 | 8 | 4 | 2 | 1 | 60 |
@@ -80,6 +83,7 @@ The best score after this many model requests (fix-ups included).
 
 ## Best idea per model
 
+- **qwen3.5:122b**: tuned UNROLL_FACTOR=32 on top of: Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the …
 - **devstral-2:123b**: tuned NUM_SUB_HIST=8, UNROLL_FACTOR=16 on top of: Reduce modulo operations in the hot loop by using a bitmask for sub-histogram indexing, which is faster than modulo for powers of …
 - **qwen3-coder-next:latest**: Replace the per-element `idx = (idx + 1) & ...` with a per-unroll-cycle counter (`c_idx` that increments once per 8 elements) to reduce redundant bit-masking and break …
 - **gpt-oss:120b**: Transpose the private sub‑histograms to [256][16] so that each hot bin’s counters lie in one cache line; then merge them with NEON vector adds, reducing scalar work and loop …

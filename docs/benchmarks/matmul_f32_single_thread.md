@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-9 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -16,6 +16,7 @@
 | qwen3-coder-next:latest | 51.7 GB | **52.8255** | ×32.21 | 109 | 64% | 83 | 148k | no progress |
 | devstral-2:123b | 74.9 GB | **44.0304** | ×26.73 | 76 | 37% | 54 | 53k | no progress |
 | llama4:scout | 67.4 GB | **40.1179** | ×24.33 | 60 | 25% | 34 | 49k | no progress |
+| qwen3.5:122b | 81.4 GB | **39.0046** | ×23.91 | 87 | 68% | 57 | 200k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **27.7163** | ×17.71 | 38 | 53% | 4 | 327k | no progress |
 | granite4.2:30b | 17.7 GB | **18.3396** | ×13.38 | 59 | 56% | 29 | 132k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **7.21204** | ×4.64 | 68 | 24% | 68 | 36k | no progress |
@@ -26,26 +27,26 @@
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: best score"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 68.82
-    bar [62.57, 52.83, 44.03, 40.12, 27.72, 18.34, 7.212, 1.711, 1.701]
+    bar [62.57, 52.83, 44.03, 40.12, 39, 27.72, 18.34, 7.212, 1.711, 1.701]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: valid answers (%)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
-    y-axis "% of answers" 0 --> 70.64
-    bar [53, 64.22, 36.84, 25, 52.63, 55.93, 23.53, 0, 0]
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    y-axis "% of answers" 0 --> 74.6
+    bar [53, 64.22, 36.84, 25, 67.82, 52.63, 55.93, 23.53, 0, 0]
 ```
 
 ## Best score as the requests went by
@@ -58,6 +59,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 27.3858 | 36.5460 | 43.4897 | 52.8255 |
 | devstral-2:123b | 39.1880 | 39.9176 | 44.0304 | 44.0304 |
 | llama4:scout | 39.0771 | 40.1179 | 40.1179 | 40.1179 |
+| qwen3.5:122b | 38.3270 | 38.8869 | 39.0046 | 39.0046 |
 | gemma4:26b-a4b-it-qat | 27.7163 | 27.7163 | 27.7163 | 27.7163 |
 | granite4.2:30b | 18.0601 | 18.3396 | 18.3396 | 18.3396 |
 | qwen2.5-coder:7b | 6.53271 | 6.90394 | 7.21204 | 7.21204 |
@@ -72,6 +74,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 17 | 13 | 2 | 3 | 4 | 70 |
 | devstral-2:123b | 23 | 8 | 8 | 9 | 0 | 28 |
 | llama4:scout | 11 | 1 | 8 | 23 | 2 | 15 |
+| qwen3.5:122b | 9 | 4 | 2 | 2 | 11 | 59 |
 | gemma4:26b-a4b-it-qat | 8 | 0 | 7 | 0 | 3 | 20 |
 | granite4.2:30b | 6 | 9 | 2 | 8 | 1 | 33 |
 | qwen2.5-coder:7b | 11 | 7 | 2 | 31 | 1 | 16 |
@@ -84,6 +87,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3-coder-next:latest**: Fix compilation error by adding missing NEON type definitions and intrinsic declarations inside `#if defined(__ARM_NEON)` guards, and replace the broken micro_kernel_4x4 with a …
 - **devstral-2:123b**: Fix the NEON intrinsics compilation error by including `<arm_neon.h>` and ensuring the intrinsics are only used when the header is available.
 - **llama4:scout**: tuned NEON_BLOCK_SIZE=13 on top of: Utilize NEON intrinsics for vectorized operations within the matrix multiplication to improve performance on ARM-based systems.
+- **qwen3.5:122b**: tuned BLOCK=96, NR=6, K_UNROLL=2 on top of: Fix the critical mismatch between NR=5 and the 4x8 NEON kernel (which loads 8 elements but should load 5), and add B-panel packing to …
 - **gemma4:26b-a4b-it-qat**: Change the loop order to i-k-j to improve cache locality by streaming rows of B and C, and use a temporary accumulator for the inner loop to aid compiler vectorization.
 - **granite4.2:30b**: Introduce a lightweight micro-kernel for the innermost j-loop that uses NEON vectorization to compute four columns at once, improving memory coalescing and reducing loop overhead …
 - **qwen2.5-coder:7b**: Introduce a loop unroll factor for the k loop to reduce the overhead of loop control and take better advantage of NEON vector instructions.

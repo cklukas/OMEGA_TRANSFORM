@@ -1,0 +1,311 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T13:54:48",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 23.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 30.96339606550083,
+ "best_score": 972.9244935730057,
+ "improvement": 31.421763023502145,
+ "llm_calls": 119,
+ "mean_llm_seconds": 11.1,
+ "attempts": 119,
+ "ok": 81,
+ "statuses": {
+  "ok": 81,
+  "compile_error": 13,
+  "invalid": 11,
+  "edit_error": 3,
+  "llm_error": 4,
+  "duplicate": 7
+ },
+ "sweeps": 31,
+ "sweep_variants": 404,
+ "improvements": 12,
+ "minutes_to_best": 21.38,
+ "answers_to_best": 111,
+ "fix_retries": 19,
+ "best_idea": "Combine the min/max scan with sorted/reverse detection into a single O(n) pass to save one memory scan, and unroll histogram counting loops by 4 to help compiler auto-vectorization.",
+ "progress": [
+  [
+   0.0,
+   30.96339606550083,
+   0
+  ],
+  [
+   0.24,
+   367.08809315125296,
+   1
+  ],
+  [
+   2.41,
+   532.965647774119,
+   13
+  ],
+  [
+   2.65,
+   570.7852965084771,
+   15
+  ],
+  [
+   3.2,
+   572.1084066336247,
+   20
+  ],
+  [
+   4.69,
+   691.4690886631279,
+   26
+  ],
+  [
+   7.86,
+   696.6724824127479,
+   38
+  ],
+  [
+   8.95,
+   700.440827686997,
+   44
+  ],
+  [
+   10.45,
+   720.8148626519884,
+   56
+  ],
+  [
+   14.26,
+   721.8851874550963,
+   79
+  ],
+  [
+   14.5,
+   937.0777113682777,
+   81
+  ],
+  [
+   16.72,
+   938.9831262847392,
+   91
+  ],
+  [
+   21.38,
+   972.9244935730057,
+   111
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 30.96339606550083,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.24,
+   "score": 367.08809315125296,
+   "model": "qwen3.5:122b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the generic merge sort with a specialized 4-pass radix sort (8-bit chunks) that uses histogram-based counting and ping-pong buffering, as this offers O(n) complexity and handles duplicates/sorted data far better than O(n log n) comparison sorts, while ensuring stability and correctness via exact reconstruction."
+  },
+  {
+   "minutes": 2.65,
+   "score": 570.7852965084771,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add an O(n) pre-scan to detect if the array is already sorted, reverse sorted, or nearly sorted (with very few swaps) and handle these cases immediately with a reverse operation or early exit, avoiding the overhead of 4 full radix passes on data that requires minimal work."
+  },
+  {
+   "minutes": 8.95,
+   "score": 692.1180110155888,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the 4-pass 8-bit radix sort with a 3-pass 12/12/8-bit variant (or 12/10/10) to reduce the number of expensive prefix-sum and memory-scatter operations, as fewer passes significantly improve throughput for large arrays, while keeping the sorted/reverse detection logic."
+  },
+  {
+   "minutes": 8.95,
+   "score": 700.440827686997,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned RADIX_PASS1_BITS=12, RADIX_PASS2_BITS=12, RADIX_PASS3_BITS=8 on top of: Replace the 4-pass 8-bit radix sort with a 3-pass 12/12/8-bit variant (or 12/10/10) to reduce the number of expensive prefix-sum and memory-scatter operations, as fewer passes significantly improve throughput for large arr"
+  },
+  {
+   "minutes": 10.45,
+   "score": 628.283899737948,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the small-array threshold for switching to std::sort as a named constant to allow the engine to sweep the optimal cutoff where radix sort overhead outweighs its O(n) benefits, potentially improving performance on small or nearly sorted inputs."
+  },
+  {
+   "minutes": 10.45,
+   "score": 720.8148626519884,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned RADIX_SORT_SMALL_N_THRESHOLD=4459 on top of: Expose the small-array threshold for switching to std::sort as a named constant to allow the engine to sweep the optimal cutoff where radix sort overhead outweighs its O(n) benefits, potentially improving performance on small or nearly sorted inputs"
+  },
+  {
+   "minutes": 15.37,
+   "score": 934.6469660210322,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Introduce a fast-path for small-range inputs by scanning for min/max values; if the range is small (e.g., <= 4096), use a single-pass counting sort which is significantly faster than multi-pass radix sort for distributions with many duplicates."
+  },
+  {
+   "minutes": 17.81,
+   "score": 927.6326957755853,
+   "model": "qwen3.5:122b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the generic `std::sort` fallback for small arrays with a specialized, unrolled insertion sort that minimizes branch mispredictions and function call overhead, specifically tuned for 32-bit integers to handle the 0\u20137500 range more efficiently."
+  },
+  {
+   "minutes": 17.81,
+   "score": 933.2729198225001,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/explore/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned RADIX_SORT_SMALL_N_THRESHOLD=3500 on top of: Replace the generic `std::sort` fallback for small arrays with a specialized, unrolled insertion sort that minimizes branch mispredictions and function call overhead, specifically tuned for 32-bit integers to handle the 0\u20137500 range more efficiently"
+  },
+  {
+   "minutes": 18.04,
+   "score": 937.5090068565272,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the manual scalar insertion sort for small arrays with `std::sort`, as the manual implementation causes significant branch mispredictions on near-sorted inputs (like the \"nearly_sorted\" distribution) and is generally slower than the highly optimized introsort in the standard library for this size range."
+  },
+  {
+   "minutes": 21.38,
+   "score": 972.9244935730057,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Combine the min/max scan with sorted/reverse detection into a single O(n) pass to save one memory scan, and unroll histogram counting loops by 4 to help compiler auto-vectorization."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,246 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+// Uses 3-pass LSD Radix Sort (12, 12, 8 bits) to reduce pass overhead.\n+\n+constexpr int RADIX_PASS1_BITS = 12;\n+constexpr int RADIX_PASS2_BITS = 12;\n+constexpr int RADIX_PASS3_BITS = 8;\n+constexpr size_t RADIX_SORT_SMALL_N_THRESHOLD = 3500;\n+constexpr size_t COUNTING_SORT_MAX_RANGE = 4096;\n+\n+static void radix_sort_u32(uint32_t* a, size_t n) {\n+    if (n < 2) return;\n+    \n+    // Use std::sort for small arrays; it is faster than manual insertion sort\n+    // on nearly sorted data due to better branch prediction and cache usage.\n+    if (n < RADIX_SORT_SMALL_N_THRESHOLD) {\n+        std::sort(a, a + n);\n+        return;\n+    }\n+    \n+    // Combined pass: detect sorted, reverse sorted, and compute min/max for counting sort\n+    uint32_t min_val = a[0];\n+    uint32_t max_val = a[0];\n+    bool is_sorted = true;\n+    bool is_reverse = true;\n+    \n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] < min_val) min_val = a[i];\n+        if (a[i] > max_val) max_val = a[i];\n+        if (a[i] < a[i-1]) is_sorted = false;\n+        if (a[i] > a[i-1]) is_reverse = false;\n+    }\n+    \n+    if (is_sorted) return; // Already sorted\n+    \n+    if (is_reverse) {\n+        // Reverse the array in place\n+        size_t lo = 0, hi = n - 1;\n+        while (lo < hi) {\n+            uint32_t tmp = a[lo];\n+            a[lo] = a[hi];\n+            a[hi] = tmp;\n+            ++lo; --hi;\n+        }\n+        return;\n+    }\n+    \n+    // Fast path: check for small value range (many duplicates) -> use counting sort\n+    if (n > 100 && max_val <= min_val + COUNTING_SORT_MAX_RANGE) {\n+        uint32_t range = max_val - min_val + 1;\n+        uint32_t* count = (uint32_t*)calloc(range, sizeof(uint32_t));\n+        if (count) {\n+            for (size_t i = 0; i < n; ++i) {\n+                count[a[i] - min_val]++;\n+            }\n+            size_t idx = 0;\n+            for (uint32_t v = 0; v < range; ++v) {\n+                uint32_t c = count[v];\n+                while (c--) {\n+                    a[idx++] = v + min_val;\n+                }\n+            }\n+            free(count);\n+            return;\n+        }\n+    }\n+\n+    // Allocate temporary buffer\n+    uint32_t* tmp = (uint32_t*)malloc(n * sizeof(uint32_t));\n+    if (!tmp) return;\n+\n+    uint32_t* src = a;\n+    uint32_t* dst = tmp;\n+    \n+    // Pass 1: bits 0 to 11 (12 bits -> 4096 buckets)\n+    {\n+        const int bits = RADIX_PASS1_BITS;\n+        const int mask = (1 << bits) - 1;\n+        const size_t count_size = 1 << bits;\n+        uint32_t count[4096] = {0};\n+        \n+        uint32_t* p = src;\n+        uint32_t* end = src + n;\n+        // Unroll by 4 for better auto-vectorization\n+        while (p + 3 < end) {\n+            count[*p & mask]++;\n+            count[*(p+1) & mask]++;\n+            count[*(p+2) & mask]++;\n+            count[*(p+3) & mask]++;\n+            p += 4;\n+        }\n+        while (p != end) {\n+            count[*p & mask]++;\n+            p++;\n+        }\n+        \n+        uint32_t start[4096];\n+        uint32_t s = 0;\n+        for (size_t i = 0; i < count_size; ++i) {\n+            start[i] = s;\n+            s += count[i];\n+        }\n+        \n+        p = src;\n+        end = src + n;\n+        while (p + 3 < end) {\n+            uint32_t key0 = *p & mask;\n+            uint32_t key1 = *(p+1) & mask;\n+            uint32_t key2 = *(p+2) & mask;\n+            uint32_t key3 = *(p+3) & mask;\n+            dst[start[key0]++] = *p;\n+            dst[start[key1]++] = *(p+1);\n+            dst[start[key2]++] = *(p+2);\n+            dst[start[key3]++] = *(p+3);\n+            p += 4;\n+        }\n+        while (p != end) {\n+            uint32_t key = *p & mask;\n+            dst[start[key]++] = *p;\n+            p++;\n+        }\n+        \n+        uint32_t* swap = src;\n+        src = dst;\n+        dst = swap;\n+    }\n+\n+    // Pass 2: bits 12 to 23 (12 bits -> 4096 buckets)\n+    {\n+        const int shift = RADIX_PASS1_BITS;\n+        const int bits = RADIX_PASS2_BITS;\n+        const int mask = (1 << bits) - 1;\n+        const size_t count_size = 1 << bits;\n+        uint32_t count[4096] = {0};\n+        \n+        uint32_t* p = src;\n+        uint32_t* end = src + n;\n+        while (p + 3 < end) {\n+            count[(*p >> shift) & mask]++;\n+            count[(*(p+1) >> shift) & mask]++;\n+            count[(*(p+2) >> shift) & mask]++;\n+            count[(*(p+3) >> shift) & mask]++;\n+            p += 4;\n+        }\n+        while (p != end) {\n+            count[(*p >> shift) & mask]++;\n+            p++;\n+        }\n+        \n+        uint32_t start[4096];\n+        uint32_t s = 0;\n+        for (size_t i = 0; i < count_size; ++i) {\n+            start[i] = s;\n+            s += count[i];\n+        }\n+        \n+        p = src;\n+        end = src + n;\n+        while (p + 3 < end) {\n+            uint32_t key0 = (*p >> shift) & mask;\n+            uint32_t key1 = (*(p+1) >> shift) & mask;\n+            uint32_t key2 = (*(p+2) >> shift) & mask;\n+            uint32_t key3 = (*(p+3) >> shift) & mask;\n+            dst[start[key0]++] = *p;\n+            dst[start[key1]++] = *(p+1);\n+            dst[start[key2]++] = *(p+2);\n+            dst[start[key3]++] = *(p+3);\n+            p += 4;\n+        }\n+        while (p != end) {\n+            uint32_t key = (*p >> shift) & mask;\n+            dst[start[key]++] = *p;\n+            p++;\n+        }\n+        \n+        uint32_t* swap = src;\n+        src = dst;\n+        dst = swap;\n+    }\n+\n+    // Pass 3: bits 24 to 31 (8 bits -> 256 buckets)\n+    {\n+        const int shift = RADIX_PASS1_BITS + RADIX_PASS2_BITS;\n+        const int bits = RADIX_PASS3_BITS;\n+        const int mask = (1 << bits) - 1;\n+        const size_t count_size = 1 << bits;\n+        uint32_t count[256] = {0};\n+        \n+        uint32_t* p = src;\n+        uint32_t* end = src + n;\n+        while (p + 3 < end) {\n+            count[(*p >> shift) & mask]++;\n+            count[(*(p+1) >> shift) & mask]++;\n+            count[(*(p+2) >> shift) & mask]++;\n+            count[(*(p+3) >> shift) & mask]++;\n+            p += 4;\n+        }\n+        while (p != end) {\n+            count[(*p >> shift) & mask]++;\n+            p++;\n+        }\n+        \n+        uint32_t start[256];\n+        uint32_t s = 0;\n+        for (size_t i = 0; i < count_size; ++i) {\n+            start[i] = s;\n+            s += count[i];\n+        }\n+        \n+        p = src;\n+        end = src + n;\n+        while (p + 3 < end) {\n+            uint32_t key0 = (*p >> shift) & mask;\n+            uint32_t key1 = (*(p+1) >> shift) & mask;\n+            uint32_t key2 = (*(p+2) >> shift) & mask;\n+            uint32_t key3 = (*(p+3) >> shift) & mask;\n+            dst[start[key0]++] = *p;\n+            dst[start[key1]++] = *(p+1);\n+            dst[start[key2]++] = *(p+2);\n+            dst[start[key3]++] = *(p+3);\n+            p += 4;\n+        }\n+        while (p != end) {\n+            uint32_t key = (*p >> shift) & mask;\n+            dst[start[key]++] = *p;\n+            p++;\n+        }\n+        \n+        uint32_t* swap = src;\n+        src = dst;\n+        dst = swap;\n+    }\n+    \n+    // If the final result is in the temporary buffer, copy it back to original array\n+    if (src != a) {\n+        memcpy(a, src, n * sizeof(uint32_t));\n+    }\n+    \n+    free(tmp);\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    radix_sort_u32(a, n);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 9.2,
+ "p90_call_seconds": 21.8,
+ "prompt_tokens_per_s": 4384.3,
+ "gen_tokens_per_s": 145.7,
+ "mean_prompt_tokens": 9082,
+ "mean_gen_tokens": 1259,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 144809,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 12.34,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 14.26,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 18.55,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 20.85,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.38,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

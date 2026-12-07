@@ -287,6 +287,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3.5:122b | 81.4 GB | 1 | 0.96236 | ×1.21 | 68 | 4 |
 | llama4:scout | 67.4 GB | 1 | 0.95635 | ×1.20 | 46 | 4 |
 | devstral-2:123b | 74.9 GB | 2 | 0.95545 ± 0.0059 | ×1.20 ± 0.01 | 21 | 2.5 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 0.95376 | ×1.20 | 19 | 3 |
 | gpt-oss:20b | 13.8 GB | 1 | 0.95304 | ×1.20 | 20 | 2 |
 | gpt-oss:120b | 65.4 GB | 1 | 0.95304 | ×1.20 | 13 | 2 |
 | granite4.2:30b | 17.7 GB | 1 | 0.95199 | ×1.20 | 18 | 2 |

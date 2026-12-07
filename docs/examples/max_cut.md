@@ -220,6 +220,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 | devstral-2:123b | 74.9 GB | 0.76721 | ×1.50 | 23 | 6 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.76518 | ×1.49 | 69 | 8 |
 | llama4:scout | 67.4 GB | 0.76505 | ×1.49 | 91 | 9 |
+| qwen3.5:122b | 81.4 GB | 0.76204 | ×1.49 | 32 | 8 |
 | qwen2.5-coder:7b | 4.7 GB | 0.75462 | ×1.47 | 111 | 14 |
 | qwen3-coder-next:latest | 51.7 GB | 0.74643 | ×1.46 | 42 | 7 |
 | granite4.2:30b | 17.7 GB | 0.74265 | ×1.45 | 30 | 4 |

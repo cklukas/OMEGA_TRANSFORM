@@ -96,9 +96,9 @@ def predict(params, x1, x2, x3):
 
 ## Benchmark results
 
-The best result so far comes from **devstral-2:123b**, run locally with Ollama on 2026-12-07: a score of **0.99837** (×3.19 the starting program's 0.31284), reached after 47 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **qwen3.5:122b**, run locally with Ollama on 2026-12-07: a score of **0.99879** (×3.19 the starting program's 0.31284), reached after 43 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by devstral-2:123b produces (right):
+What the starting program produces (left) and what the best program by qwen3.5:122b produces (right):
 
 ![symbolic_regression: the starting program's solution and the best one](../assets/examples/symbolic_regression.svg)
 
@@ -109,12 +109,12 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.31284 | start | initial program |
-| 1 | 0.3274 | edit | Introduce exponential and logarithmic terms for x3 (since it's nonnegative) to capture potential multiplicative interactions or exponential growth, which may improve extrapolation performance. |
-| 2 | 0.30933 | edit | Introduce trigonometric terms for x1 and x2 to capture potential periodic behavior, and include interaction terms between x1/x2 and x3 to better model combined effects, which should improve extrapolation performance. |
-| 3 | 0.99639 | rewrite | Introduce a hybrid basis combining trigonometric interactions with logarithmic and exponential terms for x3, and add cross-variable trigonometric terms (sin(x1+x2), cos(x1*x2)) to capture phase-shifted periodicities and nonlinear interactions, which should … |
-| 4 | 0.99831 | rewrite | Introduce a new basis term for the product of x1 and x2 with a sine interaction (x1*x2*sin(x1)) to capture higher-order periodic interactions, and add a squared term for x3 (x3^2) to better model quadratic growth in the extrapolation range. |
-| 5 | 0.99833 | edit | Introduce a new interaction term between x1 and x3 with a sine function (x1*x3*sin(x2)) to capture higher-order periodic interactions involving x3, which may improve extrapolation performance by better modeling complex dependencies. |
-| 6 | 0.99837 | rewrite | Introduce a hybrid basis term combining x1, x2, and x3 with a cosine interaction (x1*x2*math.cos(x3)) to capture complex periodic and multiplicative interactions that may improve extrapolation performance by better modeling combined dependencies. |
+| 1 | 0.37664 | edit | Expand the basis functions to include quadratic terms (squares), pairwise interactions, and trigonometric functions (sin/cos) of the inputs, as the large extrapolation errors suggest the current linear model fails to capture curvature and periodicity. |
+| 2 | 0.3801 | edit | Replace the over-parameterized basis containing trigonometric and modulated terms (which cause unbounded oscillation during extrapolation) with a sparse polynomial basis including $x_1^3$ to correct negative $x_1$ extrapolation errors, while keeping $x_3$ … |
+| 3 | 0.96549 | edit | Replace the polynomial basis with a hybrid basis combining a dominant sinusoidal term `sin(x1)` (to capture periodicity and bounded extrapolation) with a cubic term `x1**3` (to capture the magnitude growth observed in large /x1/ errors) and limited … |
+| 4 | 0.99879 | edit | Replace the current hybrid basis (which mixes bounded sine with unbounded cubic $x_1^3$) with a purely trigonometric basis that includes $\sin(x_1)$, $\cos(x_1)$, $\sin(2x_1)$, $\cos(2x_1)$ to capture the periodic nature of $x_1$ and a quadratic term $x_3^2$ … |
+| 5 | 0.99879 | edit | Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the optimizer to balance the periodic sine/cosine components and the quadratic x3 term without relying on a fixed … |
+| 6 | 0.99879 | parameter sweep | tuned C_LINEAR_X1=0 on top of: Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the optimizer to balance the periodic sine/cosine components and the quadratic x3 term … |
 
 ### The best program
 
@@ -123,46 +123,42 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -35,24 +35,25 @@
+@@ -33,9 +33,33 @@
+ 
+ 
  # OMEGA-BLOCK-START
++C_LINEAR_X1 = 0.0
++
  def basis(x1, x2, x3):
-     """Basis functions of the model; the prediction is a weighted sum of them."""
+-    """Basis functions of the model; the prediction is a weighted sum of them."""
 -    return [1.0, x1, x2, x3]
--
++    """Trigonometric basis for x1 periodicity + quadratic for x3 growth.
++    Uses sin(x1), cos(x1), sin(2*x1), cos(2*x1) to model periodicity.
++    Uses x3^2 to model the observed quadratic growth in x3.
++    Removes x1^3 (divergent) and linear x3 (likely subsumed or wrong sign) to fix extrapolation.
++    """
++    s1 = math.sin(x1)
++    c1 = math.cos(x1)
++    s2 = math.sin(2 * x1)
++    c2 = math.cos(2 * x1)
++    x3_sq = x3 * x3
 +    return [
-+        1.0, x1, x2, x3,
-+        math.sin(x1), math.cos(x1),
-+        math.sin(x2), math.cos(x2),
-+        x1 * math.sin(x1), x2 * math.sin(x1),  # Interaction: inputs * sin(x1)
-+        x1 * math.cos(x1), x2 * math.cos(x1),  # Interaction: inputs * cos(x1)
-+        math.sin(x1 + x2), math.cos(x1 * x2),  # Cross-variable trig
-+        math.exp(x3), math.log(1 + x3),  # Growth terms for x3
-+        x3 * math.sin(x1), x3 * math.cos(x2),  # x3 interactions with trig
-+        x1 * x2 * math.sin(x1),  # Higher-order periodic interaction
-+        x3 * x3,  # Quadratic term for x3
-+        x1 * x3 * math.sin(x2),  # Interaction: x1*x3*sin(x2)
-+        x1 * x2 * math.cos(x3)  # New hybrid term: x1*x2*cos(x3)
++        1.0,          # constant
++        C_LINEAR_X1 * x1, x2,       # linear x1 (weighted), x2
++        x3,           # linear x3 (retained as baseline)
++        x3_sq,        # quadratic x3 (dominant growth)
++        s1,           # fundamental sine
++        c1,           # fundamental cosine
++        s2,           # 2x frequency sine
++        c2,           # 2x frequency cosine
++        s1 * x2,      # interaction sine*x2
++        s1 * x3,      # interaction sine*x3
++        c1 * x2,      # interaction cosine*x2
++        c1 * x3,      # interaction cosine*x3
 +    ]
  
- def fit(rows):
--    """Fit the model on the training rows and return its parameters.
--
--    The parameters must be plain data (numbers, strings, lists, dicts), not functions
--    or class instances. predict() receives them as JSON would carry them: tuples become
--    lists and dict keys become strings.
--    rows: list of [x1, x2, x3, y] float lists, x1 in [-3, 3], x2 in [-2, 2],
--    x3 in [0, 3]. Only the Python standard library may be used (math, statistics,
--    random, ...; no numpy). fit plus all predictions must take at most 10 CPU seconds.
--
--    Current method: linear regression on the raw inputs.
--    """
-+    """Fit the model on the training rows and return its parameters."""
-     cols = list(zip(*[basis(x1, x2, x3) for x1, x2, x3, _ in rows]))
-     return least_squares([list(c) for c in cols], [y for *_, y in rows])
--
  
- def predict(params, x1, x2, x3):
-     """Return the predicted y (a finite float) for one input."""
+ def fit(rows):
 ```
 
 ### All models
@@ -171,6 +167,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 81.4 GB | 0.99879 | ×3.19 | 43 | 9 |
 | devstral-2:123b | 74.9 GB | 0.99837 | ×3.19 | 47 | 8 |
 | gpt-oss:120b | 65.4 GB | 0.99781 | ×3.19 | 22 | 4 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.99772 | ×3.19 | 6 | 3 |

@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-9 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| qwen3.5:122b | 81.4 GB | **0.02359** | ×4.92 | 76 | 83% | 50 | 100k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.02101** | ×4.39 | 40 | 75% | 9 | 226k | no progress |
 | devstral-2:123b | 74.9 GB | **0.01781** | ×3.72 | 40 | 75% | 17 | 31k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.01331** | ×2.78 | 64 | 84% | 53 | 44k | no progress |
@@ -19,6 +20,7 @@
 | granite4.2:30b | 17.7 GB | **0.01331** | ×2.78 | 45 | 71% | 10 | 162k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **0.01331** | ×2.78 | 27 | 67% | 2 | 16k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.00568** | ×1.19 | 55 | 35% | 22 | 104k | no progress |
+| qwen3.5:latest | 6.6 GB | **0.00558** | ×1.16 | 41 | 49% | 8 | 62k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.00479** | ×1.00 | 27 | 63% | - | 22k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
 
@@ -26,26 +28,26 @@
 ---
 config:
   xyChart:
-    height: 338
+    height: 390
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3-coder-next"]
-    y-axis "score" 0 --> 0.02311
-    bar [0.02101, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.00568, 0.004791]
+    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
+    y-axis "score" 0 --> 0.02595
+    bar [0.02359, 0.02101, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.00568, 0.005578, 0.004791]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 338
+    height: 390
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3-coder-next"]
+    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
     y-axis "% of answers" 0 --> 92.81
-    bar [75, 75, 84.38, 54.84, 71.11, 66.67, 34.55, 62.96]
+    bar [82.89, 75, 75, 84.38, 54.84, 71.11, 66.67, 34.55, 48.78, 62.96]
 ```
 
 ## Best score as the requests went by
@@ -54,6 +56,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| qwen3.5:122b | 0.02077 | 0.02359 | 0.02359 | 0.02359 |
 | gemma4:26b-a4b-it-qat | 0.02101 | 0.02101 | 0.02101 | 0.02101 |
 | devstral-2:123b | 0.01781 | 0.01781 | 0.01781 | 0.01781 |
 | gpt-oss:120b | 0.01078 | 0.01331 | 0.01331 | 0.01331 |
@@ -61,12 +64,14 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | qwen2.5-coder:7b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | richardyoung/frognano-4b-2609:latest | 0.00568 | 0.00568 | 0.00568 | 0.00568 |
+| qwen3.5:latest | 0.00558 | 0.00558 | 0.00558 | 0.00558 |
 | qwen3-coder-next:latest | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
 
 ## What the answers did
 
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 1 |
 | gemma4:26b-a4b-it-qat | 1 | 7 | 2 | 0 | 30 | 0 |
 | devstral-2:123b | 4 | 0 | 5 | 1 | 30 | 0 |
 | gpt-oss:120b | 2 | 3 | 5 | 0 | 54 | 0 |
@@ -74,10 +79,12 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 9 | 2 | 2 | 0 | 32 | 0 |
 | qwen2.5-coder:7b | 1 | 1 | 7 | 0 | 18 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 15 | 18 | 2 | 19 | 1 |
+| qwen3.5:latest | 1 | 5 | 14 | 1 | 20 | 0 |
 | qwen3-coder-next:latest | 0 | 2 | 8 | 0 | 17 | 0 |
 
 ## Best idea per model
 
+- **qwen3.5:122b**: tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice …
 - **gemma4:26b-a4b-it-qat**: tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to …
 - **devstral-2:123b**: Use a simulated annealing approach with a soft-min objective to maximize the smallest triangle area, starting from a symmetric grid layout for better coverage.
 - **gpt-oss:120b**: tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and …
@@ -85,4 +92,5 @@ The best score after this many model requests (fix-ups included).
 - **granite4.2:30b**: tuned radius=0.5 on top of: expose the circle radius as a tunable parameter and increase its upper bound to better utilize the unit square, which should raise the minimum triangle …
 - **qwen2.5-coder:7b**: tuned INITIAL_RADIUS=0.5, BETA_INCREMENT=0.1, MAX_ITERATIONS=887 on top of: Move points to a more symmetric layout and use a penalty method to optimize triangle areas.
 - **richardyoung/frognano-4b-2609:latest**: Replace the missing `random` module with a custom LCG-based random number generator using only `math` and built-ins to satisfy the "no outside import" constraint and fix the …
+- **qwen3.5:latest**: Replace the static hard-coded symmetric seed with a robust random local search (Simulated Annealing) that starts from the current points but optimizes them to break collinearities …
 - **qwen3-coder-next:latest**: initial program

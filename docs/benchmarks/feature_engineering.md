@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-10 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+12 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -16,8 +16,10 @@
 | qwen3-coder-next:latest | 51.7 GB | 1 | **0.939** | ×1.51 | 60 | 83% | 32 | 63k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **0.937** | ×1.50 | 112 | 71% | 103 | 336k | answer budget |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **0.935** | ×1.50 | 121 | 61% | 92 | 221k | answer budget |
+| qwen3.5:latest | 6.6 GB | 1 | **0.935** | ×1.50 | 58 | 78% | 29 | 53k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **0.934** | ×1.50 | 43 | 72% | 18 | 24k | no progress |
 | granite4.2:30b | 17.7 GB | 1 | **0.889** | ×1.43 | 108 | 86% | 107 | 267k | answer budget |
+| qwen3.5:122b | 81.4 GB | 1 | **0.879** | ×1.41 | 44 | 75% | 20 | 83k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **0.848** ± 0.02687 | ×1.36 ± 0.04 | 75.5 | 82% | 50.5 | 43k | no progress 2 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **0.772** | ×1.24 | 60 | 88% | 60 | 49k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.76** | ×1.22 | 117 | 25% | 117 | 140k | no progress |
@@ -27,28 +29,28 @@
 ---
 config:
   xyChart:
-    height: 390
+    height: 442
 ---
 xychart-beta horizontal
     title "feature_engineering: best score (mean ± sd)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "granite4.2:30b", "qwen3.5:122b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
     y-axis "score" 0 --> 1.054
-    bar [0.958, 0.939, 0.937, 0.935, 0.934, 0.889, 0.848, 0.772, 0.76, 0.747]
-    error [, , , , , , 0.02687, , , ]
+    bar [0.958, 0.939, 0.937, 0.935, 0.935, 0.934, 0.889, 0.879, 0.848, 0.772, 0.76, 0.747]
+    error [, , , , , , , , 0.02687, , , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 390
+    height: 442
 ---
 xychart-beta horizontal
     title "feature_engineering: valid answers (%)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
+    x-axis ["gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "granite4.2:30b", "qwen3.5:122b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
     y-axis "% of answers" 0 --> 97.17
-    bar [68.14, 83.33, 71.43, 61.16, 72.09, 86.11, 82.12, 88.33, 24.79, 24.32]
-    error [, , , , , , 3.342, , , ]
+    bar [68.14, 83.33, 71.43, 61.16, 77.59, 72.09, 86.11, 75, 82.12, 88.33, 24.79, 24.32]
+    error [, , , , , , , , 3.342, , , ]
 ```
 
 ## Best score as the requests went by
@@ -61,8 +63,10 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 0.938 | 0.939 | 0.939 | 0.939 |
 | gemma4:26b-a4b-it-qat | 0.872 | 0.924 | 0.932 | 0.936 |
 | richardyoung/frognano-4b-2609:latest | 0.759 | 0.844 | 0.934 | 0.935 |
+| qwen3.5:latest | 0.932 | 0.935 | 0.935 | 0.935 |
 | qwen2.5-coder:7b | 0.934 | 0.934 | 0.934 | 0.934 |
 | granite4.2:30b | 0.843 | 0.852 | 0.886 | 0.886 |
+| qwen3.5:122b | 0.879 | 0.879 | 0.879 | 0.879 |
 | devstral-2:123b | 0.806 | 0.833 | 0.848 | 0.848 |
 | gemma4:e4b-it-qat | 0.769 | 0.769 | 0.772 | 0.772 |
 | llm-jp-4-8b-omega:q4_k_m | 0.721 | 0.722 | 0.723 | 0.759 |
@@ -78,8 +82,10 @@ Mean per completed run.
 | qwen3-coder-next:latest | 2 | 0 | 8 | 0 | 50 |
 | gemma4:26b-a4b-it-qat | 2 | 16 | 13 | 1 | 80 |
 | richardyoung/frognano-4b-2609:latest | 3 | 13 | 25 | 6 | 74 |
+| qwen3.5:latest | 0 | 4 | 9 | 0 | 45 |
 | qwen2.5-coder:7b | 2 | 1 | 9 | 0 | 31 |
 | granite4.2:30b | 7 | 0 | 8 | 0 | 93 |
+| qwen3.5:122b | 1 | 2 | 7 | 1 | 33 |
 | devstral-2:123b | 8 | 0 | 5.5 | 0 | 62 |
 | gemma4:e4b-it-qat | 3 | 2 | 2 | 0 | 53 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 45 | 41 | 2 | 29 |
@@ -91,8 +97,10 @@ Mean per completed run.
 - **qwen3-coder-next:latest**: Add a set of interaction binning features for (x1, x2) quadrant combinations (one-hot over 4 quadrants) plus an additional radial bin feature for log-radius to explicitly encode …
 - **gemma4:26b-a4b-it-qat**: Add thresholded features for the circular boundary (x4, x5), the angular component (atan2(x5, x4)), and more thresholds for the skewed x3 to better capture non-linearities.
 - **richardyoung/frognano-4b-2609:latest**: Fix the feature count to exactly 30 by adding 2 more x6-pairs to reach 12 products, keeping 12 signs, 3 squares, and 3 thresholds to match the proven 0.934 configuration from …
+- **qwen3.5:latest**: tuned EDGE_LOW=0, EDGE_MED=-2, EDGE_HIGH=2.5 on top of: Replace soft tanh binning with hard indicator functions based on swept thresholds for x3, and add higher-order cross-terms …
 - **qwen2.5-coder:7b**: tuned NUM_BINS_X3=6.712, THRESHOLD=0.01423 on top of: Introduce a binning strategy for the right-skewed feature (x3) to reduce feature dimensionality and potentially improve …
 - **granite4.2:30b**: Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.
+- **qwen3.5:122b**: tuned T1=-1, T2=0, T3=2.5 on top of: Add interaction features (products of step indicators) between the key variables identified by the largest weights (x1, x2, x6, and x3 log) to …
 - **devstral-2:123b**: Add a new feature combining the thresholded radial feature with a soft threshold for x3 to capture both ring-like patterns in x4/x5 and step-like behavior in x3, as the …
 - **gemma4:e4b-it-qat**: Fix the NameError by replacing undefined variables `x1_sq`, `x2_sq`, and `x6_sq` with their computed values (`x1*x1`, `x2*x2`, `x6*x6`) to correctly implement the planned …
 - **llm-jp-4-8b-omega:q4_k_m**: add a polar‑encoded radius `r` together with its squared value `r2`, expose their product with raw x1 (a simple quadrant cue), tune the variance‑driven pruning epsilon from 1e‑9 …

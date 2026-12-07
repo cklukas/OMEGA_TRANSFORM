@@ -75,9 +75,9 @@ extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, ui
 
 ## Benchmark results
 
-The best result so far comes from **devstral-2:123b**, run locally with Ollama on 2026-12-07: a score of **21.9915** (×2.41 the starting program's 9.11999), reached after 42 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **qwen3.5:122b**, run locally with Ollama on 2026-12-07: a score of **22.1217** (×2.42 the starting program's 9.14208), reached after 76 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by devstral-2:123b produces (right):
+What the starting program produces (left) and what the best program by qwen3.5:122b produces (right):
 
 ![prefix_sum_cpp: the starting program's solution and the best one](../assets/examples/prefix_sum_cpp.svg)
 
@@ -87,15 +87,13 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
-| 0 | 9.11999 | start | initial program |
-| 1 | 20.4212 | edit | Use multiple private sub-histograms (4 arrays of uint32_t) to reduce contention on hot bins, and unroll the main loop 4x to reduce branch overhead and improve instruction-level parallelism. |
-| 2 | 15.9805 | edit | Increase the number of sub-histograms from 4 to 8 to further reduce contention on hot histogram bins, which should improve performance by allowing more parallel updates to different sub-histograms before merging. |
-| 3 | 20.3559 | parameter sweep | tuned NUM_SUB_HIST=4 on top of: Increase the number of sub-histograms from 4 to 8 to further reduce contention on hot histogram bins, which should improve performance by allowing more parallel updates to different sub-histograms before merging. |
-| 4 | 21.8739 | rewrite | Increase loop unrolling from 4x to 8x and use 8 sub-histograms to better exploit ILP and reduce contention on hot histogram bins. |
-| 5 | 20.9149 | edit | Expose the number of sub-histograms and unroll factor as named constants to enable the engine to find optimal values for these parameters, which are critical for reducing contention on hot histogram bins and improving instruction-level parallelism. |
-| 6 | 21.7091 | parameter sweep | tuned NUM_SUB_HIST=8, UNROLL_FACTOR=8 on top of: Expose the number of sub-histograms and unroll factor as named constants to enable the engine to find optimal values for these parameters, which are critical for reducing contention on hot histogram bins and … |
-| 7 | 16.7172 | rewrite | Reduce modulo operations in the hot loop by using a bitmask for sub-histogram indexing, which is faster than modulo for powers of two, and increase the number of sub-histograms to 16 to further reduce contention on hot bins. |
-| 8 | 21.9915 | parameter sweep | tuned NUM_SUB_HIST=8, UNROLL_FACTOR=16 on top of: Reduce modulo operations in the hot loop by using a bitmask for sub-histogram indexing, which is faster than modulo for powers of two, and increase the number of sub-histograms to 16 to further reduce … |
+| 0 | 9.14208 | start | initial program |
+| 1 | 16.2893 | rewrite | Introduce a configurable number of sub-histograms (HIST_BLOCK_SIZE) to break the store-to-load dependency chain on hot histogram bins, distributing updates across independent counters to reduce serialization stalls, and expose this parameter for sweeping. |
+| 2 | invalid | rewrite | Replace the scalar loop with a manually unrolled loop processing 4 elements per iteration, using separate running sums for each lane to maximize instruction-level parallelism for the prefix sum, while distributing histogram updates across 16 sub-histograms … |
+| 3 | 16.3879 | fix-up | Fix the catastrophic logic error in the unrolled prefix sum loop where independent lane sums were added to the previous block's total instead of being chained together correctly, by replacing the four-lane logic with a standard sequential accumulation loop … |
+| 4 | 21.8831 | edit | Increase the loop unroll factor from 4 to 16 to reduce branch overhead and maximize instruction-level parallelism for the prefix sum and histogram updates, as previous sweeps indicated UNROLL_FACTOR=16 yields the highest performance. |
+| 5 | 21.2477 | edit | Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the highest performance (21.86 GB/s) compared to 16 (19.61 GB/s). |
+| 6 | 22.1217 | parameter sweep | tuned UNROLL_FACTOR=32 on top of: Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the highest performance (21.86 GB/s) compared to 16 (19.61 GB/s). |
 
 ### The best program
 
@@ -104,129 +102,71 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -28,12 +28,122 @@
+@@ -27,13 +27,63 @@
+ // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor
  // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums
  // never overflow int64.
- extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {
-+    // Clear histogram
-     for (int b = 0; b < 256; ++b) hist[b] = 0;
++// Uses manual unrolling (4 elements) to expose ILP for prefix sums and
++// sub-histograms to break histogram store-dependency chains.
++constexpr int HIST_BLOCK_SIZE = 16;
++constexpr int UNROLL_FACTOR = 32;
 +
-+    // Use multiple private sub-histograms to reduce contention on hot bins
-+    constexpr int NUM_SUB_HIST = 8;
-+    constexpr int UNROLL_FACTOR = 16;
-+    constexpr int SUB_HIST_MASK = NUM_SUB_HIST - 1;
-+    uint32_t sub_hist[NUM_SUB_HIST][256] = {};
+ extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {
+-    for (int b = 0; b < 256; ++b) hist[b] = 0;
++    // Clear output histogram
++    for (int b = 0; b < 256; ++b) {
++        hist[b] = 0;
++    }
++
++    if (n == 0) return;
++
++    // Local sub-histograms: HIST_BLOCK_SIZE * 256 entries.
++    // Using uint32_t is sufficient since n <= 20,000,000 < 2^32.
++    // Allocated on stack to avoid heap overhead.
++    alignas(64) uint32_t local_hist[HIST_BLOCK_SIZE][256];
++    // Zero-initialize the local histogram array explicitly to avoid stack garbage
++    for (int k = 0; k < HIST_BLOCK_SIZE; ++k) {
++        for (int b = 0; b < 256; ++b) {
++            local_hist[k][b] = 0;
++        }
++    }
 +
      int64_t sum = 0;
 -    for (size_t i = 0; i < n; ++i) {
 -        sum += in[i];
 +    size_t i = 0;
++    size_t limit = n - (n % UNROLL_FACTOR);
++    size_t sub_idx = 0; // Counter for sub-histogram selection
 +
-+    // Unroll loop UNROLL_FACTOR times for better instruction-level parallelism
-+    for (; i + UNROLL_FACTOR - 1 < n; i += UNROLL_FACTOR) {
-+        // Manually unroll the loop
-+        int64_t val0 = in[i];
-+        int64_t val1 = in[i+1];
-+        int64_t val2 = in[i+2];
-+        int64_t val3 = in[i+3];
-+        int64_t val4 = in[i+4];
-+        int64_t val5 = in[i+5];
-+        int64_t val6 = in[i+6];
-+        int64_t val7 = in[i+7];
-+
-+        sum += val0;
-         out[i] = sum;
--        hist[in[i] & 255]++;
-+        sub_hist[(i) & SUB_HIST_MASK][val0 & 255]++;
-+
-+        sum += val1;
-+        out[i+1] = sum;
-+        sub_hist[(i+1) & SUB_HIST_MASK][val1 & 255]++;
-+
-+        sum += val2;
-+        out[i+2] = sum;
-+        sub_hist[(i+2) & SUB_HIST_MASK][val2 & 255]++;
-+
-+        sum += val3;
-+        out[i+3] = sum;
-+        sub_hist[(i+3) & SUB_HIST_MASK][val3 & 255]++;
-+
-+        sum += val4;
-+        out[i+4] = sum;
-+        sub_hist[(i+4) & SUB_HIST_MASK][val4 & 255]++;
-+
-+        sum += val5;
-+        out[i+5] = sum;
-+        sub_hist[(i+5) & SUB_HIST_MASK][val5 & 255]++;
-+
-+        sum += val6;
-+        out[i+6] = sum;
-+        sub_hist[(i+6) & SUB_HIST_MASK][val6 & 255]++;
-+
-+        sum += val7;
-+        out[i+7] = sum;
-+        sub_hist[(i+7) & SUB_HIST_MASK][val7 & 255]++;
-+
-+        // For UNROLL_FACTOR > 8, add more iterations here
-+        if constexpr (UNROLL_FACTOR > 8) {
-+            int64_t val8 = in[i+8];
-+            int64_t val9 = in[i+9];
-+            int64_t val10 = in[i+10];
-+            int64_t val11 = in[i+11];
-+            int64_t val12 = in[i+12];
-+            int64_t val13 = in[i+13];
-+            int64_t val14 = in[i+14];
-+            int64_t val15 = in[i+15];
-+
-+            sum += val8;
-+            out[i+8] = sum;
-+            sub_hist[(i+8) & SUB_HIST_MASK][val8 & 255]++;
-+
-+            sum += val9;
-+            out[i+9] = sum;
-+            sub_hist[(i+9) & SUB_HIST_MASK][val9 & 255]++;
-+
-+            sum += val10;
-+            out[i+10] = sum;
-+            sub_hist[(i+10) & SUB_HIST_MASK][val10 & 255]++;
-+
-+            sum += val11;
-+            out[i+11] = sum;
-+            sub_hist[(i+11) & SUB_HIST_MASK][val11 & 255]++;
-+
-+            sum += val12;
-+            out[i+12] = sum;
-+            sub_hist[(i+12) & SUB_HIST_MASK][val12 & 255]++;
-+
-+            sum += val13;
-+            out[i+13] = sum;
-+            sub_hist[(i+13) & SUB_HIST_MASK][val13 & 255]++;
-+
-+            sum += val14;
-+            out[i+14] = sum;
-+            sub_hist[(i+14) & SUB_HIST_MASK][val14 & 255]++;
-+
-+            sum += val15;
-+            out[i+15] = sum;
-+            sub_hist[(i+15) & SUB_HIST_MASK][val15 & 255]++;
++    // Unrolled main loop: processes UNROLL_FACTOR elements at a time.
++    // Accumulates prefix sum sequentially while distributing histogram updates
++    // to break store-to-load dependencies on hot bins.
++    for (; i < limit; i += UNROLL_FACTOR) {
++        #pragma unroll
++        for (int k = 0; k < UNROLL_FACTOR; ++k) {
++            int64_t val = in[i + k];
++            sum += val;
++            out[i + k] = sum;
++            local_hist[(sub_idx + k) & (HIST_BLOCK_SIZE - 1)][(int)(val & 255)]++;
 +        }
++        sub_idx = (sub_idx + UNROLL_FACTOR) & (HIST_BLOCK_SIZE - 1);
 +    }
 +
-+    // Handle remaining elements
++    // Handle tail elements
 +    for (; i < n; ++i) {
 +        int64_t val = in[i];
 +        sum += val;
-+        out[i] = sum;
-+        sub_hist[i & SUB_HIST_MASK][val & 255]++;
+         out[i] = sum;
+-        hist[in[i] & 255]++;
++        int b = (int)(val & 255);
++        local_hist[i & (HIST_BLOCK_SIZE - 1)][b]++;
 +    }
 +
-+    // Merge sub-histograms into main histogram
-+    for (int b = 0; b < 256; ++b) {
-+        uint64_t total = 0;
-+        for (int s = 0; s < NUM_SUB_HIST; ++s) {
-+            total += sub_hist[s][b];
++    // Merge sub-histograms into the main hist array
++    for (int blk = 0; blk < HIST_BLOCK_SIZE; ++blk) {
++        for (int b = 0; b < 256; ++b) {
++            hist[b] += local_hist[blk][b];
 +        }
-+        hist[b] = total;
      }
  }
  // OMEGA-BLOCK-END
@@ -238,6 +178,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 81.4 GB | 22.1217 | ×2.42 | 76 | 12 |
 | devstral-2:123b | 74.9 GB | 21.9915 | ×2.41 | 42 | 5 |
 | qwen3-coder-next:latest | 51.7 GB | 21.7838 | ×2.38 | 60 | 6 |
 | gpt-oss:120b | 65.4 GB | 21.6923 | ×2.38 | 43 | 5 |

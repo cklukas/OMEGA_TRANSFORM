@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-9 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| qwen3.5:122b | 81.4 GB | **972.9245** | ×31.42 | 119 | 68% | 111 | 145k | answer budget |
 | gpt-oss:120b | 65.4 GB | **863.7596** | ×27.91 | 109 | 79% | 109 | 88k | answer budget |
 | devstral-2:123b | 74.9 GB | **707.3235** | ×22.82 | 99 | 71% | 75 | 119k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **382.5064** | ×12.37 | 30 | 53% | 1 | 46k | no progress |
@@ -26,26 +27,26 @@
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: best score"
-    x-axis ["gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
-    y-axis "score" 0 --> 950.1
-    bar [863.8, 707.3, 382.5, 360.2, 297.3, 223.5, 212.9, 192.6, 22.35]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
+    y-axis "score" 0 --> 1070
+    bar [972.9, 863.8, 707.3, 382.5, 360.2, 297.3, 223.5, 212.9, 192.6, 22.35]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: valid answers (%)"
-    x-axis ["gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 86.79
-    bar [78.9, 70.71, 53.33, 30.61, 27.4, 25.45, 68.22, 57.55, 0]
+    bar [68.07, 78.9, 70.71, 53.33, 30.61, 27.4, 25.45, 68.22, 57.55, 0]
 ```
 
 ## Best score as the requests went by
@@ -54,6 +55,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| qwen3.5:122b | 572.1084 | 700.4408 | 720.8149 | 938.9831 |
 | gpt-oss:120b | 786.8450 | 788.3598 | 797.6382 | 856.5589 |
 | devstral-2:123b | 485.8724 | 642.7727 | 707.3235 | 707.3235 |
 | qwen3-coder-next:latest | 382.5064 | 382.5064 | 382.5064 | 382.5064 |
@@ -68,6 +70,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | compile error | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 13 | 7 | 3 | 11 | 4 | 81 | 0 | 0 |
 | gpt-oss:120b | 9 | 7 | 5 | 2 | 0 | 86 | 0 | 0 |
 | devstral-2:123b | 9 | 8 | 2 | 8 | 2 | 70 | 0 | 0 |
 | qwen3-coder-next:latest | 3 | 2 | 0 | 6 | 1 | 16 | 0 | 2 |
@@ -80,6 +83,7 @@ The best score after this many model requests (fix-ups included).
 
 ## Best idea per model
 
+- **qwen3.5:122b**: Combine the min/max scan with sorted/reverse detection into a single O(n) pass to save one memory scan, and unroll histogram counting loops by 4 to help compiler …
 - **gpt-oss:120b**: expose RADIX_BITS and SMALL_THRESHOLD as sweepable constants so the optimizer can find the best radix size and small-array cutoff for this hardware.
 - **devstral-2:123b**: tuned small_threshold=126, medium_threshold=552 on top of: Implement a 3-pass adaptive radix sort (11-11-10 bits) with NEON-optimized counting and pass skipping for low-entropy …
 - **qwen3-coder-next:latest**: Replace merge sort with a cache-efficient, branchless radix sort using 8-bit LSD passes with early-exit when histograms show all keys share the same digit, plus a …

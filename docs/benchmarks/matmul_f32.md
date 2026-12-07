@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-9 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -14,6 +14,7 @@
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | gpt-oss:120b | 65.4 GB | **1045.6500** | ×1896.59 | 119 | 70% | 110 | 113k | answer budget |
 | llama4:scout | 67.4 GB | **703.5350** | ×1288.69 | 80 | 32% | 78 | 75k | no progress |
+| qwen3.5:122b | 81.4 GB | **672.7530** | ×1227.52 | 90 | 42% | 87 | 142k | no progress |
 | devstral-2:123b | 74.9 GB | **579.9680** | ×1038.64 | 83 | 48% | 80 | 52k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **484.5200** | ×883.79 | 66 | 44% | 31 | 108k | no progress |
 | granite4.2:30b | 17.7 GB | **74.9410** | ×113.84 | 127 | 56% | 114 | 200k | answer budget |
@@ -26,26 +27,26 @@
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "matmul_f32: best score"
-    x-axis ["gpt-oss:120b", "llama4:scout", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 1150
-    bar [1046, 703.5, 580, 484.5, 74.94, 69.19, 12.6, 1.655, 1.032]
+    bar [1046, 703.5, 672.8, 580, 484.5, 74.94, 69.19, 12.6, 1.655, 1.032]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "matmul_f32: valid answers (%)"
-    x-axis ["gpt-oss:120b", "llama4:scout", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 86.95
-    bar [69.75, 32.5, 48.19, 43.94, 55.91, 79.05, 14.04, 3.03, 0]
+    bar [69.75, 32.5, 42.22, 48.19, 43.94, 55.91, 79.05, 14.04, 3.03, 0]
 ```
 
 ## Best score as the requests went by
@@ -56,6 +57,7 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|
 | gpt-oss:120b | 741.4860 | 884.5540 | 894.8670 | 1044.6900 |
 | llama4:scout | 483.6920 | 698.2050 | 698.2050 | 703.5350 |
+| qwen3.5:122b | 346.9870 | 571.2770 | 577.5920 | 672.7530 |
 | devstral-2:123b | 39.8961 | 485.3530 | 579.1300 | 579.9680 |
 | qwen3-coder-next:latest | 482.0310 | 484.5200 | 484.5200 | 484.5200 |
 | granite4.2:30b | 13.5304 | 60.0419 | 60.0419 | 73.5557 |
@@ -70,6 +72,7 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|--:|--:|
 | gpt-oss:120b | 20 | 1 | 10 | 5 | 0 | 83 |
 | llama4:scout | 19 | 2 | 12 | 21 | 0 | 26 |
+| qwen3.5:122b | 33 | 2 | 4 | 7 | 6 | 38 |
 | devstral-2:123b | 19 | 15 | 3 | 6 | 0 | 40 |
 | qwen3-coder-next:latest | 14 | 3 | 1 | 17 | 2 | 29 |
 | granite4.2:30b | 25 | 14 | 1 | 15 | 1 | 71 |
@@ -82,6 +85,7 @@ The best score after this many model requests (fix-ups included).
 
 - **gpt-oss:120b**: Unroll the NEON inner‑j loop to handle 8 columns per iteration (two SIMD vectors), reducing loop overhead and increasing instruction‑level parallelism while keeping the effective …
 - **llama4:scout**: edit: constexpr int NUM_THREADS = 16; / constexpr int BLOCK_KSIZE = 32;
+- **qwen3.5:122b**: tuned BLOCK_I=32, BLOCK_K=96, UNROLL_FACTOR=4, MAX_THREADS=12 on top of: Replace the single 1D blocking and naive loop order with a 2D cache-blocked i-k-j strategy (BLOCK_I x …
 - **devstral-2:123b**: tuned BLOCK_SIZE=128, MICRO_BLOCK=8 on top of: Implement a hybrid approach combining multithreading, cache blocking for both A and B, and NEON intrinsics with a micro-kernel that …
 - **qwen3-coder-next:latest**: Replace the naive triple-loop worker function with a cache-blocked i-k-j loop that uses NEON vectorization (4-wide float32x4_t) inside the innermost j-loop, and handle residual …
 - **granite4.2:30b**: Reduce per-thread block count for small n by making blocks_per_thread_factor adaptive, increasing thread utilization and improving performance for n < 100 without harming large n …

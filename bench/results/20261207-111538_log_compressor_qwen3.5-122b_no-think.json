@@ -1,0 +1,173 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T11:15:38",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 18.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 19.712376215640127,
+ "improvement": 1.7466139704249743,
+ "llm_calls": 44,
+ "mean_llm_seconds": 24.8,
+ "attempts": 44,
+ "ok": 12,
+ "statuses": {
+  "llm_error": 5,
+  "invalid": 24,
+  "edit_error": 3,
+  "ok": 12
+ },
+ "sweeps": 1,
+ "sweep_variants": 15,
+ "improvements": 1,
+ "minutes_to_best": 3.61,
+ "answers_to_best": 10,
+ "fix_retries": 15,
+ "best_idea": "Implement a field-aware columnar compression scheme that parses Apache logs into separate lists of IPs, timestamps, methods, paths, status codes, sizes, referers, and user agents; encode IPs, user age",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   3.61,
+   19.712376215640127,
+   10
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.61,
+   "score": 19.712376215640127,
+   "model": "qwen3.5:122b",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a field-aware columnar compression scheme that parses Apache logs into separate lists of IPs, timestamps, methods, paths, status codes, sizes, referers, and user agents; encode IPs, user agents, and referers using dictionary indices with a \"same-as-previous\" flag to exploit session locality, convert timestamps to second-deltas, and paths to template-ID plus numeric arguments, then compre"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,587 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import re\n+import struct\n+from collections import defaultdict\n+\n+# Constants for encoding\n+FLAG_SAME = 0x00\n+FLAG_NEW = 0x01\n+FLAG_EOF = 0xFF\n+\n+# Log regex pattern for Apache combined format\n+LOG_PATTERN = re.compile(\n+    r'^(?P<ip>\\S+)\\s+\\S+\\s+\\S+\\s+\\[(?P<timestamp>[^\\]]+)\\]\\s+'\n+    r'\"(?P<method>\\S+)\\s+(?P<path>\\S+)\\s+[^\"]+\"\\s+'\n+    r'(?P<status>\\d+)\\s+(?P<size>\\S+)\\s+'\n+    r'\"(?P<referer>[^\"]*)\"\\s+\"(?P<agent>[^\"]*)\"$'\n+)\n+\n+def _encode_varint(n: int) -> bytes:\n+    \"\"\"Encode an integer as a variable-length byte string (7-bit encoding).\"\"\"\n+    if n < 0:\n+        raise ValueError(\"Negative varint not supported\")\n+    res = []\n+    while n >= 128:\n+        res.append((n & 0x7F) | 0x80)\n+        n >>= 7\n+    res.append(n)\n+    return bytes(res)\n+\n+def _decode_varint(data: bytes, offset: int) -> tuple[int, int]:\n+    \"\"\"Decode a varint from data starting at offset. Returns (value, new_offset).\"\"\"\n+    result = 0\n+    shift = 0\n+    while True:\n+        if offset >= len(data):\n+            raise ValueError(\"Truncated varint\")\n+        byte = data[offset]\n+        result |= (byte & 0x7F) << shift\n+        offset += 1\n+        if not (byte & 0x80):\n+            break\n+        shift += 7\n+    return result, offset\n+\n+def _compress_column(data: bytes) -> bytes:\n+    \"\"\"Compress a byte column using LZMA2 raw format with extreme settings.\"\"\"\n+    if len(data) == 0:\n+        return b''\n+    # Use LZMA2 with preset 9, and tune filters for better compression on repetitive data\n+    # FORMAT_RAW means no container header\n+    return lzma.compress(\n+        data,\n+        format=lzma.FORMAT_RAW,\n+        filters=[\n+            {\"id\": lzma.FILTER_LZMA2, \"preset\": 9, \"dict_size\": 32 * 1024 * 1024}\n+        ]\n+    )\n+\n+def _decompress_column(data: bytes, original_size: int) -> bytes:\n+    \"\"\"Decompress a byte column using LZMA2 raw format.\"\"\"\n+    if len(data) == 0:\n+        return b''\n+    return lzma.decompress(\n+        data,\n+        format=lzma.FORMAT_RAW,\n+        filters=[\n+            {\"id\": lzma.FILTER_LZMA2, \"preset\": 9, \"dict_size\": 32 * 1024 * 1024}\n+        ]\n+    )\n+\n+def _build_template(path: str) -> tuple[str, list[int]]:\n+    \"\"\"Split path into a template string and a list of numeric parameters.\"\"\"\n+    parts = path.split('/')\n+    template_parts = []\n+    params = []\n+    for part in parts:\n+        if part.isdigit():\n+            params.append(int(part))\n+            template_parts.append('{}')\n+        else:\n+            template_parts.append(part)\n+    template = '/'.join(template_parts)\n+    return template, params\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n+    \"\"\"Compress arbitrary bytes losslessly.\n+    \n+    If data looks like an Apache access log, parses it into columns and compresses\n+    each column efficiently. Otherwise, falls back to raw LZMA compression.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        # Empty input: use raw LZMA of empty bytes\n+        return lzma.compress(b'', format=lzma.FORMAT_RAW, filters=[{\"id\": lzma.FILTER_LZMA2, \"preset\": 9}])\n+\n+    # Try to parse as log\n+    lines = data.split(b'\\n')\n+    parsed_lines = []\n+    all_ips = []\n+    all_timestamps = []\n+    all_methods = []\n+    all_paths = []\n+    all_statuses = []\n+    all_sizes = []\n+    all_referers = []\n+    all_agents = []\n+    \n+    # Dictionaries for deduplication\n+    ip_map = {}\n+    agent_map = {}\n+    referer_map = {}\n+    method_map = {}\n+    status_map = {}\n+    path_template_map = {}\n+    \n+    prev_ip = None\n+    prev_agent = None\n+    prev_referer = None\n+    prev_ts = None\n+    \n+    log_lines_parsed = 0\n+    \n+    for i, line in enumerate(lines):\n+        if not line:\n+            continue\n+        try:\n+            match = LOG_PATTERN.match(line.decode('utf-8', errors='strict'))\n+            if not match:\n+                raise ValueError(\"Line does not match log pattern\")\n+            \n+            d = match.groupdict()\n+            ip = d['ip']\n+            ts_str = d['timestamp']\n+            method = d['method']\n+            path = d['path']\n+            status = int(d['status'])\n+            size_str = d['size']\n+            referer = d['referer']\n+            agent = d['agent']\n+            \n+            # Parse size\n+            size = -1 if size_str == '-' else int(size_str)\n+            \n+            # Encode IP\n+            if ip == prev_ip:\n+                all_ips.append((FLAG_SAME,))\n+            else:\n+                if ip not in ip_map:\n+                    ip_map[ip] = len(ip_map)\n+                all_ips.append((FLAG_NEW, ip_map[ip]))\n+                prev_ip = ip\n+            \n+            # Encode timestamp as delta in seconds\n+            # Parse timestamp: DD/Mon/YYYY:HH:MM:SS +0000\n+            # Simplified: we'll just store the string for now and encode later\n+            # Actually, let's parse it properly\n+            from datetime import datetime\n+            # Parse the timestamp\n+            # Format: 10/Jan/2026:12:34:56 +0000\n+            try:\n+                ts_obj = datetime.strptime(ts_str.split()[0], \"%d/%b/%Y:%H:%M:%S\")\n+                ts_epoch = ts_obj.timestamp()\n+            except:\n+                # Fallback: treat as raw string\n+                all_timestamps.append((FLAG_NEW, ts_str))\n+                prev_ts = None\n+            else:\n+                if prev_ts is not None:\n+                    delta = int(ts_epoch - prev_ts)\n+                    all_timestamps.append((FLAG_SAME, delta))\n+                else:\n+                    all_timestamps.append((FLAG_NEW, ts_str))\n+                prev_ts = ts_epoch\n+            \n+            # Encode method\n+            if method not in method_map:\n+                method_map[method] = len(method_map)\n+            all_methods.append(method_map[method])\n+            \n+            # Encode path\n+            template, params = _build_template(path)\n+            if template not in path_template_map:\n+                path_template_map[template] = len(path_template_map)\n+            all_paths.append((path_template_map[template], params))\n+            \n+            # Encode status\n+            if status not in status_map:\n+                status_map[status] = len(status_map)\n+            all_statuses.append(status_map[status])\n+            \n+            # Encode size\n+            all_sizes.append(size)\n+            \n+            # Encode referer\n+            if referer == prev_referer:\n+                all_referers.append((FLAG_SAME,))\n+            else:\n+                if referer not in referer_map:\n+                    referer_map[referer] = len(referer_map)\n+                all_referers.append((FLAG_NEW, referer_map[referer]))\n+                prev_referer = referer\n+            \n+            # Encode agent\n+            if agent == prev_agent:\n+                all_agents.append((FLAG_SAME,))\n+            else:\n+                if agent not in agent_map:\n+                    agent_map[agent] = len(agent_map)\n+                all_agents.append((FLAG_NEW, agent_map[agent]))\n+                prev_agent = agent\n+            \n+            parsed_lines.append(d)\n+            log_lines_parsed += 1\n+            \n+        except Exception:\n+            # If any line fails to parse, fall back to raw compression\n+            break\n+    \n+    if log_lines_parsed != len(lines) or log_lines_parsed == 0:\n+        # Fallback: raw LZMA compression\n+        return lzma.compress(data, format=lzma.FORMAT_RAW, filters=[{\"id\": lzma.FILTER_LZMA2, \"preset\": 9}])\n+    \n+    # Build columns\n+    # 1. IPs column\n+    ip_column = b''\n+    for entry in all_ips:\n+        if entry[0] == FLAG_SAME:\n+            ip_column += bytes([FLAG_SAME])\n+        else:\n+            idx = entry[1]\n+            ip_column += bytes([FLAG_NEW]) + _encode_varint(idx)\n+    ip_column = _compress_column(ip_column)\n+    \n+    # 2. Timestamps column\n+    ts_column = b''\n+    for entry in all_timestamps:\n+        if entry[0] == FLAG_SAME:\n+            delta = entry[1]\n+            ts_column += bytes([FLAG_SAME]) + _encode_varint(delta)\n+        else:\n+            ts_str = entry[1]\n+            ts_column += bytes([FLAG_NEW]) + _encode_varint(len(ts_str)) + ts_str.encode('utf-8')\n+    ts_column = _compress_column(ts_column)\n+    \n+    # 3. Methods column\n+    method_column = b''\n+    for idx in all_methods:\n+        method_column += _encode_varint(idx)\n+    method_column = _compress_column(method_column)\n+    \n+    # 4. Paths column\n+    path_column = b''\n+    for template_id, params in all_paths:\n+        path_column += _encode_varint(template_id)\n+        path_column += _encode_varint(len(params))\n+        for p in params:\n+            path_column += _encode_varint(p)\n+    path_column = _compress_column(path_column)\n+    \n+    # 5. Status codes column\n+    status_column = b''\n+    for idx in all_statuses:\n+        status_column += _encode_varint(idx)\n+    status_column = _compress_column(status_column)\n+    \n+    # 6. Sizes column\n+    size_column = b''\n+    for size in all_sizes:\n+        size_column += _encode_varint(size)\n+    size_column = _compress_column(size_column)\n+    \n+    # 7. Referers column\n+    ref_column = b''\n+    for entry in all_referers:\n+        if entry[0] == FLAG_SAME:\n+            ref_column += bytes([FLAG_SAME])\n+        else:\n+            idx = entry[1]\n+            ref_column += bytes([FLAG_NEW]) + _encode_varint(idx)\n+    ref_column = _compress_column(ref_column)\n+    \n+    # 8. Agents column\n+    agent_column = b''\n+    for entry in all_agents:\n+        if entry[0] == FLAG_SAME:\n+            agent_column += bytes([FLAG_SAME])\n+        else:\n+            idx = entry[1]\n+            agent_column += bytes([FLAG_NEW]) + _encode_varint(idx)\n+    agent_column = _compress_column(agent_column)\n+    \n+    # Build dictionaries for decompression\n+    # We need to store the dictionaries\n+    # Format:\n+    # [version] [num_lines] [ip_dict_size] [ip_dict_data] [agent_dict_size] [agent_dict_data] ...\n+    # Then the compressed columns\n+    \n+    def build_dict_bytes(d):\n+        # d is a dict mapping value -> id\n+        # We need to reconstruct it: id -> value\n+        items = sorted(d.items(), key=lambda x: x[1])\n+        res = b''\n+        for val, idx in items:\n+            if isinstance(val, str):\n+                val_bytes = val.encode('utf-8')\n+                res += _encode_varint(len(val_bytes)) + val_bytes\n+            else:\n+                # For status, method, etc. - but we only store string mappings here\n+                # Actually, we only store string dictionaries for IP, agent, referer, method, template\n+                # Status and size are numbers, handled differently\n+                pass\n+        return res\n+    \n+    # Build dictionary data\n+    ip_dict_bytes = build_dict_bytes(ip_map)\n+    agent_dict_bytes = build_dict_bytes(agent_map)\n+    referer_dict_bytes = build_dict_bytes(referer_map)\n+    method_dict_bytes = build_dict_bytes(method_map)\n+    path_template_dict_bytes = build_dict_bytes(path_template_map)\n+    status_dict_bytes = build_dict_bytes(status_map)\n+    \n+    # Header\n+    header = b''\n+    header += struct.pack('>I', 1)  # version\n+    header += _encode_varint(log_lines_parsed)  # num_lines\n+    \n+    # Dictionary sizes and data\n+    header += _encode_varint(len(ip_dict_bytes)) + ip_dict_bytes\n+    header += _encode_varint(len(agent_dict_bytes)) + agent_dict_bytes\n+    header += _encode_varint(len(referer_dict_bytes)) + referer_dict_bytes\n+    header += _encode_varint(len(method_dict_bytes)) + method_dict_bytes\n+    header += _encode_varint(len(path_template_dict_bytes)) + path_template_dict_bytes\n+    header += _encode_varint(len(status_dict_bytes)) + status_dict_bytes\n+    \n+    # Column sizes and data\n+    header += _encode_varint(len(ip_column)) + ip_column\n+    header += _encode_varint(len(ts_column)) + ts_column\n+    header += _encode_varint(len(method_column)) + method_column\n+    header += _encode_varint(len(path_column)) + path_column\n+    header += _encode_varint(len(status_column)) + status_column\n+    header += _encode_varint(len(size_column)) + size_column\n+    header += _encode_varint(len(ref_column)) + ref_column\n+    header += _encode_varint(len(agent_column)) + agent_column\n+    \n+    return header\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    \n+    # Check if it's a log format or raw LZMA\n+    # Try to parse the header\n+    try:\n+        offset = 0\n+        version, offset = _decode_varint(blob[offset:])\n+        if version != 1:\n+            # Try raw LZMA\n+            raise ValueError(\"Unknown version\")\n+        \n+        num_lines, offset = _decode_varint(blob[offset:])\n+        \n+        # Read dictionaries\n+        def read_dict(data, off):\n+            size, off = _decode_varint(data[off:])\n+            dict_data = data[off:off+size]\n+            off += size\n+            # Reconstruct dict\n+            d = {}\n+            idx = 0\n+            i = 0\n+            while i < len(dict_data):\n+                val_len, i = _decode_varint(dict_data[i:])\n+                val = dict_data[i:i+val_len].decode('utf-8')\n+                d[val] = idx\n+                idx += 1\n+                i += val_len\n+            return d, off\n+        \n+        ip_map, offset = read_dict(blob, offset)\n+        agent_map, offset = read_dict(blob, offset)\n+        referer_map, offset = read_dict(blob, offset)\n+        method_map, offset = read_dict(blob, offset)\n... (201 more lines)\n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 22519,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 27.3,
+ "p90_call_seconds": 40.6,
+ "prompt_tokens_per_s": 4386.4,
+ "gen_tokens_per_s": 146.1,
+ "mean_prompt_tokens": 6387,
+ "mean_gen_tokens": 3226,
+ "stopped_calls": 5,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 125798,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 10.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 12.19,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 16.18,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

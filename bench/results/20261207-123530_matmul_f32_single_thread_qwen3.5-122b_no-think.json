@@ -1,0 +1,272 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T12:35:31",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 33.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.6311,
+ "best_score": 39.0046,
+ "improvement": 23.913064802893754,
+ "llm_calls": 87,
+ "mean_llm_seconds": 22.7,
+ "attempts": 87,
+ "ok": 59,
+ "statuses": {
+  "compile_error": 9,
+  "invalid": 2,
+  "edit_error": 2,
+  "ok": 59,
+  "llm_error": 11,
+  "duplicate": 4
+ },
+ "sweeps": 33,
+ "sweep_variants": 503,
+ "improvements": 11,
+ "minutes_to_best": 16.48,
+ "answers_to_best": 57,
+ "fix_retries": 8,
+ "best_idea": "tuned BLOCK=96, NR=6, K_UNROLL=2 on top of: Fix the critical mismatch between NR=5 and the 4x8 NEON kernel (which loads 8 elements but should load 5), and add B-panel packing to eliminate stride penal",
+ "progress": [
+  [
+   0.0,
+   1.6311,
+   0
+  ],
+  [
+   1.09,
+   34.3233,
+   6
+  ],
+  [
+   1.63,
+   38.0678,
+   8
+  ],
+  [
+   3.48,
+   38.0885,
+   16
+  ],
+  [
+   3.48,
+   38.2914,
+   16
+  ],
+  [
+   5.07,
+   38.301,
+   21
+  ],
+  [
+   5.33,
+   38.3189,
+   23
+  ],
+  [
+   5.72,
+   38.327,
+   25
+  ],
+  [
+   5.94,
+   38.6869,
+   26
+  ],
+  [
+   8.8,
+   38.7248,
+   38
+  ],
+  [
+   8.91,
+   38.8869,
+   39
+  ],
+  [
+   16.48,
+   39.0046,
+   57
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.6311,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.09,
+   "score": 34.3233,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the naive i-j-k loop with a cache-blocking i-k-j loop order and a scalar accumulator loop to improve data locality and enable better compiler optimization, using block sizes of 128 for rows/cols and 32 for the inner dimension."
+  },
+  {
+   "minutes": 5.94,
+   "score": 37.8241,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the scalar inner loops with a highly optimized cache-blocked i-k-j loop order using an MRxNR NEON micro-kernel (accumulating in registers) to maximize FMA throughput and minimize memory latency, while exposing BLOCK, MR, and NR as constants for sweeping."
+  },
+  {
+   "minutes": 5.94,
+   "score": 38.6869,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK=80, MR=10, NR=10 on top of: Replace the scalar inner loops with a highly optimized cache-blocked i-k-j loop order using an MRxNR NEON micro-kernel (accumulating in registers) to maximize FMA throughput and minimize memory latency, while exposing BLOCK, MR, and NR as constants for sweepin"
+  },
+  {
+   "minutes": 8.91,
+   "score": 38.2926,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the cache block size and micro-kernel dimensions as sweepable constants to find the optimal configuration for Apple Silicon's L1 cache and register file, as previous sweeps indicated that non-power-of-two block sizes (like 80) and specific MR/NR ratios (like 10x10) outperform standard 64x64 blocks."
+  },
+  {
+   "minutes": 8.91,
+   "score": 38.8869,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK=128, MR=4, NR=5 on top of: Expose the cache block size and micro-kernel dimensions as sweepable constants to find the optimal configuration for Apple Silicon's L1 cache and register file, as previous sweeps indicated that non-power-of-two block sizes (like 80) and specific MR/NR ratios ("
+  },
+  {
+   "minutes": 16.48,
+   "score": 38.4186,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Fix the critical mismatch between NR=5 and the 4x8 NEON kernel (which loads 8 elements but should load 5), and add B-panel packing to eliminate stride penalties in the inner loop by copying B columns to contiguous memory before the k-loop."
+  },
+  {
+   "minutes": 16.48,
+   "score": 39.0046,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned BLOCK=96, NR=6, K_UNROLL=2 on top of: Fix the critical mismatch between NR=5 and the 4x8 NEON kernel (which loads 8 elements but should load 5), and add B-panel packing to eliminate stride penalties in the inner loop by copying B columns to contiguous memory before the k-loop."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,12 +23,185 @@\n // OMEGA-BLOCK-START\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n+// Optimized with cache blocking, i-k-j loop order, and an MRxNR NEON micro-kernel.\n+// Parameters exposed for sweeping to find optimal configuration for Apple Silicon.\n+// Fixed: kernel dimensions now match MR x NR, with B-panel packing for contiguous access.\n+constexpr int BLOCK = 96;\n+constexpr int MR = 4;\n+constexpr int NR = 6;\n+constexpr int K_UNROLL = 2;\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    // Zero C explicitly as the harness fills it with garbage.\n+    std::memset(C, 0, (size_t)n * n * sizeof(float));\n+\n+    #if defined(__ARM_NEON)\n+    // Allocate temporary buffer for packed B panel (k x NR)\n+    // Reuse across k blocks to avoid repeated allocations\n+    static float packed_B[128 * 16];  // MAX(K_BLOCK, NR) * MAX(NR, 16)\n+    \n+    for (int i0 = 0; i0 < n; i0 += BLOCK) {\n+        int i_end = (i0 + BLOCK < n) ? i0 + BLOCK : n;\n+        for (int j0 = 0; j0 < n; j0 += BLOCK) {\n+            int j_end = (j0 + BLOCK < n) ? j0 + BLOCK : n;\n+            for (int k0 = 0; k0 < n; k0 += BLOCK) {\n+                int k_end = (k0 + BLOCK < n) ? k0 + BLOCK : n;\n+                int k_block_size = k_end - k0;\n+                int j_block_size = j_end - j0;\n+\n+                // Pack B panel into contiguous memory: B_panel[k][c] = B[k][j0+c]\n+                // This eliminates stride in inner loop\n+                for (int k = k0; k < k_end; ++k) {\n+                    const float* B_row = B + (size_t)k * n + j0;\n+                    float* pB = packed_B + (k - k0) * NR;\n+                    int nr = (j_block_size < NR) ? j_block_size : NR;\n+                    for (int c = 0; c < nr; ++c) {\n+                        pB[c] = B_row[c];\n+                    }\n+                    // Zero out remaining if nr < NR to avoid garbage\n+                    for (int c = nr; c < NR; ++c) {\n+                        pB[c] = 0.0f;\n+                    }\n+                }\n+\n+                // Compute tile C[i0:i_end][j0:j_end] = sum_k A[i0:i_end][k] * B_panel[k][j0:j_end]\n+                for (int i = i0; i < i_end; i += MR) {\n+                    int i_actual = (i + MR <= i_end) ? MR : (i_end - i);\n+                    for (int j = j0; j < j_end; j += NR) {\n+                        int j_actual = (j + NR <= j_end) ? NR : (j_end - j);\n+\n+                        // Initialize accumulators (one float32x4_t per row, covering up to NR columns)\n+                        // For NR=8, we need 2 float32x4_t per row; for NR=5, we need 2\n+                        float32x4_t sum0_0 = vdupq_n_f32(0.0f), sum0_1 = vdupq_n_f32(0.0f);\n+                        float32x4_t sum1_0 = vdupq_n_f32(0.0f), sum1_1 = vdupq_n_f32(0.0f);\n+                        float32x4_t sum2_0 = vdupq_n_f32(0.0f), sum2_1 = vdupq_n_f32(0.0f);\n+                        float32x4_t sum3_0 = vdupq_n_f32(0.0f), sum3_1 = vdupq_n_f32(0.0f);\n+\n+                        // Unroll k-loop by K_UNROLL\n+                        int k_limit = k_end - k0;\n+                        int k_unrolled = (k_limit / K_UNROLL) * K_UNROLL;\n+                        \n+                        for (int ki = 0; ki < k_unrolled; ki += K_UNROLL) {\n+                            // Load A values for MR rows\n+                            float a0 = A[(size_t)(i + 0) * n + k0 + ki];\n+                            float a1 = A[(size_t)(i + 1) * n + k0 + ki];\n+                            float a2 = A[(size_t)(i + 2) * n + k0 + ki];\n+                            float a3 = A[(size_t)(i + 3) * n + k0 + ki];\n+                            float a0_1 = A[(size_t)(i + 0) * n + k0 + ki + 1];\n+                            float a1_1 = A[(size_t)(i + 1) * n + k0 + ki + 1];\n+                            float a2_1 = A[(size_t)(i + 2) * n + k0 + ki + 1];\n+                            float a3_1 = A[(size_t)(i + 3) * n + k0 + ki + 1];\n+                            float a0_2 = A[(size_t)(i + 0) * n + k0 + ki + 2];\n+                            float a1_2 = A[(size_t)(i + 1) * n + k0 + ki + 2];\n+                            float a2_2 = A[(size_t)(i + 2) * n + k0 + ki + 2];\n+                            float a3_2 = A[(size_t)(i + 3) * n + k0 + ki + 2];\n+                            float a0_3 = A[(size_t)(i + 0) * n + k0 + ki + 3];\n+                            float a1_3 = A[(size_t)(i + 1) * n + k0 + ki + 3];\n+                            float a2_3 = A[(size_t)(i + 2) * n + k0 + ki + 3];\n+                            float a3_3 = A[(size_t)(i + 3) * n + k0 + ki + 3];\n+\n+                            // Load B values from packed panel (contiguous)\n+                            const float* pb = packed_B + (k0 + ki - k0) * NR;\n+                            const float* pb1 = packed_B + (k0 + ki + 1 - k0) * NR;\n+                            const float* pb2 = packed_B + (k0 + ki + 2 - k0) * NR;\n+                            const float* pb3 = packed_B + (k0 + ki + 3 - k0) * NR;\n+\n+                            float32x4_t b0_0 = vld1q_f32(pb);\n+                            float32x4_t b0_1 = vld1q_f32(pb1);\n+                            float32x4_t b0_2 = vld1q_f32(pb2);\n+                            float32x4_t b0_3 = vld1q_f32(pb3);\n+\n+                            float32x4_t b1_0 = vld1q_f32(pb + 4);\n+                            float32x4_t b1_1 = vld1q_f32(pb1 + 4);\n+                            float32x4_t b1_2 = vld1q_f32(pb2 + 4);\n+                            float32x4_t b1_3 = vld1q_f32(pb3 + 4);\n+\n+                            // FMA for each row\n+                            sum0_0 = vfmaq_f32(sum0_0, vdupq_n_f32(a0), b0_0);\n+                            sum0_1 = vfmaq_f32(sum0_1, vdupq_n_f32(a0), b1_0);\n+                            sum0_0 = vfmaq_f32(sum0_0, vdupq_n_f32(a0_1), b0_1);\n+                            sum0_1 = vfmaq_f32(sum0_1, vdupq_n_f32(a0_1), b1_1);\n+                            sum0_0 = vfmaq_f32(sum0_0, vdupq_n_f32(a0_2), b0_2);\n+                            sum0_1 = vfmaq_f32(sum0_1, vdupq_n_f32(a0_2), b1_2);\n+                            sum0_0 = vfmaq_f32(sum0_0, vdupq_n_f32(a0_3), b0_3);\n+                            sum0_1 = vfmaq_f32(sum0_1, vdupq_n_f32(a0_3), b1_3);\n+\n+                            sum1_0 = vfmaq_f32(sum1_0, vdupq_n_f32(a1), b0_0);\n+                            sum1_1 = vfmaq_f32(sum1_1, vdupq_n_f32(a1), b1_0);\n+                            sum1_0 = vfmaq_f32(sum1_0, vdupq_n_f32(a1_1), b0_1);\n+                            sum1_1 = vfmaq_f32(sum1_1, vdupq_n_f32(a1_1), b1_1);\n+                            sum1_0 = vfmaq_f32(sum1_0, vdupq_n_f32(a1_2), b0_2);\n+                            sum1_1 = vfmaq_f32(sum1_1, vdupq_n_f32(a1_2), b1_2);\n+                            sum1_0 = vfmaq_f32(sum1_0, vdupq_n_f32(a1_3), b0_3);\n+                            sum1_1 = vfmaq_f32(sum1_1, vdupq_n_f32(a1_3), b1_3);\n+\n+                            sum2_0 = vfmaq_f32(sum2_0, vdupq_n_f32(a2), b0_0);\n+                            sum2_1 = vfmaq_f32(sum2_1, vdupq_n_f32(a2), b1_0);\n+                            sum2_0 = vfmaq_f32(sum2_0, vdupq_n_f32(a2_1), b0_1);\n+                            sum2_1 = vfmaq_f32(sum2_1, vdupq_n_f32(a2_1), b1_1);\n+                            sum2_0 = vfmaq_f32(sum2_0, vdupq_n_f32(a2_2), b0_2);\n+                            sum2_1 = vfmaq_f32(sum2_1, vdupq_n_f32(a2_2), b1_2);\n+                            sum2_0 = vfmaq_f32(sum2_0, vdupq_n_f32(a2_3), b0_3);\n+                            sum2_1 = vfmaq_f32(sum2_1, vdupq_n_f32(a2_3), b1_3);\n+\n+                            sum3_0 = vfmaq_f32(sum3_0, vdupq_n_f32(a3), b0_0);\n+                            sum3_1 = vfmaq_f32(sum3_1, vdupq_n_f32(a3), b1_0);\n+                            sum3_0 = vfmaq_f32(sum3_0, vdupq_n_f32(a3_1), b0_1);\n+                            sum3_1 = vfmaq_f32(sum3_1, vdupq_n_f32(a3_1), b1_1);\n+                            sum3_0 = vfmaq_f32(sum3_0, vdupq_n_f32(a3_2), b0_2);\n+                            sum3_1 = vfmaq_f32(sum3_1, vdupq_n_f32(a3_2), b1_2);\n+                            sum3_0 = vfmaq_f32(sum3_0, vdupq_n_f32(a3_3), b0_3);\n+                            sum3_1 = vfmaq_f32(sum3_1, vdupq_n_f32(a3_3), b1_3);\n+                        }\n+\n+                        // Handle remaining k iterations\n+                        for (int k = k0 + k_unrolled; k < k_end; ++k) {\n+                            float a0 = A[(size_t)(i + 0) * n + k];\n+                            float a1 = A[(size_t)(i + 1) * n + k];\n+                            float a2 = A[(size_t)(i + 2) * n + k];\n+                            float a3 = A[(size_t)(i + 3) * n + k];\n+\n+                            const float* pb = packed_B + (k - k0) * NR;\n+                            float32x4_t b0 = vld1q_f32(pb);\n+                            float32x4_t b1 = vld1q_f32(pb + 4);\n+\n+                            sum0_0 = vfmaq_f32(sum0_0, vdupq_n_f32(a0), b0);\n+                            sum0_1 = vfmaq_f32(sum0_1, vdupq_n_f32(a0), b1);\n+                            sum1_0 = vfmaq_f32(sum1_0, vdupq_n_f32(a1), b0);\n+                            sum1_1 = vfmaq_f32(sum1_1, vdupq_n_f32(a1), b1);\n+                            sum2_0 = vfmaq_f32(sum2_0, vdupq_n_f32(a2), b0);\n+                            sum2_1 = vfmaq_f32(sum2_1, vdupq_n_f32(a2), b1);\n+                            sum3_0 = vfmaq_f32(sum3_0, vdupq_n_f32(a3), b0);\n+                            sum3_1 = vfmaq_f32(sum3_1, vdupq_n_f32(a3), b1);\n+                        }\n+\n+                        // Store results (handle tail columns if j_actual < NR)\n+                        vst1q_f32(&C[(size_t)(i + 0) * n + j], sum0_0);\n+                        vst1q_f32(&C[(size_t)(i + 1) * n + j], sum1_0);\n+                        vst1q_f32(&C[(size_t)(i + 2) * n + j], sum2_0);\n+                        vst1q_f32(&C[(size_t)(i + 3) * n + j], sum3_0);\n+                        \n+                        if (j_actual > 4) {\n+                            vst1q_f32(&C[(size_t)(i + 0) * n + j + 4], sum0_1);\n+                            vst1q_f32(&C[(size_t)(i + 1) * n + j + 4], sum1_1);\n+                            vst1q_f32(&C[(size_t)(i + 2) * n + j + 4], sum2_1);\n+                            vst1q_f32(&C[(size_t)(i + 3) * n + j + 4], sum3_1);\n+                        }\n+                    }\n+                }\n+            }\n         }\n+    }\n+    #else\n+    // Fallback for non-NEON\n+    for (int i = 0; i < n; ++i) {\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[i * n + k];\n+            for (int j = 0; j < n; ++j) {\n+                C[i * n + j] += a * B[k * n + j];\n+            }\n+        }\n+    }\n+    #endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 21.4,
+ "p90_call_seconds": 43.5,
+ "prompt_tokens_per_s": 4384.6,
+ "gen_tokens_per_s": 144.4,
+ "mean_prompt_tokens": 10229,
+ "mean_gen_tokens": 2630,
+ "stopped_calls": 11,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 199901,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 8.91,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.91,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 12.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 15.0,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 16.48,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 23.66,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.19,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 27.66,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -165,6 +165,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | qwen3-coder-next:latest | 51.7 GB | 52.8255 | ×32.21 | 83 | 13 |
 | devstral-2:123b | 74.9 GB | 44.0304 | ×26.73 | 54 | 3 |
 | llama4:scout | 67.4 GB | 40.1179 | ×24.33 | 34 | 5 |
+| qwen3.5:122b | 81.4 GB | 39.0046 | ×23.91 | 57 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 27.7163 | ×17.71 | 4 | 2 |
 | granite4.2:30b | 17.7 GB | 18.3396 | ×13.38 | 29 | 11 |
 | qwen2.5-coder:7b | 4.7 GB | 7.21204 | ×4.64 | 68 | 5 |

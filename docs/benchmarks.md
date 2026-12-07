@@ -29,32 +29,33 @@ Per example, each run's gain over the starting program is divided by the best me
 
 | # | Model | Size | Released | Score | Gain (geo. mean) | Best on | Runs |
 |--:|---|--:|---|--:|--:|--:|--:|
-| 1 | gpt-oss:120b | 65.4 GB | 2025-08-04 | **93%** | ×4.89 | 8 of 15 | 15 |
-| 2 | devstral-2:123b | 74.9 GB | 2025-11-28 | **73%** ± 3% | ×4.18 | 1 of 15 | 20 |
-| 3 | gemma4:26b-a4b-it-qat | 15.6 GB | 2026-03-11 | **70%** | ×3.47 | 2 of 14 | 14 |
-| 4 | qwen3-coder-next:latest | 51.7 GB | 2026-01-30 | **70%** | ×3.79 | 0 of 15 | 15 |
-| 5 | granite4.2:30b | 17.7 GB | 2026-08-07 | **56%** | ×3.02 | 1 of 15 | 15 |
-| 6 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 2026-09-17 | **51%** | ×1.81 | 2 of 15 | 15 |
-| 7 | llama4:scout | 67.4 GB | 2025-04-02 | **49%** | ×3.40 | 0 of 15 | 15 |
-| 8 | qwen2.5-coder:7b | 4.7 GB | 2024-09-17 | **29%** | ×1.98 | 0 of 15 | 15 |
-| 9 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 2026-03-16 | **9%** | ×1.07 | 0 of 13 | 13 (3 failed) |
-| – | qwen3.5:122b | 81.4 GB | 2026-02-24 | **93%** | ×1.36 | 0 of 3 | 3 |
+| 1 | gpt-oss:120b | 65.4 GB | 2025-08-04 | **91%** | ×4.89 | 6 of 15 | 15 |
+| 2 | qwen3.5:122b | 81.4 GB | 2026-02-24 | **80%** | ×4.41 | 4 of 15 | 15 |
+| 3= | devstral-2:123b | 74.9 GB | 2025-11-28 | **71%** ± 3% | ×4.18 | 0 of 15 | 20 |
+| 3= | gemma4:26b-a4b-it-qat | 15.6 GB | 2026-03-11 | **70%** | ×3.23 | 1 of 15 | 15 |
+| 3= | qwen3-coder-next:latest | 51.7 GB | 2026-01-30 | **69%** | ×3.79 | 0 of 15 | 15 |
+| 6 | granite4.2:30b | 17.7 GB | 2026-08-07 | **54%** | ×3.02 | 1 of 15 | 15 |
+| 7 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 2026-09-17 | **51%** | ×1.81 | 2 of 15 | 15 |
+| 8 | llama4:scout | 67.4 GB | 2025-04-02 | **48%** | ×3.40 | 0 of 15 | 15 |
+| 9 | qwen2.5-coder:7b | 4.7 GB | 2024-09-17 | **29%** | ×1.98 | 0 of 15 | 15 |
+| 10 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 2026-03-16 | **9%** | ×1.07 | 0 of 13 | 13 (3 failed) |
 | – | gpt-oss:20b | 13.8 GB | 2025-08-04 | **89%** | ×1.56 | 1 of 4 | 4 |
+| – | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 2026-12-03 | **88%** | ×1.20 | 0 of 1 | 1 |
 | – | gemma4:e4b-it-qat | 6.1 GB | 2026-03-02 | **62%** | ×1.38 | 0 of 6 | 6 |
-| – | qwen3.5:latest | 6.6 GB | 2026-02-27 | **58%** | ×1.41 | 0 of 4 | 4 |
+| – | qwen3.5:latest | 6.6 GB | 2026-02-27 | **47%** | ×1.32 | 0 of 7 | 7 |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "Score of each model (%) ± standard error"
-    x-axis ["gpt-oss:120b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
-    y-axis "% of the best result" 0 --> 102.5
-    bar [93.16, 73.39, 70.2, 69.56, 55.58, 51.47, 48.91, 29.41, 9.326]
-    error [, 2.736, , , , , , , ]
+    x-axis ["gpt-oss:120b", "qwen3.5:122b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
+    y-axis "% of the best result" 0 --> 100.3
+    bar [91.16, 79.79, 71.31, 70.41, 68.59, 54.35, 50.83, 48.01, 28.67, 9.326]
+    error [, , 2.736, , , , , , , ]
 ```
 
 ### Score against model size
@@ -74,11 +75,11 @@ config:
 ---
 xychart-beta
     title "Score against model size"
-    x-axis "model size, GB (log scale), smaller to the left" 2.69 --> 97.4
+    x-axis "model size, GB (log scale), smaller to the left" 2.69 --> 106
     y-axis "score (%), better upwards" 0 --> 110
-    line {step: pre, marker: none, color: "#7b6cff"} [(3.5, 51.5), (15.6, 70.2), (65.4, 93.2)]
-    scatter "other models" {color: "#9aa0b8"} [(74.9, 73.4, "devstral-2:123b"), (51.7, 69.6, "qwen3-coder-next"), (17.7, 55.6, "granite4.2:30b"), (67.4, 48.9, "llama4:scout"), (4.7, 29.4, "qwen2.5-coder:7b"), (5.3, 9.3, "llm-jp-4-8b-omega")]
-    scatter "Pareto front" {color: "#7b6cff"} [(3.5, 51.5, !"frognano-4b-2609"), (15.6, 70.2, !"gemma4:26b-a4b-it-qat"), (65.4, 93.2, !"gpt-oss:120b")]
+    line {step: pre, marker: none, color: "#7b6cff"} [(3.5, 50.8), (15.6, 70.4), (65.4, 91.2)]
+    scatter "other models" {color: "#9aa0b8"} [(81.4, 79.8, "qwen3.5:122b"), (74.9, 71.3, "devstral-2:123b"), (51.7, 68.6, "qwen3-coder-next"), (17.7, 54.4, "granite4.2:30b"), (67.4, 48, "llama4:scout"), (4.7, 28.7, "qwen2.5-coder:7b"), (5.3, 9.3, "llm-jp-4-8b-omega")]
+    scatter "Pareto front" {color: "#7b6cff"} [(3.5, 50.8, !"frognano-4b-2609"), (15.6, 70.4, !"gemma4:26b-a4b-it-qat"), (65.4, 91.2, !"gpt-oss:120b")]
 ```
 
 ### Score per example
@@ -102,20 +103,21 @@ heatmap-beta
     subtitle "Rows in ranking order, unranked models below the dashed line; the last column is the overall share the ranking uses."
     columns ["bin_packing_1d", "circle_packing_26", "circles_in_circle_21", "feature_engineering", "float_parse_single_thread", "heilbronn_13", "log_compressor", "matmul_f32", "matmul_f32_single_thread", "max_cut", "prefix_sum_histogram_single_thread", "sort_u32_single_thread", "symbolic_regression", "tammes_30", "tsp_heuristic"]
     summary "overall"
-    row "1" "gpt-oss:120b" [0.8725, 0.9973, 1, 1, 1, 0.525, 0.8851, 1, 1, 1, 0.6963, 1, 0.9992, 0.9993, 1] [0.9316]
-    row "2" "devstral-2:123b" [0.8858, 0.0822, 0.8663, 0.6716, 0.0027, 0.8023, 0.9738, 0.5474, 0.6949, 0.9991, 0.7143, 0.8108, 1, 0.9973, 0.9604] [0.7339]
-    row "3" "gemma4:26b-a4b-it-qat" [1, 0.994, 0.9812, 0.9373, 0, 1, 0.9432, 0.0352, 0.4512, 1, 0.2034, 0.284, 0.9991, 0.9998, ] [0.702]
-    row "4" "qwen3-coder-next" [0.8628, 0.6571, 0.8148, 0.9433, 0.1137, 0, 0.8777, 0.4657, 0.8428, 0.9176, 0.6987, 0.4225, 0.9678, 0.9936, 0.8561] [0.6956]
-    row "5" "granite4.2:30b" [0.8667, 0.6699, 0.922, 0.794, 0.0989, 0.525, 0.8777, 0.0595, 0.3342, 0.9028, 0.0504, 0.4521, 0.2572, 1, 0.5262] [0.5558]
-    row "6" "frognano-4b-2609" [0.8628, 1, 0.4067, 0.9313, 0.0666, 0.0548, 0.3578, 0, 0, 0.9911, 1, 0.4397, 0.7788, 0.504, 0.327] [0.5147]
-    row "7" "llama4:scout" [0.8907, 0, 0.7604, 0.3701, 0, 0.525, 0.8777, 0.6793, 0.6299, 0.9906, 0.0004, 0.3957, 0.1011, 0.9668, 0.1484] [0.4891]
-    row "8" "qwen2.5-coder:7b" [0.7088, 0.1052, 0, 0.9284, 0, 0.525, 0, 0.0037, 0.0982, 0.9497, 0.1305, 0.3153, 0.0992, 0.5142, 0.034] [0.2941]
-    row "9" "llm-jp-4-8b-omega" [0, 0, 0, 0.409, failed, failed, 0.3578, 0, 0, 0.4457, 0, 0, failed, , ] [0.0933]
+    row "1" "gpt-oss:120b" [0.8725, 0.9973, 1, 1, 1, 0.4531, 0.8851, 1, 1, 1, 0.6963, 0.8845, 0.9986, 0.9993, 0.8875] [0.9116]
+    row "2" "qwen3.5:122b" [0.9237, 0.8843, 0.9723, 0.7642, 0.002, 1, 0.4751, 0.647, 0.6187, 0.9788, 0.7185, 1, 1, 0.9843, 1] [0.7979]
+    row "3=" "devstral-2:123b" [0.8858, 0.0822, 0.8663, 0.6716, 0.0027, 0.6924, 0.9738, 0.5474, 0.6949, 0.9991, 0.7143, 0.7171, 0.9994, 0.9973, 0.8523] [0.7131]
+    row "3=" "gemma4:26b-a4b-it-qat" [1, 0.994, 0.9812, 0.9373, 0, 0.863, 0.9432, 0.0352, 0.4512, 1, 0.2034, 0.2512, 0.9984, 0.9998, 0.903] [0.7041]
+    row "3=" "qwen3-coder-next" [0.8628, 0.6571, 0.8148, 0.9433, 0.1137, 0, 0.8777, 0.4657, 0.8428, 0.9176, 0.6987, 0.3737, 0.9672, 0.9936, 0.7598] [0.6859]
+    row "6" "granite4.2:30b" [0.8667, 0.6699, 0.922, 0.794, 0.0989, 0.4531, 0.8777, 0.0595, 0.3342, 0.9028, 0.0504, 0.3998, 0.257, 1, 0.4669] [0.5435]
+    row "7" "frognano-4b-2609" [0.8628, 1, 0.4067, 0.9313, 0.0666, 0.0473, 0.3578, 0, 0, 0.9911, 1, 0.3889, 0.7783, 0.504, 0.2902] [0.5083]
+    row "8" "llama4:scout" [0.8907, 0, 0.7604, 0.3701, 0, 0.4531, 0.8777, 0.6793, 0.6299, 0.9906, 0.0004, 0.35, 0.101, 0.9668, 0.1317] [0.4801]
+    row "9" "qwen2.5-coder:7b" [0.7088, 0.1052, 0, 0.9284, 0, 0.4531, 0, 0.0037, 0.0982, 0.9497, 0.1305, 0.2789, 0.0992, 0.5142, 0.0302] [0.2867]
+    row "10" "llm-jp-4-8b-omega" [0, 0, 0, 0.409, failed, failed, 0.3578, 0, 0, 0.4457, 0, 0, failed, , ] [0.0933]
     separator
-    row "" "qwen3.5:122b" [0.9237, 0.8843, 0.9723, , , , , , , , , , , , ] [0.9268]
     row "" "gpt-oss:20b" [0.8725, 0.7734, 0.9173, , , , 1, , , , , , , , ] [0.8908]
+    row "" "Qwen4-35B-A3B" [0.8764, , , , , , , , , , , , , , ] [0.8764]
     row "" "gemma4:e4b-it-qat" [0.8628, 0.7323, 0.7604, 0.4448, 0.0522, , 0.8777, , , , , , , , ] [0.6217]
-    row "" "qwen3.5" [0.8628, 0.5621, 0, , , , 0.8777, , , , , , , , ] [0.5757]
+    row "" "qwen3.5" [0.8628, 0.5621, 0, 0.9313, 0, 0.0419, 0.8777, , , , , , , , ] [0.468]
 ```
 
 ## More pages
@@ -125,18 +127,18 @@ heatmap-beta
 | [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
 | [Models by country](benchmarks/countries.md) | the best model of each country |
 | [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
-| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 13 models in 14 runs: scores, answers and progress |
+| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 14 models in 15 runs: scores, answers and progress |
 | [circle_packing_26](benchmarks/circle_packing_26.md) | 13 models in 14 runs: scores, answers and progress |
 | [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 13 models in 14 runs: scores, answers and progress |
-| [feature_engineering](benchmarks/feature_engineering.md) | 10 models in 11 runs: scores, answers and progress |
-| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 10 models: scores, answers and progress |
-| [heilbronn_13](benchmarks/heilbronn_13.md) | 9 models: scores, answers and progress |
-| [log_compressor](benchmarks/log_compressor.md) | 12 models in 13 runs: scores, answers and progress |
-| [matmul_f32](benchmarks/matmul_f32.md) | 9 models: scores, answers and progress |
-| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 9 models: scores, answers and progress |
-| [max_cut](benchmarks/max_cut.md) | 9 models: scores, answers and progress |
-| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 9 models: scores, answers and progress |
-| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 9 models: scores, answers and progress |
-| [symbolic_regression](benchmarks/symbolic_regression.md) | 9 models: scores, answers and progress |
-| [tammes_30](benchmarks/tammes_30.md) | 8 models: scores, answers and progress |
-| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 7 models: scores, answers and progress |
+| [feature_engineering](benchmarks/feature_engineering.md) | 12 models in 13 runs: scores, answers and progress |
+| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 12 models: scores, answers and progress |
+| [heilbronn_13](benchmarks/heilbronn_13.md) | 11 models: scores, answers and progress |
+| [log_compressor](benchmarks/log_compressor.md) | 13 models in 14 runs: scores, answers and progress |
+| [matmul_f32](benchmarks/matmul_f32.md) | 10 models: scores, answers and progress |
+| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 10 models: scores, answers and progress |
+| [max_cut](benchmarks/max_cut.md) | 10 models: scores, answers and progress |
+| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 10 models: scores, answers and progress |
+| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 10 models: scores, answers and progress |
+| [symbolic_regression](benchmarks/symbolic_regression.md) | 10 models: scores, answers and progress |
+| [tammes_30](benchmarks/tammes_30.md) | 9 models: scores, answers and progress |
+| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 9 models: scores, answers and progress |

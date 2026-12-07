@@ -255,6 +255,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | gpt-oss:120b | 65.4 GB | 38.5728 | ×12.05 | 90 | 20 |
 | devstral-2:123b | 74.9 GB | 38.5011 | ×12.03 | 65 | 11 |
 | qwen3-coder-next:latest | 51.7 GB | 38.3701 | ×11.99 | 99 | 14 |
+| qwen3.5:122b | 81.4 GB | 38.0427 | ×11.88 | 89 | 20 |
 | llama4:scout | 67.4 GB | 37.4212 | ×11.69 | 42 | 4 |
 | qwen2.5-coder:7b | 4.7 GB | 21.4033 | ×6.69 | 1 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 21.0395 | ×6.57 | 41 | 4 |

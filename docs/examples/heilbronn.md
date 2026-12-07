@@ -59,9 +59,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **gemma4:26b-a4b-it-qat**, run locally with Ollama on 2026-12-06: a score of **0.02101** (×4.39 the starting program's 0.00479), reached after 9 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **qwen3.5:122b**, run locally with Ollama on 2026-12-07: a score of **0.02359** (×4.92 the starting program's 0.00479), reached after 50 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gemma4:26b-a4b-it-qat produces (right):
+What the starting program produces (left) and what the best program by qwen3.5:122b produces (right):
 
 ![heilbronn: the starting program's solution and the best one](../assets/examples/heilbronn.svg)
 
@@ -72,11 +72,11 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.00479 | start | initial program |
-| 1 | 0.01506 | edit | Implement a simulated annealing optimizer to maximize the minimum triangle area, starting from a boundary-heavy configuration. |
-| 2 | 0.00491 | edit | Replace the slow global `get_min_area` with a localized update to make the optimization loop much faster and allow for more iterations, and switch to a more robust "local search" strategy that focuses on improving the smallest triangles. |
-| 3 | 0.01954 | parameter sweep | tuned iterations=16786, cooling=0.9999, temp=0.0001 on top of: Replace the slow global `get_min_area` with a localized update to make the optimization loop much faster and allow for more iterations, and switch to a more robust "local search" strategy that … |
-| 4 | 0.01869 | edit | Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to accelerate convergence and increase iterations. |
-| 5 | 0.02101 | parameter sweep | tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to accelerate convergence and increase iterations. |
+| 1 | 0.02005 | edit | Replace the ineffective central circle initialization with a symmetric lattice-like seed that utilizes the full unit square (corners, edges, center, and inner points) and add a minimal simulated annealing loop with a soft-min surrogate to escape local minima … |
+| 2 | 0.01298 | edit | Increase the initial temperature to 1.0 and the initial beta to 10.0 to improve the balance between exploration and exploitation, as the sweep of the previous best program indicated these values yield the highest score (0.02077). |
+| 3 | 0.02019 | parameter sweep | tuned INITIAL_TEMP=0.7, BETA_INIT=12.5, MAX_STEP=0.25, MAX_ITERATIONS=20000 on top of: Increase the initial temperature to 1.0 and the initial beta to 10.0 to improve the balance between exploration and exploitation, as the sweep of the previous best program … |
+| 4 | 0.01579 | edit | Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice configuration known to unlock higher scores (>0.021) by distributing points more effectively along the boundaries and corners, as proven by the top-scoring program … |
+| 5 | 0.02359 | parameter sweep | tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice configuration known to unlock higher scores (>0.021) by distributing points … |
 
 ### The best program
 
@@ -85,100 +85,145 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -5,17 +5,88 @@
+@@ -5,17 +5,133 @@
  import math
  
  # OMEGA-BLOCK-START
 +import random
 +
++# Optimization parameters
++INITIAL_SEED = 42
++MAX_ITERATIONS = 15000
++INITIAL_TEMP = 1.2
++COOLING_RATE = 0.995
++MIN_STEP = 1e-5
++MAX_STEP = 0.22
++BETA_INIT = 15
++BETA_FACTOR = 1.05
++
++def get_min_area(points):
++    """Calculate the smallest triangle area for a given set of points."""
++    n = len(points)
++    min_area = float('inf')
++    for i in range(n):
++        for j in range(i + 1, n):
++            for k in range(j + 1, n):
++                x1, y1 = points[i]
++                x2, y2 = points[j]
++                x3, y3 = points[k]
++                area = 0.5 * abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2))
++                if area < min_area:
++                    min_area = area
++    return min_area
++
++def get_soft_min_area(points, beta):
++    """Smooth surrogate for min area using log-sum-exp."""
++    n = len(points)
++    areas = []
++    for i in range(n):
++        for j in range(i + 1, n):
++            for k in range(j + 1, n):
++                x1, y1 = points[i]
++                x2, y2 = points[j]
++                x3, y3 = points[k]
++                area = 0.5 * abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2))
++                areas.append(area)
++    
++    if not areas:
++        return 0.0
++    
++    max_area = max(areas)
++    # Avoid overflow by subtracting max
++    sum_exp = sum(math.exp(-beta * (a - max_area)) for a in areas)
++    return max_area - (1.0 / beta) * math.log(sum_exp)
++
++def clamp(val, low=0.0, high=1.0):
++    return max(low, min(high, val))
++
  def construct(n=13):
      """Return a list of n points (x, y) inside the closed unit square [0,1]^2.
-+    Uses simulated annealing to maximize the minimum triangle area.
-+    """
-+    def get_all_areas(pts):
-+        areas = []
-+        for i in range(n):
-+            for j in range(i + 1, n):
-+                for k in range(j + 1, n):
-+                    x1, y1 = pts[i]; x2, y2 = pts[j]; x3, y3 = pts[k]
-+                    area = abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)) * 0.5
-+                    areas.append(area)
-+        return areas
- 
+-
 -    The score is the smallest area among all triangles with corners at three of
 -    the points, so no three points may be (nearly) collinear. This start puts
 -    the points on a regular polygon on a small circle around the center, which
 -    avoids collinear triples but wastes most of the square.
--    """
++    
++    Uses a symmetric lattice-like seed utilizing the full square and simulated
++    annealing with a soft-min surrogate to maximize the minimum triangle area.
+     """
 -    radius = 0.3
 -    return [(0.5 + radius * math.cos(2 * math.pi * k / n),
 -             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]
-+    random.seed(42)
-+    pts = []
-+    for i in range(n):
-+        if i < 4:
-+            pts.append([0.0, 0.0] if i == 0 else [1.0, 0.0] if i == 1 else [1.0, 1.0] if i == 2 else [0.0, 1.0])
-+        else:
-+            pts.append([random.random(), random.random()])
++    random.seed(INITIAL_SEED)
 +    
-+    areas = get_all_areas(pts)
-+    current_min = min(areas)
-+    best_pts = [p[:] for p in pts]
-+    best_min = current_min
++    # Specialized 13-point seed for Heilbronn problem (boundary-heavy)
++    # Based on known configurations: points on perimeter + specific interior
++    # Avoids exact symmetry to prevent immediate collinearity issues
++    points = [
++        (0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0),  # 4 Corners
++        (0.0, 0.333333), (0.0, 0.666667),  # Left edge
++        (0.333333, 0.0), (0.666667, 0.0),  # Bottom edge
++        (1.0, 0.333333), (1.0, 0.666667),  # Right edge
++        (0.333333, 1.0), (0.666667, 1.0),  # Top edge
++        (0.5, 0.5)  # Center
++    ]
 +    
-+    temp_start = 0.001
-+    cooling = 0.99995
-+    iterations = 30000
-+
-+    # Local search focusing on minimizing the area of the smallest triangles
-+    for step in range(iterations):
-+        # Find the triangle(s) with the minimum area
-+        min_a = float('inf')
-+        min_tri = []
-+        for i in range(n):
-+            for j in range(i + 1, n):
-+                for k in range(j + 1, n):
-+                    a = abs(pts[i][0]*(pts[j][1] - pts[k][1]) + pts[j][0]*(pts[k][1] - pts[i][1]) + pts[k][0]*(pts[i][1] - pts[j][1])) * 0.5
-+                    if a < min_a:
-+                        min_a = a
-+                        min_tri = [(i, j, k)]
-+                    elif abs(a - min_a) < 1e-12:
-+                        min_tri.append((i, j, k))
++    # Perturb to break symmetries and avoid exact collinearities
++    # Larger perturbation to ensure points are not stuck on grid lines
++    for i in range(len(points)):
++        points[i] = (clamp(points[i][0] + random.uniform(-0.015, 0.015)),
++                     clamp(points[i][1] + random.uniform(-0.015, 0.015)))
++    
++    best_points = [p for p in points]
++    best_score = get_min_area(best_points)
++    
++    current_points = [p for p in points]
++    current_score = best_score
++    temp = INITIAL_TEMP
++    beta = BETA_INIT
++    
++    for iteration in range(MAX_ITERATIONS):
++        idx = random.randint(0, n - 1)
++        old_point = current_points[idx]
 +        
-+        current_min = min_a
-+        if current_min > best_min:
-+            best_min = current_min
-+            best_pts = [p[:] for p in pts]
-+
-+        # Pick a random triangle from the minimum set to perturb
-+        tri = random.choice(min_tri)
-+        idx = random.choice(tri)
-+        old_p = pts[idx][:]
++        # Decay step size
++        step = MAX_STEP * (1.0 - iteration / MAX_ITERATIONS)
++        step = max(step, MIN_STEP)
 +        
-+        # Scale decreases to allow fine-tuning
-+        move_scale = 0.05 * (1.0 - step/iterations) + 0.0001
-+        pts[idx][0] = max(0.0, min(1.0, pts[idx][0] + random.uniform(-move_scale, move_scale)))
-+        pts[idx][1] = max(0.0, min(1.0, pts[idx][1] + random.uniform(-move_scale, move_scale)))
++        dx = random.uniform(-step, step)
++        dy = random.uniform(-step, step)
 +        
-+        # Check new min area
-+        new_min = float('inf')
-+        for i in range(n):
-+            for j in range(i + 1, n):
-+                for k in range(j + 1, n):
-+                    a = abs(pts[i][0]*(pts[j][1] - pts[k][1]) + pts[j][0]*(pts[k][1] - pts[i][1]) + pts[k][0]*(pts[i][1] - pts[j][1])) * 0.5
-+                    if a < new_min: new_min = a
-+                    if a < 1e-12: break
-+                if new_min < 1e-12: break
-+            if new_min < 1e-12: break
-+
-+        # Simulated Annealing acceptance
-+        temp = temp_start * (cooling ** step)
-+        if new_min > current_min or (temp > 0 and random.random() < math.exp((new_min - current_min) / temp)):
-+            pass # Accept move (implicitly updates current_min in next loop)
++        new_x = clamp(old_point[0] + dx)
++        new_y = clamp(old_point[1] + dy)
++        new_point = (new_x, new_y)
++        
++        current_points[idx] = new_point
++        
++        # Use soft-min for first half, hard-min for second half
++        if iteration < MAX_ITERATIONS // 2:
++            new_score = get_soft_min_area(current_points, beta)
 +        else:
-+            pts[idx] = old_p
++            new_score = get_min_area(current_points)
 +        
-+    return [tuple(p) for p in best_pts]
++        # Acceptance logic
++        if new_score > current_score:
++            current_score = new_score
++            if new_score > best_score:
++                best_score = new_score
++                best_points = [p for p in current_points]
++        else:
++            # Metropolis acceptance
++            diff = new_score - current_score
++            if random.random() < math.exp(diff / (temp + 1e-9)):
++                current_score = new_score
++            else:
++                current_points[idx] = old_point
++        
++        temp *= COOLING_RATE
++        if iteration > MAX_ITERATIONS // 2:
++            beta *= BETA_FACTOR
++    
++    return best_points
  # OMEGA-BLOCK-END
 ```
 
@@ -188,6 +233,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 81.4 GB | 0.02359 | ×4.92 | 50 | 9 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.02101 | ×4.39 | 9 | 3 |
 | devstral-2:123b | 74.9 GB | 0.01781 | ×3.72 | 17 | 1 |
 | gpt-oss:120b | 65.4 GB | 0.01331 | ×2.78 | 53 | 4 |
@@ -195,5 +241,6 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 | granite4.2:30b | 17.7 GB | 0.01331 | ×2.78 | 10 | 2 |
 | qwen2.5-coder:7b | 4.7 GB | 0.01331 | ×2.78 | 2 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.00568 | ×1.19 | 22 | 1 |
+| qwen3.5:latest | 6.6 GB | 0.00558 | ×1.16 | 8 | 1 |
 | qwen3-coder-next:latest | 51.7 GB | 0.00479 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

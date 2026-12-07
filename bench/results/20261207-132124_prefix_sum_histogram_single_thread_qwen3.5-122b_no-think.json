@@ -1,0 +1,283 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T13:21:24",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 33.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.14208,
+ "best_score": 22.1217,
+ "improvement": 2.4197666176625012,
+ "llm_calls": 107,
+ "mean_llm_seconds": 18.3,
+ "attempts": 107,
+ "ok": 67,
+ "statuses": {
+  "compile_error": 11,
+  "invalid": 11,
+  "ok": 67,
+  "llm_error": 6,
+  "duplicate": 11,
+  "edit_error": 1
+ },
+ "sweeps": 21,
+ "sweep_variants": 131,
+ "improvements": 12,
+ "minutes_to_best": 16.19,
+ "answers_to_best": 76,
+ "fix_retries": 18,
+ "best_idea": "tuned UNROLL_FACTOR=32 on top of: Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the highest performance (21.",
+ "progress": [
+  [
+   0.0,
+   9.14208,
+   0
+  ],
+  [
+   1.62,
+   15.3819,
+   4
+  ],
+  [
+   1.62,
+   16.2422,
+   4
+  ],
+  [
+   4.64,
+   16.2893,
+   18
+  ],
+  [
+   4.64,
+   16.2976,
+   18
+  ],
+  [
+   8.42,
+   16.3664,
+   37
+  ],
+  [
+   8.66,
+   16.3983,
+   40
+  ],
+  [
+   9.21,
+   16.4469,
+   44
+  ],
+  [
+   10.16,
+   20.2279,
+   51
+  ],
+  [
+   11.2,
+   21.8831,
+   56
+  ],
+  [
+   11.2,
+   22.0067,
+   56
+  ],
+  [
+   15.17,
+   22.0412,
+   72
+  ],
+  [
+   16.19,
+   22.1217,
+   76
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.14208,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 4.64,
+   "score": 16.2893,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Introduce a configurable number of sub-histograms (HIST_BLOCK_SIZE) to break the store-to-load dependency chain on hot histogram bins, distributing updates across independent counters to reduce serialization stalls, and expose this parameter for sweeping."
+  },
+  {
+   "minutes": 8.95,
+   "score": null,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/rewrite/bold",
+   "status": "invalid",
+   "idea": "Replace the scalar loop with a manually unrolled loop processing 4 elements per iteration, using separate running sums for each lane to maximize instruction-level parallelism for the prefix sum, while distributing histogram updates across 16 sub-histograms using a counter reset pattern to avoid modulo."
+  },
+  {
+   "minutes": 9.53,
+   "score": 16.3879,
+   "model": "qwen3.5:122b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the catastrophic logic error in the unrolled prefix sum loop where independent lane sums were added to the previous block's total instead of being chained together correctly, by replacing the four-lane logic with a standard sequential accumulation loop that still utilizes the 16-sub-histogram optimization to break histogram store dependencies."
+  },
+  {
+   "minutes": 11.2,
+   "score": 21.8831,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Increase the loop unroll factor from 4 to 16 to reduce branch overhead and maximize instruction-level parallelism for the prefix sum and histogram updates, as previous sweeps indicated UNROLL_FACTOR=16 yields the highest performance."
+  },
+  {
+   "minutes": 16.19,
+   "score": 21.2477,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the highest performance (21.86 GB/s) compared to 16 (19.61 GB/s)."
+  },
+  {
+   "minutes": 16.19,
+   "score": 22.1217,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned UNROLL_FACTOR=32 on top of: Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the highest performance (21.86 GB/s) compared to 16 (19.61 GB/s)."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -27,13 +27,63 @@\n // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n+// Uses manual unrolling (4 elements) to expose ILP for prefix sums and\n+// sub-histograms to break histogram store-dependency chains.\n+constexpr int HIST_BLOCK_SIZE = 16;\n+constexpr int UNROLL_FACTOR = 32;\n+\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    // Clear output histogram\n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = 0;\n+    }\n+\n+    if (n == 0) return;\n+\n+    // Local sub-histograms: HIST_BLOCK_SIZE * 256 entries.\n+    // Using uint32_t is sufficient since n <= 20,000,000 < 2^32.\n+    // Allocated on stack to avoid heap overhead.\n+    alignas(64) uint32_t local_hist[HIST_BLOCK_SIZE][256];\n+    // Zero-initialize the local histogram array explicitly to avoid stack garbage\n+    for (int k = 0; k < HIST_BLOCK_SIZE; ++k) {\n+        for (int b = 0; b < 256; ++b) {\n+            local_hist[k][b] = 0;\n+        }\n+    }\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n+    size_t i = 0;\n+    size_t limit = n - (n % UNROLL_FACTOR);\n+    size_t sub_idx = 0; // Counter for sub-histogram selection\n+\n+    // Unrolled main loop: processes UNROLL_FACTOR elements at a time.\n+    // Accumulates prefix sum sequentially while distributing histogram updates\n+    // to break store-to-load dependencies on hot bins.\n+    for (; i < limit; i += UNROLL_FACTOR) {\n+        #pragma unroll\n+        for (int k = 0; k < UNROLL_FACTOR; ++k) {\n+            int64_t val = in[i + k];\n+            sum += val;\n+            out[i + k] = sum;\n+            local_hist[(sub_idx + k) & (HIST_BLOCK_SIZE - 1)][(int)(val & 255)]++;\n+        }\n+        sub_idx = (sub_idx + UNROLL_FACTOR) & (HIST_BLOCK_SIZE - 1);\n+    }\n+\n+    // Handle tail elements\n+    for (; i < n; ++i) {\n+        int64_t val = in[i];\n+        sum += val;\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        int b = (int)(val & 255);\n+        local_hist[i & (HIST_BLOCK_SIZE - 1)][b]++;\n+    }\n+\n+    // Merge sub-histograms into the main hist array\n+    for (int blk = 0; blk < HIST_BLOCK_SIZE; ++blk) {\n+        for (int b = 0; b < 256; ++b) {\n+            hist[b] += local_hist[blk][b];\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 10.7,
+ "p90_call_seconds": 43.2,
+ "prompt_tokens_per_s": 4364.3,
+ "gen_tokens_per_s": 145.3,
+ "mean_prompt_tokens": 8254,
+ "mean_gen_tokens": 2198,
+ "stopped_calls": 6,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 221996,
+ "cost_usd": 0,
+ "think_calls": 23,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 6.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.42,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.42,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 15.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 15.17,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 21.92,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 23.9,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 27.95,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

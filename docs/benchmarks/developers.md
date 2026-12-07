@@ -12,7 +12,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 
 | Developer | Local models (Ollama) | Cloud models (OpenRouter) |
 |---|---|---|
-| Alibaba (Qwen) | qwen2.5-coder:7b, qwen3-coder-next:latest, qwen3.5:122b, qwen3.5:latest | – |
+| Alibaba (Qwen) | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K, qwen2.5-coder:7b, qwen3-coder-next:latest, qwen3.5:122b, qwen3.5:latest | – |
 | Google | gemma4:26b-a4b-it-qat, gemma4:e4b-it-qat | – |
 | IBM | granite4.2:30b | – |
 | Meta | llama4:scout | – |
@@ -38,13 +38,13 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| OpenAI | 1 | gpt-oss:120b | 2025-08-04 | **93%** | 93% | 93% |
-| Mistral AI | 1 | devstral-2:123b | 2025-11-28 | **73%** | 73% | 73% |
+| OpenAI | 1 | gpt-oss:120b | 2025-08-04 | **91%** | 91% | 91% |
+| Alibaba (Qwen) | 3 | qwen3.5:122b | 2026-02-24 | **80%** | 59% | 86% |
+| Mistral AI | 1 | devstral-2:123b | 2025-11-28 | **71%** | 71% | 71% |
 | Google | 1 | gemma4:26b-a4b-it-qat | 2026-03-11 | **70%** | 70% | 70% |
-| Alibaba (Qwen) | 2 | qwen3-coder-next:latest | 2026-01-30 | **70%** | 49% | 73% |
-| IBM | 1 | granite4.2:30b | 2026-08-07 | **56%** | 56% | 56% |
+| IBM | 1 | granite4.2:30b | 2026-08-07 | **54%** | 54% | 54% |
 | Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **51%** | 51% | 51% |
-| Meta | 1 | llama4:scout | 2025-04-02 | **49%** | 49% | 49% |
+| Meta | 1 | llama4:scout | 2025-04-02 | **48%** | 48% | 48% |
 | NII (LLM-jp) | 1 | llm-jp-4-8b-omega:q4_k_m | 2026-03-16 | **9%** | 9% | 9% |
 
 ### Progress over time
@@ -54,11 +54,12 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Developer | Size class | Released | Model | Parameters | Share |
 |---|---|---|---|--:|--:|
 | Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b | 7.6B | 29% |
-| Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 70% |
+| Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 69% |
+| Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:122b | 125.1B | 80% |
 | Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 70% |
-| IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 56% |
-| Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 49% |
+| IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 54% |
+| Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 48% |
 | Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 51% |
-| Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 73% |
+| Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 71% |
 | NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m | 8.6B | 9% |
-| OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 93% |
+| OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 91% |

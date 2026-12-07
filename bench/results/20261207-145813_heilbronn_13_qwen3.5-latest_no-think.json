@@ -1,0 +1,257 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "qwen3.5:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "9.7B",
+ "started": "2026-12-07T14:58:13",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 47.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.005578033700977415,
+ "improvement": 1.1643191720600952,
+ "llm_calls": 41,
+ "mean_llm_seconds": 67.0,
+ "attempts": 41,
+ "ok": 20,
+ "statuses": {
+  "invalid": 14,
+  "ok": 20,
+  "edit_error": 5,
+  "duplicate": 1,
+  "llm_error": 1
+ },
+ "sweeps": 4,
+ "sweep_variants": 47,
+ "improvements": 1,
+ "minutes_to_best": 5.91,
+ "answers_to_best": 8,
+ "fix_retries": 9,
+ "best_idea": "Replace the static hard-coded symmetric seed with a robust random local search (Simulated Annealing) that starts from the current points but optimizes them to break collinearities and maximize the min",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   5.91,
+   0.005578033700977415,
+   8
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.5,
+   "score": 0.0,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the inefficient regular polygon seed with a symmetric cross pattern using pre-defined boundary points that utilize more of the unit square area, providing a much stronger starting configuration for optimization to refine."
+  },
+  {
+   "minutes": 5.91,
+   "score": 0.005578033700977415,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the static hard-coded symmetric seed with a robust random local search (Simulated Annealing) that starts from the current points but optimizes them to break collinearities and maximize the minimum triangle area within the time limit."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,130 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n+    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\"\"\"\n+    import random\n+    random.seed(42)  # Ensure reproducibility for the evaluator\n+    \n+    def triangle_area(p1, p2, p3):\n+        return abs((p2[0] - p1[0]) * (p3[1] - p1[1]) - (p2[1] - p1[1]) * (p3[0] - p1[0])) / 2.0\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    # Initialize with a diverse symmetric seed to avoid bad local minima\n+    # Corners and midpoints provide strong boundary coverage\n+    pts = [\n+        (0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0),   # Corners\n+        (0.5, 0.0), (0.5, 1.0), (0.0, 0.5), (1.0, 0.5),   # Edge midpoints\n+        (0.5, 0.5),                                          # Center\n+    ]\n+    \n+    # Add the remaining 4 points in a symmetric inner configuration\n+    # Start with a small square rotated or aligned; we will optimize them\n+    delta = 0.3\n+    pts.extend([\n+        (0.5 + delta/2, 0.5 + delta/2),\n+        (0.5 - delta/2, 0.5 + delta/2),\n+        (0.5 + delta/2, 0.5 - delta/2),\n+        (0.5 - delta/2, 0.5 - delta/2),\n+    ])\n+    \n+    # Simulated Annealing / Local Search to maximize min triangle area\n+    best_score = -1.0\n+    best_pts = pts[:]\n+    current_pts = [p[:] for p in pts]  # mutable copies\n+    \n+    # Parameters tuned for ~60s execution on standard CPU\n+    temperature = 1.0\n+    cooling_rate = 0.9985\n+    max_iterations = 200000\n+    \n+    def score(points):\n+        min_area = float('inf')\n+        for i in range(len(points)):\n+            for j in range(i+1, len(points)):\n+                for k in range(j+1, len(points)):\n+                    area = triangle_area(points[i], points[j], points[k])\n+                    if area < min_area:\n+                        min_area = area\n+        return min_area\n+\n+    for iteration in range(max_iterations):\n+        # Pick two random indices to move\n+        i1 = random.randint(0, n-1)\n+        i2 = random.randint(0, n-1)\n+        \n+        if i1 == i2:\n+            continue\n+            \n+        # Propose a small perturbation for point i2 based on neighbors or random noise\n+        # We move one point to explore the space\n+        idx_to_move = random.randint(0, n-1)\n+        x, y = current_pts[idx_to_move]\n+        \n+        # Perturbation magnitude decreases slowly (implicitly via iteration count logic below if needed, \n+        # but here we use fixed step with acceptance probability decay effectively)\n+        # Simpler: Random restarts are better for this problem structure than tiny annealing steps.\n+        # Let's switch to a 'Random Walk' strategy: pick a point, move it randomly within 0..1\n+        \n+        dx = random.uniform(-0.25, 0.25)\n+        dy = random.uniform(-0.25, 0.25)\n+        \n+        nx, ny = x + dx, y + dy\n+        nx = max(0.0, min(1.0, nx))\n+        ny = max(0.0, min(1.0, ny))\n+        \n+        current_pts[idx_to_move] = (nx, ny)\n+        \n+        # Evaluate new score\n+        new_score = score(current_pts)\n+        \n+        if new_score > best_score:\n+            best_score = new_score\n+            best_pts = [p[:] for p in current_pts]  # Deep copy\n+            # If we found a significantly better solution, maybe restart the walk from there?\n+            # No, just keep going. \n+            # To escape local optima, sometimes accept worse moves early on.\n+        elif new_score < best_score:\n+            # Accept with probability exp((new - old) / temp) if we were tracking temp per move\n+            # But simpler for this specific problem: Random Restart Local Search is often faster.\n+            # Let's implement a simple restart strategy inside the loop periodically.\n+            pass\n+            \n+        # Simple Metropolis-like acceptance with cooling temperature\n+        delta_score = new_score - score(best_pts) # Wait, we need current vs best logic properly\n+        \n+        # Re-evaluating logic: \n+        # 1. Start with good seed.\n+        # 2. Iterate: Move random point randomly. \n+        # 3. If better, keep. Else, maybe keep if prob > exp((new-old)/T).\n+        \n+        old_score = score(best_pts) # Actually we need current score to decide\n+        current_score = score(current_pts)\n+        \n+        if current_score >= best_score:\n+            best_score = current_score\n+            best_pts = [p[:] for p in current_pts]\n+        else:\n+            delta = current_score - old_score\n+            if random.random() < math.exp(delta / temperature):\n+                best_score = current_score\n+                best_pts = [p[:] for p in current_pts]\n+        \n+        # Cool down\n+        temperature *= cooling_rate\n+        \n+        # Restart strategy: If progress stalls (best_score hasn't improved in X iters), restart from random valid config\n+        if iteration % 500 == 0 and best_score < 0.004: # Threshold based on leaderboard\n+             # Small restart\n+             for i in range(n):\n+                 curr = current_pts[i]\n+                 current_pts[i] = (curr[0] + random.uniform(-0.1, 0.1), curr[1] + random.uniform(-0.1, 0.1))\n+             \n+        # Safety clamp\n+        best_pts = [(max(0, min(1,p)), max(0, min(1,q))) for p,q in best_pts]\n+\n+    return best_pts\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.05202477330226779,
+    0.6107584782773237
+   ],
+   [
+    0.5642830535258263,
+    1.0
+   ],
+   [
+    0.5352788164792109,
+    0.8331189163527397
+   ],
+   [
+    0.0,
+    0.21321337899451964
+   ],
+   [
+    0.9121314926143652,
+    0.4268457087645397
+   ],
+   [
+    0.7121680328592728,
+    0.0
+   ],
+   [
+    0.12436302806859523,
+    0.8549658545545189
+   ],
+   [
+    0.5966015206046604,
+    0.4812310314687351
+   ],
+   [
+    0.9706977635414322,
+    0.287800979628902
+   ],
+   [
+    0.945597903421965,
+    0.7803013484281904
+   ],
+   [
+    1.0,
+    0.4875031966392014
+   ],
+   [
+    0.01522484440958688,
+    0.7304590245979152
+   ],
+   [
+    0.5176611701378553,
+    0.0
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 2.9,
+ "model_gpu_memory_gb": 2.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 61.5,
+ "p90_call_seconds": 105.0,
+ "prompt_tokens_per_s": 336.7,
+ "gen_tokens_per_s": 28.7,
+ "mean_prompt_tokens": 3713,
+ "mean_gen_tokens": 1561,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 62436,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 20.48,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 27.14,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 37.36,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

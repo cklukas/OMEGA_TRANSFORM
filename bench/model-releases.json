@@ -140,7 +140,8 @@
    "repo": "Qwen/Qwen4-35B-A3B",
    "found_by": "source of the quantized copy",
    "released": "2026-12-03",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 56.4
   },
   "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M": {
    "repo": "llm-jp/llm-jp-4.1-32b-a3b-thinking",
