@@ -154,5 +154,10 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/float
 | gpt-oss:120b | 65.4 GB | 419.6380 | ×2.57 | 106 | 13 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 349.3590 | ×1.10 | 28 | 2 |
 | gemma4:e4b-it-qat | 6.1 GB | 347.1880 | ×1.08 | 69 | 6 |
+| qwen2.5-coder:7b | 4.7 GB | 321.4750 | ×1.00 | - | 0 |
 | qwen3-coder-next:latest | 51.7 GB | 192.0520 | ×1.18 | 26 | 4 |
+| devstral-2:123b | 74.9 GB | 164.1820 | ×1.00 | 18 | 2 |
 | llama4:scout | 67.4 GB | 162.9210 | ×1.00 | - | 0 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 75.8046 | ×1.00 | - | 0 |
+| granite4.2:30b | 17.7 GB | 75.6718 | ×1.15 | 117 | 12 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

@@ -1,0 +1,218 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen2.5-coder:7b",
+ "variant": "no-think",
+ "model_size_gb": 4.7,
+ "model_params": "7.6B",
+ "started": "2026-12-07T03:46:41",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 50.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.96401,
+ "best_score": 6.24415,
+ "improvement": 1.2578842508375285,
+ "llm_calls": 72,
+ "mean_llm_seconds": 41.0,
+ "attempts": 72,
+ "ok": 7,
+ "statuses": {
+  "llm_error": 2,
+  "invalid": 30,
+  "compile_error": 20,
+  "duplicate": 12,
+  "ok": 7,
+  "edit_error": 1
+ },
+ "sweeps": 3,
+ "sweep_variants": 36,
+ "improvements": 5,
+ "minutes_to_best": 35.88,
+ "answers_to_best": 47,
+ "fix_retries": 29,
+ "best_idea": "Define the `UNROLL` constant to a value that allows the compiler to optimize the unrolled loop.",
+ "progress": [
+  [
+   0.0,
+   4.96401,
+   0
+  ],
+  [
+   18.96,
+   5.50206,
+   16
+  ],
+  [
+   23.42,
+   6.20396,
+   26
+  ],
+  [
+   35.3,
+   6.23587,
+   45
+  ],
+  [
+   35.3,
+   6.2383,
+   45
+  ],
+  [
+   35.88,
+   6.24415,
+   47
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.96401,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 18.96,
+   "score": 5.50206,
+   "model": "qwen2.5-coder:7b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Introduce unrolling to reduce the number of iterations in the main loop and improve cache locality."
+  },
+  {
+   "minutes": 23.42,
+   "score": 6.20396,
+   "model": "qwen2.5-coder:7b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use a hybrid approach that leverages both a prefix sum and a histogram computation, utilizing NEON intrinsics to process multiple elements in parallel, and avoid type mismatches. Additionally, prefetch data to improve cache locality."
+  },
+  {
+   "minutes": 33.89,
+   "score": null,
+   "model": "qwen2.5-coder:7b",
+   "mode": "explore/diff/tune",
+   "status": "compile_error",
+   "idea": "Introduce a constant for the number of elements to unroll in the main loop to allow the engine to optimize the value."
+  },
+  {
+   "minutes": 35.88,
+   "score": 6.24415,
+   "model": "qwen2.5-coder:7b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the `UNROLL` constant to a value that allows the compiler to optimize the unrolled loop."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,36 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    const int UNROLL = 4; // Define the unroll factor\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    for (size_t i = 0; i < n; i += UNROLL) {\n         sum += in[i];\n         out[i] = sum;\n+        __builtin_prefetch(&in[i + UNROLL], 0, 3);\n+        __builtin_prefetch(&hist[in[i] & 255], 1, 3);\n         hist[in[i] & 255]++;\n+        if (i + 1 < n) {\n+            sum += in[i + 1];\n+            out[i + 1] = sum;\n+            __builtin_prefetch(&in[i + UNROLL + 1], 0, 3);\n+            __builtin_prefetch(&hist[in[i + 1] & 255], 1, 3);\n+            hist[in[i + 1] & 255]++;\n+        }\n+        if (i + 2 < n) {\n+            sum += in[i + 2];\n+            out[i + 2] = sum;\n+            __builtin_prefetch(&in[i + UNROLL + 2], 0, 3);\n+            __builtin_prefetch(&hist[in[i + 2] & 255], 1, 3);\n+            hist[in[i + 2] & 255]++;\n+        }\n+        if (i + 3 < n) {\n+            sum += in[i + 3];\n+            out[i + 3] = sum;\n+            __builtin_prefetch(&in[i + UNROLL + 3], 0, 3);\n+            __builtin_prefetch(&hist[in[i + 3] & 255], 1, 3);\n+            hist[in[i + 3] & 255]++;\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 6.6,
+ "model_gpu_memory_gb": 6.6,
+ "context_length": 32768,
+ "load_seconds": 0.0,
+ "median_call_seconds": 28.7,
+ "p90_call_seconds": 54.9,
+ "prompt_tokens_per_s": 657.1,
+ "gen_tokens_per_s": 32.6,
+ "mean_prompt_tokens": 5087,
+ "mean_gen_tokens": 746,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 52224,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 18.5,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 18.96,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 33.27,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 35.3,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 43.02,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 46.61,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen2.5-coder:7b",
+ "variant": "no-think",
+ "model_size_gb": 4.7,
+ "model_params": "7.6B",
+ "started": "2026-12-07T01:20:19",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 32.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.589,
+ "best_score": 12.5989,
+ "improvement": 7.928823159219635,
+ "llm_calls": 57,
+ "mean_llm_seconds": 27.0,
+ "attempts": 57,
+ "ok": 8,
+ "statuses": {
+  "invalid": 32,
+  "compile_error": 10,
+  "duplicate": 7,
+  "ok": 8
+ },
+ "sweeps": 3,
+ "sweep_variants": 27,
+ "improvements": 3,
+ "minutes_to_best": 10.94,
+ "answers_to_best": 22,
+ "fix_retries": 25,
+ "best_idea": "tuned UNROLL=8 on top of: Loop unroll the inner loop for better instruction-level parallelism and reduce the number of iterations.",
+ "progress": [
+  [
+   0.0,
+   1.589,
+   0
+  ],
+  [
+   9.2,
+   5.10243,
+   20
+  ],
+  [
+   10.93,
+   11.6706,
+   22
+  ],
+  [
+   10.94,
+   12.5989,
+   22
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.589,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 10.93,
+   "score": 11.6706,
+   "model": "qwen2.5-coder:7b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Loop unroll the inner loop for better instruction-level parallelism and reduce the number of iterations."
+  },
+  {
+   "minutes": 10.94,
+   "score": 12.5989,
+   "model": "qwen2.5-coder:7b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned UNROLL=8 on top of: Loop unroll the inner loop for better instruction-level parallelism and reduce the number of iterations."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,19 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    const int UNROLL = 8;\n+    for (int i = 0; i < n; ++i) {\n+        for (int j = 0; j < n; j += UNROLL) {\n+            float s[UNROLL] = {0.0f};\n+            for (int k = 0; k < n; ++k) {\n+                for (int l = 0; l < UNROLL; ++l) {\n+                    s[l] += A[i * n + k] * B[k * n + j + l];\n+                }\n+            }\n+            for (int l = 0; l < UNROLL; ++l) {\n+                C[i * n + j + l] = s[l];\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 6.6,
+ "model_gpu_memory_gb": 6.6,
+ "context_length": 32768,
+ "load_seconds": 0.6,
+ "median_call_seconds": 23.2,
+ "p90_call_seconds": 46.5,
+ "prompt_tokens_per_s": 542.1,
+ "gen_tokens_per_s": 32.3,
+ "mean_prompt_tokens": 3228,
+ "mean_gen_tokens": 677,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 38598,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 7.54,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 9.2,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 20.05,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 25.46,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

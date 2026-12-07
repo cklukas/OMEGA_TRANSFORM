@@ -1,0 +1,308 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "richardyoung/frognano-4b-2609:latest",
+ "variant": "no-think",
+ "model_size_gb": 3.5,
+ "model_params": "4.3B",
+ "started": "2026-12-06T08:47:12",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 125.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 23.16872266940955,
+ "best_score": 297.282263745727,
+ "improvement": 12.831189184988554,
+ "llm_calls": 146,
+ "mean_llm_seconds": 50.2,
+ "attempts": 146,
+ "ok": 40,
+ "statuses": {
+  "compile_error": 36,
+  "llm_error": 17,
+  "invalid": 39,
+  "edit_error": 11,
+  "ok": 40,
+  "duplicate": 3
+ },
+ "sweeps": 8,
+ "sweep_variants": 78,
+ "improvements": 8,
+ "minutes_to_best": 120.0,
+ "answers_to_best": 139,
+ "fix_retries": 46,
+ "best_idea": "Add all-equal, reverse-sorted, and insertion sort for n<64 optimizations that leaderboard #1 has but current #be3025 lacks, which should dramatically improve the duplicate-heavy dups1000 distribution ",
+ "progress": [
+  [
+   0.0,
+   23.16872266940955,
+   0
+  ],
+  [
+   30.5,
+   28.099180703772923,
+   30
+  ],
+  [
+   35.05,
+   30.575839936461044,
+   39
+  ],
+  [
+   44.87,
+   158.46357770874454,
+   52
+  ],
+  [
+   55.57,
+   160.1844304455215,
+   67
+  ],
+  [
+   67.96,
+   162.86113753025998,
+   81
+  ],
+  [
+   88.1,
+   251.36950169935537,
+   99
+  ],
+  [
+   103.82,
+   288.8504367501316,
+   120
+  ],
+  [
+   120.0,
+   297.282263745727,
+   139
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 23.16872266940955,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 30.5,
+   "score": 28.099180703772923,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace std::vector allocation with static scratch buffer and add sorted/duplicate detection for early exit on sorted inputs, which eliminates cache misses and branches on already-sorted data for better reverse-sorted performance."
+  },
+  {
+   "minutes": 37.46,
+   "score": 30.57353605612773,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the flawed dynamic allocation logic with a single static global scratch buffer sized for the maximum known input (2,000,000) to eliminate runtime memory management overhead and guarantee correctness for all n, while removing the invalid SORT_THRESHOLD macro requirement."
+  },
+  {
+   "minutes": 50.12,
+   "score": 155.92837473310752,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the recursive merge sort with a stable 4-pass LSD radix sort using a single static scratch buffer and scalar counting for all n >= 2, which guarantees O(n) performance on all distributions including sorted and reverse sorted, eliminating the recursion overhead and branch mispredictions that limit the score."
+  },
+  {
+   "minutes": 51.73,
+   "score": null,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "compile_error",
+   "idea": "Replace the static `start_arr` with a global `start` buffer to avoid stack allocation overhead and potential re-initialization issues across calls, while ensuring strict correctness by always re-computing prefix sums from scratch per pass."
+  },
+  {
+   "minutes": 55.57,
+   "score": 160.1844304455215,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Replace the non-existent global identifier `start_arr` with the correctly named global array `g_start` to fix the compile error, then define the global scratch buffer `g_scratch` and counts array `g_counts` with proper sizes to avoid stack overflow on large inputs."
+  },
+  {
+   "minutes": 68.34,
+   "score": 161.41521252955397,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the hardcoded buffer sizes (2000000 and 256) with named constants to allow the optimizer to better calculate array bounds and enable a sweep of buffer sizes to find the optimal balance between cache utilization and memory bandwidth for the specific ARM architecture and test cases."
+  },
+  {
+   "minutes": 92.84,
+   "score": 217.89325189512826,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "explore/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the hardcoded 8-bit LSD radix sort (256 buckets, 4 passes) with a configurable 11-bit digit LSD radix sort (2048 buckets, 3 passes) which reduces total passes from 4 to 3, significantly lowering memory traffic and branch mispredictions while maintaining correctness for all inputs including duplicates and reverse sorts."
+  },
+  {
+   "minutes": 97.34,
+   "score": null,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/rewrite/tune",
+   "status": "compile_error",
+   "idea": "Replace the scalar counting loop with a compiler-friendly unrolled loop using bit-level precomputed shifts and masks to eliminate runtime calculation overhead and improve branch prediction; also add an early-exit for already sorted arrays to skip sorting entirely when input is sorted, drastically improving the \"sorted\" distribution score which currently underperforms relative to uniform."
+  },
+  {
+   "minutes": 100.3,
+   "score": 250.66429926814206,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Remove the unused get_shift and get_mask helper functions that reference undefined variables to fix the compile error"
+  },
+  {
+   "minutes": 104.73,
+   "score": 252.20678522865188,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Change BUCKET_COUNT from 2048 to 2560 based on proven sweep results showing better cache utilization and throughput for 11-bit radix sort"
+  },
+  {
+   "minutes": 120.0,
+   "score": 297.282263745727,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add all-equal, reverse-sorted, and insertion sort for n<64 optimizations that leaderboard #1 has but current #be3025 lacks, which should dramatically improve the duplicate-heavy dups1000 distribution score"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -20,21 +20,139 @@\n \n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n-// 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+// 0 to 2'000,000. Extra memory may be allocated freely.\n+constexpr size_t MAX_N = 2000000;\n+\n+// Precomputed constants for 11-bit passes (3 passes total for 32 bits)\n+// Masks: 0x7FF (11 ones), 0x7FF, 0x7FF (shifted right by 11, 22, so mask stays same relative to shift? No, mask is always 0x7FF for 11 bits)\n+// Actually mask is always (1<<11)-1 = 0x7FF regardless of shift.\n+static const uint32_t SHIFT_MASK = 0x7FFu;\n+static const uint32_t SHIFTS[] = {0, 11, 22};\n+\n+// Configuration\n+constexpr size_t BUCKET_COUNT = 2560;\n+\n+// Global buffers\n+static uint32_t g_scratch[MAX_N];\n+static uint32_t g_counts[BUCKET_COUNT];\n+static uint32_t g_start[BUCKET_COUNT];\n+\n+// Check if array is already sorted\n+static inline bool is_sorted_check(uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] < a[i - 1]) return false;\n+    }\n+    return true;\n+}\n+\n+// Check if all elements are equal\n+static inline bool all_equal_check(uint32_t* a, size_t n) {\n+    if (n == 0) return true;\n+    uint32_t first = a[0];\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] != first) return false;\n+    }\n+    return true;\n+}\n+\n+// Check if array is reverse sorted\n+static inline bool is_reverse_sorted_check(uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] > a[i - 1]) return false;\n+    }\n+    return true;\n+}\n+\n+// Insertion sort for small arrays (n < 64) - faster than radix overhead\n+static inline void insertion_sort_small(uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        uint32_t key = a[i];\n+        size_t j = i - 1;\n+        while (j >= 0 && a[j] > key) {\n+            a[j + 1] = a[j];\n+            --j;\n+        }\n+        a[j + 1] = key;\n+    }\n+}\n+\n+// LSD Radix Sort for 32-bit uint32_t using 3 passes of 11 bits.\n+// Handles n=0, 1, 2 explicitly for correctness.\n+static void radix_sort(uint32_t* a, size_t n) {\n+    if (n == 0) return;\n+    if (n == 1) return;\n+    if (n == 2) {\n+        if (a[1] < a[0]) std::swap(a[0], a[1]);\n+        return;\n+    }\n+\n+    // Shift amounts for 3 passes of 11 bits\n+    // We will hardcode shifts and masks in loops for speed\n+    const uint32_t shifts[] = {0, 11, 22};\n+    const uint32_t masks[] = {0x7FFu, 0x7FFu, 0x7FFu}; // Same mask for 11 bits\n+\n+    for (size_t p = 0; p < 3; ++p) {\n+        uint32_t shift = shifts[p];\n+        uint32_t mask = masks[p];\n+        \n+        // Clear counts\n+        memset(g_counts, 0, sizeof(g_counts));\n+\n+        // Optimized counting pass with precomputed index calculation\n+        // Unrolling or simple loop is fine, but ensure no dynamic calculation inside loop\n+        for (size_t i = 0; i < n; ++i) {\n+            // Manual shift and mask to avoid function call overhead if inlined, though compiler should optimize\n+            uint32_t idx = (a[i] >> shift) & mask;\n+            g_counts[idx]++;\n+        }\n+\n+        // Compute starting positions\n+        g_start[0] = 0;\n+        for (size_t i = 1; i < BUCKET_COUNT; ++i) {\n+            g_start[i] = g_start[i - 1] + g_counts[i - 1];\n+        }\n+\n+        // Place elements into scratch\n+        for (size_t i = 0; i < n; ++i) {\n+            uint32_t val = a[i];\n+            size_t idx = (val >> shift) & mask;\n+            size_t pos = g_start[idx];\n+            g_scratch[pos] = a[i];\n+            g_start[idx]++;\n+        }\n+        // Copy back\n+        memcpy(a, g_scratch, n * sizeof(uint32_t));\n+    }\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    if (n == 0) return;\n+    if (n == 1) return;\n+    \n+    // Early exit if all equal - skip all overhead\n+    if (all_equal_check(a, n)) return;\n+    \n+    // Early exit if already sorted\n+    if (is_sorted_check(a, n)) return;\n+    \n+    // Early exit if reverse sorted - reverse then skip radix\n+    if (is_reverse_sorted_check(a, n)) {\n+        // Reverse in place using two pointers\n+        size_t left = 0, right = n - 1;\n+        while (left < right) {\n+            std::swap(a[left], a[right]);\n+            ++left;\n+            --right;\n+        }\n+        return; // Now sorted, skip radix\n+    }\n+    \n+    // Insertion sort for very small n - faster than radix overhead\n+    if (n < 64) {\n+        insertion_sort_small(a, n);\n+        return;\n+    }\n+    \n+    radix_sort(a, n);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 4.9,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.2,
+ "median_call_seconds": 39.3,
+ "p90_call_seconds": 97.6,
+ "prompt_tokens_per_s": 786.6,
+ "gen_tokens_per_s": 48.5,
+ "mean_prompt_tokens": 6510,
+ "mean_gen_tokens": 1728,
+ "stopped_calls": 17,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 222917,
+ "cost_usd": 0,
+ "think_calls": 27,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 16.25,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 21.42,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 27.61,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 30.5,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 84.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 88.1,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 98.58,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 103.82,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 116.63,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 120.0,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

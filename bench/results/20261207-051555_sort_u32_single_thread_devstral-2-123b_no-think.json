@@ -1,0 +1,307 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "devstral-2:123b",
+ "variant": "no-think",
+ "model_size_gb": 74.9,
+ "model_params": "125.0B",
+ "started": "2026-12-07T05:15:55",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 126.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 31.000877316815153,
+ "best_score": 707.323502864143,
+ "improvement": 22.81624147715602,
+ "llm_calls": 99,
+ "mean_llm_seconds": 75.1,
+ "attempts": 99,
+ "ok": 70,
+ "statuses": {
+  "ok": 70,
+  "duplicate": 8,
+  "invalid": 8,
+  "llm_error": 2,
+  "compile_error": 9,
+  "edit_error": 2
+ },
+ "sweeps": 43,
+ "sweep_variants": 650,
+ "improvements": 13,
+ "minutes_to_best": 89.07,
+ "answers_to_best": 75,
+ "fix_retries": 11,
+ "best_idea": "tuned small_threshold=126, medium_threshold=552 on top of: Implement a 3-pass adaptive radix sort (11-11-10 bits) with NEON-optimized counting and pass skipping for low-entropy inputs, which has shown",
+ "progress": [
+  [
+   0.0,
+   31.000877316815153,
+   0
+  ],
+  [
+   0.86,
+   312.54270457563325,
+   1
+  ],
+  [
+   1.5,
+   358.224056648065,
+   2
+  ],
+  [
+   9.54,
+   484.83648380793096,
+   10
+  ],
+  [
+   23.47,
+   484.8717405329738,
+   25
+  ],
+  [
+   23.47,
+   485.8723753383817,
+   25
+  ],
+  [
+   31.96,
+   618.8130827234912,
+   32
+  ],
+  [
+   43.02,
+   633.3520858697482,
+   42
+  ],
+  [
+   43.37,
+   642.7727069748036,
+   43
+  ],
+  [
+   67.28,
+   701.1561224325201,
+   61
+  ],
+  [
+   67.28,
+   702.0043425623882,
+   61
+  ],
+  [
+   83.12,
+   703.857845687002,
+   71
+  ],
+  [
+   85.93,
+   706.0455218194749,
+   72
+  ],
+  [
+   89.07,
+   707.323502864143,
+   75
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 31.000877316815153,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.86,
+   "score": 312.54270457563325,
+   "model": "devstral-2:123b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace merge sort with a radix sort using 4 passes of 8 bits, which is more efficient for large arrays and can leverage ARM NEON for counting."
+  },
+  {
+   "minutes": 3.43,
+   "score": 312.1322824885413,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the radix sort with a hybrid approach that uses insertion sort for small partitions and a comparison sort (std::sort) for medium-sized partitions, while still using radix sort for large partitions, to better handle nearly-sorted and small inputs."
+  },
+  {
+   "minutes": 3.43,
+   "score": 312.7516881088201,
+   "model": "devstral-2:123b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned small_threshold=64, medium_threshold=512 on top of: Replace the radix sort with a hybrid approach that uses insertion sort for small partitions and a comparison sort (std::sort) for medium-sized partitions, while still using radix sort for large partitions, to better handle nearly-sorted and s"
+  },
+  {
+   "minutes": 9.54,
+   "score": 484.83648380793096,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a hybrid sorting approach that uses radix sort for large arrays and falls back to std::sort for small arrays, while also detecting already-sorted and reverse-sorted runs to avoid unnecessary work."
+  },
+  {
+   "minutes": 32.66,
+   "score": 484.1013390189223,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Introduce a medium threshold to fall back to std::sort for medium-sized arrays, as radix sort may not be optimal for these sizes due to overhead. This should improve performance by reducing unnecessary radix sort passes for medium n."
+  },
+  {
+   "minutes": 35.43,
+   "score": 615.3963464174216,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a branchless NEON-optimized 2-pass radix sort (16 bits per pass) to reduce pass count and improve cache efficiency, while keeping the hybrid thresholds and sorted/reverse-sorted checks."
+  },
+  {
+   "minutes": 43.37,
+   "score": 642.7727069748036,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Optimize the radix sort by using a branchless NEON scatter-gather approach in the reordering pass to eliminate conditionals and improve memory access patterns."
+  },
+  {
+   "minutes": 64.62,
+   "score": 621.7151473849187,
+   "model": "devstral-2:123b",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a hybrid sorting approach that combines a fast path for small arrays (std::sort), a branchless NEON-optimized 2-pass radix sort for large arrays, and a specialized path for nearly-sorted inputs using a single insertion-sort-like pass with NEON acceleration to reduce overhead for common benchmark cases."
+  },
+  {
+   "minutes": 89.07,
+   "score": 705.2008860643381,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement a 3-pass adaptive radix sort (11-11-10 bits) with NEON-optimized counting and pass skipping for low-entropy inputs, which has shown higher scores in leaderboard programs."
+  },
+  {
+   "minutes": 89.07,
+   "score": 707.323502864143,
+   "model": "devstral-2:123b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned small_threshold=126, medium_threshold=552 on top of: Implement a 3-pass adaptive radix sort (11-11-10 bits) with NEON-optimized counting and pass skipping for low-entropy inputs, which has shown higher scores in leaderboard programs."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,150 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+static bool is_sorted(const uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i - 1] > a[i]) {\n+            return false;\n+        }\n+    }\n+    return true;\n+}\n+\n+static bool is_reverse_sorted(const uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i - 1] < a[i]) {\n+            return false;\n+        }\n+    }\n+    return true;\n+}\n+\n+static void radix_sort(uint32_t* a, size_t n) {\n+    if (n <= 1) return;\n+    std::vector<uint32_t> tmp(n);\n+    constexpr int passes = 3;\n+    constexpr int bits[] = {11, 11, 10};\n+    constexpr uint32_t masks[] = {0x7FF, 0x7FF, 0x3FF};\n+    std::vector<size_t> hist(1 << 11);\n+\n+    for (int p = 0; p < passes; ++p) {\n+        // Check if all keys share the same digit for this pass (skip if so)\n+        uint32_t first_key = (a[0] >> (p * 11)) & masks[p];\n+        bool all_same = true;\n+        for (size_t i = 1; i < n; ++i) {\n+            if (((a[i] >> (p * 11)) & masks[p]) != first_key) {\n+                all_same = false;\n+                break;\n+            }\n+        }\n+        if (all_same) continue;\n+\n+        // Count frequencies with NEON optimization\n+        std::fill(hist.begin(), hist.end(), 0);\n+        size_t i = 0;\n+#if defined(__ARM_NEON)\n+        for (; i + 8 <= n; i += 8) {\n+            uint32x4_t vec1 = vld1q_u32(&a[i]);\n+            uint32x4_t vec2 = vld1q_u32(&a[i + 4]);\n+            uint32x4_t shifted1 = vshrq_n_u32(vec1, p * 11);\n+            uint32x4_t shifted2 = vshrq_n_u32(vec2, p * 11);\n+            uint16x4_t halves1 = vreinterpret_u16_u32(shifted1);\n+            uint16x4_t halves2 = vreinterpret_u16_u32(shifted2);\n+            uint16x4_t keys1 = vand_u16(halves1, vmov_n_u16(masks[p]));\n+            uint16x4_t keys2 = vand_u16(halves2, vmov_n_u16(masks[p]));\n+            hist[vgetq_lane_u16(keys1, 0)]++;\n+            hist[vgetq_lane_u16(keys1, 1)]++;\n+            hist[vgetq_lane_u16(keys1, 2)]++;\n+            hist[vgetq_lane_u16(keys1, 3)]++;\n+            hist[vgetq_lane_u16(keys2, 0)]++;\n+            hist[vgetq_lane_u16(keys2, 1)]++;\n+            hist[vgetq_lane_u16(keys2, 2)]++;\n+            hist[vgetq_lane_u16(keys2, 3)]++;\n+        }\n+#endif\n+        for (; i < n; ++i) {\n+            hist[(a[i] >> (p * 11)) & masks[p]]++;\n+        }\n+\n+        // Compute prefixes\n+        size_t sum = 0;\n+        for (size_t j = 0; j < hist.size(); ++j) {\n+            size_t count = hist[j];\n+            hist[j] = sum;\n+            sum += count;\n+        }\n+\n+        // Reorder elements with NEON scatter\n+        size_t j = 0;\n+#if defined(__ARM_NEON)\n+        for (; j + 4 <= n; j += 4) {\n+            uint32x4_t vec = vld1q_u32(&a[j]);\n+            uint32x4_t shifted = vshrq_n_u32(vec, p * 11);\n+            uint16x4_t keys = vreinterpret_u16_u32(shifted);\n+            keys = vand_u16(keys, vmov_n_u16(masks[p]));\n+            uint32x4_t indices = vmovl_u16(vget_low_u16(keys));\n+            uint32x4_t high_indices = vmovl_high_u16(keys);\n+            uint32x4_t offsets = vld1q_u32((uint32_t*)hist.data());\n+            uint32x4_t new_offsets = vaddq_u32(offsets, vmovq_n_u32(1));\n+            vst1q_u32((uint32_t*)hist.data(), new_offsets);\n+            vst1q_u32((uint32_t*)tmp.data() + vgetq_lane_u32(indices, 0), vec);\n+            vst1q_u32((uint32_t*)tmp.data() + vgetq_lane_u32(indices, 1), vec);\n+            vst1q_u32((uint32_t*)tmp.data() + vgetq_lane_u32(indices, 2), vec);\n+            vst1q_u32((uint32_t*)tmp.data() + vgetq_lane_u32(indices, 3), vec);\n+        }\n+#endif\n+        for (; j < n; ++j) {\n+            uint32_t key = (a[j] >> (p * 11)) & masks[p];\n+            tmp[hist[key]++] = a[j];\n+        }\n+\n+        // Copy back\n+        std::memcpy(a, tmp.data(), n * sizeof(uint32_t));\n+    }\n+}\n+\n+static void nearly_sorted_pass(uint32_t* a, size_t n) {\n+    size_t i = 0;\n+#if defined(__ARM_NEON)\n+    for (; i + 4 <= n; i += 4) {\n+        uint32x4_t vec = vld1q_u32(&a[i]);\n+        uint32x4_t next = vld1q_u32(&a[i + 1]);\n+        uint32x4_t cmp = vcltq_u32(vec, next);\n+        uint32_t mask = vgetq_lane_u32(vreinterpret_u32_u32(cmp), 0);\n+        if (mask != 0xFFFFFFFF) {\n+            // Not sorted, fall back to radix sort\n+            radix_sort(a, n);\n+            return;\n+        }\n+    }\n+#endif\n+    for (; i < n - 1; ++i) {\n+        if (a[i] > a[i + 1]) {\n+            radix_sort(a, n);\n+            return;\n+        }\n+    }\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    constexpr size_t small_threshold = 126;\n+    constexpr size_t medium_threshold = 552;\n+    constexpr size_t nearly_sorted_threshold = 10000;\n+    if (n <= small_threshold) {\n+        std::sort(a, a + n);\n+    } else if (n <= medium_threshold) {\n+        std::sort(a, a + n);\n+    } else if (is_sorted(a, n)) {\n+        return;\n+    } else if (is_reverse_sorted(a, n)) {\n+        for (size_t i = 0; i < n / 2; ++i) {\n+            std::swap(a[i], a[n - 1 - i]);\n+        }\n+        return;\n+    } else if (n <= nearly_sorted_threshold) {\n+        nearly_sorted_pass(a, n);\n+    } else {\n+        radix_sort(a, n);\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 89.1,
+ "model_gpu_memory_gb": 89.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 64.6,
+ "p90_call_seconds": 133.6,
+ "prompt_tokens_per_s": 1506.4,
+ "gen_tokens_per_s": 18.0,
+ "mean_prompt_tokens": 8542,
+ "mean_gen_tokens": 1226,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 118932,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 21.52,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 23.47,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 61.14,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 67.28,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 109.87,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 117.83,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,245 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "devstral-2:123b",
+ "variant": "no-think",
+ "model_size_gb": 74.9,
+ "model_params": "125.0B",
+ "started": "2026-12-07T04:30:01",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 45.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.11999,
+ "best_score": 21.9915,
+ "improvement": 2.4113513282361057,
+ "llm_calls": 50,
+ "mean_llm_seconds": 52.9,
+ "attempts": 50,
+ "ok": 28,
+ "statuses": {
+  "ok": 28,
+  "compile_error": 18,
+  "duplicate": 4
+ },
+ "sweeps": 21,
+ "sweep_variants": 161,
+ "improvements": 5,
+ "minutes_to_best": 38.38,
+ "answers_to_best": 42,
+ "fix_retries": 10,
+ "best_idea": "tuned NUM_SUB_HIST=8, UNROLL_FACTOR=16 on top of: Reduce modulo operations in the hot loop by using a bitmask for sub-histogram indexing, which is faster than modulo for powers of two, and increase th",
+ "progress": [
+  [
+   0.0,
+   9.11999,
+   0
+  ],
+  [
+   0.93,
+   20.4212,
+   1
+  ],
+  [
+   19.96,
+   20.5016,
+   23
+  ],
+  [
+   22.55,
+   21.3932,
+   26
+  ],
+  [
+   24.52,
+   21.9851,
+   29
+  ],
+  [
+   38.38,
+   21.9915,
+   42
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.11999,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.93,
+   "score": 20.4212,
+   "model": "devstral-2:123b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use multiple private sub-histograms (4 arrays of uint32_t) to reduce contention on hot bins, and unroll the main loop 4x to reduce branch overhead and improve instruction-level parallelism."
+  },
+  {
+   "minutes": 6.21,
+   "score": 15.9805,
+   "model": "devstral-2:123b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of sub-histograms from 4 to 8 to further reduce contention on hot histogram bins, which should improve performance by allowing more parallel updates to different sub-histograms before merging."
+  },
+  {
+   "minutes": 6.21,
+   "score": 20.3559,
+   "model": "devstral-2:123b",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned NUM_SUB_HIST=4 on top of: Increase the number of sub-histograms from 4 to 8 to further reduce contention on hot histogram bins, which should improve performance by allowing more parallel updates to different sub-histograms before merging."
+  },
+  {
+   "minutes": 25.33,
+   "score": 21.8739,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Increase loop unrolling from 4x to 8x and use 8 sub-histograms to better exploit ILP and reduce contention on hot histogram bins."
+  },
+  {
+   "minutes": 34.26,
+   "score": 20.9149,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the number of sub-histograms and unroll factor as named constants to enable the engine to find optimal values for these parameters, which are critical for reducing contention on hot histogram bins and improving instruction-level parallelism."
+  },
+  {
+   "minutes": 34.26,
+   "score": 21.7091,
+   "model": "devstral-2:123b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned NUM_SUB_HIST=8, UNROLL_FACTOR=8 on top of: Expose the number of sub-histograms and unroll factor as named constants to enable the engine to find optimal values for these parameters, which are critical for reducing contention on hot histogram bins and improving instruction-level parallelism."
+  },
+  {
+   "minutes": 38.38,
+   "score": 16.7172,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Reduce modulo operations in the hot loop by using a bitmask for sub-histogram indexing, which is faster than modulo for powers of two, and increase the number of sub-histograms to 16 to further reduce contention on hot bins."
+  },
+  {
+   "minutes": 38.38,
+   "score": 21.9915,
+   "model": "devstral-2:123b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned NUM_SUB_HIST=8, UNROLL_FACTOR=16 on top of: Reduce modulo operations in the hot loop by using a bitmask for sub-histogram indexing, which is faster than modulo for powers of two, and increase the number of sub-histograms to 16 to further reduce contention on hot bins."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,122 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    // Clear histogram\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+\n+    // Use multiple private sub-histograms to reduce contention on hot bins\n+    constexpr int NUM_SUB_HIST = 8;\n+    constexpr int UNROLL_FACTOR = 16;\n+    constexpr int SUB_HIST_MASK = NUM_SUB_HIST - 1;\n+    uint32_t sub_hist[NUM_SUB_HIST][256] = {};\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n+    size_t i = 0;\n+\n+    // Unroll loop UNROLL_FACTOR times for better instruction-level parallelism\n+    for (; i + UNROLL_FACTOR - 1 < n; i += UNROLL_FACTOR) {\n+        // Manually unroll the loop\n+        int64_t val0 = in[i];\n+        int64_t val1 = in[i+1];\n+        int64_t val2 = in[i+2];\n+        int64_t val3 = in[i+3];\n+        int64_t val4 = in[i+4];\n+        int64_t val5 = in[i+5];\n+        int64_t val6 = in[i+6];\n+        int64_t val7 = in[i+7];\n+\n+        sum += val0;\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        sub_hist[(i) & SUB_HIST_MASK][val0 & 255]++;\n+\n+        sum += val1;\n+        out[i+1] = sum;\n+        sub_hist[(i+1) & SUB_HIST_MASK][val1 & 255]++;\n+\n+        sum += val2;\n+        out[i+2] = sum;\n+        sub_hist[(i+2) & SUB_HIST_MASK][val2 & 255]++;\n+\n+        sum += val3;\n+        out[i+3] = sum;\n+        sub_hist[(i+3) & SUB_HIST_MASK][val3 & 255]++;\n+\n+        sum += val4;\n+        out[i+4] = sum;\n+        sub_hist[(i+4) & SUB_HIST_MASK][val4 & 255]++;\n+\n+        sum += val5;\n+        out[i+5] = sum;\n+        sub_hist[(i+5) & SUB_HIST_MASK][val5 & 255]++;\n+\n+        sum += val6;\n+        out[i+6] = sum;\n+        sub_hist[(i+6) & SUB_HIST_MASK][val6 & 255]++;\n+\n+        sum += val7;\n+        out[i+7] = sum;\n+        sub_hist[(i+7) & SUB_HIST_MASK][val7 & 255]++;\n+\n+        // For UNROLL_FACTOR > 8, add more iterations here\n+        if constexpr (UNROLL_FACTOR > 8) {\n+            int64_t val8 = in[i+8];\n+            int64_t val9 = in[i+9];\n+            int64_t val10 = in[i+10];\n+            int64_t val11 = in[i+11];\n+            int64_t val12 = in[i+12];\n+            int64_t val13 = in[i+13];\n+            int64_t val14 = in[i+14];\n+            int64_t val15 = in[i+15];\n+\n+            sum += val8;\n+            out[i+8] = sum;\n+            sub_hist[(i+8) & SUB_HIST_MASK][val8 & 255]++;\n+\n+            sum += val9;\n+            out[i+9] = sum;\n+            sub_hist[(i+9) & SUB_HIST_MASK][val9 & 255]++;\n+\n+            sum += val10;\n+            out[i+10] = sum;\n+            sub_hist[(i+10) & SUB_HIST_MASK][val10 & 255]++;\n+\n+            sum += val11;\n+            out[i+11] = sum;\n+            sub_hist[(i+11) & SUB_HIST_MASK][val11 & 255]++;\n+\n+            sum += val12;\n+            out[i+12] = sum;\n+            sub_hist[(i+12) & SUB_HIST_MASK][val12 & 255]++;\n+\n+            sum += val13;\n+            out[i+13] = sum;\n+            sub_hist[(i+13) & SUB_HIST_MASK][val13 & 255]++;\n+\n+            sum += val14;\n+            out[i+14] = sum;\n+            sub_hist[(i+14) & SUB_HIST_MASK][val14 & 255]++;\n+\n+            sum += val15;\n+            out[i+15] = sum;\n+            sub_hist[(i+15) & SUB_HIST_MASK][val15 & 255]++;\n+        }\n+    }\n+\n+    // Handle remaining elements\n+    for (; i < n; ++i) {\n+        int64_t val = in[i];\n+        sum += val;\n+        out[i] = sum;\n+        sub_hist[i & SUB_HIST_MASK][val & 255]++;\n+    }\n+\n+    // Merge sub-histograms into main histogram\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t total = 0;\n+        for (int s = 0; s < NUM_SUB_HIST; ++s) {\n+            total += sub_hist[s][b];\n+        }\n+        hist[b] = total;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 89.1,
+ "model_gpu_memory_gb": 89.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 50.3,
+ "p90_call_seconds": 86.3,
+ "prompt_tokens_per_s": 1729.7,
+ "gen_tokens_per_s": 18.0,
+ "mean_prompt_tokens": 7225,
+ "mean_gen_tokens": 868,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 43415,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 11.54,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 15.72,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 19.96,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 36.93,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 40.32,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

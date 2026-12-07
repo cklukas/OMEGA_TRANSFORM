@@ -4,7 +4,7 @@
 
 # tammes_30
 
-3 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+7 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,34 +12,38 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| granite4.2:30b | 17.7 GB | **38.5970** | ×12.06 | 54 | 59% | 51 | 184k | no progress |
+| gemma4:26b-a4b-it-qat | 15.6 GB | **38.5905** | ×12.05 | 52 | 67% | 31 | 235k | no progress |
 | gpt-oss:120b | 65.4 GB | **38.5728** | ×12.05 | 105 | 83% | 90 | 88k | answer budget |
 | qwen3-coder-next:latest | 51.7 GB | **38.3701** | ×11.99 | 99 | 77% | 99 | 145k | no progress |
 | llama4:scout | 67.4 GB | **37.4212** | ×11.69 | 67 | 24% | 42 | 56k | no progress |
+| qwen2.5-coder:7b | 4.7 GB | **21.4033** | ×6.69 | 29 | 48% | 1 | 21k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **21.0395** | ×6.57 | 46 | 54% | 41 | 53k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 312
 ---
 xychart-beta horizontal
     title "tammes_30: best score"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
-    y-axis "score" 0 --> 42.43
-    bar [38.57, 38.37, 37.42]
+    x-axis ["granite4.2:30b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "qwen3-coder-next", "llama4:scout", "qwen2.5-coder:7b", "frognano-4b-2609"]
+    y-axis "score" 0 --> 42.46
+    bar [38.6, 38.59, 38.57, 38.37, 37.42, 21.4, 21.04]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 312
 ---
 xychart-beta horizontal
     title "tammes_30: valid answers (%)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    x-axis ["granite4.2:30b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "qwen3-coder-next", "llama4:scout", "qwen2.5-coder:7b", "frognano-4b-2609"]
     y-axis "% of answers" 0 --> 91.14
-    bar [82.86, 76.77, 23.88]
+    bar [59.26, 67.31, 82.86, 76.77, 23.88, 48.28, 54.35]
 ```
 
 ## Best score as the requests went by
@@ -48,20 +52,32 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| granite4.2:30b | 38.5502 | 38.5970 | 38.5970 | 38.5970 |
+| gemma4:26b-a4b-it-qat | 38.5797 | 38.5905 | 38.5905 | 38.5905 |
 | gpt-oss:120b | 38.0217 | 38.1821 | 38.4079 | 38.5728 |
 | qwen3-coder-next:latest | 38.0541 | 38.0954 | 38.3141 | 38.3701 |
 | llama4:scout | 35.8646 | 37.4212 | 37.4212 | 37.4212 |
+| qwen2.5-coder:7b | 21.4033 | 21.4033 | 21.4033 | 21.4033 |
+| richardyoung/frognano-4b-2609:latest | 21.0395 | 21.0395 | 21.0395 | 21.0395 |
 
 ## What the answers did
 
-| Model | duplicate | edit error | invalid | llm error | ok |
-|---|--:|--:|--:|--:|--:|
-| gpt-oss:120b | 9 | 2 | 5 | 2 | 87 |
-| qwen3-coder-next:latest | 8 | 3 | 11 | 1 | 76 |
-| llama4:scout | 0 | 38 | 12 | 1 | 16 |
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| granite4.2:30b | 8 | 1 | 11 | 2 | 32 | 0 |
+| gemma4:26b-a4b-it-qat | 0 | 12 | 5 | 0 | 35 | 0 |
+| gpt-oss:120b | 9 | 2 | 5 | 2 | 87 | 0 |
+| qwen3-coder-next:latest | 8 | 3 | 11 | 1 | 76 | 0 |
+| llama4:scout | 0 | 38 | 12 | 1 | 16 | 0 |
+| qwen2.5-coder:7b | 4 | 1 | 10 | 0 | 14 | 0 |
+| richardyoung/frognano-4b-2609:latest | 3 | 5 | 9 | 3 | 25 | 1 |
 
 ## Best idea per model
 
+- **granite4.2:30b**: Replace the pure Fibonacci spiral initial configuration with a hybrid icosahedron (first 12 points) plus Fibonacci spiral (remaining points) to leverage the high symmetry of the …
+- **gemma4:26b-a4b-it-qat**: tuned NUM_RESTARTS=5, ITER_Local=800, JITTER_MAG_START=0.02 on top of: Increase the number of restarts and implement a "shaking" jitter that is more aggressive in early restarts …
 - **gpt-oss:120b**: tuned ANNEAL_STEPS=20000, ANNEAL_STEP=0.02, INIT_TEMP=5e-05, COOLING_RATE=0.9999 on top of: add a deterministic simulated‑annealing phase that randomly perturbs points on the …
 - **qwen3-coder-next:latest**: Replace the fixed-step-size max-min polish with an adaptive step-size scheme that starts with a larger move (0.005) and decays linearly to 0.001 over 529 iterations, as …
 - **llama4:scout**: tuned REPULSION_STRENGTH=10, NUM_ITERATIONS=1000 on top of: Implement a repulsion energy optimization step to improve the minimum angle between points.
+- **qwen2.5-coder:7b**: Implement a Fibonacci (golden-spiral) sphere as a starting point and then use a repulsion energy minimization approach to improve the configuration.
+- **richardyoung/frognano-4b-2609:latest**: Fix the unpacking bug in _swap_to_improve where it expects 3 return values but _min_angle only returns 1, changing unpacking to single variable assignment

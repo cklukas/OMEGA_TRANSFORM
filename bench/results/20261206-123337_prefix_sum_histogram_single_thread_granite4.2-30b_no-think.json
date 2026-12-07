@@ -1,0 +1,202 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "granite4.2:30b",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "29.3B",
+ "started": "2026-12-06T12:33:37",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 85.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.63456,
+ "best_score": 3.99671,
+ "improvement": 1.0996406717731995,
+ "llm_calls": 44,
+ "mean_llm_seconds": 115.6,
+ "attempts": 44,
+ "ok": 26,
+ "statuses": {
+  "invalid": 8,
+  "ok": 26,
+  "duplicate": 2,
+  "llm_error": 2,
+  "edit_error": 3,
+  "compile_error": 3
+ },
+ "sweeps": 11,
+ "sweep_variants": 120,
+ "improvements": 4,
+ "minutes_to_best": 5.37,
+ "answers_to_best": 13,
+ "fix_retries": 6,
+ "best_idea": "tuned NEON_VEC_SIZE=8, PREFETCH_DISTANCE=1024 on top of: Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow the engine to find op",
+ "progress": [
+  [
+   0.0,
+   3.63456,
+   0
+  ],
+  [
+   1.18,
+   3.77183,
+   2
+  ],
+  [
+   2.49,
+   3.82022,
+   4
+  ],
+  [
+   2.49,
+   3.95024,
+   4
+  ],
+  [
+   5.37,
+   3.99671,
+   13
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.63456,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.18,
+   "score": 3.77183,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use NEON vectorized prefix sum with pairwise scan to compute partial sums in parallel, reducing scalar dependency, and keep histogram increments in registers before writing to global hist to break read-modify-write stalls for hot bins."
+  },
+  {
+   "minutes": 2.57,
+   "score": 3.88378,
+   "model": "granite4.2:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Use NEON vectorized histogram accumulation with multiple local histograms per chunk to reduce read-modify-write contention on hot bins, and keep prefix sum vectorization efficient by computing chunk totals via scalar sum after vectorized load, avoiding incorrect pairwise scan."
+  },
+  {
+   "minutes": 5.37,
+   "score": 3.87357,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow the engine to find optimal values for memory access patterns and histogram contention reduction."
+  },
+  {
+   "minutes": 5.37,
+   "score": 3.99671,
+   "model": "granite4.2:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned NEON_VEC_SIZE=8, PREFETCH_DISTANCE=1024 on top of: Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow the engine to find optimal values for memory access patterns and histogram contention reduction."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,9 +28,60 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    constexpr size_t PREFETCH_DISTANCE = 1024;  // prefetch ahead in elements\n+    // Zero the histogram bins. Small overhead compared to the main loop.\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+\n+    // Main scalar tail loop for any remainder after vectorized chunk.\n+    size_t i = 0;\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+#if defined(__ARM_NEON)\n+    constexpr size_t NEON_VEC_SIZE = 8;  // number of int64 lanes per NEON vector chunk\n+    // Number of chunks to process in vectorized region\n+    size_t vec_end = n & ~(vec_chunk - 1);\n+    // Process vectorized chunks\n+    for (size_t vec_i = 0; vec_i < vec_end; vec_i += vec_chunk) {\n+        // Load 8 int64s\n+        uint64x8_t v = vld1q_u64(in + vec_i);\n+        // Compute inclusive prefix sum across the chunk using scalar running sum\n+        // Extract lanes and accumulate sum for the chunk\n+        uint64_t lane0 = vgetq_lane_u64(v, 0);\n+        uint64_t lane1 = vgetq_lane_u64(v, 1);\n+        uint64_t lane2 = vgetq_lane_u64(v, 2);\n+        uint64_t lane3 = vgetq_lane_u64(v, 3);\n+        uint64_t lane4 = vgetq_lane_u64(v, 4);\n+        uint64_t lane5 = vgetq_lane_u64(v, 5);\n+        uint64_t lane6 = vgetq_lane_u64(v, 6);\n+        uint64_t lane7 = vgetq_lane_u64(v, 7);\n+        // Build inclusive prefix sums for the chunk\n+        out[vec_i + 0] = sum + lane0;\n+        out[vec_i + 1] = sum + lane0 + lane1;\n+        out[vec_i + 2] = sum + lane0 + lane1 + lane2;\n+        out[vec_i + 3] = sum + lane0 + lane1 + lane2 + lane3;\n+        out[vec_i + 4] = sum + lane0 + lane1 + lane2 + lane3 + lane4;\n+        out[vec_i + 5] = sum + lane0 + lane1 + lane2 + lane3 + lane4 + lane5;\n+        out[vec_i + 6] = sum + lane0 + lane1 + lane2 + lane3 + lane4 + lane5 + lane6;\n+        out[vec_i + 7] = sum + lane0 + lane1 + lane2 + lane3 + lane4 + lane5 + lane6 + lane7;\n+        // Update running sum to the end of this chunk\n+        sum = sum + lane0 + lane1 + lane2 + lane3 + lane4 + lane5 + lane6 + lane7;\n+        // Build local histogram for this chunk to reduce global hist contention\n+        uint32_t local_hist[256] = {0};\n+        local_hist[lane0 & 255]++;\n+        local_hist[lane1 & 255]++;\n+        local_hist[lane2 & 255]++;\n+        local_hist[lane3 & 255]++;\n+        local_hist[lane4 & 255]++;\n+        local_hist[lane5 & 255]++;\n+        local_hist[lane6 & 255]++;\n+        local_hist[lane7 & 255]++;\n+        // Add local histogram to global hist in a single pass (no per-bin loop increments in hot path)\n+        for (int b = 0; b < 256; ++b) {\n+            hist[b] += local_hist[b];\n+        }\n+    }\n+#endif\n+    // Scalar tail: handle remainder and initial scalar path if NEON not available.\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n         hist[in[i] & 255]++;\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 28.8,
+ "model_gpu_memory_gb": 28.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 36.9,
+ "p90_call_seconds": 336.8,
+ "prompt_tokens_per_s": 2366.6,
+ "gen_tokens_per_s": 41.9,
+ "mean_prompt_tokens": 7493,
+ "mean_gen_tokens": 4728,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 198580,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 13.27,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 35.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 59.26,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

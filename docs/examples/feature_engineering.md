@@ -189,13 +189,17 @@ What changed compared with the starting program:
 
 ### All models
 
-One run per model and reasoning mode; the [model benchmarks](../benchmarks/feature_engineering.md) page has more detail and the progress over the answers.
+All runs per model and reasoning mode: best score and gain are means ± standard deviation; the [model benchmarks](../benchmarks/feature_engineering.md) page has more detail and the progress over the answers.
 
-| Model | Size | Best | Gain | Requests to best | New bests |
-|---|--:|--:|--:|--:|--:|
-| gpt-oss:120b | 65.4 GB | 0.958 | ×1.54 | 102 | 20 |
-| qwen3-coder-next:latest | 51.7 GB | 0.939 | ×1.51 | 32 | 5 |
-| richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.935 | ×1.50 | 92 | 10 |
-| granite4.2:30b | 17.7 GB | 0.889 | ×1.43 | 107 | 18 |
-| gemma4:e4b-it-qat | 6.1 GB | 0.772 | ×1.24 | 60 | 4 |
-| llama4:scout | 67.4 GB | 0.747 | ×1.20 | 10 | 5 |
+| Model | Size | Runs | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 1 | 0.958 | ×1.54 | 102 | 20 |
+| qwen3-coder-next:latest | 51.7 GB | 1 | 0.939 | ×1.51 | 32 | 5 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 0.937 | ×1.50 | 103 | 11 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 0.935 | ×1.50 | 92 | 10 |
+| qwen2.5-coder:7b | 4.7 GB | 1 | 0.934 | ×1.50 | 18 | 5 |
+| granite4.2:30b | 17.7 GB | 1 | 0.889 | ×1.43 | 107 | 18 |
+| devstral-2:123b | 74.9 GB | 2 | 0.848 ± 0.02687 | ×1.36 ± 0.04 | 50 | 13.5 |
+| gemma4:e4b-it-qat | 6.1 GB | 1 | 0.772 | ×1.24 | 60 | 4 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.76 | ×1.22 | 117 | 8 |
+| llama4:scout | 67.4 GB | 1 | 0.747 | ×1.20 | 10 | 5 |

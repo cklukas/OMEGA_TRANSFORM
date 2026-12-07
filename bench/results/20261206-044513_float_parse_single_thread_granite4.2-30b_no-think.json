@@ -1,0 +1,314 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "granite4.2:30b",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "29.3B",
+ "started": "2026-12-06T04:45:13",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 173.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 65.5185,
+ "best_score": 75.6718,
+ "improvement": 1.1549684440272594,
+ "llm_calls": 127,
+ "mean_llm_seconds": 80.3,
+ "attempts": 127,
+ "ok": 52,
+ "statuses": {
+  "invalid": 26,
+  "llm_error": 11,
+  "compile_error": 15,
+  "ok": 52,
+  "duplicate": 18,
+  "edit_error": 5
+ },
+ "sweeps": 22,
+ "sweep_variants": 227,
+ "improvements": 12,
+ "minutes_to_best": 160.92,
+ "answers_to_best": 117,
+ "fix_retries": 27,
+ "best_idea": "Remove the redundant newline-skipping loop in the integer and decimal fast paths by directly advancing to the next number (q+1) since the grammar guarantees exactly one newline after each number, redu",
+ "progress": [
+  [
+   0.0,
+   65.5185,
+   0
+  ],
+  [
+   8.66,
+   65.7153,
+   17
+  ],
+  [
+   15.66,
+   69.2031,
+   25
+  ],
+  [
+   15.66,
+   69.6348,
+   25
+  ],
+  [
+   17.45,
+   70.1469,
+   29
+  ],
+  [
+   17.45,
+   72.683,
+   29
+  ],
+  [
+   23.2,
+   72.7285,
+   42
+  ],
+  [
+   64.1,
+   74.3292,
+   53
+  ],
+  [
+   89.47,
+   74.3414,
+   73
+  ],
+  [
+   127.3,
+   74.4945,
+   84
+  ],
+  [
+   145.01,
+   75.4572,
+   99
+  ],
+  [
+   149.05,
+   75.4588,
+   109
+  ],
+  [
+   160.92,
+   75.6718,
+   117
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 65.5185,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 74.1,
+   "score": 74.263,
+   "model": "granite4.2:30b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Introduce tunable fast\u2011path digit limits for integer and decimal numbers (no exponent) to reduce reliance on std::strtod, and expose them as named constants for sweeping to find optimal values."
+  },
+  {
+   "minutes": 75.23,
+   "score": null,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Use the precomputed powers of ten array to avoid repeated multiplication when computing frac_scale and int_part, and to ensure correct handling of leading zeros and maximum digit counts in the fast paths."
+  },
+  {
+   "minutes": 86.06,
+   "score": 73.7661,
+   "model": "granite4.2:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Remove the inner declaration of `frac_scale` in the fractional part block to prevent variable shadowing, ensuring the outer `frac_scale` is correctly updated during fraction parsing and fixing the decimal fast path for numbers like \"-1.5\"."
+  },
+  {
+   "minutes": 131.7,
+   "score": 74.3371,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "increase the integer fast path digit limit from 18 to 19 to capture more integer numbers exactly, reducing std::strtod calls and improving performance, while keeping the decimal fast path at 16 digits and avoiding exponent fallback."
+  },
+  {
+   "minutes": 147.73,
+   "score": 75.4174,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Reintroduce the use of a precomputed powers-of-ten table for fractional scaling to avoid repeated multiplications and improve performance in the decimal fast path, as previously shown to yield a score increase when enabled."
+  },
+  {
+   "minutes": 160.92,
+   "score": 75.6718,
+   "model": "granite4.2:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Remove the redundant newline-skipping loop in the integer and decimal fast paths by directly advancing to the next number (q+1) since the grammar guarantees exactly one newline after each number, reducing branchy work per parsed number."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -30,11 +30,83 @@\n // optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n // spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n // bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+constexpr size_t FAST_PATH_INT_DIGITS = 19; // tunable: max digits for integer fast path\n+constexpr size_t FAST_PATH_DEC_DIGITS = 16; // tunable: max decimal digits for decimal fast path (no exponent)\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n+        const char* start = p;\n+        bool negative = false;\n+        if (start < end && *start == '-') {\n+            negative = true;\n+            ++start;\n+        }\n+        if (start < end && '0' <= *start && *start <= '9') {\n+            const char* q = start;\n+            uint64_t int_part = 0;\n+            bool has_frac = false;\n+            uint64_t frac_part = 0;\n+            uint64_t frac_scale = 1;\n+\n+            // Precomputed powers of ten up to 10^19 (10^19 fits in uint64_t).\n+            static constexpr uint64_t POW10[] = {\n+                1ULL, 10ULL, 100ULL, 1000ULL, 10000ULL, 100000ULL,\n+                1000000ULL, 10000000ULL, 100000000ULL, 1000000000ULL,\n+                10000000000ULL, 100000000000ULL, 1000000000000ULL,\n+                10000000000000ULL, 100000000000000ULL, 1000000000000000ULL,\n+                10000000000000000ULL, 100000000000000000ULL, 1000000000000000000ULL,\n+                10000000000000000000ULL  // 10^19\n+            };\n+\n+            // Parse integer part\n+            while (q < end && '0' <= *q && *q <= '9') {\n+                int_part = int_part * 10 + (*q - '0');\n+                ++q;\n+            }\n+\n+            // Parse fractional part if present\n+            if (q < end && *q == '.') {\n+                ++q;\n+                size_t frac_digits = 0;\n+                while (q < end && '0' <= *q && *q <= '9') {\n+                    frac_part = frac_part * 10 + (*q - '0');\n+                    ++frac_digits;\n+                    ++q;\n+                }\n+                has_frac = true;\n+                frac_scale = POW10[frac_digits];\n+            }\n+\n+            // If we see an exponent, fall back to strtod (safe, exact)\n+            if (q < end && (*q == 'e' || *q == 'E')) {\n+                goto fallback;\n+            }\n+\n+            size_t digit_count = (q - start); // total digits in mantissa\n+            if (!has_frac) {\n+                // Integer fast path\n+                if (digit_count <= FAST_PATH_INT_DIGITS) {\n+                    double value = negative ? -static_cast<double>(int_part) : static_cast<double>(int_part);\n+                    out[count++] = value;\n+                    p = q + 1;  // skip the single newline that follows the number\n+                    continue;\n+                }\n+            } else {\n+                // Decimal fast path (no exponent)\n+                if (digit_count <= FAST_PATH_DEC_DIGITS) {\n+                    uint64_t mant = int_part * frac_scale + frac_part;\n+                    double value = negative ? -static_cast<double>(mant) / static_cast<double>(frac_scale) : static_cast<double>(mant) / static_cast<double>(frac_scale);\n+                    out[count++] = value;\n+                    p = q + 1;  // skip the single newline that follows the number\n+                    continue;\n+                }\n+            }\n+            // Not within fast\u2011path digit limits\n+            goto fallback;\n+        }\n+    fallback:\n         char* next;\n         out[count++] = std::strtod(p, &next);\n         p = next;\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 28.8,
+ "model_gpu_memory_gb": 28.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 39.6,
+ "p90_call_seconds": 219.8,
+ "prompt_tokens_per_s": 2665.7,
+ "gen_tokens_per_s": 41.9,
+ "mean_prompt_tokens": 9322,
+ "mean_gen_tokens": 3348,
+ "stopped_calls": 11,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 388409,
+ "cost_usd": 0,
+ "think_calls": 35,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 4.66,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.66,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 24.42,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 42.28,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 64.1,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 75.54,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 89.47,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 113.66,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 127.3,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 140.79,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 145.01,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 152.77,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 160.92,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

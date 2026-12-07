@@ -213,15 +213,18 @@ What changed compared with the starting program:
 
 ### All models
 
-One run per model and reasoning mode; the [model benchmarks](../benchmarks/circles_in_circle_21.md) page has more detail and the progress over the answers.
+All runs per model and reasoning mode: best score and gain are means ± standard deviation; the [model benchmarks](../benchmarks/circles_in_circle_21.md) page has more detail and the progress over the answers.
 
-| Model | Size | Best | Gain | Requests to best | New bests |
-|---|--:|--:|--:|--:|--:|
-| gpt-oss:120b | 65.4 GB | 4.12896 | ×1.29 | 64 | 12 |
-| gemma4:26b-a4b-it-qat | 15.6 GB | 4.11129 | ×1.29 | 87 | 6 |
-| granite4.2:30b | 17.7 GB | 4.05563 | ×1.27 | 97 | 13 |
-| gpt-oss:20b | 13.8 GB | 4.05121 | ×1.27 | 76 | 10 |
-| qwen3-coder-next:latest | 51.7 GB | 3.95492 | ×1.24 | 64 | 6 |
-| gemma4:e4b-it-qat | 6.1 GB | 3.90376 | ×1.22 | 12 | 3 |
-| llama4:scout | 67.4 GB | 3.90376 | ×1.22 | 7 | 2 |
-| richardyoung/frognano-4b-2609:latest | 3.5 GB | 3.57134 | ×1.12 | 13 | 2 |
+| Model | Size | Runs | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 65.4 GB | 1 | 4.12896 | ×1.29 | 64 | 12 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 4.11129 | ×1.29 | 87 | 6 |
+| granite4.2:30b | 17.7 GB | 1 | 4.05563 | ×1.27 | 97 | 13 |
+| gpt-oss:20b | 13.8 GB | 1 | 4.05121 | ×1.27 | 76 | 10 |
+| devstral-2:123b | 74.9 GB | 2 | 4.00326 ± 0.15701 | ×1.26 ± 0.05 | 20 | 3.5 |
+| qwen3-coder-next:latest | 51.7 GB | 1 | 3.95492 | ×1.24 | 64 | 6 |
+| gemma4:e4b-it-qat | 6.1 GB | 1 | 3.90376 | ×1.22 | 12 | 3 |
+| llama4:scout | 67.4 GB | 1 | 3.90376 | ×1.22 | 7 | 2 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 3.57134 | ×1.12 | 13 | 2 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 3.18905 | ×1.00 | - | 0 |
+| qwen2.5-coder:7b | 4.7 GB | 1 | 3.18905 | ×1.00 | - | 0 |

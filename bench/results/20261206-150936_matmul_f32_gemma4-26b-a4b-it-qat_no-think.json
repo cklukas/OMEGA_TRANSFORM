@@ -1,0 +1,264 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "gemma4:26b-a4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 15.6,
+ "model_params": "25.2B",
+ "started": "2026-12-06T15:09:36",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 161.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.02166,
+ "best_score": 69.1871,
+ "improvement": 67.72027876201476,
+ "llm_calls": 105,
+ "mean_llm_seconds": 76.9,
+ "attempts": 105,
+ "ok": 83,
+ "statuses": {
+  "edit_error": 8,
+  "ok": 83,
+  "compile_error": 6,
+  "duplicate": 4,
+  "llm_error": 4
+ },
+ "sweeps": 14,
+ "sweep_variants": 224,
+ "improvements": 14,
+ "minutes_to_best": 158.31,
+ "answers_to_best": 103,
+ "fix_retries": 5,
+ "best_idea": "tuned BLOCK_I=67, BLOCK_K=48 on top of: Increase register blocking on the `i` dimension from 2 to 4 to maximize instruction-level parallelism and FMA utilization in the innermost loop.",
+ "progress": [
+  [
+   0.0,
+   1.02166,
+   0
+  ],
+  [
+   2.09,
+   25.0279,
+   2
+  ],
+  [
+   2.1,
+   25.6417,
+   3
+  ],
+  [
+   2.13,
+   26.4692,
+   5
+  ],
+  [
+   99.59,
+   31.1594,
+   34
+  ],
+  [
+   101.12,
+   31.5388,
+   38
+  ],
+  [
+   108.82,
+   32.1892,
+   53
+  ],
+  [
+   109.52,
+   32.6801,
+   54
+  ],
+  [
+   112.58,
+   34.4102,
+   62
+  ],
+  [
+   116.85,
+   46.4202,
+   69
+  ],
+  [
+   122.56,
+   47.6277,
+   74
+  ],
+  [
+   147.75,
+   48.0292,
+   93
+  ],
+  [
+   148.04,
+   61.6677,
+   94
+  ],
+  [
+   158.31,
+   68.9069,
+   103
+  ],
+  [
+   158.31,
+   69.1871,
+   103
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.02166,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.13,
+   "score": 26.4692,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch to an i-k-j loop order to enable contiguous memory access for the innermost loop, improving cache efficiency and allowing the compiler to auto-vectorize the inner product."
+  },
+  {
+   "minutes": 109.52,
+   "score": 32.6801,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Implement register blocking by unrolling the k-loop by a factor of 4 to increase arithmetic intensity and reduce memory traffic for the C matrix, while using `__restrict` to help the compiler's auto-vectorizer."
+  },
+  {
+   "minutes": 122.56,
+   "score": 47.6277,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a blocked (tiled) approach for the $i$ and $k$ loops to improve temporal cache locality, while maintaining the unrolled $k$ loop for register reuse."
+  },
+  {
+   "minutes": 148.04,
+   "score": 61.6677,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Implement register blocking on the `i` dimension by unrolling the `i` loop by a factor of 2, which increases the arithmetic intensity of the innermost `j` loop and allows for better instruction-level parallelism."
+  },
+  {
+   "minutes": 158.31,
+   "score": 68.9069,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase register blocking on the `i` dimension from 2 to 4 to maximize instruction-level parallelism and FMA utilization in the innermost loop."
+  },
+  {
+   "minutes": 158.31,
+   "score": 69.1871,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_I=67, BLOCK_K=48 on top of: Increase register blocking on the `i` dimension from 2 to 4 to maximize instruction-level parallelism and FMA utilization in the innermost loop."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,82 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n-extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+extern \"C\" void matmul(int n, const float* __restrict A, const float* __restrict B, float* __restrict C) {\n+    // Initialize C with 0.0\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+    // Tiling constants for cache blocking\n+    constexpr int BLOCK_I = 67;\n+    constexpr int BLOCK_K = 48;\n+\n+    for (int ii = 0; ii < n; ii += BLOCK_I) {\n+        int i_end = std::min(ii + BLOCK_I, n);\n+        for (int kk = 0; kk < n; kk += BLOCK_K) {\n+            int k_end = std::min(kk + BLOCK_K, n);\n+            \n+            for (int i = ii; i < i_end; i += 4) {\n+                if (i + 3 < i_end) {\n+                    float* __restrict Ci0 = &C[i * n];\n+                    float* __restrict Ci1 = &C[(i + 1) * n];\n+                    float* __restrict Ci2 = &C[(i + 2) * n];\n+                    float* __restrict Ci3 = &C[(i + 3) * n];\n+                    const float* __restrict Ai0 = &A[i * n];\n+                    const float* __restrict Ai1 = &A[(i + 1) * n];\n+                    const float* __restrict Ai2 = &A[(i + 2) * n];\n+                    const float* __restrict Ai3 = &A[(i + 3) * n];\n+                    \n+                    int k = kk;\n+                    for (; k <= k_end - 4; k += 4) {\n+                        float ak0 = Ai0[k]; float ak1 = Ai0[k + 1]; float ak2 = Ai0[k + 2]; float ak3 = Ai0[k + 3];\n+                        float ak4 = Ai1[k]; float ak5 = Ai1[k + 1]; float ak6 = Ai1[k + 2]; float ak7 = Ai1[k + 3];\n+                        float ak8 = Ai2[k]; float ak9 = Ai2[k + 1]; float ak10 = Ai2[k + 2]; float ak11 = Ai2[k + 3];\n+                        float ak12 = Ai3[k]; float ak13 = Ai3[k + 1]; float ak14 = Ai3[k + 2]; float ak15 = Ai3[k + 3];\n+\n+                        const float* __restrict Bk0 = &B[(k + 0) * n];\n+                        const float* __restrict Bk1 = &B[(k + 1) * n];\n+                        const float* __restrict Bk2 = &B[(k + 2) * n];\n+                        const float* __restrict Bk3 = &B[(k + 3) * n];\n+\n+                        for (int j = 0; j < n; ++j) {\n+                            float b0 = Bk0[j]; float b1 = Bk1[j]; float b2 = Bk2[j]; float b3 = Bk3[j];\n+                            Ci0[j] += ak0 * b0 + ak1 * b1 + ak2 * b2 + ak3 * b3;\n+                            Ci1[j] += ak4 * b0 + ak5 * b1 + ak6 * b2 + ak7 * b3;\n+                            Ci2[j] += ak8 * b0 + ak9 * b1 + ak10 * b2 + ak11 * b3;\n+                            Ci3[j] += ak12 * b0 + ak13 * b1 + ak14 * b2 + ak15 * b3;\n+                        }\n+                    }\n+                    for (; k < k_end; ++k) {\n+                        float a0 = Ai0[k]; float a1 = Ai1[k]; float a2 = Ai2[k]; float a3 = Ai3[k];\n+                        const float* __restrict Bk = &B[k * n];\n+                        for (int j = 0; j < n; ++j) {\n+                            Ci0[j] += a0 * Bk[j]; Ci1[j] += a1 * Bk[j]; Ci2[j] += a2 * Bk[j]; Ci3[j] += a3 * Bk[j];\n+                        }\n+                    }\n+                } else {\n+                    for (int ii_rem = i; ii_rem < i_end; ++ii_rem) {\n+                        float* __restrict Ci = &C[ii_rem * n];\n+                        const float* __restrict Ai = &A[ii_rem * n];\n+                        int k_rem = kk;\n+                        for (; k_rem <= k_end - 4; k_rem += 4) {\n+                            float ak0 = Ai[k_rem]; float ak1 = Ai[k_rem + 1]; float ak2 = Ai[k_rem + 2]; float ak3 = Ai[k_rem + 3];\n+                            const float* __restrict Bk0 = &B[(k_rem + 0) * n];\n+                            const float* __restrict Bk1 = &B[(k_rem + 1) * n];\n+                            const float* __restrict Bk2 = &B[(k_rem + 2) * n];\n+                            const float* __restrict Bk3 = &B[(k_rem + 3) * n];\n+                            for (int j = 0; j < n; ++j) {\n+                                Ci[j] += ak0 * Bk0[j] + ak1 * Bk1[j] + ak2 * Bk2[j] + ak3 * Bk3[j];\n+                            }\n+                        }\n+                        for (; k_rem < k_end; ++k_rem) {\n+                            float ak = Ai[k_rem];\n+                            const float* __restrict Bk = &B[k_rem * n];\n+                            for (int j = 0; j < n; ++j) Ci[j] += ak * Bk[j];\n+                        }\n+                    }\n+                    break; \n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 16.1,
+ "model_gpu_memory_gb": 14.4,
+ "context_length": 40960,
+ "load_seconds": 0.7,
+ "median_call_seconds": 26.9,
+ "p90_call_seconds": 248.5,
+ "prompt_tokens_per_s": 829.7,
+ "gen_tokens_per_s": 38.4,
+ "mean_prompt_tokens": 4869,
+ "mean_gen_tokens": 2674,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 270027,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 11.95,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 72.77,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 99.59,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 139.74,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 147.75,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

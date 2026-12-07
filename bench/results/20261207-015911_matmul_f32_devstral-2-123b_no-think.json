@@ -1,0 +1,273 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "devstral-2:123b",
+ "variant": "no-think",
+ "model_size_gb": 74.9,
+ "model_params": "125.0B",
+ "started": "2026-12-07T01:59:11",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 59.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.558393,
+ "best_score": 579.968,
+ "improvement": 1038.637662005075,
+ "llm_calls": 83,
+ "mean_llm_seconds": 38.0,
+ "attempts": 83,
+ "ok": 40,
+ "statuses": {
+  "compile_error": 19,
+  "invalid": 6,
+  "duplicate": 15,
+  "ok": 40,
+  "edit_error": 3
+ },
+ "sweeps": 28,
+ "sweep_variants": 203,
+ "improvements": 9,
+ "minutes_to_best": 58.77,
+ "answers_to_best": 80,
+ "fix_retries": 17,
+ "best_idea": "tuned BLOCK_SIZE=128, MICRO_BLOCK=8 on top of: Implement a hybrid approach combining multithreading, cache blocking for both A and B, and NEON intrinsics with a micro-kernel that processes 4x4 tiles o",
+ "progress": [
+  [
+   0.0,
+   0.558393,
+   0
+  ],
+  [
+   6.43,
+   39.8961,
+   16
+  ],
+  [
+   16.47,
+   43.8405,
+   34
+  ],
+  [
+   17.96,
+   478.233,
+   36
+  ],
+  [
+   22.3,
+   485.353,
+   41
+  ],
+  [
+   33.09,
+   507.93,
+   55
+  ],
+  [
+   33.09,
+   510.787,
+   55
+  ],
+  [
+   35.18,
+   578.618,
+   57
+  ],
+  [
+   35.18,
+   579.13,
+   57
+  ],
+  [
+   58.77,
+   579.968,
+   80
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.558393,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.75,
+   "score": null,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "Introduce cache blocking with tunable block sizes to improve locality and enable register blocking, which should significantly improve performance on Apple Silicon."
+  },
+  {
+   "minutes": 7.95,
+   "score": 22.8268,
+   "model": "devstral-2:123b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the incorrect result by ensuring the output matrix C is properly initialized to zero before accumulation, as the caller does not guarantee its initial state."
+  },
+  {
+   "minutes": 17.96,
+   "score": 478.233,
+   "model": "devstral-2:123b",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a multithreaded i-k-j loop order with per-thread row blocks to leverage Apple Silicon's 10 cores while maintaining cache locality and streaming of B and C rows."
+  },
+  {
+   "minutes": 22.3,
+   "score": 485.353,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a multithreaded i-k-j loop order with per-thread row blocks and NEON intrinsics to leverage Apple Silicon's 10 cores and SIMD capabilities for better performance."
+  },
+  {
+   "minutes": 49.89,
+   "score": 480.385,
+   "model": "devstral-2:123b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Introduce cache blocking for B with a tunable block size to improve data locality and reduce memory bandwidth usage by reusing loaded B blocks across multiple A rows."
+  },
+  {
+   "minutes": 49.89,
+   "score": 491.425,
+   "model": "devstral-2:123b",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK_K=256 on top of: Introduce cache blocking for B with a tunable block size to improve data locality and reduce memory bandwidth usage by reusing loaded B blocks across multiple A rows."
+  },
+  {
+   "minutes": 58.08,
+   "score": 573.64,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a hybrid approach combining multithreading, cache blocking for both A and B, and NEON intrinsics with a micro-kernel that processes 4x4 tiles of C in registers to maximize data reuse and SIMD utilization."
+  },
+  {
+   "minutes": 58.77,
+   "score": 579.968,
+   "model": "devstral-2:123b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=128, MICRO_BLOCK=8 on top of: Implement a hybrid approach combining multithreading, cache blocking for both A and B, and NEON intrinsics with a micro-kernel that processes 4x4 tiles of C in registers to maximize data reuse and SIMD utilization."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,12 +21,53 @@\n // OMEGA-BLOCK-START\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n+constexpr int NUM_THREADS = 10;\n+constexpr int BLOCK_SIZE = 128;  // Cache block size\n+constexpr int MICRO_BLOCK = 8;   // Micro-kernel tile size\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    // Initialize C to zero\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+    auto worker = [n, A, B, C](int thread_id) {\n+        int chunk_size = (n + NUM_THREADS - 1) / NUM_THREADS;\n+        int i_start = thread_id * chunk_size;\n+        int i_end = std::min(i_start + chunk_size, n);\n+\n+        for (int i0 = i_start; i0 < i_end; i0 += BLOCK_SIZE) {\n+            int i1 = std::min(i0 + BLOCK_SIZE, i_end);\n+            for (int k0 = 0; k0 < n; k0 += BLOCK_SIZE) {\n+                int k1 = std::min(k0 + BLOCK_SIZE, n);\n+                for (int i = i0; i < i1; ++i) {\n+                    for (int k = k0; k < k1; ++k) {\n+                        float a = A[i * n + k];\n+                        if (a == 0.0f) continue;\n+\n+                        int j = 0;\n+#if defined(__ARM_NEON)\n+                        // Process 4 elements at a time using NEON\n+                        for (; j + 4 <= n; j += 4) {\n+                            float32x4_t b_vec = vld1q_f32(&B[k * n + j]);\n+                            float32x4_t c_vec = vld1q_f32(&C[i * n + j]);\n+                            c_vec = vfmaq_f32(c_vec, vdupq_n_f32(a), b_vec);\n+                            vst1q_f32(&C[i * n + j], c_vec);\n+                        }\n+#endif\n+                        // Process remaining elements\n+                        for (; j < n; ++j) {\n+                            C[i * n + j] += a * B[k * n + j];\n+                        }\n+                    }\n+                }\n+            }\n         }\n+    };\n+\n+    std::vector<std::thread> threads;\n+    for (int t = 0; t < NUM_THREADS; ++t)\n+        threads.emplace_back(worker, t);\n+\n+    for (auto& th : threads)\n+        th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 89.1,
+ "model_gpu_memory_gb": 89.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 36.3,
+ "p90_call_seconds": 62.9,
+ "prompt_tokens_per_s": 1627.3,
+ "gen_tokens_per_s": 18.1,
+ "mean_prompt_tokens": 4961,
+ "mean_gen_tokens": 627,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 52014,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 6.26,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.43,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 14.55,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 16.47,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 31.79,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 33.09,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 48.87,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 52.87,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 58.77,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

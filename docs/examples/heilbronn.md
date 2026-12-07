@@ -59,9 +59,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **0.01331** (×2.78 the starting program's 0.00479), reached after 53 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gemma4:26b-a4b-it-qat**, run locally with Ollama on 2026-12-06: a score of **0.02101** (×4.39 the starting program's 0.00479), reached after 9 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+What the starting program produces (left) and what the best program by gemma4:26b-a4b-it-qat produces (right):
 
 ![heilbronn: the starting program's solution and the best one](../assets/examples/heilbronn.svg)
 
@@ -72,9 +72,11 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.00479 | start | initial program |
-| 1 | 0.01331 | edit | Increase the circle radius to 0.5, which spreads points further across the square and raises the minimum triangle area. |
-| 2 | 0.01226 | rewrite | Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and increasing the smallest triangle area. |
-| 3 | 0.01331 | parameter sweep | tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and increasing the smallest triangle area. |
+| 1 | 0.01506 | edit | Implement a simulated annealing optimizer to maximize the minimum triangle area, starting from a boundary-heavy configuration. |
+| 2 | 0.00491 | edit | Replace the slow global `get_min_area` with a localized update to make the optimization loop much faster and allow for more iterations, and switch to a more robust "local search" strategy that focuses on improving the smallest triangles. |
+| 3 | 0.01954 | parameter sweep | tuned iterations=16786, cooling=0.9999, temp=0.0001 on top of: Replace the slow global `get_min_area` with a localized update to make the optimization loop much faster and allow for more iterations, and switch to a more robust "local search" strategy that … |
+| 4 | 0.01869 | edit | Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to accelerate convergence and increase iterations. |
+| 5 | 0.02101 | parameter sweep | tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to accelerate convergence and increase iterations. |
 
 ### The best program
 
@@ -83,42 +85,100 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -8,14 +8,31 @@
+@@ -5,17 +5,88 @@
+ import math
+ 
+ # OMEGA-BLOCK-START
++import random
++
  def construct(n=13):
      """Return a list of n points (x, y) inside the closed unit square [0,1]^2.
++    Uses simulated annealing to maximize the minimum triangle area.
++    """
++    def get_all_areas(pts):
++        areas = []
++        for i in range(n):
++            for j in range(i + 1, n):
++                for k in range(j + 1, n):
++                    x1, y1 = pts[i]; x2, y2 = pts[j]; x3, y3 = pts[k]
++                    area = abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)) * 0.5
++                    areas.append(area)
++        return areas
  
 -    The score is the smallest area among all triangles with corners at three of
 -    the points, so no three points may be (nearly) collinear. This start puts
 -    the points on a regular polygon on a small circle around the center, which
 -    avoids collinear triples but wastes most of the square.
-+    Points are placed on a slightly smaller circle (radius RADIUS) centred at
-+    (0.5,0.5) and shifted by a tiny tangential jitter EPS to avoid exact
-+    collinearity on the square edges.
-     """
+-    """
 -    radius = 0.3
 -    return [(0.5 + radius * math.cos(2 * math.pi * k / n),
 -             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]
-+    centre = (0.5, 0.5)
++    random.seed(42)
 +    pts = []
-+    for k in range(n):
-+        ang = 2 * math.pi * k / n
-+        # base circle coordinates
-+        cx = centre[0] + RADIUS * math.cos(ang)
-+        cy = centre[1] + RADIUS * math.sin(ang)
-+        # tangential jitter (perpendicular to radius)
-+        tx = EPS * math.sin(ang)
-+        ty = -EPS * math.cos(ang)
-+        x = cx + tx
-+        y = cy + ty
-+        # clamp to stay inside the unit square
-+        x = min(1.0, max(0.0, x))
-+        y = min(1.0, max(0.0, y))
-+        pts.append((x, y))
-+    return pts
++    for i in range(n):
++        if i < 4:
++            pts.append([0.0, 0.0] if i == 0 else [1.0, 0.0] if i == 1 else [1.0, 1.0] if i == 2 else [0.0, 1.0])
++        else:
++            pts.append([random.random(), random.random()])
++    
++    areas = get_all_areas(pts)
++    current_min = min(areas)
++    best_pts = [p[:] for p in pts]
++    best_min = current_min
++    
++    temp_start = 0.001
++    cooling = 0.99995
++    iterations = 30000
 +
-+# parameters (swept)
-+RADIUS = 0.5          # radius of the circle (≤0.5)
-+EPS = 1e-05             # tangential jitter magnitude
++    # Local search focusing on minimizing the area of the smallest triangles
++    for step in range(iterations):
++        # Find the triangle(s) with the minimum area
++        min_a = float('inf')
++        min_tri = []
++        for i in range(n):
++            for j in range(i + 1, n):
++                for k in range(j + 1, n):
++                    a = abs(pts[i][0]*(pts[j][1] - pts[k][1]) + pts[j][0]*(pts[k][1] - pts[i][1]) + pts[k][0]*(pts[i][1] - pts[j][1])) * 0.5
++                    if a < min_a:
++                        min_a = a
++                        min_tri = [(i, j, k)]
++                    elif abs(a - min_a) < 1e-12:
++                        min_tri.append((i, j, k))
++        
++        current_min = min_a
++        if current_min > best_min:
++            best_min = current_min
++            best_pts = [p[:] for p in pts]
++
++        # Pick a random triangle from the minimum set to perturb
++        tri = random.choice(min_tri)
++        idx = random.choice(tri)
++        old_p = pts[idx][:]
++        
++        # Scale decreases to allow fine-tuning
++        move_scale = 0.05 * (1.0 - step/iterations) + 0.0001
++        pts[idx][0] = max(0.0, min(1.0, pts[idx][0] + random.uniform(-move_scale, move_scale)))
++        pts[idx][1] = max(0.0, min(1.0, pts[idx][1] + random.uniform(-move_scale, move_scale)))
++        
++        # Check new min area
++        new_min = float('inf')
++        for i in range(n):
++            for j in range(i + 1, n):
++                for k in range(j + 1, n):
++                    a = abs(pts[i][0]*(pts[j][1] - pts[k][1]) + pts[j][0]*(pts[k][1] - pts[i][1]) + pts[k][0]*(pts[i][1] - pts[j][1])) * 0.5
++                    if a < new_min: new_min = a
++                    if a < 1e-12: break
++                if new_min < 1e-12: break
++            if new_min < 1e-12: break
++
++        # Simulated Annealing acceptance
++        temp = temp_start * (cooling ** step)
++        if new_min > current_min or (temp > 0 and random.random() < math.exp((new_min - current_min) / temp)):
++            pass # Accept move (implicitly updates current_min in next loop)
++        else:
++            pts[idx] = old_p
++        
++    return [tuple(p) for p in best_pts]
  # OMEGA-BLOCK-END
 ```
 
@@ -128,7 +188,12 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gemma4:26b-a4b-it-qat | 15.6 GB | 0.02101 | ×4.39 | 9 | 3 |
+| devstral-2:123b | 74.9 GB | 0.01781 | ×3.72 | 17 | 1 |
 | gpt-oss:120b | 65.4 GB | 0.01331 | ×2.78 | 53 | 4 |
 | llama4:scout | 67.4 GB | 0.01331 | ×2.78 | 4 | 1 |
+| granite4.2:30b | 17.7 GB | 0.01331 | ×2.78 | 10 | 2 |
+| qwen2.5-coder:7b | 4.7 GB | 0.01331 | ×2.78 | 2 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.00568 | ×1.19 | 22 | 1 |
 | qwen3-coder-next:latest | 51.7 GB | 0.00479 | ×1.00 | - | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

@@ -96,9 +96,9 @@ def predict(params, x1, x2, x3):
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **0.99781** (×3.19 the starting program's 0.31284), reached after 22 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **devstral-2:123b**, run locally with Ollama on 2026-12-07: a score of **0.99837** (×3.19 the starting program's 0.31284), reached after 47 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+What the starting program produces (left) and what the best program by devstral-2:123b produces (right):
 
 ![symbolic_regression: the starting program's solution and the best one](../assets/examples/symbolic_regression.svg)
 
@@ -109,11 +109,12 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.31284 | start | initial program |
-| 1 | 0.37836 | edit | Expand the basis to include quadratic, interaction, and sinusoidal terms which capture the underlying nonlinear formula, then fit linear coefficients on this richer set. |
-| 2 | 0.9978 | edit | Add interaction terms between sine of one variable and another variable to capture possible nonlinear coupling, improving extrapolation performance. |
-| 3 | 0.99781 | edit | Add sine‑variable interaction terms for x3 to capture remaining nonlinear coupling and improve extrapolation accuracy. |
-| 4 | 0.99781 | edit | Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability and overall R². |
-| 5 | 0.99781 | parameter sweep | tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability and overall R². |
+| 1 | 0.3274 | edit | Introduce exponential and logarithmic terms for x3 (since it's nonnegative) to capture potential multiplicative interactions or exponential growth, which may improve extrapolation performance. |
+| 2 | 0.30933 | edit | Introduce trigonometric terms for x1 and x2 to capture potential periodic behavior, and include interaction terms between x1/x2 and x3 to better model combined effects, which should improve extrapolation performance. |
+| 3 | 0.99639 | rewrite | Introduce a hybrid basis combining trigonometric interactions with logarithmic and exponential terms for x3, and add cross-variable trigonometric terms (sin(x1+x2), cos(x1*x2)) to capture phase-shifted periodicities and nonlinear interactions, which should … |
+| 4 | 0.99831 | rewrite | Introduce a new basis term for the product of x1 and x2 with a sine interaction (x1*x2*sin(x1)) to capture higher-order periodic interactions, and add a squared term for x3 (x3^2) to better model quadratic growth in the extrapolation range. |
+| 5 | 0.99833 | edit | Introduce a new interaction term between x1 and x3 with a sine function (x1*x3*sin(x2)) to capture higher-order periodic interactions involving x3, which may improve extrapolation performance by better modeling complex dependencies. |
+| 6 | 0.99837 | rewrite | Introduce a hybrid basis term combining x1, x2, and x3 with a cosine interaction (x1*x2*math.cos(x3)) to capture complex periodic and multiplicative interactions that may improve extrapolation performance by better modeling combined dependencies. |
 
 ### The best program
 
@@ -122,42 +123,46 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -33,9 +33,24 @@
- 
- 
+@@ -35,24 +35,25 @@
  # OMEGA-BLOCK-START
-+RIDGE = 0.0001
-+
  def basis(x1, x2, x3):
--    """Basis functions of the model; the prediction is a weighted sum of them."""
+     """Basis functions of the model; the prediction is a weighted sum of them."""
 -    return [1.0, x1, x2, x3]
-+    """Basis functions including constants, linear, quadratic, interactions, sin terms and sine‑variable couplings."""
+-
 +    return [
-+        1.0,
-+        x1, x2, x3,
-+        x1*x1, x2*x2, x3*x3,
-+        x1*x2, x1*x3, x2*x3,
-+        math.sin(x1), math.sin(x2), math.sin(x3),
-+        math.cos(x1), math.cos(x2), math.cos(x3),
-+        # sine‑variable interaction terms
-+        math.sin(x1) * x2,
-+        math.sin(x2) * x1,
-+        # additional sine‑variable interaction terms for x3
-+        math.sin(x3) * x1,
-+        math.sin(x3) * x2,
++        1.0, x1, x2, x3,
++        math.sin(x1), math.cos(x1),
++        math.sin(x2), math.cos(x2),
++        x1 * math.sin(x1), x2 * math.sin(x1),  # Interaction: inputs * sin(x1)
++        x1 * math.cos(x1), x2 * math.cos(x1),  # Interaction: inputs * cos(x1)
++        math.sin(x1 + x2), math.cos(x1 * x2),  # Cross-variable trig
++        math.exp(x3), math.log(1 + x3),  # Growth terms for x3
++        x3 * math.sin(x1), x3 * math.cos(x2),  # x3 interactions with trig
++        x1 * x2 * math.sin(x1),  # Higher-order periodic interaction
++        x3 * x3,  # Quadratic term for x3
++        x1 * x3 * math.sin(x2),  # Interaction: x1*x3*sin(x2)
++        x1 * x2 * math.cos(x3)  # New hybrid term: x1*x2*cos(x3)
 +    ]
  
- 
  def fit(rows):
-@@ -51,7 +66,7 @@
-     Current method: linear regression on the raw inputs.
-     """
+-    """Fit the model on the training rows and return its parameters.
+-
+-    The parameters must be plain data (numbers, strings, lists, dicts), not functions
+-    or class instances. predict() receives them as JSON would carry them: tuples become
+-    lists and dict keys become strings.
+-    rows: list of [x1, x2, x3, y] float lists, x1 in [-3, 3], x2 in [-2, 2],
+-    x3 in [0, 3]. Only the Python standard library may be used (math, statistics,
+-    random, ...; no numpy). fit plus all predictions must take at most 10 CPU seconds.
+-
+-    Current method: linear regression on the raw inputs.
+-    """
++    """Fit the model on the training rows and return its parameters."""
      cols = list(zip(*[basis(x1, x2, x3) for x1, x2, x3, _ in rows]))
--    return least_squares([list(c) for c in cols], [y for *_, y in rows])
-+    return least_squares([list(c) for c in cols], [y for *_, y in rows], ridge=RIDGE)
- 
+     return least_squares([list(c) for c in cols], [y for *_, y in rows])
+-
  
  def predict(params, x1, x2, x3):
+     """Return the predicted y (a finite float) for one input."""
 ```
 
 ### All models
@@ -166,6 +171,12 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| devstral-2:123b | 74.9 GB | 0.99837 | ×3.19 | 47 | 8 |
 | gpt-oss:120b | 65.4 GB | 0.99781 | ×3.19 | 22 | 4 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 0.99772 | ×3.19 | 6 | 3 |
 | qwen3-coder-next:latest | 51.7 GB | 0.97633 | ×3.12 | 59 | 11 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.84672 | ×2.71 | 35 | 3 |
+| granite4.2:30b | 17.7 GB | 0.48915 | ×1.56 | 20 | 4 |
 | llama4:scout | 67.4 GB | 0.38215 | ×1.22 | 16 | 5 |
+| qwen2.5-coder:7b | 4.7 GB | 0.38087 | ×1.22 | 18 | 5 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

@@ -27,7 +27,8 @@
    "repo": "mistralai/Devstral-2-123B-Instruct-2512",
    "found_by": "Hugging Face search",
    "released": "2025-11-28",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 125.0
   },
   "devstral-small-2:24b": {
    "repo": "mistralai/Devstral-Small-2-24B-Instruct-2512",

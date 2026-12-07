@@ -4,47 +4,52 @@
 
 # circles_in_circle_21
 
-8 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+11 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
 **Best** is the best score a run reached, **gain** that score over the starting program's. Each run may give at most 100 answers; an answer whose program fails to build or run gets one immediate fix-up request on top, which does not count against the budget. **Requests** is how many model requests the run made, fix-ups included, **valid** the share of them that produced a working program, **requests to best** when the best came, and **tokens** what the model generated in all of them.
 
-| Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
-|---|--:|--:|--:|--:|--:|--:|--:|---|
-| gpt-oss:120b | 65.4 GB | **4.12896** | ×1.29 | 65 | 78% | 64 | 58k | no progress |
-| gemma4:26b-a4b-it-qat | 15.6 GB | **4.11129** | ×1.29 | 87 | 56% | 87 | 262k | no progress |
-| granite4.2:30b | 17.7 GB | **4.05563** | ×1.27 | 98 | 55% | 97 | 242k | no progress |
-| gpt-oss:20b | 13.8 GB | **4.05121** | ×1.27 | 99 | 59% | 76 | 208k | no progress |
-| qwen3-coder-next:latest | 51.7 GB | **3.95492** | ×1.24 | 66 | 61% | 64 | 79k | no progress |
-| gemma4:e4b-it-qat | 6.1 GB | **3.90376** | ×1.22 | 45 | 62% | 12 | 58k | no progress |
-| llama4:scout | 67.4 GB | **3.90376** | ×1.22 | 35 | 26% | 7 | 26k | no progress |
-| richardyoung/frognano-4b-2609:latest | 3.5 GB | **3.57134** | ×1.12 | 43 | 35% | 13 | 47k | no progress |
+| Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| gpt-oss:120b | 65.4 GB | 1 | **4.12896** | ×1.29 | 65 | 78% | 64 | 58k | no progress |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **4.11129** | ×1.29 | 87 | 56% | 87 | 262k | no progress |
+| granite4.2:30b | 17.7 GB | 1 | **4.05563** | ×1.27 | 98 | 55% | 97 | 242k | no progress |
+| gpt-oss:20b | 13.8 GB | 1 | **4.05121** | ×1.27 | 99 | 59% | 76 | 208k | no progress |
+| devstral-2:123b | 74.9 GB | 2 | **4.00326** ± 0.15701 | ×1.26 ± 0.05 | 40.5 | 70% | 19.5 | 32k | no progress 2 |
+| qwen3-coder-next:latest | 51.7 GB | 1 | **3.95492** | ×1.24 | 66 | 61% | 64 | 79k | no progress |
+| gemma4:e4b-it-qat | 6.1 GB | 1 | **3.90376** | ×1.22 | 45 | 62% | 12 | 58k | no progress |
+| llama4:scout | 67.4 GB | 1 | **3.90376** | ×1.22 | 35 | 26% | 7 | 26k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **3.57134** | ×1.12 | 43 | 35% | 13 | 47k | no progress |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **3.18905** | ×1.00 | 28 | 0% | - | 42k | no progress |
+| qwen2.5-coder:7b | 4.7 GB | 1 | **3.18905** | ×1.00 | 28 | 54% | - | 25k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 338
+    height: 416
 ---
 xychart-beta horizontal
-    title "circles_in_circle_21: best score"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "gpt-oss:20b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609"]
-    y-axis "score" 0 --> 4.542
-    bar [4.129, 4.111, 4.056, 4.051, 3.955, 3.904, 3.904, 3.571]
+    title "circles_in_circle_21: best score (mean ± sd)"
+    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
+    y-axis "score" 0 --> 4.576
+    bar [4.129, 4.111, 4.056, 4.051, 4.003, 3.955, 3.904, 3.904, 3.571, 3.189, 3.189]
+    error [, , , , 0.157, , , , , , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 338
+    height: 416
 ---
 xychart-beta horizontal
     title "circles_in_circle_21: valid answers (%)"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "gpt-oss:20b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609"]
+    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "granite4.2:30b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
     y-axis "% of answers" 0 --> 86.31
-    bar [78.46, 56.32, 55.1, 58.59, 60.61, 62.22, 25.71, 34.88]
+    bar [78.46, 56.32, 55.1, 58.59, 70.37, 60.61, 62.22, 25.71, 34.88, 0, 53.57]
+    error [, , , , 0.4159, , , , , , ]
 ```
 
 ## Best score as the requests went by
@@ -57,12 +62,17 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 3.9707 | 4.0789 | 4.10542 | 4.11129 |
 | granite4.2:30b | 3.97224 | 4.01182 | 4.04738 | 4.05563 |
 | gpt-oss:20b | 3.9302 | 4.02239 | 4.05121 | 4.05121 |
+| devstral-2:123b | 3.95141 | 4.00326 | 4.00326 | 4.00326 |
 | qwen3-coder-next:latest | 3.91081 | 3.94417 | 3.95492 | 3.95492 |
 | gemma4:e4b-it-qat | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
 | llama4:scout | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
 | richardyoung/frognano-4b-2609:latest | 3.57134 | 3.57134 | 3.57134 | 3.57134 |
+| llm-jp-4-8b-omega:q4_k_m | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| qwen2.5-coder:7b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 
 ## What the answers did
+
+Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
@@ -70,10 +80,13 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 0 | 9 | 11 | 1 | 49 | 0 | 17 |
 | granite4.2:30b | 14 | 8 | 19 | 3 | 54 | 0 | 0 |
 | gpt-oss:20b | 8 | 11 | 21 | 1 | 58 | 0 | 0 |
+| devstral-2:123b | 5.5 | 0.5 | 5.5 | 0.5 | 28.5 | 0 | 0 |
 | qwen3-coder-next:latest | 1 | 6 | 13 | 1 | 40 | 1 | 4 |
 | gemma4:e4b-it-qat | 5 | 2 | 10 | 0 | 28 | 0 | 0 |
 | llama4:scout | 0 | 13 | 12 | 1 | 9 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 6 | 22 | 0 | 15 | 0 | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 0 | 11 | 17 | 0 | 0 | 0 | 0 |
+| qwen2.5-coder:7b | 4 | 1 | 8 | 0 | 15 | 0 | 0 |
 
 ## Best idea per model
 
@@ -81,7 +94,10 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:26b-a4b-it-qat**: Speed up the optimization by using a fast 2-pass radius assignment for the `evaluate` function and a robust 25-pass assignment for the final results, allowing more restarts and …
 - **granite4.2:30b**: tuned EPS_PERTURBATION=0.0001 on top of: Add a multi-start search with small random perturbations to the ring radii and circle angles to escape local optima, using a fixed seed …
 - **gpt-oss:20b**: tuned R1_DEFAULT=0.428, R2_DEFAULT=0.807 on top of: Remove the unnecessary (R2‑R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 …
+- **devstral-2:123b**: tuned INNER_RING_RADIUS=0.45, OUTER_RING_RADIUS=0.75, PENALTY_WEIGHT=50, LEARNING_RATE=0.005 on top of: Introduce a hybrid approach combining gradient ascent with a structured …
 - **qwen3-coder-next:latest**: tuned INNER_RING_RADIUS=0.4, OUTER_RING_RADIUS=0.75 on top of: Replace the fixed 3-ring initialization with a hybrid layout that includes a central circle, a flexible inner ring …
 - **gemma4:e4b-it-qat**: The current approach uses a single radius for all circles, which is suboptimal; I will modify the radius calculation to allow individual radii based on geometric constraints …
 - **llama4:scout**: tuned INIT_RING=0.4, INNER_RING=0.8 on top of: edit: INIT_RING = 0.35 / INNER_RING = 0.75
 - **richardyoung/frognano-4b-2609:latest**: Decouple the radius calculation from a uniform global value by computing an individual optimal radius for each circle based on its specific distance to the wall and nearest …
+- **llm-jp-4-8b-omega:q4_k_m**: initial program
+- **qwen2.5-coder:7b**: initial program

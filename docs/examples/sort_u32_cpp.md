@@ -318,5 +318,11 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
 | gpt-oss:120b | 65.4 GB | 863.7596 | ×27.91 | 109 | 14 |
+| devstral-2:123b | 74.9 GB | 707.3235 | ×22.82 | 75 | 13 |
 | qwen3-coder-next:latest | 51.7 GB | 382.5064 | ×12.37 | 1 | 1 |
 | llama4:scout | 67.4 GB | 360.2140 | ×11.65 | 23 | 5 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 297.2823 | ×12.83 | 139 | 8 |
+| qwen2.5-coder:7b | 4.7 GB | 223.5132 | ×9.48 | 29 | 5 |
+| granite4.2:30b | 17.7 GB | 212.9291 | ×13.16 | 95 | 14 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 192.5707 | ×8.64 | 76 | 14 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 22.3512 | ×1.00 | - | 0 |

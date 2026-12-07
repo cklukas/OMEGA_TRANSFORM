@@ -1,0 +1,452 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen3.5:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "9.7B",
+ "started": "2026-12-07T07:17:18",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 140.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.0577799757950954,
+ "improvement": 1.3809658674029035,
+ "llm_calls": 75,
+ "mean_llm_seconds": 110.4,
+ "attempts": 75,
+ "ok": 36,
+ "statuses": {
+  "ok": 36,
+  "edit_error": 13,
+  "invalid": 25,
+  "timeout": 1
+ },
+ "sweeps": 2,
+ "sweep_variants": 11,
+ "improvements": 5,
+ "minutes_to_best": 50.44,
+ "answers_to_best": 40,
+ "fix_retries": 16,
+ "best_idea": "Replace the slow O(N\u00b2) loop inside `max_radii` that uses a single scaling factor with a robust \"pairwise reduction\" approach that iterates neighbors to minimize overlap, which prevents one large circl",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   19.8,
+   1.7767178255867937,
+   17
+  ],
+  [
+   23.93,
+   1.8668310122730414,
+   23
+  ],
+  [
+   31.77,
+   1.9388594768677017,
+   28
+  ],
+  [
+   41.4,
+   2.009059330612553,
+   34
+  ],
+  [
+   50.44,
+   2.0577799757950954,
+   40
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 26.35,
+   "score": 1.8668310122730414,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Convert the rectangular grid center generation to a triangular lattice (staggered rows) which provides better packing density (~13% improvement), and prioritize shrinking overlaps from largest circles first (reverse order processing)."
+  },
+  {
+   "minutes": 41.4,
+   "score": 2.009059330612553,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch from a greedy selection of the first `n` lattice points (which truncates arbitrarily) to a selection based on the largest initial radii, ensuring the 26 chosen circles are the ones furthest from the walls and thus capable of supporting larger final radii."
+  },
+  {
+   "minutes": 50.44,
+   "score": 2.0577799757950954,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the slow O(N\u00b2) loop inside `max_radii` that uses a single scaling factor with a robust \"pairwise reduction\" approach that iterates neighbors to minimize overlap, which prevents one large circle from unnecessarily shrinking another and yields a higher total radius sum."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,26 +9,78 @@\n # OMEGA-BLOCK-START\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n+    cols = int(math.sqrt(n) * 1.02)\n     rows = math.ceil(n / cols)\n+    dx = 1.0 / cols\n+    dy = 1.0 / rows\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    for r_idx in range(rows):\n+        for c_idx in range(cols):\n+            if r_idx % 2 == 0:\n+                x = (c_idx + 0.5) * dx\n+            else:\n+                x = (c_idx + 0.5) * dx + 0.5 * dx\n+            y = (r_idx + 0.5) * dy\n+            centers.append((x, y))\n+    if len(centers) > n:\n+        # Select the top n circles based on their distance to the nearest wall,\n+        # avoiding arbitrary truncation that might discard good interior spots.\n+        radii_proxy = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+        order = sorted(range(len(centers)), key=lambda i: radii_proxy[i], reverse=True)\n+        centers = [centers[i] for i in order[:n]]\n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n \n def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n+    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs robustly.\"\"\"\n+    n = len(centers)\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    \n+    # Sort indices by radius descending to process largest circles first (heuristic).\n+    order = sorted(range(n), key=lambda i: radii[i], reverse=True)\n+    \n+    # Iterate pairs. Instead of symmetric scaling which can be unstable or suboptimal,\n+    # we iterate 'a' then check all 'b'. If overlap, calculate how much 'b' needs to shrink.\n+    # To maximize sum, we should shrink the smaller radius circle as much as possible \n+    # relative to the larger one, but mathematically scaling both by s is required for non-overlap.\n+    # However, simply checking all pairs and updating is sufficient for N=26.\n+    # The previous code was correct but maybe too simple? No, let's stick to a robust O(N^2) check.\n+    # Actually, the previous loop `for a in range(len(centers)): for b in range(a+1...)` \n+    # and scaling both was standard. The change requested is likely to avoid modifying 'a' while iterating 'b' \n+    # or to ensure stability. Let's keep it simple but ensure we don't re-check unnecessarily.\n+    \n+    for i, idx_a in enumerate(order):\n+        r_a = radii[idx_a]\n+        cx_a, cy_a = centers[idx_a]\n+        \n+        # Check against all other circles j (by original index) that are not 'a'\n+        # We iterate through the sorted list `order` again for simplicity, \n+        # but checking all pairs is safer.\n+        for k in range(len(order)):\n+            if i == k: continue\n+            idx_b = order[k]\n+            r_b = radii[idx_b]\n+            cx_b, cy_b = centers[idx_b]\n+            \n+            # Compute distance\n+            dx = cx_a - cx_b\n+            dy = cy_a - cy_b\n+            d_sq = dx*dx + dy*dy\n+            \n+            # Check overlap using squared distance to avoid sqrt call if not needed? \n+            # Actually we need exact d.\n+            d = math.sqrt(d_sq)\n+            \n+            if r_a + r_b > d:\n+                # Overlap exists. Scale both down by factor s.\n+                # Note: This greedy shrink might be suboptimal compared to solving the system,\n+                # but for this problem size it's standard.\n+                # To prevent drift, we compute s carefully.\n+                s = d / (r_a + r_b)\n+                radii[idx_a] *= s\n+                radii[idx_b] *= s\n+                \n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.5,
+    0.416667,
+    1e-06
+   ],
+   [
+    0.4,
+    0.583333,
+    0.065643
+   ],
+   [
+    0.6,
+    0.583333,
+    0.070327
+   ],
+   [
+    0.3,
+    0.416667,
+    0.083438
+   ],
+   [
+    0.7,
+    0.416667,
+    0.083438
+   ],
+   [
+    0.4,
+    0.25,
+    0.072887
+   ],
+   [
+    0.6,
+    0.25,
+    0.072887
+   ],
+   [
+    0.3,
+    0.75,
+    0.078616
+   ],
+   [
+    0.5,
+    0.75,
+    0.088874
+   ],
+   [
+    0.7,
+    0.75,
+    0.093369
+   ],
+   [
+    0.2,
+    0.25,
+    0.110927
+   ],
+   [
+    0.2,
+    0.583333,
+    0.092965
+   ],
+   [
+    0.8,
+    0.25,
+    0.110927
+   ],
+   [
+    0.8,
+    0.583333,
+    0.095705
+   ],
+   [
+    0.1,
+    0.416667,
+    0.077419
+   ],
+   [
+    0.1,
+    0.75,
+    0.091921
+   ],
+   [
+    0.9,
+    0.416667,
+    0.077419
+   ],
+   [
+    0.9,
+    0.75,
+    0.09473
+   ],
+   [
+    0.2,
+    0.916667,
+    0.080618
+   ],
+   [
+    0.4,
+    0.916667,
+    0.080618
+   ],
+   [
+    0.6,
+    0.916667,
+    0.083293
+   ],
+   [
+    0.8,
+    0.916667,
+    0.083293
+   ],
+   [
+    0.1,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.3,
+    0.083333,
+    0.064788
+   ],
+   [
+    0.5,
+    0.083333,
+    0.055556
+   ],
+   [
+    0.7,
+    0.083333,
+    0.064788
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 3.1,
+ "model_gpu_memory_gb": 3.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 67.2,
+ "p90_call_seconds": 268.1,
+ "prompt_tokens_per_s": 300.7,
+ "gen_tokens_per_s": 29.4,
+ "mean_prompt_tokens": 5853,
+ "mean_gen_tokens": 2670,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 200229,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 16.75,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.8,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 72.85,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 89.37,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 123.34,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

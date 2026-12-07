@@ -1,0 +1,504 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "granite4.2:30b",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "29.3B",
+ "started": "2026-12-06T22:52:55",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 77.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 38.59702834215428,
+ "improvement": 12.056458708844435,
+ "llm_calls": 54,
+ "mean_llm_seconds": 85.0,
+ "attempts": 54,
+ "ok": 32,
+ "statuses": {
+  "ok": 32,
+  "invalid": 11,
+  "duplicate": 8,
+  "edit_error": 1,
+  "llm_error": 2
+ },
+ "sweeps": 16,
+ "sweep_variants": 213,
+ "improvements": 9,
+ "minutes_to_best": 65.43,
+ "answers_to_best": 51,
+ "fix_retries": 8,
+ "best_idea": "Replace the pure Fibonacci spiral initial configuration with a hybrid icosahedron (first 12 points) plus Fibonacci spiral (remaining points) to leverage the high symmetry of the icosahedron and break ",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.98,
+   32.74023108183816,
+   1
+  ],
+  [
+   1.34,
+   36.84742986754068,
+   3
+  ],
+  [
+   1.34,
+   36.85639066888495,
+   3
+  ],
+  [
+   4.82,
+   36.93833961492253,
+   10
+  ],
+  [
+   6.07,
+   38.55017253093916,
+   13
+  ],
+  [
+   12.52,
+   38.595499048587214,
+   28
+  ],
+  [
+   12.52,
+   38.59660944408485,
+   28
+  ],
+  [
+   18.76,
+   38.59699286695941,
+   36
+  ],
+  [
+   65.43,
+   38.59702834215428,
+   51
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 37.04,
+   "score": 38.59660944408485,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the random uniform start with a Fibonacci spiral seed and add iterative push-apart refinement, exposing step_start, n_refine, and step_decay as tunable constants to improve the minimum angle."
+  },
+  {
+   "minutes": 37.04,
+   "score": 38.59693619997733,
+   "model": "granite4.2:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned step_start=0.4405, n_refine=19206, step_decay=0.9988 on top of: Replace the random uniform start with a Fibonacci spiral seed and add iterative push-apart refinement, exposing step_start, n_refine, and step_decay as tunable constants to improve the minimum angle."
+  },
+  {
+   "minutes": 65.43,
+   "score": 38.59702834215428,
+   "model": "granite4.2:30b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Replace the pure Fibonacci spiral initial configuration with a hybrid icosahedron (first 12 points) plus Fibonacci spiral (remaining points) to leverage the high symmetry of the icosahedron and break it by shuffling, which should provide a better basin for the refinement and potentially improve the final minimum angle."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,21 +6,143 @@\n import random\n \n # OMEGA-BLOCK-START\n+step_start = 0.4404970041521571\n+n_refine = 19206\n+step_decay = 0.9987534057662527\n+\n def construct(n=30):\n     \"\"\"Return a list of n points (x, y, z) on the unit sphere.\n \n-    Vectors need not be normalized (the evaluator normalizes them), but none may be\n-    zero. The score is the minimum angle in degrees between any two points. This\n-    start draws uniformly random points with a fixed seed, so some pairs end up\n-    close together.\n+    Uses a Fibonacci spiral (golden-angle) initial distribution for good uniformity,\n+    followed by a simple iterative push-apart refinement on the closest pairs to\n+    maximize the minimum angle. All steps are deterministic with fixed constants.\n     \"\"\"\n-    rng = random.Random(1)\n+    # Initial placement: icosahedron vertices for the first 12 points, then Fibonacci spiral for the rest.\n+    N = n\n     points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n+\n+    # Generate icosahedron vertices (12 points) if needed\n+    if N > 0:\n+        phi_golden = (1 + math.sqrt(5)) / 2\n+        icosahedron = [\n+            (0, 0, 1),\n+            (0, 0, -1),\n+            (0, 1, phi_golden),\n+            (0, -1, phi_golden),\n+            (0, 1, -phi_golden),\n+            (0, -1, -phi_golden),\n+            (1, phi_golden, 0),\n+            (-1, phi_golden, 0),\n+            (1, -phi_golden, 0),\n+            (-1, -phi_golden, 0),\n+            (phi_golden, 0, 1),\n+            (phi_golden, 0, -1),\n+        ]\n+        for i in range(min(12, N)):\n+            x, y, z = icosahedron[i]\n+            norm = math.sqrt(x*x + y*y + z*z)\n+            points.append((x / norm, y / norm, z / norm))\n+\n+    # Generate spiral points for the remaining points\n+    if N > 12:\n+        phi = math.pi * (3.0 - math.sqrt(5.0))\n+        dy = 2.0 / float(N)\n+        for i in range(12, N):\n+            y = i * dy - 1.0 + dy / 2.0\n+            if y < -1.0:\n+                y = -1.0\n+            elif y > 1.0:\n+                y = 1.0\n+            radius = math.sqrt(max(0.0, 1.0 - y * y))\n+            theta = i * phi\n+            x_val = radius * math.cos(theta)\n+            z_val = radius * math.sin(theta)\n+            points.append((x_val, y, z_val))\n+\n+    # Shuffle points if we have more than 12 points to break icosahedral symmetry\n+    if N > 12:\n+        rng = random.Random(1)\n+        indices = list(range(N))\n+        rng.shuffle(indices)\n+        points = [points[i] for i in indices]\n+    \n+    # Simple iterative refinement: repeatedly push apart the closest pairs\n+    step = step_start\n+    for _ in range(n_refine):\n+        # find closest pair\n+        min_dist = 1.0\n+        min_ij = (0, 0)\n+        for i in range(N):\n+            xi, yi, zi = points[i]\n+            ni = math.sqrt(xi*xi + yi*yi + zi*zi)\n+            if ni == 0:\n+                continue\n+            xi /= ni\n+            yi /= ni\n+            zi /= ni\n+            for j in range(i + 1, N):\n+                xj, yj, zj = points[j]\n+                nj = math.sqrt(xj*xj + yj*yj + zj*zj)\n+                if nj == 0:\n+                    continue\n+                xj /= nj\n+                yj /= nj\n+                zj /= nj\n+                dot = xi*xj + yi*yj + zi*zj\n+                dot = max(-1.0, min(1.0, dot))\n+                d2 = 1.0 - dot\n+                if d2 < min_dist:\n+                    min_dist = d2\n+                    min_ij = (i, j)\n+        i, j = min_ij\n+        # push points i and j apart along the great circle direction\n+        xi, yi, zi = points[i]\n+        xj, yj, zj = points[j]\n+        ni = math.sqrt(xi*xi + yi*yi + zi*zi)\n+        nj = math.sqrt(xj*xj + yj*yj + zj*zj)\n+        if ni == 0 or nj == 0:\n+            continue\n+        xi /= ni\n+        yi /= ni\n+        zi /= ni\n+        xj /= nj\n+        yj /= nj\n+        zj /= nj\n+        dot = xi*xj + yi*yj + zi*zj\n+        dot = max(-1.0, min(1.0, dot))\n+        # direction of push: move each point away from the other along tangent\n+        fx_i = xi - dot * xj\n+        fy_i = yi - dot * yj\n+        fz_i = zi - dot * zj\n+        fx_j = xj - dot * xi\n+        fy_j = yj - dot * yi\n+        fz_j = zj - dot * zi\n+        norm_i = math.sqrt(fx_i*fx_i + fy_i*fy_i + fz_i*fz_i)\n+        norm_j = math.sqrt(fx_j*fx_j + fy_j*fy_j + fz_j*fz_j)\n+        if norm_i > 1e-12:\n+            fx_i /= norm_i\n+            fy_i /= norm_i\n+            fz_i /= norm_i\n+        if norm_j > 1e-12:\n+            fx_j /= norm_j\n+            fy_j /= norm_j\n+            fz_j /= norm_j\n+        # move points\n+        step_factor = step\n+        nx_i = xi + step_factor * fx_i\n+        ny_i = yi + step_factor * fy_i\n+        nz_i = zi + step_factor * fz_i\n+        nx_j = xj + step_factor * fx_j\n+        ny_j = yj + step_factor * fy_j\n+        nz_j = zj + step_factor * fz_j\n+        # renormalize\n+        norm_i = math.sqrt(nx_i*nx_i + ny_i*ny_i + nz_i*nz_i)\n+        norm_j = math.sqrt(nx_j*nx_j + ny_j*ny_j + nz_j*nz_j)\n+        if norm_i > 0:\n+            points[i] = (nx_i / norm_i, ny_i / norm_i, nz_i / norm_i)\n+        if norm_j > 0:\n+            points[j] = (nx_j / norm_j, ny_j / norm_j, nz_j / norm_j)\n+        step *= step_decay\n     return points\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.431961439707819,
+    -0.3962805187626556,
+    -0.8101673068291197
+   ],
+   [
+    0.11371324521442092,
+    0.449545995536709,
+    0.8859896702330756
+   ],
+   [
+    0.7701544194695917,
+    -0.5575529348141346,
+    0.30983365706714544
+   ],
+   [
+    0.9811615837119917,
+    0.05624040453566608,
+    0.1848214369207236
+   ],
+   [
+    0.14905683490051622,
+    0.17859859438315126,
+    -0.9725659885343528
+   ],
+   [
+    0.8715554999729659,
+    -0.3740278316977968,
+    -0.3170081885098842
+   ],
+   [
+    -0.18967364192227898,
+    -0.6162248524905705,
+    -0.7643891945422266
+   ],
+   [
+    0.3404135295618214,
+    0.7052165483335308,
+    -0.6219230248574208
+   ],
+   [
+    -0.39131326791835347,
+    0.906334452497651,
+    -0.15947346665462067
+   ],
+   [
+    -0.8233382841251244,
+    0.5384239824069592,
+    0.17948171233562074
+   ],
+   [
+    -0.2267534303908522,
+    -0.9537586981686722,
+    -0.197299841544743
+   ],
+   [
+    0.2616111554194309,
+    0.9649812367037921,
+    -0.019256587696949358
+   ],
+   [
+    -0.9952475901257202,
+    -0.09219673163940843,
+    0.031336831747281746
+   ],
+   [
+    0.41244155043422215,
+    -0.8493773917544511,
+    -0.3293174970326065
+   ],
+   [
+    -0.18829361305189482,
+    -0.13189864263636522,
+    0.9732154249468861
+   ],
+   [
+    -0.28772187587162096,
+    -0.701165540161142,
+    0.6523672335697508
+   ],
+   [
+    -0.744721294766415,
+    -0.22421669439563904,
+    0.6285833811641277
+   ],
+   [
+    0.5833316129186344,
+    0.6611702507704043,
+    0.47178186576631514
+   ],
+   [
+    -0.8301176801989391,
+    0.33160008049738093,
+    -0.4482700342820858
+   ],
+   [
+    0.7912119879890491,
+    0.5923828598180992,
+    -0.1518754010896668
+   ],
+   [
+    -0.7175457114741356,
+    -0.6800193108404561,
+    0.15067145990249042
+   ],
+   [
+    -0.4744194653307777,
+    -0.02043556777088082,
+    -0.8800616787959471
+   ],
+   [
+    0.3270682446699399,
+    -0.5067052784158358,
+    0.797669182151382
+   ],
+   [
+    0.22277386848114922,
+    -0.9278920250473365,
+    0.2989785834729588
+   ],
+   [
+    0.6500777268698956,
+    0.06852617512650078,
+    0.7567715060374576
+   ],
+   [
+    -0.17773325305218923,
+    0.8673753645234901,
+    0.46483423688152464
+   ],
+   [
+    -0.7580428487186991,
+    -0.45332811409564594,
+    -0.46889728137079717
+   ],
+   [
+    -0.5308929186262799,
+    0.38871470898656507,
+    0.7530296036477984
+   ],
+   [
+    0.7312590954512812,
+    0.17351186892865605,
+    -0.6596618578185789
+   ],
+   [
+    -0.30181130531476447,
+    0.6019282689481782,
+    -0.7393188047285474
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 28.8,
+ "model_gpu_memory_gb": 28.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 46.7,
+ "p90_call_seconds": 243.7,
+ "prompt_tokens_per_s": 1628.6,
+ "gen_tokens_per_s": 42.6,
+ "mean_prompt_tokens": 5982,
+ "mean_gen_tokens": 3539,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 184046,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 21.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 37.04,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 53.57,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

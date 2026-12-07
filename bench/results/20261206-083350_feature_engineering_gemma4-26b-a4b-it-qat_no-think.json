@@ -1,0 +1,393 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "gemma4:26b-a4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 15.6,
+ "model_params": "25.2B",
+ "started": "2026-12-06T08:33:50",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 154.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.937,
+ "improvement": 1.5040128410914928,
+ "llm_calls": 112,
+ "mean_llm_seconds": 81.4,
+ "attempts": 112,
+ "ok": 80,
+ "statuses": {
+  "edit_error": 16,
+  "ok": 80,
+  "invalid": 13,
+  "duplicate": 2,
+  "llm_error": 1
+ },
+ "sweeps": 4,
+ "sweep_variants": 64,
+ "improvements": 11,
+ "minutes_to_best": 150.22,
+ "answers_to_best": 103,
+ "fix_retries": 12,
+ "best_idea": "Add thresholded features for the circular boundary (x4, x5), the angular component (atan2(x5, x4)), and more thresholds for the skewed x3 to better capture non-linearities.",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.88,
+   0.787,
+   2
+  ],
+  [
+   1.21,
+   0.792,
+   3
+  ],
+  [
+   2.28,
+   0.872,
+   8
+  ],
+  [
+   13.42,
+   0.875,
+   26
+  ],
+  [
+   16.11,
+   0.924,
+   27
+  ],
+  [
+   67.1,
+   0.925,
+   52
+  ],
+  [
+   70.49,
+   0.929,
+   53
+  ],
+  [
+   71.19,
+   0.932,
+   55
+  ],
+  [
+   114.25,
+   0.933,
+   77
+  ],
+  [
+   119.92,
+   0.936,
+   81
+  ],
+  [
+   150.22,
+   0.937,
+   103
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.21,
+   "score": 0.792,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add a log transformation for the skewed input $x_3$ and polynomial/interaction terms to capture non-linearities and correlations."
+  },
+  {
+   "minutes": 2.67,
+   "score": null,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "The feedback shows that f7 (x3 log) and f6 (x1*x2) are strong, but f18 (x1**2) and f19 (x2**2) are also significant, suggesting non-linearities in x1/x2 are key. I will add polynomial interaction terms (x1^2 * x2, etc.) and threshold/binning features for x3 to capture potential non-monotonicity in the skewed distribution."
+  },
+  {
+   "minutes": 4.02,
+   "score": 0.831,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Reduce the feature count to under 30 by removing redundant or low-signal terms while keeping the high-performing non-linearities."
+  },
+  {
+   "minutes": 6.79,
+   "score": null,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "explore/diff/refine",
+   "status": "invalid",
+   "idea": "Remove low-signal squared/absolute terms and redundant x3 thresholds to make room for the high-performing sign-based interaction for x4 and x5 observed in top models."
+  },
+  {
+   "minutes": 16.11,
+   "score": 0.924,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing threshold constants T1 and T2 within the features function to fix the NameError and allow the threshold features to be used."
+  },
+  {
+   "minutes": 70.49,
+   "score": 0.929,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Add periodic (sine/cosine) and angular (atan2) features to capture potential circular or periodic patterns, and include more thresholds for the log-transformed skewed input $x_3$."
+  },
+  {
+   "minutes": 119.92,
+   "score": 0.936,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Focus on high-impact thresholded features for $x_3$ and sign-based interaction terms for the normal-like variables $(x_1, x_2, x_6)$ to capture complex quadrant/octant boundaries, while removing low-weight trigonometric terms to respect the 30-feature limit."
+  },
+  {
+   "minutes": 150.22,
+   "score": 0.937,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Add thresholded features for the circular boundary (x4, x5), the angular component (atan2(x5, x4)), and more thresholds for the skewed x3 to better capture non-linearities."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,16 +10,54 @@\n \n # OMEGA-BLOCK-START\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n+    \"\"\"Return the feature vector for one row.\"\"\"\n+    x1, x2, x3, x4, x5, x6 = row\n+    # Thresholds\n+    T1, T2, T3 = -1.0, 0.0, 1.5\n+    T4, T5 = 1.0, 3.0\n+    T6, T7 = -1.0, 1.0\n+    T8, T9 = -0.5, 0.5\n+    \n+    # 1. Raw inputs and log-transformed skewed x3\n+    log_x3 = math.log(x3 + 1e-9)\n+    feats = [x1, x2, x3, x4, x5, x6, log_x3]\n+    \n+    # 2. High-impact sign-based interactions (octant/quadrant logic)\n+    feats.extend([\n+        math.copysign(1.0, x1 * x2),\n+        math.copysign(1.0, x1 * x6),\n+        math.copysign(1.0, x2 * x6),\n+        math.copysign(1.0, x1 * x2 * x6)\n+    ])\n+    \n+    # 3. Squared/Radial terms for circular boundaries\n+    feats.extend([\n+        x1**2 + x2**2,\n+        x4**2 + x5**2,\n+        x1**2 + x6**2,\n+        x2**2 + x6**2\n+    ])\n+    \n+    # 4. Targeted threshold features for the skewed x3\n+    feats.extend([\n+        1.0 if log_x3 > T1 else 0.0,\n+        1.0 if log_x3 > T2 else 0.0,\n+        1.0 if log_x3 > T3 else 0.0,\n+        1.0 if log_x3 > T8 else 0.0,\n+        1.0 if log_x3 > T9 else 0.0\n+    ])\n+    \n+    # 5. Angular and Interaction features for uniform variables\n+    atan_val = math.atan2(x5, x4)\n+    feats.append(atan_val)\n+    feats.append(x4 * x5)\n+    feats.append(math.copysign(1.0, x4 * x5))\n+    \n+    # 6. Thresholds for radial and angular features\n+    feats.append(1.0 if (x4**2 + x5**2) < T4 else 0.0)\n+    feats.append(1.0 if (x4**2 + x5**2) < T5 else 0.0)\n+    feats.append(1.0 if atan_val > T6 else 0.0)\n+    feats.append(1.0 if atan_val > T7 else 0.0)\n \n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    return feats\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 27,
+  "test_correct": "1111111111111101011111011111111101111111111111111001111111111111111101111111111111111011111101111011101111111111111111111101111111111111111111111111111111111111111111111111111111111111111111010111011111110111111111110111111111011111111011111111111111111111111111111111111111111110111111111111111111111110001111111111111111111111111111110111111111111111111111011111111111111111111110111011111111110111111111111111111011011111011101110111101111111111111111011111111101111111111111111111111111101111111111111011111111111101111111111111111111011111111111011111111111111111111111111111111111111111111111111111111111111111111111111111110110101111101111111101111111111111111111011111111111111111111101111111011101111111111111111111011111010111111111111111101111110111111111111111111111111111111111111111111111111111111110111111111111111111101111111111111111111111111111011111111111011011111111101111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 16.1,
+ "model_gpu_memory_gb": 14.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 20.2,
+ "p90_call_seconds": 264.2,
+ "prompt_tokens_per_s": 829.2,
+ "gen_tokens_per_s": 41.1,
+ "mean_prompt_tokens": 4641,
+ "mean_gen_tokens": 3030,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 336281,
+ "cost_usd": 0,
+ "think_calls": 24,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 7.09,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.42,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 20.57,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 49.33,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 67.1,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 76.71,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 111.23,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 114.25,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 127.12,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 146.05,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 150.22,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

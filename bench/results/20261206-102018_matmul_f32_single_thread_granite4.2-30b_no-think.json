@@ -1,0 +1,231 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "granite4.2:30b",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "29.3B",
+ "started": "2026-12-06T10:20:18",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 57.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.37092,
+ "best_score": 18.3396,
+ "improvement": 13.377585854754473,
+ "llm_calls": 59,
+ "mean_llm_seconds": 56.7,
+ "attempts": 59,
+ "ok": 33,
+ "statuses": {
+  "invalid": 8,
+  "compile_error": 6,
+  "duplicate": 9,
+  "ok": 33,
+  "edit_error": 2,
+  "llm_error": 1
+ },
+ "sweeps": 13,
+ "sweep_variants": 179,
+ "improvements": 11,
+ "minutes_to_best": 6.46,
+ "answers_to_best": 29,
+ "fix_retries": 9,
+ "best_idea": "Introduce a lightweight micro-kernel for the innermost j-loop that uses NEON vectorization to compute four columns at once, improving memory coalescing and reducing loop overhead, while keeping correc",
+ "progress": [
+  [
+   0.0,
+   1.37092,
+   0
+  ],
+  [
+   1.45,
+   2.65275,
+   8
+  ],
+  [
+   1.52,
+   12.1543,
+   9
+  ],
+  [
+   2.02,
+   12.2208,
+   11
+  ],
+  [
+   2.16,
+   13.1249,
+   12
+  ],
+  [
+   2.16,
+   16.2491,
+   12
+  ],
+  [
+   3.33,
+   16.2589,
+   17
+  ],
+  [
+   4.2,
+   17.8954,
+   20
+  ],
+  [
+   4.3,
+   17.9327,
+   20
+  ],
+  [
+   4.38,
+   18.0601,
+   21
+  ],
+  [
+   5.38,
+   18.3067,
+   26
+  ],
+  [
+   6.46,
+   18.3396,
+   29
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.37092,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.39,
+   "score": 12.0882,
+   "model": "granite4.2:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Introduce tunable blocking and loop order to improve cache locality and enable better vectorization while keeping correctness for all n, and expose tile size and unroll factor as named constants for sweeping."
+  },
+  {
+   "minutes": 2.39,
+   "score": 14.0123,
+   "model": "granite4.2:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=32, UNROLL_K=2 on top of: Introduce tunable blocking and loop order to improve cache locality and enable better vectorization while keeping correctness for all n, and expose tile size and unroll factor as named constants for sweeping."
+  },
+  {
+   "minutes": 5.38,
+   "score": 18.0219,
+   "model": "granite4.2:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Introduce cache blocking with explicit tile sizes and switch to an i-k-j loop order to improve memory locality and enable vectorization, then tune tile sizes via sweep to maximize performance on Apple Silicon NEON."
+  },
+  {
+   "minutes": 5.38,
+   "score": 18.3067,
+   "model": "granite4.2:30b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_M=64, BLOCK_N=512, BLOCK_K=8 on top of: Introduce cache blocking with explicit tile sizes and switch to an i-k-j loop order to improve memory locality and enable vectorization, then tune tile sizes via sweep to maximize performance on Apple Silicon NEON."
+  },
+  {
+   "minutes": 6.46,
+   "score": 18.3396,
+   "model": "granite4.2:30b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Introduce a lightweight micro-kernel for the innermost j-loop that uses NEON vectorization to compute four columns at once, improving memory coalescing and reducing loop overhead, while keeping correctness for all n and tile sizes."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,52 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+    constexpr int BLOCK_M = 64;    // tunable tile size for rows (M)\n+    constexpr int BLOCK_N = 512;   // tunable tile size for columns (N)\n+    constexpr int BLOCK_K = 8;    // tunable tile size for K dimension\n+    // Zero C first because the caller does not guarantee it is zeroed.\n     for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+        for (int j = 0; j < n; ++j)\n+            C[i * n + j] = 0.0f;\n+\n+    // Loop order M_tile, K_tile, N_tile with i-k-j inner pattern for streaming B/C rows\n+    for (int m0 = 0; m0 < n; m0 += BLOCK_M) {\n+        for (int k0 = 0; k0 < n; k0 += BLOCK_K) {\n+            for (int n0 = 0; n0 < n; n0 += BLOCK_N) {\n+                for (int i = m0; i < std::min(m0 + BLOCK_M, n); ++i) {\n+                    const float* Ai = A + i * n;\n+                    float* Ci = C + i * n;\n+                    for (int k = k0; k < std::min(k0 + BLOCK_K, n); ++k) {\n+                        float a = Ai[k];\n+                        const float* Bk = B + k * n;\n+                        // Vectorized inner loop over j with NEON\n+#if defined(__ARM_NEON)\n+                        int j = n0;\n+                        int j_end = std::min(n0 + BLOCK_N, n);\n+                        // Process 4 columns at a time using NEON\n+                        while (j + 3 < j_end) {\n+                            float4_t b = vld1q_f32(Bk + j);\n+                            vst1q_f32(Ci + j, vfmaq_f32(vld1q_f32(Ci + j), vld1q_f32(Bk + j), vreinterpretq_f32_u64(vzeroq()));\n+                            // Accumulate: Ci[j:j+3] += a * Bk[j:j+3]\n+                            float4_t prod = vmulq_f32(vld1q_f32(Bk + j), vreinterpretq_f32_f64(vmakeq_f32(a, a, a, a)));\n+                            float4_t acc = vld1q_f32(Ci + j);\n+                            acc = vfmaq_f32(acc, vld1q_f32(Bk + j), prod);\n+                            vst1q_f32(Ci + j, acc);\n+                            j += 4;\n+                        }\n+                        // Handle remaining columns with scalar loop\n+                        for (; j < j_end; ++j) {\n+                            Ci[j] += a * Bk[j];\n+                        }\n+#else\n+                        for (int j = n0; j < std::min(n0 + BLOCK_N, n); ++j) {\n+                            Ci[j] += a * Bk[j];\n+                        }\n+#endif\n+                    }\n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 28.8,
+ "model_gpu_memory_gb": 28.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 17.5,
+ "p90_call_seconds": 182.6,
+ "prompt_tokens_per_s": 2341.0,
+ "gen_tokens_per_s": 43.1,
+ "mean_prompt_tokens": 5904,
+ "mean_gen_tokens": 2282,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 132372,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 10.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 23.28,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 38.92,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

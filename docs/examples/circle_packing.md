@@ -203,15 +203,19 @@ What changed compared with the starting program:
 
 ### All models
 
-One run per model and reasoning mode; the [model benchmarks](../benchmarks/circle_packing_26.md) page has more detail and the progress over the answers.
+All runs per model and reasoning mode: best score and gain are means ± standard deviation; the [model benchmarks](../benchmarks/circle_packing_26.md) page has more detail and the progress over the answers.
 
-| Model | Size | Best | Gain | Requests to best | New bests |
-|---|--:|--:|--:|--:|--:|
-| richardyoung/frognano-4b-2609:latest | 3.5 GB | 2.5 | ×1.68 | 109 | 10 |
-| gpt-oss:120b | 65.4 GB | 2.49727 | ×1.68 | 91 | 12 |
-| gemma4:26b-a4b-it-qat | 15.6 GB | 2.49395 | ×1.67 | 49 | 6 |
-| gpt-oss:20b | 13.8 GB | 2.27116 | ×1.52 | 108 | 12 |
-| gemma4:e4b-it-qat | 6.1 GB | 2.22967 | ×1.50 | 77 | 5 |
-| granite4.2:30b | 17.7 GB | 2.16667 | ×1.45 | 46 | 5 |
-| qwen3-coder-next:latest | 51.7 GB | 2.15366 | ×1.45 | 34 | 4 |
-| llama4:scout | 67.4 GB | 1.4901 | ×1.00 | - | 0 |
+| Model | Size | Runs | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|--:|
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 2.5 | ×1.68 | 109 | 10 |
+| gpt-oss:120b | 65.4 GB | 1 | 2.49727 | ×1.68 | 91 | 12 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 2.49395 | ×1.67 | 49 | 6 |
+| gpt-oss:20b | 13.8 GB | 1 | 2.27116 | ×1.52 | 108 | 12 |
+| gemma4:e4b-it-qat | 6.1 GB | 1 | 2.22967 | ×1.50 | 77 | 5 |
+| granite4.2:30b | 17.7 GB | 1 | 2.16667 | ×1.45 | 46 | 5 |
+| qwen3-coder-next:latest | 51.7 GB | 1 | 2.15366 | ×1.45 | 34 | 4 |
+| qwen3.5:latest | 6.6 GB | 1 | 2.05778 | ×1.38 | 40 | 5 |
+| qwen2.5-coder:7b | 4.7 GB | 1 | 1.59634 | ×1.07 | 2 | 1 |
+| devstral-2:123b | 74.9 GB | 2 | 1.57316 ± 0.11747 | ×1.06 ± 0.08 | 43 | 3 |
+| llama4:scout | 67.4 GB | 1 | 1.4901 | ×1.00 | - | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 1.4901 | ×1.00 | - | 0 |

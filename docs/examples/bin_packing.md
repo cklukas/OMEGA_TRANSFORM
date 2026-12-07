@@ -279,15 +279,19 @@ What changed compared with the starting program:
 
 ### All models
 
-One run per model and reasoning mode; the [model benchmarks](../benchmarks/bin_packing_1d.md) page has more detail and the progress over the answers.
+All runs per model and reasoning mode: best score and gain are means ± standard deviation; the [model benchmarks](../benchmarks/bin_packing_1d.md) page has more detail and the progress over the answers.
 
-| Model | Size | Best | Gain | Requests to best | New bests |
-|---|--:|--:|--:|--:|--:|
-| gemma4:26b-a4b-it-qat | 15.6 GB | 0.97624 | ×1.23 | 65 | 9 |
-| llama4:scout | 67.4 GB | 0.95635 | ×1.20 | 46 | 4 |
-| gpt-oss:20b | 13.8 GB | 0.95304 | ×1.20 | 20 | 2 |
-| gpt-oss:120b | 65.4 GB | 0.95304 | ×1.20 | 13 | 2 |
-| granite4.2:30b | 17.7 GB | 0.95199 | ×1.20 | 18 | 2 |
-| gemma4:e4b-it-qat | 6.1 GB | 0.95128 | ×1.20 | 1 | 1 |
-| richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.95128 | ×1.20 | 7 | 2 |
-| qwen3-coder-next:latest | 51.7 GB | 0.95128 | ×1.20 | 1 | 1 |
+| Model | Size | Runs | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|--:|
+| gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 0.97624 | ×1.23 | 65 | 9 |
+| llama4:scout | 67.4 GB | 1 | 0.95635 | ×1.20 | 46 | 4 |
+| devstral-2:123b | 74.9 GB | 2 | 0.95545 ± 0.0059 | ×1.20 ± 0.01 | 21 | 2.5 |
+| gpt-oss:20b | 13.8 GB | 1 | 0.95304 | ×1.20 | 20 | 2 |
+| gpt-oss:120b | 65.4 GB | 1 | 0.95304 | ×1.20 | 13 | 2 |
+| granite4.2:30b | 17.7 GB | 1 | 0.95199 | ×1.20 | 18 | 2 |
+| gemma4:e4b-it-qat | 6.1 GB | 1 | 0.95128 | ×1.20 | 1 | 1 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 0.95128 | ×1.20 | 7 | 2 |
+| qwen3-coder-next:latest | 51.7 GB | 1 | 0.95128 | ×1.20 | 1 | 1 |
+| qwen3.5:latest | 6.6 GB | 1 | 0.95128 | ×1.20 | 11 | 2 |
+| qwen2.5-coder:7b | 4.7 GB | 1 | 0.92325 | ×1.16 | 22 | 1 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.79426 | ×1.00 | - | 0 |

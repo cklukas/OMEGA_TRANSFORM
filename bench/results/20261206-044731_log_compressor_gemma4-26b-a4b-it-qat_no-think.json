@@ -1,0 +1,228 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "gemma4:26b-a4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 15.6,
+ "model_params": "25.2B",
+ "started": "2026-12-06T04:47:31",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 226.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 28.015336068160302,
+ "improvement": 2.482297254654465,
+ "llm_calls": 72,
+ "mean_llm_seconds": 187.4,
+ "attempts": 72,
+ "ok": 31,
+ "statuses": {
+  "edit_error": 16,
+  "invalid": 18,
+  "ok": 31,
+  "llm_error": 7
+ },
+ "sweeps": 1,
+ "sweep_variants": 3,
+ "improvements": 3,
+ "minutes_to_best": 96.49,
+ "answers_to_best": 38,
+ "fix_retries": 13,
+ "best_idea": "Implement a columnar compression scheme that parses the Apache log into fields, compressing each column separately using `bz2`, which exploits the repetitive structure of IPs, timestamps, and user age",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   1.46,
+   16.05145543301392,
+   3
+  ],
+  [
+   3.31,
+   26.852761478434456,
+   10
+  ],
+  [
+   96.49,
+   28.015336068160302,
+   38
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.98,
+   "score": 16.05145543301392,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Switch from zlib to lzma with extreme preset and a flag byte to improve compression ratio and handle arbitrary bytes safely."
+  },
+  {
+   "minutes": 3.31,
+   "score": 26.852761478434456,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use `bz2.compress` with a high compression level as a third fallback/alternative, as it often performs better than `lzma` on certain repetitive text structures and might be more robust for the fallback mechanism."
+  },
+  {
+   "minutes": 13.5,
+   "score": 26.852761478434456,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Prioritize `bz2.compress` with `compresslevel=9` since the leaderboard shows it significantly outperforms `lzma` for this specific log format."
+  },
+  {
+   "minutes": 96.49,
+   "score": 28.015336068160302,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a columnar compression scheme that parses the Apache log into fields, compressing each column separately using `bz2`, which exploits the repetitive structure of IPs, timestamps, and user agents."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,87 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import re\n+import bz2\n+import struct\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\"\"\"\n+    if not data:\n+        return b'\\x00' + bz2.compress(b\"\")\n+    \n+    # Regex to match the Apache combined log format\n+    # Using re.MULTILINE to allow ^ and $ to match the start and end of each line.\n+    pattern = re.compile(rb'^(\\S+) \\S+ \\S+ \\[([^\\]]+)\\] \"(\\S+) (\\S+) (\\S+)\" (\\d{3}) (\\S+) \"([^\"]*)\" \"([^\"]*)\"$', re.MULTILINE)\n+    \n+    matches = list(pattern.finditer(data))\n+    lines = data.splitlines()\n+    \n+    # Only use columnar compression if we match the expected number of lines perfectly\n+    if len(matches) == len(lines):\n+        try:\n+            num_lines = len(matches)\n+            has_trailing = 1 if data.endswith(b'\\n') else 0\n+            \n+            # Extract columns\n+            cols = [[] for _ in range(9)]\n+            for m in matches:\n+                for i in range(9):\n+                    cols[i].append(m.group(i+1))\n+            \n+            # Payload: [num_lines (4B)][has_trailing (1B)][col_len (4B)][col_data (var)][...]\n+            payload = struct.pack(\">IB\", num_lines, has_trailing)\n+            for i in range(9):\n+                col_data = b'\\n'.join(cols[i])\n+                compressed_col = bz2.compress(col_data, 9)\n+                payload += struct.pack(\">I\", len(compressed_col)) + compressed_col\n+                \n+            return b'\\x01' + payload\n+        except Exception:\n+            pass\n+            \n+    # Fallback to standard bz2\n+    return b'\\x00' + bz2.compress(data, 9)\n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b\"\"\n+    \n+    flag = blob[0]\n+    if flag == 0:\n+        return bz2.decompress(blob[1:])\n+    elif flag == 1:\n+        try:\n+            num_lines, has_trailing = struct.unpack(\">IB\", blob[1:6])\n+            offset = 6\n+            cols = []\n+            for _ in range(9):\n+                col_len = struct.unpack(\">I\", blob[offset:offset+4])[0]\n+                offset += 4\n+                compressed_col = blob[offset:offset+col_len]\n+                offset += col_len\n+                cols.append(bz2.decompress(compressed_col).split(b'\\n'))\n+            \n+            res_lines = []\n+            for i in range(num_lines):\n+                m = [cols[j][i] for j in range(9)]\n+                # Reconstruct the line using the exact format\n+                line = (m[0] + b' - - [' + m[1] + b'] \"' + m[2] + b' ' + m[3] + \n+                        b' ' + m[4] + b'\" ' + m[5] + b' ' + m[6] + b' \"' + m[7] + \n+                        b'\" \"' + m[8] + b'\"')\n+                res_lines.append(line)\n+            \n+            res = b'\\n'.join(res_lines)\n+            if has_trailing:\n+                res += b'\\n'\n+            return res\n+        except Exception:\n+            # Fallback for corrupted columnar data\n+            return bz2.decompress(blob)\n+    else:\n+        # Fallback for other flags\n+        return bz2.decompress(blob[1:])\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 15845,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 16.1,
+ "model_gpu_memory_gb": 14.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 87.8,
+ "p90_call_seconds": 464.0,
+ "prompt_tokens_per_s": 845.0,
+ "gen_tokens_per_s": 41.5,
+ "mean_prompt_tokens": 4037,
+ "mean_gen_tokens": 7642,
+ "stopped_calls": 7,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 496737,
+ "cost_usd": 0,
+ "think_calls": 30,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 13.5,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 52.18,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 89.36,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 96.49,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 114.66,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 140.62,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 177.79,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,265 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "gemma4:26b-a4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 15.6,
+ "model_params": "25.2B",
+ "started": "2026-12-07T01:54:46",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 218.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 22.283247148575075,
+ "best_score": 192.570669711408,
+ "improvement": 8.641948295391146,
+ "llm_calls": 106,
+ "mean_llm_seconds": 121.6,
+ "attempts": 106,
+ "ok": 61,
+ "statuses": {
+  "ok": 61,
+  "llm_error": 11,
+  "edit_error": 25,
+  "compile_error": 4,
+  "invalid": 5
+ },
+ "sweeps": 2,
+ "sweep_variants": 32,
+ "improvements": 14,
+ "minutes_to_best": 106.76,
+ "answers_to_best": 76,
+ "fix_retries": 6,
+ "best_idea": "Implement a 3-pass LSD radix sort (11, 11, 10 bits) with an early-exit check for identical elements to reduce memory sweeps and handle duplicate-heavy distributions much faster.",
+ "progress": [
+  [
+   0.0,
+   22.283247148575075,
+   0
+  ],
+  [
+   1.19,
+   81.61747447148518,
+   1
+  ],
+  [
+   2.43,
+   130.3155896566199,
+   3
+  ],
+  [
+   2.94,
+   137.10188022887186,
+   4
+  ],
+  [
+   4.18,
+   139.18328898569936,
+   6
+  ],
+  [
+   4.79,
+   144.43834176387028,
+   7
+  ],
+  [
+   5.27,
+   145.38364208548293,
+   8
+  ],
+  [
+   6.02,
+   152.15451309676382,
+   9
+  ],
+  [
+   7.1,
+   158.53250565812908,
+   11
+  ],
+  [
+   7.52,
+   160.23468515453456,
+   13
+  ],
+  [
+   10.28,
+   165.14058022772693,
+   17
+  ],
+  [
+   19.04,
+   184.54758936718903,
+   30
+  ],
+  [
+   89.63,
+   186.37699401954762,
+   56
+  ],
+  [
+   96.44,
+   186.85232590426833,
+   60
+  ],
+  [
+   106.76,
+   192.570669711408,
+   76
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 22.283247148575075,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.14,
+   "score": 111.7067513129792,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement an optimized 3-pass LSD Radix Sort (11-11-10 bits) with a temporary buffer to achieve significantly higher throughput on large datasets."
+  },
+  {
+   "minutes": 5.27,
+   "score": 145.38364208548293,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add an O(n) check for sorted and reverse-sorted arrays to handle the `sorted`, `reverse`, and `nearly_sorted` cases much faster."
+  },
+  {
+   "minutes": 7.1,
+   "score": 158.53250565812908,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Implement a 4-pass LSD radix sort with 8 bits per pass to increase stability and reduce the number of passes (though we use 4 passes, the logic is cleaner) and provide a better balance for 32-bit integers, which often outperforms 3-pass schemes on modern hardware due to simpler histogramming and better cache behavior."
+  },
+  {
+   "minutes": 106.76,
+   "score": 192.570669711408,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Implement a 3-pass LSD radix sort (11, 11, 10 bits) with an early-exit check for identical elements to reduce memory sweeps and handle duplicate-heavy distributions much faster."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,72 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n-}\n+extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    if (n < 2) return;\n+    if (n < 64) {\n+        std::sort(a, a + n);\n+        return;\n+    }\n \n-extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    // Fast path for sorted or reverse-sorted arrays\n+    bool sorted = true;\n+    bool reverse = true;\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] < a[i - 1]) sorted = false;\n+        if (a[i] > a[i - 1]) reverse = false;\n+        if (!sorted && !reverse) break;\n+    }\n+    if (sorted) return;\n+    if (reverse) {\n+        for (size_t i = 0; i < n / 2; ++i) std::swap(a[i], a[n - 1 - i]);\n+        return;\n+    }\n+\n     std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    uint32_t* src = a;\n+    uint32_t* dst = tmp.data();\n+\n+    // 3-pass LSD radix sort: 11, 11, 10 bits\n+    static constexpr int SHIFTS[] = {0, 11, 22};\n+    static constexpr int MASKS[] = {2047, 2047, 1023};\n+    static constexpr int BUCKETS[] = {2048, 2048, 1024};\n+\n+    for (int p = 0; p < 3; ++p) {\n+        int shift = SHIFTS[p];\n+        int mask = MASKS[p];\n+        int num_buckets = BUCKETS[p];\n+        \n+        uint32_t count[2048] = {0};\n+        for (size_t i = 0; i < n; ++i) {\n+            count[(src[i] >> shift) & mask]++;\n+        }\n+\n+        uint32_t first_val_key = (src[0] >> shift) & mask;\n+        if (count[first_val_key] == (uint32_t)n) {\n+            // All elements share the same digit in this pass. Skip scatter.\n+            continue;\n+        }\n+\n+        uint32_t offset[2048];\n+        offset[0] = 0;\n+        for (int i = 1; i < num_buckets; ++i) {\n+            offset[i] = offset[i - 1] + count[i - 1];\n+        }\n+        \n+        uint32_t current_offset[2048];\n+        for (int i = 0; i < num_buckets; ++i) {\n+            current_offset[i] = offset[i];\n+        }\n+        \n+        for (size_t i = 0; i < n; ++i) {\n+            uint32_t val = (src[i] >> shift) & mask;\n+            dst[current_offset[val]++] = src[i];\n+        }\n+        std::swap(src, dst);\n+    }\n+\n+    if (src != a) {\n+        std::memcpy(a, src, n * sizeof(uint32_t));\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 16.1,
+ "model_gpu_memory_gb": 14.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 40.1,
+ "p90_call_seconds": 383.5,
+ "prompt_tokens_per_s": 788.9,
+ "gen_tokens_per_s": 39.7,
+ "mean_prompt_tokens": 7324,
+ "mean_gen_tokens": 4608,
+ "stopped_calls": 11,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 437757,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 28.6,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 63.03,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 89.63,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 120.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 161.55,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 191.52,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

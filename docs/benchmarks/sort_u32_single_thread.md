@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-3 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+9 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,33 +13,39 @@
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | gpt-oss:120b | 65.4 GB | **863.7596** | ×27.91 | 109 | 79% | 109 | 88k | answer budget |
+| devstral-2:123b | 74.9 GB | **707.3235** | ×22.82 | 99 | 71% | 75 | 119k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **382.5064** | ×12.37 | 30 | 53% | 1 | 46k | no progress |
 | llama4:scout | 67.4 GB | **360.2140** | ×11.65 | 49 | 31% | 23 | 44k | no progress |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | **297.2823** | ×12.83 | 146 | 27% | 139 | 223k | answer budget |
+| qwen2.5-coder:7b | 4.7 GB | **223.5132** | ×9.48 | 55 | 25% | 29 | 31k | no progress |
+| granite4.2:30b | 17.7 GB | **212.9291** | ×13.16 | 107 | 68% | 95 | 238k | answer budget |
+| gemma4:26b-a4b-it-qat | 15.6 GB | **192.5707** | ×8.64 | 106 | 58% | 76 | 438k | answer budget |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **22.3512** | ×1.00 | 28 | 0% | - | 42k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 364
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: best score"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    x-axis ["gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 950.1
-    bar [863.8, 382.5, 360.2]
+    bar [863.8, 707.3, 382.5, 360.2, 297.3, 223.5, 212.9, 192.6, 22.35]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 208
+    height: 364
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: valid answers (%)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "llama4:scout"]
+    x-axis ["gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 86.79
-    bar [78.9, 53.33, 30.61]
+    bar [78.9, 70.71, 53.33, 30.61, 27.4, 25.45, 68.22, 57.55, 0]
 ```
 
 ## Best score as the requests went by
@@ -49,19 +55,37 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | gpt-oss:120b | 786.8450 | 788.3598 | 797.6382 | 856.5589 |
+| devstral-2:123b | 485.8724 | 642.7727 | 707.3235 | 707.3235 |
 | qwen3-coder-next:latest | 382.5064 | 382.5064 | 382.5064 | 382.5064 |
 | llama4:scout | 360.2140 | 360.2140 | 360.2140 | 360.2140 |
+| richardyoung/frognano-4b-2609:latest | 23.1687 | 30.5758 | 160.1844 | 251.3695 |
+| qwen2.5-coder:7b | 218.7801 | 223.5132 | 223.5132 | 223.5132 |
+| granite4.2:30b | 93.6997 | 150.2885 | 166.0553 | 212.9291 |
+| gemma4:26b-a4b-it-qat | 165.1406 | 184.5476 | 186.8523 | 192.5707 |
+| llm-jp-4-8b-omega:q4_k_m | 22.3512 | 22.3512 | 22.3512 | 22.3512 |
 
 ## What the answers did
 
-| Model | compile error | duplicate | edit error | invalid | llm error | ok | timeout |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| gpt-oss:120b | 9 | 7 | 5 | 2 | 0 | 86 | 0 |
-| qwen3-coder-next:latest | 3 | 2 | 0 | 6 | 1 | 16 | 2 |
-| llama4:scout | 22 | 0 | 12 | 0 | 0 | 15 | 0 |
+| Model | compile error | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| gpt-oss:120b | 9 | 7 | 5 | 2 | 0 | 86 | 0 | 0 |
+| devstral-2:123b | 9 | 8 | 2 | 8 | 2 | 70 | 0 | 0 |
+| qwen3-coder-next:latest | 3 | 2 | 0 | 6 | 1 | 16 | 0 | 2 |
+| llama4:scout | 22 | 0 | 12 | 0 | 0 | 15 | 0 | 0 |
+| richardyoung/frognano-4b-2609:latest | 36 | 3 | 11 | 39 | 17 | 40 | 0 | 0 |
+| qwen2.5-coder:7b | 13 | 7 | 2 | 13 | 1 | 14 | 5 | 0 |
+| granite4.2:30b | 6 | 11 | 3 | 4 | 10 | 73 | 0 | 0 |
+| gemma4:26b-a4b-it-qat | 4 | 0 | 25 | 5 | 11 | 61 | 0 | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 15 | 0 | 10 | 2 | 1 | 0 | 0 | 0 |
 
 ## Best idea per model
 
 - **gpt-oss:120b**: expose RADIX_BITS and SMALL_THRESHOLD as sweepable constants so the optimizer can find the best radix size and small-array cutoff for this hardware.
+- **devstral-2:123b**: tuned small_threshold=126, medium_threshold=552 on top of: Implement a 3-pass adaptive radix sort (11-11-10 bits) with NEON-optimized counting and pass skipping for low-entropy …
 - **qwen3-coder-next:latest**: Replace merge sort with a cache-efficient, branchless radix sort using 8-bit LSD passes with early-exit when histograms show all keys share the same digit, plus a …
 - **llama4:scout**: Expose `RADIX_BITS` for sweeping to find the optimal value for radix sort performance.
+- **richardyoung/frognano-4b-2609:latest**: Add all-equal, reverse-sorted, and insertion sort for n<64 optimizations that leaderboard #1 has but current #be3025 lacks, which should dramatically improve the duplicate-heavy …
+- **qwen2.5-coder:7b**: Tune the radix sort bit width for better performance on the specific hardware. Radix sort performance can be highly dependent on the number of bits processed per pass.
+- **granite4.2:30b**: Add a fast path for arrays with a small value range (max‑min ≤ 4096) using counting sort, which avoids multiple radix passes and is extremely fast for duplicate‑heavy …
+- **gemma4:26b-a4b-it-qat**: Implement a 3-pass LSD radix sort (11, 11, 10 bits) with an early-exit check for identical elements to reduce memory sweeps and handle duplicate-heavy distributions much faster.
+- **llm-jp-4-8b-omega:q4_k_m**: initial program

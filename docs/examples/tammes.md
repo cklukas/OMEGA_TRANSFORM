@@ -65,9 +65,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **38.5728** (×12.05 the starting program's 3.20136), reached after 90 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **granite4.2:30b**, run locally with Ollama on 2026-12-06: a score of **38.5970** (×12.06 the starting program's 3.20136), reached after 51 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+What the starting program produces (left) and what the best program by granite4.2:30b produces (right):
 
 ![tammes: the starting program's solution and the best one](../assets/examples/tammes.svg)
 
@@ -78,15 +78,9 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 3.20136 | start | initial program |
-| 1 | 32.7402 | edit | Replace the random point generation with a deterministic Fibonacci (golden‑spiral) sphere layout to start from a far more uniform distribution, which greatly increases the minimum pairwise angle. |
-| 2 | 36.7063 | edit | Add a short 1/d³ repulsive relaxation after the Fibonacci start to push points apart and increase the minimum angle. |
-| 3 | 38.0217 | edit | Add a final max‑min polish that repeatedly pushes the closest pair apart with a tiny tangent step, which typically raises the smallest angle after the main relaxation. |
-| 4 | 38.1786 | edit | Increase the max‑min polish iterations and use a smaller step size to fine‑tune the closest pair more precisely, which should raise the minimum angle. |
-| 5 | 38.3750 | rewrite | Add a uniformity sweep that repeatedly moves each point away from its nearest neighbor (projected onto the tangent plane) after the existing repulsive relaxation and max‑min polish, which smooths local irregularities and raises the minimum angle. |
-| 6 | 38.4079 | parameter sweep | tuned POLISH_STEPS=600, POLISH_STEP=0.004, UNIF_STEPS=400, UNIF_STEP=0.0005 on top of: Add a uniformity sweep that repeatedly moves each point away from its nearest neighbor (projected onto the tangent plane) after the existing repulsive relaxation and … |
-| 7 | 38.4187 | rewrite | Increase the number and size of the max‑min polish and uniformity sweeps, exposing their parameters for a sweep; larger polish steps and more iterations have previously raised the minimum angle. |
-| 8 | 38.5576 | rewrite | add a deterministic simulated‑annealing phase that randomly perturbs points on the sphere and accepts changes that improve (or occasionally worsen) the minimum pairwise angle, allowing the configuration to escape local minima and increase the final score. |
-| 9 | 38.5728 | parameter sweep | tuned ANNEAL_STEPS=20000, ANNEAL_STEP=0.02, INIT_TEMP=5e-05, COOLING_RATE=0.9999 on top of: add a deterministic simulated‑annealing phase that randomly perturbs points on the sphere and accepts changes that improve (or occasionally worsen) the minimum … |
+| 1 | 38.5966 | edit | Replace the random uniform start with a Fibonacci spiral seed and add iterative push-apart refinement, exposing step_start, n_refine, and step_decay as tunable constants to improve the minimum angle. |
+| 2 | 38.5969 | parameter sweep | tuned step_start=0.4405, n_refine=19206, step_decay=0.9988 on top of: Replace the random uniform start with a Fibonacci spiral seed and add iterative push-apart refinement, exposing step_start, n_refine, and step_decay as tunable constants to improve the … |
+| 3 | 38.5970 | edit | Replace the pure Fibonacci spiral initial configuration with a hybrid icosahedron (first 12 points) plus Fibonacci spiral (remaining points) to leverage the high symmetry of the icosahedron and break it by shuffling, which should provide a better basin for … |
 
 ### The best program
 
@@ -95,7 +89,14 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -9,18 +9,196 @@
+@@ -6,21 +6,143 @@
+ import random
+ 
+ # OMEGA-BLOCK-START
++step_start = 0.4404970041521571
++n_refine = 19206
++step_decay = 0.9987534057662527
++
  def construct(n=30):
      """Return a list of n points (x, y, z) on the unit sphere.
  
@@ -103,202 +104,142 @@ What changed compared with the starting program:
 -    zero. The score is the minimum angle in degrees between any two points. This
 -    start draws uniformly random points with a fixed seed, so some pairs end up
 -    close together.
-+    Uses a Fibonacci (golden‑spiral) start, a short 1/d³ repulsion,
-+    a simulated‑annealing refinement, then the classic max‑min polish
-+    and uniformity sweep.
++    Uses a Fibonacci spiral (golden-angle) initial distribution for good uniformity,
++    followed by a simple iterative push-apart refinement on the closest pairs to
++    maximize the minimum angle. All steps are deterministic with fixed constants.
      """
 -    rng = random.Random(1)
-+    # ---- sweepable parameters ----
-+    STEP_SIZE = 0.05          # repulsive step size
-+    STEPS = 80                # repulsive iterations
-+    POLISH_STEPS = 800        # max‑min polish iterations
-+    POLISH_STEP = 0.006       # polish step size
-+    UNIF_STEPS = 520          # uniformity sweep iterations
-+    UNIF_STEP = 0.0005        # uniformity step size
-+
-+    ANNEAL_STEPS = 20000      # annealing iterations
-+    ANNEAL_STEP = 0.02        # max perturbation on tangent plane
-+    INIT_TEMP = 5e-05          # initial temperature
-+    COOLING_RATE = 0.9999    # temperature decay factor
-+
-+    # ----- initial Fibonacci distribution -----
++    # Initial placement: icosahedron vertices for the first 12 points, then Fibonacci spiral for the rest.
++    N = n
      points = []
 -    for _ in range(n):
 -        z = rng.uniform(-1.0, 1.0)
 -        phi = rng.uniform(0.0, 2 * math.pi)
 -        s = math.sqrt(1.0 - z * z)
 -        points.append((s * math.cos(phi), s * math.sin(phi), z))
-+    golden_angle = math.pi * (3.0 - math.sqrt(5.0))
-+    for i in range(n):
-+        z = 1.0 - (2.0 * i + 1.0) / n
-+        radius = math.sqrt(max(0.0, 1.0 - z * z))
-+        phi = golden_angle * i
-+        x = radius * math.cos(phi)
-+        y = radius * math.sin(phi)
-+        points.append((x, y, z))
 +
-+    # ----- short 1/d³ repulsive relaxation -----
-+    for _ in range(STEPS):
-+        forces = [(0.0, 0.0, 0.0) for _ in range(n)]
-+        for i in range(n):
++    # Generate icosahedron vertices (12 points) if needed
++    if N > 0:
++        phi_golden = (1 + math.sqrt(5)) / 2
++        icosahedron = [
++            (0, 0, 1),
++            (0, 0, -1),
++            (0, 1, phi_golden),
++            (0, -1, phi_golden),
++            (0, 1, -phi_golden),
++            (0, -1, -phi_golden),
++            (1, phi_golden, 0),
++            (-1, phi_golden, 0),
++            (1, -phi_golden, 0),
++            (-1, -phi_golden, 0),
++            (phi_golden, 0, 1),
++            (phi_golden, 0, -1),
++        ]
++        for i in range(min(12, N)):
++            x, y, z = icosahedron[i]
++            norm = math.sqrt(x*x + y*y + z*z)
++            points.append((x / norm, y / norm, z / norm))
++
++    # Generate spiral points for the remaining points
++    if N > 12:
++        phi = math.pi * (3.0 - math.sqrt(5.0))
++        dy = 2.0 / float(N)
++        for i in range(12, N):
++            y = i * dy - 1.0 + dy / 2.0
++            if y < -1.0:
++                y = -1.0
++            elif y > 1.0:
++                y = 1.0
++            radius = math.sqrt(max(0.0, 1.0 - y * y))
++            theta = i * phi
++            x_val = radius * math.cos(theta)
++            z_val = radius * math.sin(theta)
++            points.append((x_val, y, z_val))
++
++    # Shuffle points if we have more than 12 points to break icosahedral symmetry
++    if N > 12:
++        rng = random.Random(1)
++        indices = list(range(N))
++        rng.shuffle(indices)
++        points = [points[i] for i in indices]
++    
++    # Simple iterative refinement: repeatedly push apart the closest pairs
++    step = step_start
++    for _ in range(n_refine):
++        # find closest pair
++        min_dist = 1.0
++        min_ij = (0, 0)
++        for i in range(N):
 +            xi, yi, zi = points[i]
-+            for j in range(i + 1, n):
++            ni = math.sqrt(xi*xi + yi*yi + zi*zi)
++            if ni == 0:
++                continue
++            xi /= ni
++            yi /= ni
++            zi /= ni
++            for j in range(i + 1, N):
 +                xj, yj, zj = points[j]
-+                dx = xi - xj
-+                dy = yi - yj
-+                dz = zi - zj
-+                d2 = dx * dx + dy * dy + dz * dz
-+                if d2 == 0.0:
++                nj = math.sqrt(xj*xj + yj*yj + zj*zj)
++                if nj == 0:
 +                    continue
-+                inv_d3 = 1.0 / (d2 * math.sqrt(d2))
-+                fx = dx * inv_d3
-+                fy = dy * inv_d3
-+                fz = dz * inv_d3
-+                fxi, fyi, fzi = forces[i]
-+                fxj, fyj, fzj = forces[j]
-+                forces[i] = (fxi + fx, fyi + fy, fzi + fz)
-+                forces[j] = (fxj - fx, fyj - fy, fzj - fz)
-+        new_pts = []
-+        for i in range(n):
-+            x, y, z = points[i]
-+            fx, fy, fz = forces[i]
-+            dot = fx * x + fy * y + fz * z
-+            tx = fx - dot * x
-+            ty = fy - dot * y
-+            tz = fz - dot * z
-+            x_new = x + STEP_SIZE * tx
-+            y_new = y + STEP_SIZE * ty
-+            z_new = z + STEP_SIZE * tz
-+            norm = math.sqrt(x_new * x_new + y_new * y_new + z_new * z_new)
-+            if norm == 0.0:
-+                new_pts.append((x, y, z))
-+            else:
-+                new_pts.append((x_new / norm, y_new / norm, z_new / norm))
-+        points = new_pts
-+
-+    # ----- helper to compute minimum chord distance squared -----
-+    def min_chord_sq(pts):
-+        mind2 = float('inf')
-+        for i in range(n):
-+            xi, yi, zi = pts[i]
-+            for j in range(i + 1, n):
-+                xj, yj, zj = pts[j]
-+                dx = xi - xj
-+                dy = yi - yj
-+                dz = zi - zj
-+                d2 = dx * dx + dy * dy + dz * dz
-+                if d2 < mind2:
-+                    mind2 = d2
-+        return mind2
-+
-+    # ----- simulated annealing refinement -----
-+    rng = random.Random(123456789)
-+    temp = INIT_TEMP
-+    for _ in range(ANNEAL_STEPS):
-+        i = rng.randrange(n)
-+        x, y, z = points[i]
-+
-+        # random tangent perturbation
-+        rx, ry, rz = rng.random() - 0.5, rng.random() - 0.5, rng.random() - 0.5
-+        dot = rx * x + ry * y + rz * z
-+        vx = rx - dot * x
-+        vy = ry - dot * y
-+        vz = rz - dot * z
-+        vnorm = math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-12
-+        vx, vy, vz = vx / vnorm, vy / vnorm, vz / vnorm
-+
-+        nx = x + ANNEAL_STEP * vx
-+        ny = y + ANNEAL_STEP * vy
-+        nz = z + ANNEAL_STEP * vz
-+        nlen = math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12
-+        nx, ny, nz = nx / nlen, ny / nlen, nz / nlen
-+
-+        old_min = min_chord_sq(points)
-+        old_pt = points[i]
-+        points[i] = (nx, ny, nz)
-+        new_min = min_chord_sq(points)
-+        delta = new_min - old_min
-+
-+        if delta >= 0 or rng.random() < math.exp(delta / temp):
-+            # accept new point
-+            pass
-+        else:
-+            points[i] = old_pt  # revert
-+
-+        temp *= COOLING_RATE
-+        if temp < 1e-12:
-+            temp = 1e-12
-+
-+    # ----- max‑min polish -----
-+    for _ in range(POLISH_STEPS):
-+        min_d2 = float('inf')
-+        wi = wj = 0
-+        for i in range(n):
-+            xi, yi, zi = points[i]
-+            for j in range(i + 1, n):
-+                xj, yj, zj = points[j]
-+                dx = xi - xj
-+                dy = yi - yj
-+                dz = zi - zj
-+                d2 = dx * dx + dy * dy + dz * dz
-+                if d2 < min_d2:
-+                    min_d2 = d2
-+                    wi, wj = i, j
-+        xi, yi, zi = points[wi]
-+        xj, yj, zj = points[wj]
-+        dx = xj - xi
-+        dy = yj - yi
-+        dz = zj - zi
-+        for idx, sign in ((wi, -1), (wj, 1)):
-+            x, y, z = points[idx]
-+            dot = x * dx + y * dy + z * dz
-+            tx = dx - dot * x
-+            ty = dy - dot * y
-+            tz = dz - dot * z
-+            x2 = x + sign * POLISH_STEP * tx
-+            y2 = y + sign * POLISH_STEP * ty
-+            z2 = z + sign * POLISH_STEP * tz
-+            norm = math.sqrt(x2 * x2 + y2 * y2 + z2 * z2) + 1e-12
-+            points[idx] = (x2 / norm, y2 / norm, z2 / norm)
-+
-+    # ----- uniformity sweep -----
-+    for _ in range(UNIF_STEPS):
-+        nearest = [0] * n
-+        for i in range(n):
-+            xi, yi, zi = points[i]
-+            best_d2 = float('inf')
-+            best_j = i
-+            for j in range(n):
-+                if i == j:
-+                    continue
-+                xj, yj, zj = points[j]
-+                dx = xi - xj
-+                dy = yi - yj
-+                dz = zi - zj
-+                d2 = dx * dx + dy * dy + dz * dz
-+                if d2 < best_d2:
-+                    best_d2 = d2
-+                    best_j = j
-+            nearest[i] = best_j
-+        new_pts = []
-+        for i in range(n):
-+            x, y, z = points[i]
-+            j = nearest[i]
-+            xj, yj, zj = points[j]
-+            dx = x - xj
-+            dy = y - yj
-+            dz = z - zj
-+            dot = dx * x + dy * y + dz * z
-+            tx = dx - dot * x
-+            ty = dy - dot * y
-+            tz = dz - dot * z
-+            x2 = x + UNIF_STEP * tx
-+            y2 = y + UNIF_STEP * ty
-+            z2 = z + UNIF_STEP * tz
-+            norm = math.sqrt(x2 * x2 + y2 * y2 + z2 * z2) + 1e-12
-+            new_pts.append((x2 / norm, y2 / norm, z2 / norm))
-+        points = new_pts
-+
++                xj /= nj
++                yj /= nj
++                zj /= nj
++                dot = xi*xj + yi*yj + zi*zj
++                dot = max(-1.0, min(1.0, dot))
++                d2 = 1.0 - dot
++                if d2 < min_dist:
++                    min_dist = d2
++                    min_ij = (i, j)
++        i, j = min_ij
++        # push points i and j apart along the great circle direction
++        xi, yi, zi = points[i]
++        xj, yj, zj = points[j]
++        ni = math.sqrt(xi*xi + yi*yi + zi*zi)
++        nj = math.sqrt(xj*xj + yj*yj + zj*zj)
++        if ni == 0 or nj == 0:
++            continue
++        xi /= ni
++        yi /= ni
++        zi /= ni
++        xj /= nj
++        yj /= nj
++        zj /= nj
++        dot = xi*xj + yi*yj + zi*zj
++        dot = max(-1.0, min(1.0, dot))
++        # direction of push: move each point away from the other along tangent
++        fx_i = xi - dot * xj
++        fy_i = yi - dot * yj
++        fz_i = zi - dot * zj
++        fx_j = xj - dot * xi
++        fy_j = yj - dot * yi
++        fz_j = zj - dot * zi
++        norm_i = math.sqrt(fx_i*fx_i + fy_i*fy_i + fz_i*fz_i)
++        norm_j = math.sqrt(fx_j*fx_j + fy_j*fy_j + fz_j*fz_j)
++        if norm_i > 1e-12:
++            fx_i /= norm_i
++            fy_i /= norm_i
++            fz_i /= norm_i
++        if norm_j > 1e-12:
++            fx_j /= norm_j
++            fy_j /= norm_j
++            fz_j /= norm_j
++        # move points
++        step_factor = step
++        nx_i = xi + step_factor * fx_i
++        ny_i = yi + step_factor * fy_i
++        nz_i = zi + step_factor * fz_i
++        nx_j = xj + step_factor * fx_j
++        ny_j = yj + step_factor * fy_j
++        nz_j = zj + step_factor * fz_j
++        # renormalize
++        norm_i = math.sqrt(nx_i*nx_i + ny_i*ny_i + nz_i*nz_i)
++        norm_j = math.sqrt(nx_j*nx_j + ny_j*ny_j + nz_j*nz_j)
++        if norm_i > 0:
++            points[i] = (nx_i / norm_i, ny_i / norm_i, nz_i / norm_i)
++        if norm_j > 0:
++            points[j] = (nx_j / norm_j, ny_j / norm_j, nz_j / norm_j)
++        step *= step_decay
      return points
  # OMEGA-BLOCK-END
 ```
@@ -309,6 +250,10 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| granite4.2:30b | 17.7 GB | 38.5970 | ×12.06 | 51 | 9 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 38.5905 | ×12.05 | 31 | 8 |
 | gpt-oss:120b | 65.4 GB | 38.5728 | ×12.05 | 90 | 20 |
 | qwen3-coder-next:latest | 51.7 GB | 38.3701 | ×11.99 | 99 | 14 |
 | llama4:scout | 67.4 GB | 37.4212 | ×11.69 | 42 | 4 |
+| qwen2.5-coder:7b | 4.7 GB | 21.4033 | ×6.69 | 1 | 1 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 21.0395 | ×6.57 | 41 | 4 |

@@ -1,0 +1,213 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "richardyoung/frognano-4b-2609:latest",
+ "variant": "no-think",
+ "model_size_gb": 3.5,
+ "model_params": "4.3B",
+ "started": "2026-12-06T07:25:31",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 81.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.79703,
+ "best_score": 14.2755,
+ "improvement": 2.9759038405013096,
+ "llm_calls": 77,
+ "mean_llm_seconds": 62.4,
+ "attempts": 77,
+ "ok": 22,
+ "statuses": {
+  "llm_error": 13,
+  "invalid": 17,
+  "compile_error": 19,
+  "ok": 22,
+  "edit_error": 6
+ },
+ "sweeps": 9,
+ "sweep_variants": 95,
+ "improvements": 3,
+ "minutes_to_best": 44.72,
+ "answers_to_best": 47,
+ "fix_retries": 21,
+ "best_idea": "Fix the NEON type usage by removing invalid `int64x8x2_t` and `int64x8_t` declarations, reverting to a safe scalar loop with loop unrolling and sub-histogram splitting that compiles and runs correctly",
+ "progress": [
+  [
+   0.0,
+   4.79703,
+   0
+  ],
+  [
+   20.95,
+   5.70207,
+   18
+  ],
+  [
+   37.86,
+   13.2472,
+   38
+  ],
+  [
+   44.72,
+   14.2755,
+   47
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.79703,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 20.95,
+   "score": 5.70207,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace scalar histogram with 4 sub-histogram arrays to break store-to-load dependencies on hot bins, add prefetching and loop unrolling to improve cache flow and pipeline efficiency"
+  },
+  {
+   "minutes": 37.86,
+   "score": 13.2472,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Fix sub-histogram mapping to use loop index for distribution across 4 arrays, increase block size to 16, add histogram zeroing, and sum all sub-hists in merge to correct logic bugs and reduce store contention."
+  },
+  {
+   "minutes": 41.31,
+   "score": null,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "exploit/diff/refine",
+   "status": "compile_error",
+   "idea": "Replace the scalar loop increment logic with a NEON vectorized load-add pattern using `vld1q_s64` and `vaddq_s64` for the prefix sum to fully utilize the SIMD width (16 lanes available on Apple Silicon), eliminating the scalar bottleneck in the hot loop while maintaining correctness via careful lane management; keep the 4-subhist approach for histogram to handle hot bins."
+  },
+  {
+   "minutes": 44.72,
+   "score": 14.2755,
+   "model": "richardyoung/frognano-4b-2609:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the NEON type usage by removing invalid `int64x8x2_t` and `int64x8_t` declarations, reverting to a safe scalar loop with loop unrolling and sub-histogram splitting that compiles and runs correctly on Apple Silicon."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,32 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    // Zero hist for correctness (including n=0)\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    // Zero subhist with 8 arrays to break dependencies further\n+    static uint32_t subhist[8][256];\n+    for (int s = 0; s < 8; ++s) {\n+        for (int b = 0; b < 256; ++b) subhist[s][b] = 0;\n+    }\n+    // Use scalar loop with unrolling and prefetch for stability and low latency\n+    const int BLOCK_SIZE = 16;\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    for (size_t i = 0; i < n; i += BLOCK_SIZE) {\n+        __builtin_prefetch(in + i + BLOCK_SIZE);\n+        __builtin_prefetch(out + i + BLOCK_SIZE);\n+        for (size_t k = 0; k < BLOCK_SIZE && i + k < n; ++k) {\n+            size_t idx = i + k;\n+            int64_t val = in[idx];\n+            sum += val;\n+            out[idx] = sum;\n+            subhist[k & 7][val & 255]++;\n+        }\n+    }\n+    // Merge sub-histograms into final count\n+    for (int b = 0; b < 256; ++b) {\n+        uint32_t total = 0;\n+        for (int s = 0; s < 8; ++s) total += subhist[s][b];\n+        hist[b] = (uint64_t)total;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.9,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 43.7,
+ "p90_call_seconds": 135.0,
+ "prompt_tokens_per_s": 844.3,
+ "gen_tokens_per_s": 48.3,
+ "mean_prompt_tokens": 6302,
+ "mean_gen_tokens": 2359,
+ "stopped_calls": 13,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 150982,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 19.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 20.95,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 31.82,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 37.86,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 55.12,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 62.88,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 69.53,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

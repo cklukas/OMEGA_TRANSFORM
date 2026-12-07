@@ -1,0 +1,481 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "devstral-2:123b",
+ "variant": "no-think",
+ "model_size_gb": 74.9,
+ "model_params": "125.0B",
+ "started": "2026-12-06T09:51:18",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 30.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 1.6562272963709799,
+ "improvement": 1.1114858691661527,
+ "llm_calls": 43,
+ "mean_llm_seconds": 40.3,
+ "attempts": 43,
+ "ok": 27,
+ "statuses": {
+  "ok": 27,
+  "duplicate": 2,
+  "invalid": 12,
+  "timeout": 1,
+  "edit_error": 1
+ },
+ "sweeps": 21,
+ "sweep_variants": 277,
+ "improvements": 6,
+ "minutes_to_best": 29.86,
+ "answers_to_best": 43,
+ "fix_retries": 6,
+ "best_idea": "Introduce a grid aspect ratio parameter to better fit the hexagonal grid into the unit square, improving packing density by adjusting the column/row ratio.",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   1.58,
+   1.5027699763584939,
+   4
+  ],
+  [
+   1.58,
+   1.534937751764747,
+   4
+  ],
+  [
+   13.6,
+   1.5356508205227235,
+   23
+  ],
+  [
+   13.6,
+   1.5441716049424958,
+   23
+  ],
+  [
+   13.93,
+   1.647645899697064,
+   24
+  ],
+  [
+   29.86,
+   1.6562272963709799,
+   43
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.58,
+   "score": 1.5027699763584939,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Introduce parameters for grid spacing and initial radius scaling to allow optimization of the hexagonal grid layout, which should improve packing density and sum of radii."
+  },
+  {
+   "minutes": 1.58,
+   "score": 1.534937751764747,
+   "model": "devstral-2:123b",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned GRID_SCALING=0.9, INITIAL_RADIUS_SCALE=0.5 on top of: Introduce parameters for grid spacing and initial radius scaling to allow optimization of the hexagonal grid layout, which should improve packing density and sum of radii."
+  },
+  {
+   "minutes": 13.6,
+   "score": 1.5356508205227235,
+   "model": "devstral-2:123b",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Introduce a hexagonal grid layout with adjustable scaling and offset to better utilize space and increase the sum of radii by reducing gaps between circles."
+  },
+  {
+   "minutes": 13.6,
+   "score": 1.5441716049424958,
+   "model": "devstral-2:123b",
+   "mode": "sweep/explore/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned GRID_SCALING=0.9, HEX_OFFSET=0.2, INITIAL_RADIUS_SCALE=0.55 on top of: Introduce a hexagonal grid layout with adjustable scaling and offset to better utilize space and increase the sum of radii by reducing gaps between circles."
+  },
+  {
+   "minutes": 29.86,
+   "score": 1.6562272963709799,
+   "model": "devstral-2:123b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Introduce a grid aspect ratio parameter to better fit the hexagonal grid into the unit square, improving packing density by adjusting the column/row ratio."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,21 +7,29 @@\n import math\n \n # OMEGA-BLOCK-START\n+GRID_SCALING = 0.9\n+HEX_OFFSET = 0.2\n+INITIAL_RADIUS_SCALE = 0.55\n+GRID_ASPECT_RATIO = 0.8\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n+    cols = math.ceil(math.sqrt(n * GRID_ASPECT_RATIO))\n     rows = math.ceil(n / cols)\n     centers = []\n     for k in range(n):\n         i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n+        # Hexagonal offset for even rows to improve packing density\n+        offset = HEX_OFFSET / cols if j % 2 == 0 else 0.0\n+        x = (i + offset + 0.5) / cols * GRID_SCALING + (1 - GRID_SCALING) / 2\n+        y = (j + 0.5) / rows * GRID_SCALING + (1 - GRID_SCALING) / 2\n+        centers.append((x, y))\n+    radii = max_radii(centers, INITIAL_RADIUS_SCALE)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n-\n-def max_radii(centers):\n+def max_radii(centers, initial_scale):\n     \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+    radii = [min(x, y, 1 - x, 1 - y) * initial_scale for x, y in centers]\n     for a in range(len(centers)):\n         for b in range(a + 1, len(centers)):\n             d = math.dist(centers[a], centers[b])\n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.1472,
+    0.125,
+    0.06875
+   ],
+   [
+    0.3272,
+    0.125,
+    0.046929
+   ],
+   [
+    0.5072,
+    0.125,
+    0.046929
+   ],
+   [
+    0.6872,
+    0.125,
+    0.046929
+   ],
+   [
+    0.8672,
+    0.125,
+    0.06875
+   ],
+   [
+    0.14,
+    0.275,
+    0.069329
+   ],
+   [
+    0.32,
+    0.275,
+    0.04355
+   ],
+   [
+    0.5,
+    0.275,
+    0.044947
+   ],
+   [
+    0.68,
+    0.275,
+    0.053835
+   ],
+   [
+    0.86,
+    0.275,
+    0.077
+   ],
+   [
+    0.1472,
+    0.425,
+    0.068435
+   ],
+   [
+    0.3272,
+    0.425,
+    0.042157
+   ],
+   [
+    0.5072,
+    0.425,
+    0.048277
+   ],
+   [
+    0.6872,
+    0.425,
+    0.05139
+   ],
+   [
+    0.8672,
+    0.425,
+    0.07304
+   ],
+   [
+    0.14,
+    0.575,
+    0.072255
+   ],
+   [
+    0.32,
+    0.575,
+    0.05522
+   ],
+   [
+    0.5,
+    0.575,
+    0.054765
+   ],
+   [
+    0.68,
+    0.575,
+    0.057248
+   ],
+   [
+    0.86,
+    0.575,
+    0.077
+   ],
+   [
+    0.1472,
+    0.725,
+    0.077917
+   ],
+   [
+    0.3272,
+    0.725,
+    0.089785
+   ],
+   [
+    0.5072,
+    0.725,
+    0.088669
+   ],
+   [
+    0.6872,
+    0.725,
+    0.091331
+   ],
+   [
+    0.8672,
+    0.725,
+    0.07304
+   ],
+   [
+    0.14,
+    0.875,
+    0.06875
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 89.1,
+ "model_gpu_memory_gb": 89.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 32.3,
+ "p90_call_seconds": 75.2,
+ "prompt_tokens_per_s": 1393.9,
+ "gen_tokens_per_s": 18.1,
+ "mean_prompt_tokens": 4263,
+ "mean_gen_tokens": 670,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 28815,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 8.84,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.07,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 13.6,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 21.5,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 26.15,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 29.86,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

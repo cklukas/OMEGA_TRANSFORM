@@ -12,11 +12,13 @@ Every benchmarked model and the company that develops it, which the comparisons 
 
 | Developer | Local models (Ollama) | Cloud models (OpenRouter) |
 |---|---|---|
-| Alibaba (Qwen) | qwen3-coder-next:latest | – |
+| Alibaba (Qwen) | qwen2.5-coder:7b, qwen3-coder-next:latest, qwen3.5:latest | – |
 | Google | gemma4:26b-a4b-it-qat, gemma4:e4b-it-qat | – |
 | IBM | granite4.2:30b | – |
 | Meta | llama4:scout | – |
 | Microsoft | richardyoung/frognano-4b-2609:latest | – |
+| Mistral AI | devstral-2:123b | – |
+| NII (LLM-jp) | llm-jp-4-8b-omega:q4_k_m | – |
 | OpenAI | gpt-oss:120b, gpt-oss:20b | – |
 
 **About the developers** (as of October 2026; many of these companies and their open models are only a few years old):
@@ -26,6 +28,8 @@ Every benchmarked model and the company that develops it, which the comparisons 
 - **IBM** (founded 1911, Armonk, USA): Publishes the Granite family for enterprise use (coding, RAG, tool use) as open-weight models under Apache 2.0.
 - **Meta** (founded 2004, Menlo Park, USA): Opened up large models with Llama (2023–2025); its newer Muse family is mostly proprietary, with Muse Glimmer (30B, Apache 2.0, August 2026) and a large Muse Spark released as open weights.
 - **Microsoft** (founded 1975, Redmond, USA): Publishes small open models under the MIT license: the Phi family since 2023 and, in 2026, FrogNano, a 4B coding agent built on Qwen3.5-4B and trained with reinforcement learning on software-engineering tasks.
+- **Mistral AI** (founded 2023, Paris, France): Europe's largest developer of language models; publishes open-weight general models and the Codestral and Devstral coding models.
+- **NII (LLM-jp)** (founded 2000, Tokyo, Japan): Japan's National Institute of Informatics leads LLM-jp, a consortium of universities and companies that has trained fully open Japanese-English models from scratch since 2023 (LLM-jp-4 in 2026, Apache 2.0).
 - **OpenAI** (founded 2015, San Francisco, USA): Best known for ChatGPT and its proprietary GPT models; gpt-oss (August 2025, Apache 2.0) were its first open-weight language models since GPT-2 in 2019.
 
 ## Ranking by developer
@@ -34,9 +38,14 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| OpenAI | 1 | gpt-oss:120b | 2025-08-04 | **98%** | 98% | 98% |
-| Alibaba (Qwen) | 1 | qwen3-coder-next:latest | 2026-01-30 | **72%** | 72% | 72% |
-| Meta | 1 | llama4:scout | 2025-04-02 | **52%** | 52% | 52% |
+| OpenAI | 1 | gpt-oss:120b | 2025-08-04 | **93%** | 93% | 93% |
+| Google | 1 | gemma4:26b-a4b-it-qat | 2026-03-11 | **70%** | 70% | 70% |
+| Mistral AI | 1 | devstral-2:123b | 2025-11-28 | **70%** | 70% | 70% |
+| Alibaba (Qwen) | 2 | qwen3-coder-next:latest | 2026-01-30 | **70%** | 49% | 73% |
+| IBM | 1 | granite4.2:30b | 2026-08-07 | **56%** | 56% | 56% |
+| Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **51%** | 51% | 51% |
+| Meta | 1 | llama4:scout | 2025-04-02 | **49%** | 49% | 49% |
+| NII (LLM-jp) | 1 | llm-jp-4-8b-omega:q4_k_m | 2026-03-16 | **9%** | 9% | 9% |
 
 ### Progress over time
 
@@ -44,6 +53,12 @@ Each developer's ranked models by release date (the original publication on Hugg
 
 | Developer | Size class | Released | Model | Parameters | Share |
 |---|---|---|---|--:|--:|
-| Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 72% |
-| Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 52% |
-| OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 98% |
+| Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b | 7.6B | 29% |
+| Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 70% |
+| Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 70% |
+| IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 56% |
+| Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 49% |
+| Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 51% |
+| Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 70% |
+| NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m | 8.6B | 9% |
+| OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 93% |

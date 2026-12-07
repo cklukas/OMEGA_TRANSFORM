@@ -1,0 +1,175 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "devstral-2:123b",
+ "variant": "no-think",
+ "model_size_gb": 74.9,
+ "model_params": "125.0B",
+ "started": "2026-12-07T00:53:43",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 33.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 163.491,
+ "best_score": 164.182,
+ "improvement": 1.0042265323473463,
+ "llm_calls": 43,
+ "mean_llm_seconds": 45.2,
+ "attempts": 43,
+ "ok": 16,
+ "statuses": {
+  "invalid": 17,
+  "ok": 16,
+  "duplicate": 6,
+  "compile_error": 3,
+  "edit_error": 1
+ },
+ "sweeps": 5,
+ "sweep_variants": 32,
+ "improvements": 2,
+ "minutes_to_best": 11.53,
+ "answers_to_best": 18,
+ "fix_retries": 11,
+ "best_idea": "tuned MAX_INTEGER_DIGITS=19 on top of: Expose the maximum number of digits for the integer fast path as a named constant to allow the engine to find the optimal threshold between the fast path and std",
+ "progress": [
+  [
+   0.0,
+   163.491,
+   0
+  ],
+  [
+   10.21,
+   163.78,
+   15
+  ],
+  [
+   11.53,
+   164.182,
+   18
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 163.491,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 11.53,
+   "score": 163.682,
+   "model": "devstral-2:123b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the maximum number of digits for the integer fast path as a named constant to allow the engine to find the optimal threshold between the fast path and std::strtod fallback."
+  },
+  {
+   "minutes": 11.53,
+   "score": 164.182,
+   "model": "devstral-2:123b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned MAX_INTEGER_DIGITS=19 on top of: Expose the maximum number of digits for the integer fast path as a named constant to allow the engine to find the optimal threshold between the fast path and std::strtod fallback."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -31,10 +31,33 @@\n // spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n // bit-identical to std::strtod (correctly rounded, round-half-to-even).\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n+    constexpr int MAX_INTEGER_DIGITS = 19;\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n+        bool neg = false;\n+        const char* q = p;\n+        if (*q == '-') {\n+            neg = true;\n+            ++q;\n+        }\n+        // Fast path for integers: only if digits <= MAX_INTEGER_DIGITS\n+        if (*q >= '0' && *q <= '9') {\n+            uint64_t val = 0;\n+            int digit_count = 0;\n+            while (*q >= '0' && *q <= '9' && digit_count < MAX_INTEGER_DIGITS) {\n+                val = val * 10 + (*q - '0');\n+                ++q;\n+                ++digit_count;\n+            }\n+            if (*q == '\\n' && digit_count > 0) {\n+                out[count++] = neg ? -static_cast<double>(val) : static_cast<double>(val);\n+                p = q + 1;\n+                continue;\n+            }\n+        }\n+        // Fallback to strtod for other cases\n         char* next;\n         out[count++] = std::strtod(p, &next);\n         p = next;\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 89.1,
+ "model_gpu_memory_gb": 89.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 41.9,
+ "p90_call_seconds": 76.6,
+ "prompt_tokens_per_s": 2471.5,
+ "gen_tokens_per_s": 18.0,
+ "mean_prompt_tokens": 7400,
+ "mean_gen_tokens": 755,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 32473,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 21.24,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 25.18,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

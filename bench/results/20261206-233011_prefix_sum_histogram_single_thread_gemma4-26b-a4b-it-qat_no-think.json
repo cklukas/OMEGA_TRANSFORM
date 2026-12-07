@@ -1,0 +1,237 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "gemma4:26b-a4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 15.6,
+ "model_params": "25.2B",
+ "started": "2026-12-06T23:30:11",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 144.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 5.88088,
+ "best_score": 8.24456,
+ "improvement": 1.4019262423310797,
+ "llm_calls": 106,
+ "mean_llm_seconds": 79.9,
+ "attempts": 106,
+ "ok": 84,
+ "statuses": {
+  "ok": 84,
+  "edit_error": 5,
+  "duplicate": 1,
+  "llm_error": 9,
+  "invalid": 7
+ },
+ "sweeps": 9,
+ "sweep_variants": 112,
+ "improvements": 8,
+ "minutes_to_best": 106.16,
+ "answers_to_best": 87,
+ "fix_retries": 6,
+ "best_idea": "Implement an 8-way unroll with a block-based prefix sum to break the serial dependency chain of the `sum` variable, and use 16 sub-histograms to mitigate hot-bin RMW stalls.",
+ "progress": [
+  [
+   0.0,
+   5.88088,
+   0
+  ],
+  [
+   2.02,
+   6.11734,
+   4
+  ],
+  [
+   2.4,
+   6.1477,
+   5
+  ],
+  [
+   8.06,
+   6.29078,
+   15
+  ],
+  [
+   14.82,
+   6.56626,
+   25
+  ],
+  [
+   72.36,
+   6.63894,
+   52
+  ],
+  [
+   80.54,
+   7.2857,
+   58
+  ],
+  [
+   88.29,
+   8.08491,
+   69
+  ],
+  [
+   106.16,
+   8.24456,
+   87
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 5.88088,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.4,
+   "score": 6.1477,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a small local sub-histogram of `uint32_t` to reduce store-to-load dependencies and cache contention on hot histogram bins."
+  },
+  {
+   "minutes": 9.01,
+   "score": 5.85056,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Use multiple sub-histograms to mitigate store-to-load dependencies on hot histogram bins."
+  },
+  {
+   "minutes": 14.82,
+   "score": 6.56626,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Use 16 sub-histograms to further reduce the frequency of writes to any single bin, helping to mitigate the RMW dependency of hot bins, and unroll the main loop by 4 to improve ILP."
+  },
+  {
+   "minutes": 106.16,
+   "score": 8.24456,
+   "model": "gemma4:26b-a4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement an 8-way unroll with a block-based prefix sum to break the serial dependency chain of the `sum` variable, and use 16 sub-histograms to mitigate hot-bin RMW stalls."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -29,11 +29,72 @@\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    if (n == 0) return;\n+\n+    // K sub-histograms to break dependency chains on hot bins.\n+    constexpr int K = 16;\n+    alignas(64) uint32_t sub_hist[K][256] = {0};\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n+\n+    size_t i = 0;\n+    for (; i + 7 < n; i += 8) {\n+        __builtin_prefetch(&in[i + 128], 0, 3);\n+        __builtin_prefetch(&out[i + 128], 1, 3);\n+\n+        int64_t v0 = in[i];\n+        int64_t v1 = in[i+1];\n+        int64_t v2 = in[i+2];\n+        int64_t v3 = in[i+3];\n+        int64_t v4 = in[i+4];\n+        int64_t v5 = in[i+5];\n+        int64_t v6 = in[i+6];\n+        int64_t v7 = in[i+7];\n+\n+        int64_t s0 = v0;\n+        int64_t s1 = s0 + v1;\n+        int64_t s2 = s1 + v2;\n+        int64_t s3 = s2 + v3;\n+        int64_t s4 = s3 + v4;\n+        int64_t s5 = s4 + v5;\n+        int64_t s6 = s5 + v6;\n+        int64_t s7 = s6 + v7;\n+\n+        out[i+0] = sum + s0;\n+        out[i+1] = sum + s1;\n+        out[i+2] = sum + s2;\n+        out[i+3] = sum + s3;\n+        out[i+4] = sum + s4;\n+        out[i+5] = sum + s5;\n+        out[i+6] = sum + s6;\n+        out[i+7] = sum + s7;\n+\n+        sum += s7;\n+\n+        size_t idx = i & 15;\n+        sub_hist[idx][v0 & 255]++;\n+        sub_hist[(idx+1) & 15][v1 & 255]++;\n+        sub_hist[(idx+2) & 15][v2 & 255]++;\n+        sub_hist[(idx+3) & 15][v3 & 255]++;\n+        sub_hist[(idx+4) & 15][v4 & 255]++;\n+        sub_hist[(idx+5) & 15][v5 & 255]++;\n+        sub_hist[(idx+6) & 15][v6 & 255]++;\n+        sub_hist[(idx+7) & 15][v7 & 255]++;\n+    }\n+    for (; i < n; ++i) {\n+        __builtin_prefetch(&in[i + 128], 0, 3);\n+        __builtin_prefetch(&out[i + 128], 1, 3);\n+        int64_t val = in[i];\n+        sum += val;\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        sub_hist[i & 15][val & 255]++;\n+    }\n+\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t count = 0;\n+        for (int s = 0; s < K; ++s) {\n+            count += sub_hist[s][b];\n+        }\n+        hist[b] += count;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 16.1,
+ "model_gpu_memory_gb": 14.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 43.5,
+ "p90_call_seconds": 250.3,
+ "prompt_tokens_per_s": 776.5,
+ "gen_tokens_per_s": 39.6,
+ "mean_prompt_tokens": 7503,
+ "mean_gen_tokens": 2751,
+ "stopped_calls": 9,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 266799,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 26.53,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 53.14,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 72.36,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 102.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 106.16,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 127.49,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

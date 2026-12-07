@@ -1,0 +1,400 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen2.5-coder:7b",
+ "variant": "no-think",
+ "model_size_gb": 4.7,
+ "model_params": "7.6B",
+ "started": "2026-12-06T23:27:59",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 11.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 1.5963368364094497,
+ "improvement": 1.0712936805148965,
+ "llm_calls": 23,
+ "mean_llm_seconds": 25.9,
+ "attempts": 23,
+ "ok": 11,
+ "statuses": {
+  "invalid": 9,
+  "ok": 11,
+  "duplicate": 2,
+  "edit_error": 1
+ },
+ "sweeps": 9,
+ "sweep_variants": 122,
+ "improvements": 1,
+ "minutes_to_best": 0.6,
+ "answers_to_best": 2,
+ "fix_retries": 5,
+ "best_idea": "Optimize the initial center placement to better utilize the space, using a hexagonal-like layout.",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.6,
+   1.5963368364094497,
+   2
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.6,
+   "score": 1.5963368364094497,
+   "model": "qwen2.5-coder:7b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Optimize the initial center placement to better utilize the space, using a hexagonal-like layout."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,14 +7,21 @@\n import math\n \n # OMEGA-BLOCK-START\n-def construct_packing(n=26):\n+CIRCLE_COUNT = 26\n+CIRCLE_ROWS = math.ceil(math.sqrt(CIRCLE_COUNT))\n+CIRCLE_COLS = math.ceil(CIRCLE_COUNT / CIRCLE_ROWS)\n+\n+def construct_packing(n=CIRCLE_COUNT):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    for i in range(CIRCLE_ROWS):\n+        for j in range(CIRCLE_COLS):\n+            x = (j + 0.5) / CIRCLE_COLS\n+            y = (i + 0.5) / CIRCLE_ROWS\n+            if i % 2 == 1:\n+                x += 0.25 / CIRCLE_COLS\n+            centers.append((x, y))\n+    centers = centers[:n]\n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.1,
+    0.083333,
+    0.059819
+   ],
+   [
+    0.3,
+    0.083333,
+    0.036574
+   ],
+   [
+    0.5,
+    0.083333,
+    0.036649
+   ],
+   [
+    0.7,
+    0.083333,
+    0.042214
+   ],
+   [
+    0.9,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.15,
+    0.25,
+    0.048792
+   ],
+   [
+    0.35,
+    0.25,
+    0.028565
+   ],
+   [
+    0.55,
+    0.25,
+    0.0309
+   ],
+   [
+    0.75,
+    0.25,
+    0.063841
+   ],
+   [
+    0.95,
+    0.25,
+    0.05
+   ],
+   [
+    0.1,
+    0.416667,
+    0.053054
+   ],
+   [
+    0.3,
+    0.416667,
+    0.042119
+   ],
+   [
+    0.5,
+    0.416667,
+    0.047226
+   ],
+   [
+    0.7,
+    0.416667,
+    0.049676
+   ],
+   [
+    0.9,
+    0.416667,
+    0.098153
+   ],
+   [
+    0.15,
+    0.583333,
+    0.056447
+   ],
+   [
+    0.35,
+    0.583333,
+    0.044401
+   ],
+   [
+    0.55,
+    0.583333,
+    0.042963
+   ],
+   [
+    0.75,
+    0.583333,
+    0.064642
+   ],
+   [
+    0.95,
+    0.583333,
+    0.05
+   ],
+   [
+    0.1,
+    0.75,
+    0.08893
+   ],
+   [
+    0.3,
+    0.75,
+    0.09837
+   ],
+   [
+    0.5,
+    0.75,
+    0.096335
+   ],
+   [
+    0.7,
+    0.75,
+    0.1018
+   ],
+   [
+    0.9,
+    0.75,
+    0.0982
+   ],
+   [
+    0.15,
+    0.916667,
+    0.083333
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 6.6,
+ "model_gpu_memory_gb": 6.6,
+ "context_length": 32768,
+ "load_seconds": 0.0,
+ "median_call_seconds": 26.3,
+ "p90_call_seconds": 38.0,
+ "prompt_tokens_per_s": 389.4,
+ "gen_tokens_per_s": 33.1,
+ "mean_prompt_tokens": 2902,
+ "mean_gen_tokens": 608,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 13986,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 4.82,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 7.62,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

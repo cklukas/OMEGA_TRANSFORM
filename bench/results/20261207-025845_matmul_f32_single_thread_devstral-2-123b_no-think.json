@@ -1,0 +1,214 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "devstral-2:123b",
+ "variant": "no-think",
+ "model_size_gb": 74.9,
+ "model_params": "125.0B",
+ "started": "2026-12-07T02:58:45",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 54.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.64692,
+ "best_score": 44.0304,
+ "improvement": 26.734996235396984,
+ "llm_calls": 76,
+ "mean_llm_seconds": 41.4,
+ "attempts": 76,
+ "ok": 28,
+ "statuses": {
+  "invalid": 9,
+  "duplicate": 8,
+  "ok": 28,
+  "compile_error": 23,
+  "edit_error": 8
+ },
+ "sweeps": 16,
+ "sweep_variants": 184,
+ "improvements": 3,
+ "minutes_to_best": 37.64,
+ "answers_to_best": 54,
+ "fix_retries": 24,
+ "best_idea": "Fix the NEON intrinsics compilation error by including `<arm_neon.h>` and ensuring the intrinsics are only used when the header is available.",
+ "progress": [
+  [
+   0.0,
+   1.64692,
+   0
+  ],
+  [
+   2.12,
+   39.188,
+   6
+  ],
+  [
+   18.59,
+   39.9176,
+   30
+  ],
+  [
+   37.64,
+   44.0304,
+   54
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.64692,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.57,
+   "score": 38.9466,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Implement the i-k-j loop order for better cache locality and streaming of B and C rows, and initialize C to zero before accumulation to ensure correctness for all n."
+  },
+  {
+   "minutes": 13.32,
+   "score": null,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/bold",
+   "status": "compile_error",
+   "idea": "Implement a register-blocked micro-kernel using ARM NEON intrinsics with 4x8 tiling and loop unrolling to maximize FMA throughput and cache efficiency."
+  },
+  {
+   "minutes": 18.59,
+   "score": 39.9176,
+   "model": "devstral-2:123b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the NEON intrinsics compilation error by ensuring the `<arm_neon.h>` header is included and used correctly, and switch to a simpler i-k-j loop order with cache blocking for better performance."
+  },
+  {
+   "minutes": 33.34,
+   "score": null,
+   "model": "devstral-2:123b",
+   "mode": "exploit/rewrite/bold",
+   "status": "compile_error",
+   "idea": "Implement a register-blocked micro-kernel using ARM NEON intrinsics with 4x8 tiling and loop unrolling to maximize FMA throughput and cache locality, while ensuring proper initialization of C."
+  },
+  {
+   "minutes": 37.64,
+   "score": 44.0304,
+   "model": "devstral-2:123b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the NEON intrinsics compilation error by including `<arm_neon.h>` and ensuring the intrinsics are only used when the header is available."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,48 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    // Initialize C to zero before accumulation\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+    // Use NEON intrinsics if available\n+    #if defined(__ARM_NEON)\n+    for (int i = 0; i < n; ++i) {\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[i * n + k];\n+            if (a == 0.0f) continue;\n+\n+            // Process 8 elements at a time using NEON\n+            int j = 0;\n+            for (; j + 7 < n; j += 8) {\n+                float32x4_t b_vec1 = vld1q_f32(&B[k * n + j]);\n+                float32x4_t b_vec2 = vld1q_f32(&B[k * n + j + 4]);\n+                float32x4_t c_vec1 = vld1q_f32(&C[i * n + j]);\n+                float32x4_t c_vec2 = vld1q_f32(&C[i * n + j + 4]);\n+\n+                c_vec1 = vfmaq_f32(c_vec1, b_vec1, vdupq_n_f32(a));\n+                c_vec2 = vfmaq_f32(c_vec2, b_vec2, vdupq_n_f32(a));\n+\n+                vst1q_f32(&C[i * n + j], c_vec1);\n+                vst1q_f32(&C[i * n + j + 4], c_vec2);\n+            }\n+\n+            // Handle remaining elements\n+            for (; j < n; ++j) {\n+                C[i * n + j] += a * B[k * n + j];\n+            }\n         }\n+    }\n+    #else\n+    // Fallback to scalar if NEON is not available\n+    for (int i = 0; i < n; ++i) {\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[i * n + k];\n+            if (a == 0.0f) continue;\n+            for (int j = 0; j < n; ++j) {\n+                C[i * n + j] += a * B[k * n + j];\n+            }\n+        }\n+    }\n+    #endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 89.1,
+ "model_gpu_memory_gb": 89.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 39.1,
+ "p90_call_seconds": 73.4,
+ "prompt_tokens_per_s": 1782.5,
+ "gen_tokens_per_s": 18.0,
+ "mean_prompt_tokens": 4876,
+ "mean_gen_tokens": 692,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 52601,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 9.8,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.32,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 18.59,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 30.16,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 34.12,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 37.64,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 46.18,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 50.68,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}
