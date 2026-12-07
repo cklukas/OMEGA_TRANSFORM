@@ -897,17 +897,21 @@ def dispatcher_pid() -> int | None:
     if pid <= 0:
         return None
     if os.name == "nt":
-        p = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True,
-                           text=True, timeout=30)
-        return pid if str(pid) in p.stdout else None
+        # The command line, empty when no such process runs (tasklist does not show it).
+        cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+               f"(Get-CimInstance Win32_Process -Filter 'ProcessId={pid}').CommandLine"]
+    else:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return None
+        except PermissionError:
+            pass
+        cmd = ["ps", "-o", "command=", "-p", str(pid)]
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
         return None
-    except PermissionError:
-        pass
-    p = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True,
-                       text=True, timeout=30)
     return pid if "grid" in p.stdout and "run" in p.stdout else None  # not a reused pid
 
 

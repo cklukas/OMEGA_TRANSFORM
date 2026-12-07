@@ -54,6 +54,26 @@ class SandboxProbeTest(unittest.TestCase):
         self.assertEqual(prefix, [])
         self.assertIn("Failed RTM_NEWADDR", status)
 
+    def test_a_hanging_try_does_not_end_the_search(self):
+        # uconsole CI runner (2026-12): bwrap with its own network namespace hung
+        # until its time limit; the filesystem-only way must still be tried.
+        for cache in (E._backend, E._problem, E._net_by_environment, E._net_by_unshare):
+            cache.clear()
+        self.addCleanup(lambda: [c.clear() for c in (E._backend, E._problem,
+                                                     E._net_by_environment, E._net_by_unshare)])
+
+        def run(args, **kw):
+            if "--unshare-net" in args or args[0] == "unshare":
+                raise subprocess.TimeoutExpired(args, kw.get("timeout"))
+            return subprocess.CompletedProcess(args, 0, "", "")
+        with mock.patch.object(E.sys, "platform", "linux"), \
+                mock.patch.object(E.shutil, "which", lambda name: f"/usr/bin/{name}"), \
+                mock.patch.object(E.subprocess, "run", run), \
+                mock.patch.object(E, "_only_loopback", lambda: True), \
+                mock.patch.object(E, "WINDOWS", False):
+            self.assertEqual(E.sandbox_backend(), "bwrap")
+            self.assertNotIn("--unshare-net", E.sandbox_prefix(Path("/w"), hide=Path("/p")))
+
 
 if __name__ == "__main__":
     unittest.main()

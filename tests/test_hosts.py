@@ -349,6 +349,8 @@ class DoneMarkerTest(HostTestCase):
         self.assertEqual(hosts.sync(h, "j1", dest, keep, log=lambda s: None), ["new.json"])
         self.assertFalse((dest / "r-m-x.json").exists())
 
+    @unittest.skipIf(os.name == "nt", "the script is for POSIX hosts; Windows' bash "
+                     "may not take Windows paths")
     def test_a_remote_job_script_writes_them_first(self):
         scripts = []
         with mock.patch.object(hosts, "run", lambda host, script, **k: scripts.append(script)

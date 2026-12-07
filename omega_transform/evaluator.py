@@ -328,10 +328,16 @@ def _only_loopback() -> bool:
 
 
 def _bwrap_probe(net: bool, unshare: bool = False) -> subprocess.CompletedProcess:
-    return subprocess.run((["unshare", "-n"] if unshare else [])
-                          + ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev"]
-                          + (["--unshare-net"] if net else []) + ["--die-with-parent", "true"],
-                          capture_output=True, text=True, timeout=20)
+    """One try of bwrap. One that hangs counts as failed (exit code 124), so the next
+    way can still be tried: inside a CI runner's sandbox on the uconsole (kernel 7.1)
+    the first try hung until its time limit, and that ended the search."""
+    args = ((["unshare", "-n"] if unshare else [])
+            + ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev"]
+            + (["--unshare-net"] if net else []) + ["--die-with-parent", "true"])
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=20)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(args, 124, "", "timed out after 20 s")
 
 
 def sandbox_backend() -> str | None:
