@@ -20,10 +20,6 @@
 version: 1
 on:
   branches: [main]
-# The server's own runner: inside the step sandbox of the uconsole runner (kernel
-# 7.1) every bubblewrap try hangs, so the evaluator finds no sandbox there and
-# the tests fail (2026-12-04..07). On rpi4 it works.
-runs_on: primary
 sisters:
   # Release v1.1.0 (2026-12-07): ckdocs draws its diagrams and charts with ckplots.
   # The GitHub Pages workflow reads the first `ref:` here, so this entry stays first.
