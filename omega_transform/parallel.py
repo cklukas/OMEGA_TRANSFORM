@@ -71,6 +71,7 @@ class Capacity:
     memory_gb: float
     cores: int
     max_lanes: int
+    max_model_gb: float | None = None
     used_gb: float = 0.0
     used_cores: int = 0
     running: list = field(default_factory=list)
@@ -98,12 +99,17 @@ def machine_capacity(max_lanes: int | None, reserve_gb: float = DEFAULT_RESERVE_
                      log=print) -> Capacity:
     cores = cpu_cores()
     gpu = gpu_total_gb()
+    ram = max(0.0, (available_gb() or 0.0) - reserve_gb)
     if gpu is not None:
-        memory, where = gpu, "GPU memory"
+        # Pack multiple lanes into GPU memory, but allow a single model to spill
+        # into free RAM (matching memory.py and grid.py) when it runs alone.
+        memory, where, max_model = gpu, "GPU memory", gpu + ram
     else:
-        memory, where = max(0.0, (available_gb() or 0.0) - reserve_gb), "free RAM"
-    cap = Capacity(memory_gb=memory, cores=cores, max_lanes=max_lanes or cores)
-    log(f"parallel benchmark: {memory:.1f} GB {where}, {cores} cores, "
+        memory, where, max_model = ram, "free RAM", ram
+    cap = Capacity(memory_gb=memory, cores=cores, max_lanes=max_lanes or cores,
+                   max_model_gb=max_model)
+    extra = f" (up to {max_model:.1f} GB with RAM)" if max_model > memory else ""
+    log(f"parallel benchmark: {memory:.1f} GB {where}{extra}, {cores} cores, "
         f"at most {cap.max_lanes} lanes")
     return cap
 
@@ -111,10 +117,11 @@ def machine_capacity(max_lanes: int | None, reserve_gb: float = DEFAULT_RESERVE_
 def plan_order(models: list[dict], measured: dict[str, float], capacity: Capacity,
                log=print) -> list[Lane]:
     """Lanes, largest model first; a model larger than the whole memory is left out."""
+    limit = capacity.max_model_gb if capacity.max_model_gb is not None else capacity.memory_gb
     lanes, too_big = [], []
     for m in models:
         need = model_need_gb(m, measured)
-        if need > capacity.memory_gb:
+        if need > limit:
             too_big.append(f"{m['name']} ({need:.1f} GB)")
             continue
         lanes.append(Lane(m["name"], need, 0))

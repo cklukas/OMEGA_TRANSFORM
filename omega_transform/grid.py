@@ -452,9 +452,13 @@ class Dispatcher:
         sizes = dict(self.state.get("sizes", {}))
         for hs in self.state["hosts"].values():
             sizes.update(hs.get("installed", {}))
+        done = done_runs(self.state)
+        names = self.state["example_names"]
+        done_before = {m: sum((m, names[e]) in done for e in examples) for m in models}
         H.start_job(host, job, models, examples, self.job_args(), log=self.log, sizes=sizes,
                     done=done_markers(self.state, models, examples))
         self.state["jobs"][job] = {"host": host.name, "models": models, "examples": examples,
+                                   "done_before": done_before,
                                    "started": self.now(), "last_seen": self.now(),
                                    "state": "running"}
         self.log(f"{host.name}: job {job} started: {', '.join(models)} "
@@ -494,6 +498,8 @@ class Dispatcher:
             self.log(f"{info['host']}: job {job} found no sandbox there: no more jobs "
                      "for this host until it is cleared")
             return
+        done = done_runs(self.state)
+        names = self.state["example_names"]
         for m in info["models"]:
             v = verdicts.get(m)
             if v is not None and v.get("verdict") != "ok":
@@ -507,6 +513,16 @@ class Dispatcher:
                 if failures[m] >= FAILURES_ALLOWED:
                     bad[m] = (f"{failures[m]} failed jobs (last: {how}, exit {exit_code}; "
                               f"see {keep_dir(job)}/remote-bench.log)")
+            elif not info.get("stopping"):
+                # Exited 0 with an ok model check, yet left the model without progress
+                # (for instance, left out by the parallel scheduler): do not loop forever.
+                after = sum((m, names[e]) in done for e in info["examples"])
+                before = info.get("done_before", {}).get(m, 0)
+                if after < len(info["examples"]) and after <= before:
+                    failures[m] = failures.get(m, 0) + 1
+                    if failures[m] >= FAILURES_ALLOWED:
+                        bad[m] = (f"{failures[m]} jobs produced no runs "
+                                  f"(see {keep_dir(job)}/remote-bench.log)")
             if m in bad:
                 self.log(f"{info['host']}: {m} is unsuitable there ({bad[m]}); "
                          "it goes to another host")

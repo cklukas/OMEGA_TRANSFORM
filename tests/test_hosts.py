@@ -305,6 +305,16 @@ class ParallelTest(unittest.TestCase):
         lanes = self.lanes({"huge": 120, "ok": 10}, cap)
         self.assertEqual([x.model for x in lanes], ["ok"])
 
+    def test_a_model_spilling_into_ram_runs_alone(self):
+        cap = parallel.Capacity(memory_gb=22, cores=12, max_lanes=12, max_model_gb=52)
+        sizes = {"moe25": 25.0, "small": 8.0, "huge": 60.0}
+        lanes = self.lanes(sizes, cap)
+        self.assertEqual([x.model for x in lanes], ["moe25", "small"])
+        codes, peak, order = self.schedule(sizes, cap)
+        self.assertEqual(codes, {"moe25": 0, "small": 0})
+        self.assertEqual(order, ["moe25", "small"])
+        self.assertEqual(peak["lanes"], 1)  # small does not run beside the spilling model
+
     def test_stop_file_keeps_lanes_from_starting(self):
         cap = parallel.Capacity(memory_gb=10, cores=48, max_lanes=48)
         with tempfile.TemporaryDirectory() as d:

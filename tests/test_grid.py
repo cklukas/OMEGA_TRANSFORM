@@ -237,6 +237,22 @@ gpu_gb = 96
         self.assertIn("2 failed jobs", self.state["unsuitable"]["mac"]["small"])
         self.assertEqual(len([h for h, _ in w.started if h == "mac"]), grid.FAILURES_ALLOWED)
 
+    def test_a_job_that_produces_no_runs_is_not_retried_without_end(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        w.probes["win"] = RuntimeError("off")
+        self.state["models"] = ["small"]
+        for _ in range(grid.FAILURES_ALLOWED):
+            self.dispatcher().tick()
+            job = self.job_of("small")
+            w.checks[job] = {"models": [{"model": "small", "verdict": "ok"}]}
+            w.done_code[job] = "0"
+            w.jobs[job] = "done"
+            self.now += 600
+        self.dispatcher().tick()
+        self.assertIn("no runs", self.state["unsuitable"]["mac"]["small"])
+        self.assertEqual(len([h for h, _ in w.started if h == "mac"]), grid.FAILURES_ALLOWED)
+
     def test_a_host_without_sandbox_is_blocked_not_its_models(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {})
