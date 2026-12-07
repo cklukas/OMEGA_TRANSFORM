@@ -219,6 +219,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 |---|--:|--:|--:|--:|--:|--:|
 | gpt-oss:120b | 65.4 GB | 1 | 4.12896 | ×1.29 | 64 | 12 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 4.11129 | ×1.29 | 87 | 6 |
+| qwen3.5:122b | 81.4 GB | 1 | 4.10291 | ×1.29 | 30 | 7 |
 | granite4.2:30b | 17.7 GB | 1 | 4.05563 | ×1.27 | 97 | 13 |
 | gpt-oss:20b | 13.8 GB | 1 | 4.05121 | ×1.27 | 76 | 10 |
 | devstral-2:123b | 74.9 GB | 2 | 4.00326 ± 0.15701 | ×1.26 ± 0.05 | 20 | 3.5 |
@@ -228,3 +229,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 3.57134 | ×1.12 | 13 | 2 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 3.18905 | ×1.00 | - | 0 |
+| qwen3.5:latest | 6.6 GB | 1 | 3.18905 | ×1.00 | - | 0 |

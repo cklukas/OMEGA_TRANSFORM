@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-6 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+7 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,6 +13,7 @@
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | gpt-oss:120b | 65.4 GB | **1.17391** | ×1.17 | 110 | 70% | 94 | 109k | answer budget |
+| devstral-2:123b | 74.9 GB | **1.16702** | ×1.17 | 36 | 81% | 36 | 40k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **1.14888** | ×1.15 | 52 | 65% | 26 | 98k | no progress |
 | granite4.2:30b | 17.7 GB | **1.0915** | ×1.09 | 55 | 49% | 24 | 189k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.05687** | ×1.06 | 74 | 46% | 39 | 126k | no progress |
@@ -23,26 +24,26 @@
 ---
 config:
   xyChart:
-    height: 286
+    height: 312
 ---
 xychart-beta horizontal
     title "tsp_heuristic: best score"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b"]
     y-axis "score" 0 --> 1.291
-    bar [1.174, 1.149, 1.092, 1.057, 1.026, 1.006]
+    bar [1.174, 1.167, 1.149, 1.092, 1.057, 1.026, 1.006]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 286
+    height: 312
 ---
 xychart-beta horizontal
     title "tsp_heuristic: valid answers (%)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b"]
-    y-axis "% of answers" 0 --> 77
-    bar [70, 65.38, 49.09, 45.95, 18.75, 32.14]
+    x-axis ["gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b"]
+    y-axis "% of answers" 0 --> 88.61
+    bar [70, 80.56, 65.38, 49.09, 45.95, 18.75, 32.14]
 ```
 
 ## Best score as the requests went by
@@ -52,6 +53,7 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | gpt-oss:120b | 1.1471 | 1.15214 | 1.16316 | 1.17391 |
+| devstral-2:123b | 1.16142 | 1.16702 | 1.16702 | 1.16702 |
 | qwen3-coder-next:latest | 1.13145 | 1.14888 | 1.14888 | 1.14888 |
 | granite4.2:30b | 1.0915 | 1.0915 | 1.0915 | 1.0915 |
 | richardyoung/frognano-4b-2609:latest | 1 | 1.05687 | 1.05687 | 1.05687 |
@@ -63,6 +65,7 @@ The best score after this many model requests (fix-ups included).
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
 | gpt-oss:120b | 6 | 11 | 14 | 2 | 77 | 0 |
+| devstral-2:123b | 1 | 0 | 6 | 0 | 29 | 0 |
 | qwen3-coder-next:latest | 1 | 3 | 14 | 0 | 34 | 0 |
 | granite4.2:30b | 3 | 14 | 6 | 5 | 27 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 7 | 26 | 6 | 34 | 1 |
@@ -72,6 +75,7 @@ The best score after this many model requests (fix-ups included).
 ## Best idea per model
 
 - **gpt-oss:120b**: tuned K_NEIGH=21, TIME_FRACTION=0.85, DB_TIME_FRACTION=0.1, START_ATTEMPTS=2 on top of: add a lightweight double‑bridge perturbation loop after the main 2‑opt phase to escape …
+- **devstral-2:123b**: tuned OR_OPT_SIZE=1 on top of: Tune the `OR_OPT_SIZE` parameter to a wider range of values (1, 2, 3) to find the optimal segment size for Or-opt moves, as this can help escape …
 - **qwen3-coder-next:latest**: Fix the `TypeError` by ensuring the tour list remains a list of city indices (not integers) throughout the Lin-Kernighan loop and double-bridge kick, and properly handle the …
 - **granite4.2:30b**: tuned CELL_SIZE=0.12, NEIGHBOR_RADIUS=2, MARGIN_TIME=0.1 on top of: Replace the plain nearest-neighbor construction starting at city 0 with a smarter initial tour by choosing the …
 - **richardyoung/frognano-4b-2609:latest**: Switch from full precomputed distance matrix to a hybrid approach: initialize with a simple linear scan (fast enough for small n, negligible for large n due to vectorization in …

@@ -1,0 +1,546 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T10:23:11",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 34.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.3831466139471478,
+ "improvement": 1.599317793733611,
+ "llm_calls": 117,
+ "mean_llm_seconds": 15.0,
+ "attempts": 117,
+ "ok": 75,
+ "statuses": {
+  "ok": 75,
+  "invalid": 21,
+  "edit_error": 13,
+  "duplicate": 7,
+  "timeout": 1
+ },
+ "sweeps": 51,
+ "sweep_variants": 710,
+ "improvements": 10,
+ "minutes_to_best": 19.73,
+ "answers_to_best": 80,
+ "fix_retries": 17,
+ "best_idea": "tuned INIT_PERTURB=0.03, ANNEAL_TEMP=0.15, ANNEAL_DECAY=0.9995, PERTURB_MAGNITUDE=0.1 on top of: Replace the single-run simulated annealing with a multi-start strategy that runs 20 independent optimiz",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   1.94,
+   1.640270884423973,
+   8
+  ],
+  [
+   3.52,
+   1.6780734809888131,
+   14
+  ],
+  [
+   4.35,
+   1.686044321634689,
+   17
+  ],
+  [
+   4.85,
+   1.9602049768216656,
+   20
+  ],
+  [
+   5.91,
+   2.0168934043041062,
+   25
+  ],
+  [
+   9.15,
+   2.162105517467158,
+   39
+  ],
+  [
+   9.15,
+   2.262630779556026,
+   39
+  ],
+  [
+   13.74,
+   2.2786286760982457,
+   54
+  ],
+  [
+   15.56,
+   2.31152254628028,
+   62
+  ],
+  [
+   19.73,
+   2.3831466139471478,
+   80
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 7.37,
+   "score": 1.8844887230983514,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the naive grid initialization with a deterministic multi-scale ring layout (1 center, 6 first ring, 12 second ring, 4 corners, 3 edges) and add a gradient-based optimization loop to jointly refine centers and radii, as this topology is known to yield significantly higher density than uniform grids."
+  },
+  {
+   "minutes": 7.37,
+   "score": 1.981858246452597,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned INIT_R1=0.23, INIT_R2=0.44, CORNER_OFFSET=0.08, EDGE_OFFSET_3=0.1 on top of: Replace the naive grid initialization with a deterministic multi-scale ring layout (1 center, 6 first ring, 12 second ring, 4 corners, 3 edges) and add a gradient-based optimization loop to jointly refine centers and"
+  },
+  {
+   "minutes": 8.4,
+   "score": 1.981858246452597,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Introduce a new hyperparameter `R2_PHASE` to allow rotating the second ring of 12 circles, breaking the symmetry that may cause suboptimal packing with the edge fillers and first ring, and sweep this angle to find the optimal configuration."
+  },
+  {
+   "minutes": 15.89,
+   "score": 2.2115415866142802,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Integrate Simulated Annealing with temperature decay and random perturbations to escape the local minimum at ~2.02, leveraging the proven strategy from previous successful branches."
+  },
+  {
+   "minutes": 15.89,
+   "score": 2.282313598949497,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned ANNEAL_TEMP=0.1, ANNEAL_DECAY=0.9995, PERTURB_PROB=0.01, PERTURB_MAGNITUDE=0.08 on top of: Integrate Simulated Annealing with temperature decay and random perturbations to escape the local minimum at ~2.02, leveraging the proven strategy from previous successful branches."
+  },
+  {
+   "minutes": 16.87,
+   "score": 2.2600508883924273,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of optimization iterations from 4000 to 9000 to allow the simulated annealing process more time to escape local minima and refine the circle positions towards the global optimum."
+  },
+  {
+   "minutes": 19.73,
+   "score": 2.281097743624072,
+   "model": "qwen3.5:122b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the single-run simulated annealing with a multi-start strategy that runs 20 independent optimization processes with different random seeds to escape local minima and find a better global configuration."
+  },
+  {
+   "minutes": 19.73,
+   "score": 2.3831466139471478,
+   "model": "qwen3.5:122b",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned INIT_PERTURB=0.03, ANNEAL_TEMP=0.15, ANNEAL_DECAY=0.9995, PERTURB_MAGNITUDE=0.1 on top of: Replace the single-run simulated annealing with a multi-start strategy that runs 20 independent optimization processes with different random seeds to escape local minima and find a better global configur"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,28 +7,203 @@\n import math\n \n # OMEGA-BLOCK-START\n+# Hyperparameters for initialization and optimization\n+INIT_R1 = 0.23\n+INIT_R2 = 0.44\n+CORNER_OFFSET = 0.08\n+EDGE_OFFSET_1 = 0.5\n+EDGE_OFFSET_2 = 0.5\n+EDGE_OFFSET_3 = 0.1\n+R2_PHASE = 0.0\n+OPT_ITERS = 9000\n+OPT_LR_C = 0.01\n+OPT_LR_R = 0.02\n+W_OVER = 150.0\n+W_BOUND = 70.0\n+\n+# Multi-start parameters\n+MULTI_START_COUNT = 20\n+INIT_PERTURB = 0.03\n+\n+# Simulated annealing parameters for exploration\n+import random\n+ANNEAL_TEMP = 0.15\n+ANNEAL_DECAY = 0.9995\n+PERTURB_PROB = 0.02\n+PERTURB_MAGNITUDE = 0.1\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    global_best_sum = -1.0\n+    global_best = None\n+    \n+    # Multi-start optimization: try multiple random seeds\n+    for start_seed in range(MULTI_START_COUNT):\n+        random.seed(42 + start_seed)\n+        \n+        # Step 1: Initialize with a structured ring layout\n+        centers, radii = heuristic_init(n)\n+        \n+        # Add random perturbation to break symmetry\n+        for i in range(n):\n+            dx = random.gauss(0, INIT_PERTURB)\n+            dy = random.gauss(0, INIT_PERTURB)\n+            centers[i] = (max(0.02, min(0.98, centers[i][0] + dx)),\n+                         max(0.02, min(0.98, centers[i][1] + dy)))\n+        radii = max_radii(centers)\n+        \n+        best_sum = sum(radii)\n+        best_c = [list(c) for c in centers]\n+        best_r = radii[:]\n+        \n+        # Step 2: Gradient-based optimization with Simulated Annealing\n+        temp = ANNEAL_TEMP\n+        for _ in range(OPT_ITERS):\n+            # Simulated annealing: decay temperature and apply random perturbations\n+            temp *= ANNEAL_DECAY\n+            for i in range(n):\n+                if random.random() < PERTURB_PROB:\n+                    dx = random.gauss(0, temp * PERTURB_MAGNITUDE)\n+                    dy = random.gauss(0, temp * PERTURB_MAGNITUDE)\n+                    best_c[i][0] = max(0.01, min(0.99, best_c[i][0] + dx))\n+                    best_c[i][1] = max(0.01, min(0.99, best_c[i][1] + dy))\n+            \n+            grad_c = [[0.0, 0.0] for _ in range(n)]\n+            grad_r = [0.0] * n\n+            \n+            # Compute gradients from overlap penalties\n+            for i in range(n):\n+                for j in range(i + 1, n):\n+                    dx = best_c[i][0] - best_c[j][0]\n+                    dy = best_c[i][1] - best_c[j][1]\n+                    d2 = dx*dx + dy*dy\n+                    if d2 < 1e-12: d2 = 1e-12\n+                    d = math.sqrt(d2)\n+                    overlap = (best_r[i] + best_r[j]) - d\n+                    if overlap > 1e-9:\n+                        force = W_OVER * overlap\n+                        grad_r[i] -= force\n+                        grad_r[j] -= force\n+                        grad_c[i][0] += force * dx / d\n+                        grad_c[i][1] += force * dy / d\n+                        grad_c[j][0] -= force * dx / d\n+                        grad_c[j][1] -= force * dy / d\n+            \n+            # Compute gradients from boundary penalties and objective (sum of radii)\n+            for i in range(n):\n+                x, y, r = best_c[i][0], best_c[i][1], best_r[i]\n+                \n+                # Left/Right walls\n+                if x - r < 0:\n+                    p = W_BOUND * (r - x)\n+                    grad_r[i] -= p\n+                    grad_c[i][0] += p\n+                if x + r > 1:\n+                    p = W_BOUND * (x + r - 1)\n+                    grad_r[i] -= p\n+                    grad_c[i][0] -= p\n+                \n+                # Bottom/Top walls\n+                if y - r < 0:\n+                    p = W_BOUND * (r - y)\n+                    grad_r[i] -= p\n+                    grad_c[i][1] += p\n+                if y + r > 1:\n+                    p = W_BOUND * (y + r - 1)\n+                    grad_r[i] -= p\n+                    grad_c[i][1] -= p\n+                \n+                # Objective gradient: maximize sum of radii -> +1 for each radius\n+                grad_r[i] += 1.0\n+            \n+            # Update centers and radii\n+            for i in range(n):\n+                # Update centers with projection to keep them somewhat inside\n+                nx = best_c[i][0] + OPT_LR_C * grad_c[i][0]\n+                ny = best_c[i][1] + OPT_LR_C * grad_c[i][1]\n+                best_c[i][0] = max(0.0, min(1.0, nx))\n+                best_c[i][1] = max(0.0, min(1.0, ny))\n+                \n+                # Update radii\n+                nr = best_r[i] + OPT_LR_R * grad_r[i]\n+                best_r[i] = max(1e-4, nr)\n+            \n+            # Re-project radii to be strictly feasible given new centers\n+            new_radii = max_radii(tuple(tuple(c) for c in best_c))\n+            \n+            curr_sum = sum(new_radii)\n+            if curr_sum > best_sum:\n+                best_sum = curr_sum\n+                best_r = new_radii[:]\n+            else:\n+                # Even if sum didn't improve, we must maintain feasibility for next iter\n+                best_r = new_radii[:]\n+        \n+        # Track global best across all starts\n+        if best_sum > global_best_sum:\n+            global_best_sum = best_sum\n+            global_best = [(x, y, r) for (x, y), r in zip(best_c, best_r)]\n+    \n+    return global_best\n+\n+\n+def heuristic_init(n):\n+    \"\"\"Initialize centers with a structured ring layout: 1 center, 6 first ring, 12 second ring, 4 corners, 3 edges.\"\"\"\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    \n+    # 1. Center circle\n+    centers.append((0.5, 0.5))\n+    \n+    # 2. First ring (6 circles) - hexagonal spacing\n+    for k in range(6):\n+        angle = k * math.pi / 3\n+        cx = 0.5 + INIT_R1 * math.cos(angle)\n+        cy = 0.5 + INIT_R1 * math.sin(angle)\n+        centers.append((cx, cy))\n+    \n+    # 3. Second ring (12 circles) with phase shift\n+    for k in range(12):\n+        angle = k * math.pi / 6 + R2_PHASE\n+        cx = 0.5 + INIT_R2 * math.cos(angle)\n+        cy = 0.5 + INIT_R2 * math.sin(angle)\n+        centers.append((cx, cy))\n+    \n+    # 4. Corners (4 circles)\n+    corners = [\n+        (CORNER_OFFSET, CORNER_OFFSET),\n+        (1 - CORNER_OFFSET, CORNER_OFFSET),\n+        (CORNER_OFFSET, 1 - CORNER_OFFSET),\n+        (1 - CORNER_OFFSET, 1 - CORNER_OFFSET)\n+    ]\n+    centers.extend(corners)\n+    \n+    # 5. Edge fillers (3 circles) - total 1+6+12+4+3 = 26\n+    edges = [\n+        (0.5, EDGE_OFFSET_1),\n+        (0.5, 1 - EDGE_OFFSET_2),\n+        (EDGE_OFFSET_3, 0.5)\n+    ]\n+    centers.extend(edges)\n+    \n+    return centers, max_radii(centers)\n \n \n def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n+    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs iteratively.\"\"\"\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    changed = True\n+    while changed:\n+        changed = False\n+        for a in range(len(centers)):\n+            for b in range(a + 1, len(centers)):\n+                dx = centers[a][0] - centers[b][0]\n+                dy = centers[a][1] - centers[b][1]\n+                d = math.sqrt(dx*dx + dy*dy)\n+                if radii[a] + radii[b] > d + 1e-12:\n+                    s = d / (radii[a] + radii[b])\n+                    radii[a] *= s\n+                    radii[b] *= s\n+                    changed = True\n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.451872,
+    0.517296,
+    0.007664
+   ],
+   [
+    0.799588,
+    0.454468,
+    0.041654
+   ],
+   [
+    0.54787,
+    0.748468,
+    0.070861
+   ],
+   [
+    0.382925,
+    0.774635,
+    0.056011
+   ],
+   [
+    0.292686,
+    0.656013,
+    0.093023
+   ],
+   [
+    0.5602,
+    0.255013,
+    0.134199
+   ],
+   [
+    0.751548,
+    0.315424,
+    0.066352
+   ],
+   [
+    0.919356,
+    0.428925,
+    0.080644
+   ],
+   [
+    0.857692,
+    0.672003,
+    0.142308
+   ],
+   [
+    0.691215,
+    0.878438,
+    0.121562
+   ],
+   [
+    0.472273,
+    0.901468,
+    0.098532
+   ],
+   [
+    0.269695,
+    0.896082,
+    0.103918
+   ],
+   [
+    0.102421,
+    0.774652,
+    0.102421
+   ],
+   [
+    0.044759,
+    0.416556,
+    0.044746
+   ],
+   [
+    0.114515,
+    0.273003,
+    0.114515
+   ],
+   [
+    0.320818,
+    0.133554,
+    0.133554
+   ],
+   [
+    0.537965,
+    0.06096,
+    0.06096
+   ],
+   [
+    0.744526,
+    0.104017,
+    0.103997
+   ],
+   [
+    0.89984,
+    0.238709,
+    0.10016
+   ],
+   [
+    0.095348,
+    0.079403,
+    0.079403
+   ],
+   [
+    0.926171,
+    0.070262,
+    0.070262
+   ],
+   [
+    0.097325,
+    0.938684,
+    0.061316
+   ],
+   [
+    0.905668,
+    0.905212,
+    0.094332
+   ],
+   [
+    0.610365,
+    0.531082,
+    0.141759
+   ],
+   [
+    0.332259,
+    0.41937,
+    0.146818
+   ],
+   [
+    0.112207,
+    0.558243,
+    0.112176
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 14.5,
+ "p90_call_seconds": 27.3,
+ "prompt_tokens_per_s": 4323.9,
+ "gen_tokens_per_s": 145.3,
+ "mean_prompt_tokens": 9700,
+ "mean_gen_tokens": 1845,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 215890,
+ "cost_usd": 0,
+ "think_calls": 25,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 8.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 9.15,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 12.9,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.74,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.74,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 18.85,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.73,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 23.53,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.58,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 29.74,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

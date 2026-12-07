@@ -4,7 +4,7 @@
 
 # log_compressor
 
-11 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+12 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -20,6 +20,7 @@
 | llama4:scout | 67.4 GB | 1 | **26.8544** | ×2.38 | 45 | 44% | 16 | 36k | no progress |
 | granite4.2:30b | 17.7 GB | 1 | **26.8544** | ×2.38 | 62 | 48% | 52 | 333k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **26.8544** | ×2.38 | 54 | 61% | 26 | 114k | no progress |
+| qwen3.5:latest | 6.6 GB | 1 | **26.8544** | ×2.38 | 84 | 49% | 49 | 114k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **17.6320** | ×1.56 | 54 | 37% | 19 | 64k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **17.6320** | ×1.56 | 46 | 7% | 18 | 67k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **11.2861** | ×1.00 | 28 | 0% | - | 18k | no progress |
@@ -28,28 +29,28 @@
 ---
 config:
   xyChart:
-    height: 416
+    height: 442
 ---
 xychart-beta horizontal
     title "log_compressor: best score (mean ± sd)"
-    x-axis ["gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
+    x-axis ["gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
     y-axis "score" 0 --> 34.06
-    bar [29.02, 28.56, 28.02, 26.98, 26.85, 26.85, 26.85, 26.85, 17.63, 17.63, 11.29]
-    error [, 2.409, , , , , , , , , ]
+    bar [29.02, 28.56, 28.02, 26.98, 26.85, 26.85, 26.85, 26.85, 26.85, 17.63, 17.63, 11.29]
+    error [, 2.409, , , , , , , , , , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 442
 ---
 xychart-beta horizontal
     title "log_compressor: valid answers (%)"
-    x-axis ["gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
+    x-axis ["gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
     y-axis "% of answers" 0 --> 71.84
-    bar [57.39, 28.1, 43.06, 65.31, 25.29, 44.44, 48.39, 61.11, 37.04, 6.522, 0]
-    error [, 14.81, , , , , , , , , ]
+    bar [57.39, 28.1, 43.06, 65.31, 25.29, 44.44, 48.39, 61.11, 48.81, 37.04, 6.522, 0]
+    error [, 14.81, , , , , , , , , , ]
 ```
 
 ## Best score as the requests went by
@@ -66,6 +67,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
 | granite4.2:30b | 17.6320 | 26.8528 | 26.8544 | 26.8544 |
 | qwen3-coder-next:latest | 21.4570 | 26.8544 | 26.8544 | 26.8544 |
+| qwen3.5:latest | 19.6626 | 26.8544 | 26.8544 | 26.8544 |
 | richardyoung/frognano-4b-2609:latest | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | llm-jp-4-8b-omega:q4_k_m | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | qwen2.5-coder:7b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
@@ -84,6 +86,7 @@ Mean per completed run.
 | llama4:scout | 0 | 12 | 12 | 1 | 20 | 0 | 0 |
 | granite4.2:30b | 5 | 6 | 19 | 2 | 30 | 0 | 0 |
 | qwen3-coder-next:latest | 5 | 6 | 9 | 1 | 33 | 0 | 0 |
+| qwen3.5:latest | 0 | 18 | 21 | 4 | 41 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 17 | 9 | 20 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 20 | 23 | 0 | 3 | 0 | 0 |
 | qwen2.5-coder:7b | 10 | 0 | 18 | 0 | 0 | 0 | 0 |
@@ -98,6 +101,7 @@ Mean per completed run.
 - **llama4:scout**: Replace `lzma.PRESET_EXTREME` compression with `bz2` compression to potentially improve the compression ratio.
 - **granite4.2:30b**: Remove the invalid preset=9 argument from bz2.compress to fix the TypeError and allow processing of empty input, while keeping bz2 compression for better ratio.
 - **qwen3-coder-next:latest**: Use zstd compression via the standard library's fallback to `bz2` with high compression level, which has shown superior ratio (26.8544) on this data, beating lzma; implement a …
+- **qwen3.5:latest**: Switch from `lzma` to `bz2` level 9 since the benchmark shows bz2 achieves ~26.85 ratio vs lzma's ~21.45 on this dataset, directly leveraging BZ2's superior performance on …
 - **richardyoung/frognano-4b-2609:latest**: Switch from zlib to raw LZMA with proper filters and preset tuning, add robust round-trip verification with fallback for any input, and fix the missing lzma import that caused all …
 - **llm-jp-4-8b-omega:q4_k_m**: Define `COMPRESSION_LEVEL` locally (e.g., set to 9) so that the function can use it without raising NameError. This restores basic zlib compression while preserving the intended …
 - **qwen2.5-coder:7b**: initial program

@@ -268,6 +268,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
 | gpt-oss:120b | 65.4 GB | 1.17391 | ×1.17 | 94 | 10 |
+| devstral-2:123b | 74.9 GB | 1.16702 | ×1.17 | 36 | 4 |
 | qwen3-coder-next:latest | 51.7 GB | 1.14888 | ×1.15 | 26 | 4 |
 | granite4.2:30b | 17.7 GB | 1.0915 | ×1.09 | 24 | 5 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.05687 | ×1.06 | 39 | 2 |

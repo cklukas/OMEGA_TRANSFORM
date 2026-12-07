@@ -371,6 +371,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | llama4:scout | 67.4 GB | 1 | 26.8544 | ×2.38 | 16 | 3 |
 | granite4.2:30b | 17.7 GB | 1 | 26.8544 | ×2.38 | 52 | 4 |
 | qwen3-coder-next:latest | 51.7 GB | 1 | 26.8544 | ×2.38 | 26 | 2 |
+| qwen3.5:latest | 6.6 GB | 1 | 26.8544 | ×2.38 | 49 | 4 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 17.6320 | ×1.56 | 19 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 17.6320 | ×1.56 | 18 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 11.2861 | ×1.00 | - | 0 |

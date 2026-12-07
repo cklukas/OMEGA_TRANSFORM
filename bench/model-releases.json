@@ -284,7 +284,8 @@
    "repo": "Qwen/Qwen3.5-122B-A10B",
    "found_by": "Hugging Face search",
    "released": "2026-02-24",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 125.1
   },
   "qwen3.5:27b": {
    "repo": "Qwen/Qwen3.5-27B",

@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-12 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+13 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,6 +13,7 @@
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **0.97624** | ×1.23 | 72 | 68% | 65 | 378k | no progress |
+| qwen3.5:122b | 81.4 GB | 1 | **0.96236** | ×1.21 | 101 | 67% | 68 | 250k | no progress |
 | llama4:scout | 67.4 GB | 1 | **0.95635** | ×1.20 | 48 | 33% | 46 | 35k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **0.95545** ± 0.0059 | ×1.20 ± 0.01 | 44 | 59% | 21 | 30k | no progress 2 |
 | gpt-oss:20b | 13.8 GB | 1 | **0.95304** | ×1.20 | 55 | 62% | 20 | 73k | no progress |
@@ -29,28 +30,28 @@
 ---
 config:
   xyChart:
-    height: 442
+    height: 468
 ---
 xychart-beta horizontal
     title "bin_packing_1d: best score (mean ± sd)"
-    x-axis ["gemma4:26b-a4b-it-qat", "llama4:scout", "devstral-2:123b", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
+    x-axis ["gemma4:26b-a4b-it-qat", "qwen3.5:122b", "llama4:scout", "devstral-2:123b", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 1.074
-    bar [0.9762, 0.9564, 0.9555, 0.953, 0.953, 0.952, 0.9513, 0.9513, 0.9513, 0.9513, 0.9232, 0.7943]
-    error [, , 0.005901, , , , , , , , , ]
+    bar [0.9762, 0.9624, 0.9564, 0.9555, 0.953, 0.953, 0.952, 0.9513, 0.9513, 0.9513, 0.9513, 0.9232, 0.7943]
+    error [, , , 0.005901, , , , , , , , , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 442
+    height: 468
 ---
 xychart-beta horizontal
     title "bin_packing_1d: valid answers (%)"
-    x-axis ["gemma4:26b-a4b-it-qat", "llama4:scout", "devstral-2:123b", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
+    x-axis ["gemma4:26b-a4b-it-qat", "qwen3.5:122b", "llama4:scout", "devstral-2:123b", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 98.54
-    bar [68.06, 33.33, 59.09, 61.82, 89.58, 68.57, 75, 50, 44.83, 54.35, 8, 0]
-    error [, , 8.128, , , , , , , , , ]
+    bar [68.06, 67.33, 33.33, 59.09, 61.82, 89.58, 68.57, 75, 50, 44.83, 54.35, 8, 0]
+    error [, , , 8.128, , , , , , , , , ]
 ```
 
 ## Best score as the requests went by
@@ -60,6 +61,7 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | gemma4:26b-a4b-it-qat | 0.95304 | 0.97513 | 0.97624 | 0.97624 |
+| qwen3.5:122b | 0.95128 | 0.96113 | 0.96236 | 0.96236 |
 | llama4:scout | 0.95562 | 0.95635 | 0.95635 | 0.95635 |
 | devstral-2:123b | 0.95397 | 0.95545 | 0.95545 | 0.95545 |
 | gpt-oss:20b | 0.95304 | 0.95304 | 0.95304 | 0.95304 |
@@ -79,6 +81,7 @@ Mean per completed run.
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
 | gemma4:26b-a4b-it-qat | 1 | 13 | 5 | 4 | 49 | 0 |
+| qwen3.5:122b | 4 | 5 | 22 | 2 | 68 | 0 |
 | llama4:scout | 1 | 15 | 15 | 1 | 16 | 0 |
 | devstral-2:123b | 3 | 0.5 | 10 | 4.5 | 26 | 0 |
 | gpt-oss:20b | 3 | 12 | 6 | 0 | 34 | 0 |
@@ -94,6 +97,7 @@ Mean per completed run.
 ## Best idea per model
 
 - **gemma4:26b-a4b-it-qat**: Implement a "1-for-2" swap strategy to create 1-item bins from 3-item bins, which facilitates emptying bins in the difficult 250-500 size instance.
+- **qwen3.5:122b**: Add a validation step after each local search operation to ensure all items are still present in the solution; if items are missing, revert to the best known valid state before …
 - **llama4:scout**: tuned MIN_BIN_SLACK=0.01, MAX_LOCAL_SEARCH_ITERATIONS=2000 on top of: edit: MIN_BIN_SLACK = 0.1 # threshold for considering a bin "full" / Current method: best-fit decreasing with …
 - **devstral-2:123b**: tuned TIER_THRESHOLD_LARGE=550, TIER_THRESHOLD_MEDIUM=350 on top of: Implement a tiered BFD approach where items are split into large, medium, and small tiers, packed separately …
 - **gpt-oss:20b**: Add a post‑processing local improvement that moves items from lightly loaded bins into fuller ones, reducing the bin count while staying well within the time limit.

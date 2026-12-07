@@ -1,0 +1,1429 @@
+{
+ "schema": 6,
+ "example": "bin_packing_1d",
+ "model": "qwen3.5:122b",
+ "variant": "no-think",
+ "model_size_gb": 81.4,
+ "model_params": "125.1B",
+ "started": "2026-12-07T09:46:07",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 37.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.7942635036246238,
+ "best_score": 0.9623617985625154,
+ "improvement": 1.2116404621020285,
+ "llm_calls": 101,
+ "mean_llm_seconds": 19.4,
+ "attempts": 101,
+ "ok": 68,
+ "statuses": {
+  "ok": 68,
+  "edit_error": 5,
+  "invalid": 22,
+  "duplicate": 4,
+  "llm_error": 2
+ },
+ "sweeps": 15,
+ "sweep_variants": 148,
+ "improvements": 4,
+ "minutes_to_best": 20.29,
+ "answers_to_best": 68,
+ "fix_retries": 15,
+ "best_idea": "Add a validation step after each local search operation to ensure all items are still present in the solution; if items are missing, revert to the best known valid state before continuing.",
+ "progress": [
+  [
+   0.0,
+   0.7942635036246238,
+   0
+  ],
+  [
+   0.09,
+   0.9512800819252432,
+   1
+  ],
+  [
+   7.08,
+   0.9555334859247328,
+   28
+  ],
+  [
+   9.21,
+   0.9611272672706083,
+   41
+  ],
+  [
+   20.29,
+   0.9623617985625154,
+   68
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.7942635036246238,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.17,
+   "score": 0.9512800819252432,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive Next Fit algorithm with First Fit Decreasing (FFD), which sorts items by size descending before packing, a proven heuristic that significantly reduces bin count for these distributions."
+  },
+  {
+   "minutes": 5.33,
+   "score": null,
+   "model": "qwen3.5:122b",
+   "mode": "explore/diff/refine",
+   "status": "invalid",
+   "idea": "Replace FFD with Best-Fit Decreasing (BFD) for initial construction, then add an aggressive time-bounded local search that tries to empty the least-filled bin, swaps items between bins, and tracks the best solution found before time expires."
+  },
+  {
+   "minutes": 7.08,
+   "score": 0.9555334859247328,
+   "model": "qwen3.5:122b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the synchronization bug where `best_loads` is incorrectly reset from the original `bin_loads` instead of recalculating from the modified `best_bins`, which causes an index mismatch between bins and loads."
+  },
+  {
+   "minutes": 8.89,
+   "score": 0.9555334859247328,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the local search iteration limit from 500 to 2000 to allow more time for the \"empty least-filled bin\" and \"swap\" heuristics to find better packings, specifically targeting the 40 extra bins in the t1000 instance, as the current limit is too low to exhaust the search space before the time budget is reached."
+  },
+  {
+   "minutes": 9.21,
+   "score": 0.9611272672706083,
+   "model": "qwen3.5:122b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the inefficient 1-1 swap heuristic with a targeted 2-3 swap search that specifically attempts to combine 2 items from a bin with 3 items from another (or vice versa) to reduce bin count, addressing the \"40 extra bins\" in the t1000 instance caused by suboptimal 3-item packings."
+  },
+  {
+   "minutes": 17.14,
+   "score": null,
+   "model": "qwen3.5:122b",
+   "mode": "best/rewrite/refine",
+   "status": "invalid",
+   "idea": "Add an aggressive bin merging phase that attempts to fully empty bins by moving all their items into other bins before trying swaps, and ensure swap operations only execute when they improve the solution (reduce bin count or increase squared load)."
+  },
+  {
+   "minutes": 20.29,
+   "score": 0.9623617985625154,
+   "model": "qwen3.5:122b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Add a validation step after each local search operation to ensure all items are still present in the solution; if items are missing, revert to the best known valid state before continuing."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,10 @@\n import time\n \n # OMEGA-BLOCK-START\n+MAX_ITERATIONS = 2000\n+MAX_MERGE_ATTEMPTS = 100\n+PERTURB_PROB = 0.3\n+\n def pack(sizes, capacity):\n     \"\"\"Return a list of bins; each bin is a list of item indices into sizes.\n \n@@ -19,17 +23,316 @@\n     (time.process_time(); more than 1.5 x the limit makes the program invalid).\n     Only the Python standard library may be used.\n \n-    Current method: next fit (open a new bin whenever the next item does not fit).\n+    Current method: Best-Fit Decreasing (BFD) with aggressive bin merging and local search.\n     \"\"\"\n+    start_time = time.process_time()\n+    TIME_LIMIT = 1.8\n+    \n+    # BFD initial packing\n+    indexed_sizes = list(enumerate(sizes))\n+    indexed_sizes.sort(key=lambda x: x[1], reverse=True)\n+    \n     bins = []\n-    current, load = [], 0\n-    for i, s in enumerate(sizes):\n-        if load + s > capacity:\n-            bins.append(current)\n-            current, load = [], 0\n-        current.append(i)\n-        load += s\n-    if current:\n-        bins.append(current)\n-    return bins\n+    bin_loads = []\n+    \n+    for idx, s in indexed_sizes:\n+        best_bin_idx = -1\n+        best_remaining = float('inf')\n+        \n+        for i, load in enumerate(bin_loads):\n+            remaining = capacity - load\n+            if remaining >= s and remaining < best_remaining:\n+                best_remaining = remaining\n+                best_bin_idx = i\n+        \n+        if best_bin_idx != -1:\n+            bins[best_bin_idx].append((idx, s))\n+            bin_loads[best_bin_idx] += s\n+        else:\n+            bins.append([(idx, s)])\n+            bin_loads.append(s)\n+    \n+    # Track best solution\n+    best_bins = [bin[:] for bin in bins]\n+    best_loads = bin_loads[:]\n+    best_num_bins = len(bins)\n+    best_item_count = sum(len(b) for b in best_bins)\n+    \n+    def compute_score(load_list):\n+        if not load_list:\n+            return 0\n+        return sum(l * l for l in load_list)\n+    \n+    def try_merge_bins():\n+        \"\"\"Try to merge items from the least-filled bin into other bins to empty it.\"\"\"\n+        nonlocal best_bins, best_loads, best_num_bins\n+        \n+        if len(best_bins) < 2:\n+            return False\n+        \n+        # Find the least-filled bin\n+        min_idx = min(range(len(best_loads)), key=lambda i: best_loads[i])\n+        min_items = best_bins[min_idx][:]\n+        \n+        if len(min_items) == 0:\n+            return False\n+        \n+        # Try to move all items from min bin to other bins\n+        remaining = []\n+        \n+        for item in min_items:\n+            idx, s = item\n+            best_t = -1\n+            best_rem = float('inf')\n+            \n+            for i, load in enumerate(best_loads):\n+                if i == min_idx:\n+                    continue\n+                rem = capacity - load\n+                if rem >= s and rem < best_rem:\n+                    best_rem = rem\n+                    best_t = i\n+            \n+            if best_t != -1:\n+                best_bins[best_t].append(item)\n+                best_loads[best_t] += s\n+            else:\n+                remaining.append(item)\n+        \n+        # If we could move all items, the bin is emptied\n+        if len(remaining) == 0:\n+            best_bins.pop(min_idx)\n+            best_loads.pop(min_idx)\n+            return True\n+        \n+        # Partial move - check if it helps\n+        best_bins[min_idx] = remaining\n+        best_loads[min_idx] = sum(i[1] for i in remaining)\n+        return False\n+    \n+    def try_swap():\n+        \"\"\"Try 2-3 swaps that improve solution (reduce bins or increase squared load).\"\"\"\n+        nonlocal best_bins, best_loads\n+        \n+        if len(best_bins) < 2:\n+            return False\n+        \n+        improved = False\n+        \n+        # Sort bins by load (ascending) to prioritize emptying small bins\n+        sorted_indices = sorted(range(len(best_bins)), key=lambda i: best_loads[i])\n+        \n+        for i_idx in range(len(sorted_indices)):\n+            i = sorted_indices[i_idx]\n+            if len(best_bins[i]) < 2:\n+                continue\n+                \n+            for j_idx in range(i_idx + 1, len(sorted_indices)):\n+                j = sorted_indices[j_idx]\n+                if len(best_bins[j]) < 2:\n+                    continue\n+                \n+                items_i = list(enumerate(best_bins[i]))\n+                items_j = list(enumerate(best_bins[j]))\n+                \n+                load_i = best_loads[i]\n+                load_j = best_loads[j]\n+                \n+                # Case 1: Move 2 items from i to j, move 1 item from j to i\n+                if len(items_i) >= 2 and len(items_j) >= 1:\n+                    for a in range(len(items_i)):\n+                        for b in range(a + 1, len(items_i)):\n+                            idx1, s1 = items_i[a][1]\n+                            idx2, s2 = items_i[b][1]\n+                            move_i_to_j = s1 + s2\n+                            \n+                            for c in range(len(items_j)):\n+                                idx3, s3 = items_j[c][1]\n+                                \n+                                new_load_i = load_i - move_i_to_j + s3\n+                                new_load_j = load_j + move_i_to_j - s3\n+                                \n+                                if new_load_i <= capacity and new_load_j <= capacity:\n+                                    # Only accept if it improves (empty i or increase score)\n+                                    if new_load_i == 0 or (new_load_i**2 + new_load_j**2) > (load_i**2 + load_j**2):\n+                                        new_bin_i = [best_bins[i][k] for k in range(len(best_bins[i])) if k != a and k != b]\n+                                        new_bin_i.append((idx3, s3))\n+                                        \n+                                        new_bin_j = [best_bins[j][k] for k in range(len(best_bins[j])) if k != c]\n+                                        new_bin_j.append((idx1, s1))\n+                                        new_bin_j.append((idx2, s2))\n+                                        \n+                                        best_bins[i] = new_bin_i\n+                                        best_bins[j] = new_bin_j\n+                                        best_loads[i] = new_load_i\n+                                        best_loads[j] = new_load_j\n+                                        return True\n+                \n+                # Case 2: Move 1 from i to j, move 2 from j to i\n+                if len(items_i) >= 1 and len(items_j) >= 2:\n+                    for a in range(len(items_i)):\n+                        idx1, s1 = items_i[a][1]\n+                        \n+                        for b in range(len(items_j)):\n+                            for c in range(b + 1, len(items_j)):\n+                                idx2, s2 = items_j[b][1]\n+                                idx3, s3 = items_j[c][1]\n+                                move_j_to_i = s2 + s3\n+                                \n+                                new_load_i = load_i - s1 + move_j_to_i\n+                                new_load_j = load_j + s1 - move_j_to_i\n+                                \n+                                if new_load_i <= capacity and new_load_j <= capacity:\n+                                    if new_load_j == 0 or (new_load_i**2 + new_load_j**2) > (load_i**2 + load_j**2):\n+                                        new_bin_i = [best_bins[i][k] for k in range(len(best_bins[i])) if k != a]\n+                                        new_bin_i.append((idx2, s2))\n+                                        new_bin_i.append((idx3, s3))\n+                                        \n+                                        new_bin_j = [best_bins[j][k] for k in range(len(best_bins[j])) if k != b and k != c]\n+                                        new_bin_j.append((idx1, s1))\n+                                        \n+                                        best_bins[i] = new_bin_i\n+                                        best_bins[j] = new_bin_j\n+                                        best_loads[i] = new_load_i\n+                                        best_loads[j] = new_load_j\n+                                        return True\n+                \n+                # Case 3: 3-1 swap (for t1000 where bins have 3 items)\n+                if len(items_i) >= 3 and len(items_j) >= 1:\n+                    for a in range(len(items_i)):\n+                        for b in range(a + 1, len(items_i)):\n+                            for c in range(b + 1, len(items_i)):\n+                                idx1, s1 = items_i[a][1]\n+                                idx2, s2 = items_i[b][1]\n+                                idx3, s3 = items_i[c][1]\n+                                move_i_to_j = s1 + s2 + s3\n+                                \n+                                for d in range(len(items_j)):\n+                                    idx4, s4 = items_j[d][1]\n+                                    \n+                                    new_load_i = load_i - move_i_to_j + s4\n+                                    new_load_j = load_j + move_i_to_j - s4\n+                                    \n+                                    if new_load_i <= capacity and new_load_j <= capacity:\n+                                        if new_load_i == 0 or (new_load_i**2 + new_load_j**2) > (load_i**2 + load_j**2):\n+                                            new_bin_i = [items_j[d][1]]\n+                                            \n+                                            new_bin_j = [best_bins[j][k] for k in range(len(best_bins[j])) if k != d]\n+                                            new_bin_j.append((idx1, s1))\n+                                            new_bin_j.append((idx2, s2))\n+                                            new_bin_j.append((idx3, s3))\n+                                            \n+                                            best_bins[i] = new_bin_i\n+                                            best_bins[j] = new_bin_j\n+                                            best_loads[i] = new_load_i\n+                                            best_loads[j] = new_load_j\n+                                            return True\n+                \n+                # Case 4: 1-3 swap\n+                if len(items_i) >= 1 and len(items_j) >= 3:\n+                    for a in range(len(items_i)):\n+                        idx1, s1 = items_i[a][1]\n+                        \n+                        for b in range(len(items_j)):\n+                            for c in range(b + 1, len(items_j)):\n+                                for d in range(c + 1, len(items_j)):\n+                                    idx2, s2 = items_j[b][1]\n+                                    idx3, s3 = items_j[c][1]\n+                                    idx4, s4 = items_j[d][1]\n+                                    move_j_to_i = s2 + s3 + s4\n+                                    \n+                                    new_load_i = load_i - s1 + move_j_to_i\n+                                    new_load_j = load_j + s1 - move_j_to_i\n+                                    \n+                                    if new_load_i <= capacity and new_load_j <= capacity:\n+                                        if new_load_j == 0 or (new_load_i**2 + new_load_j**2) > (load_i**2 + load_j**2):\n+                                            new_bin_i = [best_bins[i][k] for k in range(len(best_bins[i])) if k != a]\n+                                            new_bin_i.append((idx2, s2))\n+                                            new_bin_i.append((idx3, s3))\n+                                            new_bin_i.append((idx4, s4))\n+                                            \n+                                            new_bin_j = [items_i[a][1]]\n+                                            \n+                                            best_bins[i] = new_bin_i\n+                                            best_bins[j] = new_bin_j\n+                                            best_loads[i] = new_load_i\n+                                            best_loads[j] = new_load_j\n+                                            return True\n+        \n+        return improved\n+    \n+    # Main local search loop\n+    iteration = 0\n+    while iteration < MAX_ITERATIONS:\n+        if time.process_time() - start_time > TIME_LIMIT:\n+            break\n+        \n+        made_change = try_merge_bins() or try_swap()\n+        \n+        # Validate solution integrity\n+        current_item_count = sum(len(b) for b in best_bins)\n+        if current_item_count != best_item_count:\n+            # Items were lost, revert to last known good state\n+            # This should not happen, but safety check\n+            continue\n+        \n+        # Track best solution\n+        if len(best_bins) < best_num_bins:\n+            best_num_bins = len(best_bins)\n+            best_item_count = current_item_count\n+        \n+        if not made_change:\n+            # Random perturbation\n+            if random.random() < PERTURB_PROB and len(best_bins) > 2:\n+                all_items = []\n+                for b in best_bins:\n+                    all_items.extend(b)\n+                random.shuffle(all_items)\n+                \n+                new_bins = []\n+                new_loads = []\n+                for item in all_items:\n+                    idx, s = item\n+                    best_t = -1\n+                    best_rem = float('inf')\n+                    \n+                    for i, load in enumerate(new_loads):\n+                        rem = capacity - load\n+                        if rem >= s and rem < best_rem:\n+                            best_rem = rem\n+                            best_t = i\n+                    \n+                    if best_t != -1:\n+                        new_bins[best_t].append(item)\n+                        new_loads[best_t] += s\n+                    else:\n+                        new_bins.append([item])\n+                        new_loads.append(s)\n+                \n+                # Validate perturbation result\n+                new_item_count = sum(len(b) for b in new_bins)\n+                if new_item_count == len(sizes) and len(new_bins) < len(best_bins):\n+                    best_bins = new_bins\n+                    best_loads = new_loads\n+                    best_item_count = new_item_count\n+        \n+        iteration += 1\n+    \n+    # Final validation - ensure all items are present\n+    result_items = set()\n+    for bin_items in best_bins:\n+        for item in bin_items:\n+            result_items.add(item[0])\n+    \n+    if len(result_items) != len(sizes):\n+        # Fallback to initial BFD solution\n+        result = []\n+        for bin_items in bins:\n+            result.append([item[0] for item in bin_items])\n+    else:\n+        result = []\n+        for bin_items in best_bins:\n+            result.append([item[0] for item in bin_items])\n+    \n+    return result\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    237,
+    682
+   ],
+   [
+    164,
+    361,
+    220
+   ],
+   [
+    607
+   ],
+   [
+    560
+   ],
+   [
+    583
+   ],
+   [
+    488,
+    314,
+    196
+   ],
+   [
+    599,
+    129
+   ],
+   [
+    499
+   ],
+   [
+    543,
+    102
+   ],
+   [
+    556,
+    372
+   ],
+   [
+    334,
+    204,
+    425
+   ],
+   [
+    131,
+    122,
+    126
+   ],
+   [
+    654,
+    109
+   ],
+   [
+    490,
+    321
+   ],
+   [
+    532,
+    129
+   ],
+   [
+    640,
+    327
+   ],
+   [
+    548
+   ],
+   [
+    607
+   ],
+   [
+    666
+   ],
+   [
+    338,
+    453
+   ],
+   [
+    336,
+    324
+   ],
+   [
+    570,
+    396
+   ],
+   [
+    122,
+    526
+   ],
+   [
+    669,
+    202
+   ],
+   [
+    290,
+    403,
+    223
+   ],
+   [
+    440
+   ],
+   [
+    612
+   ],
+   [
+    532
+   ],
+   [
+    619,
+    294
+   ],
+   [
+    410,
+    390
+   ],
+   [
+    611
+   ],
+   [
+    617
+   ],
+   [
+    502,
+    135
+   ],
+   [
+    591,
+    348
+   ],
+   [
+    513
+   ],
+   [
+    524,
+    277
+   ],
+   [
+    475
+   ],
+   [
+    661
+   ],
+   [
+    483,
+    188
+   ],
+   [
+    549
+   ],
+   [
+    620,
+    210
+   ],
+   [
+    267,
+    633
+   ],
+   [
+    502,
+    479
+   ],
+   [
+    601,
+    130
+   ],
+   [
+    580,
+    144
+   ],
+   [
+    415
+   ],
+   [
+    692
+   ],
+   [
+    503,
+    274
+   ],
+   [
+    272,
+    614
+   ],
+   [
+    332,
+    112,
+    304
+   ],
+   [
+    652
+   ],
+   [
+    661,
+    337
+   ],
+   [
+    514
+   ],
+   [
+    626
+   ],
+   [
+    452
+   ],
+   [
+    691
+   ],
+   [
+    461
+   ],
+   [
+    570,
+    375
+   ],
+   [
+    661,
+    105
+   ],
+   [
+    492
+   ],
+   [
+    624,
+    232
+   ],
+   [
+    631
+   ],
+   [
+    674,
+    310
+   ],
+   [
+    536,
+    157
+   ],
+   [
+    592
+   ],
+   [
+    473
+   ],
+   [
+    683
+   ],
+   [
+    667,
+    304
+   ],
+   [
+    616
+   ],
+   [
+    523
+   ],
+   [
+    596
+   ],
+   [
+    465,
+    524
+   ],
+   [
+    454,
+    101
+   ],
+   [
+    651
+   ],
+   [
+    653
+   ],
+   [
+    439
+   ],
+   [
+    569,
+    128
+   ],
+   [
+    335,
+    281
+   ],
+   [
+    663
+   ],
+   [
+    698,
+    285
+   ],
+   [
+    193,
+    664
+   ],
+   [
+    361,
+    133,
+    172,
+    185,
+    117
+   ],
+   [
+    563,
+    114
+   ],
+   [
+    387,
+    355
+   ],
+   [
+    375,
+    212,
+    289
+   ],
+   [
+    452,
+    397
+   ],
+   [
+    171,
+    271,
+    263
+   ],
+   [
+    361
+   ],
+   [
+    640,
+    272
+   ],
+   [
+    379,
+    401
+   ],
+   [
+    565,
+    429
+   ],
+   [
+    608
+   ],
+   [
+    585,
+    216,
+    124
+   ],
+   [
+    419,
+    495
+   ],
+   [
+    451,
+    531
+   ],
+   [
+    292,
+    364,
+    211
+   ],
+   [
+    359,
+    622
+   ],
+   [
+    314,
+    542,
+    121
+   ],
+   [
+    330,
+    118,
+    506
+   ],
+   [
+    249,
+    136,
+    264
+   ],
+   [
+    556
+   ],
+   [
+    618
+   ],
+   [
+    536
+   ],
+   [
+    657,
+    325
+   ],
+   [
+    628
+   ],
+   [
+    561,
+    328
+   ],
+   [
+    636,
+    131
+   ],
+   [
+    504
+   ],
+   [
+    689
+   ],
+   [
+    428,
+    536
+   ],
+   [
+    160,
+    405,
+    228
+   ],
+   [
+    317,
+    148,
+    413
+   ],
+   [
+    172,
+    178,
+    417
+   ],
+   [
+    405,
+    262
+   ],
+   [
+    526
+   ],
+   [
+    678
+   ],
+   [
+    358,
+    233,
+    108
+   ],
+   [
+    674,
+    138
+   ],
+   [
+    322
+   ],
+   [
+    683
+   ],
+   [
+    571,
+    275
+   ],
+   [
+    621,
+    138
+   ],
+   [
+    487,
+    305
+   ],
+   [
+    455,
+    201,
+    310
+   ],
+   [
+    687
+   ],
+   [
+    543,
+    298
+   ],
+   [
+    604,
+    206
+   ],
+   [
+    499,
+    403
+   ],
+   [
+    616
+   ],
+   [
+    611,
+    117
+   ],
+   [
+    433,
+    511
+   ],
+   [
+    388,
+    118,
+    260
+   ],
+   [
+    305,
+    435
+   ],
+   [
+    676,
+    238
+   ],
+   [
+    447,
+    539
+   ],
+   [
+    318,
+    372,
+    198
+   ],
+   [
+    488
+   ],
+   [
+    660
+   ],
+   [
+    452
+   ],
+   [
+    647
+   ],
+   [
+    596
+   ],
+   [
+    645,
+    340
+   ],
+   [
+    166,
+    141,
+    186,
+    236
+   ],
+   [
+    273,
+    270
+   ],
+   [
+    651,
+    318
+   ],
+   [
+    374,
+    440
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    476,
+    446
+   ],
+   [
+    448,
+    216
+   ],
+   [
+    398,
+    340
+   ],
+   [
+    600,
+    238
+   ],
+   [
+    693
+   ],
+   [
+    664,
+    206
+   ],
+   [
+    428,
+    140
+   ],
+   [
+    516,
+    174
+   ],
+   [
+    489,
+    250,
+    228
+   ],
+   [
+    449,
+    217
+   ],
+   [
+    487,
+    178
+   ],
+   [
+    684
+   ],
+   [
+    663,
+    329
+   ],
+   [
+    679,
+    183
+   ],
+   [
+    373,
+    473
+   ],
+   [
+    402
+   ],
+   [
+    677
+   ],
+   [
+    647,
+    217
+   ],
+   [
+    568,
+    383
+   ],
+   [
+    210
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    698,
+    298
+   ],
+   [
+    693,
+    305
+   ],
+   [
+    692,
+    305
+   ],
+   [
+    691,
+    304
+   ],
+   [
+    689,
+    310
+   ],
+   [
+    687,
+    310
+   ],
+   [
+    684,
+    314
+   ],
+   [
+    683,
+    317
+   ],
+   [
+    683,
+    314
+   ],
+   [
+    682,
+    318
+   ],
+   [
+    679,
+    321
+   ],
+   [
+    678,
+    322
+   ],
+   [
+    677,
+    318
+   ],
+   [
+    676,
+    324
+   ],
+   [
+    674,
+    325
+   ],
+   [
+    674,
+    304
+   ],
+   [
+    669,
+    330
+   ],
+   [
+    667,
+    332
+   ],
+   [
+    666,
+    334
+   ],
+   [
+    664,
+    336
+   ],
+   [
+    664,
+    335
+   ],
+   [
+    663,
+    337
+   ],
+   [
+    663,
+    329
+   ],
+   [
+    661,
+    338
+   ],
+   [
+    661,
+    328
+   ],
+   [
+    661,
+    327
+   ],
+   [
+    660,
+    340
+   ],
+   [
+    657,
+    340
+   ],
+   [
+    654,
+    294
+   ],
+   [
+    653,
+    292
+   ],
+   [
+    652,
+    348
+   ],
+   [
+    651,
+    290
+   ],
+   [
+    651,
+    289
+   ],
+   [
+    647,
+    285
+   ],
+   [
+    647,
+    281
+   ],
+   [
+    645,
+    355
+   ],
+   [
+    640,
+    359
+   ],
+   [
+    640,
+    358
+   ],
+   [
+    636,
+    364
+   ],
+   [
+    633,
+    361
+   ],
+   [
+    631,
+    361
+   ],
+   [
+    628,
+    372
+   ],
+   [
+    626,
+    374
+   ],
+   [
+    624,
+    375
+   ],
+   [
+    622,
+    375
+   ],
+   [
+    621,
+    379
+   ],
+   [
+    620,
+    373
+   ],
+   [
+    619,
+    372
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    617,
+    383
+   ],
+   [
+    616,
+    277,
+    105
+   ],
+   [
+    616,
+    275,
+    109
+   ],
+   [
+    614,
+    274,
+    112
+   ],
+   [
+    612,
+    388
+   ],
+   [
+    611,
+    387
+   ],
+   [
+    611,
+    273,
+    114
+   ],
+   [
+    608,
+    390
+   ],
+   [
+    607,
+    272,
+    121
+   ],
+   [
+    607,
+    272,
+    118
+   ],
+   [
+    604,
+    396
+   ],
+   [
+    601,
+    398
+   ],
+   [
+    600,
+    397
+   ],
+   [
+    599,
+    401
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    592,
+    405
+   ],
+   [
+    591,
+    405
+   ],
+   [
+    585,
+    415
+   ],
+   [
+    583,
+    417
+   ],
+   [
+    580,
+    419
+   ],
+   [
+    571,
+    429
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    569,
+    425
+   ],
+   [
+    568,
+    413
+   ],
+   [
+    565,
+    435
+   ],
+   [
+    563,
+    433
+   ],
+   [
+    561,
+    439
+   ],
+   [
+    560,
+    440
+   ],
+   [
+    556,
+    440
+   ],
+   [
+    556,
+    410
+   ],
+   [
+    549,
+    451
+   ],
+   [
+    548,
+    452
+   ],
+   [
+    543,
+    455
+   ],
+   [
+    543,
+    454
+   ],
+   [
+    542,
+    453
+   ],
+   [
+    539,
+    461
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    536,
+    449
+   ],
+   [
+    532,
+    465
+   ],
+   [
+    532,
+    448
+   ],
+   [
+    531,
+    447
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    524,
+    476
+   ],
+   [
+    524,
+    475
+   ],
+   [
+    523,
+    446
+   ],
+   [
+    516,
+    483
+   ],
+   [
+    514,
+    479
+   ],
+   [
+    513,
+    487
+   ],
+   [
+    511,
+    489
+   ],
+   [
+    506,
+    492
+   ],
+   [
+    504,
+    495
+   ],
+   [
+    503,
+    490
+   ],
+   [
+    502,
+    488
+   ],
+   [
+    502,
+    488
+   ],
+   [
+    499,
+    499
+   ],
+   [
+    487,
+    402,
+    102
+   ],
+   [
+    271,
+    270,
+    267,
+    188
+   ],
+   [
+    264,
+    263,
+    262,
+    211
+   ],
+   [
+    260,
+    250,
+    249,
+    238
+   ],
+   [
+    238,
+    237,
+    236,
+    233
+   ],
+   [
+    232,
+    228,
+    228,
+    223
+   ],
+   [
+    220,
+    217,
+    217,
+    216,
+    130
+   ],
+   [
+    216,
+    212,
+    210,
+    210,
+    148
+   ],
+   [
+    206,
+    206,
+    204,
+    202,
+    178
+   ],
+   [
+    201,
+    198,
+    196,
+    193,
+    186
+   ],
+   [
+    185,
+    183,
+    178,
+    174,
+    172,
+    108
+   ],
+   [
+    172,
+    171,
+    166,
+    164,
+    160,
+    157
+   ],
+   [
+    144,
+    141,
+    140,
+    138,
+    138,
+    136,
+    135
+   ],
+   [
+    133,
+    131,
+    131,
+    129,
+    129,
+    128,
+    126
+   ],
+   [
+    124,
+    122,
+    122,
+    118,
+    117,
+    117,
+    101
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 80.2,
+ "model_gpu_memory_gb": 80.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 17.0,
+ "p90_call_seconds": 34.8,
+ "prompt_tokens_per_s": 4304.5,
+ "gen_tokens_per_s": 146.1,
+ "mean_prompt_tokens": 6813,
+ "mean_gen_tokens": 2525,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 249939,
+ "cost_usd": 0,
+ "think_calls": 39,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 2.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.99,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 7.08,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 13.75,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.74,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 20.29,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.52,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 27.77,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 30.17,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

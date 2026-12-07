@@ -210,6 +210,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 2.5 | ×1.68 | 109 | 10 |
 | gpt-oss:120b | 65.4 GB | 1 | 2.49727 | ×1.68 | 91 | 12 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 2.49395 | ×1.67 | 49 | 6 |
+| qwen3.5:122b | 81.4 GB | 1 | 2.38315 | ×1.60 | 80 | 10 |
 | gpt-oss:20b | 13.8 GB | 1 | 2.27116 | ×1.52 | 108 | 12 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 2.22967 | ×1.50 | 77 | 5 |
 | granite4.2:30b | 17.7 GB | 1 | 2.16667 | ×1.45 | 46 | 5 |

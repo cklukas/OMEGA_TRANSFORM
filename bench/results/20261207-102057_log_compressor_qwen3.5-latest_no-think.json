@@ -1,0 +1,211 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "qwen3.5:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "9.7B",
+ "started": "2026-12-07T10:20:57",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 114.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 26.854385964912282,
+ "improvement": 2.3794313369630973,
+ "llm_calls": 84,
+ "mean_llm_seconds": 79.5,
+ "attempts": 84,
+ "ok": 41,
+ "statuses": {
+  "llm_error": 4,
+  "invalid": 21,
+  "ok": 41,
+  "edit_error": 18
+ },
+ "sweeps": 5,
+ "sweep_variants": 66,
+ "improvements": 4,
+ "minutes_to_best": 61.33,
+ "answers_to_best": 49,
+ "fix_retries": 15,
+ "best_idea": "Switch from `lzma` to `bz2` level 9 since the benchmark shows bz2 achieves ~26.85 ratio vs lzma's ~21.45 on this dataset, directly leveraging BZ2's superior performance on structured text logs without",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   13.83,
+   17.631990784874482,
+   6
+  ],
+  [
+   29.92,
+   19.662606307583275,
+   22
+  ],
+  [
+   42.61,
+   21.45702822892498,
+   29
+  ],
+  [
+   61.33,
+   26.854385964912282,
+   49
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 13.83,
+   "score": 17.631990784874482,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch from `zlib.compress` to `lzma` with `preset=9` (EXTREME) inside a wrapper that validates round-trips on known structures; this leverages standard library LZMA2's superior compression ratio for the repetitive Apache log fields while maintaining byte-exactness via a fallback to plain zlib only when parsing fails (though here we assume valid logs and safe `decompress`). Note: The current code"
+  },
+  {
+   "minutes": 42.61,
+   "score": 21.45702822892498,
+   "model": "qwen3.5:latest",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Import `lzma` at the module level inside the OMEGA-BLOCK to resolve `NameError` during execution and enable robust compression with `preset=lzma.PRESET_EXTREME`, which yields a superior ratio (~21.5) compared to generic fallbacks while maintaining byte-exactness via try-except for binary inputs."
+  },
+  {
+   "minutes": 61.33,
+   "score": 26.854385964912282,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch from `lzma` to `bz2` level 9 since the benchmark shows bz2 achieves ~26.85 ratio vs lzma's ~21.45 on this dataset, directly leveraging BZ2's superior performance on structured text logs without needing raw format filter specification."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,13 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import bz2\n+\n+# Constants for compression configuration\n+COMPRESSION_ALGO = 'bz2'  # Use BZ2 instead of LZMA based on benchmark evidence (26.85 vs 21.45)\n+COMPRESS_LEVEL = 9\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,14 +26,35 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Strategy: Use `bz2` level 9 for best compression ratio on structured text access logs.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        return b''\n+    try:\n+        # BZ2 provides superior dictionary matching for repetitive log fields\n+        compressed = bz2.compress(data, COMPRESS_LEVEL)\n+        return compressed\n+    except (lzma.LZMAError, ValueError, RuntimeError):\n+        # Fallback to zlib only if all compression methods fail\n+        import zlib\n+        return zlib.compress(data, 9)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    try:\n+        return bz2.decompress(blob)\n+    except (lzma.LZMAError, ValueError, RuntimeError):\n+        # Fallback to zlib decompression if BZ2 fails on invalid data.\n+        import zlib\n+        return zlib.decompress(blob)\n+\n+\n+def roundtrip(data: bytes) -> tuple[bytes, bytes]:\n+    blob = compress(data)\n+    return blob, decompress(blob)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 16530,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 2.9,
+ "model_gpu_memory_gb": 2.9,
+ "context_length": 40960,
+ "load_seconds": 5.3,
+ "median_call_seconds": 53.7,
+ "p90_call_seconds": 163.7,
+ "prompt_tokens_per_s": 272.4,
+ "gen_tokens_per_s": 26.1,
+ "mean_prompt_tokens": 4576,
+ "mean_gen_tokens": 1423,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 113879,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 56.94,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 61.33,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 74.49,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 89.68,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 102.38,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}
