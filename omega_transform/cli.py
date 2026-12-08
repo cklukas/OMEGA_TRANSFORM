@@ -663,17 +663,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     gr = sub.add_parser("grid", help="run the benchmark on every configured host, each "
                         "model once: free hosts first, rented ones for what nothing else runs")
-    gr.add_argument("action", choices=["init", "run", "status", "add", "clear", "code", "stop"],
+    gr.add_argument("action", choices=["init", "run", "status", "add", "clear", "code",
+                                       "pause", "resume", "stop"],
                     help="init: set up the models, examples and hosts; run: dispatch until "
                          "everything is done (keep it running); status: hosts, running "
                          "jobs and their progress, the queue and an estimate; add: add models to "
                          "the running grid; clear: let a host or models on it be used again; code: "
                          "move the grid to the committed HEAD (hosts get it with their "
-                         "next job); "
+                         "next job); pause: no new jobs on a host (--host), its running "
+                         "job finishes its started runs (--now: ends at once); resume: "
+                         "use it again; "
                          "stop: start no new runs, end rented hosts")
     gr.add_argument("--models", nargs="+", help="init, add: models to benchmark")
     gr.add_argument("--host", help="clear: the host to clear (without --models: its "
-                    "\"broken\" mark; with --models: those models' unsuitable marks there)")
+                    "\"broken\" mark; with --models: those models' unsuitable marks there); "
+                    "pause, resume: the host")
+    gr.add_argument("--now", action="store_true",
+                    help="pause: end the host's running job at once instead of letting "
+                         "its started runs finish")
     gr.add_argument("--size-gb", type=float,
                     help="add: download size of the added models, where the Ollama "
                          "registry does not know it (hf.co/ tags)")

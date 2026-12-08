@@ -776,6 +776,23 @@ def stop_job(host: Host, job: str) -> None:
         run(host, f"mkdir -p {shlex.quote(out)} && touch {shlex.quote(out)}/STOP", check=False)
 
 
+def unload_models(host: Host, models: list[str]) -> None:
+    """Drop the models from the host's Ollama at once (keep_alive 0), freeing its GPU
+    and memory: for a paused host, which should not hold them until they expire."""
+    if host.windows:
+        script = "".join(
+            "try { Invoke-RestMethod -Method Post -ContentType 'application/json' "
+            "-Uri http://127.0.0.1:11434/api/generate -Body '"
+            + json.dumps({"model": m, "keep_alive": 0}).replace("'", "''")
+            + "' -TimeoutSec 60 | Out-Null } catch {}\n" for m in models)
+    else:
+        script = "".join(
+            "curl -fs -m 60 -X POST http://127.0.0.1:11434/api/generate -d "
+            + shlex.quote(json.dumps({"model": m, "keep_alive": 0})) + " >/dev/null || true\n"
+            for m in models)
+    run(host, script, check=False, timeout=180)
+
+
 def kill_job(host: Host, job: str) -> None:
     """End the job now, with all its processes (a hung job): the job script's process
     group on Linux and macOS, the scheduled task and the job's processes on Windows.

@@ -286,6 +286,9 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
         if hs.get("broken"):
             host_state[name] = st.red("blocked")
             continue
+        if hs.get("paused") and not jobs:
+            host_state[name] = st.yellow("paused")
+            continue
         if not jobs:
             if h.free:
                 host_state[name] = (st.red("down") if hs.get("down_since") else
@@ -298,7 +301,7 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
             else:
                 host_state[name] = st.dim("idle")
             continue
-        summary = st.green("running")
+        summary = st.yellow("pausing") if hs.get("paused") else st.green("running")
         for job, info in jobs:
             prog = progress.get(job, {})
             lanes = {ln["model"]: ln for ln in prog.get("lanes", [])}

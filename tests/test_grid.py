@@ -419,6 +419,49 @@ gpu_gb = 96
         self.assertTrue(self.state["jobs"][self.job_of("small")]["stopping"])
 
 
+    def test_pause_finishes_the_job_unloads_and_starts_nothing_until_resumed(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        self.state["models"] = ["small"]
+        self.dispatcher().tick()
+        job = self.job_of("small")
+        grid.apply_requests(self.state, [{"pause": {"host": "mac"}}], log=lambda s: None)
+        stopped, unloaded = [], []
+        with mock.patch.object(H, "stop_job", lambda host, j: stopped.append(j)), \
+                mock.patch.object(H, "unload_models",
+                                  lambda host, models: unloaded.append((host.name, models))):
+            self.dispatcher().tick()
+            self.assertEqual(stopped, [job])
+            self.assertEqual(unloaded, [])  # its started runs still finish
+            w.jobs[job] = "done"  # ended without finishing every example
+            n = len(w.started)
+            self.dispatcher().tick()
+            self.assertEqual(self.state["jobs"][job]["state"], "ended")
+            self.assertEqual(unloaded, [("mac", ["small"])])
+            self.dispatcher().tick()
+            self.assertEqual(len(w.started), n)  # paused: nothing new there
+        self.assertNotIn("small", self.state["failures"].get("mac", {}))
+        self.assertNotIn("small", self.state["unsuitable"].get("mac", {}))
+        grid.apply_requests(self.state, [{"resume": "mac"}], log=lambda s: None)
+        self.dispatcher().tick()
+        self.assertEqual(w.started[-1], ("mac", ["small"]))
+
+    def test_pause_now_ends_the_job_at_once(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        self.state["models"] = ["small"]
+        self.dispatcher().tick()
+        job = self.job_of("small")
+        grid.apply_requests(self.state, [{"pause": {"host": "mac", "now": True}}],
+                            log=lambda s: None)
+        with mock.patch.object(H, "unload_models", lambda host, models: None):
+            self.dispatcher().tick()
+            self.assertEqual(w.killed, [job])
+            self.dispatcher().tick()
+        self.assertEqual(self.state["jobs"][job]["state"], "ended")
+        self.assertNotIn("small", self.state["failures"].get("mac", {}))
+
+
 class LockTest(unittest.TestCase):
     def test_only_one_dispatcher(self):
         with tempfile.TemporaryDirectory() as d, \

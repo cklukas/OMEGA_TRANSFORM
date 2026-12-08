@@ -109,6 +109,14 @@ def apply_requests(state: dict, requests: list[dict], log=print) -> None:
                 if state.get("unsuitable", {}).get(host, {}).pop(m, None) is not None:
                     log(f"{host}: {m} may run there again")
                 state.get("failures", {}).get(host, {}).pop(m, None)
+        pause = req.get("pause")
+        if pause:
+            hs = state.setdefault("hosts", {}).setdefault(pause["host"], {})
+            hs["paused"] = "now" if pause.get("now") else "after the current runs"
+            log(f"{pause['host']}: paused, no new jobs there until `omega grid resume`")
+        resume = req.get("resume")
+        if resume and state.get("hosts", {}).get(resume, {}).pop("paused", None):
+            log(f"{resume}: resumed, a target again")
 
 
 def request(req: dict, log=print) -> None:
@@ -504,6 +512,8 @@ class Dispatcher:
             v = verdicts.get(m)
             if v is not None and v.get("verdict") != "ok":
                 bad[m] = f"{v.get('verdict')}: {v.get('reason', '')}"[:200]
+            elif info.get("paused"):
+                pass  # ended for a pause of its host: not the model's fault
             elif v is None and how == "done":
                 bad[m] = "not available there (not installed, pull failed or no sandbox)"
             elif how != "done" or exit_code != 0:
@@ -528,6 +538,13 @@ class Dispatcher:
                          "it goes to another host")
         self.log(f"{info['host']}: job {job} {how}"
                  + (f" (exit {exit_code})" if exit_code else ""))
+        host = self.hosts.get(info["host"])
+        if info.get("paused") and host is not None:
+            try:
+                H.unload_models(host, info["models"])
+                self.log(f"{host.name}: unloaded {', '.join(info['models'])} for the pause")
+            except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
+                self.log(f"{host.name}: unloading for the pause failed: {e}")
 
     def watch_jobs(self) -> None:
         for job, info in self.running():
@@ -670,7 +687,7 @@ class Dispatcher:
     def offer(self, host: H.Host) -> Offer | None:
         """Probe a free host; None when it cannot take a job now."""
         hs = self.hstate(host.name)
-        if hs.get("broken"):
+        if hs.get("broken") or hs.get("paused"):
             return None
         try:
             self.ensure_code(host)
@@ -719,6 +736,8 @@ class Dispatcher:
             down = hs.get("down_since")
             if down and (now - down) / 3600 > DOWN_IGNORED_HOURS:
                 continue
+            if hs.get("paused"):
+                continue
             free_info[name] = hs
         orphans = [m for m in waiting
                    if not free_host_could_run(m, free_info, need.get(m), self.state["unsuitable"])]
@@ -741,7 +760,8 @@ class Dispatcher:
         for host in rented:
             hs = self.hstate(host.name)
             if (self.running(host.name) or self.launcher.pending(host.name)
-                    or hs.get("broken") or hs.get("unavailable_until", 0) > now
+                    or hs.get("broken") or hs.get("paused")
+                    or hs.get("unavailable_until", 0) > now
                     or H.over_budget(host)):
                 continue
             bundle = fitting(host, orphans)
@@ -829,8 +849,29 @@ class Dispatcher:
                 except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
                     self.log(f"{host.name}: stopping {job} failed: {e}")
 
+    def pause_jobs(self) -> None:
+        """The jobs of a paused host: no new runs (the running ones finish), or, with
+        ``pause --now``, end at once; the models' missing runs go back into the queue."""
+        for job, info in self.running():
+            how = self.state["hosts"].get(info["host"], {}).get("paused")
+            host = self.hosts.get(info["host"])
+            if not how or host is None or info.get("paused") == how:
+                continue
+            try:
+                if how == "now":
+                    H.kill_job(host, job)
+                elif not info.get("stopping"):
+                    H.stop_job(host, job)
+            except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
+                self.log(f"{host.name}: pausing {job} failed: {e}")
+                continue
+            info["paused"], info["stopping"] = how, True
+            self.log(f"{host.name}: {job} " + ("ended for the pause" if how == "now" else
+                                                "starts no new runs (pause)"))
+
     def tick(self) -> None:
         apply_requests(self.state, take_requests(), log=self.log)
+        self.pause_jobs()
         self.watch_jobs()
         if self.state.get("stopping"):
             self.stop_all()
@@ -1077,6 +1118,17 @@ def main(a) -> int:
             if not a.host:
                 raise H.HostError("name the host: grid clear --host H [--models M ...]")
             request({"clear": {"host": a.host, "models": a.models or []}}, log=print)
+        elif a.action in ("pause", "resume"):
+            load_state()
+            if not a.host:
+                raise H.HostError(f"name the host: grid {a.action} --host H")
+            if a.action == "pause":
+                request({"pause": {"host": a.host, "now": a.now}}, log=print)
+                print(f"{a.host}: no new jobs; " + (
+                    "its running job ends now (finished runs are kept)" if a.now else
+                    "its running job finishes the runs it has started, then ends"))
+            else:
+                request({"resume": a.host}, log=print)
         elif a.action == "stop":
             load_state()
             request({"stop": True}, log=print)
