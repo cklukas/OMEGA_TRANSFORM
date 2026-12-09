@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -17,6 +17,7 @@
 | qwen3-coder-next:latest | 51.7 GB | **21.7838** | ×2.38 | 87 | 66% | 60 | 137k | no progress |
 | gpt-oss:120b | 65.4 GB | **21.6923** | ×2.38 | 78 | 77% | 43 | 94k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **14.2755** | ×2.98 | 77 | 29% | 47 | 151k | no progress |
+| qwen3.5:latest | 6.6 GB | **13.3981** | ×2.93 | 68 | 18% | 33 | 116k | no progress |
 | llama4:scout | 67.4 GB | **9.14229** | ×1.00 | 25 | 28% | 18 | 24k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **8.24456** | ×1.40 | 106 | 79% | 87 | 267k | answer budget |
 | qwen2.5-coder:7b | 4.7 GB | **6.24415** | ×1.26 | 72 | 10% | 47 | 52k | no progress |
@@ -27,26 +28,26 @@
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: best score"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "qwen3.5", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
     y-axis "score" 0 --> 24.33
-    bar [22.12, 21.99, 21.78, 21.69, 14.28, 9.142, 8.245, 6.244, 4.747, 3.997]
+    bar [22.12, 21.99, 21.78, 21.69, 14.28, 13.4, 9.142, 8.245, 6.244, 4.747, 3.997]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: valid answers (%)"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "qwen3.5", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
     y-axis "% of answers" 0 --> 87.17
-    bar [62.62, 56, 65.52, 76.92, 28.57, 28, 79.25, 9.722, 0, 59.09]
+    bar [62.62, 56, 65.52, 76.92, 28.57, 17.65, 28, 79.25, 9.722, 0, 59.09]
 ```
 
 ## Best score as the requests went by
@@ -60,6 +61,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 20.3431 | 21.6219 | 21.7838 | 21.7838 |
 | gpt-oss:120b | 21.2853 | 21.6923 | 21.6923 | 21.6923 |
 | richardyoung/frognano-4b-2609:latest | 5.70207 | 14.2755 | 14.2755 | 14.2755 |
+| qwen3.5:latest | 11.3717 | 13.3981 | 13.3981 | 13.3981 |
 | llama4:scout | 9.14229 | 9.14229 | 9.14229 | 9.14229 |
 | gemma4:26b-a4b-it-qat | 6.56626 | 6.56626 | 8.08491 | 8.24456 |
 | qwen2.5-coder:7b | 5.50206 | 6.24415 | 6.24415 | 6.24415 |
@@ -68,18 +70,19 @@ The best score after this many model requests (fix-ups included).
 
 ## What the answers did
 
-| Model | compile error | duplicate | edit error | invalid | llm error | ok |
-|---|--:|--:|--:|--:|--:|--:|
-| qwen3.5:122b | 11 | 11 | 1 | 11 | 6 | 67 |
-| devstral-2:123b | 18 | 4 | 0 | 0 | 0 | 28 |
-| qwen3-coder-next:latest | 2 | 13 | 2 | 13 | 0 | 57 |
-| gpt-oss:120b | 3 | 8 | 4 | 2 | 1 | 60 |
-| richardyoung/frognano-4b-2609:latest | 19 | 0 | 6 | 17 | 13 | 22 |
-| llama4:scout | 5 | 0 | 8 | 5 | 0 | 7 |
-| gemma4:26b-a4b-it-qat | 0 | 1 | 5 | 7 | 9 | 84 |
-| qwen2.5-coder:7b | 20 | 12 | 1 | 30 | 2 | 7 |
-| llm-jp-4-8b-omega:q4_k_m | 22 | 1 | 5 | 0 | 0 | 0 |
-| granite4.2:30b | 3 | 2 | 3 | 8 | 2 | 26 |
+| Model | compile error | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 11 | 11 | 1 | 11 | 6 | 67 | 0 |
+| devstral-2:123b | 18 | 4 | 0 | 0 | 0 | 28 | 0 |
+| qwen3-coder-next:latest | 2 | 13 | 2 | 13 | 0 | 57 | 0 |
+| gpt-oss:120b | 3 | 8 | 4 | 2 | 1 | 60 | 0 |
+| richardyoung/frognano-4b-2609:latest | 19 | 0 | 6 | 17 | 13 | 22 | 0 |
+| qwen3.5:latest | 27 | 0 | 9 | 14 | 5 | 12 | 1 |
+| llama4:scout | 5 | 0 | 8 | 5 | 0 | 7 | 0 |
+| gemma4:26b-a4b-it-qat | 0 | 1 | 5 | 7 | 9 | 84 | 0 |
+| qwen2.5-coder:7b | 20 | 12 | 1 | 30 | 2 | 7 | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 22 | 1 | 5 | 0 | 0 | 0 | 0 |
+| granite4.2:30b | 3 | 2 | 3 | 8 | 2 | 26 | 0 |
 
 ## Best idea per model
 
@@ -88,6 +91,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3-coder-next:latest**: Replace the per-element `idx = (idx + 1) & ...` with a per-unroll-cycle counter (`c_idx` that increments once per 8 elements) to reduce redundant bit-masking and break …
 - **gpt-oss:120b**: Transpose the private sub‑histograms to [256][16] so that each hot bin’s counters lie in one cache line; then merge them with NEON vector adds, reducing scalar work and loop …
 - **richardyoung/frognano-4b-2609:latest**: Fix the NEON type usage by removing invalid `int64x8x2_t` and `int64x8_t` declarations, reverting to a safe scalar loop with loop unrolling and sub-histogram splitting that …
+- **qwen3.5:latest**: Replace the slow scalar histogram update with a hybrid approach that uses NEON `vld1q` to fetch 8 elements at once while maintaining a serial running sum (required for …
 - **llama4:scout**: edit: // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and / // hist[b] = number of i < n with (in[i] & 255) == b
 - **gemma4:26b-a4b-it-qat**: Implement an 8-way unroll with a block-based prefix sum to break the serial dependency chain of the `sum` variable, and use 16 sub-histograms to mitigate hot-bin RMW stalls.
 - **qwen2.5-coder:7b**: Define the `UNROLL` constant to a value that allows the compiler to optimize the unrolled loop.

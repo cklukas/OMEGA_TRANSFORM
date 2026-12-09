@@ -23,25 +23,22 @@
 <text x="16.00" y="134.00" font-size="11" fill="#5d6178" text-anchor="start" font-weight="normal">every value bit-identical to std::strtod (note 9007199254740993 and 4.9e-324) · one core, measured in CPU time</text>
 <g transform="translate(0 168.00)">
 <rect x="0.5" y="0.5" width="399" height="419" rx="10" fill="#fbfbfe" stroke="#dcdfea"/>
-<text x="16" y="26" font-size="15" font-weight="600" fill="#1d2033">Starting program · score 163.4830</text>
-<text x="16" y="46" font-size="12" fill="#5d6178">163.5 MB/s · 174 ms for 2,000,000 numbers</text>
+<text x="16" y="26" font-size="15" font-weight="600" fill="#1d2033">Starting program · score 81.1472</text>
+<text x="16" y="46" font-size="12" fill="#5d6178">81.15 MB/s · 350 ms for 2,000,000 numbers</text>
 <text x="40.00" y="71.00" font-size="10" fill="#5d6178" text-anchor="start" font-weight="normal">the whole text, in processing order</text>
 <rect x="40.00" y="76.00" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
-<rect x="40.00" y="76.00" width="270.00" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
+<rect x="40.00" y="76.00" width="7.45" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
 <rect x="40.00" y="109.75" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
-<rect x="40.00" y="109.75" width="270.00" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
 <rect x="40.00" y="143.50" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
-<rect x="40.00" y="143.50" width="270.00" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
 <rect x="40.00" y="177.25" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
-<rect x="40.00" y="177.25" width="31.50" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
 <rect x="40.00" y="211.00" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
 <rect x="40.00" y="244.75" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
 <rect x="40.00" y="278.50" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
 <rect x="40.00" y="312.25" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
-<text x="200.00" y="376.00" font-size="11" fill="#1d2033" text-anchor="middle" font-weight="normal">within 67.7 ms, the faster program's time: 39% done</text>
+<text x="200.00" y="376.00" font-size="11" fill="#1d2033" text-anchor="middle" font-weight="normal">within 1.21 ms, the faster program's time: 0.34% done</text>
 <rect x="420.5" y="0.5" width="399" height="419" rx="10" fill="#fbfbfe" stroke="#dcdfea"/>
-<text x="436" y="26" font-size="15" font-weight="600" fill="#1d2033">Best · score 419.6380</text>
-<text x="436" y="46" font-size="12" fill="#5d6178">419.6 MB/s · 67.7 ms for 2,000,000 numbers</text>
+<text x="436" y="26" font-size="15" font-weight="600" fill="#1d2033">Best · score 23531.3000</text>
+<text x="436" y="46" font-size="12" fill="#5d6178">2.353e+04 MB/s · 1.21 ms for 2,000,000 numbers</text>
 <text x="460.00" y="71.00" font-size="10" fill="#5d6178" text-anchor="start" font-weight="normal">the whole text, in processing order</text>
 <rect x="460.00" y="76.00" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
 <rect x="460.00" y="76.00" width="270.00" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
@@ -59,6 +56,6 @@
 <rect x="460.00" y="278.50" width="270.00" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
 <rect x="460.00" y="312.25" width="270.00" height="23.62" fill="#fff" stroke="#d5d7e3"/>
 <rect x="460.00" y="312.25" width="270.00" height="23.62" fill="#7b6cff" fill-opacity="0.75"/>
-<text x="620.00" y="376.00" font-size="11" fill="#1d2033" text-anchor="middle" font-weight="normal">within 67.7 ms, the faster program's time: all done</text>
+<text x="620.00" y="376.00" font-size="11" fill="#1d2033" text-anchor="middle" font-weight="normal">within 1.21 ms, the faster program's time: all done</text>
 </g>
 </svg>

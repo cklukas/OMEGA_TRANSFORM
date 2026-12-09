@@ -1,0 +1,267 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T04:03:09",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 122.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 36.21923955613577,
+ "improvement": 3.2092036553524803,
+ "llm_calls": 104,
+ "mean_llm_seconds": 70.1,
+ "attempts": 104,
+ "ok": 69,
+ "statuses": {
+  "llm_error": 14,
+  "ok": 69,
+  "invalid": 4,
+  "duplicate": 4,
+  "edit_error": 13
+ },
+ "sweeps": 24,
+ "sweep_variants": 194,
+ "improvements": 11,
+ "minutes_to_best": 122.45,
+ "answers_to_best": 104,
+ "fix_retries": 4,
+ "best_idea": "Replace the single fixed LZMA filter pair with an internal best-of search over several (lc, lp, pb) configurations for the text stream and the numeric stream independently (they compress independently",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   1.73,
+   19.77208142176295,
+   2
+  ],
+  [
+   5.61,
+   27.841382338183642,
+   8
+  ],
+  [
+   29.55,
+   29.072172375401138,
+   26
+  ],
+  [
+   29.56,
+   29.08550648669899,
+   26
+  ],
+  [
+   48.24,
+   32.46091407678245,
+   43
+  ],
+  [
+   53.11,
+   34.507384950248756,
+   46
+  ],
+  [
+   65.85,
+   34.791362959479585,
+   63
+  ],
+  [
+   65.85,
+   35.0523531269741,
+   63
+  ],
+  [
+   100.38,
+   35.90576720860633,
+   86
+  ],
+  [
+   104.43,
+   36.19266204647371,
+   87
+  ],
+  [
+   122.45,
+   36.21923955613577,
+   104
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 112.23,
+   "score": 36.19266204647371,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Implement the full columnar compressor with dictionary encoding, IP byte-planes, delta-varint timestamps, frequency-ordered indices, and split LZMA streams (text blob + numeric stream) to dramatically improve compression ratio over plain zlib."
+  },
+  {
+   "minutes": 122.45,
+   "score": 36.21923955613577,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the single fixed LZMA filter pair with an internal best-of search over several (lc, lp, pb) configurations for the text stream and the numeric stream independently (they compress independently, so per-stream optimum is the global optimum), storing the chosen config indices in a new flag-4 header \u2014 this can only reduce output size versus the current fixed LC=3/NLC=1 and uses the large unuse"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,375 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import struct\n+import re\n+import zlib\n+\n+_TXT_CFGS = [(3, 0, 0), (0, 0, 0), (1, 0, 0), (2, 0, 0), (4, 0, 0),\n+             (3, 0, 1), (3, 0, 2), (2, 0, 1)]\n+_NUM_CFGS = [(1, 0, 0), (0, 0, 0), (2, 0, 0), (3, 0, 0), (1, 0, 1), (1, 0, 2)]\n+DIP = 1\n+DUA = 1\n+DREF = 1\n+DSM = 1\n+DPA = 1\n+DSS = 0\n+IPOCT = 64\n+\n+_FB = [{\"id\": lzma.FILTER_LZMA2, \"preset\": 9 | lzma.PRESET_EXTREME,\n+        \"dict_size\": 1 << 24, \"lc\": 3, \"lp\": 0, \"pb\": 0}]\n+\n+\n+def _filt(lc, lp, pb):\n+    return [{\"id\": lzma.FILTER_LZMA2, \"preset\": 9 | lzma.PRESET_EXTREME,\n+             \"dict_size\": 1 << 23, \"lc\": lc, \"lp\": lp, \"pb\": pb}]\n+\n+LINE_RE = re.compile(\n+    rb'^(\\S+) \\S+ \\S+ \\[([^\\]]+)\\] \"(\\S+) (\\S+) ([^\"]*)\" (\\d+) (\\S+) \"([^\"]*)\" \"([^\"]*)\"')\n+TS_RE = re.compile(\n+    rb'^(\\d{2})/([A-Z][a-z]{2})/(\\d{4}):(\\d{2}):(\\d{2}):(\\d{2}) ([+-]\\d{4})$')\n+MONTHS = [b'Jan', b'Feb', b'Mar', b'Apr', b'May', b'Jun',\n+          b'Jul', b'Aug', b'Sep', b'Oct', b'Nov', b'Dec']\n+MONTH_IDX = {m: i + 1 for i, m in enumerate(MONTHS)}\n+\n+\n+def _lzc(d, cfg):\n+    return lzma.compress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))\n+\n+\n+def _lzd(d, cfg):\n+    return lzma.decompress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))\n+\n+\n+def _lzcn(d, cfg):\n+    return lzma.compress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))\n+\n+\n+def _lzdn(d, cfg):\n+    return lzma.decompress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))\n+\n+\n+def _fbc(d):\n+    return lzma.compress(d, format=lzma.FORMAT_RAW, filters=_FB)\n+\n+\n+def _uv(n):\n+    o = bytearray()\n+    while n >= 0x80:\n+        o.append((n & 0x7F) | 0x80)\n+        n >>= 7\n+    o.append(n)\n+    return bytes(o)\n+\n+\n+def _rd(b, p):\n+    v = 0\n+    s = 0\n+    while True:\n+        c = b[p]\n+        p += 1\n+        v |= (c & 0x7F) << s\n+        if not c & 0x80:\n+            return v, p\n+        s += 7\n+\n+\n+def _zig(n):\n+    return n * 2 if n >= 0 else (-n) * 2 - 1\n+\n+\n+def _unzig(z):\n+    return z // 2 if (z & 1) == 0 else -((z + 1) // 2)\n+\n+\n+def _ip_planes(vals):\n+    \"\"\"Frequency-ordered dotted-quad dict as 4 octet planes.\"\"\"\n+    f = {}\n+    for v in vals:\n+        f[v] = f.get(v, 0) + 1\n+    order = sorted(f, key=lambda k: (-f[k], k))\n+    if len(order) > 65535:\n+        return None\n+    pos = {v: i for i, v in enumerate(order)}\n+    octs = []\n+    for v in order:\n+        ps = v.split(b'.')\n+        if len(ps) != 4:\n+            return None\n+        t = []\n+        for q in ps:\n+            c = q[:1]\n+            if not c or not (b'0' <= c <= b'9') or len(q) > 3:\n+                return None\n+            d = int(q)\n+            if d > 255:\n+                return None\n+            t.append(d)\n+        if b'%d.%d.%d.%d' % tuple(t) != v:\n+            return None\n+        octs.append(t)\n+    planes = bytearray()\n+    for k in range(4):\n+        for t in octs:\n+            planes.append(t[k])\n+    return order, pos, bytes(planes)\n+\n+\n+def _dfc(vals):\n+    \"\"\"Frequency-ordered dictionary + varint index stream.\"\"\"\n+    f = {}\n+    for v in vals:\n+        f[v] = f.get(v, 0) + 1\n+    order = sorted(f, key=lambda k: (-f[k], k))\n+    pos = {v: i for i, v in enumerate(order)}\n+    o = bytearray(_uv(len(order)))\n+    for v in order:\n+        o += _uv(len(v))\n+        o += v\n+    s = bytearray()\n+    for v in vals:\n+        s += _uv(pos[v])\n+    return bytes(o), bytes(s)\n+\n+\n+def _utable(b, p):\n+    cnt, p = _rd(b, p)\n+    vals = []\n+    for _ in range(cnt):\n+        ln, p = _rd(b, p)\n+        vals.append(b[p:p + ln])\n+        p += ln\n+    return vals, p\n+\n+\n+def _days_from_civil(y, m, d):\n+    y -= m <= 2\n+    era = (y if y >= 0 else y - 399) // 400\n+    yoe = y - era * 400\n+    doy = (153 * (m + (-3 if m > 2 else 9)) + 2) // 5 + d - 1\n+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy\n+    return era * 146097 + doe - 719468\n+\n+\n+def _civil_from_days(z):\n+    z += 719468\n+    era = z // 146097\n+    doe = z - era * 146097\n+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365\n+    y = yoe + era * 400\n+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)\n+    mp = (5 * doy + 2) // 153\n+    d = doy - (153 * mp + 2) // 5 + 1\n+    m = mp + (3 if mp < 10 else -9)\n+    return y + (1 if m <= 2 else 0), m, d\n+\n+\n+def _build(parsed, epochs, tn, offset, use_ipoct):\n+    \"\"\"Return (text blob, numeric blob) for the columnar layout.\"\"\"\n+    ipd = _ip_planes([p[0] for p in parsed]) if use_ipoct else None\n+    if ipd is None:\n+        use_ipoct = False\n+    mode = ((DIP & 1) | ((DUA & 1) << 1) | ((DREF & 1) << 2) |\n+            ((DSM & 1) << 3) | ((DPA & 1) << 4) | ((DSS & 1) << 5) |\n+            (IPOCT if use_ipoct else 0))\n+    small = (mode >> 3) & 1\n+    nums = bytearray(ipd[2] if use_ipoct else b'')\n+    nums += _uv(_zig(epochs[0]))\n+    prev = epochs[0]\n+    for e in epochs[1:]:\n+        nums += _uv(_zig(e - prev))\n+        prev = e\n+    strs = []\n+    for i in range(8):\n+        vals = [p[i] for p in parsed]\n+        if i == 0 and use_ipoct:\n+            strs.append(b'')\n+            pos = ipd[1]\n+            for v in vals:\n+                nums += _uv(pos[v])\n+            continue\n+        dic = ((i == 0 and mode & 1) or (i in (1, 3, 4) and small)\n+               or (i == 2 and (mode >> 4) & 1)\n+               or (i == 6 and (mode >> 2) & 1) or (i == 7 and (mode >> 1) & 1)\n+               or (i == 5 and (mode >> 5) & 1))\n+        if dic:\n+            t, s = _dfc(vals)\n+            strs.append(t)\n+            nums += s\n+        else:\n+            strs.append(b'\\n'.join(vals))\n+    parts = [struct.pack('<I', len(parsed)), b'\\x01' if tn else b'\\x00',\n+             bytes([mode])]\n+    if use_ipoct:\n+        parts.append(struct.pack('<H', len(ipd[0])))\n+    parts.append(struct.pack('<H', len(offset)))\n+    parts.append(offset)\n+    for c in strs:\n+        parts.append(struct.pack('<I', len(c)))\n+        parts.append(c)\n+    return b''.join(parts), bytes(nums)\n+\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        return b'\\x02'\n+    try:\n+        lines = data.split(b'\\n')\n+        tn = bool(lines) and lines[-1] == b''\n+        if tn:\n+            lines = lines[:-1]\n+        if len(lines) < 2:\n+            return b'\\x01' + _fbc(data)\n+        parsed = []\n+        epochs = []\n+        offs = set()\n+        for line in lines:\n+            m = LINE_RE.match(line)\n+            if not m:\n+                return b'\\x01' + _fbc(data)\n+            t = TS_RE.match(m.group(2))\n+            if not t:\n+                return b'\\x01' + _fbc(data)\n+            mon = MONTH_IDX.get(t.group(2))\n+            if mon is None:\n+                return b'\\x01' + _fbc(data)\n+            offs.add(t.group(7))\n+            epochs.append(_days_from_civil(int(t.group(3)), mon, int(t.group(1))) * 86400\n+                          + int(t.group(4)) * 3600 + int(t.group(5)) * 60 + int(t.group(6)))\n+            parsed.append((m.group(1), m.group(3), m.group(4), m.group(5),\n+                           m.group(6), m.group(7), m.group(8), m.group(9)))\n+        if len(offs) != 1:\n+            return b'\\x01' + _fbc(data)\n+        offset = offs.pop()\n+        best = None\n+        for use in (True, False):\n+            blob, nums = _build(parsed, epochs, tn, offset, use)\n+            ct = ti = None\n+            for i, cfg in enumerate(_TXT_CFGS):\n+                try:\n+                    c = _lzc(blob, cfg)\n+                except Exception:\n+                    continue\n+                if ct is None or len(c) < len(ct):\n+                    ct, ti = c, i\n+            cn = ni = None\n+            for i, cfg in enumerate(_NUM_CFGS):\n+                try:\n+                    c = _lzcn(nums, cfg)\n+                except Exception:\n+                    continue\n+                if cn is None or len(c) < len(cn):\n+                    cn, ni = c, i\n+            if ct is None or cn is None:\n+                continue\n+            out = (b'\\x04' + bytes([ti, ni]) + struct.pack('<I', len(ct))\n+                   + ct + cn)\n+            if decompress(out) == data and (best is None or len(out) < len(best)):\n+                best = out\n+        if best is None:\n+            return b'\\x01' + _fbc(data)\n+        return best\n+    except Exception:\n+        try:\n+            return b'\\x01' + _fbc(data)\n+        except Exception:\n+            return b'\\x00' + zlib.compress(data, 9)\n \n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    flag = blob[0]\n+    if flag == 2:\n+        return b''\n+    if flag == 1:\n+        return lzma.decompress(blob[1:], format=lzma.FORMAT_RAW, filters=_FB)\n+    if flag == 0:\n+        return zlib.decompress(blob[1:])\n+    if flag == 4:\n+        l1 = struct.unpack_from('<I', blob, 3)[0]\n+        data = _lzd(blob[7:7 + l1], _TXT_CFGS[blob[1]])\n+        ndata = _lzdn(blob[7 + l1:], _NUM_CFGS[blob[2]])\n+        p = 0\n+        n = struct.unpack_from('<I', data, p)[0]\n+        p += 4\n+        tn = data[p] == 1\n+        p += 1\n+        mode = data[p]\n+        p += 1\n+        nuniq = 0\n+        if mode & IPOCT:\n+            nuniq = struct.unpack_from('<H', data, p)[0]\n+            p += 2\n+        ol = struct.unpack_from('<H', data, p)[0]\n+        p += 2\n+        offset = data[p:p + ol]\n+        p += ol\n+        cols = []\n+        for _ in range(8):\n+            cl = struct.unpack_from('<I', data, p)[0]\n+            p += 4\n+            cols.append(data[p:p + cl])\n+            p += cl\n+        rp = 4 * nuniq\n+        ipvals = []\n+        if nuniq:\n+            o = [ndata[k * nuniq:(k + 1) * nuniq] for k in range(4)]\n+            for i in range(nuniq):\n+                ipvals.append(b'%d.%d.%d.%d' % (o[0][i], o[1][i], o[2][i], o[3][i]))\n+        z, rp = _rd(ndata, rp)\n+        ep = _unzig(z)\n+        epochs = [ep]\n+        for _ in range(1, n):\n+            z, rp = _rd(ndata, rp)\n+            ep += _unzig(z)\n+            epochs.append(ep)\n+        tss = []\n+        for e in epochs:\n+            days, secs = divmod(e, 86400)\n+            y, m, d = _civil_from_days(days)\n+            tss.append(b'%02d/%s/%04d:%02d:%02d:%02d' % (\n+                d, MONTHS[m - 1], y, secs // 3600, (secs // 60) % 60, secs % 60)\n+                + b' ' + offset)\n+        small = (mode >> 3) & 1\n+        dic = [(0 if nuniq else mode & 1), small, (mode >> 4) & 1, small, small,\n+               (mode >> 5) & 1, (mode >> 2) & 1, (mode >> 1) & 1]\n+        res = []\n+        for i in range(8):\n+            if i == 0 and nuniq:\n+                col = []\n+                for _ in range(n):\n+                    j, rp = _rd(ndata, rp)\n+                    col.append(ipvals[j])\n+                res.append(col)\n+            elif dic[i]:\n+                vals, q = _utable(cols[i], 0)\n+                col = []\n+                for _ in range(n):\n+                    j, rp = _rd(ndata, rp)\n+                    col.append(vals[j])\n+                res.append(col)\n+            else:\n+                res.append(cols[i].split(b'\\n'))\n+        ip = res[0]\n+        me = res[1]\n+        pa = res[2]\n+        pr = res[3]\n+        st = res[4]\n+        si = res[5]\n+        rf = res[6]\n+        ua = res[7]\n+        out = []\n+        for i in range(n):\n+            out.append(ip[i] + b' - - [' + tss[i] + b'] \"' + me[i] + b' ' + pa[i] +\n+                       b' ' + pr[i] + b'\" ' + st[i] + b' ' + si[i] + b' \"' + rf[i] +\n+                       b'\" \"' + ua[i] + b'\"')\n+        res = b'\\n'.join(out)\n+        if tn:\n+            res += b'\\n'\n+        return res\n+    raise ValueError('unknown flag')\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 12256,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 43.5,
+ "p90_call_seconds": 172.5,
+ "prompt_tokens_per_s": 3288.6,
+ "gen_tokens_per_s": 88.7,
+ "mean_prompt_tokens": 10850,
+ "mean_gen_tokens": 5907,
+ "stopped_calls": 14,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 531662,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 8,
+ "escalations": [
+  {
+   "minutes": 21.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 29.55,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 45.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 48.24,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 59.46,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 65.85,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 78.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 98.85,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 100.38,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 115.78,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

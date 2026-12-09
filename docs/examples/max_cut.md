@@ -222,6 +222,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 | llama4:scout | 67.4 GB | 0.76505 | ×1.49 | 91 | 9 |
 | qwen3.5:122b | 81.4 GB | 0.76204 | ×1.49 | 32 | 8 |
 | qwen2.5-coder:7b | 4.7 GB | 0.75462 | ×1.47 | 111 | 14 |
+| qwen3.5:latest | 6.6 GB | 0.74944 | ×1.46 | 45 | 6 |
 | qwen3-coder-next:latest | 51.7 GB | 0.74643 | ×1.46 | 42 | 7 |
 | granite4.2:30b | 17.7 GB | 0.74265 | ×1.45 | 30 | 4 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 0.62595 | ×1.22 | 72 | 5 |

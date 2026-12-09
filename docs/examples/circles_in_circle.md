@@ -65,9 +65,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **4.12896** (×1.29 the starting program's 3.18905), reached after 64 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **4.17901** (×1.31 the starting program's 3.18905), reached after 55 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right):
 
 ![circles_in_circle: the starting program's solution and the best one](../assets/examples/circles_in_circle.svg)
 
@@ -78,14 +78,17 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 3.18905 | start | initial program |
-| 1 | 3.24829 | edit | Assign each circle its maximal feasible radius greedily from outermost to innermost, allowing varied radii and increasing the total sum. |
-| 2 | 3.24829 | edit | expose the inner and outer ring radii as constants and sweep them to find better placement, which can increase the total sum of radii. |
-| 3 | 3.94425 | parameter sweep | tuned R_INNER=0.45, R_OUTER=0.8 on top of: expose the inner and outer ring radii as constants and sweep them to find better placement, which can increase the total sum of radii. |
-| 4 | 3.95144 | edit | introduce a tunable angular offset for the inner ring to avoid alignment with the outer ring, which can increase available space and raise the total sum of radii. |
-| 5 | 4.10154 | edit | add a lightweight multi‑restart stochastic local search that perturbs circle centers and recomputes greedy maximal radii, keeping the best layout found, which typically increases the total sum of radii. |
-| 6 | 4.12269 | parameter sweep | tuned STEP_SCALE=0.025, RESTARTS=7, SEARCH_MAX_ITER=4000 on top of: add a lightweight multi‑restart stochastic local search that perturbs circle centers and recomputes greedy maximal radii, keeping the best layout found, which typically increases the total … |
-| 7 | 4.12269 | edit | Adjust the inner/outer ring radii and inner‑ring angular offset (which strongly affect packing density) and expose them for sweeping to discover a better configuration such as R_INNER≈0.4, R_OUTER≈0.85, ANGLE_OFFSET_INNER≈0.125. |
-| 8 | 4.12896 | parameter sweep | tuned R_INNER=0.42, R_OUTER=0.85, ANGLE_OFFSET_INNER=0.25 on top of: Adjust the inner/outer ring radii and inner‑ring angular offset (which strongly affect packing density) and expose them for sweeping to discover a better configuration such as R_INNER≈0.4 … |
+| 1 | 2.21101 | rewrite | Use a multi-restart optimization strategy: generate random initial configurations with varying center distributions, then iteratively improve them using simulated annealing with a penalty function for overlaps and container violations, while computing … |
+| 2 | 2.73936 | parameter sweep | tuned penalty_coeff=200, temp_init=0.1, cooling_rate=0.999, step_size=0.15 on top of: Use a multi-restart optimization strategy: generate random initial configurations with varying center distributions, then iteratively improve them using simulated annealing … |
+| 3 | 4.05799 | rewrite | Replace the current penalty-based approach with the proven simulated annealing + greedy perturbation strategy from the leaderboard top entry (score 4.05799), using a symmetric initial layout, multi-phase optimization with decreasing step sizes, and a final SA … |
+| 4 | 4.15409 | parameter sweep | tuned SEED=12345, PHASE1_SCALE=0.1, SA_T_START=0.02, SA_ITERS=8000 on top of: Replace the current penalty-based approach with the proven simulated annealing + greedy perturbation strategy from the leaderboard top entry (score 4.05799), using a symmetric … |
+| 5 | 4.15452 | edit | Add a final greedy refinement phase after SA with very small step sizes to squeeze out last improvements, and expose SA_ITERS and PHASE1_SCALE for sweep to find better time/quality tradeoff. |
+| 6 | 4.15452 | edit | Replace single SA with multi-restart strategy: run 3 independent optimization chains (greedy+SA+greedy) from different random perturbations of the initial layout, keeping the best result across all chains to explore more of the solution space. |
+| 7 | 4.16108 | parameter sweep | tuned NUM_RESTARTS=5, SA_ITERS=10000, PHASE1_SCALE=0.1 on top of: Replace single SA with multi-restart strategy: run 3 independent optimization chains (greedy+SA+greedy) from different random perturbations of the initial layout, keeping the best result across … |
+| 8 | 4.12212 | edit | Replace the multi-restart structure (5 independent chains) with the proven single-chain approach from the leaderboard top (#141427, score 4.17567): greedy + 5 SA rounds from best solution + final long SA + fine greedy refinement, which builds on the best … |
+| 9 | 4.17842 | parameter sweep | tuned SA_ROUNDS=5, SA_ITERS=12000, GREEDY_SCALE=0.006, GREEDY_ITERS=5000 on top of: Replace the multi-restart structure (5 independent chains) with the proven single-chain approach from the leaderboard top (#141427, score 4.17567): greedy + 5 SA rounds from … |
+| 10 | 4.17858 | edit | Add a deterministic, RNG-free coarse-to-fine stencil polish phase after the greedy refinement (systematic 16-direction moves at decreasing magnitudes, accepting only strict improvements), which can only raise the score above the current 4.17842 since the … |
+| 11 | 4.17901 | parameter sweep | tuned POLISH_MAG_START=0.003, POLISH_LEVELS=6 on top of: Add a deterministic, RNG-free coarse-to-fine stencil polish phase after the greedy refinement (systematic 16-direction moves at decreasing magnitudes, accepting only strict improvements), which can only … |
 
 ### The best program
 
@@ -94,120 +97,245 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -4,24 +4,103 @@
- import math
+@@ -5,23 +5,228 @@
  
  # OMEGA-BLOCK-START
-+# configurable ring radii (sweepable)
-+R_INNER = 0.42      # inner ring radius
-+R_OUTER = 0.85       # outer ring radius
-+
-+# angular offset for inner ring (radians, sweepable)
-+ANGLE_OFFSET_INNER = 0.25
-+
  def construct(n=21):
-     """Return a list of n circles (x, y, r) inside the unit circle (center (0,0),
-     radius 1) without overlaps.
- 
+-    """Return a list of n circles (x, y, r) inside the unit circle (center (0,0),
+-    radius 1) without overlaps.
+-
 -    This start places one circle at the center and two concentric rings of 7 and
 -    13 circles, all with the same radius: the largest one that keeps every pair
 -    apart and every circle inside the container.
-+    Uses several random‑restart hill‑climbing attempts and keeps the best
-+    configuration found.
-     """
--    centers = [(0.0, 0.0)]
--    for count, ring in ((7, 0.35), (n - 8, 0.75)):
--        centers += [(ring * math.cos(2 * math.pi * k / count),
--                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]
+-    """
++    import random
++    random.seed(SEED)
++
++    def compute_feasible_radii(centers, n):
++        """Compute maximum feasible radii for given centers using iterative shrinking."""
++        radii = [0.0] * n
++        for i in range(n):
++            xi, yi = centers[i]
++            radii[i] = max(0.0, 1.0 - math.hypot(xi, yi))
++        for _ in range(200):
++            changed = False
++            for i in range(n):
++                xi, yi = centers[i]
++                wall_r = 1.0 - math.hypot(xi, yi)
++                new_r = max(0.0, wall_r)
++                for j in range(n):
++                    if i == j:
++                        continue
++                    d = math.dist(centers[i], centers[j])
++                    new_r = min(new_r, d - radii[j])
++                if abs(new_r - radii[i]) > 1e-12:
++                    radii[i] = max(0.0, new_r)
++                    changed = True
++            if not changed:
++                break
++        return radii
++
++    def score_centers(centers, n):
++        return sum(compute_feasible_radii(centers, n))
++
++    # Initial layout: 1 center + 7 inner ring + 13 outer ring
+     centers = [(0.0, 0.0)]
+     for count, ring in ((7, 0.35), (n - 8, 0.75)):
+         centers += [(ring * math.cos(2 * math.pi * k / count),
+                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]
 -    r = min(1.0 - math.hypot(x, y) for x, y in centers)
 -    for a in range(n):
 -        for b in range(a + 1, n):
 -            r = min(r, math.dist(centers[a], centers[b]) / 2)
 -    r *= 1 - 1e-12  # stay strictly feasible despite rounding
 -    return [(x, y, r) for x, y in centers]
-+    import random
-+    random.seed(0)
 +
-+    # search parameters (sweepable)
-+    RESTARTS = 7
-+    SEARCH_MAX_ITER = 4000
-+    STEP_SCALE = 0.025
++    best_centers = centers[:]
++    best_score = score_centers(centers, n)
 +
-+    # helper: compute greedy maximal radii for a given center list
-+    def compute_radii(centers_list):
-+        order = sorted(range(n), key=lambda i: -math.hypot(centers_list[i][0],
-+                                                          centers_list[i][1]))
-+        rad = [0.0] * n
-+        for i in order:
-+            x, y = centers_list[i]
-+            max_r = 1.0 - math.hypot(x, y)
-+            for j in range(n):
-+                if rad[j] <= 0.0:
-+                    continue
-+                d = math.hypot(x - centers_list[j][0],
-+                               y - centers_list[j][1])
-+                max_r = min(max_r, d - rad[j])
-+            rad[i] = max_r * (1.0 - 1e-12)
-+        return rad
++    # Phase 1: Greedy perturbation with decreasing step sizes
++    for phase in range(3):
++        if phase == 0:
++            max_scale = PHASE1_SCALE
++            iters = PHASE1_ITERS
++        elif phase == 1:
++            max_scale = PHASE2_SCALE
++            iters = PHASE2_ITERS
++        else:
++            max_scale = PHASE3_SCALE
++            iters = PHASE3_ITERS
 +
-+    best_centers = None
-+    best_radii = None
-+    best_sum = -1.0
++        current = best_centers[:]
++        current_score = best_score
 +
-+    for _ in range(RESTARTS):
-+        # initialise centres on rings (with small random jitter)
-+        centers = [(0.0, 0.0)]
-+        for k in range(7):
-+            angle = 2 * math.pi * (k + ANGLE_OFFSET_INNER) / 7
-+            cx = R_INNER * math.cos(angle)
-+            cy = R_INNER * math.sin(angle)
-+            cx += (random.random()*2-1) * STEP_SCALE
-+            cy += (random.random()*2-1) * STEP_SCALE
-+            if math.hypot(cx, cy) < 1.0:
-+                centers.append((cx, cy))
-+            else:
-+                centers.append((R_INNER * math.cos(angle),
-+                               R_INNER * math.sin(angle)))
-+        count_outer = n - 8
-+        for k in range(count_outer):
-+            angle = 2 * math.pi * k / count_outer
-+            cx = R_OUTER * math.cos(angle)
-+            cy = R_OUTER * math.sin(angle)
-+            cx += (random.random()*2-1) * STEP_SCALE
-+            cy += (random.random()*2-1) * STEP_SCALE
-+            if math.hypot(cx, cy) < 1.0:
-+                centers.append((cx, cy))
-+            else:
-+                centers.append((R_OUTER * math.cos(angle),
-+                               R_OUTER * math.sin(angle)))
++        for _ in range(iters):
++            perturbed = current[:]
++            num_perturb = random.randint(1, 3)
++            for _ in range(num_perturb):
++                idx = random.randrange(n)
++                scale = max_scale * (0.5 + random.random())
++                nx = perturbed[idx][0] + random.gauss(0, scale)
++                ny = perturbed[idx][1] + random.gauss(0, scale)
++                dist = math.hypot(nx, ny)
++                if dist > 0.98:
++                    nx *= 0.98 / dist
++                    ny *= 0.98 / dist
++                perturbed[idx] = (nx, ny)
 +
-+        radii = compute_radii(centers)
-+        cur_sum = sum(radii)
++            new_score = score_centers(perturbed, n)
++            if new_score > current_score:
++                current_score = new_score
++                current = perturbed
++                if new_score > best_score:
++                    best_score = new_score
++                    best_centers = perturbed[:]
 +
-+        # stochastic local search
-+        for __ in range(SEARCH_MAX_ITER):
-+            i = random.randrange(n)
-+            dx = (random.random()*2-1) * STEP_SCALE
-+            dy = (random.random()*2-1) * STEP_SCALE
-+            new_x = centers[i][0] + dx
-+            new_y = centers[i][1] + dy
-+            if math.hypot(new_x, new_y) >= 1.0:
-+                continue
-+            new_centers = centers.copy()
-+            new_centers[i] = (new_x, new_y)
-+            new_radii = compute_radii(new_centers)
-+            new_sum = sum(new_radii)
-+            if new_sum > cur_sum:
-+                centers = new_centers
-+                radii = new_radii
-+                cur_sum = new_sum
++    # Phase 2: Multiple SA refinement rounds with different seeds
++    for sa_round in range(SA_ROUNDS):
++        random.seed(10000 + sa_round * 7919)
++        T_start = SA_T_START - sa_round * 0.004
++        if T_start < 0.005:
++            T_start = 0.005
++        T_end = 0.00005
 +
-+        if cur_sum > best_sum:
-+            best_sum = cur_sum
-+            best_centers = centers
-+            best_radii = radii
++        current = best_centers[:]
++        current_score = best_score
 +
-+    return [(best_centers[i][0], best_centers[i][1], best_radii[i]) for i in range(n)]
++        for iteration in range(SA_ITERS):
++            T = T_start * (T_end / T_start) ** (iteration / SA_ITERS)
++            perturbed = current[:]
++            num_perturb = random.randint(1, 3)
++            for _ in range(num_perturb):
++                idx = random.randrange(n)
++                scale = T * (0.5 + 2.5 * random.random())
++                nx = perturbed[idx][0] + random.gauss(0, scale)
++                ny = perturbed[idx][1] + random.gauss(0, scale)
++                dist = math.hypot(nx, ny)
++                if dist > 0.98:
++                    nx *= 0.98 / dist
++                    ny *= 0.98 / dist
++                perturbed[idx] = (nx, ny)
++
++            new_score = score_centers(perturbed, n)
++            delta = new_score - current_score
++
++            if delta > 0 or random.random() < math.exp(delta / max(T, 1e-10)):
++                current_score = new_score
++                current = perturbed
++                if new_score > best_score:
++                    best_score = new_score
++                    best_centers = perturbed[:]
++
++    # Phase 3: Final long SA refinement
++    random.seed(SEED)
++    current = best_centers[:]
++    current_score = best_score
++
++    for step in range(FINAL_SA_ITERS):
++        T = 0.01 * (0.00001 / 0.01) ** (step / FINAL_SA_ITERS)
++        idx = random.randrange(n)
++        old_x, old_y = current[idx]
++        step_size = T * (1.0 + random.random())
++        nx = old_x + random.gauss(0, step_size)
++        ny = old_y + random.gauss(0, step_size)
++        dist = math.hypot(nx, ny)
++        if dist > 0.98:
++            nx *= 0.98 / dist
++            ny *= 0.98 / dist
++
++        new_current = current[:]
++        new_current[idx] = (nx, ny)
++        new_score = score_centers(new_current, n)
++
++        delta = new_score - current_score
++        if delta > 0 or random.random() < math.exp(delta / max(T, 1e-15)):
++            current = new_current
++            current_score = new_score
++            if current_score > best_score:
++                best_score = current_score
++                best_centers = new_current[:]
++
++    # Phase 4: Final greedy refinement with small steps
++    current = best_centers[:]
++    current_score = best_score
++
++    for _ in range(GREEDY_ITERS):
++        perturbed = current[:]
++        idx = random.randrange(n)
++        scale = GREEDY_SCALE * (0.3 + random.random())
++        nx = perturbed[idx][0] + random.gauss(0, scale)
++        ny = perturbed[idx][1] + random.gauss(0, scale)
++        dist = math.hypot(nx, ny)
++        if dist > 0.98:
++            nx *= 0.98 / dist
++            ny *= 0.98 / dist
++        perturbed[idx] = (nx, ny)
++
++        new_score = score_centers(perturbed, n)
++        if new_score > current_score:
++            current_score = new_score
++            current = perturbed
++            if new_score > best_score:
++                best_score = new_score
++                best_centers = perturbed[:]
++
++    # Phase 5: Deterministic coarse-to-fine stencil polish (no RNG, monotone)
++    current = best_centers[:]
++    current_score = best_score
++    dirs = [(math.cos(2.0 * math.pi * k / POLISH_DIRS),
++             math.sin(2.0 * math.pi * k / POLISH_DIRS)) for k in range(POLISH_DIRS)]
++    mag = POLISH_MAG_START
++    for _ in range(POLISH_LEVELS):
++        for _ in range(3):
++            improved = False
++            for idx in range(n):
++                ox, oy = current[idx]
++                for dxu, dyu in dirs:
++                    nx = ox + mag * dxu
++                    ny = oy + mag * dyu
++                    dist = math.hypot(nx, ny)
++                    if dist > 0.98:
++                        nx *= 0.98 / dist
++                        ny *= 0.98 / dist
++                    trial = current[:]
++                    trial[idx] = (nx, ny)
++                    ts = score_centers(trial, n)
++                    if ts > current_score:
++                        current_score = ts
++                        current = trial
++                        if ts > best_score:
++                            best_score = ts
++                            best_centers = trial[:]
++                        improved = True
++                        break
++            if not improved:
++                break
++        mag *= POLISH_MAG_FACTOR
++
++    # Compute final radii with safety shrink
++    radii = compute_feasible_radii(best_centers, n)
++    shrink = 1.0 - 1e-10
++    return [(best_centers[i][0], best_centers[i][1], radii[i] * shrink) for i in range(n)]
++
++
++# Tunable constants
++SEED = 12345
++SA_ROUNDS = 5
++PHASE1_SCALE = 0.1
++PHASE1_ITERS = 2500
++PHASE2_SCALE = 0.05
++PHASE2_ITERS = 2500
++PHASE3_SCALE = 0.02
++PHASE3_ITERS = 3000
++SA_ITERS = 12000
++SA_T_START = 0.015
++FINAL_SA_ITERS = 10000
++GREEDY_SCALE = 0.006
++GREEDY_ITERS = 5000
++POLISH_MAG_START = 0.003
++POLISH_MAG_FACTOR = 0.5
++POLISH_LEVELS = 6
++POLISH_DIRS = 16
  # OMEGA-BLOCK-END
 ```
 
@@ -217,6 +345,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 4.17901 | ×1.31 | 55 | 12 |
 | gpt-oss:120b | 65.4 GB | 1 | 4.12896 | ×1.29 | 64 | 12 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 4.11129 | ×1.29 | 87 | 6 |
 | qwen3.5:122b | 81.4 GB | 1 | 4.10291 | ×1.29 | 30 | 7 |
@@ -230,3 +359,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | qwen3.5:latest | 6.6 GB | 1 | 3.18905 | ×1.00 | - | 0 |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | 3.18905 | ×1.00 | - | 0 |

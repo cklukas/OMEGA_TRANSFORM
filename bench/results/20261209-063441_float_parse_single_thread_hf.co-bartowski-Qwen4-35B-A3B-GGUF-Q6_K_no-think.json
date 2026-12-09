@@ -1,0 +1,187 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T06:34:41",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 87.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 65.4784,
+ "best_score": 79.3752,
+ "improvement": 1.2122348744013296,
+ "llm_calls": 41,
+ "mean_llm_seconds": 127.6,
+ "attempts": 41,
+ "ok": 8,
+ "statuses": {
+  "invalid": 8,
+  "llm_error": 4,
+  "ok": 8,
+  "compile_error": 2,
+  "duplicate": 1,
+  "edit_error": 18
+ },
+ "sweeps": 1,
+ "sweep_variants": 9,
+ "improvements": 3,
+ "minutes_to_best": 4.47,
+ "answers_to_best": 10,
+ "fix_retries": 6,
+ "best_idea": "Extend the fast path to handle scientific notation with small exponents (within Clinger's table range) by parsing the exponent inline instead of falling back to strtod, and optimize the digit accumula",
+ "progress": [
+  [
+   0.0,
+   65.4784,
+   0
+  ],
+  [
+   1.91,
+   73.9831,
+   3
+  ],
+  [
+   2.77,
+   74.126,
+   5
+  ],
+  [
+   4.47,
+   79.3752,
+   10
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 65.4784,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.77,
+   "score": 74.126,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Implement a fast-path parser that handles integers and simple decimals directly using uint64_t mantissa accumulation and Clinger's exact power-of-ten table, falling back to strtod only for complex cases (scientific notation, long mantissas, etc.), with careful overflow detection and proper newline handling to ensure correctness while maximizing throughput."
+  },
+  {
+   "minutes": 4.47,
+   "score": 79.3752,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Extend the fast path to handle scientific notation with small exponents (within Clinger's table range) by parsing the exponent inline instead of falling back to strtod, and optimize the digit accumulation loop to reduce branches by using a tighter overflow check."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,22 +24,122 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Parses the numbers in buf[0..len) into out[0..) and returns how many there are.\n-// Every number is followed by exactly one '\\n'; buf[len] is '\\0'. Grammar of a\n-// number: optional '-', one or more digits, optionally '.' and one or more digits,\n-// optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n-// spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n-// bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+#include <cstdint>\n+#include <cstdlib>\n+\n+namespace {\n+\n+constexpr int64_t CLINGER_MIN_EXP = -22;\n+constexpr int64_t CLINGER_MAX_EXP = 22;\n+constexpr uint64_t MANTISSA_LIMIT = 1ULL << 53;\n+constexpr uint64_t MANTISSA_CHECK = (MANTISSA_LIMIT - 1) / 10;\n+\n+static const double kPow10Table[] = {\n+    1e-22, 1e-21, 1e-20, 1e-19, 1e-18, 1e-17, 1e-16, 1e-15,\n+    1e-14, 1e-13, 1e-12, 1e-11, 1e-10, 1e-9, 1e-8, 1e-7,\n+    1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1,\n+    1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7,\n+    1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15,\n+    1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22\n+};\n+\n+} // anonymous namespace\n+\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n+    \n     while (p < end) {\n-        char* next;\n-        out[count++] = std::strtod(p, &next);\n-        p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        const char* line_start = p;\n+        bool neg = false;\n+        if (*p == '-') {\n+            neg = true;\n+            ++p;\n+        }\n+        \n+        uint64_t mantissa = 0;\n+        int64_t exp10 = 0;\n+        bool overflow = false;\n+        \n+        // Parse integer part\n+        while (p < end && *p >= '0' && *p <= '9') {\n+            uint64_t digit = uint64_t(*p - '0');\n+            if (mantissa <= MANTISSA_CHECK) {\n+                mantissa = mantissa * 10 + digit;\n+            } else {\n+                overflow = true;\n+            }\n+            ++p;\n+        }\n+        \n+        // Parse fractional part\n+        if (p < end && *p == '.') {\n+            ++p;\n+            while (p < end && *p >= '0' && *p <= '9') {\n+                uint64_t digit = uint64_t(*p - '0');\n+                if (!overflow && mantissa <= MANTISSA_CHECK) {\n+                    mantissa = mantissa * 10 + digit;\n+                    --exp10;\n+                } else {\n+                    overflow = true;\n+                }\n+                ++p;\n+            }\n+        }\n+        \n+        // Parse exponent if present\n+        int64_t exp_offset = 0;\n+        bool has_exp = false;\n+        if (p < end && (*p == 'e' || *p == 'E')) {\n+            has_exp = true;\n+            ++p;\n+            bool exp_neg = false;\n+            if (p < end && (*p == '+' || *p == '-')) {\n+                exp_neg = (*p == '-');\n+                ++p;\n+            }\n+            int64_t exp_val = 0;\n+            bool exp_overflow = false;\n+            while (p < end && *p >= '0' && *p <= '9') {\n+                if (exp_val < 100) {  // Limit to avoid huge exponents\n+                    exp_val = exp_val * 10 + (*p - '0');\n+                } else {\n+                    exp_overflow = true;\n+                }\n+                ++p;\n+            }\n+            if (!exp_overflow) {\n+                exp_offset = exp_neg ? -exp_val : exp_val;\n+                exp10 += exp_offset;\n+            } else {\n+                overflow = true;\n+            }\n+        }\n+        \n+        // Fast path: Clinger's algorithm for small exponents\n+        if (!overflow && exp10 >= CLINGER_MIN_EXP && exp10 <= CLINGER_MAX_EXP) {\n+            double result;\n+            if (exp10 >= 0) {\n+                result = double(mantissa) * kPow10Table[exp10 + 22];\n+            } else {\n+                result = double(mantissa) / kPow10Table[22 - (int)exp10];\n+            }\n+            if (neg) result = -result;\n+            out[count++] = result;\n+        } else {\n+            // Fallback to strtod\n+            char* next;\n+            double result = std::strtod(line_start, &next);\n+            out[count++] = result;\n+            p = next;\n+        }\n+        \n+        // Skip to next newline\n+        while (p < end && *p != '\\n') ++p;\n+        if (p < end) ++p;\n     }\n+    \n     return count;\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 60.5,
+ "p90_call_seconds": 277.3,
+ "prompt_tokens_per_s": 3256.5,
+ "gen_tokens_per_s": 90.5,
+ "mean_prompt_tokens": 8872,
+ "mean_gen_tokens": 12032,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 445171,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 15.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 36.86,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 59.89,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

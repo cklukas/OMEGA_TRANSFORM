@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -16,6 +16,7 @@
 | gpt-oss:120b | 65.4 GB | **863.7596** | ×27.91 | 109 | 79% | 109 | 88k | answer budget |
 | devstral-2:123b | 74.9 GB | **707.3235** | ×22.82 | 99 | 71% | 75 | 119k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **382.5064** | ×12.37 | 30 | 53% | 1 | 46k | no progress |
+| qwen3.5:latest | 6.6 GB | **369.4945** | ×16.14 | 160 | 21% | 152 | 326k | answer budget |
 | llama4:scout | 67.4 GB | **360.2140** | ×11.65 | 49 | 31% | 23 | 44k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **297.2823** | ×12.83 | 146 | 27% | 139 | 223k | answer budget |
 | qwen2.5-coder:7b | 4.7 GB | **223.5132** | ×9.48 | 55 | 25% | 29 | 31k | no progress |
@@ -27,26 +28,26 @@
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: best score"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 1070
-    bar [972.9, 863.8, 707.3, 382.5, 360.2, 297.3, 223.5, 212.9, 192.6, 22.35]
+    bar [972.9, 863.8, 707.3, 382.5, 369.5, 360.2, 297.3, 223.5, 212.9, 192.6, 22.35]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 86.79
-    bar [68.07, 78.9, 70.71, 53.33, 30.61, 27.4, 25.45, 68.22, 57.55, 0]
+    bar [68.07, 78.9, 70.71, 53.33, 21.25, 30.61, 27.4, 25.45, 68.22, 57.55, 0]
 ```
 
 ## Best score as the requests went by
@@ -59,6 +60,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:120b | 786.8450 | 788.3598 | 797.6382 | 856.5589 |
 | devstral-2:123b | 485.8724 | 642.7727 | 707.3235 | 707.3235 |
 | qwen3-coder-next:latest | 382.5064 | 382.5064 | 382.5064 | 382.5064 |
+| qwen3.5:latest | 165.4206 | 184.7745 | 186.4281 | 251.3949 |
 | llama4:scout | 360.2140 | 360.2140 | 360.2140 | 360.2140 |
 | richardyoung/frognano-4b-2609:latest | 23.1687 | 30.5758 | 160.1844 | 251.3695 |
 | qwen2.5-coder:7b | 218.7801 | 223.5132 | 223.5132 | 223.5132 |
@@ -74,6 +76,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:120b | 9 | 7 | 5 | 2 | 0 | 86 | 0 | 0 |
 | devstral-2:123b | 9 | 8 | 2 | 8 | 2 | 70 | 0 | 0 |
 | qwen3-coder-next:latest | 3 | 2 | 0 | 6 | 1 | 16 | 0 | 2 |
+| qwen3.5:latest | 64 | 1 | 17 | 32 | 12 | 34 | 0 | 0 |
 | llama4:scout | 22 | 0 | 12 | 0 | 0 | 15 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 36 | 3 | 11 | 39 | 17 | 40 | 0 | 0 |
 | qwen2.5-coder:7b | 13 | 7 | 2 | 13 | 1 | 14 | 5 | 0 |
@@ -87,6 +90,7 @@ The best score after this many model requests (fix-ups included).
 - **gpt-oss:120b**: expose RADIX_BITS and SMALL_THRESHOLD as sweepable constants so the optimizer can find the best radix size and small-array cutoff for this hardware.
 - **devstral-2:123b**: tuned small_threshold=126, medium_threshold=552 on top of: Implement a 3-pass adaptive radix sort (11-11-10 bits) with NEON-optimized counting and pass skipping for low-entropy …
 - **qwen3-coder-next:latest**: Replace merge sort with a cache-efficient, branchless radix sort using 8-bit LSD passes with early-exit when histograms show all keys share the same digit, plus a …
+- **qwen3.5:latest**: Replace the scalar histogram accumulation loop with a manually unrolled NEON-lite version processing 4 elements at a time using bitwise masking to reduce loop overhead while …
 - **llama4:scout**: Expose `RADIX_BITS` for sweeping to find the optimal value for radix sort performance.
 - **richardyoung/frognano-4b-2609:latest**: Add all-equal, reverse-sorted, and insertion sort for n<64 optimizations that leaderboard #1 has but current #be3025 lacks, which should dramatically improve the duplicate-heavy …
 - **qwen2.5-coder:7b**: Tune the radix sort bit width for better performance on the specific hardware. Radix sort performance can be highly dependent on the number of bits processed per pass.

@@ -1,0 +1,299 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T08:02:32",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 72.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.02572414921596184,
+ "improvement": 5.3694763643738534,
+ "llm_calls": 51,
+ "mean_llm_seconds": 51.8,
+ "attempts": 51,
+ "ok": 37,
+ "statuses": {
+  "ok": 37,
+  "invalid": 4,
+  "runtime_error": 1,
+  "edit_error": 7,
+  "llm_error": 1,
+  "timeout": 1
+ },
+ "sweeps": 22,
+ "sweep_variants": 340,
+ "improvements": 7,
+ "minutes_to_best": 13.72,
+ "answers_to_best": 25,
+ "fix_retries": 5,
+ "best_idea": "tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts, better time budgeting,",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   1.33,
+   0.018528973874535518,
+   4
+  ],
+  [
+   1.33,
+   0.02095785595596472,
+   4
+  ],
+  [
+   3.76,
+   0.021475013325968455,
+   10
+  ],
+  [
+   5.4,
+   0.022972299510252554,
+   13
+  ],
+  [
+   5.87,
+   0.023036403070361283,
+   15
+  ],
+  [
+   9.94,
+   0.025176925208870077,
+   24
+  ],
+  [
+   13.72,
+   0.02572414921596184,
+   25
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.59,
+   "score": 0.0006736234198802676,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive circular layout with a simulated annealing optimizer that starts from multiple random configurations (including symmetric layouts spanning the full unit square), iteratively perturbing points to maximize the soft-min triangle area, clamping to [0,1], with a fixed seed for reproducibility."
+  },
+  {
+   "minutes": 13.72,
+   "score": 0.020551824851183387,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts, better time budgeting, and a proper coordinate-descent polish, similar to the leaderboard #b8677b approach but with more restarts and better parameters."
+  },
+  {
+   "minutes": 13.72,
+   "score": 0.02572414921596184,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts, better time budgeting, and a proper coordinate-descent polish, similar to the leaderboard #b8677b approach but with more r"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,105 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+import itertools\n+import time\n+\n+N_RESTARTS = 12\n+N_STEPS = 30000\n+POLISH_GRID = 0.025\n+POLISH_PASSES = 4\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n+    random.seed(42)\n+    max_time = 45.0\n+    start_time = time.time()\n+    \n+    tri_indices = list(itertools.combinations(range(n), 3))\n+    \n+    def min_area(pts):\n+        m = 1.0\n+        for a, b, c in tri_indices:\n+            x1, y1 = pts[a]; x2, y2 = pts[b]; x3, y3 = pts[c]\n+            area = abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)) * 0.5\n+            if area < m:\n+                m = area\n+        return m\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    def optimize(pts, time_budget):\n+        best_pts = [tuple(p) for p in pts]\n+        best_min = min_area(best_pts)\n+        step = 0.12\n+        local_start = time.time()\n+        no_improve_count = 0\n+        \n+        while time.time() - local_start < time_budget:\n+            improved = False\n+            order = list(range(n))\n+            random.shuffle(order)\n+            for i in order:\n+                for _ in range(3):\n+                    ox, oy = pts[i]\n+                    nx = max(0.0, min(1.0, ox + random.gauss(0, step)))\n+                    ny = max(0.0, min(1.0, oy + random.gauss(0, step)))\n+                    pts[i] = (nx, ny)\n+                    cur_min = min_area(pts)\n+                    if cur_min > best_min:\n+                        best_min = cur_min\n+                        best_pts = [tuple(p) for p in pts]\n+                        improved = True\n+                        no_improve_count = 0\n+                        break\n+                    elif cur_min >= best_min - 1e-12:\n+                        no_improve_count += 1\n+                        break\n+                    else:\n+                        pts[i] = (ox, oy)\n+                else:\n+                    pts[i] = (ox, oy)\n+            \n+            if not improved:\n+                no_improve_count += 1\n+            \n+            if no_improve_count > 50:\n+                step *= 0.7\n+                no_improve_count = 0\n+                if step < 1e-6:\n+                    break\n+        \n+        return best_pts, best_min\n+    \n+    best_overall = None\n+    best_overall_min = -1.0\n+    \n+    for restart in range(N_RESTARTS):\n+        elapsed = time.time() - start_time\n+        remaining = max_time * 0.85 - elapsed\n+        if remaining < 0.5:\n+            break\n+        budget = min(3.0, remaining)\n+        \n+        if restart < 2:\n+            half = n // 2\n+            pts = [(random.random(), random.random()) for _ in range(half)]\n+            pts = pts + [(1.0-x, 1.0-y) for x, y in pts]\n+            if len(pts) < n:\n+                pts.append((random.random(), random.random()))\n+        else:\n+            pts = [(random.random(), random.random()) for _ in range(n)]\n+        \n+        pts, ma = optimize(pts, budget)\n+        if ma > best_overall_min:\n+            best_overall_min = ma\n+            best_overall = pts\n+    \n+    if best_overall is not None:\n+        remaining = max(1.0, max_time - (time.time() - start_time) - 1.0)\n+        pts, ma = optimize(best_overall, remaining)\n+        if ma > best_overall_min:\n+            best_overall = pts\n+    \n+    return best_overall\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.914863897124512,
+    0.8429891774699672
+   ],
+   [
+    1.0,
+    0.4352287176245296
+   ],
+   [
+    0.4968378932785163,
+    0.0579913830032217
+   ],
+   [
+    0.7565552324286905,
+    0.9969007799347953
+   ],
+   [
+    0.37841527380709106,
+    0.3643629273032184
+   ],
+   [
+    0.3079785244187328,
+    0.999852094124005
+   ],
+   [
+    0.08642954994505302,
+    0.6365444115031961
+   ],
+   [
+    0.8647403122259533,
+    0.23156993470557907
+   ],
+   [
+    0.0775260757548757,
+    0.0
+   ],
+   [
+    0.44778307035803566,
+    0.6193516485350309
+   ],
+   [
+    0.9646982595991132,
+    0.0
+   ],
+   [
+    0.008630849783372897,
+    0.8865253307039965
+   ],
+   [
+    0.0,
+    0.23845026411510256
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 24.0,
+ "p90_call_seconds": 113.2,
+ "prompt_tokens_per_s": 3258.2,
+ "gen_tokens_per_s": 92.2,
+ "mean_prompt_tokens": 5871,
+ "mean_gen_tokens": 4656,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 232801,
+ "cost_usd": 0,
+ "think_calls": 11,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 38.72,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 43.63,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 57.58,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

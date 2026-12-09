@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-12 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+14 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| flint-1.1:40b-a2b | 24.2 GB | **23531.3000** | ×289.98 | 53 | 43% | 29 | 541k | time cap (not comparable) |
 | gpt-oss:120b | 65.4 GB | **419.6380** | ×2.57 | 113 | 77% | 106 | 62k | answer budget |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **349.3590** | ×1.10 | 60 | 15% | 28 | 161k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **347.1880** | ×1.08 | 104 | 55% | 69 | 135k | no progress |
@@ -21,6 +22,7 @@
 | devstral-2:123b | 74.9 GB | **164.1820** | ×1.00 | 43 | 37% | 18 | 32k | no progress |
 | qwen3.5:122b | 81.4 GB | **163.9190** | ×1.00 | 40 | 45% | 5 | 72k | no progress |
 | llama4:scout | 67.4 GB | **162.9210** | ×1.00 | 27 | 0% | - | 25k | no progress |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **79.3752** | ×1.21 | 41 | 20% | 10 | 445k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **75.8046** | ×1.00 | 34 | 44% | - | 284k | no progress |
 | granite4.2:30b | 17.7 GB | **75.6718** | ×1.15 | 127 | 41% | 117 | 388k | answer budget |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
@@ -29,26 +31,26 @@
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: best score"
-    x-axis ["gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "devstral-2:123b", "qwen3.5:122b", "llama4:scout", "gemma4:26b-a4b-it-qat", "granite4.2:30b"]
-    y-axis "score" 0 --> 461.6
-    bar [419.6, 349.4, 347.2, 321.5, 309, 192.1, 164.2, 163.9, 162.9, 75.8, 75.67]
+    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "devstral-2:123b", "qwen3.5:122b", "llama4:scout", "Qwen4-35B-A3B", "gemma4:26b-a4b-it-qat", "granite4.2:30b"]
+    y-axis "score" 0 --> 2.588e+04
+    bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 309, 192.1, 164.2, 163.9, 162.9, 79.38, 75.8, 75.67]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: valid answers (%)"
-    x-axis ["gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "devstral-2:123b", "qwen3.5:122b", "llama4:scout", "gemma4:26b-a4b-it-qat", "granite4.2:30b"]
+    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "devstral-2:123b", "qwen3.5:122b", "llama4:scout", "Qwen4-35B-A3B", "gemma4:26b-a4b-it-qat", "granite4.2:30b"]
     y-axis "% of answers" 0 --> 84.69
-    bar [76.99, 15, 54.81, 11.11, 0, 35.42, 37.21, 45, 0, 44.12, 40.94]
+    bar [43.4, 76.99, 15, 54.81, 11.11, 0, 35.42, 37.21, 45, 0, 19.51, 44.12, 40.94]
 ```
 
 ## Best score as the requests went by
@@ -57,6 +59,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| flint-1.1:40b-a2b | 22703.2000 | 23531.3000 | 23531.3000 | 23531.3000 |
 | gpt-oss:120b | 403.3490 | 414.1990 | 416.6080 | 419.1190 |
 | richardyoung/frognano-4b-2609:latest | 339.0040 | 349.3590 | 349.3590 | 349.3590 |
 | gemma4:e4b-it-qat | 344.6050 | 346.4470 | 347.1880 | 347.1880 |
@@ -66,6 +69,7 @@ The best score after this many model requests (fix-ups included).
 | devstral-2:123b | 164.1820 | 164.1820 | 164.1820 | 164.1820 |
 | qwen3.5:122b | 163.9190 | 163.9190 | 163.9190 | 163.9190 |
 | llama4:scout | 162.9210 | 162.9210 | 162.9210 | 162.9210 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 79.3752 | 79.3752 | 79.3752 | 79.3752 |
 | gemma4:26b-a4b-it-qat | 75.8046 | 75.8046 | 75.8046 | 75.8046 |
 | granite4.2:30b | 69.6348 | 72.7285 | 74.3414 | 75.4572 |
 
@@ -73,6 +77,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | compile error | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| flint-1.1:40b-a2b | 0 | 11 | 10 | 0 | 9 | 23 | 0 |
 | gpt-oss:120b | 7 | 8 | 2 | 8 | 1 | 87 | 0 |
 | richardyoung/frognano-4b-2609:latest | 17 | 3 | 6 | 3 | 21 | 9 | 1 |
 | gemma4:e4b-it-qat | 31 | 0 | 7 | 9 | 0 | 57 | 0 |
@@ -82,11 +87,13 @@ The best score after this many model requests (fix-ups included).
 | devstral-2:123b | 3 | 6 | 1 | 17 | 0 | 16 | 0 |
 | qwen3.5:122b | 4 | 1 | 1 | 16 | 0 | 18 | 0 |
 | llama4:scout | 6 | 0 | 12 | 9 | 0 | 0 | 0 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2 | 1 | 18 | 8 | 4 | 8 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 0 | 9 | 5 | 4 | 15 | 0 |
 | granite4.2:30b | 15 | 18 | 5 | 26 | 11 | 52 | 0 |
 
 ## Best idea per model
 
+- **flint-1.1:40b-a2b**: tuned FAST_INT_MAX_DIGITS=5, CACHE_MIN=1000 on top of: Simplify the cache-hit condition by dropping the redundant `!cache.empty()` check (cache.size() >= CACHE_MIN with …
 - **gpt-oss:120b**: tuned PREFETCH_DISTANCE=851 on top of: Increase the prefetch distance to better hide memory latency and improve throughput.
 - **richardyoung/frognano-4b-2609:latest**: Replace the manual loop that skips newlines with a direct pointer increment after `strtod` returns, removing the `while` branch and reducing instruction overhead per number.
 - **gemma4:e4b-it-qat**: Optimize the loop by replacing array indexing with direct pointer arithmetic for the output array, reducing index calculations and potentially aiding compiler vectorization.
@@ -96,5 +103,6 @@ The best score after this many model requests (fix-ups included).
 - **devstral-2:123b**: tuned MAX_INTEGER_DIGITS=19 on top of: Expose the maximum number of digits for the integer fast path as a named constant to allow the engine to find the optimal threshold between …
 - **qwen3.5:122b**: Expose the buffer prefetch distance and the lookahead window size as named constants to allow the engine to tune the balance between memory bandwidth and branch prediction …
 - **llama4:scout**: initial program
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Extend the fast path to handle scientific notation with small exponents (within Clinger's table range) by parsing the exponent inline instead of falling back to strtod, and …
 - **gemma4:26b-a4b-it-qat**: initial program
 - **granite4.2:30b**: Remove the redundant newline-skipping loop in the integer and decimal fast paths by directly advancing to the next number (q+1) since the grammar guarantees exactly one newline …

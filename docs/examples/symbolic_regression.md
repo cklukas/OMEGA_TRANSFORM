@@ -172,6 +172,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | gpt-oss:120b | 65.4 GB | 0.99781 | ×3.19 | 22 | 4 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.99772 | ×3.19 | 6 | 3 |
 | qwen3-coder-next:latest | 51.7 GB | 0.97633 | ×3.12 | 59 | 11 |
+| qwen3.5:latest | 6.6 GB | 0.97353 | ×3.11 | 36 | 6 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.84672 | ×2.71 | 35 | 3 |
 | granite4.2:30b | 17.7 GB | 0.48915 | ×1.56 | 20 | 4 |
 | llama4:scout | 67.4 GB | 0.38215 | ×1.22 | 16 | 5 |

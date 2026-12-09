@@ -284,6 +284,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 0.97624 | ×1.23 | 65 | 9 |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | 0.96952 | ×1.22 | 45 | 6 |
 | qwen3.5:122b | 81.4 GB | 1 | 0.96236 | ×1.21 | 68 | 4 |
 | llama4:scout | 67.4 GB | 1 | 0.95635 | ×1.20 | 46 | 4 |
 | devstral-2:123b | 74.9 GB | 2 | 0.95545 ± 0.0059 | ×1.20 ± 0.01 | 21 | 2.5 |

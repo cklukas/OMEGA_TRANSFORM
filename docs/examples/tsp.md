@@ -427,3 +427,5 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.05687 | ×1.06 | 39 | 2 |
 | llama4:scout | 67.4 GB | 1.02581 | ×1.03 | 47 | 5 |
 | qwen2.5-coder:7b | 4.7 GB | 1.00591 | ×1.01 | 28 | 1 |
+| qwen3.5:latest | 6.6 GB | 1 | ×1.00 | - | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | ×1.00 | - | 0 |

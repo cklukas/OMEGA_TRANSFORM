@@ -4,7 +4,7 @@
 
 # log_compressor
 
-13 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+15 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,8 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **36.2192** | ×3.21 | 104 | 66% | 104 | 532k | answer budget |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | **36.0311** | ×3.19 | 45 | 44% | 39 | 297k | time cap (not comparable) |
 | gpt-oss:20b | 13.8 GB | 1 | **29.0228** | ×2.57 | 115 | 57% | 110 | 153k | answer budget |
 | devstral-2:123b | 74.9 GB | 2 | **28.5578** ± 2.40905 | ×2.53 ± 0.21 | 76.5 | 28% | 62 | 87k | no progress 2 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **28.0153** | ×2.48 | 72 | 43% | 38 | 497k | no progress |
@@ -30,28 +32,28 @@
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "log_compressor: best score (mean ± sd)"
-    x-axis ["gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen3.5:122b", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
-    y-axis "score" 0 --> 34.06
-    bar [29.02, 28.56, 28.02, 26.98, 26.85, 26.85, 26.85, 26.85, 26.85, 19.71, 17.63, 17.63, 11.29]
-    error [, 2.409, , , , , , , , , , , ]
+    x-axis ["Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen3.5:122b", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
+    y-axis "score" 0 --> 39.84
+    bar [36.22, 36.03, 29.02, 28.56, 28.02, 26.98, 26.85, 26.85, 26.85, 26.85, 26.85, 19.71, 17.63, 17.63, 11.29]
+    error [, , , 2.409, , , , , , , , , , , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "log_compressor: valid answers (%)"
-    x-axis ["gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen3.5:122b", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
-    y-axis "% of answers" 0 --> 71.84
-    bar [57.39, 28.1, 43.06, 65.31, 25.29, 44.44, 48.39, 61.11, 48.81, 27.27, 37.04, 6.522, 0]
-    error [, 14.81, , , , , , , , , , , ]
+    x-axis ["Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen3.5:122b", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
+    y-axis "% of answers" 0 --> 72.98
+    bar [66.35, 44.44, 57.39, 28.1, 43.06, 65.31, 25.29, 44.44, 48.39, 61.11, 48.81, 27.27, 37.04, 6.522, 0]
+    error [, , , 14.81, , , , , , , , , , , ]
 ```
 
 ## Best score as the requests went by
@@ -60,6 +62,8 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 27.8414 | 34.5074 | 35.0524 | 36.1927 |
+| flint-1.1:40b-a2b | 31.5945 | 36.0311 | 36.0311 | 36.0311 |
 | gpt-oss:20b | 21.5518 | 26.7799 | 27.6300 | 28.7279 |
 | devstral-2:123b | 26.5009 | 27.4102 | 28.0591 | 28.0591 |
 | gemma4:26b-a4b-it-qat | 26.8528 | 28.0153 | 28.0153 | 28.0153 |
@@ -80,6 +84,8 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4 | 13 | 4 | 14 | 69 | 0 | 0 |
+| flint-1.1:40b-a2b | 2 | 3 | 1 | 19 | 20 | 0 | 0 |
 | gpt-oss:20b | 9 | 22 | 18 | 0 | 66 | 0 | 0 |
 | devstral-2:123b | 5.5 | 9 | 39.5 | 0 | 21.5 | 0.5 | 0.5 |
 | gemma4:26b-a4b-it-qat | 0 | 16 | 18 | 7 | 31 | 0 | 0 |
@@ -96,6 +102,8 @@ Mean per completed run.
 
 ## Best idea per model
 
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Replace the single fixed LZMA filter pair with an internal best-of search over several (lc, lp, pb) configurations for the text stream and the numeric stream independently (they …
+- **flint-1.1:40b-a2b**: Add a run-length column variant for all columns and a timestamp delta variant for the timestamp column, then pick the smallest encoding per column.
 - **gpt-oss:20b**: Replace fixed‑2‑byte timestamp deltas with varint encoding to reduce the epoch column size and improve compression ratio.
 - **devstral-2:123b**: Improve compression by storing sizes as binary integers (varints) when they are numeric, and only store as strings when they are "-", to reduce overhead and improve LZMA …
 - **gemma4:26b-a4b-it-qat**: Implement a columnar compression scheme that parses the Apache log into fields, compressing each column separately using `bz2`, which exploits the repetitive structure of IPs …

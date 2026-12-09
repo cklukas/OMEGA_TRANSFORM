@@ -1,0 +1,506 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T06:05:36",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 29.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.965,
+ "improvement": 1.5489566613162118,
+ "llm_calls": 110,
+ "mean_llm_seconds": 15.1,
+ "attempts": 110,
+ "ok": 92,
+ "statuses": {
+  "invalid": 10,
+  "ok": 92,
+  "duplicate": 5,
+  "edit_error": 2,
+  "llm_error": 1
+ },
+ "sweeps": 68,
+ "sweep_variants": 735,
+ "improvements": 28,
+ "minutes_to_best": 26.93,
+ "answers_to_best": 102,
+ "fix_retries": 10,
+ "best_idea": "tuned AND_X3=1.5, AND_RT=2.75 on top of: The three largest weights (f9 = step at x3=1, f19 = radial cut on x4\u00b2+x5\u00b2, f26 = sign(x1\u00b7x2)) show the label is essentially the conjunction of those three cond",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.51,
+   0.792,
+   3
+  ],
+  [
+   0.51,
+   0.793,
+   3
+  ],
+  [
+   0.61,
+   0.795,
+   4
+  ],
+  [
+   0.61,
+   0.798,
+   4
+  ],
+  [
+   0.92,
+   0.826,
+   7
+  ],
+  [
+   1.22,
+   0.831,
+   8
+  ],
+  [
+   1.22,
+   0.836,
+   8
+  ],
+  [
+   1.59,
+   0.839,
+   10
+  ],
+  [
+   1.59,
+   0.84,
+   10
+  ],
+  [
+   1.95,
+   0.913,
+   12
+  ],
+  [
+   1.95,
+   0.923,
+   12
+  ],
+  [
+   2.32,
+   0.927,
+   14
+  ],
+  [
+   4.4,
+   0.928,
+   24
+  ],
+  [
+   6.13,
+   0.933,
+   31
+  ],
+  [
+   6.13,
+   0.934,
+   31
+  ],
+  [
+   7.46,
+   0.935,
+   37
+  ],
+  [
+   8.33,
+   0.936,
+   41
+  ],
+  [
+   8.64,
+   0.937,
+   42
+  ],
+  [
+   8.88,
+   0.939,
+   43
+  ],
+  [
+   8.88,
+   0.94,
+   43
+  ],
+  [
+   11.18,
+   0.944,
+   53
+  ],
+  [
+   11.18,
+   0.945,
+   53
+  ],
+  [
+   17.13,
+   0.958,
+   69
+  ],
+  [
+   19.24,
+   0.96,
+   72
+  ],
+  [
+   22.22,
+   0.961,
+   83
+  ],
+  [
+   22.22,
+   0.962,
+   83
+  ],
+  [
+   22.78,
+   0.964,
+   87
+  ],
+  [
+   26.93,
+   0.965,
+   102
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.3,
+   "score": null,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Add pairwise products, squares, log of the skewed input, and soft threshold features to capture nonlinear interactions that a linear model on raw inputs cannot express."
+  },
+  {
+   "minutes": 0.92,
+   "score": 0.826,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Reduce the number of features from 33 to exactly 30 by removing the three-way interaction terms and adding back x3 and x6 interactions that were dropped, keeping only the most promising feature types (raw inputs, pairwise products, squares, log, soft thresholds, radii)."
+  },
+  {
+   "minutes": 1.59,
+   "score": 0.839,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add targeted threshold features with tuned thresholds for the strongest interactions (x1*x2, x1*x4, x2*x5) based on leaderboard best results, and remove weak features to reduce noise and improve accuracy."
+  },
+  {
+   "minutes": 4.22,
+   "score": 0.927,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the current soft-threshold approach with sharp sign-activated features (SHARP=0.005) matching the leaderboard's best scoring programs, which use near-discontinuous tanh functions to capture discrete sign/quadrant dependencies in the hidden nonlinear function."
+  },
+  {
+   "minutes": 7.18,
+   "score": 0.929,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Remove the weakest features (smooth products x3*x4, x4*x5, absolute values of x4, x5) that have near-zero weights and dilute ridge regression, replacing them with sign-activated x3 and x6 individual variables plus cubic x3 term for better coverage; sweep SHARP below 0.003 to test if even sharper activations help."
+  },
+  {
+   "minutes": 7.18,
+   "score": 0.931,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SHARP=0.001 on top of: Remove the weakest features (smooth products x3*x4, x4*x5, absolute values of x4, x5) that have near-zero weights and dilute ridge regression, replacing them with sign-activated x3 and x6 individual variables plus cubic x3 term for better coverage; sweep SHARP below 0.00"
+  },
+  {
+   "minutes": 8.64,
+   "score": 0.935,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the all-pairwise approach with a focused set of features that uses multiple thresholds per important variable (creating bin/step indicators), XOR-style sign-of-product features only for the most promising pairs (x1\u00d7x2, x1\u00d7x4, x2\u00d7x5), and drops noisy pairwise interactions to reduce feature count and dilution."
+  },
+  {
+   "minutes": 8.64,
+   "score": 0.937,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned SHARP=0.001, X3_T1=1, X3_T2=2, X4_T1=1.5 on top of: Replace the all-pairwise approach with a focused set of features that uses multiple thresholds per important variable (creating bin/step indicators), XOR-style sign-of-product features only for the most promising pairs (x1\u00d7x2, x1\u00d7x4, x2\u00d7x5),"
+  },
+  {
+   "minutes": 13.36,
+   "score": 0.945,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add smooth min(x1, x2) (which gave +0.008 in the leaderboard lineage) and x6 interaction sign-activations (which the 0.94 leaderboard entry found useful), replacing the redundant x1*x1 and x2*x2 features (already captured by x1*x1+x2*x2 and the sign activations), and tune SHARP and thresholds to match the best leaderboard configuration."
+  },
+  {
+   "minutes": 22.22,
+   "score": 0.961,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add a second radial cut-off at a different threshold (e.g., x4\u00b2+x5\u00b2 > 1.5) alongside the proven one at 2.5, plus replace the unhelpful x4*x4 and x5*x5 individual quadratics with these dual radial features to capture a band-like region in (x4,x5) space, while keeping all other proven features intact."
+  },
+  {
+   "minutes": 22.22,
+   "score": 0.962,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned RAD_T1=2.5, RAD_T2=1.75, RAD_W=0.2 on top of: Add a second radial cut-off at a different threshold (e.g., x4\u00b2+x5\u00b2 > 1.5) alongside the proven one at 2.5, plus replace the unhelpful x4*x4 and x5*x5 individual quadratics with these dual radial features to capture a band-like region in (x4,x5) sp"
+  },
+  {
+   "minutes": 22.78,
+   "score": 0.962,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Sweep the third radial cut-off threshold (RAD_T3=3.25) which adds a band feature capturing another region boundary in (x4,x5) space, similar to how the second radial at 1.75 helped; also sweep RAD_W to find optimal sharpness for all radial features."
+  },
+  {
+   "minutes": 22.78,
+   "score": 0.964,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned RAD_T3=3, RAD_W=0.2 on top of: Sweep the third radial cut-off threshold (RAD_T3=3.25) which adds a band feature capturing another region boundary in (x4,x5) space, similar to how the second radial at 1.75 helped; also sweep RAD_W to find optimal sharpness for all radial features."
+  },
+  {
+   "minutes": 24.5,
+   "score": 0.964,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the raw quadratic `x4\u00b2+x5\u00b2` (which is redundant with the three tanh radial cutoffs and may waste a feature slot) with a radial feature over (x1, x2) \u2014 `tanh((RAD_T4 - x1\u00b2 - x2\u00b2) / RAD_W)` \u2014 to capture a potential circular region in (x1, x2) space, similar to how the (x4, x5) radial proved critical. Sweep RAD_T4 to find any optimal threshold."
+  },
+  {
+   "minutes": 26.93,
+   "score": 0.964,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The three largest weights (f9 = step at x3=1, f19 = radial cut on x4\u00b2+x5\u00b2, f26 = sign(x1\u00b7x2)) show the label is essentially the conjunction of those three conditions, so replace the noisy (x1,x2) radial slot with an explicit hard AND feature \u2014 a single conjunction feature lets the fixed linear model fit the true rule exactly instead of approximating it by balancing three weights."
+  },
+  {
+   "minutes": 26.93,
+   "score": 0.965,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned AND_X3=1.5, AND_RT=2.75 on top of: The three largest weights (f9 = step at x3=1, f19 = radial cut on x4\u00b2+x5\u00b2, f26 = sign(x1\u00b7x2)) show the label is essentially the conjunction of those three conditions, so replace the noisy (x1,x2) radial slot with an explicit hard AND feature \u2014 a single conjun"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,17 +9,66 @@\n import math\n \n # OMEGA-BLOCK-START\n+SHARP = 0.005\n+X3_T1 = 1.0\n+X3_T2 = 1.5\n+X4_T1 = 1.0\n+X5_T1 = 1.0\n+SOFTNESS = 0.1\n+RAD_T1 = 2.5\n+RAD_T2 = 1.75\n+RAD_T3 = 3.0\n+RAD_W = 0.2\n+RAD_T4 = 3.0\n+AND_X3 = 1.5\n+AND_RT = 2.75\n+\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n-\n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    f = []\n+    # Raw inputs (5, drop raw x3 as log+cubic capture it)\n+    f.extend([x1, x2, x4, x5, x6])\n+    # Smooth minimum of x1, x2 (captures \"both positive\" region)\n+    f.append(-SOFTNESS * math.log(math.exp(-x1 / SOFTNESS) + math.exp(-x2 / SOFTNESS)))\n+    # Log of skewed input (1)\n+    lx = math.log(max(x3, 1e-8))\n+    f.append(lx)\n+    # Cubic term for x3 (1)\n+    f.append(lx * lx * lx)\n+    # Sign-activated interactions (key candidates)\n+    f.append(math.tanh((x1 * x2) / SHARP))\n+    f.append(math.tanh((x3 - X3_T1) / SHARP))\n+    # Second x3 threshold\n+    f.append(math.tanh((x3 - X3_T2) / SHARP))\n+    # Sharp interactions involving x6\n+    f.append(math.tanh((x6 * x1) / SHARP))\n+    f.append(math.tanh((x6 * x2) / SHARP))\n+    # Additional sharp interactions\n+    f.append(math.tanh((x1 * x4) / SHARP))\n+    f.append(math.tanh((x2 * x5) / SHARP))\n+    f.append(math.tanh((x4 * x5) / SHARP))\n+    # x4 and x5 thresholds\n+    f.append(math.tanh((x4 - X4_T1) / SHARP))\n+    f.append(math.tanh((x5 - X5_T1) / SHARP))\n+    # Hard AND of the three dominant conditions (quadrant, x3 step, radial cut)\n+    r45 = x4 * x4 + x5 * x5\n+    f.append((1.0 if x1 * x2 > 0.0 else 0.0)\n+             * (1.0 if x3 > AND_X3 else 0.0)\n+             * (1.0 if r45 < AND_RT else 0.0))\n+    # Triple radial cut-offs at different thresholds\n+    f.append(math.tanh((RAD_T1 - x4 * x4 - x5 * x5) / RAD_W))\n+    f.append(math.tanh((RAD_T2 - x4 * x4 - x5 * x5) / RAD_W))\n+    f.append(math.tanh((RAD_T3 - x4 * x4 - x5 * x5) / RAD_W))\n+    # Sign-activated individual variables\n+    f.append(math.tanh(x1 / SHARP))\n+    f.append(math.tanh(x2 / SHARP))\n+    f.append(math.tanh(x4 / SHARP))\n+    f.append(math.tanh(x5 / SHARP))\n+    # Combined logical features\n+    f.append(math.tanh(x1 / SHARP) * math.tanh(x2 / SHARP))\n+    f.append(math.tanh((x3 - X3_T1) / SHARP) * math.tanh(x1 / SHARP))\n+    # Sign-activated x6 and combined logical\n+    f.append(math.tanh(x6 / SHARP))\n+    f.append(math.tanh((x3 - X3_T1) / SHARP) * math.tanh(x2 / SHARP))\n+    return f\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1111111111111111111111011111111111111111111111111101111111111111111101111111111111111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111110111111111110111111111011111111011111111111111111111111111111111111111111111111111111111111111111110101111111111111111111111111111110111111111111111111111011111111111111111111110111111111110111111111111111111111011111111111101110111111111111111111111011111111111111111111111111111111111101111111111111011111111111101111111111111111111011111111111111111111111111111111111111111111111111011111111111111111111111111111111111111110110111111101111111101111111111111111111111111111111111111111111111111111111111111111111111111011111010111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111101111111111111111111111111111111111011111111111111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.4,
+ "p90_call_seconds": 20.3,
+ "prompt_tokens_per_s": 3254.6,
+ "gen_tokens_per_s": 92.6,
+ "mean_prompt_tokens": 7800,
+ "mean_gen_tokens": 1130,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 123201,
+ "cost_usd": 0,
+ "think_calls": 5,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 13.36,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 17.13,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 26.93,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

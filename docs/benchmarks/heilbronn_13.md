@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+12 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.02572** | ×5.37 | 51 | 73% | 25 | 233k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.02359** | ×4.92 | 76 | 83% | 50 | 100k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.02101** | ×4.39 | 40 | 75% | 9 | 226k | no progress |
 | devstral-2:123b | 74.9 GB | **0.01781** | ×3.72 | 40 | 75% | 17 | 31k | no progress |
@@ -28,26 +29,26 @@
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
-    y-axis "score" 0 --> 0.02595
-    bar [0.02359, 0.02101, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.00568, 0.005578, 0.004791]
+    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
+    y-axis "score" 0 --> 0.0283
+    bar [0.02572, 0.02359, 0.02101, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.00568, 0.005578, 0.004791]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
+    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
     y-axis "% of answers" 0 --> 92.81
-    bar [82.89, 75, 75, 84.38, 54.84, 71.11, 66.67, 34.55, 48.78, 62.96]
+    bar [72.55, 82.89, 75, 75, 84.38, 54.84, 71.11, 66.67, 34.55, 48.78, 62.96]
 ```
 
 ## Best score as the requests went by
@@ -56,6 +57,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.02572 | 0.02572 | 0.02572 | 0.02572 |
 | qwen3.5:122b | 0.02077 | 0.02359 | 0.02359 | 0.02359 |
 | gemma4:26b-a4b-it-qat | 0.02101 | 0.02101 | 0.02101 | 0.02101 |
 | devstral-2:123b | 0.01781 | 0.01781 | 0.01781 | 0.01781 |
@@ -69,21 +71,23 @@ The best score after this many model requests (fix-ups included).
 
 ## What the answers did
 
-| Model | duplicate | edit error | invalid | llm error | ok | timeout |
-|---|--:|--:|--:|--:|--:|--:|
-| qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 1 |
-| gemma4:26b-a4b-it-qat | 1 | 7 | 2 | 0 | 30 | 0 |
-| devstral-2:123b | 4 | 0 | 5 | 1 | 30 | 0 |
-| gpt-oss:120b | 2 | 3 | 5 | 0 | 54 | 0 |
-| llama4:scout | 2 | 11 | 1 | 0 | 17 | 0 |
-| granite4.2:30b | 9 | 2 | 2 | 0 | 32 | 0 |
-| qwen2.5-coder:7b | 1 | 1 | 7 | 0 | 18 | 0 |
-| richardyoung/frognano-4b-2609:latest | 0 | 15 | 18 | 2 | 19 | 1 |
-| qwen3.5:latest | 1 | 5 | 14 | 1 | 20 | 0 |
-| qwen3-coder-next:latest | 0 | 2 | 8 | 0 | 17 | 0 |
+| Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 4 | 1 | 37 | 1 | 1 |
+| qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 0 | 1 |
+| gemma4:26b-a4b-it-qat | 1 | 7 | 2 | 0 | 30 | 0 | 0 |
+| devstral-2:123b | 4 | 0 | 5 | 1 | 30 | 0 | 0 |
+| gpt-oss:120b | 2 | 3 | 5 | 0 | 54 | 0 | 0 |
+| llama4:scout | 2 | 11 | 1 | 0 | 17 | 0 | 0 |
+| granite4.2:30b | 9 | 2 | 2 | 0 | 32 | 0 | 0 |
+| qwen2.5-coder:7b | 1 | 1 | 7 | 0 | 18 | 0 | 0 |
+| richardyoung/frognano-4b-2609:latest | 0 | 15 | 18 | 2 | 19 | 0 | 1 |
+| qwen3.5:latest | 1 | 5 | 14 | 1 | 20 | 0 | 0 |
+| qwen3-coder-next:latest | 0 | 2 | 8 | 0 | 17 | 0 | 0 |
 
 ## Best idea per model
 
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts …
 - **qwen3.5:122b**: tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice …
 - **gemma4:26b-a4b-it-qat**: tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to …
 - **devstral-2:123b**: Use a simulated annealing approach with a soft-min objective to maximize the smallest triangle area, starting from a symmetric grid layout for better coverage.

@@ -20,6 +20,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | Mistral AI | devstral-2:123b | – |
 | NII (LLM-jp) | llm-jp-4-8b-omega:q4_k_m | – |
 | OpenAI | gpt-oss:120b, gpt-oss:20b | – |
+| Recursive | flint-1.1:40b-a2b | – |
 
 **About the developers** (as of October 2026; many of these companies and their open models are only a few years old):
 
@@ -31,6 +32,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 - **Mistral AI** (founded 2023, Paris, France): Europe's largest developer of language models; publishes open-weight general models and the Codestral and Devstral coding models.
 - **NII (LLM-jp)** (founded 2000, Tokyo, Japan): Japan's National Institute of Informatics leads LLM-jp, a consortium of universities and companies that has trained fully open Japanese-English models from scratch since 2023 (LLM-jp-4 in 2026, Apache 2.0).
 - **OpenAI** (founded 2015, San Francisco, USA): Best known for ChatGPT and its proprietary GPT models; gpt-oss (August 2025, Apache 2.0) were its first open-weight language models since GPT-2 in 2019.
+- **Recursive** (founded 2025, San Francisco, USA): Recursive Superintelligence, an AI lab led by Richard Socher that came out of stealth in May 2026 and works on AI that automates AI research; its first model, Flint (October 2026), is a 40B mixture-of-experts coding model with about 2.5B active parameters that runs on laptops.
 
 ## Ranking by developer
 
@@ -38,14 +40,14 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| OpenAI | 1 | gpt-oss:120b | 2025-08-04 | **91%** | 91% | 91% |
-| Alibaba (Qwen) | 3 | qwen3.5:122b | 2026-02-24 | **80%** | 59% | 86% |
-| Mistral AI | 1 | devstral-2:123b | 2025-11-28 | **71%** | 71% | 71% |
-| Google | 1 | gemma4:26b-a4b-it-qat | 2026-03-11 | **70%** | 70% | 70% |
-| IBM | 1 | granite4.2:30b | 2026-08-07 | **54%** | 54% | 54% |
-| Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **51%** | 51% | 51% |
-| Meta | 1 | llama4:scout | 2025-04-02 | **48%** | 48% | 48% |
-| NII (LLM-jp) | 1 | llm-jp-4-8b-omega:q4_k_m | 2026-03-16 | **9%** | 9% | 9% |
+| OpenAI | 1 | gpt-oss:120b | 2025-08-04 | **82%** | 82% | 82% |
+| Alibaba (Qwen) | 4 | qwen3.5:122b | 2026-02-24 | **78%** | 56% | 84% |
+| Mistral AI | 1 | devstral-2:123b | 2025-11-28 | **69%** | 69% | 69% |
+| Google | 1 | gemma4:26b-a4b-it-qat | 2026-03-11 | **67%** | 67% | 67% |
+| IBM | 1 | granite4.2:30b | 2026-08-07 | **51%** | 51% | 51% |
+| Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **49%** | 49% | 49% |
+| Meta | 1 | llama4:scout | 2025-04-02 | **46%** | 46% | 46% |
+| NII (LLM-jp) | 1 | llm-jp-4-8b-omega:q4_k_m | 2026-03-16 | **11%** | 11% | 11% |
 
 ### Progress over time
 
@@ -53,13 +55,14 @@ Each developer's ranked models by release date (the original publication on Hugg
 
 | Developer | Size class | Released | Model | Parameters | Share |
 |---|---|---|---|--:|--:|
-| Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b | 7.6B | 29% |
-| Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 69% |
-| Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:122b | 125.1B | 80% |
-| Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 70% |
-| IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 54% |
-| Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 48% |
-| Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 51% |
-| Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 71% |
-| NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m | 8.6B | 9% |
-| OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 91% |
+| Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b | 7.6B | 28% |
+| Alibaba (Qwen) | under 15B | 2026-02-27 | qwen3.5:latest | 9.7B | 52% |
+| Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 66% |
+| Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:122b | 125.1B | 78% |
+| Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 67% |
+| IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 51% |
+| Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 46% |
+| Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 49% |
+| Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 69% |
+| NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m | 8.6B | 11% |
+| OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 82% |

@@ -61,9 +61,9 @@ def features(row):
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **0.958** (×1.54 the starting program's 0.623), reached after 102 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **0.965** (×1.55 the starting program's 0.623), reached after 102 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right):
 
 ![feature_engineering: the starting program's solution and the best one](../assets/examples/feature_engineering.svg)
 
@@ -74,24 +74,22 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.623 | start | initial program |
-| 1 | 0.726 | edit | add a log‑transformed skewed input and a product of two normal‑like inputs to give the linear model nonlinear signals, which should raise accuracy. |
-| 2 | 0.8 | edit | add sign indicators for x4 and x5 and a radial feature x4² + x5² to capture quadrant and circular patterns that the hidden rule may use. |
-| 3 | invalid | edit | add an indicator for being outside the unit circle (r2>1) and an XOR sign indicator for x4 and x5 to capture quadrant‑dependent patterns missed by the simple sign flags. |
-| 4 | 0.803 | fix-up | Compute the radial distance `rad_x4_x5` before using it in the outside‑circle indicator, fixing the UnboundLocalError and restoring the intended feature set. This enables the classifier to use the circle‑based feature, likely improving accuracy. |
-| 5 | 0.805 | edit | add a binary indicator for high log‑transformed x3 to give the linear model a step‑like signal that may match the hidden rule’s dependence on large skewed values. |
-| 6 | 0.805 | edit | expose the radius‑threshold for the “outside‑circle” indicator as a tunable constant; sweeping it can better match the hidden rule’s circular decision boundary. |
-| 7 | 0.819 | edit | add interaction between log_x3 and xor_sign and a squared radius feature to capture higher‑order circular patterns. |
-| 8 | 0.817 | edit | add three bucketed indicator features for log_x3 (low, medium, high) to let the linear model capture step‑like effects of the skewed variable. |
-| 9 | 0.849 | parameter sweep | tuned LOG_X3_T1=0, LOG_X3_T2=0.5 on top of: add three bucketed indicator features for log_x3 (low, medium, high) to let the linear model capture step‑like effects of the skewed variable. |
-| 10 | 0.849 | rewrite | add a square‑root of the (x4,x5) radius and an interaction of that root with the log‑x3 value; also expose the radial threshold as a tunable constant to better capture circular decision boundaries. |
-| 11 | 0.857 | parameter sweep | tuned RAD_THRESH=1.5, LOG_X3_T2=1 on top of: add a square‑root of the (x4,x5) radius and an interaction of that root with the log‑x3 value; also expose the radial threshold as a tunable constant to better capture circular decision boundaries. |
-| 12 | 0.854 | edit | add logarithmic radius feature, its interaction with log x₃, and three bucketed radius indicators to give the linear model richer circular information. |
-| 13 | 0.87 | parameter sweep | tuned RAD_T1=0.2, RAD_T2=3 on top of: add logarithmic radius feature, its interaction with log x₃, and three bucketed radius indicators to give the linear model richer circular information. |
-| 14 | 0.868 | rewrite | add a smooth tanh‑scaled version of log(x₃) to give the linear model a more expressive, near‑step signal around the useful threshold, which should improve discrimination without adding many extra features. |
-| 15 | 0.873 | parameter sweep | tuned TANH_SCALE=2 on top of: add a smooth tanh‑scaled version of log(x₃) to give the linear model a more expressive, near‑step signal around the useful threshold, which should improve discrimination without adding many extra features. |
-| 16 | 0.875 | edit | add an interaction between the log‑x₃ value and the mid‑radius bucket indicator to capture cases where the decision depends on both skewed magnitude and being in an intermediate radius region. |
-| 17 | 0.881 | edit | Adjust the log‑x₃ tanh threshold and radial bucket thresholds to better capture decision boundaries. |
-| 18 | 0.958 | rewrite | add a triple interaction term x1·x2·x6 and a sign indicator of x1·x2 to capture higher‑order relationships that the hidden rule may use, while staying within the feature limit. |
+| 1 | invalid | edit | Add pairwise products, squares, log of the skewed input, and soft threshold features to capture nonlinear interactions that a linear model on raw inputs cannot express. |
+| 2 | 0.826 | fix-up | Reduce the number of features from 33 to exactly 30 by removing the three-way interaction terms and adding back x3 and x6 interactions that were dropped, keeping only the most promising feature types (raw inputs, pairwise products, squares, log, soft … |
+| 3 | 0.839 | edit | Add targeted threshold features with tuned thresholds for the strongest interactions (x1*x2, x1*x4, x2*x5) based on leaderboard best results, and remove weak features to reduce noise and improve accuracy. |
+| 4 | 0.927 | edit | Replace the current soft-threshold approach with sharp sign-activated features (SHARP=0.005) matching the leaderboard's best scoring programs, which use near-discontinuous tanh functions to capture discrete sign/quadrant dependencies in the hidden nonlinear … |
+| 5 | 0.929 | edit | Remove the weakest features (smooth products x3*x4, x4*x5, absolute values of x4, x5) that have near-zero weights and dilute ridge regression, replacing them with sign-activated x3 and x6 individual variables plus cubic x3 term for better coverage; sweep … |
+| 6 | 0.931 | parameter sweep | tuned SHARP=0.001 on top of: Remove the weakest features (smooth products x3*x4, x4*x5, absolute values of x4, x5) that have near-zero weights and dilute ridge regression, replacing them with sign-activated x3 and x6 individual variables plus cubic x3 term … |
+| 7 | 0.935 | edit | Replace the all-pairwise approach with a focused set of features that uses multiple thresholds per important variable (creating bin/step indicators), XOR-style sign-of-product features only for the most promising pairs (x1×x2, x1×x4, x2×x5), and drops noisy … |
+| 8 | 0.937 | parameter sweep | tuned SHARP=0.001, X3_T1=1, X3_T2=2, X4_T1=1.5 on top of: Replace the all-pairwise approach with a focused set of features that uses multiple thresholds per important variable (creating bin/step indicators), XOR-style sign-of-product features only for the … |
+| 9 | 0.945 | edit | Add smooth min(x1, x2) (which gave +0.008 in the leaderboard lineage) and x6 interaction sign-activations (which the 0.94 leaderboard entry found useful), replacing the redundant x1*x1 and x2*x2 features (already captured by x1*x1+x2*x2 and the sign … |
+| 10 | 0.961 | edit | Add a second radial cut-off at a different threshold (e.g., x4²+x5² > 1.5) alongside the proven one at 2.5, plus replace the unhelpful x4*x4 and x5*x5 individual quadratics with these dual radial features to capture a band-like region in (x4,x5) space, while … |
+| 11 | 0.962 | parameter sweep | tuned RAD_T1=2.5, RAD_T2=1.75, RAD_W=0.2 on top of: Add a second radial cut-off at a different threshold (e.g., x4²+x5² > 1.5) alongside the proven one at 2.5, plus replace the unhelpful x4*x4 and x5*x5 individual quadratics with these dual radial features to … |
+| 12 | 0.962 | edit | Sweep the third radial cut-off threshold (RAD_T3=3.25) which adds a band feature capturing another region boundary in (x4,x5) space, similar to how the second radial at 1.75 helped; also sweep RAD_W to find optimal sharpness for all radial features. |
+| 13 | 0.964 | parameter sweep | tuned RAD_T3=3, RAD_W=0.2 on top of: Sweep the third radial cut-off threshold (RAD_T3=3.25) which adds a band feature capturing another region boundary in (x4,x5) space, similar to how the second radial at 1.75 helped; also sweep RAD_W to find optimal … |
+| 14 | 0.964 | rewrite | Replace the raw quadratic `x4²+x5²` (which is redundant with the three tanh radial cutoffs and may waste a feature slot) with a radial feature over (x1, x2) — `tanh((RAD_T4 - x1² - x2²) / RAD_W)` — to capture a potential circular region in (x1, x2) space … |
+| 15 | 0.964 | edit | The three largest weights (f9 = step at x3=1, f19 = radial cut on x4²+x5², f26 = sign(x1·x2)) show the label is essentially the conjunction of those three conditions, so replace the noisy (x1,x2) radial slot with an explicit hard AND feature — a single … |
+| 16 | 0.965 | parameter sweep | tuned AND_X3=1.5, AND_RT=2.75 on top of: The three largest weights (f9 = step at x3=1, f19 = radial cut on x4²+x5², f26 = sign(x1·x2)) show the label is essentially the conjunction of those three conditions, so replace the noisy (x1,x2) radial slot with an … |
 
 ### The best program
 
@@ -100,26 +98,27 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -9,17 +9,75 @@
+@@ -9,17 +9,66 @@
  import math
  
  # OMEGA-BLOCK-START
-+# threshold for high log‑x3 indicator
-+LOG_X3_THRESH = 0.5
-+# bucket thresholds for log‑x3 (low/mid/high)
-+LOG_X3_T1 = 0.0
-+LOG_X3_T2 = 1.0
-+# radial threshold for outside‑circle indicator
-+RAD_THRESH = 1.5
-+# bucket thresholds for radius (low/mid/high)
-+RAD_T1 = 0.1
-+RAD_T2 = 2.5
-+# scale for tanh smoothing of log_x3
-+TANH_SCALE = 2.0
++SHARP = 0.005
++X3_T1 = 1.0
++X3_T2 = 1.5
++X4_T1 = 1.0
++X5_T1 = 1.0
++SOFTNESS = 0.1
++RAD_T1 = 2.5
++RAD_T2 = 1.75
++RAD_T3 = 3.0
++RAD_W = 0.2
++RAD_T4 = 3.0
++AND_X3 = 1.5
++AND_RT = 2.75
 +
  def features(row):
-     """Return the feature vector (a list of at most 30 finite floats) for one row.
- 
+-    """Return the feature vector (a list of at most 30 finite floats) for one row.
+-
 -    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are
 -    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5
 -    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.
@@ -128,62 +127,55 @@ What changed compared with the starting program:
 -    helps if a feature expresses it. Only the Python standard library may be used.
 -
 -    Current method: the raw inputs.
-+    row: list of 6 floats [x1, x2, x3, x4, x5, x6].
-     """
+-    """
 -    return list(row)
 +    x1, x2, x3, x4, x5, x6 = row
-+    # safe log of the skewed positive variable
-+    log_x3 = math.log(x3) if x3 > 0 else 0.0
-+    # smooth tanh version of log_x3
-+    tanh_logx3 = math.tanh((log_x3 - LOG_X3_THRESH) / TANH_SCALE)
-+    # bucketed indicators for log‑x3
-+    ind_logx3_low = 1.0 if log_x3 < LOG_X3_T1 else 0.0
-+    ind_logx3_mid = 1.0 if LOG_X3_T1 <= log_x3 < LOG_X3_T2 else 0.0
-+    ind_logx3_high = 1.0 if log_x3 >= LOG_X3_T2 else 0.0
-+    # interaction between two normal‑like variables
-+    prod_x1_x2 = x1 * x2
-+    # triple interaction
-+    prod_x1_x2_x6 = prod_x1_x2 * x6
-+    # sign indicator of product x1*x2
-+    sign_prod_x1_x2 = 1.0 if prod_x1_x2 > 0 else 0.0
-+    # sign indicators for x4 and x5
-+    ind_x4_pos = 1.0 if x4 > 0 else 0.0
-+    ind_x5_pos = 1.0 if x5 > 0 else 0.0
-+    # XOR sign indicator
-+    xor_sign = 1.0 if (x4 > 0) != (x5 > 0) else 0.0
-+    # radial distance and its transformations
-+    rad_x4_x5 = x4 * x4 + x5 * x5
-+    rad_x4_x5_sq = rad_x4_x5 * rad_x4_x5
-+    rad_x4_x5_sqrt = math.sqrt(rad_x4_x5)
-+    # logarithmic radius (guarded)
-+    log_rad = math.log(rad_x4_x5 + 1.0)
-+    # bucketed radius indicators
-+    rad_ind_low = 1.0 if rad_x4_x5 < RAD_T1 else 0.0
-+    rad_ind_mid = 1.0 if RAD_T1 <= rad_x4_x5 < RAD_T2 else 0.0
-+    rad_ind_high = 1.0 if rad_x4_x5 >= RAD_T2 else 0.0
-+    # interaction of log_x3 with log radius
-+    logx3_lograd = log_x3 * log_rad
-+    # outside‑circle indicator
-+    ind_outside = 1.0 if rad_x4_x5 > RAD_THRESH else 0.0
-+    # interactions with log_x3
-+    logx3_xor = log_x3 * xor_sign
-+    logx3_rad_sqrt = log_x3 * rad_x4_x5_sqrt
-+    # new interaction: log_x3 * mid‑radius bucket
-+    logx3_rad_mid = log_x3 * rad_ind_mid
-+    return [
-+        x1, x2, x3, x4, x5, x6,
-+        log_x3, prod_x1_x2,
-+        prod_x1_x2_x6, sign_prod_x1_x2,
-+        ind_x4_pos, ind_x5_pos, rad_x4_x5,
-+        xor_sign, ind_outside,
-+        ind_logx3_low, ind_logx3_mid, ind_logx3_high,
-+        logx3_xor, rad_x4_x5_sq, rad_x4_x5_sqrt,
-+        logx3_rad_sqrt,
-+        log_rad, rad_ind_low, rad_ind_mid, rad_ind_high,
-+        logx3_lograd,
-+        tanh_logx3,
-+        logx3_rad_mid
-+    ]
++    f = []
++    # Raw inputs (5, drop raw x3 as log+cubic capture it)
++    f.extend([x1, x2, x4, x5, x6])
++    # Smooth minimum of x1, x2 (captures "both positive" region)
++    f.append(-SOFTNESS * math.log(math.exp(-x1 / SOFTNESS) + math.exp(-x2 / SOFTNESS)))
++    # Log of skewed input (1)
++    lx = math.log(max(x3, 1e-8))
++    f.append(lx)
++    # Cubic term for x3 (1)
++    f.append(lx * lx * lx)
++    # Sign-activated interactions (key candidates)
++    f.append(math.tanh((x1 * x2) / SHARP))
++    f.append(math.tanh((x3 - X3_T1) / SHARP))
++    # Second x3 threshold
++    f.append(math.tanh((x3 - X3_T2) / SHARP))
++    # Sharp interactions involving x6
++    f.append(math.tanh((x6 * x1) / SHARP))
++    f.append(math.tanh((x6 * x2) / SHARP))
++    # Additional sharp interactions
++    f.append(math.tanh((x1 * x4) / SHARP))
++    f.append(math.tanh((x2 * x5) / SHARP))
++    f.append(math.tanh((x4 * x5) / SHARP))
++    # x4 and x5 thresholds
++    f.append(math.tanh((x4 - X4_T1) / SHARP))
++    f.append(math.tanh((x5 - X5_T1) / SHARP))
++    # Hard AND of the three dominant conditions (quadrant, x3 step, radial cut)
++    r45 = x4 * x4 + x5 * x5
++    f.append((1.0 if x1 * x2 > 0.0 else 0.0)
++             * (1.0 if x3 > AND_X3 else 0.0)
++             * (1.0 if r45 < AND_RT else 0.0))
++    # Triple radial cut-offs at different thresholds
++    f.append(math.tanh((RAD_T1 - x4 * x4 - x5 * x5) / RAD_W))
++    f.append(math.tanh((RAD_T2 - x4 * x4 - x5 * x5) / RAD_W))
++    f.append(math.tanh((RAD_T3 - x4 * x4 - x5 * x5) / RAD_W))
++    # Sign-activated individual variables
++    f.append(math.tanh(x1 / SHARP))
++    f.append(math.tanh(x2 / SHARP))
++    f.append(math.tanh(x4 / SHARP))
++    f.append(math.tanh(x5 / SHARP))
++    # Combined logical features
++    f.append(math.tanh(x1 / SHARP) * math.tanh(x2 / SHARP))
++    f.append(math.tanh((x3 - X3_T1) / SHARP) * math.tanh(x1 / SHARP))
++    # Sign-activated x6 and combined logical
++    f.append(math.tanh(x6 / SHARP))
++    f.append(math.tanh((x3 - X3_T1) / SHARP) * math.tanh(x2 / SHARP))
++    return f
  # OMEGA-BLOCK-END
 ```
 
@@ -193,12 +185,15 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 0.965 | ×1.55 | 102 | 28 |
 | gpt-oss:120b | 65.4 GB | 1 | 0.958 | ×1.54 | 102 | 20 |
 | qwen3-coder-next:latest | 51.7 GB | 1 | 0.939 | ×1.51 | 32 | 5 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 0.937 | ×1.50 | 103 | 11 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 0.935 | ×1.50 | 92 | 10 |
 | qwen3.5:latest | 6.6 GB | 1 | 0.935 | ×1.50 | 29 | 5 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 0.934 | ×1.50 | 18 | 5 |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | 0.929 | ×1.49 | 61 | 6 |
+| gpt-oss:20b | 13.8 GB | 1 | 0.928 | ×1.49 | 61 | 10 |
 | granite4.2:30b | 17.7 GB | 1 | 0.889 | ×1.43 | 107 | 18 |
 | qwen3.5:122b | 81.4 GB | 1 | 0.879 | ×1.41 | 20 | 10 |
 | devstral-2:123b | 74.9 GB | 2 | 0.848 ± 0.02687 | ×1.36 ± 0.04 | 50 | 13.5 |

@@ -1,0 +1,185 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen3.5:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "9.7B",
+ "started": "2026-12-08T01:02:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 96.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.56804,
+ "best_score": 13.3981,
+ "improvement": 2.933008467526554,
+ "llm_calls": 68,
+ "mean_llm_seconds": 83.0,
+ "attempts": 68,
+ "ok": 12,
+ "statuses": {
+  "compile_error": 27,
+  "invalid": 14,
+  "edit_error": 9,
+  "llm_error": 5,
+  "ok": 12,
+  "timeout": 1
+ },
+ "sweeps": 1,
+ "sweep_variants": 3,
+ "improvements": 3,
+ "minutes_to_best": 50.19,
+ "answers_to_best": 33,
+ "fix_retries": 25,
+ "best_idea": "Replace the slow scalar histogram update with a hybrid approach that uses NEON `vld1q` to fetch 8 elements at once while maintaining a serial running sum (required for correctness) and updating the hi",
+ "progress": [
+  [
+   0.0,
+   4.56804,
+   0
+  ],
+  [
+   37.9,
+   11.3717,
+   24
+  ],
+  [
+   49.46,
+   12.253,
+   32
+  ],
+  [
+   50.19,
+   13.3981,
+   33
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.56804,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 50.19,
+   "score": 13.3981,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the slow scalar histogram update with a hybrid approach that uses NEON `vld1q` to fetch 8 elements at once while maintaining a serial running sum (required for correctness) and updating the histogram bins using pre-computed offsets or direct indexing, avoiding the compiler's sub-optimal code generation for mixed NEON/scalar loops. To avoid register pressure issues noted in previous attempt"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,51 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n+#include <arm_neon.h>\n+static constexpr int LANES = 8;\n+\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    // Initialize histogram array to zero (caller does not do this)\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    \n+    // Allocate private counters - distribute bins round-robin across lanes to break hot-bin contention\n+    // Each lane has its own copy of the 256 bin counts (uint32_t is sufficient for n=20M)\n+    uint32_t sub_hist[LANES][256] = {0}; \n+    \n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    size_t i = 0;\n+    \n+    // Process elements in chunks of LANES (8)\n+    while (i < n) {\n+        int count = (int)(n - i);\n+        if (count > LANES) count = LANES;\n+        \n+        for (int j = 0; j < count; ++j) {\n+            const int64_t val = in[i + j];\n+            \n+            // Update prefix sum serially to ensure exact results\n+            sum += val;\n+            out[i + j] = sum;\n+            \n+            // Get low byte for histogram bin\n+            uint8_t bin = static_cast<uint8_t>(val & 255);\n+            \n+            // Distribute this element's bin update to a specific lane based on stream position\n+            // This prevents the cache line contention if many elements map to the same bin (e.g. bin 0)\n+            int lane_idx = j % LANES;\n+            \n+            // Update private counter for this bin in this lane\n+            sub_hist[lane_idx][bin]++;\n+        }\n+        \n+        i += count;\n+    }\n+    \n+    // Merge all private counters back into the final histogram\n+    for (int l = 0; l < LANES; ++l) {\n+        for (int b = 0; b < 256; ++b) {\n+            hist[b] += sub_hist[l][b];\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 3.1,
+ "model_gpu_memory_gb": 3.1,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 55.8,
+ "p90_call_seconds": 146.0,
+ "prompt_tokens_per_s": 559.1,
+ "gen_tokens_per_s": 31.6,
+ "mean_prompt_tokens": 5807,
+ "mean_gen_tokens": 1849,
+ "stopped_calls": 5,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 116461,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 18.34,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 27.11,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 37.9,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 65.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 72.62,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 78.18,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

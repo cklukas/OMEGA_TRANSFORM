@@ -44,7 +44,8 @@
    "repo": "RecursiveSI/flint-v1.1",
    "found_by": "ollama.com page",
    "released": "2026-12-02",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 39.8
   },
   "frob/sarvam:30b": {
    "repo": "sarvamai/sarvam-30b",

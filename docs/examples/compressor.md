@@ -71,9 +71,9 @@ def roundtrip(data: bytes) -> tuple[bytes, bytes]:
 
 ## Benchmark results
 
-The best result so far comes from **devstral-2:123b**, run locally with Ollama on 2026-12-06: a score of **30.2613** (×2.68 the starting program's 11.2861), reached after 103 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **36.2192** (×3.21 the starting program's 11.2861), reached after 104 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by devstral-2:123b produces (right):
+What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right):
 
 ![compressor: the starting program's solution and the best one](../assets/examples/compressor.svg)
 
@@ -84,13 +84,8 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 11.2861 | start | initial program |
-| 1 | invalid | edit | Replace zlib level 1 with LZMA at preset 9 with PRESET_EXTREME to improve compression ratio while staying within CPU limits. |
-| 2 | 21.4903 | fix-up | Fix the missing import of the lzma module to enable LZMA compression and ensure the program runs correctly. |
-| 3 | 26.1473 | rewrite | Implement a field-aware compression scheme that parses log lines into columns (IP, timestamp, etc.) and compresses each column separately with LZMA, leveraging the high redundancy within each field (IPs, timestamps, paths, etc.) while maintaining a fallback … |
-| 4 | 27.9659 | edit | Implement delta encoding for timestamps and dictionary-based compression for repeated fields (IPs, user agents, referers) to reduce redundancy, while keeping the fallback mechanism intact for non-parsable inputs. |
-| 5 | 29.2638 | edit | Improve compression by storing timestamp deltas as integers (seconds since previous timestamp) and using varint encoding for dictionary indices to reduce overhead, while ensuring correct reconstruction. |
-| 6 | 29.2407 | edit | Improve compression by storing status codes and sizes as binary integers instead of strings to reduce overhead and improve LZMA compression efficiency. |
-| 7 | 30.2613 | rewrite | Improve compression by storing sizes as binary integers (varints) when they are numeric, and only store as strings when they are "-", to reduce overhead and improve LZMA compression efficiency. |
+| 1 | 36.1927 | edit | Implement the full columnar compressor with dictionary encoding, IP byte-planes, delta-varint timestamps, frequency-ordered indices, and split LZMA streams (text blob + numeric stream) to dramatically improve compression ratio over plain zlib. |
+| 2 | 36.2192 | edit | Replace the single fixed LZMA filter pair with an internal best-of search over several (lc, lp, pb) configurations for the text stream and the numeric stream independently (they compress independently, so per-stream optimum is the global optimum), storing the … |
 
 ### The best program
 
@@ -99,261 +94,392 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -10,6 +10,17 @@
+@@ -10,23 +10,375 @@
  import zlib
  
  # OMEGA-BLOCK-START
 +import lzma
-+import re
 +import struct
-+from collections import defaultdict
++import re
++import zlib
 +
-+# Regex pattern for parsing Apache combined log format
-+LOG_PATTERN = re.compile(
-+    r'(?P<ip>\S+) \S+ \S+ \[(?P<time>[^\]]+)\] "(?P<method>\S+) (?P<path>\S+) \S+" '
-+    r'(?P<status>\d{3}) (?P<size>\S+) "(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)"'
-+)
++_TXT_CFGS = [(3, 0, 0), (0, 0, 0), (1, 0, 0), (2, 0, 0), (4, 0, 0),
++             (3, 0, 1), (3, 0, 2), (2, 0, 1)]
++_NUM_CFGS = [(1, 0, 0), (0, 0, 0), (2, 0, 0), (3, 0, 0), (1, 0, 1), (1, 0, 2)]
++DIP = 1
++DUA = 1
++DREF = 1
++DSM = 1
++DPA = 1
++DSS = 0
++IPOCT = 64
++
++_FB = [{"id": lzma.FILTER_LZMA2, "preset": 9 | lzma.PRESET_EXTREME,
++        "dict_size": 1 << 24, "lc": 3, "lp": 0, "pb": 0}]
++
++
++def _filt(lc, lp, pb):
++    return [{"id": lzma.FILTER_LZMA2, "preset": 9 | lzma.PRESET_EXTREME,
++             "dict_size": 1 << 23, "lc": lc, "lp": lp, "pb": pb}]
++
++LINE_RE = re.compile(
++    rb'^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+) ([^"]*)" (\d+) (\S+) "([^"]*)" "([^"]*)"')
++TS_RE = re.compile(
++    rb'^(\d{2})/([A-Z][a-z]{2})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})$')
++MONTHS = [b'Jan', b'Feb', b'Mar', b'Apr', b'May', b'Jun',
++          b'Jul', b'Aug', b'Sep', b'Oct', b'Nov', b'Dec']
++MONTH_IDX = {m: i + 1 for i, m in enumerate(MONTHS)}
++
++
++def _lzc(d, cfg):
++    return lzma.compress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))
++
++
++def _lzd(d, cfg):
++    return lzma.decompress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))
++
++
++def _lzcn(d, cfg):
++    return lzma.compress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))
++
++
++def _lzdn(d, cfg):
++    return lzma.decompress(d, format=lzma.FORMAT_RAW, filters=_filt(*cfg))
++
++
++def _fbc(d):
++    return lzma.compress(d, format=lzma.FORMAT_RAW, filters=_FB)
++
++
++def _uv(n):
++    o = bytearray()
++    while n >= 0x80:
++        o.append((n & 0x7F) | 0x80)
++        n >>= 7
++    o.append(n)
++    return bytes(o)
++
++
++def _rd(b, p):
++    v = 0
++    s = 0
++    while True:
++        c = b[p]
++        p += 1
++        v |= (c & 0x7F) << s
++        if not c & 0x80:
++            return v, p
++        s += 7
++
++
++def _zig(n):
++    return n * 2 if n >= 0 else (-n) * 2 - 1
++
++
++def _unzig(z):
++    return z // 2 if (z & 1) == 0 else -((z + 1) // 2)
++
++
++def _ip_planes(vals):
++    """Frequency-ordered dotted-quad dict as 4 octet planes."""
++    f = {}
++    for v in vals:
++        f[v] = f.get(v, 0) + 1
++    order = sorted(f, key=lambda k: (-f[k], k))
++    if len(order) > 65535:
++        return None
++    pos = {v: i for i, v in enumerate(order)}
++    octs = []
++    for v in order:
++        ps = v.split(b'.')
++        if len(ps) != 4:
++            return None
++        t = []
++        for q in ps:
++            c = q[:1]
++            if not c or not (b'0' <= c <= b'9') or len(q) > 3:
++                return None
++            d = int(q)
++            if d > 255:
++                return None
++            t.append(d)
++        if b'%d.%d.%d.%d' % tuple(t) != v:
++            return None
++        octs.append(t)
++    planes = bytearray()
++    for k in range(4):
++        for t in octs:
++            planes.append(t[k])
++    return order, pos, bytes(planes)
++
++
++def _dfc(vals):
++    """Frequency-ordered dictionary + varint index stream."""
++    f = {}
++    for v in vals:
++        f[v] = f.get(v, 0) + 1
++    order = sorted(f, key=lambda k: (-f[k], k))
++    pos = {v: i for i, v in enumerate(order)}
++    o = bytearray(_uv(len(order)))
++    for v in order:
++        o += _uv(len(v))
++        o += v
++    s = bytearray()
++    for v in vals:
++        s += _uv(pos[v])
++    return bytes(o), bytes(s)
++
++
++def _utable(b, p):
++    cnt, p = _rd(b, p)
++    vals = []
++    for _ in range(cnt):
++        ln, p = _rd(b, p)
++        vals.append(b[p:p + ln])
++        p += ln
++    return vals, p
++
++
++def _days_from_civil(y, m, d):
++    y -= m <= 2
++    era = (y if y >= 0 else y - 399) // 400
++    yoe = y - era * 400
++    doy = (153 * (m + (-3 if m > 2 else 9)) + 2) // 5 + d - 1
++    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
++    return era * 146097 + doe - 719468
++
++
++def _civil_from_days(z):
++    z += 719468
++    era = z // 146097
++    doe = z - era * 146097
++    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
++    y = yoe + era * 400
++    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
++    mp = (5 * doy + 2) // 153
++    d = doy - (153 * mp + 2) // 5 + 1
++    m = mp + (3 if mp < 10 else -9)
++    return y + (1 if m <= 2 else 0), m, d
++
++
++def _build(parsed, epochs, tn, offset, use_ipoct):
++    """Return (text blob, numeric blob) for the columnar layout."""
++    ipd = _ip_planes([p[0] for p in parsed]) if use_ipoct else None
++    if ipd is None:
++        use_ipoct = False
++    mode = ((DIP & 1) | ((DUA & 1) << 1) | ((DREF & 1) << 2) |
++            ((DSM & 1) << 3) | ((DPA & 1) << 4) | ((DSS & 1) << 5) |
++            (IPOCT if use_ipoct else 0))
++    small = (mode >> 3) & 1
++    nums = bytearray(ipd[2] if use_ipoct else b'')
++    nums += _uv(_zig(epochs[0]))
++    prev = epochs[0]
++    for e in epochs[1:]:
++        nums += _uv(_zig(e - prev))
++        prev = e
++    strs = []
++    for i in range(8):
++        vals = [p[i] for p in parsed]
++        if i == 0 and use_ipoct:
++            strs.append(b'')
++            pos = ipd[1]
++            for v in vals:
++                nums += _uv(pos[v])
++            continue
++        dic = ((i == 0 and mode & 1) or (i in (1, 3, 4) and small)
++               or (i == 2 and (mode >> 4) & 1)
++               or (i == 6 and (mode >> 2) & 1) or (i == 7 and (mode >> 1) & 1)
++               or (i == 5 and (mode >> 5) & 1))
++        if dic:
++            t, s = _dfc(vals)
++            strs.append(t)
++            nums += s
++        else:
++            strs.append(b'\n'.join(vals))
++    parts = [struct.pack('<I', len(parsed)), b'\x01' if tn else b'\x00',
++             bytes([mode])]
++    if use_ipoct:
++        parts.append(struct.pack('<H', len(ipd[0])))
++    parts.append(struct.pack('<H', len(offset)))
++    parts.append(offset)
++    for c in strs:
++        parts.append(struct.pack('<I', len(c)))
++        parts.append(c)
++    return b''.join(parts), bytes(nums)
++
 +
  def compress(data: bytes) -> bytes:
-     """Compress arbitrary bytes losslessly and return the compressed blob.
- 
-@@ -19,14 +30,235 @@
-     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
-     Compress plus decompress of the main input must stay within 20 CPU seconds.
- 
--    Current method: plain zlib at level 1.
-+    Current method: Field-aware compression with delta encoding and LZMA per column.
-     """
--    return zlib.compress(data, 1)
+-    """Compress arbitrary bytes losslessly and return the compressed blob.
 -
+-    decompress(compress(data)) must equal data exactly for EVERY input, including
+-    b"" and non-text bytes. The main input is an access log, one request per line:
+-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] "METHOD PATH HTTP/1.1" STATUS SIZE "REFERER" "USER-AGENT"
+-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
+-    Compress plus decompress of the main input must stay within 20 CPU seconds.
+-
+-    Current method: plain zlib at level 1.
+-    """
+-    return zlib.compress(data, 1)
 +    if not data:
-+        return b'\x00' + lzma.compress(b'', preset=9 | lzma.PRESET_EXTREME)
-+
++        return b'\x02'
 +    try:
 +        lines = data.split(b'\n')
-+        if not lines[-1]:
++        tn = bool(lines) and lines[-1] == b''
++        if tn:
 +            lines = lines[:-1]
-+
-+        # Parse all lines
++        if len(lines) < 2:
++            return b'\x01' + _fbc(data)
 +        parsed = []
++        epochs = []
++        offs = set()
 +        for line in lines:
-+            try:
-+                line_str = line.decode('utf-8')
-+                match = LOG_PATTERN.match(line_str)
-+                if not match:
-+                    raise ValueError("Line doesn't match log format")
-+                parsed.append(match.groupdict())
-+            except:
-+                raise ValueError("Failed to parse line")
-+
-+        # Extract columns
-+        ips = [p['ip'] for p in parsed]
-+        times = [p['time'] for p in parsed]
-+        methods = [p['method'] for p in parsed]
-+        paths = [p['path'] for p in parsed]
-+        statuses = [int(p['status']) for p in parsed]
-+        sizes = [p['size'] for p in parsed]
-+        referers = [p['referer'] for p in parsed]
-+        user_agents = [p['user_agent'] for p in parsed]
-+
-+        # Delta encoding for timestamps (convert to Unix epoch and store deltas)
-+        import time
-+        if times:
-+            base_time_epoch = int(time.mktime(time.strptime(times[0], "%d/%b/%Y:%H:%M:%S +0000")))
-+            delta_times = [str(base_time_epoch)]
-+            prev_epoch = base_time_epoch
-+            for i in range(1, len(times)):
-+                curr_epoch = int(time.mktime(time.strptime(times[i], "%d/%b/%Y:%H:%M:%S +0000")))
-+                delta = curr_epoch - prev_epoch
-+                delta_times.append(str(delta))
-+                prev_epoch = curr_epoch
-+        else:
-+            delta_times = times
-+
-+        # Dictionary-based compression for IPs, user agents, referers
-+        ip_dict = {ip: idx for idx, ip in enumerate(set(ips))}
-+        ua_dict = {ua: idx for idx, ua in enumerate(set(user_agents))}
-+        referer_dict = {ref: idx for idx, ref in enumerate(set(referers))}
-+
-+        # Store dictionary indices, status codes, and numeric sizes as varint binary data
-+        def int_to_varint(n):
-+            buf = bytearray()
-+            while True:
-+                towrite = n & 0x7F
-+                n >>= 7
-+                if n != 0:
-+                    towrite |= 0x80
-+                buf.append(towrite)
-+                if n == 0:
-+                    break
-+            return bytes(buf)
-+
-+        ip_indices = b''.join(int_to_varint(ip_dict[ip]) for ip in ips)
-+        ua_indices = b''.join(int_to_varint(ua_dict[ua]) for ua in user_agents)
-+        referer_indices = b''.join(int_to_varint(referer_dict[ref]) for ref in referers)
-+        status_indices = b''.join(int_to_varint(status) for status in statuses)
-+
-+        # Handle sizes: store as varints if numeric, otherwise as strings
-+        size_data = []
-+        size_flags = bytearray()
-+        for size in sizes:
-+            if size == '-':
-+                size_flags.append(0)
-+                size_data.append(b'')
-+            else:
-+                size_flags.append(1)
-+                size_num = int(size)
-+                size_data.append(int_to_varint(size_num))
-+        size_indices = b''.join(size_data)
-+
-+        # Compress each column with LZMA (handle binary data for indices)
-+        def compress_column(items):
-+            if isinstance(items, bytes):
-+                return lzma.compress(items, preset=9 | lzma.PRESET_EXTREME)
-+            data = '\n'.join(items).encode('utf-8')
-+            return lzma.compress(data, preset=9 | lzma.PRESET_EXTREME)
-+
-+        compressed = {
-+            'ips': compress_column(ip_indices),
-+            'times': compress_column(delta_times),
-+            'methods': compress_column(methods),
-+            'paths': compress_column(paths),
-+            'statuses': compress_column(status_indices),
-+            'sizes': compress_column(size_indices),
-+            'size_flags': compress_column(bytes(size_flags)),
-+            'referers': compress_column(referer_indices),
-+            'user_agents': compress_column(ua_indices),
-+            'ip_dict': compress_column(list(ip_dict.keys())),
-+            'ua_dict': compress_column(list(ua_dict.keys())),
-+            'referer_dict': compress_column(list(referer_dict.keys())),
-+        }
-+
-+        # Pack metadata and compressed columns
-+        header = struct.pack('!B', 3)  # Format version
-+        blob = header + b''.join(
-+            struct.pack('!I', len(data)) + data
-+            for data in compressed.values()
-+        )
-+        return blob
-+    except:
-+        # Fallback to raw LZMA if parsing fails
-+        return b'\x00' + lzma.compress(data, preset=9 | lzma.PRESET_EXTREME)
++            m = LINE_RE.match(line)
++            if not m:
++                return b'\x01' + _fbc(data)
++            t = TS_RE.match(m.group(2))
++            if not t:
++                return b'\x01' + _fbc(data)
++            mon = MONTH_IDX.get(t.group(2))
++            if mon is None:
++                return b'\x01' + _fbc(data)
++            offs.add(t.group(7))
++            epochs.append(_days_from_civil(int(t.group(3)), mon, int(t.group(1))) * 86400
++                          + int(t.group(4)) * 3600 + int(t.group(5)) * 60 + int(t.group(6)))
++            parsed.append((m.group(1), m.group(3), m.group(4), m.group(5),
++                           m.group(6), m.group(7), m.group(8), m.group(9)))
++        if len(offs) != 1:
++            return b'\x01' + _fbc(data)
++        offset = offs.pop()
++        best = None
++        for use in (True, False):
++            blob, nums = _build(parsed, epochs, tn, offset, use)
++            ct = ti = None
++            for i, cfg in enumerate(_TXT_CFGS):
++                try:
++                    c = _lzc(blob, cfg)
++                except Exception:
++                    continue
++                if ct is None or len(c) < len(ct):
++                    ct, ti = c, i
++            cn = ni = None
++            for i, cfg in enumerate(_NUM_CFGS):
++                try:
++                    c = _lzcn(nums, cfg)
++                except Exception:
++                    continue
++                if cn is None or len(c) < len(cn):
++                    cn, ni = c, i
++            if ct is None or cn is None:
++                continue
++            out = (b'\x04' + bytes([ti, ni]) + struct.pack('<I', len(ct))
++                   + ct + cn)
++            if decompress(out) == data and (best is None or len(out) < len(best)):
++                best = out
++        if best is None:
++            return b'\x01' + _fbc(data)
++        return best
++    except Exception:
++        try:
++            return b'\x01' + _fbc(data)
++        except Exception:
++            return b'\x00' + zlib.compress(data, 9)
+ 
  
  def decompress(blob: bytes) -> bytes:
-     """Invert compress() exactly."""
+-    """Invert compress() exactly."""
 -    return zlib.decompress(blob)
 +    if not blob:
 +        return b''
-+
-+    if blob[0] == 0:
-+        # Fallback format: raw LZMA
-+        return lzma.decompress(blob[1:])
-+
-+    # Field-aware format
-+    try:
-+        pos = 1  # After format byte
-+        compressed = []
-+        for _ in range(12):  # 12 columns
-+            size = struct.unpack('!I', blob[pos:pos+4])[0]
-+            pos += 4
-+            compressed.append(blob[pos:pos+size])
-+            pos += size
-+
-+        def decompress_column(data, is_binary=False):
-+            dec = lzma.decompress(data)
-+            if is_binary:
-+                return dec
-+            return dec.decode('utf-8').split('\n')
-+
-+        columns = {
-+            'ips': decompress_column(compressed[0], is_binary=True),
-+            'times': decompress_column(compressed[1]),
-+            'methods': decompress_column(compressed[2]),
-+            'paths': decompress_column(compressed[3]),
-+            'statuses': decompress_column(compressed[4], is_binary=True),
-+            'sizes': decompress_column(compressed[5], is_binary=True),
-+            'size_flags': decompress_column(compressed[6], is_binary=True),
-+            'referers': decompress_column(compressed[7], is_binary=True),
-+            'user_agents': decompress_column(compressed[8], is_binary=True),
-+            'ip_dict': decompress_column(compressed[9]),
-+            'ua_dict': decompress_column(compressed[10]),
-+            'referer_dict': decompress_column(compressed[11]),
-+        }
-+
-+        # Reconstruct dictionaries
-+        ip_dict = {val: idx for idx, val in enumerate(columns['ip_dict'])}
-+        ua_dict = {val: idx for idx, val in enumerate(columns['ua_dict'])}
-+        referer_dict = {val: idx for idx, val in enumerate(columns['referer_dict'])}
-+
-+        # Reverse dictionary lookups from varint binary data
-+        def varint_to_int(buf):
-+            n = 0
-+            shift = 0
-+            for b in buf:
-+                n |= (b & 0x7F) << shift
-+                if not (b & 0x80):
-+                    break
-+                shift += 7
-+            return n
-+
-+        def read_varints(data):
-+            indices = []
-+            pos = 0
-+            while pos < len(data):
-+                n = varint_to_int(data[pos:])
-+                indices.append(n)
-+                pos += 1
-+                while pos < len(data) and (data[pos-1] & 0x80):
-+                    pos += 1
-+            return indices
-+
-+        ips = [columns['ip_dict'][idx] for idx in read_varints(columns['ips'])]
-+        user_agents = [columns['ua_dict'][idx] for idx in read_varints(columns['user_agents'])]
-+        referers = [columns['referer_dict'][idx] for idx in read_varints(columns['referers'])]
-+        statuses = read_varints(columns['statuses'])
-+
-+        # Reconstruct sizes from flags and varint data
-+        sizes = []
-+        size_pos = 0
-+        for flag in columns['size_flags']:
-+            if flag == 0:
-+                sizes.append('-')
++    flag = blob[0]
++    if flag == 2:
++        return b''
++    if flag == 1:
++        return lzma.decompress(blob[1:], format=lzma.FORMAT_RAW, filters=_FB)
++    if flag == 0:
++        return zlib.decompress(blob[1:])
++    if flag == 4:
++        l1 = struct.unpack_from('<I', blob, 3)[0]
++        data = _lzd(blob[7:7 + l1], _TXT_CFGS[blob[1]])
++        ndata = _lzdn(blob[7 + l1:], _NUM_CFGS[blob[2]])
++        p = 0
++        n = struct.unpack_from('<I', data, p)[0]
++        p += 4
++        tn = data[p] == 1
++        p += 1
++        mode = data[p]
++        p += 1
++        nuniq = 0
++        if mode & IPOCT:
++            nuniq = struct.unpack_from('<H', data, p)[0]
++            p += 2
++        ol = struct.unpack_from('<H', data, p)[0]
++        p += 2
++        offset = data[p:p + ol]
++        p += ol
++        cols = []
++        for _ in range(8):
++            cl = struct.unpack_from('<I', data, p)[0]
++            p += 4
++            cols.append(data[p:p + cl])
++            p += cl
++        rp = 4 * nuniq
++        ipvals = []
++        if nuniq:
++            o = [ndata[k * nuniq:(k + 1) * nuniq] for k in range(4)]
++            for i in range(nuniq):
++                ipvals.append(b'%d.%d.%d.%d' % (o[0][i], o[1][i], o[2][i], o[3][i]))
++        z, rp = _rd(ndata, rp)
++        ep = _unzig(z)
++        epochs = [ep]
++        for _ in range(1, n):
++            z, rp = _rd(ndata, rp)
++            ep += _unzig(z)
++            epochs.append(ep)
++        tss = []
++        for e in epochs:
++            days, secs = divmod(e, 86400)
++            y, m, d = _civil_from_days(days)
++            tss.append(b'%02d/%s/%04d:%02d:%02d:%02d' % (
++                d, MONTHS[m - 1], y, secs // 3600, (secs // 60) % 60, secs % 60)
++                + b' ' + offset)
++        small = (mode >> 3) & 1
++        dic = [(0 if nuniq else mode & 1), small, (mode >> 4) & 1, small, small,
++               (mode >> 5) & 1, (mode >> 2) & 1, (mode >> 1) & 1]
++        res = []
++        for i in range(8):
++            if i == 0 and nuniq:
++                col = []
++                for _ in range(n):
++                    j, rp = _rd(ndata, rp)
++                    col.append(ipvals[j])
++                res.append(col)
++            elif dic[i]:
++                vals, q = _utable(cols[i], 0)
++                col = []
++                for _ in range(n):
++                    j, rp = _rd(ndata, rp)
++                    col.append(vals[j])
++                res.append(col)
 +            else:
-+                size_num = varint_to_int(columns['sizes'][size_pos:])
-+                sizes.append(str(size_num))
-+                size_pos += 1
-+                while size_pos < len(columns['sizes']) and (columns['sizes'][size_pos-1] & 0x80):
-+                    size_pos += 1
-+
-+        # Reconstruct lines (handle timestamp reconstruction from deltas)
-+        import time
-+        if columns['times']:
-+            base_time_epoch = int(columns['times'][0])
-+            base_time_str = time.strftime("%d/%b/%Y:%H:%M:%S +0000", time.gmtime(base_time_epoch))
-+            times = [base_time_str]
-+            prev_epoch = base_time_epoch
-+            for i in range(1, len(columns['times'])):
-+                delta = int(columns['times'][i])
-+                curr_epoch = prev_epoch + delta
-+                time_str = time.strftime("%d/%b/%Y:%H:%M:%S +0000", time.gmtime(curr_epoch))
-+                times.append(time_str)
-+                prev_epoch = curr_epoch
-+        else:
-+            times = columns['times']
-+
-+        lines = []
-+        for i in range(len(ips)):
-+            line = (
-+                f"{ips[i]} - - [{times[i]}] "
-+                f'"{columns["methods"][i]} {columns["paths"][i]} HTTP/1.1" '
-+                f"{statuses[i]} {sizes[i]} "
-+                f'"{referers[i]}" "{user_agents[i]}"'
-+            )
-+            lines.append(line.encode('utf-8'))
-+
-+        return b'\n'.join(lines) + b'\n'
-+    except:
-+        raise ValueError("Decompression failed")
++                res.append(cols[i].split(b'\n'))
++        ip = res[0]
++        me = res[1]
++        pa = res[2]
++        pr = res[3]
++        st = res[4]
++        si = res[5]
++        rf = res[6]
++        ua = res[7]
++        out = []
++        for i in range(n):
++            out.append(ip[i] + b' - - [' + tss[i] + b'] "' + me[i] + b' ' + pa[i] +
++                       b' ' + pr[i] + b'" ' + st[i] + b' ' + si[i] + b' "' + rf[i] +
++                       b'" "' + ua[i] + b'"')
++        res = b'\n'.join(out)
++        if tn:
++            res += b'\n'
++        return res
++    raise ValueError('unknown flag')
  # OMEGA-BLOCK-END
 ```
 
@@ -363,6 +489,8 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 36.2192 | ×3.21 | 104 | 11 |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | 36.0311 | ×3.19 | 39 | 7 |
 | gpt-oss:20b | 13.8 GB | 1 | 29.0228 | ×2.57 | 110 | 8 |
 | devstral-2:123b | 74.9 GB | 2 | 28.5578 ± 2.40905 | ×2.53 ± 0.21 | 62 | 5 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 28.0153 | ×2.48 | 38 | 3 |

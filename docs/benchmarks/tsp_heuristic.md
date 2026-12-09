@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-9 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -21,31 +21,33 @@
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.05687** | ×1.06 | 74 | 46% | 39 | 126k | no progress |
 | llama4:scout | 67.4 GB | **1.02581** | ×1.03 | 48 | 19% | 47 | 35k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **1.00591** | ×1.01 | 28 | 32% | 28 | 16k | no progress |
+| qwen3.5:latest | 6.6 GB | **1** | ×1.00 | 34 | 21% | - | 63k | no progress |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **1** | ×1.00 | 27 | 4% | - | 35k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 416
 ---
 xychart-beta horizontal
     title "tsp_heuristic: best score"
-    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "qwen3.5", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 1.316
-    bar [1.196, 1.177, 1.174, 1.167, 1.149, 1.092, 1.057, 1.026, 1.006]
+    bar [1.196, 1.177, 1.174, 1.167, 1.149, 1.092, 1.057, 1.026, 1.006, 1, 1]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 416
 ---
 xychart-beta horizontal
     title "tsp_heuristic: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "qwen3.5", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 88.61
-    bar [70.69, 46.05, 70, 80.56, 65.38, 49.09, 45.95, 18.75, 32.14]
+    bar [70.69, 46.05, 70, 80.56, 65.38, 49.09, 45.95, 18.75, 32.14, 20.59, 3.704]
 ```
 
 ## Best score as the requests went by
@@ -63,20 +65,24 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 1 | 1.05687 | 1.05687 | 1.05687 |
 | llama4:scout | 1.01599 | 1.02581 | 1.02581 | 1.02581 |
 | qwen2.5-coder:7b | 1 | 1.00591 | 1.00591 | 1.00591 |
+| qwen3.5:latest | 1 | 1 | 1 | 1 |
+| llm-jp-4-8b-omega:q4_k_m | 1 | 1 | 1 | 1 |
 
 ## What the answers did
 
-| Model | duplicate | edit error | invalid | llm error | ok | timeout |
-|---|--:|--:|--:|--:|--:|--:|
-| qwen3.5:122b | 6 | 6 | 16 | 6 | 82 | 0 |
-| gemma4:26b-a4b-it-qat | 2 | 29 | 6 | 4 | 35 | 0 |
-| gpt-oss:120b | 6 | 11 | 14 | 2 | 77 | 0 |
-| devstral-2:123b | 1 | 0 | 6 | 0 | 29 | 0 |
-| qwen3-coder-next:latest | 1 | 3 | 14 | 0 | 34 | 0 |
-| granite4.2:30b | 3 | 14 | 6 | 5 | 27 | 0 |
-| richardyoung/frognano-4b-2609:latest | 0 | 7 | 26 | 6 | 34 | 1 |
-| llama4:scout | 0 | 22 | 16 | 0 | 9 | 1 |
-| qwen2.5-coder:7b | 0 | 1 | 18 | 0 | 9 | 0 |
+| Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 6 | 6 | 16 | 6 | 82 | 0 | 0 |
+| gemma4:26b-a4b-it-qat | 2 | 29 | 6 | 4 | 35 | 0 | 0 |
+| gpt-oss:120b | 6 | 11 | 14 | 2 | 77 | 0 | 0 |
+| devstral-2:123b | 1 | 0 | 6 | 0 | 29 | 0 | 0 |
+| qwen3-coder-next:latest | 1 | 3 | 14 | 0 | 34 | 0 | 0 |
+| granite4.2:30b | 3 | 14 | 6 | 5 | 27 | 0 | 0 |
+| richardyoung/frognano-4b-2609:latest | 0 | 7 | 26 | 6 | 34 | 0 | 1 |
+| llama4:scout | 0 | 22 | 16 | 0 | 9 | 0 | 1 |
+| qwen2.5-coder:7b | 0 | 1 | 18 | 0 | 9 | 0 | 0 |
+| qwen3.5:latest | 0 | 3 | 23 | 1 | 7 | 0 | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 0 | 10 | 13 | 1 | 1 | 1 | 1 |
 
 ## Best idea per model
 
@@ -89,3 +95,5 @@ The best score after this many model requests (fix-ups included).
 - **richardyoung/frognano-4b-2609:latest**: Switch from full precomputed distance matrix to a hybrid approach: initialize with a simple linear scan (fast enough for small n, negligible for large n due to vectorization in …
 - **llama4:scout**: tuned num_start_cities=20 on top of: edit: import math / import random
 - **qwen2.5-coder:7b**: Implement a simulated annealing algorithm to refine the initial tour and explore the solution space more effectively.
+- **qwen3.5:latest**: initial program
+- **llm-jp-4-8b-omega:q4_k_m**: initial program

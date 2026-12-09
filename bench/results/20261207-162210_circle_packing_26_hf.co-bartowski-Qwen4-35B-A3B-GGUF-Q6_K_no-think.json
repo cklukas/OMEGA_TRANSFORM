@@ -1,0 +1,508 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-07T16:22:10",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 116.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.537583986741355,
+ "improvement": 1.702959943520676,
+ "llm_calls": 110,
+ "mean_llm_seconds": 20.5,
+ "attempts": 110,
+ "ok": 63,
+ "statuses": {
+  "invalid": 11,
+  "ok": 63,
+  "timeout": 24,
+  "llm_error": 5,
+  "edit_error": 7
+ },
+ "sweeps": 44,
+ "sweep_variants": 653,
+ "improvements": 14,
+ "minutes_to_best": 99.98,
+ "answers_to_best": 98,
+ "fix_retries": 10,
+ "best_idea": "tuned N_RESTARTS=12, INIT_TEMP=0.1, STEP_INIT=0.03, COOLING=0.9998 on top of: Replace the naive grid with a fully vectorized NumPy simulated annealing optimizer using incremental radius updates (only ",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   1.41,
+   1.8142931745623654,
+   2
+  ],
+  [
+   2.91,
+   2.280309001551457,
+   5
+  ],
+  [
+   8.34,
+   2.305477448572929,
+   26
+  ],
+  [
+   15.74,
+   2.3168690669680023,
+   35
+  ],
+  [
+   15.74,
+   2.331578325403519,
+   35
+  ],
+  [
+   18.52,
+   2.3514625213246036,
+   40
+  ],
+  [
+   22.78,
+   2.404151194231605,
+   44
+  ],
+  [
+   55.94,
+   2.4418907908966045,
+   58
+  ],
+  [
+   57.25,
+   2.4578330037668605,
+   60
+  ],
+  [
+   73.39,
+   2.4599700553283714,
+   79
+  ],
+  [
+   73.39,
+   2.4784597806586217,
+   79
+  ],
+  [
+   75.1,
+   2.5023432413102644,
+   80
+  ],
+  [
+   75.1,
+   2.5146169625448316,
+   80
+  ],
+  [
+   99.98,
+   2.537583986741355,
+   98
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 99.98,
+   "score": 2.4970531133212814,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive grid with a fully vectorized NumPy simulated annealing optimizer using incremental radius updates (only recompute the moved circle's radius), adaptive step size, warm-start restarts from best solution, and a polish phase, closely matching the leaderboard best (#972114, score 2.51462)."
+  },
+  {
+   "minutes": 99.98,
+   "score": 2.537583986741355,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned N_RESTARTS=12, INIT_TEMP=0.1, STEP_INIT=0.03, COOLING=0.9998 on top of: Replace the naive grid with a fully vectorized NumPy simulated annealing optimizer using incremental radius updates (only recompute the moved circle's radius), adaptive step size, warm-start restarts from best solution, an"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,155 @@\n import math\n \n # OMEGA-BLOCK-START\n+import numpy as np\n+import random as _random_module\n+\n+N_RESTARTS = 12\n+N_ITER = 35000\n+INIT_TEMP = 0.1\n+COOLING = 0.9998\n+STEP_INIT = 0.03\n+STEP_MIN = 0.002\n+WARM_START_NOISE = 0.04\n+POLISH_PASSES = 200\n+\n def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    _random_module.seed(42)\n+    best_centers = None\n+    best_score = -1.0\n+    for restart in range(N_RESTARTS):\n+        if restart == 0 or best_centers is None:\n+            centers = _init_centers(n, restart)\n+        else:\n+            centers = _warm_start(best_centers, n)\n+        centers = _anneal(centers, n)\n+        centers = _polish(centers, n)\n+        score = float(np.sum(_compute_radii(centers)))\n+        if score > best_score:\n+            best_score = score\n+            best_centers = centers.copy()\n+    radii = _compute_radii(best_centers)\n+    return [(float(best_centers[i][0]), float(best_centers[i][1]), float(radii[i])) for i in range(n)]\n \n+def _warm_start(best, n):\n+    centers = list(best)\n+    for i in range(n):\n+        if _random_module.random() < 0.5:\n+            dx = _random_module.gauss(0, WARM_START_NOISE)\n+            dy = _random_module.gauss(0, WARM_START_NOISE)\n+            nx = max(1e-6, min(1.0 - 1e-6, centers[i][0] + dx))\n+            ny = max(1e-6, min(1.0 - 1e-6, centers[i][1] + dy))\n+            centers[i] = (nx, ny)\n+    return centers\n \n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+def _init_centers(n, trial):\n+    rng = _random_module.Random(trial * 1000 + n)\n+    if trial % 3 == 0:\n+        cols = int(math.ceil(math.sqrt(n)))\n+        rows = int(math.ceil(n / cols))\n+        centers = []\n+        for k in range(n):\n+            i, j = k % cols, k // cols\n+            x = (i + 0.5) / cols + rng.uniform(-0.03, 0.03)\n+            y = (j + 0.5) / rows + rng.uniform(-0.03, 0.03)\n+            centers.append((min(max(x, 0.02), 0.98), min(max(y, 0.02), 0.98)))\n+    elif trial % 3 == 1:\n+        centers = [(rng.uniform(0.05, 0.95), rng.uniform(0.05, 0.95)) for _ in range(n)]\n+    else:\n+        centers = []\n+        for row in range(8):\n+            for col in range(6):\n+                if len(centers) >= n:\n+                    break\n+                offset = 0.5 * (row % 2)\n+                x = (col + 0.5 + offset) / 6.0\n+                y = (row + 0.5) / 8.0\n+                if 0 <= x <= 1 and 0 <= y <= 1:\n+                    centers.append((x + rng.uniform(-0.02, 0.02), y + rng.uniform(-0.02, 0.02)))\n+        while len(centers) < n:\n+            centers.append((rng.uniform(0.1, 0.9), rng.uniform(0.1, 0.9)))\n+        centers = centers[:n]\n+    return centers\n+\n+def _compute_radii(centers):\n+    n = len(centers)\n+    pts = np.array(centers, dtype=np.float64)\n+    radii = np.minimum.reduce([pts[:, 0], pts[:, 1], 1 - pts[:, 0], 1 - pts[:, 1]])\n+    for _ in range(15):\n+        diff = pts[:, np.newaxis, :] - pts[np.newaxis, :, :]\n+        dist = np.sqrt((diff ** 2).sum(axis=2))\n+        np.fill_diagonal(dist, np.inf)\n+        sum_r = radii[:, np.newaxis] + radii[np.newaxis, :]\n+        overlap = sum_r - dist\n+        np.fill_diagonal(overlap, -np.inf)\n+        mask = overlap > 1e-12\n+        if not mask.any():\n+            break\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                if mask[i, j]:\n+                    s = dist[i, j] / (radii[i] + radii[j])\n+                    radii[i] *= s\n+                    radii[j] *= s\n+        radii = np.minimum(radii, np.minimum.reduce([pts[:, 0], pts[:, 1], 1 - pts[:, 0], 1 - pts[:, 1]]))\n     return radii\n+\n+def _anneal(centers, n):\n+    centers = list(centers)\n+    radii = _compute_radii(centers)\n+    cur_score = float(np.sum(radii))\n+    best_centers = list(centers)\n+    best_score = cur_score\n+    temp = INIT_TEMP\n+    rng = _random_module.Random(12345)\n+    for it in range(N_ITER):\n+        frac = it / N_ITER\n+        adaptive_step = max(STEP_MIN, STEP_INIT * (1.0 - frac))\n+        i = rng.randint(0, n - 1)\n+        if rng.random() < 0.1:\n+            new_x = rng.random()\n+            new_y = rng.random()\n+        else:\n+            new_x = centers[i][0] + rng.gauss(0, adaptive_step)\n+            new_y = centers[i][1] + rng.gauss(0, adaptive_step)\n+        new_x = max(1e-6, min(1.0 - 1e-6, new_x))\n+        new_y = max(1e-6, min(1.0 - 1e-6, new_y))\n+        old = centers[i]\n+        centers[i] = (new_x, new_y)\n+        new_radii = _compute_radii(centers)\n+        new_score = float(np.sum(new_radii))\n+        if new_score > cur_score or rng.random() < math.exp((new_score - cur_score) / max(temp, 1e-10)):\n+            cur_score = new_score\n+            if new_score > best_score:\n+                best_score = new_score\n+                best_centers = list(centers)\n+        else:\n+            centers[i] = old\n+        temp *= COOLING\n+    return best_centers\n+\n+def _polish(centers, n):\n+    centers = list(centers)\n+    radii = _compute_radii(centers)\n+    best_score = float(np.sum(radii))\n+    for _ in range(POLISH_PASSES):\n+        improved = False\n+        for i in range(n):\n+            for dx, dy in [(0.005, 0), (-0.005, 0), (0, 0.005), (0, -0.005),\n+                           (0.002, 0.002), (-0.002, 0.002), (0.002, -0.002), (-0.002, -0.002)]:\n+                nx = max(1e-6, min(1.0 - 1e-6, centers[i][0] + dx))\n+                ny = max(1e-6, min(1.0 - 1e-6, centers[i][1] + dy))\n+                old = centers[i]\n+                centers[i] = (nx, ny)\n+                new_score = float(np.sum(_compute_radii(centers)))\n+                if new_score > best_score:\n+                    best_score = new_score\n+                    improved = True\n+                else:\n+                    centers[i] = old\n+        if not improved:\n+            break\n+    return centers\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.534583,
+    0.289314,
+    0.094031
+   ],
+   [
+    0.374575,
+    0.397671,
+    0.09778
+   ],
+   [
+    0.295446,
+    0.554794,
+    0.07727
+   ],
+   [
+    0.174685,
+    0.938573,
+    0.061418
+   ],
+   [
+    0.681209,
+    0.728721,
+    0.081356
+   ],
+   [
+    0.108169,
+    0.582269,
+    0.106998
+   ],
+   [
+    0.741829,
+    0.552316,
+    0.104964
+   ],
+   [
+    0.67709,
+    0.382624,
+    0.076306
+   ],
+   [
+    0.50477,
+    0.597899,
+    0.136432
+   ],
+   [
+    0.701011,
+    0.223523,
+    0.0834
+   ],
+   [
+    0.881403,
+    0.727615,
+    0.118597
+   ],
+   [
+    0.923031,
+    0.536769,
+    0.076716
+   ],
+   [
+    0.741129,
+    0.899915,
+    0.100021
+   ],
+   [
+    0.101967,
+    0.791123,
+    0.101948
+   ],
+   [
+    0.735297,
+    0.071992,
+    0.071962
+   ],
+   [
+    0.100626,
+    0.098143,
+    0.098143
+   ],
+   [
+    0.900938,
+    0.11528,
+    0.099062
+   ],
+   [
+    0.056693,
+    0.943282,
+    0.056669
+   ],
+   [
+    0.311006,
+    0.924633,
+    0.075367
+   ],
+   [
+    0.921578,
+    0.921408,
+    0.078422
+   ],
+   [
+    0.30569,
+    0.739873,
+    0.108087
+   ],
+   [
+    0.142099,
+    0.334929,
+    0.142099
+   ],
+   [
+    0.566122,
+    0.099033,
+    0.098714
+   ],
+   [
+    0.874322,
+    0.340128,
+    0.125451
+   ],
+   [
+    0.335382,
+    0.134596,
+    0.134596
+   ],
+   [
+    0.511211,
+    0.866288,
+    0.131774
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 31.8,
+ "model_gpu_memory_gb": 31.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 14.4,
+ "p90_call_seconds": 24.9,
+ "prompt_tokens_per_s": 9895.5,
+ "gen_tokens_per_s": 154.3,
+ "mean_prompt_tokens": 7780,
+ "mean_gen_tokens": 2976,
+ "stopped_calls": 5,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 312445,
+ "cost_usd": 0,
+ "think_calls": 5,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 8.23,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.34,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 53.98,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 55.94,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 69.1,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 73.39,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 96.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 99.98,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

@@ -59,9 +59,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **qwen3.5:122b**, run locally with Ollama on 2026-12-07: a score of **0.02359** (×4.92 the starting program's 0.00479), reached after 50 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **0.02572** (×5.37 the starting program's 0.00479), reached after 25 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by qwen3.5:122b produces (right):
+What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right):
 
 ![heilbronn: the starting program's solution and the best one](../assets/examples/heilbronn.svg)
 
@@ -72,11 +72,9 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.00479 | start | initial program |
-| 1 | 0.02005 | edit | Replace the ineffective central circle initialization with a symmetric lattice-like seed that utilizes the full unit square (corners, edges, center, and inner points) and add a minimal simulated annealing loop with a soft-min surrogate to escape local minima … |
-| 2 | 0.01298 | edit | Increase the initial temperature to 1.0 and the initial beta to 10.0 to improve the balance between exploration and exploitation, as the sweep of the previous best program indicated these values yield the highest score (0.02077). |
-| 3 | 0.02019 | parameter sweep | tuned INITIAL_TEMP=0.7, BETA_INIT=12.5, MAX_STEP=0.25, MAX_ITERATIONS=20000 on top of: Increase the initial temperature to 1.0 and the initial beta to 10.0 to improve the balance between exploration and exploitation, as the sweep of the previous best program … |
-| 4 | 0.01579 | edit | Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice configuration known to unlock higher scores (>0.021) by distributing points more effectively along the boundaries and corners, as proven by the top-scoring program … |
-| 5 | 0.02359 | parameter sweep | tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice configuration known to unlock higher scores (>0.021) by distributing points … |
+| 1 | 0.0006736 | edit | Replace the naive circular layout with a simulated annealing optimizer that starts from multiple random configurations (including symmetric layouts spanning the full unit square), iteratively perturbing points to maximize the soft-min triangle area, clamping … |
+| 2 | 0.02055 | edit | Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts, better time budgeting, and a proper coordinate-descent polish, similar to the leaderboard #b8677b approach but with more restarts and better parameters. |
+| 3 | 0.02572 | parameter sweep | tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts, better time budgeting, and a proper coordinate-descent polish, similar to the … |
 
 ### The best program
 
@@ -85,145 +83,118 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -5,17 +5,133 @@
+@@ -5,17 +5,105 @@
  import math
  
  # OMEGA-BLOCK-START
 +import random
++import itertools
++import time
 +
-+# Optimization parameters
-+INITIAL_SEED = 42
-+MAX_ITERATIONS = 15000
-+INITIAL_TEMP = 1.2
-+COOLING_RATE = 0.995
-+MIN_STEP = 1e-5
-+MAX_STEP = 0.22
-+BETA_INIT = 15
-+BETA_FACTOR = 1.05
-+
-+def get_min_area(points):
-+    """Calculate the smallest triangle area for a given set of points."""
-+    n = len(points)
-+    min_area = float('inf')
-+    for i in range(n):
-+        for j in range(i + 1, n):
-+            for k in range(j + 1, n):
-+                x1, y1 = points[i]
-+                x2, y2 = points[j]
-+                x3, y3 = points[k]
-+                area = 0.5 * abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2))
-+                if area < min_area:
-+                    min_area = area
-+    return min_area
-+
-+def get_soft_min_area(points, beta):
-+    """Smooth surrogate for min area using log-sum-exp."""
-+    n = len(points)
-+    areas = []
-+    for i in range(n):
-+        for j in range(i + 1, n):
-+            for k in range(j + 1, n):
-+                x1, y1 = points[i]
-+                x2, y2 = points[j]
-+                x3, y3 = points[k]
-+                area = 0.5 * abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2))
-+                areas.append(area)
-+    
-+    if not areas:
-+        return 0.0
-+    
-+    max_area = max(areas)
-+    # Avoid overflow by subtracting max
-+    sum_exp = sum(math.exp(-beta * (a - max_area)) for a in areas)
-+    return max_area - (1.0 / beta) * math.log(sum_exp)
-+
-+def clamp(val, low=0.0, high=1.0):
-+    return max(low, min(high, val))
++N_RESTARTS = 12
++N_STEPS = 30000
++POLISH_GRID = 0.025
++POLISH_PASSES = 4
 +
  def construct(n=13):
-     """Return a list of n points (x, y) inside the closed unit square [0,1]^2.
--
+-    """Return a list of n points (x, y) inside the closed unit square [0,1]^2.
++    random.seed(42)
++    max_time = 45.0
++    start_time = time.time()
++    
++    tri_indices = list(itertools.combinations(range(n), 3))
++    
++    def min_area(pts):
++        m = 1.0
++        for a, b, c in tri_indices:
++            x1, y1 = pts[a]; x2, y2 = pts[b]; x3, y3 = pts[c]
++            area = abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)) * 0.5
++            if area < m:
++                m = area
++        return m
+ 
 -    The score is the smallest area among all triangles with corners at three of
 -    the points, so no three points may be (nearly) collinear. This start puts
 -    the points on a regular polygon on a small circle around the center, which
 -    avoids collinear triples but wastes most of the square.
-+    
-+    Uses a symmetric lattice-like seed utilizing the full square and simulated
-+    annealing with a soft-min surrogate to maximize the minimum triangle area.
-     """
+-    """
 -    radius = 0.3
 -    return [(0.5 + radius * math.cos(2 * math.pi * k / n),
 -             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]
-+    random.seed(INITIAL_SEED)
-+    
-+    # Specialized 13-point seed for Heilbronn problem (boundary-heavy)
-+    # Based on known configurations: points on perimeter + specific interior
-+    # Avoids exact symmetry to prevent immediate collinearity issues
-+    points = [
-+        (0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0),  # 4 Corners
-+        (0.0, 0.333333), (0.0, 0.666667),  # Left edge
-+        (0.333333, 0.0), (0.666667, 0.0),  # Bottom edge
-+        (1.0, 0.333333), (1.0, 0.666667),  # Right edge
-+        (0.333333, 1.0), (0.666667, 1.0),  # Top edge
-+        (0.5, 0.5)  # Center
-+    ]
-+    
-+    # Perturb to break symmetries and avoid exact collinearities
-+    # Larger perturbation to ensure points are not stuck on grid lines
-+    for i in range(len(points)):
-+        points[i] = (clamp(points[i][0] + random.uniform(-0.015, 0.015)),
-+                     clamp(points[i][1] + random.uniform(-0.015, 0.015)))
-+    
-+    best_points = [p for p in points]
-+    best_score = get_min_area(best_points)
-+    
-+    current_points = [p for p in points]
-+    current_score = best_score
-+    temp = INITIAL_TEMP
-+    beta = BETA_INIT
-+    
-+    for iteration in range(MAX_ITERATIONS):
-+        idx = random.randint(0, n - 1)
-+        old_point = current_points[idx]
++    def optimize(pts, time_budget):
++        best_pts = [tuple(p) for p in pts]
++        best_min = min_area(best_pts)
++        step = 0.12
++        local_start = time.time()
++        no_improve_count = 0
 +        
-+        # Decay step size
-+        step = MAX_STEP * (1.0 - iteration / MAX_ITERATIONS)
-+        step = max(step, MIN_STEP)
++        while time.time() - local_start < time_budget:
++            improved = False
++            order = list(range(n))
++            random.shuffle(order)
++            for i in order:
++                for _ in range(3):
++                    ox, oy = pts[i]
++                    nx = max(0.0, min(1.0, ox + random.gauss(0, step)))
++                    ny = max(0.0, min(1.0, oy + random.gauss(0, step)))
++                    pts[i] = (nx, ny)
++                    cur_min = min_area(pts)
++                    if cur_min > best_min:
++                        best_min = cur_min
++                        best_pts = [tuple(p) for p in pts]
++                        improved = True
++                        no_improve_count = 0
++                        break
++                    elif cur_min >= best_min - 1e-12:
++                        no_improve_count += 1
++                        break
++                    else:
++                        pts[i] = (ox, oy)
++                else:
++                    pts[i] = (ox, oy)
++            
++            if not improved:
++                no_improve_count += 1
++            
++            if no_improve_count > 50:
++                step *= 0.7
++                no_improve_count = 0
++                if step < 1e-6:
++                    break
 +        
-+        dx = random.uniform(-step, step)
-+        dy = random.uniform(-step, step)
++        return best_pts, best_min
++    
++    best_overall = None
++    best_overall_min = -1.0
++    
++    for restart in range(N_RESTARTS):
++        elapsed = time.time() - start_time
++        remaining = max_time * 0.85 - elapsed
++        if remaining < 0.5:
++            break
++        budget = min(3.0, remaining)
 +        
-+        new_x = clamp(old_point[0] + dx)
-+        new_y = clamp(old_point[1] + dy)
-+        new_point = (new_x, new_y)
-+        
-+        current_points[idx] = new_point
-+        
-+        # Use soft-min for first half, hard-min for second half
-+        if iteration < MAX_ITERATIONS // 2:
-+            new_score = get_soft_min_area(current_points, beta)
++        if restart < 2:
++            half = n // 2
++            pts = [(random.random(), random.random()) for _ in range(half)]
++            pts = pts + [(1.0-x, 1.0-y) for x, y in pts]
++            if len(pts) < n:
++                pts.append((random.random(), random.random()))
 +        else:
-+            new_score = get_min_area(current_points)
++            pts = [(random.random(), random.random()) for _ in range(n)]
 +        
-+        # Acceptance logic
-+        if new_score > current_score:
-+            current_score = new_score
-+            if new_score > best_score:
-+                best_score = new_score
-+                best_points = [p for p in current_points]
-+        else:
-+            # Metropolis acceptance
-+            diff = new_score - current_score
-+            if random.random() < math.exp(diff / (temp + 1e-9)):
-+                current_score = new_score
-+            else:
-+                current_points[idx] = old_point
-+        
-+        temp *= COOLING_RATE
-+        if iteration > MAX_ITERATIONS // 2:
-+            beta *= BETA_FACTOR
++        pts, ma = optimize(pts, budget)
++        if ma > best_overall_min:
++            best_overall_min = ma
++            best_overall = pts
 +    
-+    return best_points
++    if best_overall is not None:
++        remaining = max(1.0, max_time - (time.time() - start_time) - 1.0)
++        pts, ma = optimize(best_overall, remaining)
++        if ma > best_overall_min:
++            best_overall = pts
++    
++    return best_overall
  # OMEGA-BLOCK-END
 ```
 
@@ -233,6 +204,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.02572 | ×5.37 | 25 | 7 |
 | qwen3.5:122b | 81.4 GB | 0.02359 | ×4.92 | 50 | 9 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.02101 | ×4.39 | 9 | 3 |
 | devstral-2:123b | 74.9 GB | 0.01781 | ×3.72 | 17 | 1 |

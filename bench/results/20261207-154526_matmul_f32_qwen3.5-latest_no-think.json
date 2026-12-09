@@ -1,0 +1,264 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen3.5:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "9.7B",
+ "started": "2026-12-07T15:45:26",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 298.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.45238,
+ "best_score": 141.68,
+ "improvement": 97.55022790178879,
+ "llm_calls": 150,
+ "mean_llm_seconds": 116.2,
+ "attempts": 150,
+ "ok": 39,
+ "statuses": {
+  "edit_error": 25,
+  "invalid": 30,
+  "compile_error": 47,
+  "llm_error": 7,
+  "timeout": 1,
+  "ok": 39,
+  "duplicate": 1
+ },
+ "sweeps": 4,
+ "sweep_variants": 12,
+ "improvements": 6,
+ "minutes_to_best": 287.91,
+ "answers_to_best": 138,
+ "fix_retries": 50,
+ "best_idea": "Remove unnecessary stack buffer allocation for A-block values to improve register utilization and allow compiler auto-vectorization of the inner loop",
+ "progress": [
+  [
+   0.0,
+   1.45238,
+   0
+  ],
+  [
+   66.5,
+   24.718,
+   32
+  ],
+  [
+   167.43,
+   32.1359,
+   67
+  ],
+  [
+   223.42,
+   32.4507,
+   101
+  ],
+  [
+   231.0,
+   75.0656,
+   107
+  ],
+  [
+   235.41,
+   133.45,
+   109
+  ],
+  [
+   287.91,
+   141.68,
+   138
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.45238,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 41.85,
+   "score": null,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "invalid",
+   "idea": "Implement a clean i-k-j order threaded matmul with cache blocking using std::thread (no manual NEON intrinsics to avoid scope errors, let compiler auto-vectorize inner loop)"
+  },
+  {
+   "minutes": 66.5,
+   "score": 24.718,
+   "model": "qwen3.5:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Zero-initialize C before accumulation since harness passes garbage data; without this, partial sums from previous garbage values corrupt results even for n=1."
+  },
+  {
+   "minutes": 167.43,
+   "score": 31.8261,
+   "model": "qwen3.5:latest",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Use 16x32 cache blocking with register tiling, process multiple columns at once using SIMD-friendly patterns, and add explicit alignment checks to help the compiler auto-vectorize NEON instructions effectively on Apple Silicon."
+  },
+  {
+   "minutes": 235.41,
+   "score": 133.45,
+   "model": "qwen3.5:latest",
+   "mode": "restart/diff/bold",
+   "status": "ok",
+   "idea": "Fix cache behavior by swapping the inner loops to iterate over columns (j) after iterating over the blocked K dimension (bk), ensuring B is accessed contiguously (stride 1) instead of strided (stride n)."
+  },
+  {
+   "minutes": 287.91,
+   "score": 141.68,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Remove unnecessary stack buffer allocation for A-block values to improve register utilization and allow compiler auto-vectorization of the inner loop"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,72 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    if (n <= 0) return;\n+    \n+    // Zero-initialize C since harness passes garbage values\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+    \n+    constexpr int TILE_K = 16;   // Optimal for this architecture\n+    constexpr int THREAD_ROWS_THRESHOLD = 64;\n+    \n+    if (n < THREAD_ROWS_THRESHOLD) {\n+        // Small matrix: scalar loops with i-k-j order, B streamed contiguously\n+        for (int i = 0; i < n; ++i) {\n+            const float* row_a = A + i * n;\n+            for (int k = 0; k < n; k += TILE_K) {\n+                int k_end = std::min(n, k + TILE_K);\n+                \n+                // Load A[i][k:k_end] once per k-block into registers\n+                float a_block[TILE_K];\n+                int len = k_end - k;\n+                for (int bk = 0; bk < len; ++bk) {\n+                    a_block[bk] = row_a[k + bk];\n+                }\n+                \n+                // Inner loop: process columns contiguously in B, accumulate into C\n+                for (int bk = 0; bk < len; ++bk) {\n+                    float val = a_block[bk];\n+                    const float* row_b = B + (size_t)(k + bk) * n;\n+                    for (int j = 0; j < n; ++j) {\n+                        C[i * n + j] += val * row_b[j];\n+                    }\n+                }\n+            }\n         }\n+    } else {\n+        // Multi-threaded with cache blocking over row blocks\n+        int threads = std::thread::hardware_concurrency();\n+        size_t rows_per_thread = (size_t)n / threads + 1;\n+        \n+        std::vector<std::thread> pool;\n+        for (int t = 0; t < threads; ++t) {\n+            int row_start = static_cast<int>(t * rows_per_thread);\n+            int row_end = static_cast<int>((t + 1) * rows_per_thread >= n ? n : \n+                                            (t + 1) * rows_per_thread);\n+            \n+            pool.emplace_back([&, row_start, row_end]() {\n+                for (int i = row_start; i < row_end; ++i) {\n+                    const float* row_a = A + i * n;\n+                    for (int k = 0; k < n; k += TILE_K) {\n+                        int k_end = std::min(n, k + TILE_K);\n+                        \n+                        int len = k_end - k;\n+                        \n+                        // Inner loop: stream A values directly from row_a with B streaming contiguously\n+                        for (int bk = 0; bk < len; ++bk) {\n+                            float val = row_a[k + bk];\n+                            const float* row_b = B + (size_t)(k + bk) * n;\n+                            for (int j = 0; j < n; ++j) {\n+                                C[i * n + j] += val * row_b[j];\n+                            }\n+                        }\n+                    }\n+                }\n+            });\n+        }\n+        \n+        for (auto& t : pool) t.join();\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 2.9,
+ "model_gpu_memory_gb": 2.9,
+ "context_length": 40960,
+ "load_seconds": 0.3,
+ "median_call_seconds": 82.8,
+ "p90_call_seconds": 222.7,
+ "prompt_tokens_per_s": 322.4,
+ "gen_tokens_per_s": 25.6,
+ "mean_prompt_tokens": 5515,
+ "mean_gen_tokens": 2396,
+ "stopped_calls": 7,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 342624,
+ "cost_usd": 0,
+ "think_calls": 64,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 27.1,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 43.52,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 62.56,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 66.5,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 117.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 149.31,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 164.71,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 167.43,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 186.91,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 198.55,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 209.66,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 223.42,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 262.94,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 283.97,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 287.91,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

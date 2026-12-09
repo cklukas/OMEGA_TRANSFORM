@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-13 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+15 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,9 +12,11 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **2.53758** | ×1.70 | 110 | 57% | 98 | 312k | answer budget |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **2.5** | ×1.68 | 115 | 50% | 109 | 199k | no progress |
 | gpt-oss:120b | 65.4 GB | 1 | **2.49727** | ×1.68 | 96 | 75% | 91 | 71k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **2.49395** | ×1.67 | 83 | 57% | 49 | 379k | no progress |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | **2.40398** | ×1.61 | 51 | 18% | 43 | 379k | time cap (not comparable) |
 | qwen3.5:122b | 81.4 GB | 1 | **2.38315** | ×1.60 | 117 | 64% | 80 | 216k | no progress |
 | gpt-oss:20b | 13.8 GB | 1 | **2.27116** | ×1.52 | 121 | 50% | 108 | 108k | answer budget |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **2.22967** | ×1.50 | 109 | 52% | 77 | 137k | no progress |
@@ -30,28 +32,28 @@
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "circle_packing_26: best score (mean ± sd)"
-    x-axis ["frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "gpt-oss:20b", "gemma4:e4b-it-qat", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "devstral-2:123b", "llama4:scout", "llm-jp-4-8b-omega"]
-    y-axis "score" 0 --> 2.75
-    bar [2.5, 2.497, 2.494, 2.383, 2.271, 2.23, 2.167, 2.154, 2.058, 1.596, 1.573, 1.49, 1.49]
-    error [, , , , , , , , , , 0.1175, , ]
+    x-axis ["Qwen4-35B-A3B", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen3.5:122b", "gpt-oss:20b", "gemma4:e4b-it-qat", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "devstral-2:123b", "llama4:scout", "llm-jp-4-8b-omega"]
+    y-axis "score" 0 --> 2.791
+    bar [2.538, 2.5, 2.497, 2.494, 2.404, 2.383, 2.271, 2.23, 2.167, 2.154, 2.058, 1.596, 1.573, 1.49, 1.49]
+    error [, , , , , , , , , , , , 0.1175, , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "circle_packing_26: valid answers (%)"
-    x-axis ["frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "gpt-oss:20b", "gemma4:e4b-it-qat", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "devstral-2:123b", "llama4:scout", "llm-jp-4-8b-omega"]
+    x-axis ["Qwen4-35B-A3B", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen3.5:122b", "gpt-oss:20b", "gemma4:e4b-it-qat", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "devstral-2:123b", "llama4:scout", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 82.5
-    bar [49.57, 75, 56.63, 64.1, 49.59, 52.29, 53.95, 70.18, 48, 47.83, 64.06, 32.14, 3.571]
-    error [, , , , , , , , , , 2.741, , ]
+    bar [57.27, 49.57, 75, 56.63, 17.65, 64.1, 49.59, 52.29, 53.95, 70.18, 48, 47.83, 64.06, 32.14, 3.571]
+    error [, , , , , , , , , , , , 2.741, , ]
 ```
 
 ## Best score as the requests went by
@@ -60,9 +62,11 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2.28031 | 2.40415 | 2.45783 | 2.53758 |
 | richardyoung/frognano-4b-2609:latest | 1.60406 | 1.8724 | 2.31542 | 2.5 |
 | gpt-oss:120b | 2.24929 | 2.38057 | 2.47405 | 2.49727 |
 | gemma4:26b-a4b-it-qat | 2.27441 | 2.49395 | 2.49395 | 2.49395 |
+| flint-1.1:40b-a2b | 2.2 | 2.40398 | 2.40398 | 2.40398 |
 | qwen3.5:122b | 2.01689 | 2.26263 | 2.31152 | 2.38315 |
 | gpt-oss:20b | 1.82386 | 2.07826 | 2.10056 | 2.17089 |
 | gemma4:e4b-it-qat | 1.59634 | 1.62233 | 2.19345 | 2.22967 |
@@ -80,9 +84,11 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 11 | 5 | 63 | 24 |
 | richardyoung/frognano-4b-2609:latest | 2 | 14 | 39 | 3 | 57 | 0 |
 | gpt-oss:120b | 3 | 8 | 11 | 1 | 72 | 1 |
 | gemma4:26b-a4b-it-qat | 1 | 21 | 11 | 0 | 47 | 3 |
+| flint-1.1:40b-a2b | 0 | 10 | 6 | 24 | 9 | 2 |
 | qwen3.5:122b | 7 | 13 | 21 | 0 | 75 | 1 |
 | gpt-oss:20b | 8 | 24 | 23 | 1 | 60 | 5 |
 | gemma4:e4b-it-qat | 6 | 15 | 31 | 0 | 57 | 0 |
@@ -96,9 +102,11 @@ Mean per completed run.
 
 ## Best idea per model
 
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, INIT_TEMP=0.1, STEP_INIT=0.03, COOLING=0.9998 on top of: Replace the naive grid with a fully vectorized NumPy simulated annealing optimizer using incremental …
 - **richardyoung/frognano-4b-2609:latest**: Revert to the proven 5x6 hex grid configuration that achieved 2.5, fix all coordinate generation to match the winning baseline exactly, use simple max_radii with proper …
 - **gpt-oss:120b**: tuned RESTARTS=16, ITERATIONS=25000, STEP=0.015, START_TEMP=0.008 on top of: Use simulated‑annealing style hill‑climbing that sometimes accepts worsening moves with a decaying …
 - **gemma4:26b-a4b-it-qat**: Implement a more robust radius maximization using coordinate descent within the hill-climbing loop and use a jittered hexagonal grid for initialization.
+- **flint-1.1:40b-a2b**: Replace the flawed radius collapse with a correct fixed-point radius computation for fixed centers, try many hexagonal center layouts, and add a light local search that moves one …
 - **qwen3.5:122b**: tuned INIT_PERTURB=0.03, ANNEAL_TEMP=0.15, ANNEAL_DECAY=0.9995, PERTURB_MAGNITUDE=0.1 on top of: Replace the single-run simulated annealing with a multi-start strategy that runs …
 - **gpt-oss:20b**: tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle’s center and radius …
 - **gemma4:e4b-it-qat**: tuned STAG_FACTOR=0.45 on top of: Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration …

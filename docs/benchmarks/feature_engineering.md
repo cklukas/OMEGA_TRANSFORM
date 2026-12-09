@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-12 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+15 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,12 +12,15 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **0.965** | ×1.55 | 110 | 84% | 102 | 123k | answer budget |
 | gpt-oss:120b | 65.4 GB | 1 | **0.958** | ×1.54 | 113 | 68% | 102 | 62k | answer budget |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **0.939** | ×1.51 | 60 | 83% | 32 | 63k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **0.937** | ×1.50 | 112 | 71% | 103 | 336k | answer budget |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **0.935** | ×1.50 | 121 | 61% | 92 | 221k | answer budget |
 | qwen3.5:latest | 6.6 GB | 1 | **0.935** | ×1.50 | 58 | 78% | 29 | 53k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **0.934** | ×1.50 | 43 | 72% | 18 | 24k | no progress |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | **0.929** | ×1.49 | 72 | 53% | 61 | 340k | time cap (not comparable) |
+| gpt-oss:20b | 13.8 GB | 1 | **0.928** | ×1.49 | 92 | 74% | 61 | 94k | no progress |
 | granite4.2:30b | 17.7 GB | 1 | **0.889** | ×1.43 | 108 | 86% | 107 | 267k | answer budget |
 | qwen3.5:122b | 81.4 GB | 1 | **0.879** | ×1.41 | 44 | 75% | 20 | 83k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **0.848** ± 0.02687 | ×1.36 ± 0.04 | 75.5 | 82% | 50.5 | 43k | no progress 2 |
@@ -29,28 +32,28 @@
 ---
 config:
   xyChart:
-    height: 442
+    height: 520
 ---
 xychart-beta horizontal
     title "feature_engineering: best score (mean ± sd)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "granite4.2:30b", "qwen3.5:122b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
-    y-axis "score" 0 --> 1.054
-    bar [0.958, 0.939, 0.937, 0.935, 0.935, 0.934, 0.889, 0.879, 0.848, 0.772, 0.76, 0.747]
-    error [, , , , , , , , 0.02687, , , ]
+    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "granite4.2:30b", "qwen3.5:122b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
+    y-axis "score" 0 --> 1.062
+    bar [0.965, 0.958, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.889, 0.879, 0.848, 0.772, 0.76, 0.747]
+    error [, , , , , , , , , , , 0.02687, , , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 442
+    height: 520
 ---
 xychart-beta horizontal
     title "feature_engineering: valid answers (%)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "granite4.2:30b", "qwen3.5:122b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
+    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "granite4.2:30b", "qwen3.5:122b", "devstral-2:123b", "gemma4:e4b-it-qat", "llm-jp-4-8b-omega", "llama4:scout"]
     y-axis "% of answers" 0 --> 97.17
-    bar [68.14, 83.33, 71.43, 61.16, 77.59, 72.09, 86.11, 75, 82.12, 88.33, 24.79, 24.32]
-    error [, , , , , , , , 3.342, , , ]
+    bar [83.64, 68.14, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 86.11, 75, 82.12, 88.33, 24.79, 24.32]
+    error [, , , , , , , , , , , 3.342, , , ]
 ```
 
 ## Best score as the requests went by
@@ -59,12 +62,15 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.928 | 0.94 | 0.96 | 0.964 |
 | gpt-oss:120b | 0.803 | 0.851 | 0.87 | 0.881 |
 | qwen3-coder-next:latest | 0.938 | 0.939 | 0.939 | 0.939 |
 | gemma4:26b-a4b-it-qat | 0.872 | 0.924 | 0.932 | 0.936 |
 | richardyoung/frognano-4b-2609:latest | 0.759 | 0.844 | 0.934 | 0.935 |
 | qwen3.5:latest | 0.932 | 0.935 | 0.935 | 0.935 |
 | qwen2.5-coder:7b | 0.934 | 0.934 | 0.934 | 0.934 |
+| flint-1.1:40b-a2b | 0.87 | 0.878 | 0.929 | 0.929 |
+| gpt-oss:20b | 0.873 | 0.881 | 0.928 | 0.928 |
 | granite4.2:30b | 0.843 | 0.852 | 0.886 | 0.886 |
 | qwen3.5:122b | 0.879 | 0.879 | 0.879 | 0.879 |
 | devstral-2:123b | 0.806 | 0.833 | 0.848 | 0.848 |
@@ -78,12 +84,15 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok |
 |---|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 10 | 1 | 92 |
 | gpt-oss:120b | 5 | 15 | 15 | 1 | 77 |
 | qwen3-coder-next:latest | 2 | 0 | 8 | 0 | 50 |
 | gemma4:26b-a4b-it-qat | 2 | 16 | 13 | 1 | 80 |
 | richardyoung/frognano-4b-2609:latest | 3 | 13 | 25 | 6 | 74 |
 | qwen3.5:latest | 0 | 4 | 9 | 0 | 45 |
 | qwen2.5-coder:7b | 2 | 1 | 9 | 0 | 31 |
+| flint-1.1:40b-a2b | 5 | 4 | 4 | 21 | 38 |
+| gpt-oss:20b | 7 | 6 | 11 | 0 | 68 |
 | granite4.2:30b | 7 | 0 | 8 | 0 | 93 |
 | qwen3.5:122b | 1 | 2 | 7 | 1 | 33 |
 | devstral-2:123b | 8 | 0 | 5.5 | 0 | 62 |
@@ -93,12 +102,15 @@ Mean per completed run.
 
 ## Best idea per model
 
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned AND_X3=1.5, AND_RT=2.75 on top of: The three largest weights (f9 = step at x3=1, f19 = radial cut on x4²+x5², f26 = sign(x1·x2)) show the label is essentially the …
 - **gpt-oss:120b**: add a triple interaction term x1·x2·x6 and a sign indicator of x1·x2 to capture higher‑order relationships that the hidden rule may use, while staying within the feature limit.
 - **qwen3-coder-next:latest**: Add a set of interaction binning features for (x1, x2) quadrant combinations (one-hot over 4 quadrants) plus an additional radial bin feature for log-radius to explicitly encode …
 - **gemma4:26b-a4b-it-qat**: Add thresholded features for the circular boundary (x4, x5), the angular component (atan2(x5, x4)), and more thresholds for the skewed x3 to better capture non-linearities.
 - **richardyoung/frognano-4b-2609:latest**: Fix the feature count to exactly 30 by adding 2 more x6-pairs to reach 12 products, keeping 12 signs, 3 squares, and 3 thresholds to match the proven 0.934 configuration from …
 - **qwen3.5:latest**: tuned EDGE_LOW=0, EDGE_MED=-2, EDGE_HIGH=2.5 on top of: Replace soft tanh binning with hard indicator functions based on swept thresholds for x3, and add higher-order cross-terms …
 - **qwen2.5-coder:7b**: tuned NUM_BINS_X3=6.712, THRESHOLD=0.01423 on top of: Introduce a binning strategy for the right-skewed feature (x3) to reduce feature dimensionality and potentially improve …
+- **flint-1.1:40b-a2b**: Replace the dead noise/sign features with sign(x_i)*log(x3) interactions plus raw x4/x5-derived features, and make the log(x3) and radius thresholds tunable via T and R.
+- **gpt-oss:20b**: tuned SIGN_THRESHOLD=0.5, LOG_THRESHOLD=0 on top of: Add higher‑order interactions: log(x3) with x1/x2, squares of x4/x5, and a radial norm of (x1,x2) to give the linear model …
 - **granite4.2:30b**: Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.
 - **qwen3.5:122b**: tuned T1=-1, T2=0, T3=2.5 on top of: Add interaction features (products of step indicators) between the key variables identified by the largest weights (x1, x2, x6, and x3 log) to …
 - **devstral-2:123b**: Add a new feature combining the thresholded radial feature with a soft threshold for x3 to capture both ring-like patterns in x4/x5 and step-like behavior in x3, as the …

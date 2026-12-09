@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -17,6 +17,7 @@
 | gpt-oss:120b | 65.4 GB | **0.99781** | ×3.19 | 34 | 76% | 22 | 19k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.99772** | ×3.19 | 41 | 80% | 6 | 268k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.97633** | ×3.12 | 78 | 95% | 59 | 68k | no progress |
+| qwen3.5:latest | 6.6 GB | **0.97353** | ×3.11 | 66 | 91% | 36 | 78k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.84672** | ×2.71 | 41 | 73% | 35 | 70k | no progress |
 | granite4.2:30b | 17.7 GB | **0.48915** | ×1.56 | 49 | 65% | 20 | 166k | no progress |
 | llama4:scout | 67.4 GB | **0.38215** | ×1.22 | 29 | 52% | 16 | 14k | no progress |
@@ -27,26 +28,26 @@
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9984, 0.9978, 0.9977, 0.9763, 0.8467, 0.4892, 0.3822, 0.3809]
+    bar [0.9988, 0.9984, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4892, 0.3822, 0.3809]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 364
+    height: 390
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
     y-axis "% of answers" 0 --> 104.8
-    bar [95.24, 94.83, 76.47, 80.49, 94.87, 73.17, 65.31, 51.72, 60]
+    bar [95.24, 94.83, 76.47, 80.49, 94.87, 90.91, 73.17, 65.31, 51.72, 60]
 ```
 
 ## Best score as the requests went by
@@ -60,6 +61,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:120b | 0.99781 | 0.99781 | 0.99781 | 0.99781 |
 | gemma4:26b-a4b-it-qat | 0.99772 | 0.99772 | 0.99772 | 0.99772 |
 | qwen3-coder-next:latest | 0.82724 | 0.96807 | 0.97633 | 0.97633 |
+| qwen3.5:latest | 0.73429 | 0.97353 | 0.97353 | 0.97353 |
 | richardyoung/frognano-4b-2609:latest | 0.84623 | 0.84672 | 0.84672 | 0.84672 |
 | granite4.2:30b | 0.48915 | 0.48915 | 0.48915 | 0.48915 |
 | llama4:scout | 0.38215 | 0.38215 | 0.38215 | 0.38215 |
@@ -74,6 +76,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:120b | 2 | 2 | 3 | 1 | 26 |
 | gemma4:26b-a4b-it-qat | 1 | 5 | 2 | 0 | 33 |
 | qwen3-coder-next:latest | 2 | 1 | 1 | 0 | 74 |
+| qwen3.5:latest | 0 | 0 | 5 | 1 | 60 |
 | richardyoung/frognano-4b-2609:latest | 5 | 2 | 3 | 1 | 30 |
 | granite4.2:30b | 6 | 5 | 3 | 3 | 32 |
 | llama4:scout | 0 | 11 | 3 | 0 | 15 |
@@ -86,6 +89,7 @@ The best score after this many model requests (fix-ups included).
 - **gpt-oss:120b**: tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability …
 - **gemma4:26b-a4b-it-qat**: The feedback shows huge errors where $y$ is positive but $y_{pred}$ is large negative, and $y$ grows with $x_1, x_2$ magnitude. This suggests a product like $x_1 \cdot x_2$ is …
 - **qwen3-coder-next:latest**: Replace the fixed `ALPHA=0.9, BETA=0.3` with learned `ALPHA=1.0, BETA=0.2` based on the leaderboard leader (#79a099), which achieved 0.97593—0.0076 higher than the current …
+- **qwen3.5:latest**: Replace unbounded polynomial terms in x1 with bounded hyperbolic tangent terms (tanh(x1*k)) specifically since extrapolation failures occur only when |x1| > 3, keeping x2 and x3 …
 - **richardyoung/frognano-4b-2609:latest**: Remove the pure cubic monomials that cause numerical instability and divergence at extrapolation, instead add the symmetric cubic interaction x1*x2*x3 which captures the asymmetry …
 - **granite4.2:30b**: Introduce ridge regularization strength as a tunable parameter inside the cross-validation loop and expose it as a named constant to reduce overfitting and improve extrapolation …
 - **llama4:scout**: tuned POW_1=4, POW_2=1, COEF_1=2, RIDGE=1e-05 on top of: I will expose the powers and coefficients used in the polynomial basis functions as named constants to allow the engine to …

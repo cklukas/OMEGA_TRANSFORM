@@ -1,0 +1,352 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T09:14:51",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 124.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.668011,
+ "best_score": 325.606,
+ "improvement": 487.42610525874574,
+ "llm_calls": 124,
+ "mean_llm_seconds": 48.7,
+ "attempts": 124,
+ "ok": 62,
+ "statuses": {
+  "compile_error": 15,
+  "invalid": 14,
+  "llm_error": 10,
+  "edit_error": 16,
+  "ok": 62,
+  "duplicate": 5,
+  "timeout": 2
+ },
+ "sweeps": 40,
+ "sweep_variants": 499,
+ "improvements": 23,
+ "minutes_to_best": 120.52,
+ "answers_to_best": 118,
+ "fix_retries": 24,
+ "best_idea": "Combine the proven best parameters (MR=4, NR=32, KC=128, BAND=48) with B-panel packing into a contiguous buffer and a persistent thread pool, plus add a small L2-level cache blocking on the outer j0/k",
+ "progress": [
+  [
+   0.0,
+   0.668011,
+   0
+  ],
+  [
+   43.1,
+   70.7721,
+   24
+  ],
+  [
+   44.24,
+   77.8167,
+   27
+  ],
+  [
+   45.11,
+   88.1186,
+   31
+  ],
+  [
+   51.99,
+   88.3006,
+   48
+  ],
+  [
+   52.95,
+   95.3115,
+   51
+  ],
+  [
+   57.05,
+   95.8093,
+   56
+  ],
+  [
+   57.39,
+   96.2908,
+   57
+  ],
+  [
+   70.48,
+   96.3343,
+   77
+  ],
+  [
+   97.63,
+   98.9071,
+   86
+  ],
+  [
+   97.63,
+   105.25,
+   86
+  ],
+  [
+   101.24,
+   118.329,
+   91
+  ],
+  [
+   101.24,
+   123.786,
+   91
+  ],
+  [
+   101.97,
+   141.112,
+   92
+  ],
+  [
+   101.97,
+   141.536,
+   92
+  ],
+  [
+   105.77,
+   144.898,
+   97
+  ],
+  [
+   107.34,
+   152.964,
+   100
+  ],
+  [
+   107.94,
+   161.775,
+   101
+  ],
+  [
+   109.76,
+   197.693,
+   103
+  ],
+  [
+   111.56,
+   286.584,
+   105
+  ],
+  [
+   116.37,
+   288.364,
+   113
+  ],
+  [
+   119.36,
+   288.926,
+   117
+  ],
+  [
+   119.36,
+   314.541,
+   117
+  ],
+  [
+   120.52,
+   325.606,
+   118
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.668011,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 44.41,
+   "score": 77.3381,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive i-j-k loop with i-k-j loop ordering (contiguous memory access in inner loop), zero-initialize C, and multithread over row blocks using std::thread to leverage all 10 cores, relying on compiler auto-vectorization of the inner j-loop."
+  },
+  {
+   "minutes": 51.68,
+   "score": null,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Add k-blocking (KBLOCK=256) to keep B panel in L2 cache, use atomic work-stealing with smaller TILE for better load balance, add clang vectorize pragma, and use __restrict pointers \u2014 matching the approach that scored 87.88."
+  },
+  {
+   "minutes": 52.25,
+   "score": 87.4684,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the bug where the first k-iteration inside each k-block overwrites C instead of accumulating into it \u2014 replace the `k == kb` overwrite logic with zeroing C at the start of each k-block and always accumulating with `+=`."
+  },
+  {
+   "minutes": 57.39,
+   "score": 90.683,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Tune TILE and KBLOCK parameters based on the leaderboard sweep results showing TILE=8, KBLOCK=64 achieves 95.31 GFLOPS, which is better than the current TILE=16, KBLOCK=256 (87.47 GFLOPS). Smaller tiles improve load balancing across 10 threads, and smaller KBLOCK keeps B panel in L1 cache."
+  },
+  {
+   "minutes": 57.39,
+   "score": 96.2908,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned TILE=16, KBLOCK=64 on top of: Tune TILE and KBLOCK parameters based on the leaderboard sweep results showing TILE=8, KBLOCK=64 achieves 95.31 GFLOPS, which is better than the current TILE=16, KBLOCK=256 (87.47 GFLOPS). Smaller tiles improve load balancing across 10 threads, and smaller KBLOCK"
+  },
+  {
+   "minutes": 101.97,
+   "score": 141.112,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "restart/diff/bold",
+   "status": "ok",
+   "idea": "Replace the C-streaming inner loop (which re-reads and re-writes each C row once per k, ~2n\u00b3 L1 accesses) with a true BLIS-style register-blocked micro-kernel: a MR\u00d7NR tile of C held in registers is accumulated over a whole k-slab and written back once, cutting C memory traffic by a factor of NR and turning the inner loop into pure FMAs plus one B load."
+  },
+  {
+   "minutes": 101.97,
+   "score": 141.536,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/restart/diff/bold",
+   "status": "ok",
+   "idea": "tuned MR=4, NR=16, KC=128 on top of: Replace the C-streaming inner loop (which re-reads and re-writes each C row once per k, ~2n\u00b3 L1 accesses) with a true BLIS-style register-blocked micro-kernel: a MR\u00d7NR tile of C held in registers is accumulated over a whole k-slab and written back once, cutting C"
+  },
+  {
+   "minutes": 111.97,
+   "score": null,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/bold",
+   "status": "compile_error",
+   "idea": "Use a persistent thread pool created once and reused across all matmul calls, eliminating per-call thread creation overhead, combined with the best-known register-blocked micro-kernel (MR=4, NR=16) and BAND=48 for better cache locality."
+  },
+  {
+   "minutes": 112.46,
+   "score": 158.752,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Replace `std::function` with a raw function pointer (`void(*)(int, void*)`) in the thread pool to fix the compile error (missing `<functional>` header), keeping the persistent thread pool + register-blocked micro-kernel approach."
+  },
+  {
+   "minutes": 120.52,
+   "score": 325.606,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Combine the proven best parameters (MR=4, NR=32, KC=128, BAND=48) with B-panel packing into a contiguous buffer and a persistent thread pool, plus add a small L2-level cache blocking on the outer j0/kc loops to improve data reuse across the band."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,184 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+#include <atomic>\n+#include <condition_variable>\n+#include <mutex>\n+#include <vector>\n+\n+namespace {\n+\n+constexpr int MR = 4;\n+constexpr int NR = 32;\n+constexpr int KC = 128;\n+constexpr int BAND = 48;\n+constexpr int TMAX = 10;\n+\n+// Persistent thread pool to avoid per-call thread creation overhead.\n+struct ThreadPool {\n+    std::vector<std::thread> workers;\n+    std::atomic<int> task_count{0};\n+    std::atomic<int> next_task{0};\n+    void (*task_fn)(int, void*);\n+    void* task_ctx;\n+    std::mutex mtx;\n+    std::condition_variable cv;\n+    std::atomic<bool> stop{false};\n+    \n+    ThreadPool() {\n+        const unsigned hc = std::thread::hardware_concurrency();\n+        int nw = (hc == 0u) ? TMAX : static_cast<int>(hc);\n+        if (nw > TMAX) nw = TMAX;\n+        for (int i = 0; i < nw - 1; ++i) {\n+            workers.emplace_back([this] { worker_loop(); });\n+        }\n+    }\n+    \n+    ~ThreadPool() {\n+        stop.store(true, std::memory_order_release);\n+        cv.notify_all();\n+        for (auto& w : workers) w.join();\n+    }\n+    \n+    void worker_loop() {\n+        while (!stop.load(std::memory_order_acquire)) {\n+            int my_task = next_task.fetch_add(1, std::memory_order_relaxed);\n+            if (my_task < task_count.load(std::memory_order_acquire)) {\n+                task_fn(my_task, task_ctx);\n+            } else {\n+                std::this_thread::yield();\n+            }\n+        }\n+    }\n+    \n+    void run(void (*fn)(int, void*), void* ctx, int ntasks) {\n+        task_fn = fn;\n+        task_ctx = ctx;\n+        next_task.store(0, std::memory_order_release);\n+        task_count.store(ntasks, std::memory_order_release);\n+        int my_task;\n+        while ((my_task = next_task.fetch_add(1, std::memory_order_relaxed)) < ntasks) {\n+            task_fn(my_task, task_ctx);\n+        }\n+    }\n+};\n+\n+static ThreadPool& get_pool() {\n+    static ThreadPool pool;\n+    return pool;\n+}\n+\n+// Pack a KC x NR panel of B into contiguous memory\n+static void pack_b_panel(const float* __restrict B, float* __restrict Bp,\n+                         int n, int k0, int k1, int j0, int nr) {\n+    for (int k = k0; k < k1; ++k) {\n+        const float* src = B + (size_t)k * n + j0;\n+        float* dst = Bp + (size_t)(k - k0) * NR;\n+        for (int j = 0; j < nr; ++j) dst[j] = src[j];\n+        for (int j = nr; j < NR; ++j) dst[j] = 0.0f;\n+    }\n+}\n+\n+// Micro-kernel using packed B panel\n+static void micro_packed(const float* __restrict A, const float* __restrict Bp,\n+                         float* __restrict C, int n, int i0, int j0, int k0, int kc) {\n+    float c[MR][NR];\n+    for (int i = 0; i < MR; ++i)\n+        for (int j = 0; j < NR; ++j) c[i][j] = 0.0f;\n+    \n+    for (int kk = 0; kk < kc; ++kk) {\n+        const float* bp = Bp + (size_t)kk * NR;\n+        const float* ap = A + (size_t)i0 * n + k0 + kk;\n+        float bv[NR];\n+        for (int j = 0; j < NR; ++j) bv[j] = bp[j];\n+        for (int i = 0; i < MR; ++i) {\n+            const float a = ap[(size_t)i * n];\n+            for (int j = 0; j < NR; ++j) c[i][j] += a * bv[j];\n+        }\n+    }\n+    for (int i = 0; i < MR; ++i) {\n+        float* cp = C + (size_t)(i0 + i) * n + j0;\n+        for (int j = 0; j < NR; ++j) cp[j] += c[i][j];\n+    }\n+}\n+\n+// Generic path for partial row/column tiles.\n+static void edge(int n, const float* __restrict A, const float* __restrict B,\n+                 float* __restrict C, int i0, int i1, int j0, int jn, int k0, int kn) {\n+    for (int i = i0; i < i1; ++i) {\n+        const float* ar = A + (size_t)i * n;\n+        float* cr = C + (size_t)i * n;\n+        for (int k = k0; k < kn; ++k) {\n+            const float a = ar[k];\n+            const float* bp = B + (size_t)k * n;\n+#if defined(__clang__)\n+#pragma clang loop vectorize(enable)\n+#endif\n+            for (int j = j0; j < jn; ++j) cr[j] += a * bp[j];\n+        }\n+    }\n+}\n+\n+// One contiguous band of rows with B-panel packing\n+static void mm_band(int n, const float* A, const float* B, float* C, int i0, int i1) {\n+    for (int i = i0; i < i1; ++i)\n+        std::memset(C + (size_t)i * n, 0, (size_t)n * sizeof(float));\n+    \n+    const int ifull = i0 + ((i1 - i0) / MR) * MR;\n+    alignas(64) float Bp[KC * NR];\n+    \n+    for (int j0 = 0; j0 < n; j0 += NR) {\n+        const int jn = std::min(j0 + NR, n);\n+        for (int pc = 0; pc < n; pc += KC) {\n+            const int kn = std::min(pc + KC, n);\n+            const int kc = kn - pc;\n+            \n+            if (jn - j0 == NR) {\n+                pack_b_panel(B, Bp, n, pc, kn, j0, NR);\n+                \n+                for (int i = i0; i < ifull; i += MR) {\n+                    micro_packed(A, Bp, C, n, i, j0, pc, kc);\n+                }\n+                if (ifull < i1) {\n+                    edge(n, A, B, C, ifull, i1, j0, jn, pc, kn);\n+                }\n+            } else {\n+                edge(n, A, B, C, i0, i1, j0, jn, pc, kn);\n+            }\n+        }\n+    }\n+}\n+\n+}  // namespace\n+\n+struct MatmulCtx {\n+    int n;\n+    const float* A;\n+    const float* B;\n+    float* C;\n+};\n+\n+static void matmul_task(int b, void* ctx) {\n+    auto* c = static_cast<MatmulCtx*>(ctx);\n+    const int i0 = b * BAND;\n+    mm_band(c->n, c->A, c->B, c->C, i0, std::min(c->n, i0 + BAND));\n+}\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    if (n <= 0) return;\n+\n+    const int nb = (n + BAND - 1) / BAND;\n+\n+    if (n < 128 || nb <= 1) {\n+        for (int b = 0; b < nb; ++b) {\n+            const int i0 = b * BAND;\n+            mm_band(n, A, B, C, i0, std::min(n, i0 + BAND));\n+        }\n+        return;\n+    }\n+\n+    MatmulCtx ctx{n, A, B, C};\n+    auto& pool = get_pool();\n+    pool.run(matmul_task, &ctx, nb);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 21.3,
+ "p90_call_seconds": 171.5,
+ "prompt_tokens_per_s": 3255.4,
+ "gen_tokens_per_s": 93.1,
+ "mean_prompt_tokens": 7003,
+ "mean_gen_tokens": 4382,
+ "stopped_calls": 10,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 499517,
+ "cost_usd": 0,
+ "think_calls": 23,
+ "think_improvements": 7,
+ "escalations": [
+  {
+   "minutes": 7.78,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.66,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 43.1,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 63.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 70.48,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 84.99,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 97.63,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "qwen3.5:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "9.7B",
+ "started": "2026-12-07T20:43:28",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 182.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.67033,
+ "best_score": 25.6119,
+ "improvement": 15.333437105242675,
+ "llm_calls": 75,
+ "mean_llm_seconds": 143.5,
+ "attempts": 75,
+ "ok": 15,
+ "statuses": {
+  "llm_error": 6,
+  "invalid": 13,
+  "compile_error": 32,
+  "edit_error": 9,
+  "ok": 15
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 4,
+ "minutes_to_best": 85.82,
+ "answers_to_best": 40,
+ "fix_retries": 26,
+ "best_idea": "Reorder loops to i-k-j order so the innermost loop over j streams contiguous rows of B into registers for efficient cache usage and enables compiler auto-vectorization with NEON, while explicitly init",
+ "progress": [
+  [
+   0.0,
+   1.67033,
+   0
+  ],
+  [
+   56.03,
+   25.0233,
+   22
+  ],
+  [
+   58.1,
+   25.0496,
+   24
+  ],
+  [
+   60.5,
+   25.1777,
+   26
+  ],
+  [
+   85.82,
+   25.6119,
+   40
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.67033,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 85.82,
+   "score": 25.6119,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Reorder loops to i-k-j order so the innermost loop over j streams contiguous rows of B into registers for efficient cache usage and enables compiler auto-vectorization with NEON, while explicitly initializing C to zero to ensure correctness."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,14 +21,32 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n-// n is any size from 1 to 2048.\n+#include <algorithm>\n+#include <cmath>\n+#include <cstdio>\n+#include <cstdlib>\n+#include <cstring>\n+#include <ctime>\n+#include <vector>\n+#if defined(__ARM_NEON)\n+#include <arm_neon.h>\n+#endif\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+    \n+    for (int i = 0; i < n; ++i) {\n+        float* Ci_ptr = &C[i * n];\n+        const float* A_row_i = &A[i * n];\n+        \n+        for (int k = 0; k < n; ++k) {\n+            float a_val = A_row_i[k];\n+            const float* B_row_k = &B[k * n];\n+            \n+            for (int j = 0; j < n; ++j) {\n+                Ci_ptr[j] += a_val * B_row_k[j];\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 3.1,
+ "model_gpu_memory_gb": 3.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 62.1,
+ "p90_call_seconds": 328.9,
+ "prompt_tokens_per_s": 345.8,
+ "gen_tokens_per_s": 25.3,
+ "mean_prompt_tokens": 4777,
+ "mean_gen_tokens": 2960,
+ "stopped_calls": 6,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 204221,
+ "cost_usd": 0,
+ "think_calls": 25,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 27.73,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 46.9,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 56.03,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 101.23,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 126.01,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 151.73,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 
 # max_cut
 
-10 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -19,6 +19,7 @@
 | llama4:scout | 67.4 GB | **0.76505** | ×1.49 | 106 | 47% | 91 | 78k | answer budget |
 | qwen3.5:122b | 81.4 GB | **0.76204** | ×1.49 | 59 | 83% | 32 | 89k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **0.75462** | ×1.47 | 119 | 68% | 111 | 94k | answer budget |
+| qwen3.5:latest | 6.6 GB | **0.74944** | ×1.46 | 78 | 69% | 45 | 86k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.74643** | ×1.46 | 57 | 91% | 42 | 89k | no progress |
 | granite4.2:30b | 17.7 GB | **0.74265** | ×1.45 | 61 | 70% | 30 | 173k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **0.62595** | ×1.22 | 73 | 22% | 72 | 76k | no progress |
@@ -27,26 +28,26 @@
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "max_cut: best score"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 0.8442
-    bar [0.7675, 0.7675, 0.7672, 0.7652, 0.765, 0.762, 0.7546, 0.7464, 0.7426, 0.6259]
+    bar [0.7675, 0.7675, 0.7672, 0.7652, 0.765, 0.762, 0.7546, 0.7494, 0.7464, 0.7426, 0.6259]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "max_cut: valid answers (%)"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 100.4
-    bar [81.31, 60.19, 84.21, 67.61, 47.17, 83.05, 68.07, 91.23, 70.49, 21.92]
+    bar [81.31, 60.19, 84.21, 67.61, 47.17, 83.05, 68.07, 69.23, 91.23, 70.49, 21.92]
 ```
 
 ## Best score as the requests went by
@@ -62,6 +63,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 0.7271 | 0.738 | 0.74781 | 0.76505 |
 | qwen3.5:122b | 0.75713 | 0.76204 | 0.76204 | 0.76204 |
 | qwen2.5-coder:7b | 0.59049 | 0.61472 | 0.737 | 0.75245 |
+| qwen3.5:latest | 0.7384 | 0.74944 | 0.74944 | 0.74944 |
 | qwen3-coder-next:latest | 0.74201 | 0.74643 | 0.74643 | 0.74643 |
 | granite4.2:30b | 0.73198 | 0.74265 | 0.74265 | 0.74265 |
 | llm-jp-4-8b-omega:q4_k_m | 0.61583 | 0.62411 | 0.62595 | 0.62595 |
@@ -77,6 +79,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 2 | 48 | 6 | 0 | 50 | 0 |
 | qwen3.5:122b | 4 | 1 | 5 | 0 | 49 | 0 |
 | qwen2.5-coder:7b | 11 | 1 | 25 | 0 | 81 | 1 |
+| qwen3.5:latest | 1 | 5 | 14 | 1 | 54 | 3 |
 | qwen3-coder-next:latest | 0 | 0 | 4 | 1 | 52 | 0 |
 | granite4.2:30b | 0 | 13 | 1 | 4 | 43 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 26 | 31 | 0 | 16 | 0 |
@@ -90,6 +93,7 @@ The best score after this many model requests (fix-ups included).
 - **llama4:scout**: tuned CROSSOVER_RATE=0.7, MUTATION_RATE=0.1, MAX_FLIPS_FRACTION=0.2 on top of: edit: CROSSOVER_RATE = 0.7 # Increased crossover rate / MUTATION_RATE = 0.05 # Decreased mutation …
 - **qwen3.5:122b**: tuned MIN_TENURE_FACTOR=0.1, MAX_TENURE_FACTOR=0.1, STAGNATION_LIMIT_FACTOR=1.5, PERTURB_FRACTION_MIN=0.03 on top of: Expose the tabu tenure factors and perturbation fraction as …
 - **qwen2.5-coder:7b**: Increase the number of iterations per temperature level in the simulated annealing loop to explore more solutions.
+- **qwen3.5:latest**: tuned NUM_RUNS=12, MAX_FLIP_ITERATIONS=150, PERTURB_RATE=0.03 on top of: Increase the number of random restarts and add iteration limits to local search to better explore …
 - **qwen3-coder-next:latest**: tuned NUM_RESTARTS=4, TIME_FRACTION=0.76, LOCAL_SEARCH_ITERATIONS=4, GREEDY_BIAS=3 on top of: Apply the known best practice from the leaderboard — tune `GREEDY_BIAS` to its …
 - **granite4.2:30b**: Replace the deterministic greedy construction with a spectral initialization that uses the sign of the top eigenvector of the adjacency matrix to obtain a strong starting cut …
 - **llm-jp-4-8b-omega:q4_k_m**: tuned ORDERING=random on top of: expose the greedy ordering (currently unsorted) as a tunable constant `ORDERING` that can be chosen between *degree* or *random*, allowing the …

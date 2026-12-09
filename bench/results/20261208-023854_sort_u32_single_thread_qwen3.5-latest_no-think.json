@@ -1,0 +1,286 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "qwen3.5:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "9.7B",
+ "started": "2026-12-08T02:38:54",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 219.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 22.888719303263258,
+ "best_score": 369.49446833086546,
+ "improvement": 16.14308181402646,
+ "llm_calls": 160,
+ "mean_llm_seconds": 80.7,
+ "attempts": 160,
+ "ok": 34,
+ "statuses": {
+  "invalid": 32,
+  "compile_error": 64,
+  "llm_error": 12,
+  "edit_error": 17,
+  "ok": 34,
+  "duplicate": 1
+ },
+ "sweeps": 3,
+ "sweep_variants": 23,
+ "improvements": 12,
+ "minutes_to_best": 213.5,
+ "answers_to_best": 152,
+ "fix_retries": 60,
+ "best_idea": "Replace the scalar histogram accumulation loop with a manually unrolled NEON-lite version processing 4 elements at a time using bitwise masking to reduce loop overhead while maintaining portability an",
+ "progress": [
+  [
+   0.0,
+   22.888719303263258,
+   0
+  ],
+  [
+   30.6,
+   165.42058001776545,
+   19
+  ],
+  [
+   44.91,
+   178.6989866818588,
+   32
+  ],
+  [
+   68.37,
+   184.7744673174492,
+   50
+  ],
+  [
+   76.86,
+   185.04126301824226,
+   58
+  ],
+  [
+   90.13,
+   186.42813755733673,
+   69
+  ],
+  [
+   97.02,
+   187.23087602147658,
+   76
+  ],
+  [
+   97.75,
+   246.4268819449105,
+   77
+  ],
+  [
+   118.01,
+   251.39492139985524,
+   91
+  ],
+  [
+   136.45,
+   277.73127053469807,
+   106
+  ],
+  [
+   151.08,
+   277.7779452319624,
+   123
+  ],
+  [
+   200.93,
+   364.69744313134447,
+   138
+  ],
+  [
+   213.5,
+   369.49446833086546,
+   152
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 22.888719303263258,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 68.37,
+   "score": 184.7744673174492,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the slow Merge Sort implementation with a pure 4-pass LSD Radix Sort using a static thread-local scratch buffer to avoid per-call allocation overhead and optimize for CPU time on uniform/random data."
+  },
+  {
+   "minutes": 132.64,
+   "score": null,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Replace scalar histogram accumulation with NEON-accelerated `vaddlvq_u32` across 4 parallel lanes per iteration to process 16 integers simultaneously, drastically reducing CPU time on uniform and random distributions while maintaining correctness via proper masking and cumulative sum logic."
+  },
+  {
+   "minutes": 136.45,
+   "score": 277.73127053469807,
+   "model": "qwen3.5:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Replace scalar histogram accumulation with NEON-accelerated `vaddlvq_u32` for 4 parallel lanes, processing 16 elements per iteration to maximize throughput on uniform data while ensuring correctness by using a valid shift strategy and explicit buffer management."
+  },
+  {
+   "minutes": 164.73,
+   "score": 276.67091271578033,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Clean up the histogram counting and scatter loops by replacing manual unrolling with simple `for` loops to enable better compiler auto-vectorization (NEON) and remove confusing comments/dead code in the sorted-check logic that may hinder branch prediction or optimization."
+  },
+  {
+   "minutes": 179.14,
+   "score": null,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "invalid",
+   "idea": "Switch from 4 passes of 8 bits to 3 passes of 11 bits (total 33 bits) to reduce the number of scatter/init operations by ~25% and drastically speed up duplicate-heavy data where high bits are zero."
+  },
+  {
+   "minutes": 200.93,
+   "score": 364.69744313134447,
+   "model": "qwen3.5:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the pointer swap logic on skipped passes and copy back the result to the original buffer at the end to ensure in-place sorting works correctly regardless of skip conditions."
+  },
+  {
+   "minutes": 213.5,
+   "score": 369.49446833086546,
+   "model": "qwen3.5:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the scalar histogram accumulation loop with a manually unrolled NEON-lite version processing 4 elements at a time using bitwise masking to reduce loop overhead while maintaining portability and correctness."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,89 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n-}\n+extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    // Handle small n with std::sort (highly optimized for random/small data)\n+    if (n < 64) {\n+        std::sort(a, a + n);\n+        return;\n+    }\n \n-extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    // Use static thread-local buffer to avoid repeated allocation overhead\n+    // The first call will allocate max(n) needed across all runs\n+    static thread_local std::vector<uint32_t> tmp_buf(0);\n+    \n+    if (tmp_buf.capacity() < n) {\n+        tmp_buf.resize(n);\n+    }\n+\n+    uint32_t* out = tmp_buf.data();\n+    size_t count[2048];\n+    const uint32_t MASK_11 = 0x7FFu;\n+    // Store original pointer to ensure result is written back if needed\n+    uint32_t* orig = a;\n+\n+    // Process 3 passes of 11 bits each (LSD Radix Sort)\n+    // 11 * 3 = 33 >= 32, so this covers all 32-bit values.\n+    for (int pass = 0; pass < 3; ++pass) {\n+        const size_t shift = static_cast<size_t>(pass) * 11;\n+\n+        // Initialize histogram: use scalar loop to ensure strict zero-initialization\n+        for (size_t i = 0; i < 2048; ++i) count[i] = 0u;\n+\n+        // Skip pass if all elements have identical lower bits at this shift.\n+        bool skip_pass = true;\n+        if (n > 1) {\n+            uint32_t ref = a[0] >> shift;\n+            for (size_t i = 1; i < n && skip_pass; ++i) {\n+                if (((a[i] >> shift) & MASK_11) != ref) {\n+                    skip_pass = false;\n+                }\n+            }\n+        }\n+        // If skipping, do not swap pointers to avoid losing data in scratch buffer\n+        if (skip_pass) continue;\n+\n+        // Histogram accumulation: unroll to process 4 elements at a time to reduce loop overhead\n+        size_t i = 0;\n+        const uint32_t MASK_11 = 0x7FFu;\n+        while (i + 3 < n) {\n+            count[(a[i] >> shift) & MASK_11]++;\n+            count[(a[i+1] >> shift) & MASK_11]++;\n+            count[(a[i+2] >> shift) & MASK_11]++;\n+            count[(a[i+3] >> shift) & MASK_11]++;\n+            i += 4;\n+        }\n+        for (; i < n; ++i) {\n+            count[(a[i] >> shift) & MASK_11]++;\n+        }\n+\n+        // Convert counts to start indices (cumulative sum)\n+        size_t offset = 0;\n+        for (size_t b = 0; b < 2048; ++b) {\n+            size_t old_offset = offset;\n+            offset += count[b];\n+            count[b] = old_offset;\n+        }\n+\n+        // Scatter elements: unroll to process 4 elements at a time\n+        size_t j = 0;\n+        while (j + 3 < n) {\n+            out[count[(a[j] >> shift) & MASK_11]++] = a[j];\n+            out[count[(a[j+1] >> shift) & MASK_11]++] = a[j+1];\n+            out[count[(a[j+2] >> shift) & MASK_11]++] = a[j+2];\n+            out[count[(a[j+3] >> shift) & MASK_11]++] = a[j+3];\n+            j += 4;\n+        }\n+        for (; j < n; ++j) {\n+            out[count[(a[j] >> shift) & MASK_11]++] = a[j];\n+        }\n+\n+        // Swap pointers to avoid memcpy\n+        std::swap(a, out);\n+    }\n+    // Ensure sorted data is in the original buffer passed by caller\n+    if (a != orig) {\n+        std::memcpy(orig, a, n * sizeof(uint32_t));\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 3.1,
+ "model_gpu_memory_gb": 3.1,
+ "context_length": 40960,
+ "load_seconds": 3.6,
+ "median_call_seconds": 55.2,
+ "p90_call_seconds": 156.2,
+ "prompt_tokens_per_s": 536.6,
+ "gen_tokens_per_s": 34.5,
+ "mean_prompt_tokens": 6568,
+ "mean_gen_tokens": 2203,
+ "stopped_calls": 12,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 325996,
+ "cost_usd": 0,
+ "think_calls": 23,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 18.36,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.6,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 63.75,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 68.37,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 150.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 165.3,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 181.56,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 200.93,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

@@ -1,0 +1,506 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T02:42:13",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 80.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.179010409403014,
+ "improvement": 1.3104267193181303,
+ "llm_calls": 64,
+ "mean_llm_seconds": 64.6,
+ "attempts": 64,
+ "ok": 49,
+ "statuses": {
+  "ok": 49,
+  "invalid": 2,
+  "timeout": 3,
+  "edit_error": 7,
+  "duplicate": 1,
+  "llm_error": 2
+ },
+ "sweeps": 31,
+ "sweep_variants": 452,
+ "improvements": 12,
+ "minutes_to_best": 50.35,
+ "answers_to_best": 55,
+ "fix_retries": 2,
+ "best_idea": "tuned POLISH_MAG_START=0.003, POLISH_LEVELS=6 on top of: Add a deterministic, RNG-free coarse-to-fine stencil polish phase after the greedy refinement (systematic 16-direction moves at decreasing magn",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   1.51,
+   3.9510370692633257,
+   3
+  ],
+  [
+   3.58,
+   3.9683640354542686,
+   8
+  ],
+  [
+   6.22,
+   4.057992179697523,
+   14
+  ],
+  [
+   10.22,
+   4.154086291567162,
+   21
+  ],
+  [
+   17.17,
+   4.154523842108239,
+   32
+  ],
+  [
+   19.67,
+   4.173030052111212,
+   35
+  ],
+  [
+   30.25,
+   4.173623706228264,
+   44
+  ],
+  [
+   34.48,
+   4.175612362802656,
+   47
+  ],
+  [
+   34.48,
+   4.175668753096375,
+   47
+  ],
+  [
+   43.75,
+   4.178419313443705,
+   53
+  ],
+  [
+   50.35,
+   4.17858316463131,
+   55
+  ],
+  [
+   50.35,
+   4.179010409403014,
+   55
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.12,
+   "score": 2.211008404344296,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Use a multi-restart optimization strategy: generate random initial configurations with varying center distributions, then iteratively improve them using simulated annealing with a penalty function for overlaps and container violations, while computing feasible radii based on wall and neighbor constraints after each step. Keep the best solution found across all restarts."
+  },
+  {
+   "minutes": 2.12,
+   "score": 2.739363712172493,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned penalty_coeff=200, temp_init=0.1, cooling_rate=0.999, step_size=0.15 on top of: Use a multi-restart optimization strategy: generate random initial configurations with varying center distributions, then iteratively improve them using simulated annealing with a penalty function for overlaps and"
+  },
+  {
+   "minutes": 10.21,
+   "score": 4.057992179697523,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the current penalty-based approach with the proven simulated annealing + greedy perturbation strategy from the leaderboard top entry (score 4.05799), using a symmetric initial layout, multi-phase optimization with decreasing step sizes, and a final SA phase to escape local optima. Expose key SA/perturbation parameters for sweeping."
+  },
+  {
+   "minutes": 10.22,
+   "score": 4.154086291567162,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned SEED=12345, PHASE1_SCALE=0.1, SA_T_START=0.02, SA_ITERS=8000 on top of: Replace the current penalty-based approach with the proven simulated annealing + greedy perturbation strategy from the leaderboard top entry (score 4.05799), using a symmetric initial layout, multi-phase optimization with"
+  },
+  {
+   "minutes": 17.17,
+   "score": 4.154523842108239,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Add a final greedy refinement phase after SA with very small step sizes to squeeze out last improvements, and expose SA_ITERS and PHASE1_SCALE for sweep to find better time/quality tradeoff."
+  },
+  {
+   "minutes": 33.19,
+   "score": 4.154523842108239,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace single SA with multi-restart strategy: run 3 independent optimization chains (greedy+SA+greedy) from different random perturbations of the initial layout, keeping the best result across all chains to explore more of the solution space."
+  },
+  {
+   "minutes": 33.19,
+   "score": 4.161078263658185,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned NUM_RESTARTS=5, SA_ITERS=10000, PHASE1_SCALE=0.1 on top of: Replace single SA with multi-restart strategy: run 3 independent optimization chains (greedy+SA+greedy) from different random perturbations of the initial layout, keeping the best result across all chains to explore more of the soluti"
+  },
+  {
+   "minutes": 43.75,
+   "score": 4.122115777984996,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the multi-restart structure (5 independent chains) with the proven single-chain approach from the leaderboard top (#141427, score 4.17567): greedy + 5 SA rounds from best solution + final long SA + fine greedy refinement, which builds on the best solution found so far rather than running independent chains."
+  },
+  {
+   "minutes": 43.75,
+   "score": 4.178419313443705,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SA_ROUNDS=5, SA_ITERS=12000, GREEDY_SCALE=0.006, GREEDY_ITERS=5000 on top of: Replace the multi-restart structure (5 independent chains) with the proven single-chain approach from the leaderboard top (#141427, score 4.17567): greedy + 5 SA rounds from best solution + final long SA + fine greed"
+  },
+  {
+   "minutes": 50.35,
+   "score": 4.17858316463131,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add a deterministic, RNG-free coarse-to-fine stencil polish phase after the greedy refinement (systematic 16-direction moves at decreasing magnitudes, accepting only strict improvements), which can only raise the score above the current 4.17842 since the entire preceding random trajectory is untouched."
+  },
+  {
+   "minutes": 50.35,
+   "score": 4.179010409403014,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned POLISH_MAG_START=0.003, POLISH_LEVELS=6 on top of: Add a deterministic, RNG-free coarse-to-fine stencil polish phase after the greedy refinement (systematic 16-direction moves at decreasing magnitudes, accepting only strict improvements), which can only raise the score above the current 4.1784"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,23 +5,228 @@\n \n # OMEGA-BLOCK-START\n def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n+    import random\n+    random.seed(SEED)\n+\n+    def compute_feasible_radii(centers, n):\n+        \"\"\"Compute maximum feasible radii for given centers using iterative shrinking.\"\"\"\n+        radii = [0.0] * n\n+        for i in range(n):\n+            xi, yi = centers[i]\n+            radii[i] = max(0.0, 1.0 - math.hypot(xi, yi))\n+        for _ in range(200):\n+            changed = False\n+            for i in range(n):\n+                xi, yi = centers[i]\n+                wall_r = 1.0 - math.hypot(xi, yi)\n+                new_r = max(0.0, wall_r)\n+                for j in range(n):\n+                    if i == j:\n+                        continue\n+                    d = math.dist(centers[i], centers[j])\n+                    new_r = min(new_r, d - radii[j])\n+                if abs(new_r - radii[i]) > 1e-12:\n+                    radii[i] = max(0.0, new_r)\n+                    changed = True\n+            if not changed:\n+                break\n+        return radii\n+\n+    def score_centers(centers, n):\n+        return sum(compute_feasible_radii(centers, n))\n+\n+    # Initial layout: 1 center + 7 inner ring + 13 outer ring\n     centers = [(0.0, 0.0)]\n     for count, ring in ((7, 0.35), (n - 8, 0.75)):\n         centers += [(ring * math.cos(2 * math.pi * k / count),\n                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+\n+    best_centers = centers[:]\n+    best_score = score_centers(centers, n)\n+\n+    # Phase 1: Greedy perturbation with decreasing step sizes\n+    for phase in range(3):\n+        if phase == 0:\n+            max_scale = PHASE1_SCALE\n+            iters = PHASE1_ITERS\n+        elif phase == 1:\n+            max_scale = PHASE2_SCALE\n+            iters = PHASE2_ITERS\n+        else:\n+            max_scale = PHASE3_SCALE\n+            iters = PHASE3_ITERS\n+\n+        current = best_centers[:]\n+        current_score = best_score\n+\n+        for _ in range(iters):\n+            perturbed = current[:]\n+            num_perturb = random.randint(1, 3)\n+            for _ in range(num_perturb):\n+                idx = random.randrange(n)\n+                scale = max_scale * (0.5 + random.random())\n+                nx = perturbed[idx][0] + random.gauss(0, scale)\n+                ny = perturbed[idx][1] + random.gauss(0, scale)\n+                dist = math.hypot(nx, ny)\n+                if dist > 0.98:\n+                    nx *= 0.98 / dist\n+                    ny *= 0.98 / dist\n+                perturbed[idx] = (nx, ny)\n+\n+            new_score = score_centers(perturbed, n)\n+            if new_score > current_score:\n+                current_score = new_score\n+                current = perturbed\n+                if new_score > best_score:\n+                    best_score = new_score\n+                    best_centers = perturbed[:]\n+\n+    # Phase 2: Multiple SA refinement rounds with different seeds\n+    for sa_round in range(SA_ROUNDS):\n+        random.seed(10000 + sa_round * 7919)\n+        T_start = SA_T_START - sa_round * 0.004\n+        if T_start < 0.005:\n+            T_start = 0.005\n+        T_end = 0.00005\n+\n+        current = best_centers[:]\n+        current_score = best_score\n+\n+        for iteration in range(SA_ITERS):\n+            T = T_start * (T_end / T_start) ** (iteration / SA_ITERS)\n+            perturbed = current[:]\n+            num_perturb = random.randint(1, 3)\n+            for _ in range(num_perturb):\n+                idx = random.randrange(n)\n+                scale = T * (0.5 + 2.5 * random.random())\n+                nx = perturbed[idx][0] + random.gauss(0, scale)\n+                ny = perturbed[idx][1] + random.gauss(0, scale)\n+                dist = math.hypot(nx, ny)\n+                if dist > 0.98:\n+                    nx *= 0.98 / dist\n+                    ny *= 0.98 / dist\n+                perturbed[idx] = (nx, ny)\n+\n+            new_score = score_centers(perturbed, n)\n+            delta = new_score - current_score\n+\n+            if delta > 0 or random.random() < math.exp(delta / max(T, 1e-10)):\n+                current_score = new_score\n+                current = perturbed\n+                if new_score > best_score:\n+                    best_score = new_score\n+                    best_centers = perturbed[:]\n+\n+    # Phase 3: Final long SA refinement\n+    random.seed(SEED)\n+    current = best_centers[:]\n+    current_score = best_score\n+\n+    for step in range(FINAL_SA_ITERS):\n+        T = 0.01 * (0.00001 / 0.01) ** (step / FINAL_SA_ITERS)\n+        idx = random.randrange(n)\n+        old_x, old_y = current[idx]\n+        step_size = T * (1.0 + random.random())\n+        nx = old_x + random.gauss(0, step_size)\n+        ny = old_y + random.gauss(0, step_size)\n+        dist = math.hypot(nx, ny)\n+        if dist > 0.98:\n+            nx *= 0.98 / dist\n+            ny *= 0.98 / dist\n+\n+        new_current = current[:]\n+        new_current[idx] = (nx, ny)\n+        new_score = score_centers(new_current, n)\n+\n+        delta = new_score - current_score\n+        if delta > 0 or random.random() < math.exp(delta / max(T, 1e-15)):\n+            current = new_current\n+            current_score = new_score\n+            if current_score > best_score:\n+                best_score = current_score\n+                best_centers = new_current[:]\n+\n+    # Phase 4: Final greedy refinement with small steps\n+    current = best_centers[:]\n+    current_score = best_score\n+\n+    for _ in range(GREEDY_ITERS):\n+        perturbed = current[:]\n+        idx = random.randrange(n)\n+        scale = GREEDY_SCALE * (0.3 + random.random())\n+        nx = perturbed[idx][0] + random.gauss(0, scale)\n+        ny = perturbed[idx][1] + random.gauss(0, scale)\n+        dist = math.hypot(nx, ny)\n+        if dist > 0.98:\n+            nx *= 0.98 / dist\n+            ny *= 0.98 / dist\n+        perturbed[idx] = (nx, ny)\n+\n+        new_score = score_centers(perturbed, n)\n+        if new_score > current_score:\n+            current_score = new_score\n+            current = perturbed\n+            if new_score > best_score:\n+                best_score = new_score\n+                best_centers = perturbed[:]\n+\n+    # Phase 5: Deterministic coarse-to-fine stencil polish (no RNG, monotone)\n+    current = best_centers[:]\n+    current_score = best_score\n+    dirs = [(math.cos(2.0 * math.pi * k / POLISH_DIRS),\n+             math.sin(2.0 * math.pi * k / POLISH_DIRS)) for k in range(POLISH_DIRS)]\n+    mag = POLISH_MAG_START\n+    for _ in range(POLISH_LEVELS):\n+        for _ in range(3):\n+            improved = False\n+            for idx in range(n):\n+                ox, oy = current[idx]\n+                for dxu, dyu in dirs:\n+                    nx = ox + mag * dxu\n+                    ny = oy + mag * dyu\n+                    dist = math.hypot(nx, ny)\n+                    if dist > 0.98:\n+                        nx *= 0.98 / dist\n+                        ny *= 0.98 / dist\n+                    trial = current[:]\n+                    trial[idx] = (nx, ny)\n+                    ts = score_centers(trial, n)\n+                    if ts > current_score:\n+                        current_score = ts\n+                        current = trial\n+                        if ts > best_score:\n+                            best_score = ts\n+                            best_centers = trial[:]\n+                        improved = True\n+                        break\n+            if not improved:\n+                break\n+        mag *= POLISH_MAG_FACTOR\n+\n+    # Compute final radii with safety shrink\n+    radii = compute_feasible_radii(best_centers, n)\n+    shrink = 1.0 - 1e-10\n+    return [(best_centers[i][0], best_centers[i][1], radii[i] * shrink) for i in range(n)]\n+\n+\n+# Tunable constants\n+SEED = 12345\n+SA_ROUNDS = 5\n+PHASE1_SCALE = 0.1\n+PHASE1_ITERS = 2500\n+PHASE2_SCALE = 0.05\n+PHASE2_ITERS = 2500\n+PHASE3_SCALE = 0.02\n+PHASE3_ITERS = 3000\n+SA_ITERS = 12000\n+SA_T_START = 0.015\n+FINAL_SA_ITERS = 10000\n+GREEDY_SCALE = 0.006\n+GREEDY_ITERS = 5000\n+POLISH_MAG_START = 0.003\n+POLISH_MAG_FACTOR = 0.5\n+POLISH_LEVELS = 6\n+POLISH_DIRS = 16\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.012424,
+    -0.003043,
+    0.258012
+   ],
+   [
+    0.453604,
+    -0.059001,
+    0.211228
+   ],
+   [
+    0.309658,
+    0.338125,
+    0.211171
+   ],
+   [
+    -0.09128,
+    0.459845,
+    0.207836
+   ],
+   [
+    -0.41645,
+    0.213291,
+    0.200238
+   ],
+   [
+    -0.404114,
+    -0.141814,
+    0.15507
+   ],
+   [
+    -0.190156,
+    -0.426824,
+    0.201312
+   ],
+   [
+    0.219797,
+    -0.408194,
+    0.208972
+   ],
+   [
+    0.827588,
+    -0.105844,
+    0.165597
+   ],
+   [
+    0.73411,
+    0.267061,
+    0.218822
+   ],
+   [
+    0.567001,
+    0.612766,
+    0.165151
+   ],
+   [
+    0.213267,
+    0.75453,
+    0.215909
+   ],
+   [
+    -0.158012,
+    0.823312,
+    0.161662
+   ],
+   [
+    -0.476537,
+    0.627293,
+    0.212228
+   ],
+   [
+    -0.749599,
+    0.365554,
+    0.166016
+   ],
+   [
+    -0.770811,
+    -0.028438,
+    0.228547
+   ],
+   [
+    -0.619037,
+    -0.459894,
+    0.228814
+   ],
+   [
+    -0.35622,
+    -0.754289,
+    0.165808
+   ],
+   [
+    0.023666,
+    -0.784377,
+    0.215266
+   ],
+   [
+    0.399564,
+    -0.734662,
+    0.163711
+   ],
+   [
+    0.645002,
+    -0.442789,
+    0.217638
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 21.6,
+ "p90_call_seconds": 300.0,
+ "prompt_tokens_per_s": 2985.4,
+ "gen_tokens_per_s": 84.1,
+ "mean_prompt_tokens": 7584,
+ "mean_gen_tokens": 5102,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 316321,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 17.17,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.67,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 34.48,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 46.16,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 63.65,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

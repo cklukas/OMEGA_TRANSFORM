@@ -4,7 +4,7 @@
 
 # circles_in_circle_21
 
-13 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+15 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **4.17901** | ×1.31 | 64 | 77% | 55 | 316k | no progress |
 | gpt-oss:120b | 65.4 GB | 1 | **4.12896** | ×1.29 | 65 | 78% | 64 | 58k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **4.11129** | ×1.29 | 87 | 56% | 87 | 262k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **4.10291** | ×1.29 | 59 | 63% | 30 | 112k | no progress |
@@ -25,33 +26,34 @@
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **3.18905** | ×1.00 | 28 | 0% | - | 42k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **3.18905** | ×1.00 | 28 | 54% | - | 25k | no progress |
 | qwen3.5:latest | 6.6 GB | 1 | **3.18905** | ×1.00 | 33 | 3% | - | 64k | no progress |
+| flint-1.1:40b-a2b | 24.2 GB | 1 | **3.18905** | ×1.00 | 31 | 6% | - | 369k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "circles_in_circle_21: best score (mean ± sd)"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b", "qwen3.5"]
-    y-axis "score" 0 --> 4.576
-    bar [4.129, 4.111, 4.103, 4.056, 4.051, 4.003, 3.955, 3.904, 3.904, 3.571, 3.189, 3.189, 3.189]
-    error [, , , , , 0.157, , , , , , , ]
+    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b", "qwen3.5", "flint-1.1:40b-a2b"]
+    y-axis "score" 0 --> 4.597
+    bar [4.179, 4.129, 4.111, 4.103, 4.056, 4.051, 4.003, 3.955, 3.904, 3.904, 3.571, 3.189, 3.189, 3.189, 3.189]
+    error [, , , , , , 0.157, , , , , , , , ]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "circles_in_circle_21: valid answers (%)"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b", "qwen3.5"]
+    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "llama4:scout", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b", "qwen3.5", "flint-1.1:40b-a2b"]
     y-axis "% of answers" 0 --> 86.31
-    bar [78.46, 56.32, 62.71, 55.1, 58.59, 70.37, 60.61, 62.22, 25.71, 34.88, 0, 53.57, 3.03]
-    error [, , , , , 0.4159, , , , , , , ]
+    bar [76.56, 78.46, 56.32, 62.71, 55.1, 58.59, 70.37, 60.61, 62.22, 25.71, 34.88, 0, 53.57, 3.03, 6.452]
+    error [, , , , , , 0.4159, , , , , , , , ]
 ```
 
 ## Best score as the requests went by
@@ -60,6 +62,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4.15409 | 4.17567 | 4.17901 | 4.17901 |
 | gpt-oss:120b | 3.94425 | 4.12269 | 4.12896 | 4.12896 |
 | gemma4:26b-a4b-it-qat | 3.9707 | 4.0789 | 4.10542 | 4.11129 |
 | qwen3.5:122b | 3.97234 | 4.10291 | 4.10291 | 4.10291 |
@@ -73,6 +76,7 @@ The best score after this many model requests (fix-ups included).
 | llm-jp-4-8b-omega:q4_k_m | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | qwen2.5-coder:7b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | qwen3.5:latest | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| flint-1.1:40b-a2b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 
 ## What the answers did
 
@@ -80,6 +84,7 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 7 | 2 | 2 | 49 | 0 | 3 |
 | gpt-oss:120b | 1 | 3 | 10 | 0 | 51 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 9 | 11 | 1 | 49 | 0 | 17 |
 | qwen3.5:122b | 1 | 4 | 12 | 5 | 37 | 0 | 0 |
@@ -93,9 +98,11 @@ Mean per completed run.
 | llm-jp-4-8b-omega:q4_k_m | 0 | 11 | 17 | 0 | 0 | 0 | 0 |
 | qwen2.5-coder:7b | 4 | 1 | 8 | 0 | 15 | 0 | 0 |
 | qwen3.5:latest | 0 | 5 | 25 | 0 | 1 | 0 | 2 |
+| flint-1.1:40b-a2b | 0 | 14 | 2 | 13 | 2 | 0 | 0 |
 
 ## Best idea per model
 
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned POLISH_MAG_START=0.003, POLISH_LEVELS=6 on top of: Add a deterministic, RNG-free coarse-to-fine stencil polish phase after the greedy refinement (systematic 16-direction …
 - **gpt-oss:120b**: tuned R_INNER=0.42, R_OUTER=0.85, ANGLE_OFFSET_INNER=0.25 on top of: Adjust the inner/outer ring radii and inner‑ring angular offset (which strongly affect packing density) and …
 - **gemma4:26b-a4b-it-qat**: Speed up the optimization by using a fast 2-pass radius assignment for the `evaluate` function and a robust 25-pass assignment for the final results, allowing more restarts and …
 - **qwen3.5:122b**: tuned R1=0.45, R2=0.75, offset=1 on top of: Replace the simulated annealing approach with a deterministic "push-and-shrink" algorithm that starts with a dense hexagonal lattice …
@@ -109,3 +116,4 @@ Mean per completed run.
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **qwen2.5-coder:7b**: initial program
 - **qwen3.5:latest**: initial program
+- **flint-1.1:40b-a2b**: initial program
