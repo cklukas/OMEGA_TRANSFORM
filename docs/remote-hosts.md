@@ -145,6 +145,7 @@ max_units_per_month = 3000     # what the grid may use per calendar month
 hang_minutes = 60              # a job without activity for this long is ended
 orphan_minutes = 120           # a Colab runtime releases itself after this long
                                # without the dispatcher
+# speed_up = true              # rented hosts also take what free hosts would run later
 ```
 
 - **The balance** is read from the provider (`colab usage`) whenever a rented
@@ -161,6 +162,13 @@ orphan_minutes = 120           # a Colab runtime releases itself after this long
 - **`reserve = -1`**: no estimate. Runs may use the balance up; the provider then
   stops them, and no host starts until the balance is positive again. The
   monthly limits still apply.
+- **`speed_up = true`** (opt-in; off by default): rented hosts also take waiting
+  models that a free host could run, but none takes now because the free hosts
+  are busy or paused. A rented host gets them, the largest first, as far as
+  they fit its GPU beside each other in one round of lanes, so a session ends
+  after one round and the free hosts keep the rest. The grid finishes sooner
+  and spends more; the balance, `reserve` and the monthly limits apply as
+  always.
 - **The monthly limits** count this grid's rented sessions in the current
   calendar month (from the hosts' ledgers, with the provider's measured rate)
   and start at 0 on the 1st.

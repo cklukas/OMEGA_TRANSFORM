@@ -169,6 +169,32 @@ gpu_gb = 96
         self.assertEqual(w.ups, ["g4"])
         self.assertIn(("g4", ["big"]), w.started)
 
+    def test_speed_up_gives_rented_hosts_what_busy_free_hosts_would_run_later(self):
+        from omega_transform import spending
+        w = self.world
+        busy = dict(load=40.0)  # the Mac's max_load is 32; win counts its own jobs
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0, "mid": 15.0}, **busy)
+        w.probes["win"] = free_probe(60.0, {"small": 2.0, "mid": 15.0}, benchmarks=9)
+        self.dispatcher().tick()
+        self.assertEqual(w.started, [("g4", ["big"])])  # by default: only what no free host runs
+        self.world = w = FakeWorld(self.results)
+        for name in ("probe", "start_job", "job_state", "sync", "up", "down"):
+            p = mock.patch.object(H, name, getattr(w, name))
+            p.start()
+            self.addCleanup(p.stop)
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0, "mid": 15.0}, **busy)
+        w.probes["win"] = free_probe(60.0, {"small": 2.0, "mid": 15.0}, benchmarks=9)
+        self.state["jobs"].clear()
+        for hs in self.state["hosts"].values():
+            hs.pop("unavailable_until", None)
+        d = grid.Dispatcher(self.state, H.load_hosts(), log=self.lines.append,
+                            now=lambda: self.now, policy=spending.Policy(speed_up=True))
+        d.tick()
+        got = {m: h for h, ms in w.started for m in ms}
+        self.assertEqual(sorted(got), ["big", "mid", "small"])  # each model once
+        self.assertEqual(got["big"], "g4")
+        self.assertTrue(any("to speed up" in line for line in self.lines))
+
     def test_a_host_that_comes_back_becomes_a_target(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {"small": 2.0})

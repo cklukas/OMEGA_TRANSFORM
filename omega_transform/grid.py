@@ -741,6 +741,12 @@ class Dispatcher:
             free_info[name] = hs
         orphans = [m for m in waiting
                    if not free_host_could_run(m, free_info, need.get(m), self.state["unsuitable"])]
+        # [rented] speed_up: the models a free host could run later, but none takes now,
+        # may go to a rented host too; the largest first (the slowest on a free host).
+        extras = []
+        if getattr(self.policy, "speed_up", False):
+            extras = sorted((m for m in waiting if m not in orphans and need.get(m) is not None),
+                            key=lambda m: -need[m])
         rented = sorted((h for h in self.hosts.values()
                          if not h.free and h.name in self.state["hosts"]),
                         key=lambda h: h.cost_per_hour)
@@ -751,9 +757,20 @@ class Dispatcher:
             bad = self.unsuitable(host.name)
             # A model of unknown size goes only to the largest GPU: a smaller one would
             # be started for nothing if it does not fit.
-            return [m for m in models if m not in bad and (
+            out = [m for m in models if m not in bad and (
                 (need.get(m) is None and gpu >= largest) or
                 (need.get(m) is not None and (not gpu or need[m] <= gpu - 1)))]
+            # With speed_up, the models a free host could run fill up the room the
+            # others leave on the GPU: one round of lanes, so the session ends soon and
+            # leaves the rest to the free hosts.
+            if gpu and extras:
+                room = gpu - 1 - sum(need.get(m) or 0 for m in out)
+                taken = {m for _, v in self.running() for m in v["models"]}
+                for m in extras:
+                    if m not in bad and m not in out and m not in taken and need[m] <= room:
+                        out.append(m)
+                        room -= need[m]
+            return out
 
         orphans = self.use_started(rented, orphans, left, fitting)
         # 2. ask every idle rented host that could take a waiting model
@@ -776,8 +793,10 @@ class Dispatcher:
                 hs["held"] = why
                 continue
             hs.pop("held", None)
-            self.log(f"{host.name}: asking for it, for {len(bundle)} model(s) no free host "
-                     f"can run: {', '.join(bundle)}")
+            sped = [m for m in bundle if m not in orphans]
+            self.log(f"{host.name}: asking for it, for {len(bundle)} model(s)"
+                     + (f" ({len(sped)} to speed up)" if sped else " no free host can run")
+                     + f": {', '.join(bundle)}")
             self.launcher.submit(host.name, lambda h=host: self.launch(h))
         if self.launcher.sync:
             self.use_started(rented, orphans, left, fitting)

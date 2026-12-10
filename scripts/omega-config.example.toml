@@ -14,6 +14,8 @@ max_units_per_month = 3000           # at most this many units per calendar mont
 hang_minutes = 60                    # a job without activity for this long is ended
 orphan_minutes = 120                 # a Colab runtime releases itself after this long
                                      # without the dispatcher
+# speed_up = true                    # rented hosts also take models free hosts would
+                                     # run later: sooner done, more units spent
 
 # This machine, in a frozen copy of the committed code.
 [hosts.here]

@@ -63,6 +63,8 @@ class Policy:
     hang_minutes: float = HANG_MINUTES
     #: a rented host that hears nothing from the dispatcher for this long releases itself
     orphan_minutes: float = ORPHAN_MINUTES
+    #: rented hosts also take waiting models a free host could run later (faster, costs more)
+    speed_up: bool = False
 
     @property
     def accept_empty(self) -> bool:
@@ -77,7 +79,7 @@ def load_policy(path=None) -> Policy:
     except (OSError, tomllib.TOMLDecodeError):
         raw = {}
     unknown = set(raw) - {"reserve", "max_units_per_month", "max_hours_per_month",
-                          "hang_minutes", "orphan_minutes"}
+                          "hang_minutes", "orphan_minutes", "speed_up"}
     if unknown:
         raise H.HostError(f"{p}: [rented] has unknown keys: {', '.join(sorted(unknown))}")
 
@@ -92,9 +94,12 @@ def load_policy(path=None) -> Policy:
         if v is not None and v < 10:
             raise H.HostError(f"{p}: [rented] {k} must be at least 10 (a model load alone takes "
                               "minutes)")
+    speed_up = raw.get("speed_up", False)
+    if not isinstance(speed_up, bool):
+        raise H.HostError(f"{p}: [rented] speed_up must be true or false")
     return Policy(reserve, num("max_units_per_month"), num("max_hours_per_month"),
                   hang if hang is not None else HANG_MINUTES,
-                  orphan if orphan is not None else ORPHAN_MINUTES)
+                  orphan if orphan is not None else ORPHAN_MINUTES, speed_up)
 
 
 # ---------------------------------------------------------------- the account
