@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+12 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **1.1997** | ×1.20 | 105 | 71% | 105 | 468k | answer budget |
 | qwen3.5:122b | 81.4 GB | **1.19596** | ×1.20 | 116 | 71% | 101 | 234k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **1.17696** | ×1.18 | 76 | 46% | 76 | 445k | no progress |
 | gpt-oss:120b | 65.4 GB | **1.17391** | ×1.17 | 110 | 70% | 94 | 109k | answer budget |
@@ -28,26 +29,26 @@
 ---
 config:
   xyChart:
-    height: 416
+    height: 442
 ---
 xychart-beta horizontal
     title "tsp_heuristic: best score"
-    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "qwen3.5", "llm-jp-4-8b-omega"]
-    y-axis "score" 0 --> 1.316
-    bar [1.196, 1.177, 1.174, 1.167, 1.149, 1.092, 1.057, 1.026, 1.006, 1, 1]
+    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "qwen3.5", "llm-jp-4-8b-omega"]
+    y-axis "score" 0 --> 1.32
+    bar [1.2, 1.196, 1.177, 1.174, 1.167, 1.149, 1.092, 1.057, 1.026, 1.006, 1, 1]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 442
 ---
 xychart-beta horizontal
     title "tsp_heuristic: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "qwen3.5", "llm-jp-4-8b-omega"]
+    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "granite4.2:30b", "frognano-4b-2609", "llama4:scout", "qwen2.5-coder:7b", "qwen3.5", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 88.61
-    bar [70.69, 46.05, 70, 80.56, 65.38, 49.09, 45.95, 18.75, 32.14, 20.59, 3.704]
+    bar [71.43, 70.69, 46.05, 70, 80.56, 65.38, 49.09, 45.95, 18.75, 32.14, 20.59, 3.704]
 ```
 
 ## Best score as the requests went by
@@ -56,6 +57,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1.10872 | 1.12792 | 1.17413 | 1.19458 |
 | qwen3.5:122b | 1.16322 | 1.18103 | 1.18693 | 1.19334 |
 | gemma4:26b-a4b-it-qat | 1.16642 | 1.17427 | 1.17427 | 1.17696 |
 | gpt-oss:120b | 1.1471 | 1.15214 | 1.16316 | 1.17391 |
@@ -72,6 +74,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 7 | 12 | 6 | 2 | 75 | 0 | 3 |
 | qwen3.5:122b | 6 | 6 | 16 | 6 | 82 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 2 | 29 | 6 | 4 | 35 | 0 | 0 |
 | gpt-oss:120b | 6 | 11 | 14 | 2 | 77 | 0 | 0 |
@@ -86,6 +89,7 @@ The best score after this many model requests (fix-ups included).
 
 ## Best idea per model
 
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned K_NEIGHBORS=17, DOUBLE_BRIDGE_PROB=0.08, CELL_BLOCK_K=3, ILS_TIME_RATIO=0.96 on top of: Increase K_NEIGHBORS to 17, use the grid sizing formula from the best leaderboard …
 - **qwen3.5:122b**: tuned OR_OPT_MAX_SEG_LEN=8, PERTURB_THRESHOLD=9, SAFETY_MARGIN=0.9 on top of: Switch to Nearest Neighbor construction (proven superior to Greedy Edge Matching per lessons), tune …
 - **gemma4:26b-a4b-it-qat**: Increase `NUM_NEIGHBORS` for a more thorough 2-opt and optimize the 2-opt inner loop for speed.
 - **gpt-oss:120b**: tuned K_NEIGH=21, TIME_FRACTION=0.85, DB_TIME_FRACTION=0.1, START_ATTEMPTS=2 on top of: add a lightweight double‑bridge perturbation loop after the main 2‑opt phase to escape …

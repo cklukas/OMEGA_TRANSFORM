@@ -4,7 +4,7 @@
 
 # max_cut
 
-11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -14,6 +14,8 @@
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | gpt-oss:120b | 65.4 GB | **0.76745** | ×1.50 | 107 | 81% | 96 | 84k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.76745** | ×1.50 | 103 | 60% | 99 | 327k | no progress |
+| flint-1.1:40b-a2b | 24.2 GB | **0.76745** | ×1.50 | 37 | 57% | 29 | 338k | no progress |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.7673** | ×1.50 | 72 | 79% | 62 | 382k | no progress |
 | devstral-2:123b | 74.9 GB | **0.76721** | ×1.50 | 38 | 84% | 23 | 35k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.76518** | ×1.49 | 71 | 68% | 69 | 120k | no progress |
 | llama4:scout | 67.4 GB | **0.76505** | ×1.49 | 106 | 47% | 91 | 78k | answer budget |
@@ -28,26 +30,26 @@
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "max_cut: best score"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "Qwen4-35B-A3B", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 0.8442
-    bar [0.7675, 0.7675, 0.7672, 0.7652, 0.765, 0.762, 0.7546, 0.7494, 0.7464, 0.7426, 0.6259]
+    bar [0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7652, 0.765, 0.762, 0.7546, 0.7494, 0.7464, 0.7426, 0.6259]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "max_cut: valid answers (%)"
-    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "Qwen4-35B-A3B", "devstral-2:123b", "frognano-4b-2609", "llama4:scout", "qwen3.5:122b", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "granite4.2:30b", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 100.4
-    bar [81.31, 60.19, 84.21, 67.61, 47.17, 83.05, 68.07, 69.23, 91.23, 70.49, 21.92]
+    bar [81.31, 60.19, 56.76, 79.17, 84.21, 67.61, 47.17, 83.05, 68.07, 69.23, 91.23, 70.49, 21.92]
 ```
 
 ## Best score as the requests went by
@@ -58,6 +60,8 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|
 | gpt-oss:120b | 0.76221 | 0.76357 | 0.76573 | 0.76745 |
 | gemma4:26b-a4b-it-qat | 0.7044 | 0.7606 | 0.76696 | 0.76745 |
+| flint-1.1:40b-a2b | 0.76699 | 0.76745 | 0.76745 | 0.76745 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.73398 | 0.76699 | 0.7673 | 0.7673 |
 | devstral-2:123b | 0.76721 | 0.76721 | 0.76721 | 0.76721 |
 | richardyoung/frognano-4b-2609:latest | 0.75737 | 0.7648 | 0.76518 | 0.76518 |
 | llama4:scout | 0.7271 | 0.738 | 0.74781 | 0.76505 |
@@ -74,6 +78,8 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|--:|--:|
 | gpt-oss:120b | 5 | 7 | 7 | 1 | 87 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 20 | 8 | 12 | 62 | 1 |
+| flint-1.1:40b-a2b | 1 | 6 | 0 | 9 | 21 | 0 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 9 | 3 | 1 | 57 | 1 |
 | devstral-2:123b | 4 | 0 | 1 | 1 | 32 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 10 | 5 | 48 | 0 |
 | llama4:scout | 2 | 48 | 6 | 0 | 50 | 0 |
@@ -88,6 +94,8 @@ The best score after this many model requests (fix-ups included).
 
 - **gpt-oss:120b**: implement a simple tabu search that allows occasional worsening moves and uses incremental gain updates, giving the algorithm a way to escape local optima beyond random …
 - **gemma4:26b-a4b-it-qat**: Improve Tabu Search effectiveness by ensuring it returns a configuration that is a local optimum and increasing the Tabu tenure to allow for deeper exploration.
+- **flint-1.1:40b-a2b**: Replace the random initial side assignment with a greedy node-by-node placement (highest degree first, each node joins the side that cuts more weight to the already placed nodes) …
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned TABU_STALL_FACTOR=22, TS_BUDGET_CAP=0.04 on top of: Make the inner tabu search exit as soon as it stagnates (no new best for `TABU_STALL_FACTOR * n` steps) and check the …
 - **devstral-2:123b**: Introduce a more aggressive restart strategy by increasing the number of restarts and slightly adjusting the flip percentage to escape local optima more effectively, based on the …
 - **richardyoung/frognano-4b-2609:latest**: tuned base_tenure=50 on top of: Fix the gain update to directly negate neighbor gains (faster than re-computing via get_gain), and make tenure graph-size adaptive with sweep to …
 - **llama4:scout**: tuned CROSSOVER_RATE=0.7, MUTATION_RATE=0.1, MAX_FLIPS_FRACTION=0.2 on top of: edit: CROSSOVER_RATE = 0.7 # Increased crossover rate / MUTATION_RATE = 0.05 # Decreased mutation …

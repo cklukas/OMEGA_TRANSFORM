@@ -70,9 +70,9 @@ extern "C" void matmul(int n, const float* A, const float* B, float* C) {
 
 ## Benchmark results
 
-The best result so far comes from **gpt-oss:120b**, run locally with Ollama on 2026-12-06: a score of **62.5673** (×38.03 the starting program's 1.64501), reached after 68 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **71.7825** (×52.35 the starting program's 1.37128), reached after 110 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gpt-oss:120b produces (right):
+What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right):
 
 ![matmul_st_cpp: the starting program's solution and the best one](../assets/examples/matmul_st_cpp.svg)
 
@@ -82,13 +82,16 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
-| 0 | 1.64501 | start | initial program |
-| 1 | invalid | edit | Change loop order to i‑k‑j so the inner loop streams B and C rows, improving cache locality. |
-| 2 | 51.8027 | fix-up | Zero each row of C before accumulating to ensure correct results. |
-| 3 | 61.6108 | edit | Add L1 cache blocking (tile size 64) to improve data locality and reduce memory traffic, keeping i‑k‑j order inside blocks. |
-| 4 | 62.0798 | edit | Expose the cache‑tiling block size as a sweepable integer constant so the optimizer can find the best tile size for the ARM L1/L2 hierarchy. |
-| 5 | 62.1187 | rewrite | Vectorize the inner j‑loop with ARM NEON 4‑wide fused multiply‑adds, keeping the i‑k‑j tiled order; this reduces instruction overhead and increases arithmetic throughput while preserving correct edge handling. |
-| 6 | 62.5673 | parameter sweep | tuned BS=129 on top of: Vectorize the inner j‑loop with ARM NEON 4‑wide fused multiply‑adds, keeping the i‑k‑j tiled order; this reduces instruction overhead and increases arithmetic throughput while preserving correct edge handling. |
+| 0 | 1.37128 | start | initial program |
+| 1 | 20.9940 | edit | Implement cache-blocked matmul with MR=4 register blocking (reusing each B vector across 4 rows of A) and packed A panels, with swept block sizes MC and KC to find optimal cache fit on Apple Silicon. |
+| 2 | 35.3744 | rewrite | Replace the "one B vector reused by 4 rows, C streamed every k-step" inner loop with a true BLIS-style micro-kernel: a 4×16 tile of C held entirely in NEON registers, accumulated over the whole k-block and written back once, using a lane-broadcast FMA … |
+| 3 | 35.4739 | parameter sweep | tuned MC=96, KC=192, NC=256 on top of: Replace the "one B vector reused by 4 rows, C streamed every k-step" inner loop with a true BLIS-style micro-kernel: a 4×16 tile of C held entirely in NEON registers, accumulated over the whole k-block and written back … |
+| 4 | 42.4592 | edit | Extend the micro-kernel from NR=16 to NR=32 (two tiles of 16 columns each sharing the same B loads), halving B memory traffic per k-step while staying within the 32 NEON registers (16 C accumulators + 4 B loads + 1 A broadcast + 1 temp). Sweep MC, KC, NC to … |
+| 5 | 43.9827 | parameter sweep | tuned MC=96, KC=128, NC=256 on top of: Extend the micro-kernel from NR=16 to NR=32 (two tiles of 16 columns each sharing the same B loads), halving B memory traffic per k-step while staying within the 32 NEON registers (16 C accumulators + 4 B loads + 1 A … |
+| 6 | 63.0833 | edit | Pack B panels into contiguous buffers with stride=jc instead of stride=n, so the micro-kernel reads B sequentially (no cache-line-straddling, better prefetching), and use the tuned parameters MC=128, KC=192, NC=256 from the leaderboard's best result. |
+| 7 | 40.5687 | rewrite | Use memcpy for B panel packing (like the top leaderboard entry), switch to MR=6 (6×16 and 6×32 micro-kernels) for better arithmetic intensity, and sweep MC, KC, NC block sizes to find optimal cache utilization. |
+| 8 | 63.8458 | edit | Switch back to the proven MR=4 architecture (4×32 and 4×16 micro-kernels) with MC=128, KC=192, NC=256, which scored 63.08 in the inspiration program, replacing the MR=6 approach that only achieved 40.57 due to register pressure from needing 48+ accumulator … |
+| 9 | 71.7825 | edit | Switch from unpacking B into micro-kernel-sized chunks (stride=32 or 16) to packing B once per NC block with stride=jc, matching the leaderboard champion #c3bc5a which scored 70.2 by avoiding redundant B unpacking for each A micro-panel and improving cache … |
 
 ### The best program
 
@@ -97,59 +100,303 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -23,12 +23,50 @@
+@@ -21,14 +21,291 @@
+ #endif
+ 
  // OMEGA-BLOCK-START
- // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.
- // n is any size from 1 to 2048.
-+constexpr int BS = 129;   // block size for cache tiling (swept)
-+constexpr int VEC = 4;    // NEON vector width (floats)
-+
- extern "C" void matmul(int n, const float* A, const float* B, float* C) {
+-// Computes C = A * B on the calling thread. C is NOT zeroed by the caller.
+-// n is any size from 1 to 2048.
+-extern "C" void matmul(int n, const float* A, const float* B, float* C) {
 -    for (int i = 0; i < n; ++i)
 -        for (int j = 0; j < n; ++j) {
 -            float s = 0.0f;
 -            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];
 -            C[i * n + j] = s;
-+    // Zero C
-+    for (int i = 0; i < n; ++i) {
-+        float* c_row = C + i * n;
-+        for (int j = 0; j < n; ++j) c_row[j] = 0.0f;
++// Cache-blocked matmul with packed A and B panels for sequential access.
++// A packed as [micro-panel][k][row], B packed as [kc][jc] for contiguous streaming.
++
++static constexpr int MC = 128;
++static constexpr int KC = 192;
++static constexpr int NC = 256;
++
++#if defined(__ARM_NEON)
++
++// Micro-kernel: Bp is packed as [kc][jc] contiguous, stride is jc not n
++static void micro_k32_packed(int kc, const float* __restrict Ap, const float* __restrict Bp,
++                              float* __restrict C0, float* __restrict C1,
++                              float* __restrict C2, float* __restrict C3, int jc) {
++    float32x4_t a00 = vld1q_f32(C0),      a01 = vld1q_f32(C0 + 4);
++    float32x4_t a02 = vld1q_f32(C0 + 8),  a03 = vld1q_f32(C0 + 12);
++    float32x4_t a04 = vld1q_f32(C0 + 16), a05 = vld1q_f32(C0 + 20);
++    float32x4_t a06 = vld1q_f32(C0 + 24), a07 = vld1q_f32(C0 + 28);
++    float32x4_t a10 = vld1q_f32(C1),      a11 = vld1q_f32(C1 + 4);
++    float32x4_t a12 = vld1q_f32(C1 + 8),  a13 = vld1q_f32(C1 + 12);
++    float32x4_t a14 = vld1q_f32(C1 + 16), a15 = vld1q_f32(C1 + 20);
++    float32x4_t a16 = vld1q_f32(C1 + 24), a17 = vld1q_f32(C1 + 28);
++    float32x4_t a20 = vld1q_f32(C2),      a21 = vld1q_f32(C2 + 4);
++    float32x4_t a22 = vld1q_f32(C2 + 8),  a23 = vld1q_f32(C2 + 12);
++    float32x4_t a24 = vld1q_f32(C2 + 16), a25 = vld1q_f32(C2 + 20);
++    float32x4_t a26 = vld1q_f32(C2 + 24), a27 = vld1q_f32(C2 + 28);
++    float32x4_t a30 = vld1q_f32(C3),      a31 = vld1q_f32(C3 + 4);
++    float32x4_t a32 = vld1q_f32(C3 + 8),  a33 = vld1q_f32(C3 + 12);
++    float32x4_t a34 = vld1q_f32(C3 + 16), a35 = vld1q_f32(C3 + 20);
++    float32x4_t a36 = vld1q_f32(C3 + 24), a37 = vld1q_f32(C3 + 28);
++
++    for (int kk = 0; kk < kc; ++kk) {
++        const float* b = Bp + (size_t)kk * jc;
++        float32x4_t av = vld1q_f32(Ap + (size_t)kk * 4);
++        float32x4_t b0 = vld1q_f32(b);
++        float32x4_t b1 = vld1q_f32(b + 4);
++        float32x4_t b2 = vld1q_f32(b + 8);
++        float32x4_t b3 = vld1q_f32(b + 12);
++        float32x4_t b4 = vld1q_f32(b + 16);
++        float32x4_t b5 = vld1q_f32(b + 20);
++        float32x4_t b6 = vld1q_f32(b + 24);
++        float32x4_t b7 = vld1q_f32(b + 28);
++        a00 = vfmaq_laneq_f32(a00, b0, av, 0);
++        a01 = vfmaq_laneq_f32(a01, b1, av, 0);
++        a02 = vfmaq_laneq_f32(a02, b2, av, 0);
++        a03 = vfmaq_laneq_f32(a03, b3, av, 0);
++        a04 = vfmaq_laneq_f32(a04, b4, av, 0);
++        a05 = vfmaq_laneq_f32(a05, b5, av, 0);
++        a06 = vfmaq_laneq_f32(a06, b6, av, 0);
++        a07 = vfmaq_laneq_f32(a07, b7, av, 0);
++        a10 = vfmaq_laneq_f32(a10, b0, av, 1);
++        a11 = vfmaq_laneq_f32(a11, b1, av, 1);
++        a12 = vfmaq_laneq_f32(a12, b2, av, 1);
++        a13 = vfmaq_laneq_f32(a13, b3, av, 1);
++        a14 = vfmaq_laneq_f32(a14, b4, av, 1);
++        a15 = vfmaq_laneq_f32(a15, b5, av, 1);
++        a16 = vfmaq_laneq_f32(a16, b6, av, 1);
++        a17 = vfmaq_laneq_f32(a17, b7, av, 1);
++        a20 = vfmaq_laneq_f32(a20, b0, av, 2);
++        a21 = vfmaq_laneq_f32(a21, b1, av, 2);
++        a22 = vfmaq_laneq_f32(a22, b2, av, 2);
++        a23 = vfmaq_laneq_f32(a23, b3, av, 2);
++        a24 = vfmaq_laneq_f32(a24, b4, av, 2);
++        a25 = vfmaq_laneq_f32(a25, b5, av, 2);
++        a26 = vfmaq_laneq_f32(a26, b6, av, 2);
++        a27 = vfmaq_laneq_f32(a27, b7, av, 2);
++        a30 = vfmaq_laneq_f32(a30, b0, av, 3);
++        a31 = vfmaq_laneq_f32(a31, b1, av, 3);
++        a32 = vfmaq_laneq_f32(a32, b2, av, 3);
++        a33 = vfmaq_laneq_f32(a33, b3, av, 3);
++        a34 = vfmaq_laneq_f32(a34, b4, av, 3);
++        a35 = vfmaq_laneq_f32(a35, b5, av, 3);
++        a36 = vfmaq_laneq_f32(a36, b6, av, 3);
++        a37 = vfmaq_laneq_f32(a37, b7, av, 3);
 +    }
 +
-+    // Tiled i‑k‑j loops
-+    for (int ii = 0; ii < n; ii += BS) {
-+        int i_max = std::min(ii + BS, n);
-+        for (int kk = 0; kk < n; kk += BS) {
-+            int k_max = std::min(kk + BS, n);
-+            for (int i = ii; i < i_max; ++i) {
-+                const float* a_row = A + i * n;
-+                float* c_row = C + i * n;
-+                for (int k = kk; k < k_max; ++k) {
-+                    float a_val = a_row[k];
-+                    const float* b_row = B + k * n;
-+#if defined(__ARM_NEON)
-+                    int j = 0;
-+                    // Process VEC elements per iteration
-+                    for (; j + VEC - 1 < n; j += VEC) {
-+                        float32x4_t c_vec = vld1q_f32(c_row + j);
-+                        float32x4_t b_vec = vld1q_f32(b_row + j);
-+                        // c += a_val * b
-+                        c_vec = vmlaq_n_f32(c_vec, b_vec, a_val);
-+                        vst1q_f32(c_row + j, c_vec);
-+                    }
-+                    // Remainder scalar loop
-+                    for (; j < n; ++j) {
-+                        c_row[j] += a_val * b_row[j];
-+                    }
++    vst1q_f32(C0, a00);      vst1q_f32(C0 + 4, a01);
++    vst1q_f32(C0 + 8, a02);  vst1q_f32(C0 + 12, a03);
++    vst1q_f32(C0 + 16, a04); vst1q_f32(C0 + 20, a05);
++    vst1q_f32(C0 + 24, a06); vst1q_f32(C0 + 28, a07);
++    vst1q_f32(C1, a10);      vst1q_f32(C1 + 4, a11);
++    vst1q_f32(C1 + 8, a12);  vst1q_f32(C1 + 12, a13);
++    vst1q_f32(C1 + 16, a14); vst1q_f32(C1 + 20, a15);
++    vst1q_f32(C1 + 24, a16); vst1q_f32(C1 + 28, a17);
++    vst1q_f32(C2, a20);      vst1q_f32(C2 + 4, a21);
++    vst1q_f32(C2 + 8, a22);  vst1q_f32(C2 + 12, a23);
++    vst1q_f32(C2 + 16, a24); vst1q_f32(C2 + 20, a25);
++    vst1q_f32(C2 + 24, a26); vst1q_f32(C2 + 28, a27);
++    vst1q_f32(C3, a30);      vst1q_f32(C3 + 4, a31);
++    vst1q_f32(C3 + 8, a32);  vst1q_f32(C3 + 12, a33);
++    vst1q_f32(C3 + 16, a34); vst1q_f32(C3 + 20, a35);
++    vst1q_f32(C3 + 24, a36); vst1q_f32(C3 + 28, a37);
++}
++
++static void micro_k16_packed(int kc, const float* __restrict Ap, const float* __restrict Bp,
++                              float* __restrict C0, float* __restrict C1,
++                              float* __restrict C2, float* __restrict C3, int jc) {
++    float32x4_t c00 = vld1q_f32(C0), c01 = vld1q_f32(C0 + 4);
++    float32x4_t c02 = vld1q_f32(C0 + 8), c03 = vld1q_f32(C0 + 12);
++    float32x4_t c10 = vld1q_f32(C1), c11 = vld1q_f32(C1 + 4);
++    float32x4_t c12 = vld1q_f32(C1 + 8), c13 = vld1q_f32(C1 + 12);
++    float32x4_t c20 = vld1q_f32(C2), c21 = vld1q_f32(C2 + 4);
++    float32x4_t c22 = vld1q_f32(C2 + 8), c23 = vld1q_f32(C2 + 12);
++    float32x4_t c30 = vld1q_f32(C3), c31 = vld1q_f32(C3 + 4);
++    float32x4_t c32 = vld1q_f32(C3 + 8), c33 = vld1q_f32(C3 + 12);
++    for (int kk = 0; kk < kc; ++kk) {
++        const float* b = Bp + (size_t)kk * jc;
++        float32x4_t av = vld1q_f32(Ap + (size_t)kk * 4);
++        float32x4_t b0 = vld1q_f32(b);
++        float32x4_t b1 = vld1q_f32(b + 4);
++        float32x4_t b2 = vld1q_f32(b + 8);
++        float32x4_t b3 = vld1q_f32(b + 12);
++        c00 = vfmaq_laneq_f32(c00, b0, av, 0);
++        c01 = vfmaq_laneq_f32(c01, b1, av, 0);
++        c02 = vfmaq_laneq_f32(c02, b2, av, 0);
++        c03 = vfmaq_laneq_f32(c03, b3, av, 0);
++        c10 = vfmaq_laneq_f32(c10, b0, av, 1);
++        c11 = vfmaq_laneq_f32(c11, b1, av, 1);
++        c12 = vfmaq_laneq_f32(c12, b2, av, 1);
++        c13 = vfmaq_laneq_f32(c13, b3, av, 1);
++        c20 = vfmaq_laneq_f32(c20, b0, av, 2);
++        c21 = vfmaq_laneq_f32(c21, b1, av, 2);
++        c22 = vfmaq_laneq_f32(c22, b2, av, 2);
++        c23 = vfmaq_laneq_f32(c23, b3, av, 2);
++        c30 = vfmaq_laneq_f32(c30, b0, av, 3);
++        c31 = vfmaq_laneq_f32(c31, b1, av, 3);
++        c32 = vfmaq_laneq_f32(c32, b2, av, 3);
++        c33 = vfmaq_laneq_f32(c33, b3, av, 3);
++    }
++    vst1q_f32(C0, c00); vst1q_f32(C0 + 4, c01);
++    vst1q_f32(C0 + 8, c02); vst1q_f32(C0 + 12, c03);
++    vst1q_f32(C1, c10); vst1q_f32(C1 + 4, c11);
++    vst1q_f32(C1 + 8, c12); vst1q_f32(C1 + 12, c13);
++    vst1q_f32(C2, c20); vst1q_f32(C2 + 4, c21);
++    vst1q_f32(C2 + 8, c22); vst1q_f32(C2 + 12, c23);
++    vst1q_f32(C3, c30); vst1q_f32(C3 + 4, c31);
++    vst1q_f32(C3 + 8, c32); vst1q_f32(C3 + 12, c33);
++}
++
 +#else
-+                    // Fallback scalar path if NEON not available
-+                    for (int j = 0; j < n; ++j) {
-+                        c_row[j] += a_val * b_row[j];
-+                    }
++
++static void micro_k32_packed(int kc, const float* __restrict Ap, const float* __restrict Bp,
++                              float* __restrict C0, float* __restrict C1,
++                              float* __restrict C2, float* __restrict C3, int jc) {
++    float acc[4][32];
++    for (int r = 0; r < 4; ++r)
++        for (int c = 0; c < 32; ++c) acc[r][c] = 0.0f;
++    for (int kk = 0; kk < kc; ++kk) {
++        const float* b = Bp + (size_t)kk * jc;
++        float a0 = Ap[(size_t)kk * 4 + 0], a1 = Ap[(size_t)kk * 4 + 1];
++        float a2 = Ap[(size_t)kk * 4 + 2], a3 = Ap[(size_t)kk * 4 + 3];
++        for (int c = 0; c < 32; ++c) {
++            float bv = b[c];
++            acc[0][c] += a0 * bv; acc[1][c] += a1 * bv;
++            acc[2][c] += a2 * bv; acc[3][c] += a3 * bv;
+         }
++    }
++    for (int c = 0; c < 32; ++c) {
++        C0[c] += acc[0][c]; C1[c] += acc[1][c];
++        C2[c] += acc[2][c]; C3[c] += acc[3][c];
++    }
++}
++
++static void micro_k16_packed(int kc, const float* __restrict Ap, const float* __restrict Bp,
++                              float* __restrict C0, float* __restrict C1,
++                              float* __restrict C2, float* __restrict C3, int jc) {
++    float acc[4][16];
++    for (int r = 0; r < 4; ++r)
++        for (int c = 0; c < 16; ++c) acc[r][c] = 0.0f;
++    for (int kk = 0; kk < kc; ++kk) {
++        const float* b = Bp + (size_t)kk * jc;
++        float a0 = Ap[(size_t)kk * 4 + 0], a1 = Ap[(size_t)kk * 4 + 1];
++        float a2 = Ap[(size_t)kk * 4 + 2], a3 = Ap[(size_t)kk * 4 + 3];
++        for (int c = 0; c < 16; ++c) {
++            float bv = b[c];
++            acc[0][c] += a0 * bv; acc[1][c] += a1 * bv;
++            acc[2][c] += a2 * bv; acc[3][c] += a3 * bv;
++        }
++    }
++    for (int c = 0; c < 16; ++c) {
++        C0[c] += acc[0][c]; C1[c] += acc[1][c];
++        C2[c] += acc[2][c]; C3[c] += acc[3][c];
++    }
++}
++
 +#endif
++
++extern "C" void matmul(int n, const float* __restrict A, const float* __restrict B,
++                       float* __restrict C) {
++    std::memset(C, 0, (size_t)n * n * sizeof(float));
++
++    // Allocate packed panels: A as [mp][kc][4], B as [kc][jc]
++    std::vector<float> Ap((size_t)MC * KC);
++    std::vector<float> Bp((size_t)KC * NC);
++    float* __restrict Apk_all = Ap.data();
++    float* __restrict Bpk = Bp.data();
++
++    for (int i0 = 0; i0 < n; i0 += MC) {
++        const int mc = std::min(MC, n - i0);
++        const int mp = mc >> 2;
++
++        for (int k0 = 0; k0 < n; k0 += KC) {
++            const int kc = std::min(KC, n - k0);
++
++            // Pack A: [micro-panel][k][row] layout
++            float* dst = Apk_all;
++            for (int p = 0; p < mp; ++p) {
++                const float* a0 = A + (size_t)(i0 + 4 * p) * n + k0;
++                const size_t sn = (size_t)n;
++                for (int kk = 0; kk < kc; ++kk) {
++                    dst[(size_t)kk * 4 + 0] = a0[kk];
++                    dst[(size_t)kk * 4 + 1] = a0[sn + kk];
++                    dst[(size_t)kk * 4 + 2] = a0[2 * sn + kk];
++                    dst[(size_t)kk * 4 + 3] = a0[3 * sn + kk];
++                }
++                dst += (size_t)kc * 4;
++            }
++
++            for (int j0 = 0; j0 < n; j0 += NC) {
++                const int jc = std::min(NC, n - j0);
++                const int jend = j0 + jc;
++                const int jfull = j0 + (jc & ~15);
++
++                // Unpack B into micro-kernel chunks: each 32-wide chunk is [kc][32] contiguous
++                // Process in 32-column chunks, then 16-column chunks, then remainder
++                int j32 = j0 + (jc & ~31);
++                
++                // Unpack and process 32-wide chunks
++                for (int j = j0; j < j32; j += 32) {
++                    float* bdst = Bpk;
++                    for (int kk = 0; kk < kc; ++kk) {
++                        const float* brow = B + (size_t)(k0 + kk) * n + j;
++                        std::memcpy(bdst + (size_t)kk * 32, brow, 32 * sizeof(float));
++                    }
++                    for (int p = 0; p < mp; ++p) {
++                        const float* Apk = Apk_all + (size_t)p * kc * 4;
++                        float* C0 = C + (size_t)(i0 + 4 * p) * n;
++                        micro_k32_packed(kc, Apk, Bpk, C0 + j, C0 + n + j, C0 + 2*n + j, C0 + 3*n + j, 32);
++                    }
++                }
++                
++                // Unpack and process 16-wide chunks
++                for (int j = j32; j < jfull; j += 16) {
++                    float* bdst = Bpk;
++                    for (int kk = 0; kk < kc; ++kk) {
++                        const float* brow = B + (size_t)(k0 + kk) * n + j;
++                        std::memcpy(bdst + (size_t)kk * 16, brow, 16 * sizeof(float));
++                    }
++                    for (int p = 0; p < mp; ++p) {
++                        const float* Apk = Apk_all + (size_t)p * kc * 4;
++                        float* C0 = C + (size_t)(i0 + 4 * p) * n;
++                        micro_k16_packed(kc, Apk, Bpk, C0 + j, C0 + n + j, C0 + 2*n + j, C0 + 3*n + j, 16);
++                    }
++                }
++                
++                // Handle remainder (scalar)
++                for (int j = jfull; j < jend; ++j) {
++                    for (int p = 0; p < mp; ++p) {
++                        const float* Apk = Apk_all + (size_t)p * kc * 4;
++                        float* C0 = C + (size_t)(i0 + 4 * p) * n;
++                        float* C1 = C0 + n;
++                        float* C2 = C1 + n;
++                        float* C3 = C2 + n;
++                        float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
++                        for (int kk = 0; kk < kc; ++kk) {
++                            float bv = B[(size_t)(k0 + kk) * n + j];
++                            s0 += Apk[(size_t)kk * 4 + 0] * bv;
++                            s1 += Apk[(size_t)kk * 4 + 1] * bv;
++                            s2 += Apk[(size_t)kk * 4 + 2] * bv;
++                            s3 += Apk[(size_t)kk * 4 + 3] * bv;
++                        }
++                        C0[j] += s0; C1[j] += s1; C2[j] += s2; C3[j] += s3;
++                    }
 +                }
 +            }
-         }
++
++            for (int r = mp * 4; r < mc; ++r) {
++                float* __restrict Cr = C + (size_t)(i0 + r) * n;
++                const float* __restrict Ar = A + (size_t)(i0 + r) * n + k0;
++                for (int kk = 0; kk < kc; ++kk) {
++                    float a = Ar[kk];
++                    const float* __restrict Bp_row = B + (size_t)(k0 + kk) * n;
++                    for (int j = 0; j < n; ++j) Cr[j] += a * Bp_row[j];
++                }
++            }
++        }
 +    }
  }
  // OMEGA-BLOCK-END
@@ -161,10 +408,12 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 71.7825 | ×52.35 | 110 | 21 |
 | gpt-oss:120b | 65.4 GB | 62.5673 | ×38.03 | 68 | 10 |
 | qwen3-coder-next:latest | 51.7 GB | 52.8255 | ×32.21 | 83 | 13 |
 | devstral-2:123b | 74.9 GB | 44.0304 | ×26.73 | 54 | 3 |
 | llama4:scout | 67.4 GB | 40.1179 | ×24.33 | 34 | 5 |
+| flint-1.1:40b-a2b | 24.2 GB | 39.6801 | ×23.94 | 75 | 6 |
 | qwen3.5:122b | 81.4 GB | 39.0046 | ×23.91 | 57 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 27.7163 | ×17.71 | 4 | 2 |
 | qwen3.5:latest | 6.6 GB | 25.6119 | ×15.33 | 40 | 4 |

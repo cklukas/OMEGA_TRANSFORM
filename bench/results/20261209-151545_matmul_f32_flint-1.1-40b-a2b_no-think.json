@@ -1,0 +1,224 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "flint-1.1:40b-a2b",
+ "variant": "no-think",
+ "model_size_gb": 24.2,
+ "model_params": "39.8B",
+ "started": "2026-12-09T15:15:45",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 363.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.47703,
+ "best_score": 29.2314,
+ "improvement": 19.790660988605513,
+ "llm_calls": 99,
+ "mean_llm_seconds": 210.0,
+ "attempts": 99,
+ "ok": 37,
+ "statuses": {
+  "llm_error": 25,
+  "edit_error": 10,
+  "invalid": 6,
+  "compile_error": 11,
+  "ok": 37,
+  "duplicate": 10
+ },
+ "sweeps": 15,
+ "sweep_variants": 123,
+ "improvements": 10,
+ "minutes_to_best": 360.56,
+ "answers_to_best": 97,
+ "fix_retries": 15,
+ "best_idea": "tuned UNROLL=8, NTHREADS=10 on top of: Expose the unroll factor and thread count as named constants and use a loop that unrolls by UNROLL, so the engine can sweep UNROLL and NTHREADS.",
+ "progress": [
+  [
+   0.0,
+   1.47703,
+   0
+  ],
+  [
+   89.88,
+   21.8557,
+   20
+  ],
+  [
+   144.27,
+   22.6227,
+   30
+  ],
+  [
+   189.06,
+   23.9047,
+   43
+  ],
+  [
+   204.37,
+   24.0665,
+   47
+  ],
+  [
+   230.94,
+   25.6473,
+   59
+  ],
+  [
+   235.91,
+   26.1359,
+   61
+  ],
+  [
+   249.35,
+   26.4971,
+   68
+  ],
+  [
+   278.54,
+   28.4885,
+   75
+  ],
+  [
+   360.56,
+   28.536,
+   97
+  ],
+  [
+   360.56,
+   29.2314,
+   97
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.47703,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 144.27,
+   "score": 22.6227,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive i-j-k with a multithreaded i-k-j loop order (streaming rows of B and C), zeroing C first since the harness leaves garbage."
+  },
+  {
+   "minutes": 239.21,
+   "score": 25.9345,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "apply the j-unroll by 4 with scalar tail to the best so far (i-k-j, multithreaded over rows, C zeroed first), which raised the score to ~24.1 in the leaderboard."
+  },
+  {
+   "minutes": 360.56,
+   "score": 28.536,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the unroll factor and thread count as named constants and use a loop that unrolls by UNROLL, so the engine can sweep UNROLL and NTHREADS."
+  },
+  {
+   "minutes": 360.56,
+   "score": 29.2314,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned UNROLL=8, NTHREADS=10 on top of: Expose the unroll factor and thread count as named constants and use a loop that unrolls by UNROLL, so the engine can sweep UNROLL and NTHREADS."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,34 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    if (n <= 0) return;\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+    constexpr int UNROLL = 8;\n+    constexpr int NTHREADS = 10;\n+    const int nthreads = std::max(1, std::min(NTHREADS, n));\n+    std::vector<std::thread> th;\n+    int start = 0;\n+    for (int t = 0; t < nthreads; ++t) {\n+        int cnt = n / nthreads + ((t < n % nthreads) ? 1 : 0);\n+        int end = start + cnt;\n+        th.emplace_back([n, A, B, C, start, end, UNROLL]() {\n+            for (int i = start; i < end; ++i) {\n+                float* crow = C + (size_t)i * n;\n+                for (int k = 0; k < n; ++k) {\n+                    float a = A[(size_t)i * n + k];\n+                    const float* brow = B + (size_t)k * n;\n+                    int j = 0;\n+                    for (; j + UNROLL <= n; j += UNROLL) {\n+                        for (int t = 0; t < UNROLL; ++t) {\n+                            crow[j + t] += a * brow[j + t];\n+                        }\n+                    }\n+                    for (; j < n; ++j) crow[j] += a * brow[j];\n+                }\n+            }\n+        });\n+        start = end;\n+    }\n+    for (auto& t : th) t.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 24.7,
+ "model_gpu_memory_gb": 17.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 102.1,
+ "p90_call_seconds": 675.1,
+ "prompt_tokens_per_s": 347.3,
+ "gen_tokens_per_s": 30.1,
+ "mean_prompt_tokens": 4200,
+ "mean_gen_tokens": 5458,
+ "stopped_calls": 20,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 431208,
+ "cost_usd": 0,
+ "think_calls": 7,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 61.56,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 89.88,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 321.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 360.56,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

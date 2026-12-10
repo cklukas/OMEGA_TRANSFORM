@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+12 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,6 +13,7 @@
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | qwen3.5:122b | 81.4 GB | **0.99879** | ×3.19 | 63 | 95% | 43 | 56k | no progress |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.99879** | ×3.19 | 32 | 81% | 17 | 269k | no progress |
 | devstral-2:123b | 74.9 GB | **0.99837** | ×3.19 | 58 | 95% | 47 | 21k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.99781** | ×3.19 | 34 | 76% | 22 | 19k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.99772** | ×3.19 | 41 | 80% | 6 | 268k | no progress |
@@ -28,26 +29,26 @@
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "Qwen4-35B-A3B", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9984, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4892, 0.3822, 0.3809]
+    bar [0.9988, 0.9988, 0.9984, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4892, 0.3822, 0.3809]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 390
+    height: 416
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "Qwen4-35B-A3B", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
     y-axis "% of answers" 0 --> 104.8
-    bar [95.24, 94.83, 76.47, 80.49, 94.87, 90.91, 73.17, 65.31, 51.72, 60]
+    bar [95.24, 81.25, 94.83, 76.47, 80.49, 94.87, 90.91, 73.17, 65.31, 51.72, 60]
 ```
 
 ## Best score as the requests went by
@@ -57,6 +58,7 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | qwen3.5:122b | 0.96484 | 0.99879 | 0.99879 | 0.99879 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | devstral-2:123b | 0.99553 | 0.99837 | 0.99837 | 0.99837 |
 | gpt-oss:120b | 0.99781 | 0.99781 | 0.99781 | 0.99781 |
 | gemma4:26b-a4b-it-qat | 0.99772 | 0.99772 | 0.99772 | 0.99772 |
@@ -69,22 +71,24 @@ The best score after this many model requests (fix-ups included).
 
 ## What the answers did
 
-| Model | duplicate | edit error | invalid | llm error | ok |
-|---|--:|--:|--:|--:|--:|
-| qwen3.5:122b | 0 | 2 | 1 | 0 | 60 |
-| devstral-2:123b | 3 | 0 | 0 | 0 | 55 |
-| gpt-oss:120b | 2 | 2 | 3 | 1 | 26 |
-| gemma4:26b-a4b-it-qat | 1 | 5 | 2 | 0 | 33 |
-| qwen3-coder-next:latest | 2 | 1 | 1 | 0 | 74 |
-| qwen3.5:latest | 0 | 0 | 5 | 1 | 60 |
-| richardyoung/frognano-4b-2609:latest | 5 | 2 | 3 | 1 | 30 |
-| granite4.2:30b | 6 | 5 | 3 | 3 | 32 |
-| llama4:scout | 0 | 11 | 3 | 0 | 15 |
-| qwen2.5-coder:7b | 3 | 0 | 9 | 0 | 18 |
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| qwen3.5:122b | 0 | 2 | 1 | 0 | 60 | 0 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 2 | 2 | 0 | 26 | 1 |
+| devstral-2:123b | 3 | 0 | 0 | 0 | 55 | 0 |
+| gpt-oss:120b | 2 | 2 | 3 | 1 | 26 | 0 |
+| gemma4:26b-a4b-it-qat | 1 | 5 | 2 | 0 | 33 | 0 |
+| qwen3-coder-next:latest | 2 | 1 | 1 | 0 | 74 | 0 |
+| qwen3.5:latest | 0 | 0 | 5 | 1 | 60 | 0 |
+| richardyoung/frognano-4b-2609:latest | 5 | 2 | 3 | 1 | 30 | 0 |
+| granite4.2:30b | 6 | 5 | 3 | 3 | 32 | 0 |
+| llama4:scout | 0 | 11 | 3 | 0 | 15 | 0 |
+| qwen2.5-coder:7b | 3 | 0 | 9 | 0 | 18 | 0 |
 
 ## Best idea per model
 
 - **qwen3.5:122b**: tuned C_LINEAR_X1=0 on top of: Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the …
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned MAX_TERMS=15, RSS_THRESHOLD=2, PRUNE_RSS_THRESHOLD=0.5 on top of: The current program's backward elimination with a 0.5 RSS threshold is too aggressive, removing terms that …
 - **devstral-2:123b**: Introduce a hybrid basis term combining x1, x2, and x3 with a cosine interaction (x1*x2*math.cos(x3)) to capture complex periodic and multiplicative interactions that may improve …
 - **gpt-oss:120b**: tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability …
 - **gemma4:26b-a4b-it-qat**: The feedback shows huge errors where $y$ is positive but $y_{pred}$ is large negative, and $y$ grows with $x_1, x_2$ magnitude. This suggests a product like $x_1 \cdot x_2$ is …

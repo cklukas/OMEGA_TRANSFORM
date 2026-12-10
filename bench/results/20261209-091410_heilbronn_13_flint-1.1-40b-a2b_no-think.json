@@ -1,0 +1,357 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "flint-1.1:40b-a2b",
+ "variant": "no-think",
+ "model_size_gb": 24.2,
+ "model_params": "39.8B",
+ "started": "2026-12-09T09:14:10",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.019690206790918294,
+ "improvement": 4.109994040458537,
+ "llm_calls": 71,
+ "mean_llm_seconds": 302.1,
+ "attempts": 71,
+ "ok": 42,
+ "statuses": {
+  "llm_error": 11,
+  "edit_error": 11,
+  "ok": 42,
+  "invalid": 3,
+  "duplicate": 4
+ },
+ "sweeps": 37,
+ "sweep_variants": 439,
+ "improvements": 8,
+ "minutes_to_best": 273.75,
+ "answers_to_best": 58,
+ "fix_retries": 3,
+ "best_idea": "Add a finer polish pass (step 0.002) and increase the swap rounds from 6 to 12, because the feedback shows the minimum (0.019504) barely below the next smallest (0.01952), so finer local moves on the ",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   35.6,
+   0.013307809774235053,
+   9
+  ],
+  [
+   49.22,
+   0.013307809774235058,
+   17
+  ],
+  [
+   131.41,
+   0.016118528211227556,
+   33
+  ],
+  [
+   131.42,
+   0.016483181425586912,
+   33
+  ],
+  [
+   186.41,
+   0.01834089537716735,
+   41
+  ],
+  [
+   199.01,
+   0.01909428837806967,
+   45
+  ],
+  [
+   230.0,
+   0.019503989341536576,
+   49
+  ],
+  [
+   273.75,
+   0.019690206790918294,
+   58
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 35.6,
+   "score": 0.004790811518724618,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the circle radius as a named constant and sweep it, since the smallest triangle area grows with the radius and larger radii use the whole square better."
+  },
+  {
+   "minutes": 35.6,
+   "score": 0.013307809774235053,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned RADIUS=0.5 on top of: Expose the circle radius as a named constant and sweep it, since the smallest triangle area grows with the radius and larger radii use the whole square better."
+  },
+  {
+   "minutes": 49.22,
+   "score": 0.013307809774235053,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "best/rewrite/tune",
+   "status": "ok",
+   "idea": "expose the circle radius and polygon rotation/phase as named constants and sweep them, since the best configuration uses radius 0.5 and the phase matters for boundary/corner usage."
+  },
+  {
+   "minutes": 49.22,
+   "score": 0.013307809774235058,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "sweep/best/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned RADIUS=0.5, PHASE=0.6 on top of: expose the circle radius and polygon rotation/phase as named constants and sweep them, since the best configuration uses radius 0.5 and the phase matters for boundary/corner usage."
+  },
+  {
+   "minutes": 131.41,
+   "score": 0.016118528211227556,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a seeded simulated-annealing local search on the minimum triangle area (with perturbation and swap moves) starting from multiple circle/random seeds, plus a polish step, to improve the Heilbronn configuration."
+  },
+  {
+   "minutes": 186.41,
+   "score": 0.016483181425586912,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "expose the best-known constants (RADIUS\u22480.45, STEP_FINE\u22480.02) as sweepable named constants and add a pairwise-swap polish that directly maximizes the minimum triangle area."
+  },
+  {
+   "minutes": 186.41,
+   "score": 0.01834089537716735,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned RADIUS=0.45, PHASE=0.6, STEP_COARSE=0.05, STEP_FINE=0.005 on top of: expose the best-known constants (RADIUS\u22480.45, STEP_FINE\u22480.02) as sweepable named constants and add a pairwise-swap polish that directly maximizes the minimum triangle area."
+  },
+  {
+   "minutes": 230.0,
+   "score": 0.019503989341536576,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Widen the polish neighborhood to a 5x5 grid of offsets, increase final annealing iterations and swap rounds, and add an extra seed to search a larger neighborhood."
+  },
+  {
+   "minutes": 273.75,
+   "score": 0.019690206790918294,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add a finer polish pass (step 0.002) and increase the swap rounds from 6 to 12, because the feedback shows the minimum (0.019504) barely below the next smallest (0.01952), so finer local moves on the bottleneck points can raise the min area."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,176 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n+RADIUS = 0.45\n+PHASE = 0.6\n+SEED = 12345\n+ITERS_COARSE = 1200\n+STEP_COARSE = 0.05\n+ITERS_FINE = 2000\n+STEP_FINE = 0.005\n+T0 = 0.003\n+T1 = 1e-8\n+\n+def _tri_areas(pts):\n+    n = len(pts)\n+    vals = []\n+    for i in range(n - 2):\n+        xi, yi = pts[i]\n+        for j in range(i + 1, n - 1):\n+            xj, yj = pts[j]\n+            vx = xj - xi\n+            vy = yj - yi\n+            for k in range(j + 1, n):\n+                xk, yk = pts[k]\n+                c = vx * (yk - yi) - vy * (xk - xi)\n+                vals.append(abs(c) * 0.5)\n+    return vals\n+\n+def _min_area(pts):\n+    vals = _tri_areas(pts)\n+    if not vals:\n+        return 0.0\n+    return min(vals)\n+\n+def _seed_circle(n, radius, phase):\n+    pts = []\n+    for k in range(n):\n+        ang = 2 * math.pi * k / n + phase\n+        pts.append((0.5 + radius * math.cos(ang), 0.5 + radius * math.sin(ang)))\n+    return pts\n+\n+def _seed_random(n, seed):\n+    rng = random.Random(seed)\n+    return [(rng.random(), rng.random()) for _ in range(n)]\n+\n+def _refine(pts, iters, step, seed, t0, t1):\n+    rng = random.Random(seed)\n+    cur = [tuple(p) for p in pts]\n+    cur_min = _min_area(cur)\n+    best = cur[:]\n+    best_min = cur_min\n+    n = len(cur)\n+    T = t0\n+    cool = (t1 / t0) ** (1.0 / max(iters, 1))\n+    for _ in range(iters):\n+        cand = [list(p) for p in cur]\n+        if rng.random() < 0.8:\n+            i = rng.randrange(n)\n+            dx = rng.gauss(0.0, step)\n+            dy = rng.gauss(0.0, step)\n+            nx = cand[i][0] + dx\n+            ny = cand[i][1] + dy\n+            if nx < 0.0:\n+                nx = 0.0\n+            elif nx > 1.0:\n+                nx = 1.0\n+            if ny < 0.0:\n+                ny = 0.0\n+            elif ny > 1.0:\n+                ny = 1.0\n+            cand[i] = (nx, ny)\n+        else:\n+            i = rng.randrange(n)\n+            j = rng.randrange(n)\n+            if i != j:\n+                cand[i], cand[j] = cand[j], cand[i]\n+        new_pts = [tuple(p) for p in cand]\n+        new_min = _min_area(new_pts)\n+        delta = new_min - cur_min\n+        if delta >= 0 or (delta < 0 and rng.random() < math.exp(delta / T)):\n+            cur = new_pts\n+            cur_min = new_min\n+            if new_min > best_min:\n+                best_min = new_min\n+                best = cur[:]\n+        T *= cool\n+    return best\n+\n+def _polish(pts, step=0.01):\n+    cur = [tuple(p) for p in pts]\n+    cur_min = _min_area(cur)\n+    n = len(cur)\n+    improved = True\n+    while improved:\n+        improved = False\n+        best_new_min = cur_min\n+        best_pts = cur\n+        for i in range(n):\n+            for dx in (-2 * step, -step, 0.0, step, 2 * step):\n+                for dy in (-2 * step, -step, 0.0, step, 2 * step):\n+                    cand = [list(p) for p in cur]\n+                    nx = cand[i][0] + dx\n+                    ny = cand[i][1] + dy\n+                    if nx < 0.0:\n+                        nx = 0.0\n+                    elif nx > 1.0:\n+                        nx = 1.0\n+                    if ny < 0.0:\n+                        ny = 0.0\n+                    elif ny > 1.0:\n+                        ny = 1.0\n+                    cand[i] = (nx, ny)\n+                    new_pts = [tuple(p) for p in cand]\n+                    new_min = _min_area(new_pts)\n+                    if new_min > best_new_min:\n+                        best_new_min = new_min\n+                        best_pts = new_pts\n+        if best_new_min > cur_min + 1e-12:\n+            cur = best_pts\n+            cur_min = best_new_min\n+            improved = True\n+    return cur\n+\n+def _polish_swaps(pts, step=0.01, rounds=6):\n+    cur = [tuple(p) for p in pts]\n+    cur_min = _min_area(cur)\n+    n = len(cur)\n+    for _ in range(rounds):\n+        improved = False\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                cand = list(cur)\n+                cand[i], cand[j] = cand[j], cand[i]\n+                new_min = _min_area(cand)\n+                if new_min > cur_min + 1e-12:\n+                    cur = cand\n+                    cur_min = new_min\n+                    improved = True\n+        if not improved:\n+            break\n+    return cur\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    seeds = []\n+    seeds.append(_seed_circle(n, RADIUS, PHASE))\n+    seeds.append(_seed_circle(n, RADIUS, 0.0))\n+    seeds.append(_seed_circle(n, RADIUS * 0.9, 0.3))\n+    seeds.append(_seed_random(n, SEED))\n+    seeds.append(_seed_circle(n, RADIUS * 0.8, 0.3))\n+    best = None\n+    best_min = -1.0\n+    for s in seeds:\n+        pts = _refine(s, ITERS_COARSE, STEP_COARSE, SEED, T0, T1)\n+        pts = _refine(pts, ITERS_FINE, STEP_FINE, SEED + 1, T0, T1)\n+        pts = _polish(pts, STEP_FINE)\n+        m = _min_area(pts)\n+        if m > best_min:\n+            best_min = m\n+            best = pts\n+    if best is not None:\n+        best = _refine(best, 2000, 0.005, SEED + 2, T0, T1)\n+        best = _polish(best, 0.005)\n+        best = _polish(best, 0.002)\n+        best = _polish_swaps(best, 0.005, 12)\n+    out = []\n+    for p in best:\n+        x = min(1.0, max(0.0, p[0]))\n+        y = min(1.0, max(0.0, p[1]))\n+        out.append((x, y))\n+    return out[:n]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.0,
+    0.6097116335344783
+   ],
+   [
+    0.4071993824916402,
+    0.9203931432193029
+   ],
+   [
+    0.12981310657553338,
+    0.986095228210257
+   ],
+   [
+    0.9980738765926611,
+    0.6381904015024868
+   ],
+   [
+    0.0038924543603006297,
+    0.0696298480157955
+   ],
+   [
+    0.2081111632506326,
+    0.6717841166617184
+   ],
+   [
+    0.5135021718073725,
+    0.32119008392715537
+   ],
+   [
+    0.8034459646152793,
+    0.5931245172511581
+   ],
+   [
+    0.5021037710539689,
+    0.0
+   ],
+   [
+    0.6723725441730831,
+    1.0
+   ],
+   [
+    0.9986136034296539,
+    0.31618846501346715
+   ],
+   [
+    0.1766290343584068,
+    0.23665948594320685
+   ],
+   [
+    0.8663771832003937,
+    0.045085760584497696
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 24.7,
+ "model_gpu_memory_gb": 17.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 233.0,
+ "p90_call_seconds": 733.1,
+ "prompt_tokens_per_s": 346.4,
+ "gen_tokens_per_s": 29.8,
+ "mean_prompt_tokens": 4914,
+ "mean_gen_tokens": 8233,
+ "stopped_calls": 7,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 526900,
+ "cost_usd": 0,
+ "think_calls": 11,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 63.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 91.47,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 131.41,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 345.79,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

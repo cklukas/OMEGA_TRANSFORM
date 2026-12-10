@@ -215,6 +215,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | qwen3.5:latest | 6.6 GB | 141.6800 | ×97.55 | 138 | 6 |
 | granite4.2:30b | 17.7 GB | 74.9410 | ×113.84 | 114 | 13 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 69.1871 | ×67.72 | 103 | 14 |
+| flint-1.1:40b-a2b | 24.2 GB | 29.2314 | ×19.79 | 97 | 10 |
 | qwen2.5-coder:7b | 4.7 GB | 12.5989 | ×7.93 | 22 | 3 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.65527 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1.03166 | ×1.00 | - | 0 |

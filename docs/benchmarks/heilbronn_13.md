@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-12 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -15,6 +15,7 @@
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.02572** | ×5.37 | 51 | 73% | 25 | 233k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.02359** | ×4.92 | 76 | 83% | 50 | 100k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.02101** | ×4.39 | 40 | 75% | 9 | 226k | no progress |
+| flint-1.1:40b-a2b | 24.2 GB | **0.01969** | ×4.11 | 71 | 59% | 58 | 527k | time cap (not comparable) |
 | devstral-2:123b | 74.9 GB | **0.01781** | ×3.72 | 40 | 75% | 17 | 31k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.01331** | ×2.78 | 64 | 84% | 53 | 44k | no progress |
 | llama4:scout | 67.4 GB | **0.01331** | ×2.78 | 31 | 55% | 4 | 14k | no progress |
@@ -29,26 +30,26 @@
 ---
 config:
   xyChart:
-    height: 416
+    height: 442
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
+    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
     y-axis "score" 0 --> 0.0283
-    bar [0.02572, 0.02359, 0.02101, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.00568, 0.005578, 0.004791]
+    bar [0.02572, 0.02359, 0.02101, 0.01969, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.00568, 0.005578, 0.004791]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 442
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
+    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
     y-axis "% of answers" 0 --> 92.81
-    bar [72.55, 82.89, 75, 75, 84.38, 54.84, 71.11, 66.67, 34.55, 48.78, 62.96]
+    bar [72.55, 82.89, 75, 59.15, 75, 84.38, 54.84, 71.11, 66.67, 34.55, 48.78, 62.96]
 ```
 
 ## Best score as the requests went by
@@ -60,6 +61,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.02572 | 0.02572 | 0.02572 | 0.02572 |
 | qwen3.5:122b | 0.02077 | 0.02359 | 0.02359 | 0.02359 |
 | gemma4:26b-a4b-it-qat | 0.02101 | 0.02101 | 0.02101 | 0.02101 |
+| flint-1.1:40b-a2b | 0.01331 | 0.0195 | 0.01969 | 0.01969 |
 | devstral-2:123b | 0.01781 | 0.01781 | 0.01781 | 0.01781 |
 | gpt-oss:120b | 0.01078 | 0.01331 | 0.01331 | 0.01331 |
 | llama4:scout | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
@@ -76,6 +78,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 4 | 1 | 37 | 1 | 1 |
 | qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 0 | 1 |
 | gemma4:26b-a4b-it-qat | 1 | 7 | 2 | 0 | 30 | 0 | 0 |
+| flint-1.1:40b-a2b | 4 | 11 | 3 | 11 | 42 | 0 | 0 |
 | devstral-2:123b | 4 | 0 | 5 | 1 | 30 | 0 | 0 |
 | gpt-oss:120b | 2 | 3 | 5 | 0 | 54 | 0 | 0 |
 | llama4:scout | 2 | 11 | 1 | 0 | 17 | 0 | 0 |
@@ -90,6 +93,7 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts …
 - **qwen3.5:122b**: tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice …
 - **gemma4:26b-a4b-it-qat**: tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to …
+- **flint-1.1:40b-a2b**: Add a finer polish pass (step 0.002) and increase the swap rounds from 6 to 12, because the feedback shows the minimum (0.019504) barely below the next smallest (0.01952), so …
 - **devstral-2:123b**: Use a simulated annealing approach with a soft-min objective to maximize the smallest triangle area, starting from a symmetric grid layout for better coverage.
 - **gpt-oss:120b**: tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and …
 - **llama4:scout**: tuned RADIUS=0.5, CENTER=0.5 on top of: Expose the radius and center of the circle used to distribute points as named constants to allow the engine to find optimal values.

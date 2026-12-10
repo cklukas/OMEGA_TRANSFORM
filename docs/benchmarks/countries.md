@@ -8,7 +8,7 @@ Each country is represented by its best model in the [overall ranking](../benchm
 
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gpt-oss:120b | 2025-08-04 | OpenAI | **82%** | – | 5 |
-| 2 | China | qwen3.5:122b | 2026-02-24 | Alibaba (Qwen) | **78%** | −5% | 4 |
-| 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **69%** | −16% | 1 |
+| 1 | USA | gpt-oss:120b | 2025-08-04 | OpenAI | **80%** | – | 6 |
+| 2 | China | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2026-12-03 | Alibaba (Qwen) | **79%** | −1% | 5 |
+| 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **67%** | −16% | 1 |
 | 4 | Japan | llm-jp-4-8b-omega:q4_k_m | 2026-03-16 | NII (LLM-jp) | **11%** | −86% | 1 |

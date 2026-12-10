@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,10 +12,12 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **71.7825** | ×52.35 | 110 | 50% | 110 | 557k | answer budget |
 | gpt-oss:120b | 65.4 GB | **62.5673** | ×38.03 | 100 | 53% | 68 | 93k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **52.8255** | ×32.21 | 109 | 64% | 83 | 148k | no progress |
 | devstral-2:123b | 74.9 GB | **44.0304** | ×26.73 | 76 | 37% | 54 | 53k | no progress |
 | llama4:scout | 67.4 GB | **40.1179** | ×24.33 | 60 | 25% | 34 | 49k | no progress |
+| flint-1.1:40b-a2b | 24.2 GB | **39.6801** | ×23.94 | 80 | 21% | 75 | 290k | time cap (not comparable) |
 | qwen3.5:122b | 81.4 GB | **39.0046** | ×23.91 | 87 | 68% | 57 | 200k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **27.7163** | ×17.71 | 38 | 53% | 4 | 327k | no progress |
 | qwen3.5:latest | 6.6 GB | **25.6119** | ×15.33 | 75 | 20% | 40 | 204k | no progress |
@@ -28,26 +30,26 @@
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: best score"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "qwen3.5", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
-    y-axis "score" 0 --> 68.82
-    bar [62.57, 52.83, 44.03, 40.12, 39, 27.72, 25.61, 18.34, 7.212, 1.711, 1.701]
+    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "qwen3.5", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    y-axis "score" 0 --> 78.96
+    bar [71.78, 62.57, 52.83, 44.03, 40.12, 39.68, 39, 27.72, 25.61, 18.34, 7.212, 1.711, 1.701]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: valid answers (%)"
-    x-axis ["gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "qwen3.5", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "qwen3-coder-next", "devstral-2:123b", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "qwen3.5", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 74.6
-    bar [53, 64.22, 36.84, 25, 67.82, 52.63, 20, 55.93, 23.53, 0, 0]
+    bar [50, 53, 64.22, 36.84, 25, 21.25, 67.82, 52.63, 20, 55.93, 23.53, 0, 0]
 ```
 
 ## Best score as the requests went by
@@ -56,10 +58,12 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 16.9843 | 20.9940 | 62.4490 | 66.8329 |
 | gpt-oss:120b | 61.6108 | 62.1601 | 62.5673 | 62.5673 |
 | qwen3-coder-next:latest | 27.3858 | 36.5460 | 43.4897 | 52.8255 |
 | devstral-2:123b | 39.1880 | 39.9176 | 44.0304 | 44.0304 |
 | llama4:scout | 39.0771 | 40.1179 | 40.1179 | 40.1179 |
+| flint-1.1:40b-a2b | 24.7679 | 30.5763 | 39.6801 | 39.6801 |
 | qwen3.5:122b | 38.3270 | 38.8869 | 39.0046 | 39.0046 |
 | gemma4:26b-a4b-it-qat | 27.7163 | 27.7163 | 27.7163 | 27.7163 |
 | qwen3.5:latest | 25.0496 | 25.6119 | 25.6119 | 25.6119 |
@@ -72,10 +76,12 @@ The best score after this many model requests (fix-ups included).
 
 | Model | compile error | duplicate | edit error | invalid | llm error | ok |
 |---|--:|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 11 | 22 | 10 | 7 | 55 |
 | gpt-oss:120b | 27 | 4 | 8 | 7 | 1 | 53 |
 | qwen3-coder-next:latest | 17 | 13 | 2 | 3 | 4 | 70 |
 | devstral-2:123b | 23 | 8 | 8 | 9 | 0 | 28 |
 | llama4:scout | 11 | 1 | 8 | 23 | 2 | 15 |
+| flint-1.1:40b-a2b | 8 | 7 | 8 | 0 | 40 | 17 |
 | qwen3.5:122b | 9 | 4 | 2 | 2 | 11 | 59 |
 | gemma4:26b-a4b-it-qat | 8 | 0 | 7 | 0 | 3 | 20 |
 | qwen3.5:latest | 32 | 0 | 9 | 13 | 6 | 15 |
@@ -86,10 +92,12 @@ The best score after this many model requests (fix-ups included).
 
 ## Best idea per model
 
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Switch from unpacking B into micro-kernel-sized chunks (stride=32 or 16) to packing B once per NC block with stride=jc, matching the leaderboard champion #c3bc5a which scored 70.2 …
 - **gpt-oss:120b**: tuned BS=129 on top of: Vectorize the inner j‑loop with ARM NEON 4‑wide fused multiply‑adds, keeping the i‑k‑j tiled order; this reduces instruction overhead and increases …
 - **qwen3-coder-next:latest**: Fix compilation error by adding missing NEON type definitions and intrinsic declarations inside `#if defined(__ARM_NEON)` guards, and replace the broken micro_kernel_4x4 with a …
 - **devstral-2:123b**: Fix the NEON intrinsics compilation error by including `<arm_neon.h>` and ensuring the intrinsics are only used when the header is available.
 - **llama4:scout**: tuned NEON_BLOCK_SIZE=13 on top of: Utilize NEON intrinsics for vectorized operations within the matrix multiplication to improve performance on ARM-based systems.
+- **flint-1.1:40b-a2b**: Adopt the proven cache-blocked loop order (ib -> kb -> k -> i -> j) with block sizes exposed for sweeping, which reuses B rows across the i's of a block and keeps C rows streaming …
 - **qwen3.5:122b**: tuned BLOCK=96, NR=6, K_UNROLL=2 on top of: Fix the critical mismatch between NR=5 and the 4x8 NEON kernel (which loads 8 elements but should load 5), and add B-panel packing to …
 - **gemma4:26b-a4b-it-qat**: Change the loop order to i-k-j to improve cache locality by streaming rows of B and C, and use a temporary accumulator for the inner loop to aid compiler vectorization.
 - **qwen3.5:latest**: Reorder loops to i-k-j order so the innermost loop over j streams contiguous rows of B into registers for efficient cache usage and enables compiler auto-vectorization with NEON …

@@ -1,0 +1,174 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "flint-1.1:40b-a2b",
+ "variant": "no-think",
+ "model_size_gb": 24.2,
+ "model_params": "39.8B",
+ "started": "2026-12-10T07:14:27",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 362.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 6.30731,
+ "best_score": 6.90124,
+ "improvement": 1.0941653414847217,
+ "llm_calls": 63,
+ "mean_llm_seconds": 341.9,
+ "attempts": 63,
+ "ok": 22,
+ "statuses": {
+  "llm_error": 29,
+  "edit_error": 7,
+  "ok": 22,
+  "invalid": 3,
+  "compile_error": 1,
+  "duplicate": 1
+ },
+ "sweeps": 1,
+ "sweep_variants": 16,
+ "improvements": 4,
+ "minutes_to_best": 327.36,
+ "answers_to_best": 57,
+ "fix_retries": 3,
+ "best_idea": "use blocks of 8 with per-block dual running sums (s0 for even offsets, s1 for odd offsets) so the cross-block dependency is only over block totals, and route histogram counting through 8 private uint3",
+ "progress": [
+  [
+   0.0,
+   6.30731,
+   0
+  ],
+  [
+   91.04,
+   6.58772,
+   12
+  ],
+  [
+   191.7,
+   6.63796,
+   32
+  ],
+  [
+   259.4,
+   6.83994,
+   43
+  ],
+  [
+   327.36,
+   6.90124,
+   57
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 6.30731,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 327.36,
+   "score": 6.90124,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "use blocks of 8 with per-block dual running sums (s0 for even offsets, s1 for odd offsets) so the cross-block dependency is only over block totals, and route histogram counting through 8 private uint32 sub-histograms indexed by (i & 7), merging them into hist at the end."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -29,11 +29,51 @@\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n-    int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    static uint32_t sub[8][256];\n+    for (int b = 0; b < 256; ++b)\n+        for (int s = 0; s < 8; ++s) sub[s][b] = 0;\n+    int64_t acc = 0;\n+    size_t i = 0;\n+    for (; i + 8 <= n; i += 8) {\n+        int64_t s0 = 0, s1 = 0;\n+        int64_t base = acc;\n+        size_t j = i;\n+        int64_t a = in[j], b2 = in[j + 1], c = in[j + 2], d = in[j + 3];\n+        s0 += a;\n+        out[j] = base + s0 + s1;\n+        sub[j & 7][a & 255]++;\n+        s1 += b2;\n+        out[j + 1] = base + s0 + s1;\n+        sub[(j + 1) & 7][b2 & 255]++;\n+        s0 += c;\n+        out[j + 2] = base + s0 + s1;\n+        sub[(j + 2) & 7][c & 255]++;\n+        s1 += d;\n+        out[j + 3] = base + s0 + s1;\n+        sub[(j + 3) & 7][d & 255]++;\n+        int64_t e = in[j + 4], f = in[j + 5], g = in[j + 6], h = in[j + 7];\n+        s0 += e;\n+        out[j + 4] = base + s0 + s1;\n+        sub[(j + 4) & 7][e & 255]++;\n+        s1 += f;\n+        out[j + 5] = base + s0 + s1;\n+        sub[(j + 5) & 7][f & 255]++;\n+        s0 += g;\n+        out[j + 6] = base + s0 + s1;\n+        sub[(j + 6) & 7][g & 255]++;\n+        s1 += h;\n+        out[j + 7] = base + s0 + s1;\n+        sub[(j + 7) & 7][h & 255]++;\n+        acc += s0 + s1;\n     }\n+    for (; i < n; ++i) {\n+        int64_t v = in[i];\n+        acc += v;\n+        out[i] = acc;\n+        sub[i & 7][v & 255]++;\n+    }\n+    for (int b = 0; b < 256; ++b)\n+        hist[b] = (uint64_t)(sub[0][b] + sub[1][b] + sub[2][b] + sub[3][b] +\n+                              sub[4][b] + sub[5][b] + sub[6][b] + sub[7][b]);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 24.7,
+ "model_gpu_memory_gb": 17.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 274.9,
+ "p90_call_seconds": 840.0,
+ "prompt_tokens_per_s": 353.0,
+ "gen_tokens_per_s": 29.5,
+ "mean_prompt_tokens": 4843,
+ "mean_gen_tokens": 10098,
+ "stopped_calls": 23,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 403915,
+ "cost_usd": 0,
+ "think_calls": 4,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 151.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 191.7,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

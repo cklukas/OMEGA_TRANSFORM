@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -20,6 +20,8 @@
 | qwen3.5:latest | 6.6 GB | **13.3981** | ×2.93 | 68 | 18% | 33 | 116k | no progress |
 | llama4:scout | 67.4 GB | **9.14229** | ×1.00 | 25 | 28% | 18 | 24k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **8.24456** | ×1.40 | 106 | 79% | 87 | 267k | answer budget |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **7.21197** | ×1.78 | 107 | 56% | 107 | 600k | answer budget |
+| flint-1.1:40b-a2b | 24.2 GB | **6.90124** | ×1.09 | 63 | 35% | 57 | 404k | time cap (not comparable) |
 | qwen2.5-coder:7b | 4.7 GB | **6.24415** | ×1.26 | 72 | 10% | 47 | 52k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **4.74749** | ×1.00 | 28 | 0% | - | 47k | no progress |
 | granite4.2:30b | 17.7 GB | **3.99671** | ×1.10 | 44 | 59% | 13 | 199k | no progress |
@@ -28,26 +30,26 @@
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: best score"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "qwen3.5", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "qwen3.5", "llama4:scout", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
     y-axis "score" 0 --> 24.33
-    bar [22.12, 21.99, 21.78, 21.69, 14.28, 13.4, 9.142, 8.245, 6.244, 4.747, 3.997]
+    bar [22.12, 21.99, 21.78, 21.69, 14.28, 13.4, 9.142, 8.245, 7.212, 6.901, 6.244, 4.747, 3.997]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: valid answers (%)"
-    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "qwen3.5", "llama4:scout", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
+    x-axis ["qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "frognano-4b-2609", "qwen3.5", "llama4:scout", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "llm-jp-4-8b-omega", "granite4.2:30b"]
     y-axis "% of answers" 0 --> 87.17
-    bar [62.62, 56, 65.52, 76.92, 28.57, 17.65, 28, 79.25, 9.722, 0, 59.09]
+    bar [62.62, 56, 65.52, 76.92, 28.57, 17.65, 28, 79.25, 56.07, 34.92, 9.722, 0, 59.09]
 ```
 
 ## Best score as the requests went by
@@ -64,6 +66,8 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 11.3717 | 13.3981 | 13.3981 | 13.3981 |
 | llama4:scout | 9.14229 | 9.14229 | 9.14229 | 9.14229 |
 | gemma4:26b-a4b-it-qat | 6.56626 | 6.56626 | 8.08491 | 8.24456 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4.74334 | 6.8141 | 6.92385 | 7.09177 |
+| flint-1.1:40b-a2b | 6.58772 | 6.83994 | 6.90124 | 6.90124 |
 | qwen2.5-coder:7b | 5.50206 | 6.24415 | 6.24415 | 6.24415 |
 | llm-jp-4-8b-omega:q4_k_m | 4.74749 | 4.74749 | 4.74749 | 4.74749 |
 | granite4.2:30b | 3.99671 | 3.99671 | 3.99671 | 3.99671 |
@@ -80,6 +84,8 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 27 | 0 | 9 | 14 | 5 | 12 | 1 |
 | llama4:scout | 5 | 0 | 8 | 5 | 0 | 7 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 1 | 5 | 7 | 9 | 84 | 0 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4 | 13 | 22 | 5 | 3 | 60 | 0 |
+| flint-1.1:40b-a2b | 1 | 1 | 7 | 3 | 29 | 22 | 0 |
 | qwen2.5-coder:7b | 20 | 12 | 1 | 30 | 2 | 7 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 22 | 1 | 5 | 0 | 0 | 0 | 0 |
 | granite4.2:30b | 3 | 2 | 3 | 8 | 2 | 26 | 0 |
@@ -94,6 +100,8 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:latest**: Replace the slow scalar histogram update with a hybrid approach that uses NEON `vld1q` to fetch 8 elements at once while maintaining a serial running sum (required for …
 - **llama4:scout**: edit: // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and / // hist[b] = number of i < n with (in[i] & 255) == b
 - **gemma4:26b-a4b-it-qat**: Implement an 8-way unroll with a block-based prefix sum to break the serial dependency chain of the `sum` variable, and use 16 sub-histograms to mitigate hot-bin RMW stalls.
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned PF1_IN=176.9, PF1_OUT=224.1, PF2_IN=446.7, PF2_OUT=282.3 on top of: Fine-tune prefetch distances around the current best (PF1_IN=176, PF1_OUT=224, PF2_IN=440, PF2_OUT=270) …
+- **flint-1.1:40b-a2b**: use blocks of 8 with per-block dual running sums (s0 for even offsets, s1 for odd offsets) so the cross-block dependency is only over block totals, and route histogram counting …
 - **qwen2.5-coder:7b**: Define the `UNROLL` constant to a value that allows the compiler to optimize the unrolled loop.
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **granite4.2:30b**: tuned NEON_VEC_SIZE=8, PREFETCH_DISTANCE=1024 on top of: Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow …

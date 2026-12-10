@@ -1,0 +1,602 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T18:43:10",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 110.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 38.583893942575735,
+ "improvement": 12.052355948787872,
+ "llm_calls": 69,
+ "mean_llm_seconds": 80.5,
+ "attempts": 69,
+ "ok": 47,
+ "statuses": {
+  "ok": 47,
+  "invalid": 12,
+  "edit_error": 9,
+  "duplicate": 1
+ },
+ "sweeps": 26,
+ "sweep_variants": 402,
+ "improvements": 11,
+ "minutes_to_best": 107.72,
+ "answers_to_best": 67,
+ "fix_retries": 9,
+ "best_idea": "tuned DEEP_STEP=0.09, DEEP_K=12, DEEP_MARGIN=0.15, DEEP_TIME=6 on top of: Add a final exact min-angle coordinate-ascent polish (single-point best-response on the true objective, accepting only strict ",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.39,
+   22.27272921716391,
+   1
+  ],
+  [
+   0.75,
+   38.444808057797125,
+   2
+  ],
+  [
+   27.1,
+   38.491285800798735,
+   25
+  ],
+  [
+   27.1,
+   38.496030475614425,
+   25
+  ],
+  [
+   33.29,
+   38.50099970928571,
+   31
+  ],
+  [
+   33.29,
+   38.51712364854685,
+   31
+  ],
+  [
+   46.19,
+   38.56820669436452,
+   41
+  ],
+  [
+   53.7,
+   38.57275789682982,
+   46
+  ],
+  [
+   78.44,
+   38.576467872350115,
+   58
+  ],
+  [
+   107.72,
+   38.57893507986079,
+   67
+  ],
+  [
+   107.72,
+   38.583893942575735,
+   67
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.08,
+   "score": 28.406766883490125,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use a two-phase approach: first generate a much larger set of Fibonacci sphere points (e.g., 300), compute all pairwise distances, then greedily select the 30 points that maximize the minimum pairwise distance using a farthest-point-first algorithm seeded from the most spread point."
+  },
+  {
+   "minutes": 27.1,
+   "score": 38.491285800798735,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace greedy selection with a continuation (homotopy) method on a log\u2011sum\u2011exp smoothed minimum pairwise chord distance: start from a broad smooth repulsion (large \u03c4 \u2248 average repulsion) and anneal \u03c4 down to a sharp max\u2011min regime, using Gauss\u2013Seidel tangent moves with an adaptive step accepted by the smoothed objective, plus multi\u2011start inits and basin\u2011hopping perturbations of the best configura"
+  },
+  {
+   "minutes": 27.1,
+   "score": 38.496030475614425,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/explore/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned TAU_MIN=0.0015, ALPHA0=0.05, N_TRIALS=4, TIME_LIMIT=30 on top of: Replace greedy selection with a continuation (homotopy) method on a log\u2011sum\u2011exp smoothed minimum pairwise chord distance: start from a broad smooth repulsion (large \u03c4 \u2248 average repulsion) and anneal \u03c4 down to a sharp max\u2011min reg"
+  },
+  {
+   "minutes": 33.29,
+   "score": 38.50099970928571,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add more diverse initialization strategies (icosahedron-based, double-Fibonacci, and heavily perturbed starts) and increase N_TRIALS to 8 to better explore the energy landscape and escape local minima, while adding a final high-precision polish phase."
+  },
+  {
+   "minutes": 33.29,
+   "score": 38.51712364854685,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned N_TRIALS=10, PERTURB_ANG=0.3, TIME_LIMIT=30, MAX_HOPS=300 on top of: Add more diverse initialization strategies (icosahedron-based, double-Fibonacci, and heavily perturbed starts) and increase N_TRIALS to 8 to better explore the energy landscape and escape local minima, while adding a final hi"
+  },
+  {
+   "minutes": 45.27,
+   "score": 38.492769299936185,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Increase MAX_HOPS to 600 and reduce TIME_LIMIT to 25 to allow more basin-hopping iterations within the time budget, and also try PERTURB_ANG=0.25 which is slightly smaller than the best 0.3 to enable finer exploration near the optimum."
+  },
+  {
+   "minutes": 45.27,
+   "score": 38.500256907550636,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned PERTURB_ANG=0.35, MAX_HOPS=800, TIME_LIMIT=30, N_PERTURB=2 on top of: Increase MAX_HOPS to 600 and reduce TIME_LIMIT to 25 to allow more basin-hopping iterations within the time budget, and also try PERTURB_ANG=0.25 which is slightly smaller than the best 0.3 to enable finer exploration near t"
+  },
+  {
+   "minutes": 53.7,
+   "score": 38.56333162436363,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the single-chain basin hopping with a population (\"go-with-the-winners\") search that keeps the top-K distinct configurations and perturbs either random points or \u2014 half the time \u2014 the points involved in the closest pairs (the binding constraint), plus reserve a few seconds for a sharper final minimax polish; this should escape the jammed 1-contact-pair local optimum that caps the current s"
+  },
+  {
+   "minutes": 53.7,
+   "score": 38.57275789682982,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned FOCUS_PROB=0.5, FOCUS_MARGIN=0.05, POOL_SIZE=4, BEST_PICK=0.5 on top of: Replace the single-chain basin hopping with a population (\"go-with-the-winners\") search that keeps the top-K distinct configurations and perturbs either random points or \u2014 half the time \u2014 the points involved in the closes"
+  },
+  {
+   "minutes": 107.72,
+   "score": 38.57893507986079,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Add a final exact min-angle coordinate-ascent polish (single-point best-response on the true objective, accepting only strict improvements) that runs on leftover time after the homotopy polish, so the returned configuration can only be better than now; its step/candidates/margin/budget are swept."
+  },
+  {
+   "minutes": 107.72,
+   "score": 38.583893942575735,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/restart/diff/refine",
+   "status": "ok",
+   "idea": "tuned DEEP_STEP=0.09, DEEP_K=12, DEEP_MARGIN=0.15, DEEP_TIME=6 on top of: Add a final exact min-angle coordinate-ascent polish (single-point best-response on the true objective, accepting only strict improvements) that runs on leftover time after the homotopy polish, so the returned configuration ca"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,22 +6,536 @@\n import random\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+import time\n+\n+SEED = 20240931\n+N_TRIALS = 10\n+TAU0 = 1.2\n+TAU_MIN = 0.0015\n+TAU_FACTOR = 0.5\n+ALPHA0 = 0.05\n+ALPHA_MAX = 0.30\n+ALPHA_MIN = 0.0015\n+ALPHA_GROW = 1.2\n+ALPHA_SHRINK = 0.5\n+TIME_LIMIT = 45\n+N_PERTURB = 2\n+PERTURB_ANG = 0.35\n+MAX_HOPS = 100000\n+POOL_SIZE = 4\n+BEST_PICK = 0.5\n+FOCUS_PROB = 0.5\n+FOCUS_MARGIN = 0.05\n+HOP_TAU = 0.06\n+POLISH_BUDGET = 3.0\n+POLISH_TAU = 0.006\n+POLISH_TAU_MIN = 0.0002\n+POLISH_ALPHA_MIN = 0.0002\n+DEEP_TIME = 6.0\n+DEEP_STEP = 0.09\n+DEEP_STEP_MIN = 0.0002\n+DEEP_K = 12\n+DEEP_MARGIN = 0.15\n+DEEP_SHRINK = 0.6\n+\n+\n+def _clock():\n+    try:\n+        return time.process_time()\n+    except Exception:\n+        return 0.0\n+\n+\n+def _fib(n, off):\n+    pts = []\n+    g = (1.0 + math.sqrt(5.0)) * 0.5\n+    for i in range(n):\n+        z = 1.0 - 2.0 * (i + 0.5) / n\n+        r = math.sqrt(max(0.0, 1.0 - z * z))\n+        t = 2.0 * math.pi * (i + off) / g\n+        pts.append([r * math.cos(t), r * math.sin(t), z])\n+    return pts\n+\n+\n+def _rand_sphere(n, rng):\n+    pts = []\n+    while len(pts) < n:\n+        x = rng.uniform(-1.0, 1.0)\n+        y = rng.uniform(-1.0, 1.0)\n+        z = rng.uniform(-1.0, 1.0)\n+        v = x * x + y * y + z * z\n+        if 1e-6 < v <= 1.0:\n+            s = 1.0 / math.sqrt(v)\n+            pts.append([x * s, y * s, z * s])\n+    return pts\n+\n+\n+def _rand_rot(rng):\n+    a = rng.uniform(0.0, 2.0 * math.pi)\n+    b = rng.uniform(0.0, math.pi)\n+    c = rng.uniform(0.0, 2.0 * math.pi)\n+    ca, sa = math.cos(a), math.sin(a)\n+    cb, sb = math.cos(b), math.sin(b)\n+    cc, sc = math.cos(c), math.sin(c)\n+    return ((ca * cb * cc - sa * sc, -(ca * cb * sc + sa * cc), ca * sb),\n+            (sa * cb * cc + ca * sc, ca * cc - sa * cb * sc, sa * sb),\n+            (-sb * cc, -sb * sc, cb))\n+\n+\n+def _apply_rot(pts, m):\n+    out = []\n+    for p in pts:\n+        x, y, z = p[0], p[1], p[2]\n+        out.append([m[0][0] * x + m[0][1] * y + m[0][2] * z,\n+                    m[1][0] * x + m[1][1] * y + m[1][2] * z,\n+                    m[2][0] * x + m[2][1] * y + m[2][2] * z])\n+    return out\n+\n+\n+def _min_d2(pts):\n+    n = len(pts)\n+    best = 4.0\n+    for i in range(n):\n+        p = pts[i]\n+        px, py, pz = p[0], p[1], p[2]\n+        for j in range(i + 1, n):\n+            q = pts[j]\n+            dx = px - q[0]\n+            dy = py - q[1]\n+            dz = pz - q[2]\n+            d2 = dx * dx + dy * dy + dz * dz\n+            if d2 < best:\n+                best = d2\n+    return best\n+\n+\n+def _softmin_val(pts, tau):\n+    \"\"\"Smoothed minimum of pairwise squared chord distances (log-sum-exp).\"\"\"\n+    m = _min_d2(pts)\n+    inv = 1.0 / tau\n+    s = 0.0\n+    n = len(pts)\n+    for i in range(n):\n+        p = pts[i]\n+        px, py, pz = p[0], p[1], p[2]\n+        for j in range(i + 1, n):\n+            q = pts[j]\n+            dx = px - q[0]\n+            dy = py - q[1]\n+            dz = pz - q[2]\n+            t = (dx * dx + dy * dy + dz * dz - m) * inv\n+            if t < 60.0:\n+                s += math.exp(-t)\n+    if s < 1.0:\n+        s = 1.0\n+    return m - tau * math.log(s)\n+\n+\n+def _sweep(pts, tau, alpha, order):\n+    \"\"\"Move every point by angle alpha along its tau-weighted repulsion (tangent).\"\"\"\n+    inv = 1.0 / tau\n+    n = len(pts)\n+    sa = math.sin(alpha)\n+    ca = math.cos(alpha)\n+    for i in order:\n+        p = pts[i]\n+        px, py, pz = p[0], p[1], p[2]\n+        ds = []\n+        m = 1e18\n+        for j in range(n):\n+            if j == i:\n+                continue\n+            q = pts[j]\n+            dx = px - q[0]\n+            dy = py - q[1]\n+            dz = pz - q[2]\n+            d2 = dx * dx + dy * dy + dz * dz\n+            if d2 < m:\n+                m = d2\n+            ds.append((dx, dy, dz, d2))\n+        if m > 3.99:\n+            continue\n+        gx = 0.0\n+        gy = 0.0\n+        gz = 0.0\n+        for dx, dy, dz, d2 in ds:\n+            t = (d2 - m) * inv\n+            if t > 40.0:\n+                continue\n+            w = math.exp(-t)\n+            gx += w * dx\n+            gy += w * dy\n+            gz += w * dz\n+        dot = gx * px + gy * py + gz * pz\n+        gx -= dot * px\n+        gy -= dot * py\n+        gz -= dot * pz\n+        gm = math.sqrt(gx * gx + gy * gy + gz * gz)\n+        if gm < 1e-13:\n+            continue\n+        k = sa / gm\n+        nx = px * ca + gx * k\n+        ny = py * ca + gy * k\n+        nz = pz * ca + gz * k\n+        nn = math.sqrt(nx * nx + ny * ny + nz * nz)\n+        if nn < 1e-13:\n+            continue\n+        invn = 1.0 / nn\n+        p[0] = nx * invn\n+        p[1] = ny * invn\n+        p[2] = nz * invn\n+\n+\n+def _optimize(pts, rng, t0, tau_start=None, amin=None, tau_min=None):\n+    \"\"\"Continuation: anneal tau from broad to sharp, adaptive step, track best exact min.\"\"\"\n+    tau = TAU0 if tau_start is None else tau_start\n+    if amin is None:\n+        amin = ALPHA_MIN\n+    if tau_min is None:\n+        tau_min = TAU_MIN\n+    best_pts = [list(p) for p in pts]\n+    best_d2 = _min_d2(pts)\n+    order = list(range(len(pts)))\n+    while tau > tau_min and (_clock() - t0) < TIME_LIMIT:\n+        cur = [list(p) for p in pts]\n+        L = _softmin_val(cur, tau)\n+        rng.shuffle(order)\n+        alpha = ALPHA0\n+        while alpha > amin and (_clock() - t0) < TIME_LIMIT:\n+            cand = [list(p) for p in cur]\n+            _sweep(cand, tau, alpha, order)\n+            Lc = _softmin_val(cand, tau)\n+            if Lc > L:\n+                cur = cand\n+                L = Lc\n+                if alpha < ALPHA_MAX:\n+                    alpha *= ALPHA_GROW\n+            else:\n+                alpha *= ALPHA_SHRINK\n+            d2 = _min_d2(cur)\n+            if d2 > best_d2:\n+                best_d2 = d2\n+                best_pts = [list(p) for p in cur]\n+        pts = cur\n+        tau *= TAU_FACTOR\n+    return best_pts, best_d2\n+\n+\n+def _near_idx(pts, margin):\n+    \"\"\"Point indices taking part in a pair within margin of the minimum distance.\"\"\"\n+    n = len(pts)\n+    m = _min_d2(pts)\n+    thr = m * (1.0 + margin)\n+    idx = []\n+    for i in range(n):\n+        p = pts[i]\n+        px, py, pz = p[0], p[1], p[2]\n+        for j in range(i + 1, n):\n+            q = pts[j]\n+            dx = px - q[0]\n+            dy = py - q[1]\n+            dz = pz - q[2]\n+            if dx * dx + dy * dy + dz * dz <= thr:\n+                if i not in idx:\n+                    idx.append(i)\n+                if j not in idx:\n+                    idx.append(j)\n+    return idx\n+\n+\n+def _perturb(pts, rng, idxs=None):\n+    n = len(pts)\n+    out = [list(p) for p in pts]\n+    if idxs is None:\n+        idxs = list(range(n))\n+    k = min(N_PERTURB, len(idxs))\n+    for i in rng.sample(idxs, k):\n+        q = out[i]\n+        v = [rng.gauss(0.0, 1.0) for _ in range(3)]\n+        dot = v[0] * q[0] + v[1] * q[1] + v[2] * q[2]\n+        tx = v[0] - dot * q[0]\n+        ty = v[1] - dot * q[1]\n+        tz = v[2] - dot * q[2]\n+        tm = math.sqrt(tx * tx + ty * ty + tz * tz)\n+        if tm < 1e-12:\n+            continue\n+        a = PERTURB_ANG * rng.uniform(0.4, 1.6)\n+        ca, sa = math.cos(a), math.sin(a)\n+        nx = q[0] * ca + (tx / tm) * sa\n+        ny = q[1] * ca + (ty / tm) * sa\n+        nz = q[2] * ca + (tz / tm) * sa\n+        nn = math.sqrt(nx * nx + ny * ny + nz * nz)\n+        if nn < 1e-13:\n+            continue\n+        out[i] = [nx / nn, ny / nn, nz / nn]\n+    return out\n+\n+\n+def _icosahedron_points():\n+    \"\"\"Generate 12 icosahedron vertices.\"\"\"\n+    phi = (1.0 + math.sqrt(5.0)) / 2.0\n+    base = []\n+    for s1 in (-1.0, 1.0):\n+        for s2 in (-1.0, 1.0):\n+            base.append([0.0, s1 * 1.0, s2 * phi])\n+            base.append([s1 * 1.0, s2 * phi, 0.0])\n+            base.append([s2 * phi, 0.0, s1 * 1.0])\n+    pts = []\n+    for p in base:\n+        m = math.sqrt(p[0]*p[0] + p[1]*p[1] + p[2]*p[2])\n+        pts.append([p[0]/m, p[1]/m, p[2]/m])\n+    return pts\n+\n+\n+def _expand_to_n(ico_pts, n, rng):\n+    \"\"\"Add points to icosahedron vertices to reach n, placed at face centers or edges, then perturb.\"\"\"\n+    pts = [list(p) for p in ico_pts]\n+    fib = _fib(n - 12, 0.33)\n+    for p in fib:\n+        pts.append(list(p))\n+    rot = _rand_rot(rng)\n+    pts = _apply_rot(pts, rot)\n+    for i in range(len(pts)):\n+        q = pts[i]\n+        q[0] += rng.gauss(0.0, 0.12)\n+        q[1] += rng.gauss(0.0, 0.12)\n+        q[2] += rng.gauss(0.0, 0.12)\n+        nn = math.sqrt(q[0]*q[0] + q[1]*q[1] + q[2]*q[2])\n+        if nn > 1e-13:\n+            q[0] /= nn\n+            q[1] /= nn\n+            q[2] /= nn\n+    return pts\n+\n+\n+def _min_d2_excl(pts, skip):\n+    \"\"\"Smallest squared chord over all pairs that do not involve point `skip`.\"\"\"\n+    n = len(pts)\n+    best = 4.0\n+    for i in range(n):\n+        if i == skip:\n+            continue\n+        p = pts[i]\n+        px, py, pz = p[0], p[1], p[2]\n+        for j in range(i + 1, n):\n+            if j == skip:\n+                continue\n+            q = pts[j]\n+            dx = px - q[0]\n+            dy = py - q[1]\n+            dz = pz - q[2]\n+            d2 = dx * dx + dy * dy + dz * dz\n+            if d2 < best:\n+                best = d2\n+    return best\n+\n+\n+def _deep_polish(pts, t_end, rng):\n+    \"\"\"Exact coordinate ascent on the true minimum pairwise chord distance.\"\"\"\n+    n = len(pts)\n+    cur = [list(p) for p in pts]\n+    best_pts = [list(p) for p in cur]\n+    best_d2 = _min_d2(cur)\n+    step = DEEP_STEP\n+    TWO_PI = 6.283185307179586\n+    while _clock() < t_end and step > DEEP_STEP_MIN:\n+        nn = []\n+        for i in range(n):\n+            p = cur[i]\n+            m = 4.0\n+            for j in range(n):\n+                if j == i:\n+                    continue\n+                q = cur[j]\n+                dx = p[0] - q[0]\n+                dy = p[1] - q[1]\n+                dz = p[2] - q[2]\n+                d2 = dx * dx + dy * dy + dz * dz\n+                if d2 < m:\n+                    m = d2\n+            nn.append(m)\n+        thr = best_d2 * (1.0 + DEEP_MARGIN)\n+        order = sorted(range(n), key=lambda i: nn[i])\n+        moved = False\n+        for i in order:\n+            if _clock() >= t_end:\n+                break\n+            if nn[i] > thr:\n+                break\n+            base = _min_d2_excl(cur, i)\n+            p = cur[i]\n+            px, py, pz = p[0], p[1], p[2]\n+            nn_i = 4.0\n+            for j in range(n):\n+                if j == i:\n+                    continue\n+                q = cur[j]\n+                dx = px - q[0]\n+                dy = py - q[1]\n+                dz = pz - q[2]\n+                d2 = dx * dx + dy * dy + dz * dz\n+                if d2 < nn_i:\n+                    nn_i = d2\n+            v0 = rng.gauss(0.0, 1.0)\n+            v1 = rng.gauss(0.0, 1.0)\n+            v2 = rng.gauss(0.0, 1.0)\n+            dot = v0 * px + v1 * py + v2 * pz\n+            tx = v0 - dot * px\n+            ty = v1 - dot * py\n+            tz = v2 - dot * pz\n+            tm = math.sqrt(tx * tx + ty * ty + tz * tz)\n+            if tm < 1e-12:\n+                continue\n+            tx /= tm\n+            ty /= tm\n+            tz /= tm\n+            ux = py * tz - pz * ty\n+            uy = pz * tx - px * tz\n+            uz = px * ty - py * tx\n+            um = math.sqrt(ux * ux + uy * uy + uz * uz)\n+            if um < 1e-12:\n+                continue\n+            ux /= um\n+            uy /= um\n+            uz /= um\n... (154 more lines)\n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.21798845977814357,
+    0.055916378858408874,
+    0.9743481872405345
+   ],
+   [
+    -0.4056543176723429,
+    -0.15299236777449743,
+    0.9011314609736689
+   ],
+   [
+    -0.2617609736292797,
+    0.48826541851245586,
+    0.8325131072658903
+   ],
+   [
+    0.09678444918728085,
+    -0.573469793697158,
+    0.8134894996940366
+   ],
+   [
+    -0.48792689812950646,
+    -0.6935591696869147,
+    0.53000284926113
+   ],
+   [
+    0.5019975141029307,
+    0.5616007521887533,
+    0.6577256958455437
+   ],
+   [
+    0.06244233914970213,
+    -0.9586694041459546,
+    0.27758589271782913
+   ],
+   [
+    -0.6265620783032058,
+    0.7075899806313842,
+    0.326705343302562
+   ],
+   [
+    0.7797095911530036,
+    -0.03788956590867908,
+    0.6249938673773272
+   ],
+   [
+    -0.8590904507956573,
+    0.1118464447433725,
+    0.49945367167534394
+   ],
+   [
+    0.004235465459548713,
+    0.9148946655451473,
+    0.4036704247147348
+   ],
+   [
+    0.6276035551451485,
+    -0.6507520412557405,
+    0.4273588168865333
+   ],
+   [
+    -0.9701352540437674,
+    0.19191213813978802,
+    -0.14834864372838033
+   ],
+   [
+    0.9524392308860289,
+    0.29443808969581053,
+    0.07852211666474332
+   ],
+   [
+    -0.47016280802838173,
+    -0.8763148108985699,
+    -0.10497278764837496
+   ],
+   [
+    -0.006840248839375952,
+    0.9668686288808543,
+    -0.2551828079669007
+   ],
+   [
+    0.9343738356682157,
+    -0.348555827047699,
+    -0.07385371114413088
+   ],
+   [
+    -0.9031610852422993,
+    -0.4184760765402274,
+    0.09580097842637107
+   ],
+   [
+    0.5598988330399015,
+    0.8267164255489952,
+    0.055256207687907816
+   ],
+   [
+    0.5082127654995888,
+    -0.8388150765365902,
+    -0.19521539990014716
+   ],
+   [
+    -0.612975638442187,
+    0.7156184524624272,
+    -0.334889679105932
+   ],
+   [
+    0.8302441437166138,
+    0.09923982524261825,
+    -0.5484944110107974
+   ],
+   [
+    -0.717346975598934,
+    -0.44266130172345963,
+    -0.5380188552044946
+   ],
+   [
+    -0.1443057548273968,
+    0.599686545022047,
+    -0.7871161901798334
+   ],
+   [
+    0.5127984848010289,
+    -0.4512377900008597,
+    -0.7303575637048673
+   ],
+   [
+    -0.6571313492635316,
+    0.1867961431535642,
+    -0.7302640554744865
+   ],
+   [
+    0.4803282881977942,
+    0.6589283066673073,
+    -0.5788766900036066
+   ],
+   [
+    -0.2180907283659133,
+    -0.27188202264600636,
+    -0.9372921636089475
+   ],
+   [
+    0.3012951723499759,
+    0.1373572169818904,
+    -0.9435858276074246
+   ],
+   [
+    -0.028402661582346063,
+    -0.8048679367492676,
+    -0.5927738972053476
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 38.6,
+ "p90_call_seconds": 264.1,
+ "prompt_tokens_per_s": 3326.1,
+ "gen_tokens_per_s": 92.9,
+ "mean_prompt_tokens": 9178,
+ "mean_gen_tokens": 7202,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 496947,
+ "cost_usd": 0,
+ "think_calls": 20,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 5.58,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 21.93,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 27.1,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 43.4,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 46.19,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 69.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 80.39,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 93.73,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

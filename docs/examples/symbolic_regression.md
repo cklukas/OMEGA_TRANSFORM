@@ -168,6 +168,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
 | qwen3.5:122b | 81.4 GB | 0.99879 | ×3.19 | 43 | 9 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.99879 | ×3.19 | 17 | 3 |
 | devstral-2:123b | 74.9 GB | 0.99837 | ×3.19 | 47 | 8 |
 | gpt-oss:120b | 65.4 GB | 0.99781 | ×3.19 | 22 | 4 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.99772 | ×3.19 | 6 | 3 |

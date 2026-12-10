@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-12 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -21,6 +21,7 @@
 | qwen3.5:latest | 6.6 GB | **141.6800** | ×97.55 | 150 | 26% | 138 | 343k | answer budget |
 | granite4.2:30b | 17.7 GB | **74.9410** | ×113.84 | 127 | 56% | 114 | 200k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **69.1871** | ×67.72 | 105 | 79% | 103 | 270k | answer budget |
+| flint-1.1:40b-a2b | 24.2 GB | **29.2314** | ×19.79 | 99 | 37% | 97 | 431k | time cap (not comparable) |
 | qwen2.5-coder:7b | 4.7 GB | **12.5989** | ×7.93 | 57 | 14% | 22 | 39k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.65527** | ×1.00 | 33 | 3% | - | 55k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **1.03166** | ×1.00 | 28 | 0% | - | 34k | no progress |
@@ -29,26 +30,26 @@
 ---
 config:
   xyChart:
-    height: 442
+    height: 468
 ---
 xychart-beta horizontal
     title "matmul_f32: best score"
-    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 1150
-    bar [1046, 703.5, 672.8, 580, 484.5, 325.6, 141.7, 74.94, 69.19, 12.6, 1.655, 1.032]
+    bar [1046, 703.5, 672.8, 580, 484.5, 325.6, 141.7, 74.94, 69.19, 29.23, 12.6, 1.655, 1.032]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 442
+    height: 468
 ---
 xychart-beta horizontal
     title "matmul_f32: valid answers (%)"
-    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 86.95
-    bar [69.75, 32.5, 42.22, 48.19, 43.94, 50, 26, 55.91, 79.05, 14.04, 3.03, 0]
+    bar [69.75, 32.5, 42.22, 48.19, 43.94, 50, 26, 55.91, 79.05, 37.37, 14.04, 3.03, 0]
 ```
 
 ## Best score as the requests went by
@@ -66,6 +67,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 1.45238 | 24.7180 | 32.1359 | 32.1359 |
 | granite4.2:30b | 13.5304 | 60.0419 | 60.0419 | 73.5557 |
 | gemma4:26b-a4b-it-qat | 26.4692 | 31.5388 | 47.6277 | 61.6677 |
+| flint-1.1:40b-a2b | 21.8557 | 24.0665 | 28.4885 | 29.2314 |
 | qwen2.5-coder:7b | 12.5989 | 12.5989 | 12.5989 | 12.5989 |
 | richardyoung/frognano-4b-2609:latest | 1.65527 | 1.65527 | 1.65527 | 1.65527 |
 | llm-jp-4-8b-omega:q4_k_m | 1.03166 | 1.03166 | 1.03166 | 1.03166 |
@@ -83,6 +85,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 47 | 1 | 25 | 30 | 7 | 39 | 1 |
 | granite4.2:30b | 25 | 14 | 1 | 15 | 1 | 71 | 0 |
 | gemma4:26b-a4b-it-qat | 6 | 4 | 8 | 0 | 4 | 83 | 0 |
+| flint-1.1:40b-a2b | 11 | 10 | 10 | 6 | 25 | 37 | 0 |
 | qwen2.5-coder:7b | 10 | 7 | 0 | 32 | 0 | 8 | 0 |
 | richardyoung/frognano-4b-2609:latest | 14 | 0 | 2 | 8 | 8 | 1 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 21 | 0 | 7 | 0 | 0 | 0 | 0 |
@@ -98,6 +101,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:latest**: Remove unnecessary stack buffer allocation for A-block values to improve register utilization and allow compiler auto-vectorization of the inner loop
 - **granite4.2:30b**: Reduce per-thread block count for small n by making blocks_per_thread_factor adaptive, increasing thread utilization and improving performance for n < 100 without harming large n …
 - **gemma4:26b-a4b-it-qat**: tuned BLOCK_I=67, BLOCK_K=48 on top of: Increase register blocking on the `i` dimension from 2 to 4 to maximize instruction-level parallelism and FMA utilization in the innermost …
+- **flint-1.1:40b-a2b**: tuned UNROLL=8, NTHREADS=10 on top of: Expose the unroll factor and thread count as named constants and use a loop that unrolls by UNROLL, so the engine can sweep UNROLL and …
 - **qwen2.5-coder:7b**: tuned UNROLL=8 on top of: Loop unroll the inner loop for better instruction-level parallelism and reduce the number of iterations.
 - **richardyoung/frognano-4b-2609:latest**: initial program
 - **llm-jp-4-8b-omega:q4_k_m**: initial program

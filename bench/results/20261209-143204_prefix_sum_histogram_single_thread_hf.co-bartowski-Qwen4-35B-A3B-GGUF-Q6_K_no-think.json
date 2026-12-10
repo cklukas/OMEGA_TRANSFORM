@@ -1,0 +1,305 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+ "variant": "no-think",
+ "model_size_gb": 54.2,
+ "model_params": "56.4B",
+ "started": "2026-12-09T14:32:04",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 116.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.16",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.04438,
+ "best_score": 7.21197,
+ "improvement": 1.783207809355204,
+ "llm_calls": 107,
+ "mean_llm_seconds": 64.3,
+ "attempts": 107,
+ "ok": 60,
+ "statuses": {
+  "ok": 60,
+  "edit_error": 22,
+  "compile_error": 4,
+  "invalid": 5,
+  "duplicate": 13,
+  "llm_error": 3
+ },
+ "sweeps": 28,
+ "sweep_variants": 395,
+ "improvements": 18,
+ "minutes_to_best": 116.13,
+ "answers_to_best": 107,
+ "fix_retries": 7,
+ "best_idea": "tuned PF1_IN=176.9, PF1_OUT=224.1, PF2_IN=446.7, PF2_OUT=282.3 on top of: Fine-tune prefetch distances around the current best (PF1_IN=176, PF1_OUT=224, PF2_IN=440, PF2_OUT=270) with a sweep to find a",
+ "progress": [
+  [
+   0.0,
+   4.04438,
+   0
+  ],
+  [
+   0.36,
+   4.74334,
+   1
+  ],
+  [
+   70.33,
+   6.2877,
+   32
+  ],
+  [
+   70.33,
+   6.45438,
+   32
+  ],
+  [
+   75.67,
+   6.495,
+   37
+  ],
+  [
+   76.25,
+   6.53535,
+   38
+  ],
+  [
+   76.71,
+   6.65618,
+   41
+  ],
+  [
+   76.71,
+   6.7182,
+   41
+  ],
+  [
+   79.31,
+   6.8141,
+   46
+  ],
+  [
+   81.7,
+   6.84425,
+   55
+  ],
+  [
+   81.7,
+   6.89343,
+   55
+  ],
+  [
+   82.55,
+   6.91999,
+   58
+  ],
+  [
+   86.68,
+   6.92385,
+   68
+  ],
+  [
+   94.73,
+   6.94075,
+   76
+  ],
+  [
+   101.29,
+   7.03347,
+   82
+  ],
+  [
+   102.08,
+   7.0792,
+   85
+  ],
+  [
+   108.96,
+   7.09177,
+   99
+  ],
+  [
+   113.82,
+   7.18166,
+   101
+  ],
+  [
+   116.13,
+   7.21197,
+   107
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.04438,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.36,
+   "score": 4.74334,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use 8 private uint32_t sub-histograms to eliminate store-to-load dependency chains on hot bins, unroll the main loop 8x to amortize overhead, and handle the tail with a simple loop."
+  },
+  {
+   "minutes": 2.79,
+   "score": 4.55498,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use 4 sub-histograms instead of 8 to reduce stack usage and improve cache locality while maintaining sufficient store-to-load dependency chain breaking through 4x unrolling with sequential prefix sum computation."
+  },
+  {
+   "minutes": 113.82,
+   "score": 7.18166,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the current 4x unrolled loop with the proven 8x unrolled tree-based block-sum prefix sum using 8 private uint32_t sub-histograms and dual prefetch streams, matching the leaderboard's best configuration (score 7.09)."
+  },
+  {
+   "minutes": 116.13,
+   "score": 6.69864,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Fine-tune prefetch distances around the current best (PF1_IN=176, PF1_OUT=224, PF2_IN=440, PF2_OUT=270) with a sweep to find a sharper optimum, since previous sweeps found improvements of +0.1\u20130.2 by testing nearby values."
+  },
+  {
+   "minutes": 116.13,
+   "score": 7.21197,
+   "model": "hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned PF1_IN=176.9, PF1_OUT=224.1, PF2_IN=446.7, PF2_OUT=282.3 on top of: Fine-tune prefetch distances around the current best (PF1_IN=176, PF1_OUT=224, PF2_IN=440, PF2_OUT=270) with a sweep to find a sharper optimum, since previous sweeps found improvements of +0.1\u20130.2 by testing nearby values."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,78 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n-extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+static constexpr size_t PF1_IN = 176.9369102828914;\n+static constexpr size_t PF1_OUT = 224.08371398959522;\n+static constexpr size_t PF2_IN = 446.6504001098;\n+static constexpr size_t PF2_OUT = 282.34470776869443;\n+\n+extern \"C\" void scan_and_histogram(const int64_t* __restrict in, int64_t* __restrict out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    if (n == 0) return;\n+    \n+    alignas(64) uint32_t subhist[8][256];\n+    memset(subhist, 0, sizeof(subhist));\n+    \n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n+    size_t i = 0;\n+    \n+    for (; i + 8 <= n; i += 8) {\n+        __builtin_prefetch(in + i + PF1_IN, 0, 3);\n+        __builtin_prefetch(out + i + PF1_OUT, 1, 3);\n+        __builtin_prefetch(in + i + PF2_IN, 0, 3);\n+        __builtin_prefetch(out + i + PF2_OUT, 1, 3);\n+\n+        int64_t v0 = in[i], v1 = in[i+1], v2 = in[i+2], v3 = in[i+3];\n+        int64_t v4 = in[i+4], v5 = in[i+5], v6 = in[i+6], v7 = in[i+7];\n+\n+        int64_t a01 = v0 + v1;\n+        int64_t a23 = v2 + v3;\n+        int64_t a45 = v4 + v5;\n+        int64_t a67 = v6 + v7;\n+\n+        int64_t b03 = a01 + a23;\n+        int64_t b47 = a45 + a67;\n+\n+        int64_t p0 = sum + v0;\n+        int64_t p1 = sum + a01;\n+        int64_t p2 = p1 + v2;\n+        int64_t p3 = sum + b03;\n+        int64_t p4 = p3 + v4;\n+        int64_t p5 = p4 + v5;\n+        int64_t p6 = p5 + v6;\n+        int64_t p7 = p5 + a67;\n+\n+        out[i]    = p0;\n+        out[i+1]  = p1;\n+        out[i+2]  = p2;\n+        out[i+3]  = p3;\n+        out[i+4]  = p4;\n+        out[i+5]  = p5;\n+        out[i+6]  = p6;\n+        out[i+7]  = p7;\n+\n+        sum += b03 + b47;\n+\n+        subhist[0][(uint32_t)v0 & 255]++;\n+        subhist[1][(uint32_t)v1 & 255]++;\n+        subhist[2][(uint32_t)v2 & 255]++;\n+        subhist[3][(uint32_t)v3 & 255]++;\n+        subhist[4][(uint32_t)v4 & 255]++;\n+        subhist[5][(uint32_t)v5 & 255]++;\n+        subhist[6][(uint32_t)v6 & 255]++;\n+        subhist[7][(uint32_t)v7 & 255]++;\n+    }\n+    \n+    for (; i < n; ++i) {\n+        int64_t v = in[i];\n+        sum += v;\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        subhist[i & 7][(uint32_t)v & 255]++;\n+    }\n+    \n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = (uint64_t)subhist[0][b] + subhist[1][b] + subhist[2][b] + subhist[3][b]\n+                + (uint64_t)subhist[4][b] + subhist[5][b] + subhist[6][b] + subhist[7][b];\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 31.3,
+ "model_gpu_memory_gb": 31.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 22.8,
+ "p90_call_seconds": 267.7,
+ "prompt_tokens_per_s": 3318.6,
+ "gen_tokens_per_s": 93.1,
+ "mean_prompt_tokens": 8553,
+ "mean_gen_tokens": 5770,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 600083,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 4.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 26.78,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 49.27,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 70.33,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 88.54,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 94.72,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 106.84,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 108.96,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

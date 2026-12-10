@@ -69,9 +69,9 @@ def solve(points, time_limit):
 
 ## Benchmark results
 
-The best result so far comes from **qwen3.5:122b**, run locally with Ollama on 2026-12-07: a score of **1.19596** (×1.20 the starting program's 1), reached after 101 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **1.1997** (×1.20 the starting program's 1), reached after 105 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by qwen3.5:122b produces (right), drawn for the instance `n200`:
+What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right), drawn for the instance `n200`:
 
 ![tsp: the starting program's solution and the best one](../assets/examples/tsp.svg)
 
@@ -82,20 +82,20 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 1 | start | initial program |
-| 1 | 1.106 | edit | Replace the basic nearest-neighbour construction with a 2-opt local search algorithm that iteratively improves the initial tour by reversing edge segments to reduce total distance, as 2-opt is a standard heuristic that significantly improves tour quality over … |
-| 2 | 1.16092 | edit | Replace the full O(N^2) 2-opt scan with a candidate-list restricted search (checking only the 12 nearest neighbors for each city) to drastically reduce runtime on N=1000, allowing the algorithm to perform more effective moves within the time limit. |
-| 3 | 1.16322 | parameter sweep | tuned CANDIDATE_SIZE=10 on top of: Replace the full O(N^2) 2-opt scan with a candidate-list restricted search (checking only the 12 nearest neighbors for each city) to drastically reduce runtime on N=1000, allowing the algorithm to perform more effective … |
-| 4 | 1.16092 | edit | Replace the $O(N^2)$ candidate list construction with a grid-based neighbor search to drastically reduce initialization time for N=1000, allowing more iterations of the local search within the time limit, while slightly increasing the candidate set size to … |
-| 5 | 1.16322 | parameter sweep | tuned CANDIDATE_SIZE=10 on top of: Replace the $O(N^2)$ candidate list construction with a grid-based neighbor search to drastically reduce initialization time for N=1000, allowing more iterations of the local search within the time limit, while slightly … |
-| 6 | 1.18092 | rewrite | Implement a Variable Neighborhood Descent (VND) that interleaves 2-opt with Or-opt moves (relocating segments of 1-3 cities) after every 2-opt improvement to escape local minima that 2-opt alone cannot resolve, while maintaining the grid-based candidate … |
-| 7 | 1.18331 | parameter sweep | tuned CANDIDATE_SIZE=12 on top of: Implement a Variable Neighborhood Descent (VND) that interleaves 2-opt with Or-opt moves (relocating segments of 1-3 cities) after every 2-opt improvement to escape local minima that 2-opt alone cannot resolve, while … |
-| 8 | 1.18693 | edit | Increase CANDIDATE_SIZE from 12 to 14 to expand the neighborhood search radius, allowing the algorithm to discover better 2-opt and Or-opt moves that were previously missed, as recent sweep data suggests 12 was optimal but 14 might yield further gains with … |
-| 9 | 1.18276 | rewrite | Replace the greedy Nearest Neighbor construction with a Greedy Edge Matching (Kruskal-like) algorithm that builds the tour by connecting the shortest available edges without forming cycles or degree > 2, which typically yields a significantly better initial … |
-| 10 | 1.1857 | parameter sweep | tuned CANDIDATE_SIZE=16 on top of: Replace the greedy Nearest Neighbor construction with a Greedy Edge Matching (Kruskal-like) algorithm that builds the tour by connecting the shortest available edges without forming cycles or degree > 2, which typically … |
-| 11 | 1.17746 | edit | Expose the Or-opt segment length limit and perturbation threshold as tunable constants to allow the sweep engine to find the optimal balance between local search depth and escape frequency, as recent data suggests longer segments (up to 6) and more frequent … |
-| 12 | 1.19313 | parameter sweep | tuned OR_OPT_MAX_SEG_LEN=6, PERTURB_THRESHOLD=7 on top of: Expose the Or-opt segment length limit and perturbation threshold as tunable constants to allow the sweep engine to find the optimal balance between local search depth and escape frequency, as recent … |
-| 13 | 1.16777 | rewrite | Switch to Nearest Neighbor construction (proven superior to Greedy Edge Matching per lessons), tune parameters to match winning configuration (OR_OPT_MAX_SEG_LEN=6, PERTURB_THRESHOLD=5, SAFETY_MARGIN=0.9), and replace weak random 2-opt perturbation with … |
-| 14 | 1.19596 | parameter sweep | tuned OR_OPT_MAX_SEG_LEN=8, PERTURB_THRESHOLD=9, SAFETY_MARGIN=0.9 on top of: Switch to Nearest Neighbor construction (proven superior to Greedy Edge Matching per lessons), tune parameters to match winning configuration (OR_OPT_MAX_SEG_LEN=6 … |
+| 1 | 0.99573 | edit | Replace the naive nearest-neighbor with a full pipeline: greedy edge matching for initial tour, 2-opt with neighbor lists and don't-look bits, Or-opt moves, and iterated local search with double-bridge kicks, exposing key parameters for sweep. |
+| 2 | 1.04684 | parameter sweep | tuned K_NEIGHBORS=10, ILS_KICK_RATIO=0.08, ILS_TIME_RATIO=0.75 on top of: Replace the naive nearest-neighbor with a full pipeline: greedy edge matching for initial tour, 2-opt with neighbor lists and don't-look bits, Or-opt moves, and iterated local search … |
+| 3 | 1.06719 | edit | Replace the O(n²) Or-opt with a neighbor-restricted version and optimize 2-opt to flip the shorter side of the reversal, plus use a Hilbert curve initial tour instead of greedy edges for a better starting point. |
+| 4 | 1.10464 | edit | Add Or-opt moves within the ILS loop (after 2-opt) so that each perturbation is fully optimized before comparing to the best tour, and set sweep parameters to the known-best values (K_NEIGHBORS=10, KICK_SEG_MIN=5, KICK_SEG_MAX=20). |
+| 5 | 1.10872 | parameter sweep | tuned RUN_OROPT_IN_ILS=0, KICK_SEG_MAX=20 on top of: Add Or-opt moves within the ILS loop (after 2-opt) so that each perturbation is fully optimized before comparing to the best tour, and set sweep parameters to the known-best values (K_NEIGHBORS=10 … |
+| 6 | 1.11067 | edit | Fix a critical timing bug — `time.process_time()` is process-wide, so `deadline = time_limit * ILS_TIME_RATIO` is an absolute timestamp that the 2nd and 3rd instances (n=500, n=1000, which currently score only 1.12 and 1.03 and burn just ~1 s each) barely … |
+| 7 | 1.17287 | edit | Replace the full-rescan 2-opt with a queue-based (dirty-city propagation) 2-opt that is seeded only with boundary cities around the kick point, add a double-bridge kick at 15% probability, increase K_NEIGHBORS to 12, and tune time ratios — combining the … |
+| 8 | 1.17657 | parameter sweep | tuned DOUBLE_BRIDGE_PROB=0.1, ILS_TIME_RATIO=0.92, INIT_2OPT_RATIO=0.3, OR_OPT_EXTRA=0.05 on top of: Replace the full-rescan 2-opt with a queue-based (dirty-city propagation) 2-opt that is seeded only with boundary cities around the kick point, add a … |
+| 9 | 1.17555 | edit | Increase K_NEIGHBORS to 15 for better candidate coverage in 2-opt, and sweep ILS_TIME_RATIO and INIT_2OPT_RATIO around the current best configuration since the previous sweep showed these parameters have meaningful impact. |
+| 10 | 1.17763 | parameter sweep | tuned K_NEIGHBORS=12, ILS_TIME_RATIO=0.95, INIT_2OPT_RATIO=0.3, DOUBLE_BRIDGE_PROB=0.1 on top of: Increase K_NEIGHBORS to 15 for better candidate coverage in 2-opt, and sweep ILS_TIME_RATIO and INIT_2OPT_RATIO around the current best configuration since the … |
+| 11 | invalid | edit | Make each ILS iteration cheaper so more kick/re-optimize cycles fit in the budget: have queue-based 2-opt return the summed real edge delta of applied moves, compute the reversal-kick delta in O(1), and reuse a fast C-level copy of the position array (updated … |
+| 12 | 1.1904 | fix-up | The crash comes from `two_opt`'s deadline branch doing a bare `return` (yielding `None`) which is then added to `best_len + kick_delta`; make that path return the accumulated delta and guard the call site so the cheap O(1)-delta acceptance test can never … |
+| 13 | 1.18511 | edit | Increase K_NEIGHBORS to 17, use the grid sizing formula from the best leaderboard entry (CELL_BLOCK_K parameter), increase DOUBLE_BRIDGE_PROB to 0.15, and sweep these four parameters around the top-scoring configuration to find the optimal combination. |
+| 14 | 1.1997 | parameter sweep | tuned K_NEIGHBORS=17, DOUBLE_BRIDGE_PROB=0.08, CELL_BLOCK_K=3, ILS_TIME_RATIO=0.96 on top of: Increase K_NEIGHBORS to 17, use the grid sizing formula from the best leaderboard entry (CELL_BLOCK_K parameter), increase DOUBLE_BRIDGE_PROB to 0.15, and sweep … |
 
 ### The best program
 
@@ -104,311 +104,332 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -10,6 +10,10 @@
+@@ -10,24 +10,308 @@
  import time
  
  # OMEGA-BLOCK-START
-+import math
-+import random
-+import time
++K_NEIGHBORS = 17
++KICK_SEG_MIN = 5
++KICK_SEG_MAX = 19
++DOUBLE_BRIDGE_PROB = 0.08
++ILS_TIME_RATIO = 0.96
++INIT_2OPT_RATIO = 0.3
++OR_OPT_EXTRA = 0.05
++CELL_BLOCK_K = 3.0
 +
  def solve(points, time_limit):
-     """Return a closed tour through all cities as a permutation of range(len(points)).
- 
-@@ -18,16 +22,288 @@
-     makes the program invalid). The tour returns from the last city to the first.
-     Only the Python standard library may be used.
- 
+-    """Return a closed tour through all cities as a permutation of range(len(points)).
+-
+-    points: list of (x, y) float tuples in the unit square; time_limit: CPU seconds
+-    allowed for this call (measured with time.process_time(); more than 1.5 x the limit
+-    makes the program invalid). The tour returns from the last city to the first.
+-    Only the Python standard library may be used.
+-
 -    Current method: plain nearest-neighbour construction starting at city 0.
-+    Current method: Nearest Neighbor construction + 2-opt + Or-opt (VND) with grid-based candidate lists + double-bridge perturbation.
-     """
+-    """
      n = len(points)
-+    if n < 2:
-+        return list(range(n))
-+        
-+    # Tunable parameters
-+    OR_OPT_MAX_SEG_LEN = 8
-+    PERTURB_THRESHOLD = 9
-+    SAFETY_MARGIN = 0.9
-+    CANDIDATE_SIZE = 16
-+        
-+    # Precompute coordinates to avoid repeated tuple unpacking
-+    px = [p[0] for p in points]
-+    py = [p[1] for p in points]
-+    
-+    # Helper for squared distance
-+    def sq_dist(i, j):
-+        dx = px[i] - px[j]
-+        dy = py[i] - py[j]
-+        return dx*dx + dy*dy
-+
-+    # 1. Construct initial tour using Nearest Neighbor (proven superior to Greedy Edge Matching)
-     unvisited = set(range(1, n))
-     tour = [0]
+-    unvisited = set(range(1, n))
+-    tour = [0]
 -    x, y = points[0]
-+    current = 0
-     while unvisited:
+-    while unvisited:
 -        nxt = min(unvisited, key=lambda j: (points[j][0] - x) ** 2 + (points[j][1] - y) ** 2)
 -        unvisited.remove(nxt)
 -        tour.append(nxt)
 -        x, y = points[nxt]
-+        best_nxt = -1
-+        best_d2 = float('inf')
-+        cx, cy = px[current], py[current]
-+        for j in unvisited:
-+            dx = px[j] - cx
-+            dy = py[j] - cy
-+            d2 = dx*dx + dy*dy
-+            if d2 < best_d2:
-+                best_d2 = d2
-+                best_nxt = j
-+        unvisited.remove(best_nxt)
-+        tour.append(best_nxt)
-+        current = best_nxt
-+        
-+    # Precompute candidate lists using a grid for O(N) construction instead of O(N^2)
-+    grid_size = int((math.pi / CANDIDATE_SIZE) ** 0.5) + 1
-+    if grid_size < 1: grid_size = 1
-+    
-+    grid = [[] for _ in range(grid_size * grid_size)]
-+    
-+    # Map points to grid cells
-+    for idx, (x, y) in enumerate(zip(px, py)):
-+        gx = int(x * grid_size)
-+        gy = int(y * grid_size)
-+        if gx >= grid_size: gx = grid_size - 1
-+        if gy >= grid_size: gy = grid_size - 1
-+        grid[gx * grid_size + gy].append(idx)
-+        
-+    candidates = [[] for _ in range(n)]
-+    
+-    return tour
++    if n <= 2:
++        return list(range(n))
++
++    t0 = time.process_time()
++    px = [p[0] for p in points]
++    py = [p[1] for p in points]
++
++    ncells = int(math.sqrt(9.0 * n / (CELL_BLOCK_K * K_NEIGHBORS)))
++    if ncells < 4:
++        ncells = 4
++    cell_size = 1.0 / ncells
++    grid = {}
 +    for i in range(n):
-+        x, y = px[i], py[i]
-+        gx = int(x * grid_size)
-+        gy = int(y * grid_size)
-+        
-+        found = []
-+        r = 0
-+        while len(found) < CANDIDATE_SIZE and r <= grid_size:
-+            for dy in range(-r, r + 1):
-+                for dx in range(-r, r + 1):
-+                    if r == 0 and dx == 0 and dy == 0: continue
-+                    cx, cy = gx + dx, gy + dy
-+                    if 0 <= cx < grid_size and 0 <= cy < grid_size:
-+                        for neighbor in grid[cx * grid_size + cy]:
-+                            if neighbor != i:
-+                                found.append(neighbor)
-+            if len(found) >= CANDIDATE_SIZE * 2:
++        cx = int(px[i] / cell_size)
++        cy = int(py[i] / cell_size)
++        grid.setdefault((cx, cy), []).append(i)
++
++    def get_neighbors(i, k):
++        xi = px[i]
++        yi = py[i]
++        cx = int(xi / cell_size)
++        cy = int(yi / cell_size)
++        cands = []
++        rad = 1
++        while True:
++            for dx in range(-rad, rad + 1):
++                ax = dx if dx >= 0 else -dx
++                for dy in range(-rad, rad + 1):
++                    ay = dy if dy >= 0 else -dy
++                    if rad > 1 and ax != rad and ay != rad:
++                        continue
++                    bucket = grid.get((cx + dx, cy + dy))
++                    if bucket is None:
++                        continue
++                    for j in bucket:
++                        if j != i:
++                            ddx = xi - px[j]
++                            ddy = yi - py[j]
++                            cands.append((ddx * ddx + ddy * ddy, j))
++            if len(cands) >= k or rad >= 5:
 +                break
-+            r += 1
-+            
-+        found_dists = [(sq_dist(i, j), j) for j in found]
-+        found_dists.sort(key=lambda x: x[0])
-+        candidates[i] = [j for _, j in found_dists[:CANDIDATE_SIZE]]
-+        
-+        if len(candidates[i]) < CANDIDATE_SIZE:
-+            missing = CANDIDATE_SIZE - len(candidates[i])
-+            others = [j for j in range(n) if j != i and j not in candidates[i]]
-+            others_dists = [(sq_dist(i, j), j) for j in others]
-+            others_dists.sort(key=lambda x: x[0])
-+            candidates[i].extend([j for _, j in others_dists[:missing]])
++            rad += 1
++        cands.sort()
++        return [j for _, j in cands[:k]]
 +
-+    def tour_length(t):
-+        L = 0.0
-+        for k in range(n - 1):
-+            L += math.sqrt(sq_dist(t[k], t[k+1]))
-+        L += math.sqrt(sq_dist(t[n-1], t[0]))
-+        return L
++    def d2(i, j):
++        dx = px[i] - px[j]
++        dy = py[i] - py[j]
++        return dx * dx + dy * dy
 +
-+    current_length = tour_length(tour)
-+    start_time = time.process_time()
-+    end_time = start_time + SAFETY_MARGIN * time_limit
-+    
-+    # Build position array for O(1) lookup of city index in tour
-+    pos = [0] * n
-+    for idx, city in enumerate(tour):
-+        pos[city] = idx
++    def tour_len(t):
++        s = 0.0
++        m = len(t)
++        for i in range(m):
++            dx = px[t[i]] - px[t[(i + 1) % m]]
++            dy = py[t[i]] - py[t[(i + 1) % m]]
++            s += (dx * dx + dy * dy) ** 0.5
++        return s
 +
-+    # VND State
-+    improved = True
-+    no_improve_count = 0
-+    
-+    while time.process_time() < end_time:
-+        improved = False
-+        
-+        # 2-opt Pass
-+        for i_idx in range(n):
-+            if time.process_time() >= end_time:
-+                return tour
-+            city_i = tour[i_idx]
-+            for city_j in candidates[city_i]:
-+                j_idx = pos[city_j]
-+                if j_idx == i_idx or (j_idx + 1) % n == i_idx or (i_idx + 1) % n == j_idx:
++    K = K_NEIGHBORS
++    nbrs = [get_neighbors(i, K) for i in range(n)]
++
++    # Hilbert curve initial tour
++    def xy2d(n_grid, x, y):
++        d = 0
++        s = n_grid >> 1
++        while s > 0:
++            rx = 1 if (x & s) else 0
++            ry = 1 if (y & s) else 0
++            d += s * s * ((3 * rx) ^ ry)
++            if ry == 0:
++                if rx == 1:
++                    x = s - 1 - x
++                    y = s - 1 - y
++                x, y = y, x
++            s >>= 1
++        return d
++
++    hgrid = 1 << 12
++    indices = []
++    for i in range(n):
++        gx = int(px[i] * (hgrid - 1))
++        gy = int(py[i] * (hgrid - 1))
++        indices.append((xy2d(hgrid, gx, gy), i))
++    indices.sort()
++    tour = [i for _, i in indices]
++
++    # Queue-based 2-opt: process dirty cities, propagate to boundary cities of
++    # any reversed segment. seeds limits the initial dirty set (used after kicks).
++    def two_opt(t, deadline, seeds=None, pos_of=None):
++        m = len(t)
++        if pos_of is None:
++            pos_of = [0] * m
++            for i in range(m):
++                pos_of[t[i]] = i
++
++        pxl = px
++        pyl = py
++        nbrs_l = nbrs
++        inq = bytearray(m)
++        if seeds is None:
++            queue = list(range(m))
++            for c in queue:
++                inq[c] = 1
++        else:
++            queue = []
++            for c in seeds:
++                if not inq[c]:
++                    inq[c] = 1
++                    queue.append(c)
++        head = 0
++        pt = time.process_time
++        total_delta = 0.0
++        sqrt = math.sqrt
++
++        while head < len(queue):
++            if (head & 127) == 0 and pt() > deadline:
++                return total_delta
++            c = queue[head]
++            head += 1
++            inq[c] = 0
++            i = pos_of[c]
++            i1 = i + 1
++            y = t[i1] if i1 < m else t[0]
++            xpx = pxl[c]
++            xpy = pyl[c]
++            ypx = pxl[y]
++            ypy = pyl[y]
++            dx = xpx - ypx
++            dy = xpy - ypy
++            dxy = dx * dx + dy * dy
++            for j in nbrs_l[c]:
++                pj = pos_of[j]
++                if pj == i1:
 +                    continue
-+                
-+                if j_idx < i_idx:
-+                    u, v = j_idx, i_idx
-+                else:
-+                    u, v = i_idx, j_idx
-+                
-+                if v == (u + 1) % n:
-+                    continue
-+
-+                i_next = (u + 1) % n
-+                j_next = (v + 1) % n
-+                
-+                d_old = math.sqrt(sq_dist(tour[u], tour[i_next])) + math.sqrt(sq_dist(tour[v], tour[j_next]))
-+                d_new = math.sqrt(sq_dist(tour[u], tour[v])) + math.sqrt(sq_dist(tour[i_next], tour[j_next]))
-+                
-+                if d_new < d_old - 1e-9:
-+                    tour[u+1 : v+1] = reversed(tour[u+1 : v+1])
-+                    for idx, city in enumerate(tour[u+1:v+1], start=u+1):
-+                        pos[city] = idx
-+                    current_length = current_length - d_old + d_new
-+                    improved = True
++                u = t[pj]
++                j2 = pj + 1
++                v = t[j2] if j2 < m else t[0]
++                upx = pxl[u]
++                upy = pyl[u]
++                vpx = pxl[v]
++                vpy = pyl[v]
++                ex = xpx - upx
++                ey = xpy - upy
++                fx = ypx - vpx
++                fy = ypy - vpy
++                gx = upx - vpx
++                gy = upy - vpy
++                if ex * ex + ey * ey + fx * fx + fy * fy < dxy + gx * gx + gy * gy - 1e-12:
++                    if i < pj:
++                        lo = i1
++                        hi = pj
++                    else:
++                        lo = pj + 1
++                        hi = i
++                    prev = t[lo - 1] if lo > 0 else t[m - 1]
++                    nxt = t[hi + 1] if hi + 1 < m else t[0]
++                    seg = t[lo:hi + 1]
++                    seg.reverse()
++                    t[lo:hi + 1] = seg
++                    for k in range(lo, hi + 1):
++                        pos_of[t[k]] = k
++                    total_delta += (sqrt(ex * ex + ey * ey) + sqrt(fx * fx + fy * fy)
++                                    - sqrt(dxy) - sqrt(gx * gx + gy * gy))
++                    for cc in (prev, nxt, seg[0], seg[-1]):
++                        if not inq[cc]:
++                            inq[cc] = 1
++                            queue.append(cc)
 +                    break
-+            if improved:
-+                break
-+        
-+        if improved:
-+            continue # Restart 2-opt search immediately after improvement
-+            
-+        # Or-opt Pass (VND step) if 2-opt exhausted
-+        # Try moving segments of length 1 to OR_OPT_MAX_SEG_LEN to new positions
-+        for seg_len in range(1, OR_OPT_MAX_SEG_LEN + 1):
-+            if time.process_time() >= end_time:
-+                return tour
-+            
-+            for i_idx in range(n):
-+                if time.process_time() >= end_time:
-+                    return tour
-+                
-+                # Segment to move: [i_idx, i_idx + seg_len)
-+                if i_idx + seg_len >= n:
-+                    continue
-+                    
-+                prev_idx = (i_idx - 1) % n
-+                seg_end_idx = (i_idx + seg_len) % n
-+                seg_last_idx = (i_idx + seg_len - 1) % n
-+                
-+                target_candidates = candidates[tour[seg_last_idx]]
-+                
-+                for target in target_candidates:
-+                    t_idx = pos[target]
-+                    # Target cannot be inside the segment
-+                    if t_idx >= i_idx and t_idx < i_idx + seg_len:
-+                        continue
-+                    # Target cannot be the immediate predecessor (move to same place)
-+                    if t_idx == prev_idx:
-+                        continue
-+                    
-+                    t_next = (t_idx + 1) % n
-+                    
-+                    # Calculate delta
-+                    # Remove: (prev, i), (seg_last, seg_end), (t, t_next)
-+                    d_old = math.sqrt(sq_dist(tour[prev_idx], tour[i_idx])) + \
-+                            math.sqrt(sq_dist(tour[seg_last_idx], tour[seg_end_idx])) + \
-+                            math.sqrt(sq_dist(tour[t_idx], tour[t_next]))
-+                    
-+                    # Add: (prev, seg_end), (seg_last, t), (i, t_next)
-+                    d_new = math.sqrt(sq_dist(tour[prev_idx], tour[seg_end_idx])) + \
-+                            math.sqrt(sq_dist(tour[seg_last_idx], tour[t_idx])) + \
-+                            math.sqrt(sq_dist(tour[i_idx], tour[t_next]))
-+                    
-+                    if d_new < d_old - 1e-9:
-+                        # Perform move
-+                        segment = tour[i_idx : i_idx + seg_len]
-+                        del tour[i_idx : i_idx + seg_len]
-+                        
-+                        # Adjust target index if it was after the deleted segment
-+                        if t_idx > i_idx:
-+                            t_idx -= seg_len
-+                        # Insert after t_idx
-+                        tour.insert(t_idx + 1, segment[0])
-+                        for k in range(1, seg_len):
-+                            tour.insert(t_idx + 1 + k, segment[k])
-+                        
-+                        # Update pos
-+                        for idx, city in enumerate(tour):
-+                            pos[city] = idx
-+                            
-+                        current_length = current_length - d_old + d_new
-+                        improved = True
++
++        return total_delta
++
++    two_opt(tour, t0 + time_limit * INIT_2OPT_RATIO)
++    best = tour[:]
++    best_len = tour_len(tour)
++
++    def or_opt(t, deadline):
++        m = len(t)
++        pos_of = [0] * m
++        for i in range(m):
++            pos_of[t[i]] = i
++        for seg_len in (1, 2, 3):
++            changed = True
++            while changed and time.process_time() < deadline:
++                changed = False
++                for i in range(m):
++                    city = t[i]
++                    for j in nbrs[city]:
++                        if time.process_time() > deadline:
++                            return
++                        pj = pos_of[j]
++                        if abs(pj - i) < seg_len + 2:
++                            continue
++                        a = t[(i - 1) % m]
++                        b = t[i]
++                        e_idx = (i + seg_len - 1) % m
++                        f_idx = (i + seg_len) % m
++                        e = t[e_idx]
++                        f = t[f_idx]
++                        rem_cost = d2(a, b) + d2(e, f) - d2(a, f)
++                        c = t[pj]
++                        dd = t[(pj + 1) % m]
++                        seg = [t[(i + k) % m] for k in range(seg_len)]
++                        for s in (seg, seg[::-1]):
++                            ins_cost = d2(c, s[0]) + d2(s[-1], dd) - d2(c, dd)
++                            if ins_cost < rem_cost - 1e-12:
++                                new_t = [t[k] for k in range(m) if k not in set((i + q) % m for q in range(seg_len))]
++                                ins_pos = None
++                                for k in range(len(new_t)):
++                                    if new_t[k] == c:
++                                        ins_pos = k + 1
++                                        break
++                                if ins_pos is None:
++                                    ins_pos = 0
++                                for k, city_c in enumerate(s):
++                                    new_t.insert(ins_pos + k, city_c)
++                                t[:] = new_t
++                                for k in range(m):
++                                    pos_of[t[k]] = k
++                                changed = True
++                                break
++                        if changed:
++                            break
++                    if changed:
 +                        break
-+                if improved:
-+                    break
-+            if improved:
-+                break
-+        
-+        if not improved:
-+            no_improve_count += 1
-+            if no_improve_count >= PERTURB_THRESHOLD:
-+                # Double-bridge perturbation (4-change) - more effective than random 2-opt
-+                r1 = random.randint(0, n-1)
-+                r2 = random.randint(0, n-1)
-+                r3 = random.randint(0, n-1)
-+                r4 = random.randint(0, n-1)
-+                
-+                # Sort indices
-+                indices = sorted([r1, r2, r3, r4])
-+                r1, r2, r3, r4 = indices[0], indices[1], indices[2], indices[3]
-+                
-+                # Ensure segments are non-overlapping
-+                if r2 > r1 + 1 and r3 > r2 + 1 and r4 > r3 + 1:
-+                    # Double-bridge: remove edges (r1,r1+1), (r2,r2+1), (r3,r3+1), (r4,r4+1)
-+                    # Add edges (r1,r2), (r1+1,r3), (r2+1,r4), (r3+1,r4+1)
-+                    # This creates a 4-change that preserves connectivity
-+                    # Actually simpler: just reverse two non-overlapping segments
-+                    # Double bridge: a-b, c-d, e-f, g-h where b=c, d=e, f=g
-+                    # Remove: (a,b), (c,d), (e,f), (g,h)
-+                    # Add: (a,c), (b,d), (e,g), (f,h)
-+                    # For implementation: reverse segment [r1+1:r2+1] and [r3+1:r4+1]
-+                    # Then swap them
-+                    seg1_start, seg1_end = r1 + 1, r2
-+                    seg2_start, seg2_end = r3 + 1, r4
-+                    
-+                    if seg1_end > seg1_start and seg2_end > seg2_start:
-+                        # Extract segments
-+                        seg1 = tour[seg1_start:seg1_end+1]
-+                        seg2 = tour[seg2_start:seg2_end+1]
-+                        
-+                        # Remove segments
-+                        del tour[seg2_start:seg2_end+1]
-+                        del tour[seg1_start:seg1_end+1]
-+                        
-+                        # Insert in swapped positions
-+                        # seg1 goes to where seg2 was
-+                        tour.insert(seg2_start, seg1[0])
-+                        for k in range(1, len(seg1)):
-+                            tour.insert(seg2_start + k, seg1[k])
-+                        
-+                        # seg2 goes to where seg1 was (adjusted for insertion)
-+                        adjusted_seg1_start = seg2_start + len(seg1)
-+                        tour.insert(adjusted_seg1_start, seg2[0])
-+                        for k in range(1, len(seg2)):
-+                            tour.insert(adjusted_seg1_start + k, seg2[k])
-+                        
-+                        # Update pos
-+                        for idx, city in enumerate(tour):
-+                            pos[city] = idx
-+                        
-+                        current_length = tour_length(tour)
-+                        no_improve_count = 0
-+                else:
-+                    # Fallback: random 2-opt if no valid double-bridge
-+                    r1 = random.randint(0, n-1)
-+                    r2 = random.randint(0, n-1)
-+                    if r2 < r1:
-+                        r1, r2 = r2, r1
-+                    if r2 > r1 + 1:
-+                        tour[r1+1:r2+1] = reversed(tour[r1+1:r2+1])
-+                        for idx, city in enumerate(tour):
-+                            pos[city] = idx
-+                        current_length = tour_length(tour)
-+                        no_improve_count = 0
-+                no_improve_count = 0
 +
-     return tour
++    or_opt(tour, t0 + time_limit * (INIT_2OPT_RATIO + OR_OPT_EXTRA))
++    tl = tour_len(tour)
++    if tl < best_len:
++        best_len = tl
++        best = tour[:]
++
++    deadline = t0 + time_limit * ILS_TIME_RATIO
++    rng = random.Random(42)
++    sqrt = math.sqrt
++    pxl = px
++    pyl = py
++
++    # Position array valid for the current best tour; copied per iteration.
++    pos_of_best = [0] * n
++    for i in range(n):
++        pos_of_best[tour[i]] = i
++
++    if n >= 8:
++        while time.process_time() < deadline:
++            tour[:] = best
++            pos_of = pos_of_best[:]
++            if rng.random() < DOUBLE_BRIDGE_PROB and n >= 8:
++                # Double-bridge: split tour into 4 segments, rearrange as B D A C
++                cuts = sorted(rng.sample(range(1, n), 3))
++                c1, c2, c3 = cuts
++                new_tour = tour[c1:c2] + tour[c3:] + tour[:c1] + tour[c2:c3]
++                tour[:] = new_tour
++                pos_of = [0] * n
++                for i in range(n):
++                    pos_of[tour[i]] = i
++                # Seed 2-opt with boundary cities of the double-bridge
++                seeds = set()
++                for s in (0, c1, c2, c3):
++                    seeds.add(tour[s])
++                    seeds.add(tour[(s - 1) % n])
++                two_opt(tour, deadline, tuple(seeds), pos_of)
++                tl = tour_len(tour)
++            else:
++                seg_len = rng.randint(KICK_SEG_MIN, min(KICK_SEG_MAX, n - 2))
++                start = rng.randrange(n - seg_len)
++                seg = tour[start:start + seg_len]
++                seg.reverse()
++                tour[start:start + seg_len] = seg
++                for k in range(seg_len):
++                    pos_of[tour[start + k]] = start + k
++                prev = tour[start - 1] if start > 0 else tour[n - 1]
++                nxt = tour[start + seg_len] if start + seg_len < n else tour[0]
++                a = tour[start]
++                b = tour[start + seg_len - 1]
++                d1x = pxl[prev] - pxl[a]
++                d1y = pyl[prev] - pyl[a]
++                d2x = pxl[b] - pxl[nxt]
++                d2y = pyl[b] - pyl[nxt]
++                o1x = pxl[prev] - pxl[b]
++                o1y = pyl[prev] - pyl[b]
++                o2x = pxl[a] - pxl[nxt]
++                o2y = pyl[a] - pyl[nxt]
++                kick_delta = (sqrt(d1x * d1x + d1y * d1y) + sqrt(d2x * d2x + d2y * d2y)
++                              - sqrt(o1x * o1x + o1y * o1y) - sqrt(o2x * o2x + o2y * o2y))
++                delta = two_opt(tour, deadline, (prev, nxt, a, b), pos_of)
++                tl = best_len + kick_delta + (delta if delta is not None else 0.0)
++            if tl < best_len - 1e-10:
++                best_len = tour_len(tour)
++                best = tour[:]
++                pos_of_best = pos_of
++
++    return best
  # OMEGA-BLOCK-END
 ```
 
@@ -418,6 +439,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1.1997 | ×1.20 | 105 | 19 |
 | qwen3.5:122b | 81.4 GB | 1.19596 | ×1.20 | 101 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1.17696 | ×1.18 | 76 | 8 |
 | gpt-oss:120b | 65.4 GB | 1.17391 | ×1.17 | 94 | 10 |

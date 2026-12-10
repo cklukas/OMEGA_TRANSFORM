@@ -1,0 +1,218 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "flint-1.1:40b-a2b",
+ "variant": "no-think",
+ "model_size_gb": 24.2,
+ "model_params": "39.8B",
+ "started": "2026-12-09T21:18:52",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 362.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.65771,
+ "best_score": 39.6801,
+ "improvement": 23.93669580324665,
+ "llm_calls": 80,
+ "mean_llm_seconds": 266.0,
+ "attempts": 80,
+ "ok": 17,
+ "statuses": {
+  "ok": 17,
+  "llm_error": 40,
+  "duplicate": 7,
+  "compile_error": 8,
+  "edit_error": 8
+ },
+ "sweeps": 9,
+ "sweep_variants": 120,
+ "improvements": 6,
+ "minutes_to_best": 323.26,
+ "answers_to_best": 75,
+ "fix_retries": 6,
+ "best_idea": "Adopt the proven cache-blocked loop order (ib -> kb -> k -> i -> j) with block sizes exposed for sweeping, which reuses B rows across the i's of a block and keeps C rows streaming contiguously.",
+ "progress": [
+  [
+   0.0,
+   1.65771,
+   0
+  ],
+  [
+   1.25,
+   24.7679,
+   1
+  ],
+  [
+   128.44,
+   28.0502,
+   27
+  ],
+  [
+   150.9,
+   30.5763,
+   35
+  ],
+  [
+   196.29,
+   36.6012,
+   53
+  ],
+  [
+   205.9,
+   36.9643,
+   56
+  ],
+  [
+   323.26,
+   39.6801,
+   75
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.65771,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.25,
+   "score": 24.7679,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Change the loop order to i-k-j (so the inner j loop streams contiguous rows of B and C), zero C first, and use restrict pointers so the compiler can vectorize the j loop with NEON."
+  },
+  {
+   "minutes": 93.4,
+   "score": null,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "best/diff/refine",
+   "status": "compile_error",
+   "idea": "add restrict qualifiers to the row pointers (lets the compiler vectorize the j loop) and unroll the j loop by 4 with a tail loop, so the inner loop forms 4-wide NEON FMA ops."
+  },
+  {
+   "minutes": 128.44,
+   "score": 28.0502,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Replace the unsupported `restrict` keyword with the portable `__restrict` and collapse the manual 4-wide unroll into a single j loop so the compiler can vectorize the inner loop, matching the fastest known i-k-j configuration."
+  },
+  {
+   "minutes": 323.26,
+   "score": 39.6801,
+   "model": "flint-1.1:40b-a2b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Adopt the proven cache-blocked loop order (ib -> kb -> k -> i -> j) with block sizes exposed for sweeping, which reuses B rows across the i's of a block and keeps C rows streaming contiguously."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,28 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    const size_t nn = (size_t)n * n;\n+    std::fill(C, C + nn, 0.0f);\n+    constexpr int IB = 4;\n+    constexpr int KB = 4;\n+    for (int ib = 0; ib < n; ib += IB) {\n+        int i_end = ib + IB;\n+        if (i_end > n) i_end = n;\n+        for (int kb = 0; kb < n; kb += KB) {\n+            int k_end = kb + KB;\n+            if (k_end > n) k_end = n;\n+            for (int k = kb; k < k_end; ++k) {\n+                const float* __restrict Bk = B + (size_t)k * n;\n+                for (int i = ib; i < i_end; ++i) {\n+                    const float* __restrict Ai = A + (size_t)i * n;\n+                    float a = Ai[k];\n+                    float* __restrict Ci = C + (size_t)i * n;\n+                    for (int j = 0; j < n; ++j) {\n+                        Ci[j] += a * Bk[j];\n+                    }\n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 24.7,
+ "model_gpu_memory_gb": 17.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 208.1,
+ "p90_call_seconds": 710.8,
+ "prompt_tokens_per_s": 344.8,
+ "gen_tokens_per_s": 29.6,
+ "mean_prompt_tokens": 3318,
+ "mean_gen_tokens": 4832,
+ "stopped_calls": 20,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 289946,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 46.63,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 93.4,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 128.44,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 183.81,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 196.29,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 290.45,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 323.26,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

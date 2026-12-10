@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-11 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -19,35 +19,37 @@
 | qwen3.5:latest | 6.6 GB | **369.4945** | ×16.14 | 160 | 21% | 152 | 326k | answer budget |
 | llama4:scout | 67.4 GB | **360.2140** | ×11.65 | 49 | 31% | 23 | 44k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **297.2823** | ×12.83 | 146 | 27% | 139 | 223k | answer budget |
+| flint-1.1:40b-a2b | 24.2 GB | **261.1430** | ×10.97 | 55 | 40% | 52 | 486k | time cap (not comparable) |
 | qwen2.5-coder:7b | 4.7 GB | **223.5132** | ×9.48 | 55 | 25% | 29 | 31k | no progress |
 | granite4.2:30b | 17.7 GB | **212.9291** | ×13.16 | 107 | 68% | 95 | 238k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **192.5707** | ×8.64 | 106 | 58% | 76 | 438k | answer budget |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **172.1294** | ×10.57 | 59 | 49% | 29 | 454k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **22.3512** | ×1.00 | 28 | 0% | - | 42k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: best score"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "llm-jp-4-8b-omega"]
     y-axis "score" 0 --> 1070
-    bar [972.9, 863.8, 707.3, 382.5, 369.5, 360.2, 297.3, 223.5, 212.9, 192.6, 22.35]
+    bar [972.9, 863.8, 707.3, 382.5, 369.5, 360.2, 297.3, 261.1, 223.5, 212.9, 192.6, 172.1, 22.35]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 468
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "llm-jp-4-8b-omega"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "llm-jp-4-8b-omega"]
     y-axis "% of answers" 0 --> 86.79
-    bar [68.07, 78.9, 70.71, 53.33, 21.25, 30.61, 27.4, 25.45, 68.22, 57.55, 0]
+    bar [68.07, 78.9, 70.71, 53.33, 21.25, 30.61, 27.4, 40, 25.45, 68.22, 57.55, 49.15, 0]
 ```
 
 ## Best score as the requests went by
@@ -63,9 +65,11 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 165.4206 | 184.7745 | 186.4281 | 251.3949 |
 | llama4:scout | 360.2140 | 360.2140 | 360.2140 | 360.2140 |
 | richardyoung/frognano-4b-2609:latest | 23.1687 | 30.5758 | 160.1844 | 251.3695 |
+| flint-1.1:40b-a2b | 252.5105 | 253.1152 | 261.1430 | 261.1430 |
 | qwen2.5-coder:7b | 218.7801 | 223.5132 | 223.5132 | 223.5132 |
 | granite4.2:30b | 93.6997 | 150.2885 | 166.0553 | 212.9291 |
 | gemma4:26b-a4b-it-qat | 165.1406 | 184.5476 | 186.8523 | 192.5707 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 170.2408 | 172.1294 | 172.1294 | 172.1294 |
 | llm-jp-4-8b-omega:q4_k_m | 22.3512 | 22.3512 | 22.3512 | 22.3512 |
 
 ## What the answers did
@@ -79,9 +83,11 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 64 | 1 | 17 | 32 | 12 | 34 | 0 | 0 |
 | llama4:scout | 22 | 0 | 12 | 0 | 0 | 15 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 36 | 3 | 11 | 39 | 17 | 40 | 0 | 0 |
+| flint-1.1:40b-a2b | 0 | 4 | 10 | 2 | 17 | 22 | 0 | 0 |
 | qwen2.5-coder:7b | 13 | 7 | 2 | 13 | 1 | 14 | 5 | 0 |
 | granite4.2:30b | 6 | 11 | 3 | 4 | 10 | 73 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 4 | 0 | 25 | 5 | 11 | 61 | 0 | 0 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 18 | 4 | 1 | 29 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 15 | 0 | 10 | 2 | 1 | 0 | 0 | 0 |
 
 ## Best idea per model
@@ -93,7 +99,9 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:latest**: Replace the scalar histogram accumulation loop with a manually unrolled NEON-lite version processing 4 elements at a time using bitwise masking to reduce loop overhead while …
 - **llama4:scout**: Expose `RADIX_BITS` for sweeping to find the optimal value for radix sort performance.
 - **richardyoung/frognano-4b-2609:latest**: Add all-equal, reverse-sorted, and insertion sort for n<64 optimizations that leaderboard #1 has but current #be3025 lacks, which should dramatically improve the duplicate-heavy …
+- **flint-1.1:40b-a2b**: tuned SMALL_N=64, DIGIT_BITS=8 on top of: Replace the fixed 4-pass 8-bit LSD radix (4 scatter passes) with an LSD radix using 11-bit digits (3 passes), and drop the sorted/reverse …
 - **qwen2.5-coder:7b**: Tune the radix sort bit width for better performance on the specific hardware. Radix sort performance can be highly dependent on the number of bits processed per pass.
 - **granite4.2:30b**: Add a fast path for arrays with a small value range (max‑min ≤ 4096) using counting sort, which avoids multiple radix passes and is extremely fast for duplicate‑heavy …
 - **gemma4:26b-a4b-it-qat**: Implement a 3-pass LSD radix sort (11, 11, 10 bits) with an early-exit check for identical elements to reduce memory sweeps and handle duplicate-heavy distributions much faster.
+- **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned RADIX_BITS=8, INSERTION_THRESHOLD=4096 on top of: Switch to a 4-pass 8-bit LSD radix sort with 256-bucket histograms (better cache utilization, smaller prefix sum) while …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program

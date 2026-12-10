@@ -207,6 +207,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.02572 | ×5.37 | 25 | 7 |
 | qwen3.5:122b | 81.4 GB | 0.02359 | ×4.92 | 50 | 9 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.02101 | ×4.39 | 9 | 3 |
+| flint-1.1:40b-a2b | 24.2 GB | 0.01969 | ×4.11 | 58 | 8 |
 | devstral-2:123b | 74.9 GB | 0.01781 | ×3.72 | 17 | 1 |
 | gpt-oss:120b | 65.4 GB | 0.01331 | ×2.78 | 53 | 4 |
 | llama4:scout | 67.4 GB | 0.01331 | ×2.78 | 4 | 1 |
