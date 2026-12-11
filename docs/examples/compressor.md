@@ -491,6 +491,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 |---|--:|--:|--:|--:|--:|--:|
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 36.2192 | ×3.21 | 104 | 11 |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | 36.0311 | ×3.19 | 39 | 7 |
+| gemma4:31b | 20.4 GB | 1 | 35.4131 | ×3.14 | 117 | 9 |
 | gpt-oss:20b | 13.8 GB | 1 | 29.0228 | ×2.57 | 110 | 8 |
 | devstral-2:123b | 74.9 GB | 2 | 28.5578 ± 2.40905 | ×2.53 ± 0.21 | 62 | 5 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 28.0153 | ×2.48 | 38 | 3 |
@@ -500,7 +501,14 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | granite4.2:30b | 17.7 GB | 1 | 26.8544 | ×2.38 | 52 | 4 |
 | qwen3-coder-next:latest | 51.7 GB | 1 | 26.8544 | ×2.38 | 26 | 2 |
 | qwen3.5:latest | 6.6 GB | 1 | 26.8544 | ×2.38 | 49 | 4 |
+| gemma4:e2b | 4.6 GB | 1 | 26.8544 | ×2.38 | 29 | 2 |
+| devstral-small-2:24b | 15.2 GB | 1 | 21.7995 | ×1.93 | 76 | 5 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 21.4903 | ×1.90 | 33 | 3 |
 | qwen3.5:122b | 81.4 GB | 1 | 19.7124 | ×1.75 | 10 | 1 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 19.7124 | ×1.75 | 11 | 2 |
+| glm-4.7-flash:latest | 19.0 GB | 1 | 19.6626 | ×1.74 | 24 | 1 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 19.6617 | ×1.74 | 20 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 17.6320 | ×1.56 | 19 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 17.6320 | ×1.56 | 18 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 11.2861 | ×1.00 | - | 0 |
+| qwen3-coder:30b | 18.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |

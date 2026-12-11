@@ -1,0 +1,188 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "glm-4.7-flash:latest",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "29.9B",
+ "started": "2026-12-11T03:02:57",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 88.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 19.662606307583275,
+ "improvement": 1.7422041105598864,
+ "llm_calls": 58,
+ "mean_llm_seconds": 91.2,
+ "attempts": 58,
+ "ok": 14,
+ "statuses": {
+  "invalid": 29,
+  "edit_error": 14,
+  "ok": 14,
+  "duplicate": 1
+ },
+ "sweeps": 3,
+ "sweep_variants": 36,
+ "improvements": 1,
+ "minutes_to_best": 28.7,
+ "answers_to_best": 24,
+ "fix_retries": 21,
+ "best_idea": "Implement a columnar parser that extracts log fields, delta-encodes timestamps, indexes distinct strings, and compresses each column separately with LZMA, falling back to raw LZMA for non-log data. Th",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   28.7,
+   19.662606307583275,
+   24
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 28.7,
+   "score": 19.662606307583275,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a columnar parser that extracts log fields, delta-encodes timestamps, indexes distinct strings, and compresses each column separately with LZMA, falling back to raw LZMA for non-log data. This leverages the high locality of web logs (repeating IPs, paths, timestamps) to drastically reduce redundancy, surpassing generic compression."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,153 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import struct\n+\n+LZMA_PRESET = 9\n+LZMA_DICT = 64 * 1024\n+\n+def seconds_to_str(s: int) -> bytes:\n+    \"\"\"Convert seconds since 2000-01-01 to Apache timestamp format.\"\"\"\n+    total_days = int(s // 86400)\n+    seconds_in_day = int(s % 86400)\n+    year = 2000\n+    while total_days > 365:\n+        is_leap = (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)\n+        total_days -= 366 if is_leap else 365\n+        year += 1\n+    month_days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n+    month = 0\n+    while total_days > month_days[month]:\n+        total_days -= month_days[month]\n+        month += 1\n+    day = total_days + 1\n+    hh, mm, ss = divmod(seconds_in_day, 3600)\n+    mm, ss = divmod(mm, 60)\n+    mon_map = {1: b\"Jan\", 2: b\"Feb\", 3: b\"Mar\", 4: b\"Apr\", 5: b\"May\", 6: b\"Jun\",\n+               7: b\"Jul\", 8: b\"Aug\", 9: b\"Sep\", 10: b\"Oct\", 11: b\"Nov\", 12: b\"Dec\"}\n+    return f\"{day:02d}/{mon_map[month]}:{year:04d}:{hh:02d}:{mm:02d} +0000\"\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n+    \"\"\"Compress arbitrary bytes losslessly. Field-aware for logs, generic for others.\"\"\"\n+    if not data:\n+        return lzma.compress(data)\n+    try:\n+        lines = data.split(b'\\n')\n+        if len(lines) < 2:\n+            return lzma.compress(data)\n+        \n+        cols = {k: [] for k in ['ts', 'ip', 'method', 'path', 'status', 'size', 'referrer', 'ua']}\n+        month_map = {b'Jan':1, b'Feb':2, b'Mar':3, b'Apr':4, b'May':5, b'Jun':6,\n+                     b'Jul':7, b'Aug':8, b'Sep':9, b'Oct':10, b'Nov':11, b'Dec':12}\n+        \n+        prev_ts = 0\n+        for line in lines:\n+            if not line.strip(): continue\n+            parts = line.split(b'\"')\n+            if len(parts) < 5: continue\n+            \n+            # IP\n+            cols['ip'].append(parts[0].split()[0])\n+            \n+            # Method Path HTTP\n+            p1 = parts[1].split()\n+            if len(p1) >= 3:\n+                cols['method'].append(p1[0])\n+                cols['path'].append(p1[1])\n+            else:\n+                cols['method'].append(b\"\"); cols['path'].append(b\"\")\n+                \n+            # Status Size\n+            p2 = parts[2].split()\n+            if len(p2) >= 2:\n+                try:\n+                    cols['status'].append(int(p2[0])); cols['size'].append(int(p2[1]))\n+                except: cols['status'].append(0); cols['size'].append(0)\n+            else: cols['status'].append(0); cols['size'].append(0)\n+            \n+            # Ref UA\n+            cols['referrer'].append(parts[3]); cols['ua'].append(parts[4])\n+            \n+            # Timestamp\n+            ts_content = parts[0].split(b'[')[1].split(b']')[0]\n+            d, m_str, y = ts_content[:10].split(b'/')\n+            t = ts_content[11:19].split(b':')\n+            mon = month_map.get(m_str, 1)\n+            dd, mm, ss = int(d), mon, int(t[0])\n+            hh, mm, ss = int(t[1]), int(t[2]), int(t[3])\n+            yyyy = int(y)\n+            total_days = (yyyy - 2000) * 365\n+            for i in range(1, mon):\n+                total_days += 31 if i in [1,3,5,7,8,10,12] else 30 if i in [4,6,9,11] else 29\n+            total_days += dd\n+            seconds = total_days * 86400 + hh*3600 + mm*60 + ss\n+            \n+            if prev_ts == 0:\n+                prev_ts = seconds\n+                cols['ts'].append(seconds)\n+            else:\n+                cols['ts'].append(seconds - prev_ts)\n+                prev_ts = seconds\n \n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n-\n+        # Header: N_lines, First_ts\n+        header = struct.pack('>I', len(cols['ts']))\n+        header += struct.pack('>I', cols['ts'][0])\n+        \n+        col_names = ['ip', 'method', 'path', 'status', 'size', 'referrer', 'ua', 'ts']\n+        \n+        for name in col_names:\n+            lst = cols[name]\n+            if name in ['status', 'size', 'ts']:\n+                raw = struct.pack('>' + 'I'*len(lst), *lst)\n+            else:\n+                raw = b''.join([v.ljust(32)[:32] for v in lst])\n+            comp = lzma.compress(raw, preset=LZMA_PRESET, dict_size=LZMA_DICT)\n+            header += struct.pack('>I', len(comp)) + comp\n+            \n+        return header\n+    except Exception:\n+        return lzma.compress(data)\n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    \"\"\"Invert compress().\"\"\"\n+    if not blob:\n+        return b\"\"\n+    try:\n+        pos = 0\n+        n_lines = struct.unpack('>I', blob[pos:pos+4])[0]\n+        pos += 4\n+        first_ts = struct.unpack('>I', blob[pos:pos+4])[0]\n+        pos += 4\n+        \n+        cols = {k: [] for k in ['ip', 'method', 'path', 'status', 'size', 'referrer', 'ua', 'ts']}\n+        cols['ts'].append(first_ts)\n+        \n+        col_names = ['ip', 'method', 'path', 'status', 'size', 'referrer', 'ua', 'ts']\n+        \n+        for name in col_names:\n+            l = struct.unpack('>I', blob[pos:pos+4])[0]\n+            pos += 4\n+            raw = lzma.decompress(blob[pos:pos+l])\n+            pos += l\n+            \n+            if name in ['status', 'size', 'ts']:\n+                fmt = '>' + 'I' * n_lines\n+                vals = struct.unpack(fmt, raw)\n+                for v in vals: cols[name].append(v)\n+            else:\n+                # Reconstruct strings from fixed width 32\n+                vals = [raw[i:i+32].rstrip(b' ').rstrip(b'\\x00') for i in range(0, len(raw), 32)]\n+                cols[name] = vals\n+        \n+        lines = []\n+        for i in range(n_lines):\n+            ts_str = seconds_to_str(cols['ts'][i])\n+            line = f\"{cols['ip'][i]} - - [{ts_str}] \\\"{cols['method'][i]} {cols['path'][i]} HTTP/1.1\\\" {cols['status'][i]} {cols['size'][i]} \\\"{cols['referrer'][i]}\\\" \\\"{cols['ua'][i]}\\\"\"\n+            lines.append(line.encode('utf-8'))\n+        return b'\\n'.join(lines)\n+    except Exception:\n+        return lzma.decompress(blob)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 22576,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.2,
+ "model_gpu_memory_gb": 21.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 58.0,
+ "p90_call_seconds": 228.8,
+ "prompt_tokens_per_s": 2950.4,
+ "gen_tokens_per_s": 49.3,
+ "mean_prompt_tokens": 5347,
+ "mean_gen_tokens": 4400,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 255229,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 5.39,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 18.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 28.7,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 40.74,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 55.34,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 68.66,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

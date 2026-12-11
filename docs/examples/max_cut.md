@@ -61,9 +61,9 @@ def cut(n, edges):
 
 ## Benchmark results
 
-The best result so far comes from **flint-1.1:40b-a2b**, run locally with Ollama on 2026-12-10: a score of **0.76745** (×1.50 the starting program's 0.51218), reached after 29 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gemma4:31b**, run locally with Ollama on 2026-12-11: a score of **0.76768** (×1.50 the starting program's 0.51218), reached after 9 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by flint-1.1:40b-a2b produces (right), drawn for the instance `g100`:
+What the starting program produces (left) and what the best program by gemma4:31b produces (right), drawn for the instance `g100`:
 
 ![max_cut: the starting program's solution and the best one](../assets/examples/max_cut.svg)
 
@@ -74,8 +74,8 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.51218 | start | initial program |
-| 1 | 0.76699 | edit | Replace the index-alternating construction with a tabu search that flips the node with the best gain (even if negative) while maintaining incremental gain updates and tabu tenure, using aspiration to accept improving flips. |
-| 2 | 0.76745 | edit | Replace the random initial side assignment with a greedy node-by-node placement (highest degree first, each node joins the side that cuts more weight to the already placed nodes), so the tabu search starts from a much better cut and the best-found tracking … |
+| 1 | 0.73495 | rewrite | Implement greedy construction followed by a one-flip local search with incremental gain updates to maximize the cut weight. |
+| 2 | 0.76768 | edit | Implement a Tabu Search wrapper around the local search to escape local optima by flipping the best available node even if the gain is negative. |
 
 ### The best program
 
@@ -84,12 +84,48 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -11,15 +11,72 @@
+@@ -10,16 +10,80 @@
+ import time
  
  # OMEGA-BLOCK-START
++TABU_TENURE = 0.15
  def cut(n, edges):
 -    """Return a list of n values, side[i] in {0, 1} for node i.
--
++    """Return a list of n values, side[i] in {0, 1} for node i."""
++    start_time = time.process_time()
++    
++    adj = [[] for _ in range(n)]
++    for u, v, w in edges:
++        adj[u].append((v, w))
++        adj[v].append((u, w))
++    
++    # Greedy construction: place each node on the side that maximizes the cut
++    sides = [-1] * n
++    for i in range(n):
++        w0, w1 = 0, 0
++        for neighbor, weight in adj[i]:
++            if sides[neighbor] == 0:
++                w1 += weight
++            elif sides[neighbor] == 1:
++                w0 += weight
++        sides[i] = 1 if w1 > w0 else 0
++        
++    # Local search: flip nodes that increase cut weight
++    # Gain for node i: weight to its own side - weight to other side
++    # If gain > 0, flipping i increases the total cut weight.
++    gains = [0] * n
++    for u, v, w in edges:
++        if sides[u] == sides[v]:
++            gains[u] += w
++            gains[v] += w
++        else:
++            gains[u] -= w
++            gains[v] -= w
++            
++    current_weight = 0
++    for u, v, w in edges:
++        if sides[u] != sides[v]: current_weight += w
+ 
 -    n: number of nodes (0..n-1); edges: list of (u, v, w) with 0 <= u < v < n, no
 -    duplicate pairs, integer weight 1 <= w <= 10. The cut weight is the sum of w over
 -    edges whose endpoints are on different sides; larger is better. The call has a CPU
@@ -99,74 +135,45 @@ What changed compared with the starting program:
 -    Current method: alternate the sides by node index (ignores the edges entirely).
 -    """
 -    return [i % 2 for i in range(n)]
-+    start = time.process_time()
-+    deadline = start + 1.8
-+    adj = [[] for _ in range(n)]
-+    for u,v,w in edges:
-+        adj[u].append((v,w))
-+        adj[v].append((u,w))
-+    side = [-1]*n
-+    order = sorted(range(n), key=lambda i: -len(adj[i]))
-+    for v in order:
-+        g0 = 0
-+        g1 = 0
-+        for u,w in adj[v]:
-+            if side[u] == 1:
-+                g0 += w
-+            elif side[u] == 0:
-+                g1 += w
-+        side[v] = 0 if g0 >= g1 else 1
-+    cut = 0
-+    for u,v,w in edges:
-+        if side[u] != side[v]:
-+            cut += w
-+    gain = [0]*n
-+    for i in range(n):
-+        si = side[i]
-+        for j,w in adj[i]:
-+            if side[j] == si:
-+                gain[i] += w
-+            else:
-+                gain[i] -= w
-+    tabu = [-1]*n
-+    tenure = random.randint(max(1,n//10), max(2,n//5))
-+    best_side = side[:]
-+    best_cut = cut
-+    step = 0
-+    while time.process_time() < deadline:
-+        best_gain = -10**9
++    best_sides = list(sides)
++    best_weight = current_weight
++    
++    tabu = [0] * n
++    iter_count = 0
++    tenure = int(n * TABU_TENURE)
++    
++    while time.process_time() - start_time < 1.8:
++        iter_count += 1
 +        best_node = -1
-+        best_gain_any = -10**9
-+        any_node = -1
++        max_gain = -float('inf')
++        
 +        for i in range(n):
-+            g = gain[i]
-+            if g > best_gain_any:
-+                best_gain_any = g
-+                any_node = i
-+            if tabu[i] <= step:
-+                if g > best_gain:
-+                    best_gain = g
++            # Aspiration: move is allowed if it beats the global best
++            if tabu[i] <= iter_count or (current_weight + gains[i] > best_weight):
++                if gains[i] > max_gain:
++                    max_gain = gains[i]
 +                    best_node = i
-+        if cut + best_gain_any > best_cut:
-+            i = any_node
-+        else:
-+            i = best_node if best_node != -1 else any_node
-+        gi = gain[i]
-+        cut += gi
-+        old = side[i]
-+        for j,w in adj[i]:
-+            if side[j] == old:
-+                gain[j] -= 2*w
++        
++        if best_node == -1: break
++        
++        # Flip best_node
++        old_side = sides[best_node]
++        sides[best_node] = 1 - old_side
++        tabu[best_node] = iter_count + tenure
++        current_weight += gains[best_node]
++        
++        for neighbor, weight in adj[best_node]:
++            if sides[neighbor] == old_side:
++                gains[neighbor] -= 2 * weight
 +            else:
-+                gain[j] += 2*w
-+        gain[i] = -gi
-+        side[i] ^= 1
-+        tabu[i] = step + tenure
-+        step += 1
-+        if cut > best_cut:
-+            best_cut = cut
-+            best_side = side[:]
-+    return best_side
++                gains[neighbor] += 2 * weight
++        gains[best_node] = -gains[best_node]
++        
++        if current_weight > best_weight:
++            best_weight = current_weight
++            best_sides = list(sides)
++            
++    return best_sides
  # OMEGA-BLOCK-END
 ```
 
@@ -176,6 +183,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gemma4:31b | 20.4 GB | 0.76768 | ×1.50 | 9 | 2 |
 | gpt-oss:120b | 65.4 GB | 0.76745 | ×1.50 | 96 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.76745 | ×1.50 | 99 | 8 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.76745 | ×1.50 | 29 | 3 |
@@ -185,7 +193,13 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 | llama4:scout | 67.4 GB | 0.76505 | ×1.49 | 91 | 9 |
 | qwen3.5:122b | 81.4 GB | 0.76204 | ×1.49 | 32 | 8 |
 | qwen2.5-coder:7b | 4.7 GB | 0.75462 | ×1.47 | 111 | 14 |
+| devstral-small-2:24b | 15.2 GB | 0.75327 | ×1.47 | 46 | 10 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 0.75193 | ×1.47 | 7 | 1 |
 | qwen3.5:latest | 6.6 GB | 0.74944 | ×1.46 | 45 | 6 |
 | qwen3-coder-next:latest | 51.7 GB | 0.74643 | ×1.46 | 42 | 7 |
 | granite4.2:30b | 17.7 GB | 0.74265 | ×1.45 | 30 | 4 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 0.73506 | ×1.44 | 55 | 4 |
+| gemma4:e2b | 4.6 GB | 0.73495 | ×1.43 | 10 | 2 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 0.62595 | ×1.22 | 72 | 5 |
+| qwen3-coder:30b | 18.6 GB | 0.61463 | ×1.20 | 9 | 1 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 0.51218 | ×1.00 | - | 0 |

@@ -1,0 +1,260 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "gemma4:31b",
+ "variant": "no-think",
+ "model_size_gb": 20.4,
+ "model_params": "30.7B",
+ "started": "2026-12-11T04:31:42",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 31.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.546593,
+ "best_score": 1012.43,
+ "improvement": 1852.2557003108345,
+ "llm_calls": 112,
+ "mean_llm_seconds": 9.6,
+ "attempts": 112,
+ "ok": 79,
+ "statuses": {
+  "compile_error": 21,
+  "ok": 79,
+  "llm_error": 3,
+  "duplicate": 9
+ },
+ "sweeps": 65,
+ "sweep_variants": 751,
+ "improvements": 21,
+ "minutes_to_best": 29.91,
+ "answers_to_best": 109,
+ "fix_retries": 12,
+ "best_idea": "tuned NUM_THREADS=21, K_BLOCK=128 on top of: Implement a multi-threaded i-k-j loop order with ARM NEON SIMD vectorization and k-unrolling by 4 to maximize throughput and memory reuse on Apple Silicon.",
+ "progress": [
+  [
+   0.0,
+   0.546593,
+   0
+  ],
+  [
+   0.96,
+   50.0724,
+   7
+  ],
+  [
+   1.12,
+   471.678,
+   8
+  ],
+  [
+   1.38,
+   480.183,
+   10
+  ],
+  [
+   1.64,
+   483.775,
+   12
+  ],
+  [
+   3.83,
+   486.331,
+   27
+  ],
+  [
+   3.83,
+   548.804,
+   27
+  ],
+  [
+   4.3,
+   571.02,
+   29
+  ],
+  [
+   4.3,
+   577.362,
+   29
+  ],
+  [
+   5.16,
+   695.941,
+   33
+  ],
+  [
+   7.36,
+   843.087,
+   41
+  ],
+  [
+   7.36,
+   849.507,
+   41
+  ],
+  [
+   8.04,
+   849.654,
+   43
+  ],
+  [
+   8.04,
+   851.916,
+   43
+  ],
+  [
+   9.21,
+   856.08,
+   47
+  ],
+  [
+   9.97,
+   859.393,
+   50
+  ],
+  [
+   15.39,
+   970.053,
+   68
+  ],
+  [
+   16.6,
+   982.52,
+   73
+  ],
+  [
+   16.95,
+   995.852,
+   74
+  ],
+  [
+   19.76,
+   1008.59,
+   82
+  ],
+  [
+   23.71,
+   1011.92,
+   95
+  ],
+  [
+   29.91,
+   1012.43,
+   109
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.546593,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 29.91,
+   "score": 602.627,
+   "model": "gemma4:31b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Implement a multi-threaded i-k-j loop order with ARM NEON SIMD vectorization and k-unrolling by 4 to maximize throughput and memory reuse on Apple Silicon."
+  },
+  {
+   "minutes": 29.91,
+   "score": 1012.43,
+   "model": "gemma4:31b",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned NUM_THREADS=21, K_BLOCK=128 on top of: Implement a multi-threaded i-k-j loop order with ARM NEON SIMD vectorization and k-unrolling by 4 to maximize throughput and memory reuse on Apple Silicon."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,64 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    constexpr int NUM_THREADS = 21;\n+    constexpr int K_BLOCK = 128;\n+    std::memset(C, 0, (size_t)n * n * sizeof(float));\n+    \n+    std::vector<std::thread> workers;\n+    auto worker = [&](int start_row, int end_row) {\n+        for (int kk = 0; kk < n; kk += K_BLOCK) {\n+            int k_end = std::min(kk + K_BLOCK, n);\n+            for (int i = start_row; i < end_row; ++i) {\n+                float* ci = &C[(size_t)i * n];\n+                const float* ai = &A[(size_t)i * n];\n+                int k = kk;\n+                for (; k <= k_end - 4; k += 4) {\n+                    const float* bk0 = &B[(size_t)k * n];\n+                    const float* bk1 = &B[(size_t)(k + 1) * n];\n+                    const float* bk2 = &B[(size_t)(k + 2) * n];\n+                    const float* bk3 = &B[(size_t)(k + 3) * n];\n+                    float a0 = ai[k], a1 = ai[k+1], a2 = ai[k+2], a3 = ai[k+3];\n+\n+                    int j = 0;\n+#if defined(__ARM_NEON)\n+                    float32x4_t va0 = vdupq_n_f32(a0), va1 = vdupq_n_f32(a1), va2 = vdupq_n_f32(a2), va3 = vdupq_n_f32(a3);\n+                    for (; j <= n - 4; j += 4) {\n+                        float32x4_t vc = vld1q_f32(&ci[j]);\n+                        vc = vfmaq_f32(vc, va0, vld1q_f32(&bk0[j]));\n+                        vc = vfmaq_f32(vc, va1, vld1q_f32(&bk1[j]));\n+                        vc = vfmaq_f32(vc, va2, vld1q_f32(&bk2[j]));\n+                        vc = vfmaq_f32(vc, va3, vld1q_f32(&bk3[j]));\n+                        vst1q_f32(&ci[j], vc);\n+                    }\n+#endif\n+                    for (; j < n; ++j) {\n+                        ci[j] += a0 * bk0[j] + a1 * bk1[j] + a2 * bk2[j] + a3 * bk3[j];\n+                    }\n+                }\n+                for (; k < k_end; ++k) {\n+                    float a_val = ai[k];\n+                    const float* bk = &B[(size_t)k * n];\n+                    int j = 0;\n+#if defined(__ARM_NEON)\n+                    float32x4_t va = vdupq_n_f32(a_val);\n+                    for (; j <= n - 4; j += 4) {\n+                        float32x4_t vc = vld1q_f32(&ci[j]);\n+                        vst1q_f32(&ci[j], vfmaq_f32(vc, va, vld1q_f32(&bk[j])));\n+                    }\n+#endif\n+                    for (; j < n; ++j) ci[j] += a_val * bk[j];\n+                }\n+            }\n         }\n+    };\n+\n+    int rows_per_thread = (n + NUM_THREADS - 1) / NUM_THREADS;\n+    for (int t = 0; t < NUM_THREADS; ++t) {\n+        int start = t * rows_per_thread;\n+        int end = std::min(start + rows_per_thread, n);\n+        if (start < end) workers.emplace_back(worker, start, end);\n+    }\n+    for (auto& w : workers) w.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 7.4,
+ "p90_call_seconds": 14.6,
+ "prompt_tokens_per_s": 2908.0,
+ "gen_tokens_per_s": 138.4,
+ "mean_prompt_tokens": 6962,
+ "mean_gen_tokens": 953,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 103887,
+ "cost_usd": 0,
+ "think_calls": 5,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 12.72,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 15.39,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 28.48,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.35,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

@@ -194,9 +194,17 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen2.5-coder:7b | 4.7 GB | 1 | 0.934 | ×1.50 | 18 | 5 |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | 0.929 | ×1.49 | 61 | 6 |
 | gpt-oss:20b | 13.8 GB | 1 | 0.928 | ×1.49 | 61 | 10 |
+| devstral-small-2:24b | 15.2 GB | 1 | 0.911 | ×1.46 | 32 | 7 |
 | granite4.2:30b | 17.7 GB | 1 | 0.889 | ×1.43 | 107 | 18 |
 | qwen3.5:122b | 81.4 GB | 1 | 0.879 | ×1.41 | 20 | 10 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 0.878 | ×1.41 | 40 | 3 |
+| glm-4.7-flash:latest | 19.0 GB | 1 | 0.868 | ×1.39 | 60 | 11 |
 | devstral-2:123b | 74.9 GB | 2 | 0.848 ± 0.02687 | ×1.36 ± 0.04 | 50 | 13.5 |
+| qwen3-coder:30b | 18.6 GB | 1 | 0.837 | ×1.34 | 24 | 4 |
+| gemma4:31b | 20.4 GB | 1 | 0.835 | ×1.34 | 36 | 7 |
+| gemma4:e2b | 4.6 GB | 1 | 0.83 | ×1.33 | 39 | 9 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 0.824 | ×1.32 | 50 | 6 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 0.772 | ×1.24 | 60 | 4 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.76 | ×1.22 | 117 | 8 |
 | llama4:scout | 67.4 GB | 1 | 0.747 | ×1.20 | 10 | 5 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 0.623 | ×1.00 | - | 0 |

@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-12 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+20 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,43 +13,55 @@
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | qwen3.5:122b | 81.4 GB | **0.99879** | ×3.19 | 63 | 95% | 43 | 56k | no progress |
+| gemma4:31b | 20.4 GB | **0.99879** | ×3.19 | 37 | 95% | 33 | 99k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.99879** | ×3.19 | 32 | 81% | 17 | 269k | no progress |
+| flint-1.1:40b-a2b | 24.2 GB | **0.99879** | ×3.19 | 41 | 41% | 10 | 546k | time cap (not comparable) |
 | devstral-2:123b | 74.9 GB | **0.99837** | ×3.19 | 58 | 95% | 47 | 21k | no progress |
+| qwen3-coder:30b | 18.6 GB | **0.99828** | ×3.19 | 31 | 74% | 30 | 26k | no progress |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **0.99801** | ×3.19 | 37 | 73% | 18 | 18k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.99781** | ×3.19 | 34 | 76% | 22 | 19k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.99772** | ×3.19 | 41 | 80% | 6 | 268k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.97633** | ×3.12 | 78 | 95% | 59 | 68k | no progress |
 | qwen3.5:latest | 6.6 GB | **0.97353** | ×3.11 | 66 | 91% | 36 | 78k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.84672** | ×2.71 | 41 | 73% | 35 | 70k | no progress |
 | granite4.2:30b | 17.7 GB | **0.48915** | ×1.56 | 49 | 65% | 20 | 166k | no progress |
+| gemma4:e2b | 4.6 GB | **0.4043** | ×1.29 | 44 | 64% | 41 | 34k | no progress |
 | llama4:scout | 67.4 GB | **0.38215** | ×1.22 | 29 | 52% | 16 | 14k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **0.38087** | ×1.22 | 30 | 60% | 18 | 24k | no progress |
+| devstral-small-2:24b | 15.2 GB | **0.38007** | ×1.21 | 29 | 90% | 19 | 10k | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.37945** | ×1.21 | 40 | 40% | 12 | 25k | no progress |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.37942** | ×1.21 | 33 | 6% | 6 | 70k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 520
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["qwen3.5:122b", "Qwen4-35B-A3B", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "gemma4:e2b", "llama4:scout"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9988, 0.9984, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4892, 0.3822, 0.3809]
+    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4892, 0.4043, 0.3822]
 ```
+
+The best 15 of 19 models; all are in the table above.
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 416
+    height: 520
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["qwen3.5:122b", "Qwen4-35B-A3B", "devstral-2:123b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "llama4:scout", "qwen2.5-coder:7b"]
+    x-axis ["qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "granite4.2:30b", "gemma4:e2b", "llama4:scout"]
     y-axis "% of answers" 0 --> 104.8
-    bar [95.24, 81.25, 94.83, 76.47, 80.49, 94.87, 90.91, 73.17, 65.31, 51.72, 60]
+    bar [95.24, 94.59, 81.25, 41.46, 94.83, 74.19, 72.97, 76.47, 80.49, 94.87, 90.91, 73.17, 65.31, 63.64, 51.72]
 ```
+
+The best 15 of 19 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -58,43 +70,67 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | qwen3.5:122b | 0.96484 | 0.99879 | 0.99879 | 0.99879 |
+| gemma4:31b | 0.99833 | 0.99879 | 0.99879 | 0.99879 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
+| flint-1.1:40b-a2b | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | devstral-2:123b | 0.99553 | 0.99837 | 0.99837 | 0.99837 |
+| qwen3-coder:30b | 0.99766 | 0.99828 | 0.99828 | 0.99828 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 0.99801 | 0.99801 | 0.99801 | 0.99801 |
 | gpt-oss:120b | 0.99781 | 0.99781 | 0.99781 | 0.99781 |
 | gemma4:26b-a4b-it-qat | 0.99772 | 0.99772 | 0.99772 | 0.99772 |
 | qwen3-coder-next:latest | 0.82724 | 0.96807 | 0.97633 | 0.97633 |
 | qwen3.5:latest | 0.73429 | 0.97353 | 0.97353 | 0.97353 |
 | richardyoung/frognano-4b-2609:latest | 0.84623 | 0.84672 | 0.84672 | 0.84672 |
 | granite4.2:30b | 0.48915 | 0.48915 | 0.48915 | 0.48915 |
+| gemma4:e2b | 0.40401 | 0.4043 | 0.4043 | 0.4043 |
 | llama4:scout | 0.38215 | 0.38215 | 0.38215 | 0.38215 |
 | qwen2.5-coder:7b | 0.38087 | 0.38087 | 0.38087 | 0.38087 |
+| devstral-small-2:24b | 0.38007 | 0.38007 | 0.38007 | 0.38007 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.37945 | 0.37945 | 0.37945 | 0.37945 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.37942 | 0.37942 | 0.37942 | 0.37942 |
 
 ## What the answers did
 
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
 | qwen3.5:122b | 0 | 2 | 1 | 0 | 60 | 0 |
+| gemma4:31b | 2 | 0 | 0 | 0 | 35 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 2 | 2 | 0 | 26 | 1 |
+| flint-1.1:40b-a2b | 3 | 11 | 3 | 7 | 17 | 0 |
 | devstral-2:123b | 3 | 0 | 0 | 0 | 55 | 0 |
+| qwen3-coder:30b | 3 | 2 | 2 | 0 | 23 | 1 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 0 | 3 | 7 | 0 | 27 | 0 |
 | gpt-oss:120b | 2 | 2 | 3 | 1 | 26 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 5 | 2 | 0 | 33 | 0 |
 | qwen3-coder-next:latest | 2 | 1 | 1 | 0 | 74 | 0 |
 | qwen3.5:latest | 0 | 0 | 5 | 1 | 60 | 0 |
 | richardyoung/frognano-4b-2609:latest | 5 | 2 | 3 | 1 | 30 | 0 |
 | granite4.2:30b | 6 | 5 | 3 | 3 | 32 | 0 |
+| gemma4:e2b | 6 | 5 | 5 | 0 | 28 | 0 |
 | llama4:scout | 0 | 11 | 3 | 0 | 15 | 0 |
 | qwen2.5-coder:7b | 3 | 0 | 9 | 0 | 18 | 0 |
+| devstral-small-2:24b | 2 | 0 | 1 | 0 | 26 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 6 | 12 | 5 | 1 | 16 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 25 | 6 | 0 | 2 | 0 |
 
 ## Best idea per model
 
 - **qwen3.5:122b**: tuned C_LINEAR_X1=0 on top of: Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the …
+- **gemma4:31b**: tuned RIDGE_VAL=0.05, THRESHOLD=0.2 on top of: Implement a "Sparsity-Promoting Ridge" regression with a significantly expanded basis pool, including square root and power terms …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned MAX_TERMS=15, RSS_THRESHOLD=2, PRUNE_RSS_THRESHOLD=0.5 on top of: The current program's backward elimination with a 0.5 RSS threshold is too aggressive, removing terms that …
+- **flint-1.1:40b-a2b**: tuned PRUNE_TOL=0.0001, RIDGE=0.001, CV_FOLDS=4 on top of: Implement an enriched basis (powers, pairwise products, sin/cos of inputs and products, interactions) and select the …
 - **devstral-2:123b**: Introduce a hybrid basis term combining x1, x2, and x3 with a cosine interaction (x1*x2*math.cos(x3)) to capture complex periodic and multiplicative interactions that may improve …
+- **qwen3-coder:30b**: Fix the math domain error by handling invalid log inputs in the candidate basis functions and ensuring all features are computed safely for any valid input range.
+- **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned x3_sin_coeff=8.229 on top of: Expose the coefficient of the x3*sin(x3) term as a learnable parameter to better capture the amplitude of the oscillatory behavior at high x3 …
 - **gpt-oss:120b**: tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability …
 - **gemma4:26b-a4b-it-qat**: The feedback shows huge errors where $y$ is positive but $y_{pred}$ is large negative, and $y$ grows with $x_1, x_2$ magnitude. This suggests a product like $x_1 \cdot x_2$ is …
 - **qwen3-coder-next:latest**: Replace the fixed `ALPHA=0.9, BETA=0.3` with learned `ALPHA=1.0, BETA=0.2` based on the leaderboard leader (#79a099), which achieved 0.97593—0.0076 higher than the current …
 - **qwen3.5:latest**: Replace unbounded polynomial terms in x1 with bounded hyperbolic tangent terms (tanh(x1*k)) specifically since extrapolation failures occur only when |x1| > 3, keeping x2 and x3 …
 - **richardyoung/frognano-4b-2609:latest**: Remove the pure cubic monomials that cause numerical instability and divergence at extrapolation, instead add the symmetric cubic interaction x1*x2*x3 which captures the asymmetry …
 - **granite4.2:30b**: Introduce ridge regularization strength as a tunable parameter inside the cross-validation loop and expose it as a named constant to reduce overfitting and improve extrapolation …
+- **gemma4:e2b**: Add $x_3^2$ and the interaction term $x_1*x_3$ to the basis functions to capture higher-order polynomial and cross-input dependencies.
 - **llama4:scout**: tuned POW_1=4, POW_2=1, COEF_1=2, RIDGE=1e-05 on top of: I will expose the powers and coefficients used in the polynomial basis functions as named constants to allow the engine to …
 - **qwen2.5-coder:7b**: Reduce the degree of the polynomial basis functions to see if fewer terms can still capture the essential nonlinearity while reducing overfitting.
+- **devstral-small-2:24b**: Add a logarithmic term in x3 (log(1+x3)) to better capture nonlinear growth behavior in the nonnegative input x3, which should improve extrapolation performance as the current …
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: edit: def least_squares(columns, targets, ridge=1e-9): / """Fixed helper: coefficients c minimizing sum_i (sum_j c_j * columns[j][i] - targe
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: tuned SIN_SCALE=0.01, INTER_SCALE=20 on top of: Extend the linear basis with squared terms, pairwise interaction terms, and a sinusoidal term (scaled) to let the regression …

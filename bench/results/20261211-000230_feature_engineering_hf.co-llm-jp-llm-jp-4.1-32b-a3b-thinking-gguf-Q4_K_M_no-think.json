@@ -1,0 +1,288 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 21.5,
+ "model_params": "32.1B",
+ "started": "2026-12-11T00:02:30",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 25.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.878,
+ "improvement": 1.4093097913322632,
+ "llm_calls": 68,
+ "mean_llm_seconds": 22.2,
+ "attempts": 68,
+ "ok": 10,
+ "statuses": {
+  "edit_error": 43,
+  "ok": 10,
+  "invalid": 13,
+  "llm_error": 2
+ },
+ "sweeps": 4,
+ "sweep_variants": 37,
+ "improvements": 3,
+ "minutes_to_best": 10.67,
+ "answers_to_best": 40,
+ "fix_retries": 9,
+ "best_idea": "Add sign\u2011bit features for each raw input and their pairwise sign products (sign(x\u1d62)*sign(x\u2c7c)), which let a linear model directly capture quadrant relationships that often encode the hidden non\u2011linear ",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.72,
+   0.729,
+   4
+  ],
+  [
+   3.04,
+   0.823,
+   19
+  ],
+  [
+   10.67,
+   0.878,
+   40
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.76,
+   "score": 0.729,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Keep the successful squares + log\u2011x3 + single interaction pattern but make the interaction pair selectable as a constant so the search can test multiple pairwise products, giving the linear model more flexibility without increasing dimensionality."
+  },
+  {
+   "minutes": 3.04,
+   "score": 0.823,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the single interaction term with configurable absolute\u2011difference features (|xi\u2011xj|) for a selectable pair of inputs; linear models can separate regions defined by axis\u2011aligned hyperplanes via these signed distances, often improving accuracy without extra dimensionality."
+  },
+  {
+   "minutes": 5.6,
+   "score": 0.823,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Expand the configurable absolute\u2011difference feature to try multiple input pairs, giving the linear model more ways to capture non\u2011linear quadrants."
+  },
+  {
+   "minutes": 10.67,
+   "score": 0.878,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Add sign\u2011bit features for each raw input and their pairwise sign products (sign(x\u1d62)*sign(x\u2c7c)), which let a linear model directly capture quadrant relationships that often encode the hidden non\u2011linear rule."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,17 +9,48 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n+# ------------------- PARAMETERS TO SWEEP -------------------\n+APPLY_SQUARES = True               # include squared terms of all raw inputs\n+APPLY_LOG_X3 = True                # include log(x3) (x3>0)\n+ENABLE_DIFF = True                 # include absolute-difference features |xi\u2011xj|\n+ENABLE_SIGNS = True                # include sign\u2011bit features and sign\u2011product pairs\n+DIFF_PAIRS = [(0, 1)]              # index pairs (i,j) for diff and sign\u2011product\n+# -----------------------------------------------------------\n+\n+def _sign(v):\n+    \"\"\"Return -1 for negative, 0 for zero, +1 for positive.\"\"\"\n+    if v > 0:\n+        return 1\n+    elif v < 0:\n+        return -1\n+    else:\n+        return 0\n+\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n-\n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n     \"\"\"\n-    return list(row)\n+    Return a feature vector (list of at most 30 finite floats) for one row.\n+    row: [x1, x2, x3, x4, x5, x6]\n+    x1,x2,x6 ~ N(0,1); x3>0 lognormal; x4,x5 \u2208 [-2,2].\n+    \"\"\"\n+    feats = list(row)                       # raw inputs\n+    \n+    if APPLY_SQUARES:\n+        feats.extend([v * v for v in row])\n+    \n+    if APPLY_LOG_X3:\n+        feats.append(math.log(row[2]))\n+    \n+    if ENABLE_DIFF:\n+        for i, j in DIFF_PAIRS:\n+            feats.append(abs(row[i] - row[j]))   # absolute difference\n+    \n+    if ENABLE_SIGNS:\n+        signs = [_sign(v) for v in row]          # sign bits for each input\n+        feats.extend(signs)                      # individual signs\n+        for i, j in DIFF_PAIRS:                  # sign\u2011product for same pairs\n+            feats.append(signs[i] * signs[j])\n+    \n+    return feats\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 21,
+  "test_correct": "1101111111111111011111011111111001111111111101110001111011111111111110101101111111110111110111111010101111111111111111110111111111111111111111010111100110011111111111111111111111011111111111111101011101110011111111111111111111010011111011111110111111111111111100111111111011111100111111011011111111111110001111111111111111000011111111100111111111111101111111011111111111111111110110110011101111110111111111111110111010111011101101101111111111111111111111011101111110011111111111111111111111111111111011011011111111111101111111111111111111010111111111111111111111111110111111011011111111111101111011111111111011111110111011111101111000111111111111111101111111111101111111010111111111011001111101111111111111011111111111111111011110111101101111111111101111111111111111111111111111111011111111111111111010111110111100111111110111011111111111111111111111111111111111111111111111011111110111001111111111111110111101111111111111111111010111111111111011111111111111111111111111111011111111111111111110111111"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 24.5,
+ "model_gpu_memory_gb": 24.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 11.8,
+ "p90_call_seconds": 33.4,
+ "prompt_tokens_per_s": 9781.9,
+ "gen_tokens_per_s": 155.7,
+ "mean_prompt_tokens": 4125,
+ "mean_gen_tokens": 3424,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 226010,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 5.82,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 7.87,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 10.67,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 20.56,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.45,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

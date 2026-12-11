@@ -1,0 +1,195 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "gemma4:31b",
+ "variant": "no-think",
+ "model_size_gb": 20.4,
+ "model_params": "30.7B",
+ "started": "2026-12-11T06:17:56",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 40.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.14817,
+ "best_score": 22.1488,
+ "improvement": 2.4211181034021014,
+ "llm_calls": 62,
+ "mean_llm_seconds": 39.1,
+ "attempts": 62,
+ "ok": 53,
+ "statuses": {
+  "ok": 53,
+  "compile_error": 5,
+  "duplicate": 4
+ },
+ "sweeps": 4,
+ "sweep_variants": 31,
+ "improvements": 5,
+ "minutes_to_best": 13.75,
+ "answers_to_best": 29,
+ "fix_retries": 5,
+ "best_idea": "Use 8 private sub-histograms (uint32_t) and unroll the loop by 8, using local variables for the input values to encourage register allocation and break store-to-load dependency chains on hot histogram",
+ "progress": [
+  [
+   0.0,
+   9.14817,
+   0
+  ],
+  [
+   0.18,
+   20.7027,
+   1
+  ],
+  [
+   0.45,
+   22.0347,
+   3
+  ],
+  [
+   0.72,
+   22.0453,
+   4
+  ],
+  [
+   1.02,
+   22.1134,
+   6
+  ],
+  [
+   13.75,
+   22.1488,
+   29
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.14817,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 13.75,
+   "score": 22.1488,
+   "model": "gemma4:31b",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Use 8 private sub-histograms (uint32_t) and unroll the loop by 8, using local variables for the input values to encourage register allocation and break store-to-load dependency chains on hot histogram bins."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,57 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    constexpr size_t SHC = 8;\n+    uint32_t sub_hist[SHC][256] = {};\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+\n+    for (; i + 7 < n; i += 8) {\n+        // Load values into registers to avoid repeated array access\n+        int64_t v0 = in[i];\n+        int64_t v1 = in[i + 1];\n+        int64_t v2 = in[i + 2];\n+        int64_t v3 = in[i + 3];\n+        int64_t v4 = in[i + 4];\n+        int64_t v5 = in[i + 5];\n+        int64_t v6 = in[i + 6];\n+        int64_t v7 = in[i + 7];\n+\n+        // Prefix sum: tight serial dependency chain\n+        sum += v0; out[i] = sum;\n+        sum += v1; out[i + 1] = sum;\n+        sum += v2; out[i + 2] = sum;\n+        sum += v3; out[i + 3] = sum;\n+        sum += v4; out[i + 4] = sum;\n+        sum += v5; out[i + 5] = sum;\n+        sum += v6; out[i + 6] = sum;\n+        sum += v7; out[i + 7] = sum;\n+\n+        // Histogram updates: distributed across private buffers to break RMW stalls\n+        sub_hist[0][v0 & 255]++;\n+        sub_hist[1][v1 & 255]++;\n+        sub_hist[2][v2 & 255]++;\n+        sub_hist[3][v3 & 255]++;\n+        sub_hist[4][v4 & 255]++;\n+        sub_hist[5][v5 & 255]++;\n+        sub_hist[6][v6 & 255]++;\n+        sub_hist[7][v7 & 255]++;\n+    }\n+\n+    // Handle remaining elements\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        sub_hist[0][in[i] & 255]++;\n+    }\n+\n+    // Merge private sub-histograms into the final result\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t total = 0;\n+        for (size_t s = 0; s < SHC; ++s) {\n+            total += sub_hist[s][b];\n+        }\n+        hist[b] = total;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 15.6,
+ "p90_call_seconds": 84.8,
+ "prompt_tokens_per_s": 2571.4,
+ "gen_tokens_per_s": 95.6,
+ "mean_prompt_tokens": 7235,
+ "mean_gen_tokens": 3433,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 212850,
+ "cost_usd": 0,
+ "think_calls": 25,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 4.33,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 11.11,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.75,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 18.38,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.39,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 32.66,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

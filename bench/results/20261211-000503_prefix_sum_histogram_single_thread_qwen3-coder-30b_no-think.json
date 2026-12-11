@@ -1,0 +1,228 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen3-coder:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-11T00:05:03",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 38.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.13916,
+ "best_score": 17.3242,
+ "improvement": 1.8956009086174221,
+ "llm_calls": 79,
+ "mean_llm_seconds": 29.0,
+ "attempts": 79,
+ "ok": 50,
+ "statuses": {
+  "ok": 50,
+  "compile_error": 10,
+  "invalid": 5,
+  "duplicate": 10,
+  "llm_error": 4
+ },
+ "sweeps": 14,
+ "sweep_variants": 59,
+ "improvements": 9,
+ "minutes_to_best": 24.84,
+ "answers_to_best": 52,
+ "fix_retries": 10,
+ "best_idea": "Replace the fixed NEON loop processing 8 elements with a configurable unroll factor to let the evolutionary search optimize the trade-off between instruction count, register pressure, and cache behavi",
+ "progress": [
+  [
+   0.0,
+   9.13916,
+   0
+  ],
+  [
+   0.25,
+   15.4247,
+   1
+  ],
+  [
+   5.75,
+   15.4869,
+   13
+  ],
+  [
+   11.53,
+   16.158,
+   24
+  ],
+  [
+   11.53,
+   16.3634,
+   24
+  ],
+  [
+   12.35,
+   16.8603,
+   27
+  ],
+  [
+   14.62,
+   17.1659,
+   32
+  ],
+  [
+   16.64,
+   17.2458,
+   36
+  ],
+  [
+   17.24,
+   17.3017,
+   37
+  ],
+  [
+   24.84,
+   17.3242,
+   52
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.13916,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.25,
+   "score": 15.4247,
+   "model": "qwen3-coder:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use four separate 32-bit histogram counters and accumulate them into the final 64-bit histogram to reduce write dependency on hot bins, while keeping the prefix sum computation unchanged."
+  },
+  {
+   "minutes": 12.35,
+   "score": 16.3474,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the fixed four-way histogram partitioning with a configurable number of partitions to allow the evolutionary search to optimize the trade-off between write dependency reduction and memory overhead, using 8 partitions which has been shown to be optimal."
+  },
+  {
+   "minutes": 12.35,
+   "score": 16.8603,
+   "model": "qwen3-coder:30b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned NUM_SUB_HISTOGRAMS=16 on top of: Replace the fixed four-way histogram partitioning with a configurable number of partitions to allow the evolutionary search to optimize the trade-off between write dependency reduction and memory overhead, using 8 partitions which has been shown to be optimal."
+  },
+  {
+   "minutes": 17.76,
+   "score": 17.2705,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the scalar loop with a NEON-optimized approach that processes 8 int64_t elements at once using vectorized prefix sum and histogram binning to improve throughput while maintaining the 16-sub-histogram partitioning strategy for hot bin contention reduction."
+  },
+  {
+   "minutes": 24.84,
+   "score": 17.3242,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the fixed NEON loop processing 8 elements with a configurable unroll factor to let the evolutionary search optimize the trade-off between instruction count, register pressure, and cache behavior while maintaining the 16-sub-histogram strategy for hot bin contention reduction."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,76 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    // Use configurable number of separate 32-bit counters to reduce write dependency on hot bins\n+    constexpr int NUM_SUB_HISTOGRAMS = 16;\n+    constexpr int UNROLL_FACTOR = 8;\n+    uint32_t sub_hist[NUM_SUB_HISTOGRAMS][256] = {{0}};\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+\n+#if defined(__ARM_NEON)\n+    // Process UNROLL_FACTOR elements at a time with NEON\n+    for (; i <= n - UNROLL_FACTOR; i += UNROLL_FACTOR) {\n+        // Load UNROLL_FACTOR int64_t values\n+        int64x2_t v_in_01 = vld1q_s64(in + i);\n+        int64x2_t v_in_23 = vld1q_s64(in + i + 2);\n+        int64x2_t v_in_45 = vld1q_s64(in + i + 4);\n+        int64x2_t v_in_67 = vld1q_s64(in + i + 6);\n+\n+        // Compute prefix sums using vector operations\n+        int64x2_t s0 = vaddq_s64(v_in_01, vdupq_n_s64(sum));\n+        int64x2_t s1 = vaddq_s64(v_in_23, vextq_s64(s0, s0, 1));\n+        int64x2_t s2 = vaddq_s64(v_in_45, vdupq_n_s64(sum + vaddvq_s64(v_in_01)));\n+        int64x2_t s3 = vaddq_s64(v_in_67, vextq_s64(s2, s2, 1));\n+\n+        // Store prefix sums\n+        vst1q_s64(out + i, s0);\n+        vst1q_s64(out + i + 2, s1);\n+        vst1q_s64(out + i + 4, s2);\n+        vst1q_s64(out + i + 6, s3);\n+\n+        // Update sum with all values in this chunk\n+        sum += vaddvq_s64(v_in_01) + vaddvq_s64(v_in_23) + vaddvq_s64(v_in_45) + vaddvq_s64(v_in_67);\n+\n+        // Extract low bytes using vector operations\n+        uint8x16_t bytes = vreinterpretq_u8_s64(vcombine_s64(vmovn_s64(v_in_01), vmovn_s64(v_in_23)));\n+        bytes = vreinterpretq_u8_s64(vcombine_s64(vmovn_s64(v_in_45), vmovn_s64(v_in_67)));\n+\n+        // Update sub-histograms\n+        int idx0 = i & (NUM_SUB_HISTOGRAMS - 1);\n+        int idx1 = (i + 1) & (NUM_SUB_HISTOGRAMS - 1);\n+        int idx2 = (i + 2) & (NUM_SUB_HISTOGRAMS - 1);\n+        int idx3 = (i + 3) & (NUM_SUB_HISTOGRAMS - 1);\n+        int idx4 = (i + 4) & (NUM_SUB_HISTOGRAMS - 1);\n+        int idx5 = (i + 5) & (NUM_SUB_HISTOGRAMS - 1);\n+        int idx6 = (i + 6) & (NUM_SUB_HISTOGRAMS - 1);\n+        int idx7 = (i + 7) & (NUM_SUB_HISTOGRAMS - 1);\n+        sub_hist[idx0][vgetq_lane_u8(bytes, 0)]++;\n+        sub_hist[idx1][vgetq_lane_u8(bytes, 1)]++;\n+        sub_hist[idx2][vgetq_lane_u8(bytes, 2)]++;\n+        sub_hist[idx3][vgetq_lane_u8(bytes, 3)]++;\n+        sub_hist[idx4][vgetq_lane_u8(bytes, 4)]++;\n+        sub_hist[idx5][vgetq_lane_u8(bytes, 5)]++;\n+        sub_hist[idx6][vgetq_lane_u8(bytes, 6)]++;\n+        sub_hist[idx7][vgetq_lane_u8(bytes, 7)]++;\n+    }\n+#endif\n+\n+    // Handle remaining elements\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        uint8_t byte = in[i] & 255;\n+        sub_hist[i & (NUM_SUB_HISTOGRAMS - 1)][byte]++;\n+    }\n+\n+    // Accumulate the sub-histograms into the final histogram\n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = 0;\n+        for (int j = 0; j < NUM_SUB_HISTOGRAMS; ++j) {\n+            hist[b] += sub_hist[j][b];\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 30.1,
+ "p90_call_seconds": 42.6,
+ "prompt_tokens_per_s": 11737.1,
+ "gen_tokens_per_s": 69.0,
+ "mean_prompt_tokens": 7902,
+ "mean_gen_tokens": 1904,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 142784,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 33.8,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 35.37,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

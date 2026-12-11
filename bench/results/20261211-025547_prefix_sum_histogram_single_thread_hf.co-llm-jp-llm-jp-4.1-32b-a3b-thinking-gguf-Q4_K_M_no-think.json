@@ -1,0 +1,240 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 21.5,
+ "model_params": "32.1B",
+ "started": "2026-12-11T02:55:47",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 51.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.04359,
+ "best_score": 4.7373,
+ "improvement": 1.1715579472696294,
+ "llm_calls": 103,
+ "mean_llm_seconds": 29.0,
+ "attempts": 103,
+ "ok": 35,
+ "statuses": {
+  "edit_error": 50,
+  "ok": 35,
+  "invalid": 11,
+  "compile_error": 4,
+  "llm_error": 3
+ },
+ "sweeps": 13,
+ "sweep_variants": 143,
+ "improvements": 7,
+ "minutes_to_best": 41.52,
+ "answers_to_best": 80,
+ "fix_retries": 14,
+ "best_idea": "Histogram counters overflow because they were stored in 16\u2011bit variables; switch to 32\u2011bit (or 64\u2011bit) counters to hold the full count per bin.",
+ "progress": [
+  [
+   0.0,
+   4.04359,
+   0
+  ],
+  [
+   18.8,
+   4.50737,
+   27
+  ],
+  [
+   23.3,
+   4.58066,
+   41
+  ],
+  [
+   23.3,
+   4.62149,
+   41
+  ],
+  [
+   28.85,
+   4.68587,
+   48
+  ],
+  [
+   29.51,
+   4.70291,
+   50
+  ],
+  [
+   30.93,
+   4.71907,
+   56
+  ],
+  [
+   41.52,
+   4.7373,
+   80
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.04359,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 28.85,
+   "score": 4.45349,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "increase the cache\u2011friendly block size and use a power\u2011of\u2011two number of private sub\u2011histograms to break the long prefix\u2011sum dependency and hot\u2011bin write contention; expose the two tunables as named constants so the optimizer can sweep them."
+  },
+  {
+   "minutes": 28.85,
+   "score": 4.68587,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=16384, HISTO_PARTITIONS=2 on top of: increase the cache\u2011friendly block size and use a power\u2011of\u2011two number of private sub\u2011histograms to break the long prefix\u2011sum dependency and hot\u2011bin write contention; expose the two tunables as named constants so the optimizer can sweep them."
+  },
+  {
+   "minutes": 38.54,
+   "score": null,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "invalid",
+   "idea": "Split the histogram into several private 16\u2011bit counters per partition to halve memory traffic further; each partition\u2019s counters fit in 16 bits because a block holds at most 8192 elements of the same low\u2011byte. Fuse this with a cache\u2011friendly block\u2011wise prefix sum (same 16384\u2011elem blocks) and keep the public histogram merged at the end. This adds no extra passes, only reduces write traffic on hot"
+  },
+  {
+   "minutes": 41.52,
+   "score": 4.7373,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Histogram counters overflow because they were stored in 16\u2011bit variables; switch to 32\u2011bit (or 64\u2011bit) counters to hold the full count per bin."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,49 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n-extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+extern \"C\" void scan_and_histogram(const int64_t* in,\n+                                   long long* out,\n+                                   size_t n,\n+                                   uint64_t* hist) {\n+    // initialise public histogram\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n-    int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+\n+    // tunable parameters\n+    constexpr size_t BLOCK_SIZE     = 16384;   // will be swept\n+    constexpr int    HISTO_PARTITIONS = 2;     // will be swept\n+\n+    // private per\u2011partition histograms (16\u202fbit is enough)\n+    uint32_t hist_part[HISTO_PARTITIONS][256] = {};\n+\n+    int64_t global_sum = 0;   // running sum of all processed elements\n+    size_t i = 0;\n+\n+    while (i < n) {\n+        size_t remaining = n - i;\n+        size_t blk_len   = remaining < BLOCK_SIZE ? remaining : BLOCK_SIZE;\n+        int64_t intra_sum = 0;\n+\n+        for (size_t j = 0; j < blk_len; ++j) {\n+            int64_t v = in[i + j];\n+            intra_sum += v;\n+            out[i + j] = global_sum + intra_sum;\n+\n+            int part = static_cast<int>((i + j) % HISTO_PARTITIONS);\n+            hist_part[part][static_cast<unsigned char>(v & 0xFF)]++;\n+\n+            // prefetch to hide latency\n+            __builtin_prefetch(in + i + j + 64, 0, 1);\n+        }\n+        global_sum += intra_sum;\n+        i += blk_len;\n+    }\n+\n+    // merge private histograms into the public one (promote to 64\u202fbit)\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t total = 0;\n+        for (int p = 0; p < HISTO_PARTITIONS; ++p)\n+            total += static_cast<uint64_t>(hist_part[p][b]);\n+        hist[b] = total;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 24.5,
+ "model_gpu_memory_gb": 24.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 16.5,
+ "p90_call_seconds": 59.2,
+ "prompt_tokens_per_s": 11710.4,
+ "gen_tokens_per_s": 153.2,
+ "mean_prompt_tokens": 7487,
+ "mean_gen_tokens": 4297,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 429670,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 9.48,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 15.07,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 18.79,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 35.79,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.17,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 41.52,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 44.84,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 49.1,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

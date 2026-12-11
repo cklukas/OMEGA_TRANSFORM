@@ -1,0 +1,209 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "gemma4:e2b",
+ "variant": "no-think",
+ "model_size_gb": 4.6,
+ "model_params": "4.6B",
+ "started": "2026-12-10T23:23:09",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 25.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 26.854385964912282,
+ "improvement": 2.3794313369630973,
+ "llm_calls": 62,
+ "mean_llm_seconds": 24.0,
+ "attempts": 62,
+ "ok": 21,
+ "statuses": {
+  "edit_error": 11,
+  "invalid": 18,
+  "ok": 21,
+  "duplicate": 12
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 2,
+ "minutes_to_best": 10.26,
+ "answers_to_best": 29,
+ "fix_retries": 13,
+ "best_idea": "Switch from LZMA to BZ2 with maximum compression level to leverage potentially different compression primitives on structured text data.",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   1.65,
+   21.45702822892498,
+   5
+  ],
+  [
+   10.26,
+   26.854385964912282,
+   29
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.37,
+   "score": 21.45702822892498,
+   "model": "gemma4:e2b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Switch to lzma with the highest preset to leverage stronger compression capabilities suggested by the evaluator feedback."
+  },
+  {
+   "minutes": 3.86,
+   "score": 19.662606307583275,
+   "model": "gemma4:e2b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch to a lower lzma preset that is known to be robust and avoids the rejected `PRESET_EXTREME` which caused a parsing error, aiming for better stability while maintaining high compression."
+  },
+  {
+   "minutes": 10.26,
+   "score": 26.854385964912282,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Switch from LZMA to BZ2 with maximum compression level to leverage potentially different compression primitives on structured text data."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,8 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import bz2\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -18,15 +20,13 @@\n       IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    return bz2.compress(data, compresslevel=9)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    return bz2.decompress(blob)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 16530,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.8,
+ "model_gpu_memory_gb": 0.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 9.6,
+ "p90_call_seconds": 62.1,
+ "prompt_tokens_per_s": 18674.7,
+ "gen_tokens_per_s": 42.7,
+ "mean_prompt_tokens": 3521,
+ "mean_gen_tokens": 1015,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 62957,
+ "cost_usd": 0,
+ "think_calls": 25,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 4.95,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 9.17,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 10.26,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 13.38,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.07,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.53,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

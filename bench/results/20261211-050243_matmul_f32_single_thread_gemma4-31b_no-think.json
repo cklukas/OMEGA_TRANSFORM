@@ -1,0 +1,293 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "gemma4:31b",
+ "variant": "no-think",
+ "model_size_gb": 20.4,
+ "model_params": "30.7B",
+ "started": "2026-12-11T05:02:43",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 60.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.63933,
+ "best_score": 66.4049,
+ "improvement": 40.5073414138703,
+ "llm_calls": 111,
+ "mean_llm_seconds": 32.1,
+ "attempts": 111,
+ "ok": 65,
+ "statuses": {
+  "compile_error": 9,
+  "ok": 65,
+  "duplicate": 30,
+  "edit_error": 3,
+  "llm_error": 1,
+  "invalid": 3
+ },
+ "sweeps": 44,
+ "sweep_variants": 676,
+ "improvements": 7,
+ "minutes_to_best": 41.7,
+ "answers_to_best": 86,
+ "fix_retries": 11,
+ "best_idea": "tuned BLOCK_I=244, BLOCK_K=128 on top of: Unroll the innermost `j` loop by a factor of 2 (processing 8 floats per iteration) to improve instruction-level parallelism and better utilize the ARM64 pipel",
+ "progress": [
+  [
+   0.0,
+   1.63933,
+   0
+  ],
+  [
+   0.2,
+   51.6535,
+   2
+  ],
+  [
+   1.6,
+   61.1614,
+   13
+  ],
+  [
+   2.41,
+   61.2462,
+   17
+  ],
+  [
+   6.65,
+   61.3996,
+   34
+  ],
+  [
+   10.09,
+   61.4296,
+   41
+  ],
+  [
+   24.77,
+   66.0934,
+   59
+  ],
+  [
+   41.7,
+   66.4049,
+   86
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.63933,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.2,
+   "score": 51.6535,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Change loop order to i-k-j to improve cache locality and enable vectorization of the inner loop."
+  },
+  {
+   "minutes": 1.17,
+   "score": 44.9902,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use ARM NEON intrinsics and unroll the k-loop by 4 to reduce loads/stores to C and maximize throughput on Apple Silicon."
+  },
+  {
+   "minutes": 2.41,
+   "score": 60.6493,
+   "model": "gemma4:31b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Implement L2 cache blocking on the `i` and `k` dimensions to reduce memory traffic and improve temporal locality of the B matrix panels."
+  },
+  {
+   "minutes": 2.41,
+   "score": 61.2462,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_I=128, BLOCK_K=128 on top of: Implement L2 cache blocking on the `i` and `k` dimensions to reduce memory traffic and improve temporal locality of the B matrix panels."
+  },
+  {
+   "minutes": 28.37,
+   "score": 65.0644,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement register blocking by unrolling the `i` loop by 2 and increasing the `k` loop unrolling to 8, allowing reuse of matrix B loads across two rows of C."
+  },
+  {
+   "minutes": 28.65,
+   "score": 65.4202,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Tune BLOCK_I and BLOCK_K based on leaderboard evidence to better fit the Apple Silicon L2 cache and improve GFLOPS."
+  },
+  {
+   "minutes": 28.65,
+   "score": 65.998,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_I=299, BLOCK_K=170 on top of: Tune BLOCK_I and BLOCK_K based on leaderboard evidence to better fit the Apple Silicon L2 cache and improve GFLOPS."
+  },
+  {
+   "minutes": 41.7,
+   "score": 65.919,
+   "model": "gemma4:31b",
+   "mode": "restart/diff/bold",
+   "status": "ok",
+   "idea": "Unroll the innermost `j` loop by a factor of 2 (processing 8 floats per iteration) to improve instruction-level parallelism and better utilize the ARM64 pipeline."
+  },
+  {
+   "minutes": 41.7,
+   "score": 66.4049,
+   "model": "gemma4:31b",
+   "mode": "sweep/restart/diff/bold",
+   "status": "ok",
+   "idea": "tuned BLOCK_I=244, BLOCK_K=128 on top of: Unroll the innermost `j` loop by a factor of 2 (processing 8 floats per iteration) to improve instruction-level parallelism and better utilize the ARM64 pipeline."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,111 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    std::memset(C, 0, (size_t)n * n * sizeof(float));\n+\n+    constexpr int BLOCK_I = 244;\n+    constexpr int BLOCK_K = 128;\n+\n+    for (int ii = 0; ii < n; ii += BLOCK_I) {\n+        int i_end = std::min(ii + BLOCK_I, n);\n+        for (int kk = 0; kk < n; kk += BLOCK_K) {\n+            int k_end = std::min(kk + BLOCK_K, n);\n+            for (int i = ii; i < i_end; i += 2) {\n+                if (i + 1 < i_end) {\n+                    float *rowC0 = C + (size_t)i * n, *rowC1 = C + (size_t)(i + 1) * n;\n+                    const float *rowA0 = A + (size_t)i * n, *rowA1 = A + (size_t)(i + 1) * n;\n+                    int k = kk;\n+#if defined(__ARM_NEON)\n+                    for (; k <= k_end - 8; k += 8) {\n+                        float a0_0 = rowA0[k], a1_0 = rowA0[k+1], a2_0 = rowA0[k+2], a3_0 = rowA0[k+3], a4_0 = rowA0[k+4], a5_0 = rowA0[k+5], a6_0 = rowA0[k+6], a7_0 = rowA0[k+7];\n+                        float a0_1 = rowA1[k], a1_1 = rowA1[k+1], a2_1 = rowA1[k+2], a3_1 = rowA1[k+3], a4_1 = rowA1[k+4], a5_1 = rowA1[k+5], a6_1 = rowA1[k+6], a7_1 = rowA1[k+7];\n+                        float32x4_t va0_0 = vdupq_n_f32(a0_0), va1_0 = vdupq_n_f32(a1_0), va2_0 = vdupq_n_f32(a2_0), va3_0 = vdupq_n_f32(a3_0), va4_0 = vdupq_n_f32(a4_0), va5_0 = vdupq_n_f32(a5_0), va6_0 = vdupq_n_f32(a6_0), va7_0 = vdupq_n_f32(a7_0);\n+                        float32x4_t va0_1 = vdupq_n_f32(a0_1), va1_1 = vdupq_n_f32(a1_1), va2_1 = vdupq_n_f32(a2_1), va3_1 = vdupq_n_f32(a3_1), va4_1 = vdupq_n_f32(a4_1), va5_1 = vdupq_n_f32(a5_1), va6_1 = vdupq_n_f32(a6_1), va7_1 = vdupq_n_f32(a7_1);\n+                        const float *rb0 = B + (size_t)(k)*n, *rb1 = B + (size_t)(k+1)*n, *rb2 = B + (size_t)(k+2)*n, *rb3 = B + (size_t)(k+3)*n, *rb4 = B + (size_t)(k+4)*n, *rb5 = B + (size_t)(k+5)*n, *rb6 = B + (size_t)(k+6)*n, *rb7 = B + (size_t)(k+7)*n;\n+                        int j = 0;\n+                        for (; j <= n - 8; j += 8) {\n+                            float32x4_t v_c0a = vld1q_f32(rowC0 + j), v_c0b = vld1q_f32(rowC0 + j + 4);\n+                            float32x4_t v_c1a = vld1q_f32(rowC1 + j), v_c1b = vld1q_f32(rowC1 + j + 4);\n+                            float32x4_t v_b;\n+                            v_b = vld1q_f32(rb0 + j); v_c0a = vfmaq_f32(v_c0a, va0_0, v_b); v_c1a = vfmaq_f32(v_c1a, va0_1, v_b);\n+                            v_b = vld1q_f32(rb0 + j + 4); v_c0b = vfmaq_f32(v_c0b, va0_0, v_b); v_c1b = vfmaq_f32(v_c1b, va0_1, v_b);\n+                            v_b = vld1q_f32(rb1 + j); v_c0a = vfmaq_f32(v_c0a, va1_0, v_b); v_c1a = vfmaq_f32(v_c1a, va1_1, v_b);\n+                            v_b = vld1q_f32(rb1 + j + 4); v_c0b = vfmaq_f32(v_c0b, va1_0, v_b); v_c1b = vfmaq_f32(v_c1b, va1_1, v_b);\n+                            v_b = vld1q_f32(rb2 + j); v_c0a = vfmaq_f32(v_c0a, va2_0, v_b); v_c1a = vfmaq_f32(v_c1a, va2_1, v_b);\n+                            v_b = vld1q_f32(rb2 + j + 4); v_c0b = vfmaq_f32(v_c0b, va2_0, v_b); v_c1b = vfmaq_f32(v_c1b, va2_1, v_b);\n+                            v_b = vld1q_f32(rb3 + j); v_c0a = vfmaq_f32(v_c0a, va3_0, v_b); v_c1a = vfmaq_f32(v_c1a, va3_1, v_b);\n+                            v_b = vld1q_f32(rb3 + j + 4); v_c0b = vfmaq_f32(v_c0b, va3_0, v_b); v_c1b = vfmaq_f32(v_c1b, va3_1, v_b);\n+                            v_b = vld1q_f32(rb4 + j); v_c0a = vfmaq_f32(v_c0a, va4_0, v_b); v_c1a = vfmaq_f32(v_c1a, va4_1, v_b);\n+                            v_b = vld1q_f32(rb4 + j + 4); v_c0b = vfmaq_f32(v_c0b, va4_0, v_b); v_c1b = vfmaq_f32(v_c1b, va4_1, v_b);\n+                            v_b = vld1q_f32(rb5 + j); v_c0a = vfmaq_f32(v_c0a, va5_0, v_b); v_c1a = vfmaq_f32(v_c1a, va5_1, v_b);\n+                            v_b = vld1q_f32(rb5 + j + 4); v_c0b = vfmaq_f32(v_c0b, va5_0, v_b); v_c1b = vfmaq_f32(v_c1b, va5_1, v_b);\n+                            v_b = vld1q_f32(rb6 + j); v_c0a = vfmaq_f32(v_c0a, va6_0, v_b); v_c1a = vfmaq_f32(v_c1a, va6_1, v_b);\n+                            v_b = vld1q_f32(rb6 + j + 4); v_c0b = vfmaq_f32(v_c0b, va6_0, v_b); v_c1b = vfmaq_f32(v_c1b, va6_1, v_b);\n+                            v_b = vld1q_f32(rb7 + j); v_c0a = vfmaq_f32(v_c0a, va7_0, v_b); v_c1a = vfmaq_f32(v_c1a, va7_1, v_b);\n+                            v_b = vld1q_f32(rb7 + j + 4); v_c0b = vfmaq_f32(v_c0b, va7_0, v_b); v_c1b = vfmaq_f32(v_c1b, va7_1, v_b);\n+                            vst1q_f32(rowC0 + j, v_c0a); vst1q_f32(rowC0 + j + 4, v_c0b);\n+                            vst1q_f32(rowC1 + j, v_c1a); vst1q_f32(rowC1 + j + 4, v_c1b);\n+                        }\n+                        for (; j < n; ++j) {\n+                            float b0 = rb0[j], b1 = rb1[j], b2 = rb2[j], b3 = rb3[j], b4 = rb4[j], b5 = rb5[j], b6 = rb6[j], b7 = rb7[j];\n+                            rowC0[j] += a0_0*b0 + a1_0*b1 + a2_0*b2 + a3_0*b3 + a4_0*b4 + a5_0*b5 + a6_0*b6 + a7_0*b7;\n+                            rowC1[j] += a0_1*b0 + a1_1*b1 + a2_1*b2 + a3_1*b3 + a4_1*b4 + a5_1*b5 + a6_1*b6 + a7_1*b7;\n+                        }\n+                    }\n+                    for (; k < k_end; ++k) {\n+                        float a0 = rowA0[k], a1 = rowA1[k]; const float* rb = B + (size_t)k * n;\n+                        int j = 0;\n+                        for (; j <= n - 4; j += 4) {\n+                            float32x4_t v_b = vld1q_f32(rb + j);\n+                            vst1q_f32(rowC0 + j, vfmaq_f32(vld1q_f32(rowC0 + j), vdupq_n_f32(a0), v_b));\n+                            vst1q_f32(rowC1 + j, vfmaq_f32(vld1q_f32(rowC1 + j), vdupq_n_f32(a1), v_b));\n+                        }\n+                        for (; j < n; ++j) { float bv = rb[j]; rowC0[j] += a0 * bv; rowC1[j] += a1 * bv; }\n+                    }\n+#else\n+                    for (; k < k_end; ++k) {\n+                        float a0 = rowA0[k], a1 = rowA1[k]; const float* rb = B + (size_t)k * n;\n+                        for (int j = 0; j < n; ++j) { float bv = rb[j]; rowC0[j] += a0 * bv; rowC1[j] += a1 * bv; }\n+                    }\n+#endif\n+                } else {\n+                    float* rowC = C + (size_t)i * n; const float* rowA = A + (size_t)i * n;\n+                    int k = kk;\n+#if defined(__ARM_NEON)\n+                    for (; k <= k_end - 8; k += 8) {\n+                        float a0 = rowA[k], a1 = rowA[k+1], a2 = rowA[k+2], a3 = rowA[k+3], a4 = rowA[k+4], a5 = rowA[k+5], a6 = rowA[k+6], a7 = rowA[k+7];\n+                        float32x4_t va0 = vdupq_n_f32(a0), va1 = vdupq_n_f32(a1), va2 = vdupq_n_f32(a2), va3 = vdupq_n_f32(a3), va4 = vdupq_n_f32(a4), va5 = vdupq_n_f32(a5), va6 = vdupq_n_f32(a6), va7 = vdupq_n_f32(a7);\n+                        const float *rb0 = B + (size_t)(k)*n, *rb1 = B + (size_t)(k+1)*n, *rb2 = B + (size_t)(k+2)*n, *rb3 = B + (size_t)(k+3)*n, *rb4 = B + (size_t)(k+4)*n, *rb5 = B + (size_t)(k+5)*n, *rb6 = B + (size_t)(k+6)*n, *rb7 = B + (size_t)(k+7)*n;\n+                        int j = 0;\n+                        for (; j <= n - 8; j += 8) {\n+                            float32x4_t v_ca = vld1q_f32(rowC + j), v_cb = vld1q_f32(rowC + j + 4);\n+                            v_ca = vfmaq_f32(v_ca, va0, vld1q_f32(rb0 + j)); v_cb = vfmaq_f32(v_cb, va0, vld1q_f32(rb0 + j + 4));\n+                            v_ca = vfmaq_f32(v_ca, va1, vld1q_f32(rb1 + j)); v_cb = vfmaq_f32(v_cb, va1, vld1q_f32(rb1 + j + 4));\n+                            v_ca = vfmaq_f32(v_ca, va2, vld1q_f32(rb2 + j)); v_cb = vfmaq_f32(v_cb, va2, vld1q_f32(rb2 + j + 4));\n+                            v_ca = vfmaq_f32(v_ca, va3, vld1q_f32(rb3 + j)); v_cb = vfmaq_f32(v_cb, va3, vld1q_f32(rb3 + j + 4));\n+                            v_ca = vfmaq_f32(v_ca, va4, vld1q_f32(rb4 + j)); v_cb = vfmaq_f32(v_cb, va4, vld1q_f32(rb4 + j + 4));\n+                            v_ca = vfmaq_f32(v_ca, va5, vld1q_f32(rb5 + j)); v_cb = vfmaq_f32(v_cb, va5, vld1q_f32(rb5 + j + 4));\n+                            v_ca = vfmaq_f32(v_ca, va6, vld1q_f32(rb6 + j)); v_cb = vfmaq_f32(v_cb, va6, vld1q_f32(rb6 + j + 4));\n+                            v_ca = vfmaq_f32(v_ca, va7, vld1q_f32(rb7 + j)); v_cb = vfmaq_f32(v_cb, va7, vld1q_f32(rb7 + j + 4));\n+                            vst1q_f32(rowC + j, v_ca); vst1q_f32(rowC + j + 4, v_cb);\n+                        }\n+                        for (; j < n; ++j) rowC[j] += a0*rb0[j] + a1*rb1[j] + a2*rb2[j] + a3*rb3[j] + a4*rb4[j] + a5*rb5[j] + a6*rb6[j] + a7*rb7[j];\n+                    }\n+                    for (; k < k_end; ++k) {\n+                        float av = rowA[k]; const float* rb = B + (size_t)k * n;\n+                        int j = 0;\n+                        for (; j <= n - 4; j += 4) vst1q_f32(rowC + j, vfmaq_f32(vld1q_f32(rowC + j), vdupq_n_f32(av), vld1q_f32(rb + j)));\n+                        for (; j < n; ++j) rowC[j] += av * rb[j];\n+                    }\n+#else\n+                    for (; k < k_end; ++k) {\n+                        float av = rowA[k]; const float* rb = B + (size_t)k * n;\n+                        for (int j = 0; j < n; ++j) rowC[j] += av * rb[j];\n+                    }\n+#endif\n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 19.6,
+ "p90_call_seconds": 76.2,
+ "prompt_tokens_per_s": 2910.7,
+ "gen_tokens_per_s": 131.1,
+ "mean_prompt_tokens": 10473,
+ "mean_gen_tokens": 3581,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 393885,
+ "cost_usd": 0,
+ "think_calls": 39,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 4.87,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.65,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 12.45,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 17.71,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 22.07,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 24.77,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 28.79,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.67,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 37.38,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 41.7,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 46.4,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 51.08,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 58.23,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

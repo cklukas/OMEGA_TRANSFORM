@@ -1,0 +1,243 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "qwen3-coder:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-11T00:43:53",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 22.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 31.05946596360211,
+ "best_score": 704.819058149127,
+ "improvement": 22.692568474135665,
+ "llm_calls": 85,
+ "mean_llm_seconds": 15.2,
+ "attempts": 85,
+ "ok": 45,
+ "statuses": {
+  "invalid": 22,
+  "ok": 45,
+  "duplicate": 16,
+  "compile_error": 2
+ },
+ "sweeps": 14,
+ "sweep_variants": 96,
+ "improvements": 9,
+ "minutes_to_best": 17.11,
+ "answers_to_best": 59,
+ "fix_retries": 15,
+ "best_idea": "Replace the simple loop-based histogram counting with a NEON-optimized version that processes 4 elements at once, which should improve performance on Apple Silicon by leveraging SIMD instructions whil",
+ "progress": [
+  [
+   0.0,
+   31.05946596360211,
+   0
+  ],
+  [
+   0.96,
+   340.83997513923384,
+   2
+  ],
+  [
+   1.38,
+   416.6107442677543,
+   3
+  ],
+  [
+   2.64,
+   499.51617906282195,
+   7
+  ],
+  [
+   8.03,
+   644.692018111968,
+   26
+  ],
+  [
+   10.09,
+   650.6754717133474,
+   34
+  ],
+  [
+   10.61,
+   679.5254068651824,
+   35
+  ],
+  [
+   14.2,
+   698.6966117146711,
+   46
+  ],
+  [
+   15.73,
+   699.0898510515041,
+   53
+  ],
+  [
+   17.11,
+   704.819058149127,
+   59
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 31.05946596360211,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 6.97,
+   "score": null,
+   "model": "qwen3-coder:30b",
+   "mode": "explore/rewrite/bold",
+   "status": "compile_error",
+   "idea": "Replace merge sort with a hybrid LSD radix sort that uses NEON optimizations for counting passes and detects sorted runs to avoid unnecessary work, leveraging ARM's efficient SIMD instructions for better performance on Apple Silicon."
+  },
+  {
+   "minutes": 8.11,
+   "score": 538.1569187819671,
+   "model": "qwen3-coder:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the compile error by correctly swapping pointers instead of swapping a pointer with a vector's data pointer, and optimize the radix sort to avoid unnecessary memory operations."
+  },
+  {
+   "minutes": 12.21,
+   "score": null,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Replace the fixed 4-pass LSD radix sort with a 2-pass approach using 16 bits per pass, which reduces overhead from pass management while maintaining good performance across all input distributions."
+  },
+  {
+   "minutes": 14.2,
+   "score": 698.6966117146711,
+   "model": "qwen3-coder:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the radix sort pass logic by correctly handling the histogram computation and ensuring proper bit masking for each pass to avoid incorrect sorting results."
+  },
+  {
+   "minutes": 15.73,
+   "score": 699.0898510515041,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the NEON-based histogram counting with a simple loop-based approach since the compiler can auto-vectorize it effectively, which reduces code complexity and improves performance on Apple Silicon."
+  },
+  {
+   "minutes": 17.11,
+   "score": 704.819058149127,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the simple loop-based histogram counting with a NEON-optimized version that processes 4 elements at once, which should improve performance on Apple Silicon by leveraging SIMD instructions while maintaining correctness."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,105 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+constexpr size_t INSERTION_SORT_THRESHOLD = 32;\n+constexpr size_t RADIX_BITS = 16;\n+constexpr size_t RADIX_SIZE = 1 << RADIX_BITS;\n+constexpr size_t LSD_PASSES = 2;\n+\n+static void insertion_sort(uint32_t* a, size_t lo, size_t hi) {\n+    for (size_t i = lo + 1; i < hi; ++i) {\n+        uint32_t key = a[i];\n+        size_t j = i;\n+        while (j > lo && a[j - 1] > key) {\n+            a[j] = a[j - 1];\n+            --j;\n+        }\n+        a[j] = key;\n+    }\n+}\n+\n+static void radix_sort_pass(uint32_t* src, uint32_t* dst, size_t n, uint32_t mask, int shift) {\n+    uint32_t hist[RADIX_SIZE] = {0};\n+    \n+#if defined(__ARM_NEON)\n+    // Process elements using NEON for better performance\n+    size_t i = 0;\n+    for (; i <= n - 4; i += 4) {\n+        uint32x4_t v = vld1q_u32(&src[i]);\n+        uint32x4_t vshifted = vshrq_n_u32(v, shift);\n+        uint32x4_t vmasked = vandq_u32(vshifted, vdup_n_u32(mask));\n+        hist[vgetq_lane_u32(vmasked, 0)]++;\n+        hist[vgetq_lane_u32(vmasked, 1)]++;\n+        hist[vgetq_lane_u32(vmasked, 2)]++;\n+        hist[vgetq_lane_u32(vmasked, 3)]++;\n+    }\n+    for (; i < n; ++i) {\n+        hist[(src[i] >> shift) & mask]++;\n+    }\n+#else\n+    // Process elements using simple loop for better compiler auto-vectorization\n+    for (size_t i = 0; i < n; ++i) {\n+        hist[(src[i] >> shift) & mask]++;\n+    }\n+#endif\n+\n+    // Compute prefix sums\n+    for (size_t i = 1; i < RADIX_SIZE; ++i) {\n+        hist[i] += hist[i - 1];\n+    }\n+\n+    // Sort elements based on current digit, write to dst\n+    for (size_t i = n; i > 0; --i) {\n+        uint32_t key = src[i - 1];\n+        uint32_t index = (key >> shift) & mask;\n+        dst[--hist[index]] = key;\n+    }\n+}\n+\n+static bool is_sorted(uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] < a[i-1]) return false;\n+    }\n+    return true;\n+}\n+\n+static bool is_reverse_sorted(uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] > a[i-1]) return false;\n+    }\n+    return true;\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    if (n <= 1) return;\n+\n+    // Handle small arrays with insertion sort\n+    if (n < INSERTION_SORT_THRESHOLD) {\n+        insertion_sort(a, 0, n);\n+        return;\n+    }\n+\n+    // Detect sorted or reverse-sorted arrays and handle them efficiently\n+    if (is_sorted(a, n)) return;\n+    if (is_reverse_sorted(a, n)) {\n+        std::reverse(a, a + n);\n+        return;\n+    }\n+\n+    std::vector<uint32_t> scratch(n);\n+    uint32_t mask = (1U << RADIX_BITS) - 1;\n+\n+    // LSD Radix Sort\n+    uint32_t* src = a;\n+    uint32_t* dst = scratch.data();\n+    for (size_t i = 0; i < LSD_PASSES; ++i) {\n+        uint32_t shift = i * RADIX_BITS;\n+        radix_sort_pass(src, dst, n, mask, shift);\n+        std::swap(src, dst);\n+    }\n+    // If src ended up pointing to scratch, copy back to a\n+    if (src != a) {\n+        std::memcpy(a, src, n * sizeof(uint32_t));\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.3,
+ "p90_call_seconds": 27.2,
+ "prompt_tokens_per_s": 12585.8,
+ "gen_tokens_per_s": 76.4,
+ "mean_prompt_tokens": 6867,
+ "mean_gen_tokens": 1106,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 93991,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 6.54,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.03,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 19.17,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 20.61,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

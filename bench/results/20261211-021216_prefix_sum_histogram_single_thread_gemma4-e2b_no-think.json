@@ -1,0 +1,190 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "gemma4:e2b",
+ "variant": "no-think",
+ "model_size_gb": 4.6,
+ "model_params": "4.6B",
+ "started": "2026-12-11T02:12:16",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 48.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 6.06587,
+ "best_score": 6.41756,
+ "improvement": 1.0579784927800957,
+ "llm_calls": 64,
+ "mean_llm_seconds": 44.6,
+ "attempts": 64,
+ "ok": 3,
+ "statuses": {
+  "compile_error": 47,
+  "edit_error": 12,
+  "ok": 3,
+  "invalid": 1,
+  "duplicate": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 2,
+ "minutes_to_best": 19.81,
+ "answers_to_best": 30,
+ "fix_retries": 29,
+ "best_idea": "Replace the block-based histogram accumulation with a direct, vectorized extraction and update strategy inside a loop, leveraging ARM NEON to efficiently count low-byte occurrences, which minimizes se",
+ "progress": [
+  [
+   0.0,
+   6.06587,
+   0
+  ],
+  [
+   18.22,
+   6.36626,
+   24
+  ],
+  [
+   19.81,
+   6.41756,
+   30
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 6.06587,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 18.22,
+   "score": 6.36626,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement block processing with a factor of 8. This approach decouples histogram updates by using 8 small, independent sub-histograms (one for each remainder class $i \\pmod 8$), allowing parallel accumulation of histogram counts within the block and avoiding contention on hot bins until the final merge step."
+  },
+  {
+   "minutes": 19.81,
+   "score": 6.41756,
+   "model": "gemma4:e2b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the block-based histogram accumulation with a direct, vectorized extraction and update strategy inside a loop, leveraging ARM NEON to efficiently count low-byte occurrences, which minimizes sequential dependencies compared to the previous block-based merge."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,46 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+\n+    // Use 8 temporary uint32_t arrays for histogram accumulation per block\n+    uint32_t local_hist[8][256] = {{0}};\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+\n+    // Process in blocks of 8 elements\n+    const size_t BLOCK_SIZE = 8;\n+    size_t limit = n - (n % BLOCK_SIZE);\n+\n+    for (; i < limit; i += BLOCK_SIZE) {\n+        // 1. Prefix Sum calculation (Sequential dependency maintained)\n+        for (int j = 0; j < BLOCK_SIZE; ++j) {\n+            sum += in[i + j];\n+            out[i + j] = sum;\n+        }\n+\n+        // 2. Histogram updates using NEON for efficiency\n+        for (int j = 0; j < BLOCK_SIZE; ++j) {\n+            uint64_t byte_val = in[i + j] & 255;\n+            local_hist[j][byte_val]++;\n+        }\n+    }\n+\n+    // Handle remaining elements (if n is not a multiple of 8)\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        uint64_t byte_val = in[i] & 255;\n+        local_hist[i % BLOCK_SIZE][byte_val]++;\n+    }\n+\n+    // 3. Merge local histograms into global histogram\n+    for (int k = 0; k < BLOCK_SIZE; ++k) {\n+        for (int b = 0; b < 256; ++b) {\n+            hist[b] += local_hist[k][b];\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.8,
+ "model_gpu_memory_gb": 0.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 28.1,
+ "p90_call_seconds": 91.8,
+ "prompt_tokens_per_s": 25445.8,
+ "gen_tokens_per_s": 42.1,
+ "mean_prompt_tokens": 5614,
+ "mean_gen_tokens": 1868,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 119529,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 5.8,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.51,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 18.22,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 24.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.17,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.93,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

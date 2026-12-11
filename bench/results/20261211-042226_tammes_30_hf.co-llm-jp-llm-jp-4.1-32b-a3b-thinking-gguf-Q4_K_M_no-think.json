@@ -1,0 +1,440 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 21.5,
+ "model_params": "32.1B",
+ "started": "2026-12-11T04:22:26",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 23.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 31.04984978499818,
+ "improvement": 9.69896512576332,
+ "llm_calls": 35,
+ "mean_llm_seconds": 40.7,
+ "attempts": 35,
+ "ok": 6,
+ "statuses": {
+  "invalid": 7,
+  "edit_error": 22,
+  "ok": 6
+ },
+ "sweeps": 1,
+ "sweep_variants": 16,
+ "improvements": 1,
+ "minutes_to_best": 2.17,
+ "answers_to_best": 8,
+ "fix_retries": 5,
+ "best_idea": "replace the random start with a golden\u2011spiral seed and refine the configuration using simulated\u2011annealing swaps that rotate individual points; this stochastic global search explores larger moves than ",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   2.17,
+   31.04984978499818,
+   8
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.17,
+   "score": 31.04984978499818,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "replace the random start with a golden\u2011spiral seed and refine the configuration using simulated\u2011annealing swaps that rotate individual points; this stochastic global search explores larger moves than gradient descent and should increase the minimal pairwise angle."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,22 +6,74 @@\n import random\n \n # OMEGA-BLOCK-START\n+SEED = 1\n+NUM_ITER = 20000\n+TEMP_INIT = 1.0\n+STEP_MAX = 0.2\n+GOLDEN_ANGLE = math.pi * (3 - math.sqrt(5))\n+\n+def angle_deg(p, q):\n+    dot = p[0]*q[0] + p[1]*q[1] + p[2]*q[2]\n+    dot = max(-1.0, min(1.0, dot))\n+    return math.degrees(math.acos(dot))\n+\n+def min_angle(pts):\n+    n = len(pts)\n+    best = 360.0\n+    for i in range(n):\n+        pi = pts[i]\n+        for j in range(i+1, n):\n+            a = angle_deg(pi, pts[j])\n+            if a < best:\n+                best = a\n+    return best\n+\n+def rotate_vector(v, axis, angle):\n+    cos_a = math.cos(angle)\n+    sin_a = math.sin(angle)\n+    axis = [a/math.sqrt(sum(x*x for x in axis)) for a in axis]\n+    dot = sum(v[k]*axis[k] for k in range(3))\n+    term = [dot*axis[k]*(1 - cos_a) for k in range(3)]\n+    cross = [\n+        v[1]*axis[2] - v[2]*axis[1],\n+        v[2]*axis[0] - v[0]*axis[2],\n+        v[0]*axis[1] - v[1]*axis[0]\n+    ]\n+    cross = [cross[k]*sin_a for k in range(3)]\n+    return [v[k]*cos_a + cross[k] + term[k] for k in range(3)]\n+\n def construct(n=30):\n-    \"\"\"Return a list of n points (x, y, z) on the unit sphere.\n-\n-    Vectors need not be normalized (the evaluator normalizes them), but none may be\n-    zero. The score is the minimum angle in degrees between any two points. This\n-    start draws uniformly random points with a fixed seed, so some pairs end up\n-    close together.\n-    \"\"\"\n-    rng = random.Random(1)\n-    points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n-    return points\n+    rng = random.Random(SEED)\n+    # golden\u2011spiral seed\n+    pts = []\n+    for i in range(n):\n+        y = 1 - 2*i/(n-1) if n > 1 else 0\n+        r = math.sqrt(max(0.0, 1 - y*y))\n+        phi = i * GOLDEN_ANGLE\n+        x = r * math.cos(phi)\n+        z = r * math.sin(phi)   # using (x, y, z) with y as the second coordinate\n+        pts.append((x, y, z))\n+    cur_min = min_angle(pts)\n+    for it in range(NUM_ITER):\n+        i1, i2 = rng.sample(range(n), 2)\n+        # generate rotation axis\n+        while True:\n+            axis = [rng.uniform(-1, 1) for _ in range(3)]\n+            axis_norm = math.sqrt(sum(a*a for a in axis))\n+            if axis_norm > 1e-6:\n+                axis = [a/axis_norm for a in axis]\n+                break\n+        angle = rng.uniform(0, STEP_MAX)\n+        old = pts[i1][:]\n+        pts[i1] = rotate_vector(pts[i1], axis, angle)\n+        new_min = min_angle(pts)\n+        delta = new_min - cur_min\n+        T = max(0.0, TEMP_INIT * (1 - it/NUM_ITER))\n+        if delta > 0 or rng.random() < math.exp(delta / T):\n+            cur_min = new_min\n+        else:\n+            pts[i1] = old\n+    return pts\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    -0.868765689242733,
+    -0.4875548190808347,
+    0.08681287684240084
+   ],
+   [
+    -0.09364271675408348,
+    -0.3642063563520714,
+    0.9265984953536578
+   ],
+   [
+    -0.2895317281697275,
+    0.4203014439324985,
+    -0.8599523676409688
+   ],
+   [
+    -0.5175956950370063,
+    0.30319341165988417,
+    0.80010527532644
+   ],
+   [
+    -0.32800333960343536,
+    0.8679198024056047,
+    0.37300003458607023
+   ],
+   [
+    0.8195981764311475,
+    0.5279564584910562,
+    -0.22253271024350402
+   ],
+   [
+    0.9981122700135325,
+    0.06134350990811148,
+    0.0029782949126011997
+   ],
+   [
+    -0.33635672463412564,
+    -0.9415445616661414,
+    0.018920681550005994
+   ],
+   [
+    -0.7737153605719118,
+    0.4409094335838551,
+    -0.45493231605574086
+   ],
+   [
+    -0.033440872255751035,
+    0.6406622899315139,
+    0.767094217369994
+   ],
+   [
+    -0.6032364673503858,
+    -0.6780460950460608,
+    -0.41995149416499894
+   ],
+   [
+    -0.802599930940645,
+    0.4716173635145522,
+    0.3652539024920263
+   ],
+   [
+    0.16573727182526446,
+    0.747890010778593,
+    -0.6427998821604705
+   ],
+   [
+    0.32361908650643634,
+    0.9381175565131927,
+    -0.1233131664116059
+   ],
+   [
+    0.4589992030954074,
+    -0.20151056875999257,
+    0.8652821633639547
+   ],
+   [
+    0.17365063842263537,
+    -0.9087269542934745,
+    -0.3795533932346236
+   ],
+   [
+    0.684311373435572,
+    0.667408306849607,
+    0.29374154649089407
+   ],
+   [
+    -0.634687625156813,
+    -0.22546863114811394,
+    0.7391451243436574
+   ],
+   [
+    0.8589580966877927,
+    -0.009003859165789998,
+    -0.5119667163543031
+   ],
+   [
+    -0.12031250680083308,
+    -0.8558429138115697,
+    0.5030485141473152
+   ],
+   [
+    0.8258556582692461,
+    0.1718620902316237,
+    0.5370529337466537
+   ],
+   [
+    0.8531727184741492,
+    -0.4663148897080484,
+    -0.2337664135157162
+   ],
+   [
+    0.8485874206291351,
+    -0.4297512466319079,
+    0.3085664524349859
+   ],
+   [
+    -0.9868240650107278,
+    -0.02508282278524996,
+    -0.15984091064813988
+   ],
+   [
+    0.5640063065059563,
+    0.38684295302838106,
+    -0.7295542583754763
+   ],
+   [
+    -0.18071656450286766,
+    -0.12672551495097426,
+    -0.9753369505841001
+   ],
+   [
+    0.38774376630944496,
+    -0.9057258923150442,
+    0.17121734631246885
+   ],
+   [
+    -0.3907322347309626,
+    0.8497339183314636,
+    -0.3539499806176087
+   ],
+   [
+    -0.15702612222454654,
+    -0.6394371796556886,
+    -0.7526372899432371
+   ],
+   [
+    0.39368538105820283,
+    -0.10417341593182257,
+    -0.9133234477194557
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 24.5,
+ "model_gpu_memory_gb": 24.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 17.4,
+ "p90_call_seconds": 162.2,
+ "prompt_tokens_per_s": 8883.2,
+ "gen_tokens_per_s": 155.0,
+ "mean_prompt_tokens": 3375,
+ "mean_gen_tokens": 6201,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 217026,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 13.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 19.99,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

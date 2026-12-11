@@ -1,0 +1,178 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 21.5,
+ "model_params": "32.1B",
+ "started": "2026-12-10T22:57:36",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 64.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 19.661735394427957,
+ "improvement": 1.7421269433494262,
+ "llm_calls": 47,
+ "mean_llm_seconds": 82.5,
+ "attempts": 47,
+ "ok": 4,
+ "statuses": {
+  "llm_error": 2,
+  "invalid": 8,
+  "edit_error": 32,
+  "duplicate": 1,
+  "ok": 4
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 32.45,
+ "answers_to_best": 20,
+ "fix_retries": 8,
+ "best_idea": "Parse the log into separate columns, build per\u2011column dictionaries for repeated strings, encode each column as a sequence of varint indices and compress the resulting byte streams with a high\u2011preset L",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   32.45,
+   19.661735394427957,
+   20
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 32.45,
+   "score": 19.661735394427957,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Parse the log into separate columns, build per\u2011column dictionaries for repeated strings, encode each column as a sequence of varint indices and compress the resulting byte streams with a high\u2011preset LZMA encoder; prepend a one\u2011byte marker and fall back to plain LZMA if parsing fails. This should exploit the strong repetitions in IP, UA, referrer, method, path and status to raise the compression ra"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,320 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import re\n+\n+# ---------- constants ----------\n+LZMA_PRESET = 9               # fallback LZMA preset\n+HEADER_MARKER = 1             # 0 \u2192 raw LZMA fallback, 1 \u2192 columnar mode\n+\n+# ---------- varint helpers ----------\n+def _encode_varint(n: int, out: bytearray) -> None:\n+    while True:\n+        out.append(n & 0x7F)\n+        n >>= 7\n+        if n == 0:\n+            break\n+        if n.bit_length() > 7:   # need continuation byte\n+            out.append(0x80)\n+        else:\n+            out.append(n)\n+            break\n+\n+def _decode_varint(buf: bytes, offset: int) -> tuple[int, int]:\n+    \"\"\"Return (value, new_offset).\"\"\"\n+    shift = 0\n+    result = 0\n+    pos = offset\n+    while True:\n+        b = buf[pos]\n+        pos += 1\n+        result |= (b & 0x7F) << shift\n+        if not (b & 0x80):\n+            break\n+        shift += 7\n+    return result, pos\n+\n+# ---------- main functions ----------\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    Columnar LZMA compression for Apache combined logs.\n+    On parse failure falls back to raw LZMA.\n+    \"\"\"\n+    try:\n+        lines = data.split(b'\\n')\n+        # containers\n+        ip_dict, ip_ids = {}, []\n+        ua_dict, ua_ids = {}, []\n+        ref_dict, ref_ids = {}, []\n+        meth_dict, meth_ids = {}, []\n+        pat_dict, pat_ids = {}, []\n+        sta_set = set()\n+        sta_list, sta_ids = [], []\n+        sz_dict, sz_dict_rev = {}, []\n+        sz_ids = []\n+        ts_list = []\n+\n+        # simple regex for the combined log (quoted parts handled by \\S+)\n+        pat = re.compile(\n+            rb'^(\\S+) - - \\[(.+?)\\] \"(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH) (\\S+) HTTP/\\d\\.\\d\" '\n+            rb'(\\d{3}) (\\S+) \"(.*?)\" \"(.*?)\"$'\n+        )\n+        for ln in lines:\n+            m = pat.match(ln)\n+            if not m:\n+                raise ValueError(\"parse error\")\n+            ip, ts, meth, path, status, size, ref, ua = m.groups()\n+\n+            # IP\n+            if ip in ip_dict:\n+                ip_ids.append(ip_dict[ip])\n+            else:\n+                idx = len(ip_dict)\n+                ip_dict[ip] = idx\n+                ip_ids.append(idx)\n+\n+            # UA\n+            if ua in ua_dict:\n+                ua_ids.append(ua_dict[ua])\n+            else:\n+                idx = len(ua_dict)\n+                ua_dict[ua] = idx\n+                ua_ids.append(idx)\n+\n+            # Referrer\n+            if ref in ref_dict:\n+                ref_ids.append(ref_dict[ref])\n+            else:\n+                idx = len(ref_dict)\n+                ref_dict[ref] = idx\n+                ref_ids.append(idx)\n+\n+            # Method\n+            if meth in meth_dict:\n+                meth_ids.append(meth_dict[meth])\n+            else:\n+                idx = len(meth_dict)\n+                meth_dict[meth] = idx\n+                meth_ids.append(idx)\n+\n+            # Path\n+            if path in pat_dict:\n+                pat_ids.append(pat_dict[path])\n+            else:\n+                idx = len(pat_dict)\n+                pat_dict[path] = idx\n+                pat_ids.append(idx)\n+\n+            # Status\n+            if status not in sta_set:\n+                sta_set.add(status)\n+                sta_list.append(status)\n+                sta_ids.append(len(sta_list) - 1)\n+            else:\n+                sta_ids.append(sta_list.index(status))\n+\n+            # Size (store raw bytes)\n+            if size == b'-':\n+                sz_ids.append(0)           # reserved sentinel for \"-\"\n+                sz_dict['-'] = 0\n+                sz_dict_rev.append(b'-')\n+            else:\n+                if size not in sz_dict:\n+                    idx = len(sz_dict)\n+                    sz_dict[size] = idx\n+                    sz_dict_rev.append(size)\n+                    sz_ids.append(idx)\n+                else:\n+                    sz_ids.append(sz_dict[size])\n+\n+            # Timestamp kept verbatim\n+            ts_list.append(ts)\n+\n+        row_cnt = len(ip_ids)\n+\n+        # ----- encode dictionaries -----\n+        out = bytearray()\n+        out.append(HEADER_MARKER)\n+\n+        # helper to write a dict: count + (len,key,idx) pairs\n+        def _write_dict(d: dict):\n+            _encode_varint(len(d), out)\n+            for k, v in d.items():\n+                _encode_varint(len(k), out)\n+                out.extend(k)\n+                _encode_varint(v, out)\n+\n+        _write_dict(ip_dict)\n+        _write_dict(ua_dict)\n+        _write_dict(ref_dict)\n+        _write_dict(meth_dict)\n+        _write_dict(pat_dict)\n+        # status set becomes a dict\n+        _write_dict(dict(zip(sta_list, range(len(sta_list)))))\n+        # size dict\n+        _write_dict(sz_dict)\n+\n+        # row count\n+        _encode_varint(row_cnt, out)\n+\n+        # ----- encode columns as varints -----\n+        def _push_varint(vals: list[int]):\n+            for v in vals:\n+                _encode_varint(v, out)\n+\n+        _push_varint(ip_ids)\n+        _push_varint(ua_ids)\n+        _push_varint(ref_ids)\n+        _push_varint(meth_ids)\n+        _push_varint(pat_ids)\n+        _push_varint(sta_ids)\n+        _push_varint(sz_ids)\n+\n+        # timestamps are raw bytes, each line ends with newline already removed,\n+        # we join them with b'\\n' to keep original separator.\n+        ts_blob = b'\\n'.join(ts_list)\n+        out.extend(ts_blob)\n+\n+        # ----- compress each column block (except the last which is raw) -----\n+        # Slice off the tail (timestamps) and compress the preceding varint blocks.\n+        col_blob = bytes(out[:-len(ts_blob)])  # everything except timestamps\n+        compressed_cols = lzma.compress(col_blob, preset=LZMA_PRESET)\n+        out = bytearray(compressed_cols) + out[-len(ts_blob):]\n+\n+        return bytes(out)\n+    except Exception:\n+        # Safe fallback: raw LZMA on original data\n+        return bytes([0]) + lzma.compress(data, preset=LZMA_PRESET)\n \n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    \"\"\"Inverse of compress().\"\"\"\n+    if not blob:\n+        return b''\n+    marker = blob[0]\n+    if marker == 0:\n+        # raw LZMA fallback\n+        return lzma.decompress(blob[1:])\n+    # ----- read header & dictionaries -----\n+    def _read_varint(buf: bytes, off: int) -> tuple[int, int]:\n+        shift = 0\n+        val = 0\n+        while True:\n+            b = buf[off]\n+            off += 1\n+            val |= (b & 0x7F) << shift\n+            if not (b & 0x80):\n+                break\n+            shift += 7\n+        return val, off\n+\n+    off = 1\n+    ip_cnt, off = _read_varint(blob, off)\n+    ip_dict = {}\n+    for _ in range(ip_cnt):\n+        l, off = _read_varint(blob, off)\n+        key = blob[off:off+l]; off += l\n+        idx, off = _read_varint(blob, off)\n+        ip_dict[idx] = key\n+\n+    ua_cnt, off = _read_varint(blob, off)\n+    ua_dict = {}\n+    for _ in range(ua_cnt):\n+        l, off = _read_varint(blob, off)\n+        key = blob[off:off+l]; off += l\n+        idx, off = _read_varint(blob, off)\n+        ua_dict[idx] = key\n+\n+    ref_cnt, off = _read_varint(blob, off)\n+    ref_dict = {}\n+    for _ in range(ref_cnt):\n+        l, off = _read_varint(blob, off)\n+        key = blob[off:off+l]; off += l\n+        idx, off = _read_varint(blob, off)\n+        ref_dict[idx] = key\n+\n+    meth_cnt, off = _read_varint(blob, off)\n+    meth_dict = {}\n+    for _ in range(meth_cnt):\n+        l, off = _read_varint(blob, off)\n+        key = blob[off:off+l]; off += l\n+        idx, off = _read_varint(blob, off)\n+        meth_dict[idx] = key\n+\n+    pat_cnt, off = _read_varint(blob, off)\n+    pat_dict = {}\n+    for _ in range(pat_cnt):\n+        l, off = _read_varint(blob, off)\n+        key = blob[off:off+l]; off += l\n+        idx, off = _read_varint(blob, off)\n+        pat_dict[idx] = key\n+\n+    sta_cnt, off = _read_varint(blob, off)\n+    sta_list = []\n+    sta_dict = {}\n+    for _ in range(sta_cnt):\n+        idx, off = _read_varint(blob, off)\n+        sta_list.append(idx)\n+        sta_dict[idx] = None  # placeholder; actual strings stored in rev list\n+\n+    size_cnt, off = _read_varint(blob, off)\n+    size_dict = {}\n+    size_rev = []\n+    for _ in range(size_cnt):\n+        l, off = _read_varint(blob, off)\n+        key = blob[off:off+l]; off += l\n+        idx, off = _read_varint(blob, off)\n+        size_dict[idx] = key\n+        size_rev.append(key)\n+\n+    row_cnt, off = _read_varint(blob, off)\n+\n+    # ----- decode varint columns -----\n+    def _read_n_varints(n: int) -> list[int]:\n+        res = []\n+        for _ in range(n):\n+            val, off = _read_varint(blob, off)\n+            res.append(val)\n+        return res, off\n+\n+    ip_ids, off = _read_n_varints(row_cnt)\n+    ua_ids, off = _read_n_varints(row_cnt)\n+    ref_ids, off = _read_n_varints(row_cnt)\n+    meth_ids, off = _read_n_varints(row_cnt)\n+    pat_ids, off = _read_n_varints(row_cnt)\n+    sta_ids, off = _read_n_varints(row_cnt)\n+    sz_ids, off = _read_n_varints(row_cnt)\n+\n+    # ----- rebuild raw timestamps -----\n+    timestamps = []\n+    while off < len(blob):\n+        nl = blob.find(b'\\n', off)\n+        if nl == -1:\n+            timestamps.append(blob[off:])\n+            break\n+        timestamps.append(blob[off:nl])\n+        off = nl + 1\n+\n+    # ----- reconstruct strings -----\n+    lines = []\n+    for i in range(row_cnt):\n+        ip = ip_dict[ip_ids[i]].decode()\n+        ua = ua_dict[ua_ids[i]].decode()\n+        ref = ref_dict[ref_ids[i]].decode()\n+        meth = meth_dict[meth_ids[i]].decode()\n+        path = pat_dict[pat_ids[i]].decode()\n+        status = sta_list[sta_ids[i]]\n+        if sz_ids[i] == 0:\n+            size = '-'\n+        else:\n+            size = size_rev[sz_ids[i]].decode()\n+        ts = timestamps[i].decode()\n+        # original combined format reconstruction\n+        line = f'{ip} - - [{ts}] \"{meth} {path} HTTP/1.1\" {status} {size} \"{ref}\" \"{ua}\"'\n+        lines.append(line)\n+\n+    return '\\n'.join(lines).encode()\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 22577,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 24.5,
+ "model_gpu_memory_gb": 24.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 56.4,
+ "p90_call_seconds": 168.6,
+ "prompt_tokens_per_s": 8712.6,
+ "gen_tokens_per_s": 151.0,
+ "mean_prompt_tokens": 4684,
+ "mean_gen_tokens": 12001,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 552057,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 24.92,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 32.45,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 47.9,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 56.55,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

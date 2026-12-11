@@ -1,0 +1,495 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-11T00:32:12",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 5.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 33.171872354166744,
+ "improvement": 10.36181609080704,
+ "llm_calls": 29,
+ "mean_llm_seconds": 11.7,
+ "attempts": 29,
+ "ok": 20,
+ "statuses": {
+  "ok": 20,
+  "edit_error": 2,
+  "duplicate": 2,
+  "invalid": 4,
+  "llm_error": 1
+ },
+ "sweeps": 10,
+ "sweep_variants": 147,
+ "improvements": 4,
+ "minutes_to_best": 1.42,
+ "answers_to_best": 11,
+ "fix_retries": 2,
+ "best_idea": "tuned golden_angle=2.41 on top of: Replace the fixed golden_angle with a swept parameter to find a more optimal angular spacing that improves minimum angle by escaping suboptimal configurations from t",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.09,
+   21.403349639406645,
+   1
+  ],
+  [
+   0.16,
+   21.403947124809807,
+   2
+  ],
+  [
+   0.24,
+   33.1587466453005,
+   3
+  ],
+  [
+   1.42,
+   33.171872354166744,
+   11
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.09,
+   "score": 21.403349639406645,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace random initialization with a Fibonacci spiral (golden spiral) layout to achieve superior initial uniformity, which better satisfies the Tammes problem's requirement for maximizing the minimum angle."
+  },
+  {
+   "minutes": 0.24,
+   "score": 21.090092376885984,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the linear z-spacing with a more uniform spherical distribution by using the square root of a uniform z-distribution, which better balances point density across the sphere and should improve the minimum angle."
+  },
+  {
+   "minutes": 0.24,
+   "score": 33.1587466453005,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned golden_angle=2.41 on top of: Replace the linear z-spacing with a more uniform spherical distribution by using the square root of a uniform z-distribution, which better balances point density across the sphere and should improve the minimum angle."
+  },
+  {
+   "minutes": 1.42,
+   "score": 33.1587466453005,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the fixed golden_angle with a swept parameter to find a more optimal angular spacing that improves minimum angle by escaping suboptimal configurations from the default 2.41 value."
+  },
+  {
+   "minutes": 1.42,
+   "score": 33.171872354166744,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned golden_angle=2.41 on top of: Replace the fixed golden_angle with a swept parameter to find a more optimal angular spacing that improves minimum angle by escaping suboptimal configurations from the default 2.41 value."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -14,13 +14,16 @@\n     start draws uniformly random points with a fixed seed, so some pairs end up\n     close together.\n     \"\"\"\n-    rng = random.Random(1)\n     points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n+    # Use golden spiral (Fibonacci spiral) for uniform initial distribution\n+    # Golden angle: 2\u03c0(1 - 1/\u03c6) \u2248 2.39996 radians\n+    golden_angle = 2.4103130214033355  # will be swept\n+    for i in range(n):\n+        # Use uniform distribution in z via sqrt(1 - (2i/n - 1)^2) for better spherical density\n+        z = 1 - 2 * (i + 0.5) / n  # center points between slices\n+        r = math.sqrt(1 - z * z)\n+        phi = i * golden_angle\n+        points.append((r * math.cos(phi), r * math.sin(phi), z))\n     return points\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.25603819159562036,
+    0.0,
+    0.9666666666666667
+   ],
+   [
+    -0.32444175997648805,
+    0.2910971390848059,
+    0.9
+   ],
+   [
+    0.05971353457556844,
+    -0.5495360309789049,
+    0.8333333333333334
+   ],
+   [
+    0.3746390749855864,
+    0.5214094223507727,
+    0.7666666666666666
+   ],
+   [
+    -0.6974753431189956,
+    -0.1533888709816963,
+    0.7000000000000001
+   ],
+   [
+    0.6735754846718648,
+    -0.3810314361544876,
+    0.6333333333333333
+   ],
+   [
+    -0.26286804073647024,
+    0.7808900575934222,
+    0.5666666666666667
+   ],
+   [
+    -0.3424782646886642,
+    -0.795429844936586,
+    0.5
+   ],
+   [
+    0.8180793757763297,
+    0.3781115670693414,
+    0.43333333333333335
+   ],
+   [
+    -0.8892571074033927,
+    0.273454479736768,
+    0.3666666666666667
+   ],
+   [
+    0.49142395719595783,
+    -0.8176200182810262,
+    0.30000000000000004
+   ],
+   [
+    0.18373585217778057,
+    0.954880459628356,
+    0.2333333333333333
+   ],
+   [
+    -0.785293761806844,
+    -0.5962683371515531,
+    0.16666666666666666
+   ],
+   [
+    0.9916557863719929,
+    -0.08135601609558017,
+    0.09999999999999998
+   ],
+   [
+    -0.686841138555212,
+    0.7260427943840976,
+    0.033333333333333326
+   ],
+   [
+    0.02636208746199354,
+    -0.9990965565116994,
+    -0.03333333333333344
+   ],
+   [
+    0.6447096057996909,
+    0.7578585119859823,
+    -0.10000000000000009
+   ],
+   [
+    -0.9770926617790096,
+    -0.13233348978936646,
+    -0.16666666666666674
+   ],
+   [
+    0.8043815771178177,
+    -0.5463751769151011,
+    -0.23333333333333342
+   ],
+   [
+    -0.22939737027197404,
+    0.9259464598519198,
+    -0.30000000000000004
+   ],
+   [
+    -0.43655506423780815,
+    -0.8215687624562407,
+    -0.3666666666666667
+   ],
+   [
+    0.8462567124316122,
+    0.3099545109958265,
+    -0.43333333333333335
+   ],
+   [
+    -0.8041865554707835,
+    0.32137825688748206,
+    -0.5
+   ],
+   [
+    0.365293593009268,
+    -0.7385455164004912,
+    -0.5666666666666667
+   ],
+   [
+    0.207873063861512,
+    0.7454379103652542,
+    -0.6333333333333334
+   ],
+   [
+    -0.6021741141507824,
+    -0.38390928127191803,
+    -0.7000000000000001
+   ],
+   [
+    0.6334603517279666,
+    -0.10464322725768387,
+    -0.7666666666666666
+   ],
+   [
+    -0.3457710595895109,
+    0.4312747730924017,
+    -0.8333333333333333
+   ],
+   [
+    -0.0241696586059618,
+    -0.43521928680019617,
+    -0.8999999999999999
+   ],
+   [
+    0.18129220207593677,
+    0.1808001466316151,
+    -0.9666666666666666
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 5.2,
+ "p90_call_seconds": 26.4,
+ "prompt_tokens_per_s": 10444.5,
+ "gen_tokens_per_s": 71.4,
+ "mean_prompt_tokens": 4243,
+ "mean_gen_tokens": 592,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 16580,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 1.65,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 1.8,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 3.54,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

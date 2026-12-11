@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-15 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+26 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,8 +12,12 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:31b | 20.4 GB | 1 | **0.98132** | ×1.24 | 82 | 85% | 78 | 203k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **0.97624** | ×1.23 | 72 | 68% | 65 | 378k | no progress |
+| inkling-2-mini:26b-a5b | 19.0 GB | 1 | **0.97215** | ×1.22 | 40 | 65% | 31 | 178k | time cap (not comparable) |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | **0.96952** | ×1.22 | 55 | 62% | 45 | 447k | time cap (not comparable) |
+| ripple-preview:latest | 38.8 GB | 1 | **0.96952** | ×1.22 | 24 | 67% | 14 | 366k | time cap (not comparable) |
+| qwen3-coder:30b | 18.6 GB | 1 | **0.96736** | ×1.22 | 28 | 57% | 1 | 39k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **0.96236** | ×1.21 | 101 | 67% | 68 | 250k | no progress |
 | llama4:scout | 67.4 GB | 1 | **0.95635** | ×1.20 | 48 | 33% | 46 | 35k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **0.95545** ± 0.0059 | ×1.20 ± 0.01 | 44 | 59% | 21 | 30k | no progress 2 |
@@ -25,8 +29,15 @@
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **0.95128** | ×1.20 | 42 | 50% | 7 | 57k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **0.95128** | ×1.20 | 29 | 45% | 1 | 44k | no progress |
 | qwen3.5:latest | 6.6 GB | 1 | **0.95128** | ×1.20 | 46 | 54% | 11 | 37k | no progress |
+| devstral-small-2:24b | 15.2 GB | 1 | **0.95128** | ×1.20 | 30 | 63% | 1 | 19k | no progress |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **0.95128** | ×1.20 | 32 | 9% | 4 | 181k | no progress |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **0.95128** | ×1.20 | 36 | 50% | 1 | 29k | no progress |
+| qwen4:35b-a3b | 37.0 GB | 1 | **0.95128** | ×1.20 | 35 | 37% | 1 | 429k | no progress |
+| gemma4:e2b | 4.6 GB | 1 | **0.95128** | ×1.20 | 36 | 72% | 2 | 39k | no progress |
+| glm-4.7-flash:latest | 19.0 GB | 1 | **0.95128** | ×1.20 | 35 | 66% | 1 | 145k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **0.92325** | ×1.16 | 50 | 8% | 22 | 30k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.79426** | ×1.00 | 28 | 0% | - | 42k | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **0.79426** | ×1.00 | 28 | 11% | - | 18k | no progress |
 
 ```mermaid
 ---
@@ -36,11 +47,13 @@ config:
 ---
 xychart-beta horizontal
     title "bin_packing_1d: best score (mean ± sd)"
-    x-axis ["gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen3.5:122b", "llama4:scout", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
-    y-axis "score" 0 --> 1.074
-    bar [0.9762, 0.9695, 0.9624, 0.9564, 0.9555, 0.9538, 0.953, 0.953, 0.952, 0.9513, 0.9513, 0.9513, 0.9513, 0.9232, 0.7943]
-    error [, , , , 0.005901, , , , , , , , , , ]
+    x-axis ["gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "ripple-preview", "qwen3-coder:30b", "qwen3.5:122b", "llama4:scout", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609"]
+    y-axis "score" 0 --> 1.079
+    bar [0.9813, 0.9762, 0.9722, 0.9695, 0.9695, 0.9674, 0.9624, 0.9564, 0.9555, 0.9538, 0.953, 0.953, 0.952, 0.9513, 0.9513]
+    error [, , , , , , , , 0.005901, , , , , , ]
 ```
+
+The best 15 of 26 models; all are in the table above.
 
 ```mermaid
 ---
@@ -50,11 +63,13 @@ config:
 ---
 xychart-beta horizontal
     title "bin_packing_1d: valid answers (%)"
-    x-axis ["gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen3.5:122b", "llama4:scout", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609", "qwen3-coder-next", "qwen3.5", "qwen2.5-coder:7b", "llm-jp-4-8b-omega"]
+    x-axis ["gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "ripple-preview", "qwen3-coder:30b", "qwen3.5:122b", "llama4:scout", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b", "gpt-oss:120b", "granite4.2:30b", "gemma4:e4b-it-qat", "frognano-4b-2609"]
     y-axis "% of answers" 0 --> 98.54
-    bar [68.06, 61.82, 67.33, 33.33, 59.09, 35.9, 61.82, 89.58, 68.57, 75, 50, 44.83, 54.35, 8, 0]
-    error [, , , , 8.128, , , , , , , , , , ]
+    bar [85.37, 68.06, 65, 61.82, 66.67, 57.14, 67.33, 33.33, 59.09, 35.9, 61.82, 89.58, 68.57, 75, 50]
+    error [, , , , , , , , 8.128, , , , , , ]
 ```
+
+The best 15 of 26 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -62,8 +77,12 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| gemma4:31b | 0.97247 | 0.97658 | 0.98052 | 0.98132 |
 | gemma4:26b-a4b-it-qat | 0.95304 | 0.97513 | 0.97624 | 0.97624 |
+| inkling-2-mini:26b-a5b | 0.96099 | 0.97215 | 0.97215 | 0.97215 |
 | flint-1.1:40b-a2b | 0.95622 | 0.96952 | 0.96952 | 0.96952 |
+| ripple-preview:latest | 0.96952 | 0.96952 | 0.96952 | 0.96952 |
+| qwen3-coder:30b | 0.96736 | 0.96736 | 0.96736 | 0.96736 |
 | qwen3.5:122b | 0.95128 | 0.96113 | 0.96236 | 0.96236 |
 | llama4:scout | 0.95562 | 0.95635 | 0.95635 | 0.95635 |
 | devstral-2:123b | 0.95397 | 0.95545 | 0.95545 | 0.95545 |
@@ -75,8 +94,15 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | qwen3-coder-next:latest | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | qwen3.5:latest | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| devstral-small-2:24b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| qwen4:35b-a3b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| gemma4:e2b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| glm-4.7-flash:latest | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | qwen2.5-coder:7b | 0.92325 | 0.92325 | 0.92325 | 0.92325 |
 | llm-jp-4-8b-omega:q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 
 ## What the answers did
 
@@ -84,8 +110,12 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
+| gemma4:31b | 2 | 2 | 8 | 0 | 70 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 13 | 5 | 4 | 49 | 0 |
+| inkling-2-mini:26b-a5b | 2 | 3 | 2 | 7 | 26 | 0 |
 | flint-1.1:40b-a2b | 1 | 6 | 1 | 13 | 34 | 0 |
+| ripple-preview:latest | 1 | 6 | 1 | 0 | 16 | 0 |
+| qwen3-coder:30b | 6 | 0 | 4 | 2 | 16 | 0 |
 | qwen3.5:122b | 4 | 5 | 22 | 2 | 68 | 0 |
 | llama4:scout | 1 | 15 | 15 | 1 | 16 | 0 |
 | devstral-2:123b | 3 | 0.5 | 10 | 4.5 | 26 | 0 |
@@ -97,13 +127,24 @@ Mean per completed run.
 | richardyoung/frognano-4b-2609:latest | 0 | 4 | 15 | 1 | 21 | 1 |
 | qwen3-coder-next:latest | 2 | 2 | 12 | 0 | 13 | 0 |
 | qwen3.5:latest | 0 | 3 | 18 | 0 | 25 | 0 |
+| devstral-small-2:24b | 3 | 1 | 7 | 0 | 19 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1 | 20 | 8 | 0 | 3 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 3 | 2 | 11 | 1 | 18 | 1 |
+| qwen4:35b-a3b | 0 | 14 | 6 | 0 | 13 | 2 |
+| gemma4:e2b | 1 | 1 | 8 | 0 | 26 | 0 |
+| glm-4.7-flash:latest | 2 | 3 | 7 | 0 | 23 | 0 |
 | qwen2.5-coder:7b | 8 | 2 | 36 | 0 | 4 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 9 | 16 | 3 | 0 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 3 | 8 | 10 | 4 | 3 | 0 |
 
 ## Best idea per model
 
+- **gemma4:31b**: Improve the redistribution phase by sorting items of the target bin in decreasing order of size (a standard BFD-like approach) and ensure the tight-triple construction runs on all …
 - **gemma4:26b-a4b-it-qat**: Implement a "1-for-2" swap strategy to create 1-item bins from 3-item bins, which facilitates emptying bins in the difficult 250-500 size instance.
+- **inkling-2-mini:26b-a5b**: tuned TIME_BUDGET=1.8, LNS_MIN_K=8, LNS_MAX_K=8, SWAP_TRIES=6 on top of: Replace the swap-only search with large-neighborhood search (ruin-and-recreate): remove a random set of …
 - **flint-1.1:40b-a2b**: Add a consolidation drain inside the unbinning loop: when the target bin is the least-loaded, first move one of its items into a more-loaded bin (if capacity allows), which …
+- **ripple-preview:latest**: tuned TIME_LIMIT=1.9, ELIM_PROB=0.5, SWAP_PROB=0.5, RUIN_PROB=0.1 on top of: Add tunable probabilities and a ruin-and-recreate step to the local search, exposing the time limit …
+- **qwen3-coder:30b**: Replace the simple next-fit heuristic with a first-fit decreasing (FFD) approach combined with local search optimization to improve bin utilization and reduce the total number of …
 - **qwen3.5:122b**: Add a validation step after each local search operation to ensure all items are still present in the solution; if items are missing, revert to the best known valid state before …
 - **llama4:scout**: tuned MIN_BIN_SLACK=0.01, MAX_LOCAL_SEARCH_ITERATIONS=2000 on top of: edit: MIN_BIN_SLACK = 0.1 # threshold for considering a bin "full" / Current method: best-fit decreasing with …
 - **devstral-2:123b**: tuned TIER_THRESHOLD_LARGE=550, TIER_THRESHOLD_MEDIUM=350 on top of: Implement a tiered BFD approach where items are split into large, medium, and small tiers, packed separately …
@@ -115,5 +156,12 @@ Mean per completed run.
 - **richardyoung/frognano-4b-2609:latest**: Fix the bug where `bins` is initialized as a list of lists but `load` is not initialized correctly before the loop, and ensure `bins` is properly structured with empty lists …
 - **qwen3-coder-next:latest**: Implement Best Fit Decreasing (BFD) heuristic with time-aware fallback to improve bin usage by sorting items in decreasing order and inserting each item into the bin where it fits …
 - **qwen3.5:latest**: Implement First Fit Decreasing (FFD) instead of Next Fit Decreasing by checking all existing bins before opening a new one, which significantly reduces fragmentation on dense …
+- **devstral-small-2:24b**: Replace next-fit with first-fit decreasing (FFD), which sorts items by decreasing size before packing, to exploit the fact that larger items are harder to place later and often …
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Replace the simple first‑fit decreasing pass with a selectable heuristic (first‑fit vs best‑fit decreasing) so the engine can sweep the choice and improve bin count.
+- **qwen3:30b-a3b-instruct-2507-q4_K_M**: Replace next-fit with First Fit Decreasing (FFD) using sorted item sizes and binary search to find the first bin that fits, which reduces bin count by packing larger items first …
+- **qwen4:35b-a3b**: Implement First Fit Decreasing (FFD) - sort items by decreasing size before packing, which is a well-known improvement over next-fit for bin packing, expected to reduce bins …
+- **gemma4:e2b**: Change the simple next-fit strategy to a First-Fit Decreasing (FFD) approach by sorting items by size in descending order, which is a known strong heuristic for bin packing.
+- **glm-4.7-flash:latest**: Replace the naive next-fit construction with First-Fit Decreasing (FFD) to immediately improve the packing density by sorting items descending and inserting each into the first …
 - **qwen2.5-coder:7b**: Implement a hybrid approach that combines First-Fit Decreasing (FFD) with a local search heuristic to improve the packing. This should help in reducing the number of bins used by …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

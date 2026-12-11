@@ -75,9 +75,9 @@ extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, ui
 
 ## Benchmark results
 
-The best result so far comes from **qwen3.5:122b**, run locally with Ollama on 2026-12-07: a score of **22.1217** (×2.42 the starting program's 9.14208), reached after 76 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gemma4:31b**, run locally with Ollama on 2026-12-11: a score of **22.1488** (×2.42 the starting program's 9.14817), reached after 29 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by qwen3.5:122b produces (right):
+What the starting program produces (left) and what the best program by gemma4:31b produces (right):
 
 ![prefix_sum_cpp: the starting program's solution and the best one](../assets/examples/prefix_sum_cpp.svg)
 
@@ -87,13 +87,8 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
-| 0 | 9.14208 | start | initial program |
-| 1 | 16.2893 | rewrite | Introduce a configurable number of sub-histograms (HIST_BLOCK_SIZE) to break the store-to-load dependency chain on hot histogram bins, distributing updates across independent counters to reduce serialization stalls, and expose this parameter for sweeping. |
-| 2 | invalid | rewrite | Replace the scalar loop with a manually unrolled loop processing 4 elements per iteration, using separate running sums for each lane to maximize instruction-level parallelism for the prefix sum, while distributing histogram updates across 16 sub-histograms … |
-| 3 | 16.3879 | fix-up | Fix the catastrophic logic error in the unrolled prefix sum loop where independent lane sums were added to the previous block's total instead of being chained together correctly, by replacing the four-lane logic with a standard sequential accumulation loop … |
-| 4 | 21.8831 | edit | Increase the loop unroll factor from 4 to 16 to reduce branch overhead and maximize instruction-level parallelism for the prefix sum and histogram updates, as previous sweeps indicated UNROLL_FACTOR=16 yields the highest performance. |
-| 5 | 21.2477 | edit | Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the highest performance (21.86 GB/s) compared to 16 (19.61 GB/s). |
-| 6 | 22.1217 | parameter sweep | tuned UNROLL_FACTOR=32 on top of: Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the highest performance (21.86 GB/s) compared to 16 (19.61 GB/s). |
+| 0 | 9.14817 | start | initial program |
+| 1 | 22.1488 | rewrite | Use 8 private sub-histograms (uint32_t) and unroll the loop by 8, using local variables for the input values to encourage register allocation and break store-to-load dependency chains on hot histogram bins. |
 
 ### The best program
 
@@ -102,71 +97,64 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -27,13 +27,63 @@
- // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor
+@@ -28,12 +28,57 @@
  // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums
  // never overflow int64.
-+// Uses manual unrolling (4 elements) to expose ILP for prefix sums and
-+// sub-histograms to break histogram store-dependency chains.
-+constexpr int HIST_BLOCK_SIZE = 16;
-+constexpr int UNROLL_FACTOR = 32;
-+
  extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {
 -    for (int b = 0; b < 256; ++b) hist[b] = 0;
-+    // Clear output histogram
-+    for (int b = 0; b < 256; ++b) {
-+        hist[b] = 0;
-+    }
-+
-+    if (n == 0) return;
-+
-+    // Local sub-histograms: HIST_BLOCK_SIZE * 256 entries.
-+    // Using uint32_t is sufficient since n <= 20,000,000 < 2^32.
-+    // Allocated on stack to avoid heap overhead.
-+    alignas(64) uint32_t local_hist[HIST_BLOCK_SIZE][256];
-+    // Zero-initialize the local histogram array explicitly to avoid stack garbage
-+    for (int k = 0; k < HIST_BLOCK_SIZE; ++k) {
-+        for (int b = 0; b < 256; ++b) {
-+            local_hist[k][b] = 0;
-+        }
-+    }
-+
++    constexpr size_t SHC = 8;
++    uint32_t sub_hist[SHC][256] = {};
      int64_t sum = 0;
 -    for (size_t i = 0; i < n; ++i) {
--        sum += in[i];
 +    size_t i = 0;
-+    size_t limit = n - (n % UNROLL_FACTOR);
-+    size_t sub_idx = 0; // Counter for sub-histogram selection
 +
-+    // Unrolled main loop: processes UNROLL_FACTOR elements at a time.
-+    // Accumulates prefix sum sequentially while distributing histogram updates
-+    // to break store-to-load dependencies on hot bins.
-+    for (; i < limit; i += UNROLL_FACTOR) {
-+        #pragma unroll
-+        for (int k = 0; k < UNROLL_FACTOR; ++k) {
-+            int64_t val = in[i + k];
-+            sum += val;
-+            out[i + k] = sum;
-+            local_hist[(sub_idx + k) & (HIST_BLOCK_SIZE - 1)][(int)(val & 255)]++;
-+        }
-+        sub_idx = (sub_idx + UNROLL_FACTOR) & (HIST_BLOCK_SIZE - 1);
++    for (; i + 7 < n; i += 8) {
++        // Load values into registers to avoid repeated array access
++        int64_t v0 = in[i];
++        int64_t v1 = in[i + 1];
++        int64_t v2 = in[i + 2];
++        int64_t v3 = in[i + 3];
++        int64_t v4 = in[i + 4];
++        int64_t v5 = in[i + 5];
++        int64_t v6 = in[i + 6];
++        int64_t v7 = in[i + 7];
++
++        // Prefix sum: tight serial dependency chain
++        sum += v0; out[i] = sum;
++        sum += v1; out[i + 1] = sum;
++        sum += v2; out[i + 2] = sum;
++        sum += v3; out[i + 3] = sum;
++        sum += v4; out[i + 4] = sum;
++        sum += v5; out[i + 5] = sum;
++        sum += v6; out[i + 6] = sum;
++        sum += v7; out[i + 7] = sum;
++
++        // Histogram updates: distributed across private buffers to break RMW stalls
++        sub_hist[0][v0 & 255]++;
++        sub_hist[1][v1 & 255]++;
++        sub_hist[2][v2 & 255]++;
++        sub_hist[3][v3 & 255]++;
++        sub_hist[4][v4 & 255]++;
++        sub_hist[5][v5 & 255]++;
++        sub_hist[6][v6 & 255]++;
++        sub_hist[7][v7 & 255]++;
 +    }
 +
-+    // Handle tail elements
++    // Handle remaining elements
 +    for (; i < n; ++i) {
-+        int64_t val = in[i];
-+        sum += val;
+         sum += in[i];
          out[i] = sum;
 -        hist[in[i] & 255]++;
-+        int b = (int)(val & 255);
-+        local_hist[i & (HIST_BLOCK_SIZE - 1)][b]++;
++        sub_hist[0][in[i] & 255]++;
 +    }
 +
-+    // Merge sub-histograms into the main hist array
-+    for (int blk = 0; blk < HIST_BLOCK_SIZE; ++blk) {
-+        for (int b = 0; b < 256; ++b) {
-+            hist[b] += local_hist[blk][b];
++    // Merge private sub-histograms into the final result
++    for (int b = 0; b < 256; ++b) {
++        uint64_t total = 0;
++        for (size_t s = 0; s < SHC; ++s) {
++            total += sub_hist[s][b];
 +        }
++        hist[b] = total;
      }
  }
  // OMEGA-BLOCK-END
@@ -178,16 +166,23 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gemma4:31b | 20.4 GB | 22.1488 | ×2.42 | 29 | 5 |
 | qwen3.5:122b | 81.4 GB | 22.1217 | ×2.42 | 76 | 12 |
 | devstral-2:123b | 74.9 GB | 21.9915 | ×2.41 | 42 | 5 |
 | qwen3-coder-next:latest | 51.7 GB | 21.7838 | ×2.38 | 60 | 6 |
 | gpt-oss:120b | 65.4 GB | 21.6923 | ×2.38 | 43 | 5 |
+| qwen3-coder:30b | 18.6 GB | 17.3242 | ×1.90 | 52 | 9 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 14.2755 | ×2.98 | 47 | 3 |
 | qwen3.5:latest | 6.6 GB | 13.3981 | ×2.93 | 33 | 3 |
 | llama4:scout | 67.4 GB | 9.14229 | ×1.00 | 18 | 2 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 9.13949 | ×1.00 | - | 0 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 8.24456 | ×1.40 | 87 | 8 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 7.21197 | ×1.78 | 107 | 18 |
 | flint-1.1:40b-a2b | 24.2 GB | 6.90124 | ×1.09 | 57 | 4 |
+| gemma4:e2b | 4.6 GB | 6.41756 | ×1.06 | 30 | 2 |
 | qwen2.5-coder:7b | 4.7 GB | 6.24415 | ×1.26 | 47 | 5 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 4.74749 | ×1.00 | - | 0 |
+| devstral-small-2:24b | 15.2 GB | 4.7419 | ×1.19 | 20 | 1 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 4.7373 | ×1.17 | 80 | 7 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 4.0441 | ×1.00 | - | 0 |
 | granite4.2:30b | 17.7 GB | 3.99671 | ×1.10 | 13 | 4 |

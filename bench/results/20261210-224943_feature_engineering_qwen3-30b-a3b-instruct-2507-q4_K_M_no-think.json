@@ -1,0 +1,338 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-10T22:49:43",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 10.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.824,
+ "improvement": 1.3226324237560192,
+ "llm_calls": 82,
+ "mean_llm_seconds": 6.9,
+ "attempts": 82,
+ "ok": 53,
+ "statuses": {
+  "ok": 53,
+  "invalid": 20,
+  "edit_error": 5,
+  "duplicate": 4
+ },
+ "sweeps": 15,
+ "sweep_variants": 198,
+ "improvements": 6,
+ "minutes_to_best": 5.6,
+ "answers_to_best": 50,
+ "fix_retries": 17,
+ "best_idea": "tuned log_x3_min=-2.571, log_x3_max=-0.1054, bin_count=4 on top of: Replace fixed binning of x3 with adaptive log-space binning using a smaller number of bins (5) and optimized log-space range to bett",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.13,
+   0.725,
+   1
+  ],
+  [
+   0.55,
+   0.815,
+   5
+  ],
+  [
+   1.55,
+   0.818,
+   14
+  ],
+  [
+   1.79,
+   0.82,
+   18
+  ],
+  [
+   5.41,
+   0.821,
+   47
+  ],
+  [
+   5.6,
+   0.824,
+   50
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.24,
+   "score": 0.699,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Transform the right-skewed x3 using log to better capture nonlinear relationships, as skewed inputs often benefit from log transformation in linear models."
+  },
+  {
+   "minutes": 0.55,
+   "score": 0.815,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace raw inputs with bin-based features for x3 (right-skewed) and x4/x5 (uniform), enabling the linear model to capture non-monotonic relationships through piecewise constant approximations."
+  },
+  {
+   "minutes": 1.37,
+   "score": null,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "Replace the fixed bin edges for x3, x4, and x5 with named constants to enable automated optimization via SWEEP, as the current bin choices may not be optimal for the hidden nonlinear function."
+  },
+  {
+   "minutes": 1.79,
+   "score": 0.82,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Replace undefined constant names with concrete values to fix the NameError and enable valid feature computation, ensuring the binning strategy remains effective for capturing nonlinearity in skewed and uniform inputs."
+  },
+  {
+   "minutes": 4.29,
+   "score": 0.811,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace fixed bin edges for x3 with adaptive log-space binning using a swept log-uniform distribution to better capture the non-monotonic, lognormal-like structure of x3, which may improve feature expressiveness beyond fixed thresholds."
+  },
+  {
+   "minutes": 5.6,
+   "score": 0.821,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace fixed binning of x3 with adaptive log-space binning using a smaller number of bins (5) and optimized log-space range to better capture the lognormal-like tail while reducing overfitting risk, as previous attempts showed 5\u20136 bins with log_min=-1 to 3 yield top performance."
+  },
+  {
+   "minutes": 5.6,
+   "score": 0.824,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned log_x3_min=-2.571, log_x3_max=-0.1054, bin_count=4 on top of: Replace fixed binning of x3 with adaptive log-space binning using a smaller number of bins (5) and optimized log-space range to better capture the lognormal-like tail while reducing overfitting risk, as previous attempts showed 5\u20136"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,16 +10,26 @@\n \n # OMEGA-BLOCK-START\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n-\n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    \"\"\"Return the feature vector using binned representations for non-linear input interactions.\"\"\"\n+    x1, x2, x3, x4, x5, x6 = row\n+    # Bins for x3: lognormal-like, so use log-space bins to capture nonlinearity\n+    # Log-transform first, then bin\n+    log_x3 = math.log(x3 + 1e-8)\n+    log_x3_min = -2.570531439947012\n+    log_x3_max = -0.10536670845630347\n+    bin_count = 4\n+    bin_edges_x3 = [log_x3_min + (log_x3_max - log_x3_min) * i / (bin_count - 1) for i in range(bin_count)]\n+    binned_x3 = [1.0 if bin_edges_x3[i] <= log_x3 < bin_edges_x3[i+1] else 0.0 for i in range(len(bin_edges_x3)-1)]\n+    bin_edges_x4 = [-2, -1, 0, 1, 2]  # Uniform in [-2, 2], so split evenly\n+    bin_edges_x5 = [-2, -1, 0, 1, 2]  # Same as x4\n+    binned_x4 = [1.0 if bin_edges_x4[i] <= x4 < bin_edges_x4[i+1] else 0.0 for i in range(len(bin_edges_x4)-1)]\n+    binned_x5 = [1.0 if bin_edges_x5[i] <= x5 < bin_edges_x5[i+1] else 0.0 for i in range(len(bin_edges_x5)-1)]\n+    # Add raw x1, x2, x6 for baseline\n+    # Add radial and product terms to capture interactions\n+    radial = x1*x1 + x2*x2\n+    x1x2 = x1 * x2\n+    x1x3 = x1 * x3\n+    x2x4 = x2 * x4\n+    # Combine all features\n+    return [x1, x2, x6, radial, x1x2, x1x3, x2x4] + binned_x3 + binned_x4 + binned_x5\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 18,
+  "test_correct": "1111101111110011111101011110101011111110111110110101111011111111100100111111101111111011111101111011111111011111111111101111111101111111100111111110110001011111111111111111111101110111111101001011101101111111111111010101110111011110110101011001111111110110111111111111111111111111011111111111101101111111001111111011111111101100101111110110111111101111110111011111111111111111011010110111101111111110011111110110111011111111111101110111101111111110011111111011011100111111010111111101111111111111101110111011111111111101111111111111111111011111110111011011111100111111111110110101111111011011111010011011111011111110111111101011100000110110101011110101111101101111111101110111101111101101001101111111011111101111111111111111011111010111111110111111110111011110111111111111110111111111111111111100010101111111111110111010111111011000101111111111111101101111111011011111111111011111111111111111111111011111111101111110011111111111111111110111111111101011101111111111111110111111111110111111011110011010"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 6.8,
+ "p90_call_seconds": 11.3,
+ "prompt_tokens_per_s": 11791.4,
+ "gen_tokens_per_s": 72.2,
+ "mean_prompt_tokens": 4627,
+ "mean_gen_tokens": 466,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 38178,
+ "cost_usd": 0,
+ "think_calls": 30,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 3.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 5.11,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 5.41,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 7.72,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.47,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 9.25,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

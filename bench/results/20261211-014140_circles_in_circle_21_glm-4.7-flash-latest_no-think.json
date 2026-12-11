@@ -1,0 +1,387 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "glm-4.7-flash:latest",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "29.9B",
+ "started": "2026-12-11T01:41:40",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 81.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 3.571342887641704,
+ "improvement": 1.1198783169532733,
+ "llm_calls": 64,
+ "mean_llm_seconds": 75.6,
+ "attempts": 64,
+ "ok": 27,
+ "statuses": {
+  "ok": 27,
+  "invalid": 28,
+  "edit_error": 8,
+  "duplicate": 1
+ },
+ "sweeps": 6,
+ "sweep_variants": 45,
+ "improvements": 1,
+ "minutes_to_best": 38.19,
+ "answers_to_best": 31,
+ "fix_retries": 21,
+ "best_idea": "Return the per-circle radii calculated in the optimization loop instead of collapsing them to a single minimum radius, allowing larger circles to fill gaps near the wall and smaller circles to be smal",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   38.19,
+   3.571342887641704,
+   31
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.75,
+   "score": 3.1890454824930514,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the single uniform radius with an iterative shrinkage method that dynamically determines the radius of each circle based on its position in the container and the distances to neighbors, allowing smaller circles to fill gaps near the wall."
+  },
+  {
+   "minutes": 38.19,
+   "score": 3.571342887641704,
+   "model": "glm-4.7-flash:latest",
+   "mode": "restart/rewrite/refine",
+   "status": "ok",
+   "idea": "Return the per-circle radii calculated in the optimization loop instead of collapsing them to a single minimum radius, allowing larger circles to fill gaps near the wall and smaller circles to be smaller, thereby maximizing the total sum of radii."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -8,20 +8,23 @@\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n     radius 1) without overlaps.\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n+    This uses a fixed ring layout and computes unique radii for each circle to\n+    maximize the sum of radii.\n     \"\"\"\n     centers = [(0.0, 0.0)]\n     for count, ring in ((7, 0.35), (n - 8, 0.75)):\n         centers += [(ring * math.cos(2 * math.pi * k / count),\n                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    \n+    radii = [0.0] * n\n+    for i in range(n):\n+        radii[i] = 1.0\n+        for j in range(n):\n+            if i == j: continue\n+            radii[i] = min(radii[i], math.dist(centers[i], centers[j]) / 2)\n+        radii[i] = min(radii[i], 1.0 - math.hypot(*centers[i]))\n+    \n+    return [(x, y, radii[i]) for i, (x, y) in enumerate(centers)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.175
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.179487
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.179487
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.179487
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.179487
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.179487
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.179487
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.179487
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.179487
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.179487
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.179487
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.179487
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.179487
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.179487
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.2,
+ "model_gpu_memory_gb": 21.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 41.7,
+ "p90_call_seconds": 179.0,
+ "prompt_tokens_per_s": 3689.5,
+ "gen_tokens_per_s": 51.0,
+ "mean_prompt_tokens": 3103,
+ "mean_gen_tokens": 3810,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 243821,
+ "cost_usd": 0,
+ "think_calls": 34,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 3.85,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.18,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 28.42,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 38.19,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 43.92,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 55.53,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 71.35,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

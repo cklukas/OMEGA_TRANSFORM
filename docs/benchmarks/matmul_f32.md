@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+21 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,44 +13,56 @@
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | gpt-oss:120b | 65.4 GB | **1045.6500** | ×1896.59 | 119 | 70% | 110 | 113k | answer budget |
+| gemma4:31b | 20.4 GB | **1012.4300** | ×1852.26 | 112 | 71% | 109 | 104k | answer budget |
 | llama4:scout | 67.4 GB | **703.5350** | ×1288.69 | 80 | 32% | 78 | 75k | no progress |
 | qwen3.5:122b | 81.4 GB | **672.7530** | ×1227.52 | 90 | 42% | 87 | 142k | no progress |
 | devstral-2:123b | 74.9 GB | **579.9680** | ×1038.64 | 83 | 48% | 80 | 52k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **484.5200** | ×883.79 | 66 | 44% | 31 | 108k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **325.6060** | ×487.43 | 124 | 50% | 118 | 500k | answer budget |
 | qwen3.5:latest | 6.6 GB | **141.6800** | ×97.55 | 150 | 26% | 138 | 343k | answer budget |
+| devstral-small-2:24b | 15.2 GB | **76.9195** | ×121.81 | 45 | 27% | 43 | 23k | no progress |
 | granite4.2:30b | 17.7 GB | **74.9410** | ×113.84 | 127 | 56% | 114 | 200k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **69.1871** | ×67.72 | 105 | 79% | 103 | 270k | answer budget |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **43.4481** | ×80.90 | 56 | 11% | 16 | 29k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **29.2314** | ×19.79 | 99 | 37% | 97 | 431k | time cap (not comparable) |
 | qwen2.5-coder:7b | 4.7 GB | **12.5989** | ×7.93 | 57 | 14% | 22 | 39k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.65527** | ×1.00 | 33 | 3% | - | 55k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **1.03166** | ×1.00 | 28 | 0% | - | 34k | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.6861** | ×1.00 | 27 | 4% | - | 13k | no progress |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.67068** | ×1.00 | 27 | 0% | - | 217k | no progress |
+| qwen3-coder:30b | 18.6 GB | **0.55604** | ×1.00 | 28 | 0% | - | 26k | no progress |
+| glm-4.7-flash:latest | 19.0 GB | **0.41552** | ×1.02 | 35 | 3% | 35 | 203k | no progress |
+| gemma4:e2b | 4.6 GB | **0.40617** | ×1.00 | 34 | 3% | - | 66k | no progress |
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "matmul_f32: best score"
-    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "devstral-small-2:24b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen3:30b-a3b-instruct-2507", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "frognano-4b-2609"]
     y-axis "score" 0 --> 1150
-    bar [1046, 703.5, 672.8, 580, 484.5, 325.6, 141.7, 74.94, 69.19, 29.23, 12.6, 1.655, 1.032]
+    bar [1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 141.7, 76.92, 74.94, 69.19, 43.45, 29.23, 12.6, 1.655]
 ```
+
+The best 15 of 21 models; all are in the table above.
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 468
+    height: 520
 ---
 xychart-beta horizontal
     title "matmul_f32: valid answers (%)"
-    x-axis ["gpt-oss:120b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "frognano-4b-2609", "llm-jp-4-8b-omega"]
+    x-axis ["gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "qwen3.5", "devstral-small-2:24b", "granite4.2:30b", "gemma4:26b-a4b-it-qat", "qwen3:30b-a3b-instruct-2507", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "frognano-4b-2609"]
     y-axis "% of answers" 0 --> 86.95
-    bar [69.75, 32.5, 42.22, 48.19, 43.94, 50, 26, 55.91, 79.05, 37.37, 14.04, 3.03, 0]
+    bar [69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 26, 26.67, 55.91, 79.05, 10.71, 37.37, 14.04, 3.03]
 ```
+
+The best 15 of 21 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -59,49 +71,73 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | gpt-oss:120b | 741.4860 | 884.5540 | 894.8670 | 1044.6900 |
+| gemma4:31b | 483.7750 | 859.3930 | 995.8520 | 1011.9200 |
 | llama4:scout | 483.6920 | 698.2050 | 698.2050 | 703.5350 |
 | qwen3.5:122b | 346.9870 | 571.2770 | 577.5920 | 672.7530 |
 | devstral-2:123b | 39.8961 | 485.3530 | 579.1300 | 579.9680 |
 | qwen3-coder-next:latest | 482.0310 | 484.5200 | 484.5200 | 484.5200 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 70.7721 | 88.3006 | 96.2908 | 152.9640 |
 | qwen3.5:latest | 1.45238 | 24.7180 | 32.1359 | 32.1359 |
+| devstral-small-2:24b | 76.8697 | 76.9195 | 76.9195 | 76.9195 |
 | granite4.2:30b | 13.5304 | 60.0419 | 60.0419 | 73.5557 |
 | gemma4:26b-a4b-it-qat | 26.4692 | 31.5388 | 47.6277 | 61.6677 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 43.4481 | 43.4481 | 43.4481 | 43.4481 |
 | flint-1.1:40b-a2b | 21.8557 | 24.0665 | 28.4885 | 29.2314 |
 | qwen2.5-coder:7b | 12.5989 | 12.5989 | 12.5989 | 12.5989 |
 | richardyoung/frognano-4b-2609:latest | 1.65527 | 1.65527 | 1.65527 | 1.65527 |
 | llm-jp-4-8b-omega:q4_k_m | 1.03166 | 1.03166 | 1.03166 | 1.03166 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.6861 | 0.6861 | 0.6861 | 0.6861 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.67068 | 0.67068 | 0.67068 | 0.67068 |
+| qwen3-coder:30b | 0.55604 | 0.55604 | 0.55604 | 0.55604 |
+| glm-4.7-flash:latest | 0.40625 | 0.41552 | 0.41552 | 0.41552 |
+| gemma4:e2b | 0.40617 | 0.40617 | 0.40617 | 0.40617 |
 
 ## What the answers did
 
 | Model | compile error | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
 | gpt-oss:120b | 20 | 1 | 10 | 5 | 0 | 83 | 0 |
+| gemma4:31b | 21 | 9 | 0 | 0 | 3 | 79 | 0 |
 | llama4:scout | 19 | 2 | 12 | 21 | 0 | 26 | 0 |
 | qwen3.5:122b | 33 | 2 | 4 | 7 | 6 | 38 | 0 |
 | devstral-2:123b | 19 | 15 | 3 | 6 | 0 | 40 | 0 |
 | qwen3-coder-next:latest | 14 | 3 | 1 | 17 | 2 | 29 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 15 | 5 | 16 | 14 | 10 | 62 | 2 |
 | qwen3.5:latest | 47 | 1 | 25 | 30 | 7 | 39 | 1 |
+| devstral-small-2:24b | 13 | 2 | 3 | 13 | 2 | 12 | 0 |
 | granite4.2:30b | 25 | 14 | 1 | 15 | 1 | 71 | 0 |
 | gemma4:26b-a4b-it-qat | 6 | 4 | 8 | 0 | 4 | 83 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 26 | 11 | 3 | 10 | 0 | 6 | 0 |
 | flint-1.1:40b-a2b | 11 | 10 | 10 | 6 | 25 | 37 | 0 |
 | qwen2.5-coder:7b | 10 | 7 | 0 | 32 | 0 | 8 | 0 |
 | richardyoung/frognano-4b-2609:latest | 14 | 0 | 2 | 8 | 8 | 1 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 21 | 0 | 7 | 0 | 0 | 0 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 16 | 3 | 6 | 0 | 1 | 1 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 7 | 0 | 20 | 0 | 0 | 0 | 0 |
+| qwen3-coder:30b | 14 | 3 | 0 | 8 | 3 | 0 | 0 |
+| glm-4.7-flash:latest | 22 | 2 | 2 | 7 | 1 | 1 | 0 |
+| gemma4:e2b | 20 | 0 | 6 | 7 | 0 | 1 | 0 |
 
 ## Best idea per model
 
 - **gpt-oss:120b**: Unroll the NEON inner‑j loop to handle 8 columns per iteration (two SIMD vectors), reducing loop overhead and increasing instruction‑level parallelism while keeping the effective …
+- **gemma4:31b**: tuned NUM_THREADS=21, K_BLOCK=128 on top of: Implement a multi-threaded i-k-j loop order with ARM NEON SIMD vectorization and k-unrolling by 4 to maximize throughput and memory …
 - **llama4:scout**: edit: constexpr int NUM_THREADS = 16; / constexpr int BLOCK_KSIZE = 32;
 - **qwen3.5:122b**: tuned BLOCK_I=32, BLOCK_K=96, UNROLL_FACTOR=4, MAX_THREADS=12 on top of: Replace the single 1D blocking and naive loop order with a 2D cache-blocked i-k-j strategy (BLOCK_I x …
 - **devstral-2:123b**: tuned BLOCK_SIZE=128, MICRO_BLOCK=8 on top of: Implement a hybrid approach combining multithreading, cache blocking for both A and B, and NEON intrinsics with a micro-kernel that …
 - **qwen3-coder-next:latest**: Replace the naive triple-loop worker function with a cache-blocked i-k-j loop that uses NEON vectorization (4-wide float32x4_t) inside the innermost j-loop, and handle residual …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Combine the proven best parameters (MR=4, NR=32, KC=128, BAND=48) with B-panel packing into a contiguous buffer and a persistent thread pool, plus add a small L2-level cache …
 - **qwen3.5:latest**: Remove unnecessary stack buffer allocation for A-block values to improve register utilization and allow compiler auto-vectorization of the inner loop
+- **devstral-small-2:24b**: tuned tile_size=128 on top of: Introduce a tile size parameter for cache blocking to optimize memory access patterns and improve performance, as the current implementation lacks …
 - **granite4.2:30b**: Reduce per-thread block count for small n by making blocks_per_thread_factor adaptive, increasing thread utilization and improving performance for n < 100 without harming large n …
 - **gemma4:26b-a4b-it-qat**: tuned BLOCK_I=67, BLOCK_K=48 on top of: Increase register blocking on the `i` dimension from 2 to 4 to maximize instruction-level parallelism and FMA utilization in the innermost …
+- **qwen3:30b-a3b-instruct-2507-q4_K_M**: Fix the incorrect loop order and missing initialization of C by adding proper zeroing of C before accumulation, as the current code assumes C is zeroed but the harness initializes …
 - **flint-1.1:40b-a2b**: tuned UNROLL=8, NTHREADS=10 on top of: Expose the unroll factor and thread count as named constants and use a loop that unrolls by UNROLL, so the engine can sweep UNROLL and …
 - **qwen2.5-coder:7b**: tuned UNROLL=8 on top of: Loop unroll the inner loop for better instruction-level parallelism and reduce the number of iterations.
 - **richardyoung/frognano-4b-2609:latest**: initial program
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program
+- **qwen3-coder:30b**: initial program
+- **glm-4.7-flash:latest**: Switch to i-k-j loop order to stream B and C rows, implement cache-blocking with 4x4 tiles for register reuse, use NEON FMA intrinsics for vectorized accumulation, and add safe …
+- **gemma4:e2b**: initial program

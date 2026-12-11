@@ -1,0 +1,166 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-10T23:25:33",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 9.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.537028,
+ "best_score": 43.4481,
+ "improvement": 80.90472005184087,
+ "llm_calls": 56,
+ "mean_llm_seconds": 7.6,
+ "attempts": 56,
+ "ok": 6,
+ "statuses": {
+  "compile_error": 26,
+  "invalid": 10,
+  "duplicate": 11,
+  "edit_error": 3,
+  "ok": 6
+ },
+ "sweeps": 2,
+ "sweep_variants": 16,
+ "improvements": 1,
+ "minutes_to_best": 1.94,
+ "answers_to_best": 16,
+ "fix_retries": 23,
+ "best_idea": "Fix the incorrect loop order and missing initialization of C by adding proper zeroing of C before accumulation, as the current code assumes C is zeroed but the harness initializes it to 12345.0f, caus",
+ "progress": [
+  [
+   0.0,
+   0.537028,
+   0
+  ],
+  [
+   1.94,
+   43.4481,
+   16
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.537028,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.33,
+   "score": null,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "best/diff/refine",
+   "status": "invalid",
+   "idea": "Reorder loops to i-k-j for better memory streaming and enable NEON vectorization with FMA intrinsics, which should significantly improve performance on Apple Silicon's ARM NEON."
+  },
+  {
+   "minutes": 1.94,
+   "score": 43.4481,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the incorrect loop order and missing initialization of C by adding proper zeroing of C before accumulation, as the current code assumes C is zeroed but the harness initializes it to 12345.0f, causing incorrect results for small n like n=1."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,16 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    // Initialize C to zero before accumulation, since harness sets it to garbage\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+    // Use i-k-j loop order for better streaming of B and C\n+    for (int i = 0; i < n; ++i) {\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[i * n + k];\n+            for (int j = 0; j < n; ++j) {\n+                C[i * n + j] += a * B[k * n + j];\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 5.8,
+ "p90_call_seconds": 15.3,
+ "prompt_tokens_per_s": 14480.8,
+ "gen_tokens_per_s": 72.4,
+ "mean_prompt_tokens": 3663,
+ "mean_gen_tokens": 524,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 29352,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 1.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 1.94,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 4.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.57,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.72,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

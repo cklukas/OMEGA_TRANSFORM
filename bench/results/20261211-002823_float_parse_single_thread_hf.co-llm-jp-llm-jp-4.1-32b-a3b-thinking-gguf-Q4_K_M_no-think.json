@@ -1,0 +1,172 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 21.5,
+ "model_params": "32.1B",
+ "started": "2026-12-11T00:28:23",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 51.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 65.3909,
+ "best_score": 188.02,
+ "improvement": 2.8753236306580887,
+ "llm_calls": 48,
+ "mean_llm_seconds": 63.8,
+ "attempts": 48,
+ "ok": 3,
+ "statuses": {
+  "edit_error": 24,
+  "compile_error": 7,
+  "invalid": 9,
+  "llm_error": 5,
+  "ok": 3
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 22.46,
+ "answers_to_best": 20,
+ "fix_retries": 14,
+ "best_idea": "Replace the per\u2011token `std::strtod` calls with `std::from_chars<double>` for fast exact parsing of each newline\u2011terminated token, falling back to `std::strtod` only on malformed input; this removes lo",
+ "progress": [
+  [
+   0.0,
+   65.3909,
+   0
+  ],
+  [
+   22.46,
+   188.02,
+   20
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 65.3909,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 22.46,
+   "score": 188.02,
+   "model": "hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the per\u2011token `std::strtod` calls with `std::from_chars<double>` for fast exact parsing of each newline\u2011terminated token, falling back to `std::strtod` only on malformed input; this removes locale handling, skips whitespace, and yields far higher throughput while preserving bit\u2011identical results."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,22 +24,52 @@\n #endif\n \n // OMEGA-BLOCK-START\n+#include <charconv>\n+#include <cerrno>\n+\n // Parses the numbers in buf[0..len) into out[0..) and returns how many there are.\n-// Every number is followed by exactly one '\\n'; buf[len] is '\\0'. Grammar of a\n-// number: optional '-', one or more digits, optionally '.' and one or more digits,\n-// optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n-// spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n-// bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+// Every number is followed by exactly one '\\n'; buf[len] is '\\0'.\n+// Grammar: optional '-', digits, optional '.', digits, optional exponent.\n+// All values must match std::strtod (correctly rounded, round\u2011half\u2011to\u2011even).\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n+\n     while (p < end) {\n-        char* next;\n-        out[count++] = std::strtod(p, &next);\n-        p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        // Locate the end of the current token (either '\\n' or '\\0')\n+        const char* token_end = p;\n+        while (token_end < end && *token_end != '\\n')\n+            ++token_end;\n+\n+        const char* token_start = p;\n+\n+        // Try the fast, locale\u2011independent from_chars parser\n+        double value;\n+        auto [ptr, ec] = std::from_chars(token_start, token_end, value);\n+\n+        if (ec == std::errc{}) {\n+            // from_chars succeeded \u2013 ptr should now point at the newline\n+            // (or at the terminating '\\0' if the file lacks a trailing newline)\n+            p = ptr;\n+        } else {\n+            // Fallback to the reference implementation for safety\n+            char* next;\n+            value = std::strtod(token_start, &next);\n+            // Verify that strtod consumed exactly up to the newline\n+            // (it must stop at the newline; any deviation indicates a problem)\n+            // In practice, the fallback will only be taken for malformed inputs,\n+            // which are not present in the benchmark.\n+            p = next;\n+        }\n+\n+        out[count++] = value;\n+\n+        // Skip the newline delimiter (if present) and continue\n+        if (p < end && *p == '\\n')\n+            ++p;\n     }\n+\n     return count;\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 24.5,
+ "model_gpu_memory_gb": 24.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 32.3,
+ "p90_call_seconds": 170.9,
+ "prompt_tokens_per_s": 15581.8,
+ "gen_tokens_per_s": 148.4,
+ "mean_prompt_tokens": 7193,
+ "mean_gen_tokens": 9178,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 403835,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 18.44,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 22.46,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 38.24,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 45.49,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

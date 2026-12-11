@@ -1,0 +1,129 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "MichelRosselli/apertus:8b-instruct-2509-q4_k_m",
+ "variant": "no-think",
+ "model_size_gb": 5.1,
+ "model_params": "8.1B",
+ "started": "2026-12-10T22:02:04",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 4.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.686097,
+ "best_score": 0.686097,
+ "improvement": 1.0,
+ "llm_calls": 27,
+ "mean_llm_seconds": 8.4,
+ "attempts": 27,
+ "ok": 1,
+ "statuses": {
+  "edit_error": 6,
+  "compile_error": 16,
+  "ok": 1,
+  "llm_error": 1,
+  "duplicate": 3
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 0,
+ "minutes_to_best": null,
+ "answers_to_best": null,
+ "fix_retries": 9,
+ "best_idea": "initial program",
+ "progress": [
+  [
+   0.0,
+   0.686097,
+   0
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.686097,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  }
+ ],
+ "best_diff": "",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.6,
+ "model_gpu_memory_gb": 10.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 7.4,
+ "p90_call_seconds": 12.1,
+ "prompt_tokens_per_s": 5520.5,
+ "gen_tokens_per_s": 71.3,
+ "mean_prompt_tokens": 2939,
+ "mean_gen_tokens": 505,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 13142,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 2.3,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 3.04,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

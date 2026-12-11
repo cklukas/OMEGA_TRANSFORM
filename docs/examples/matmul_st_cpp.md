@@ -409,15 +409,22 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 71.7825 | ×52.35 | 110 | 21 |
+| gemma4:31b | 20.4 GB | 66.4049 | ×40.51 | 86 | 7 |
 | gpt-oss:120b | 65.4 GB | 62.5673 | ×38.03 | 68 | 10 |
 | qwen3-coder-next:latest | 51.7 GB | 52.8255 | ×32.21 | 83 | 13 |
 | devstral-2:123b | 74.9 GB | 44.0304 | ×26.73 | 54 | 3 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 41.2468 | ×25.25 | 10 | 2 |
 | llama4:scout | 67.4 GB | 40.1179 | ×24.33 | 34 | 5 |
 | flint-1.1:40b-a2b | 24.2 GB | 39.6801 | ×23.94 | 75 | 6 |
 | qwen3.5:122b | 81.4 GB | 39.0046 | ×23.91 | 57 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 27.7163 | ×17.71 | 4 | 2 |
 | qwen3.5:latest | 6.6 GB | 25.6119 | ×15.33 | 40 | 4 |
 | granite4.2:30b | 17.7 GB | 18.3396 | ×13.38 | 29 | 11 |
+| devstral-small-2:24b | 15.2 GB | 16.2296 | ×12.05 | 19 | 4 |
 | qwen2.5-coder:7b | 4.7 GB | 7.21204 | ×4.64 | 68 | 5 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.71061 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1.70064 | ×1.00 | - | 0 |
+| gemma4:e2b | 4.6 GB | 1.66796 | ×1.00 | - | 0 |
+| qwen3-coder:30b | 18.6 GB | 1.64466 | ×1.00 | - | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1.3886 | ×1.00 | - | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1.36756 | ×1.00 | - | 0 |

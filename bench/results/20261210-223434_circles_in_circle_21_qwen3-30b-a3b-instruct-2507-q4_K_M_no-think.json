@@ -1,0 +1,377 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-10T22:34:34",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 6.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 3.7824726877886836,
+ "improvement": 1.1860830171699503,
+ "llm_calls": 43,
+ "mean_llm_seconds": 8.5,
+ "attempts": 43,
+ "ok": 20,
+ "statuses": {
+  "invalid": 20,
+  "ok": 20,
+  "edit_error": 1,
+  "duplicate": 2
+ },
+ "sweeps": 12,
+ "sweep_variants": 192,
+ "improvements": 3,
+ "minutes_to_best": 2.04,
+ "answers_to_best": 14,
+ "fix_retries": 12,
+ "best_idea": "tuned RING1_RADIUS=0.4232, RING2_RADIUS=0.7834, SCALE_FACTOR=1 on top of: Replace the fixed ring radii (0.35, 0.75) and uniform scaling with named constants to enable automatic optimization via SWEEP,",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   0.64,
+   3.5335282210414327,
+   4
+  ],
+  [
+   0.95,
+   3.5629794045778747,
+   7
+  ],
+  [
+   2.04,
+   3.7824726877886836,
+   14
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.04,
+   "score": 3.1890454825108625,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the fixed ring radii (0.35, 0.75) and uniform scaling with named constants to enable automatic optimization via SWEEP, allowing better fit of the concentric rings to maximize total radius sum while respecting constraints."
+  },
+  {
+   "minutes": 2.04,
+   "score": 3.7824726877886836,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned RING1_RADIUS=0.4232, RING2_RADIUS=0.7834, SCALE_FACTOR=1 on top of: Replace the fixed ring radii (0.35, 0.75) and uniform scaling with named constants to enable automatic optimization via SWEEP, allowing better fit of the concentric rings to maximize total radius sum while respecting constrain"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,18 +9,22 @@\n     radius 1) without overlaps.\n \n     This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n+    13 circles, with tunable ring radii and final scaling to maximize the sum of radii.\n     \"\"\"\n+    # Tunable parameters for ring positions and final scaling\n+    RING1_RADIUS = 0.4231926378706091\n+    RING2_RADIUS = 0.7834298125344327\n+    SCALE_FACTOR = 0.9999953347715644\n+\n     centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n+    for count, ring in ((7, RING1_RADIUS), (n - 8, RING2_RADIUS)):\n         centers += [(ring * math.cos(2 * math.pi * k / count),\n                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n     r = min(1.0 - math.hypot(x, y) for x, y in centers)\n     for a in range(n):\n         for b in range(a + 1, n):\n             r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n+    r *= SCALE_FACTOR  # stay strictly feasible despite rounding\n     return [(x, y, r) for x, y in centers]\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.180118
+   ],
+   [
+    0.423193,
+    0.0,
+    0.180118
+   ],
+   [
+    0.263856,
+    0.330865,
+    0.180118
+   ],
+   [
+    -0.094169,
+    0.412582,
+    0.180118
+   ],
+   [
+    -0.381283,
+    0.183616,
+    0.180118
+   ],
+   [
+    -0.381283,
+    -0.183616,
+    0.180118
+   ],
+   [
+    -0.094169,
+    -0.412582,
+    0.180118
+   ],
+   [
+    0.263856,
+    -0.330865,
+    0.180118
+   ],
+   [
+    0.78343,
+    0.0,
+    0.180118
+   ],
+   [
+    0.693693,
+    0.364078,
+    0.180118
+   ],
+   [
+    0.445039,
+    0.64475,
+    0.180118
+   ],
+   [
+    0.094432,
+    0.777718,
+    0.180118
+   ],
+   [
+    -0.277808,
+    0.73252,
+    0.180118
+   ],
+   [
+    -0.586406,
+    0.51951,
+    0.180118
+   ],
+   [
+    -0.760665,
+    0.187487,
+    0.180118
+   ],
+   [
+    -0.760665,
+    -0.187487,
+    0.180118
+   ],
+   [
+    -0.586406,
+    -0.51951,
+    0.180118
+   ],
+   [
+    -0.277808,
+    -0.73252,
+    0.180118
+   ],
+   [
+    0.094432,
+    -0.777718,
+    0.180118
+   ],
+   [
+    0.445039,
+    -0.64475,
+    0.180118
+   ],
+   [
+    0.693693,
+    -0.364078,
+    0.180118
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 8.5,
+ "p90_call_seconds": 13.6,
+ "prompt_tokens_per_s": 11064.6,
+ "gen_tokens_per_s": 76.4,
+ "mean_prompt_tokens": 4027,
+ "mean_gen_tokens": 618,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 26569,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 3.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.66,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 5.71,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

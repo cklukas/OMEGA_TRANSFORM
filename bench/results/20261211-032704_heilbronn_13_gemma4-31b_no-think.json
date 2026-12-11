@@ -1,0 +1,368 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "gemma4:31b",
+ "variant": "no-think",
+ "model_size_gb": 20.4,
+ "model_params": "30.7B",
+ "started": "2026-12-11T03:27:04",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 64.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.025906186988417304,
+ "improvement": 5.4074736372250145,
+ "llm_calls": 96,
+ "mean_llm_seconds": 14.0,
+ "attempts": 96,
+ "ok": 90,
+ "statuses": {
+  "ok": 90,
+  "edit_error": 2,
+  "llm_error": 2,
+  "duplicate": 1,
+  "invalid": 1
+ },
+ "sweeps": 60,
+ "sweep_variants": 929,
+ "improvements": 11,
+ "minutes_to_best": 32.18,
+ "answers_to_best": 68,
+ "fix_retries": 1,
+ "best_idea": "tuned BETA=120, TEMP=0.001909, ITER=14755 on top of: Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values to improve the initi",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   0.23,
+   0.0075594645027835415,
+   2
+  ],
+  [
+   0.42,
+   0.013324091337432967,
+   3
+  ],
+  [
+   0.98,
+   0.01371060604807381,
+   6
+  ],
+  [
+   1.1,
+   0.01682127063020238,
+   8
+  ],
+  [
+   1.75,
+   0.018901803120409042,
+   13
+  ],
+  [
+   3.34,
+   0.020518838293215713,
+   22
+  ],
+  [
+   4.08,
+   0.022653390316990405,
+   30
+  ],
+  [
+   6.72,
+   0.023087383365527323,
+   39
+  ],
+  [
+   15.74,
+   0.023508628217743452,
+   49
+  ],
+  [
+   28.5,
+   0.0247442998186332,
+   65
+  ],
+  [
+   32.18,
+   0.025906186988417304,
+   68
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.23,
+   "score": 0.0075594645027835415,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a simulated annealing approach with a soft-min objective function to maximize the minimum triangle area, utilizing random restarts and a cooling schedule."
+  },
+  {
+   "minutes": 1.96,
+   "score": 0.013975112461938277,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the simple min-area objective with a soft-min surrogate (log-sum-exp) to smooth the optimization landscape and allow for better exploration of the point configurations."
+  },
+  {
+   "minutes": 1.96,
+   "score": 0.017486375831245234,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned BETA=147.7, TEMP=0.07923, ITER=12540, COOLING=0.9995 on top of: Replace the simple min-area objective with a soft-min surrogate (log-sum-exp) to smooth the optimization landscape and allow for better exploration of the point configurations."
+  },
+  {
+   "minutes": 15.74,
+   "score": 0.020763514931886412,
+   "model": "gemma4:31b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Integrate a greedy polishing phase and a more aggressive multi-restart strategy with tuned BETA and TEMP parameters to reach a higher local minimum."
+  },
+  {
+   "minutes": 15.74,
+   "score": 0.023508628217743452,
+   "model": "gemma4:31b",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned BETA=100, TEMP=0.007388, ITER=14570 on top of: Integrate a greedy polishing phase and a more aggressive multi-restart strategy with tuned BETA and TEMP parameters to reach a higher local minimum."
+  },
+  {
+   "minutes": 17.85,
+   "score": 0.022538077985519336,
+   "model": "gemma4:31b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Improve the polishing phase by using smaller, more precise steps and allowing more iterations to refine the final configuration."
+  },
+  {
+   "minutes": 32.18,
+   "score": 0.022137702294571102,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values to improve the initial basin search."
+  },
+  {
+   "minutes": 32.18,
+   "score": 0.025906186988417304,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned BETA=120, TEMP=0.001909, ITER=14755 on top of: Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values to improve the initial basin search."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,87 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n+    def get_area(p1, p2, p3):\n+        return 0.5 * abs(p1[0]*(p2[1]-p3[1]) + p2[0]*(p3[1]-p1[1]) + p3[0]*(p1[1]-p2[1]))\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    def get_soft_min(pts, beta):\n+        areas = []\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                for k in range(j + 1, n):\n+                    areas.append(get_area(pts[i], pts[j], pts[k]))\n+        min_a = min(areas)\n+        s = 0.0\n+        for a in areas:\n+            s += math.exp(-beta * (a - min_a))\n+        return min_a - (1.0 / beta) * math.log(s)\n+\n+    def get_min_area(pts):\n+        min_a = 1e10\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                for k in range(j + 1, n):\n+                    a = get_area(pts[i], pts[j], pts[k])\n+                    if a < min_a: min_a = a\n+        return min_a\n+\n+    def solve():\n+        pts = [[random.random(), random.random()] for _ in range(n)]\n+        curr_score = get_soft_min(pts, BETA)\n+        temp = TEMP\n+        step_size = 0.1\n+        for step in range(ITER):\n+            idx = random.randint(0, n - 1)\n+            old_val = pts[idx][:]\n+            pts[idx][0] = max(0, min(1, pts[idx][0] + random.uniform(-step_size, step_size)))\n+            pts[idx][1] = max(0, min(1, pts[idx][1] + random.uniform(-step_size, step_size)))\n+            new_score = get_soft_min(pts, BETA)\n+            if new_score > curr_score or random.random() < math.exp((new_score - curr_score) / (temp + 1e-12)):\n+                curr_score = new_score\n+            else:\n+                pts[idx] = old_val\n+            temp *= COOLING\n+            if step % 1000 == 0: step_size *= STEP_DECAY\n+        \n+        val = get_min_area(pts)\n+        # Polish phase: iterative refinement with decaying step size\n+        polish_step = 0.0005\n+        for _ in range(2000):\n+            improved = False\n+            for i in range(n):\n+                old_p = pts[i][:]\n+                for dx, dy in [(polish_step, 0), (-polish_step, 0), (0, polish_step), (0, -polish_step)]:\n+                    pts[i][0] = max(0, min(1, old_p[0] + dx))\n+                    pts[i][1] = max(0, min(1, old_p[1] + dy))\n+                    v = get_min_area(pts)\n+                    if v > val:\n+                        val = v\n+                        improved = True\n+                        break\n+                    pts[i] = old_p[:]\n+                if improved: break\n+            if not improved:\n+                polish_step *= 0.5\n+                if polish_step < 1e-6: break\n+        return [tuple(p) for p in pts], val\n+\n+    BETA = 120\n+    TEMP = 0.0019087983850514707\n+    ITER = 14755\n+    COOLING = 0.999\n+    STEP_DECAY = 0.999\n+    \n+    best_pts = []\n+    best_val = -1\n+    for _ in range(30):\n+        pts, val = solve()\n+        if val > best_val:\n+            best_val = val\n+            best_pts = pts\n+    return best_pts\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.852250073964139,
+    0.48638535506204245
+   ],
+   [
+    0.9988164062500002,
+    0.7269345454460299
+   ],
+   [
+    0.0,
+    0.6699922048943069
+   ],
+   [
+    0.10023985483064214,
+    0.34066689800602895
+   ],
+   [
+    0.07728256718063717,
+    0.9329754461724341
+   ],
+   [
+    0.39920805528924297,
+    0.09634810628432218
+   ],
+   [
+    1.0,
+    0.09789714336482357
+   ],
+   [
+    0.5235187658883502,
+    1.0
+   ],
+   [
+    0.3732804726854167,
+    0.3246745394358515
+   ],
+   [
+    0.90386290540319,
+    0.0
+   ],
+   [
+    0.9148279816564022,
+    0.9426005037268114
+   ],
+   [
+    0.00012890625,
+    0.0
+   ],
+   [
+    0.5574793643596351,
+    0.7618639943685972
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 8.0,
+ "p90_call_seconds": 43.8,
+ "prompt_tokens_per_s": 3152.0,
+ "gen_tokens_per_s": 140.8,
+ "mean_prompt_tokens": 7871,
+ "mean_gen_tokens": 1581,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 148627,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 24.03,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 28.5,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 48.24,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 56.47,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 59.13,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

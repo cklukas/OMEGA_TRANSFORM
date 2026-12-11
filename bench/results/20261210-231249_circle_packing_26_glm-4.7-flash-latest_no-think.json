@@ -1,0 +1,566 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "glm-4.7-flash:latest",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "29.9B",
+ "started": "2026-12-10T23:12:49",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 148.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.4215871719587465,
+ "improvement": 1.6251150602841458,
+ "llm_calls": 144,
+ "mean_llm_seconds": 61.2,
+ "attempts": 144,
+ "ok": 57,
+ "statuses": {
+  "invalid": 62,
+  "ok": 57,
+  "edit_error": 9,
+  "duplicate": 8,
+  "llm_error": 8
+ },
+ "sweeps": 31,
+ "sweep_variants": 283,
+ "improvements": 8,
+ "minutes_to_best": 137.19,
+ "answers_to_best": 129,
+ "fix_retries": 44,
+ "best_idea": "Fix the UnboundLocalError by defining GRID_ROWS before usage and using a static grid size to prevent dynamic resizing that causes the loop variable issue.",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   25.52,
+   1.5747845219326417,
+   23
+  ],
+  [
+   25.52,
+   1.7682870708930838,
+   23
+  ],
+  [
+   62.24,
+   1.8084089906520309,
+   49
+  ],
+  [
+   67.43,
+   1.8757254149759792,
+   62
+  ],
+  [
+   79.11,
+   1.915490047147086,
+   81
+  ],
+  [
+   99.51,
+   2.048220244399338,
+   100
+  ],
+  [
+   134.07,
+   2.0874868354733733,
+   124
+  ],
+  [
+   137.19,
+   2.4215871719587465,
+   129
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.92,
+   "score": 1.3906580167644707,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the linear grid initialization with a staggered hexagonal layout, which separates neighboring circles more effectively than a square grid and allows for larger initial radii before the shrinkage step."
+  },
+  {
+   "minutes": 32.19,
+   "score": 1.495370674706105,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the hard-coded `cols = math.ceil(math.sqrt(n))` and `rows = math.ceil(n / cols)` with a dynamic calculation that adapts the grid density to the number of circles, reducing wasted space and allowing tighter initial placements for a better initialization."
+  },
+  {
+   "minutes": 62.24,
+   "score": 1.326095687367252,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement the \"Furthest Point\" (Greedy Monte Carlo) algorithm, a constructive heuristic that maximizes available space by selecting optimal positions for each circle, significantly outperforming static grid layouts."
+  },
+  {
+   "minutes": 62.24,
+   "score": 1.8084089906520309,
+   "model": "glm-4.7-flash:latest",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned NUM_TRIALS=20 on top of: Implement the \"Furthest Point\" (Greedy Monte Carlo) algorithm, a constructive heuristic that maximizes available space by selecting optimal positions for each circle, significantly outperforming static grid layouts."
+  },
+  {
+   "minutes": 99.51,
+   "score": 1.773662964536447,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Adopt the proven staged \"Corner-First\" strategy from the leaderboard (Score 1.91549) which prioritizes placing the largest circles in corners and edges using a boundary bias, then fills the remaining space with smaller circles, significantly increasing the total radius sum over the uniform Monte Carlo approach."
+  },
+  {
+   "minutes": 99.51,
+   "score": 2.048220244399338,
+   "model": "glm-4.7-flash:latest",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned NUM_TRIALS=20, STAGE_RATIO=0.5, BIOFFSET=0.6 on top of: Adopt the proven staged \"Corner-First\" strategy from the leaderboard (Score 1.91549) which prioritizes placing the largest circles in corners and edges using a boundary bias, then fills the remaining space with smaller circles, significan"
+  },
+  {
+   "minutes": 130.06,
+   "score": null,
+   "model": "glm-4.7-flash:latest",
+   "mode": "explore/rewrite/bold",
+   "status": "invalid",
+   "idea": "Replace random sampling with a structured staggered grid initialization followed by greedy radius calculation, ensuring regular spacing and preventing overlaps through deterministic ordering."
+  },
+  {
+   "minutes": 137.19,
+   "score": 2.4215871719587465,
+   "model": "glm-4.7-flash:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the UnboundLocalError by defining GRID_ROWS before usage and using a static grid size to prevent dynamic resizing that causes the loop variable issue."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,67 @@\n import math\n \n # OMEGA-BLOCK-START\n+GRID_ROWS = 6\n+GRID_COLS = 5\n+\n def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    \"\"\"Place circles on a staggered grid and calculate maximum feasible radii.\"\"\"\n+    circles = []\n+    \n+    # Generate grid centers\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    for r in range(GRID_ROWS):\n+        for c in range(GRID_COLS):\n+            shift = 0.0 if r % 2 == 0 else 0.5\n+            x = (c + shift) / GRID_COLS\n+            y = (r + 0.5) / GRID_ROWS\n+            if 0 < x < 1 and 0 < y < 1:\n+                centers.append((x, y))\n+                if len(centers) >= n:\n+                    break\n+        if len(centers) >= n:\n+            break\n \n-\n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+    # Calculate theoretical max radius for each center based on grid\n+    circle_data = []\n+    for i, (cx, cy) in enumerate(centers):\n+        r = min(cx, cy, 1-cx, 1-cy)\n+        for j, (nx, ny) in enumerate(centers):\n+            if i == j: continue\n+            d = math.hypot(cx - nx, cy - ny)\n+            r = min(r, d / 2)\n+        circle_data.append((cx, cy, r))\n+    \n+    # Sort by radius (largest first) for greedy placement\n+    circle_data.sort(key=lambda x: x[2], reverse=True)\n+    \n+    for (cx, cy, init_r) in circle_data:\n+        if len(circles) >= n: break\n+        \n+        # Calculate exact feasible radius considering existing circles\n+        r = min(cx, cy, 1-cx, 1-cy)\n+        for (ex, ey, er) in circles:\n+            dist = math.hypot(cx - ex, cy - ey)\n+            if r > dist - er:\n+                r = dist - er\n+        \n+        if r > 0:\n+            circles.append((cx, cy, r))\n+    \n+    # Fallback for any missing circles (unlikely with dense grid)\n+    while len(circles) < n:\n+        x = random.random()\n+        y = random.random()\n+        r = min(x, y, 1-x, 1-y)\n+        valid = True\n+        for (ex, ey, er) in circles:\n+            if math.hypot(x - ex, y - ey) < r + er:\n+                valid = False\n+                break\n+        if valid:\n+            circles.append((x, y, r))\n+            \n+    return circles\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.1,
+    0.25,
+    0.1
+   ],
+   [
+    0.3,
+    0.25,
+    0.1
+   ],
+   [
+    0.5,
+    0.25,
+    0.1
+   ],
+   [
+    0.7,
+    0.25,
+    0.1
+   ],
+   [
+    0.9,
+    0.25,
+    0.1
+   ],
+   [
+    0.2,
+    0.416667,
+    0.094365
+   ],
+   [
+    0.4,
+    0.416667,
+    0.094365
+   ],
+   [
+    0.6,
+    0.416667,
+    0.094365
+   ],
+   [
+    0.8,
+    0.416667,
+    0.094365
+   ],
+   [
+    0.1,
+    0.583333,
+    0.1
+   ],
+   [
+    0.3,
+    0.583333,
+    0.1
+   ],
+   [
+    0.5,
+    0.583333,
+    0.1
+   ],
+   [
+    0.7,
+    0.583333,
+    0.1
+   ],
+   [
+    0.9,
+    0.583333,
+    0.1
+   ],
+   [
+    0.2,
+    0.75,
+    0.094365
+   ],
+   [
+    0.4,
+    0.75,
+    0.094365
+   ],
+   [
+    0.6,
+    0.75,
+    0.094365
+   ],
+   [
+    0.8,
+    0.75,
+    0.094365
+   ],
+   [
+    0.1,
+    0.916667,
+    0.083333
+   ],
+   [
+    0.3,
+    0.916667,
+    0.083333
+   ],
+   [
+    0.5,
+    0.916667,
+    0.083333
+   ],
+   [
+    0.7,
+    0.916667,
+    0.083333
+   ],
+   [
+    0.2,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.4,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.6,
+    0.083333,
+    0.083333
+   ],
+   [
+    0.8,
+    0.083333,
+    0.083333
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 21.2,
+ "model_gpu_memory_gb": 21.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 18.7,
+ "p90_call_seconds": 167.9,
+ "prompt_tokens_per_s": 3600.6,
+ "gen_tokens_per_s": 50.0,
+ "mean_prompt_tokens": 4141,
+ "mean_gen_tokens": 3049,
+ "stopped_calls": 8,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 414685,
+ "cost_usd": 0,
+ "think_calls": 44,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 2.87,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 21.68,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 25.52,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 32.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 42.01,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 62.24,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 71.06,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 79.11,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 82.63,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 93.35,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 99.51,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 103.58,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 114.19,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 134.07,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 140.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 145.94,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,473 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "MichelRosselli/apertus:8b-instruct-2509-q4_k_m",
+ "variant": "no-think",
+ "model_size_gb": 5.1,
+ "model_params": "8.1B",
+ "started": "2026-12-10T22:45:22",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 6.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 9.94557591102003,
+ "improvement": 3.1066750591244667,
+ "llm_calls": 50,
+ "mean_llm_seconds": 7.7,
+ "attempts": 50,
+ "ok": 9,
+ "statuses": {
+  "invalid": 20,
+  "ok": 9,
+  "duplicate": 6,
+  "edit_error": 13,
+  "llm_error": 2
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 2,
+ "minutes_to_best": 2.54,
+ "answers_to_best": 24,
+ "fix_retries": 16,
+ "best_idea": "Use a Fibonacci spiral layout to distribute points and then refine the spacing using a repulsion energy based on the chord distance.",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.28,
+   7.598567203987622,
+   2
+  ],
+  [
+   2.54,
+   9.94557591102003,
+   24
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.28,
+   "score": 7.598567203987622,
+   "model": "MichelRosselli/apertus:8b-instruct-2509-q4_k_m",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a random seed to get different initial configurations, which may result in better initial spacing."
+  },
+  {
+   "minutes": 1.72,
+   "score": 2.645160459461003,
+   "model": "MichelRosselli/apertus:8b-instruct-2509-q4_k_m",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Adjust the seed to a larger range to potentially spread points more evenly."
+  },
+  {
+   "minutes": 2.54,
+   "score": 9.94557591102003,
+   "model": "MichelRosselli/apertus:8b-instruct-2509-q4_k_m",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Use a Fibonacci spiral layout to distribute points and then refine the spacing using a repulsion energy based on the chord distance."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,6 +6,9 @@\n import random\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n def construct(n=30):\n     \"\"\"Return a list of n points (x, y, z) on the unit sphere.\n \n@@ -14,14 +17,88 @@\n     start draws uniformly random points with a fixed seed, so some pairs end up\n     close together.\n     \"\"\"\n-    rng = random.Random(1)\n+    rng = random.Random(42)\n     points = []\n-    for _ in range(n):\n+    for i in range(n):\n+        phi = (i / n) * (2 * math.pi)\n+        s = math.sqrt(1.0 - (rng.uniform(-1.0, 1.0)) ** 2)\n+        x = s * math.cos(phi)\n+        y = s * math.sin(phi)\n         z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n+        points.append((x, y, z))\n     return points\n+\n+def sample_sphere(rng):\n+    \"\"\"Generate a random point on the unit sphere using polar coordinates.\n+\n+    Args:\n+        rng: A random number generator.\n+\n+    Returns:\n+        A 3-tuple of floats representing the x, y, and z coordinates.\n+    \"\"\"\n+    phi = rng.uniform(0.0, 2 * math.pi)\n+    r = math.sqrt(rng.uniform(0.0, 1.0))\n+    return (r * math.cos(phi), r * math.sin(phi), rng.uniform(-1.0, 1.0))\n+\n+def repulsion_energy(points):\n+    \"\"\"Calculate the repulsion energy between pairs of points on the sphere.\n+\n+    The energy is the sum of 1/d^s for the chord distance d between two points, where s\n+    is a parameter. The chord distance is the shortest distance between two points\n+    on the sphere.\n+\n+    Args:\n+        points: A list of 30 points (x, y, z) on the unit sphere.\n+\n+    Returns:\n+        A float representing the repulsion energy.\n+    \"\"\"\n+    energy = 0.0\n+    for i in range(len(points)):\n+        for j in range(i + 1, len(points)):\n+            # Calculate the chord distance d between points i and j\n+            dx = points[i][0] - points[j][0]\n+            dy = points[i][1] - points[j][1]\n+            dz = points[i][2] - points[j][2]\n+            d = math.sqrt(dx ** 2 + dy ** 2 + dz ** 2)\n+            \n+            # Calculate the repulsion energy term for point i and j\n+            s = 1.0 / d ** 2\n+            energy += s\n+    return energy\n+\n+def main():\n+    # Randomly shuffle the points to avoid initial collisions\n+    points = construct(30)\n+    random.shuffle(points)\n+    \n+    # Initialize repulsion energy with a high value\n+    energy = float('inf')\n+    \n+    # Use a gradient-based optimization to minimize the repulsion energy\n+    for _ in range(100):\n+        # Sample the gradient of the repulsion energy\n+        points = []\n+        for i in range(len(points)):\n+            # Generate a random displacement along the tangent plane\n+            r = random.uniform(0.01, 0.05)\n+            x = points[i][0] + r * random.choice([1, -1]) * random.gauss(0, 0.05)\n+            y = points[i][1] + r * random.choice([1, -1]) * random.gauss(0, 0.05)\n+            z = points[i][2] + r * random.choice([1, -1]) * random.gauss(0, 0.05)\n+            points.append((x, y, z))\n+        \n+        # Calculate the repulsion energy for the new point configuration\n+        new_energy = repulsion_energy(points)\n+        \n+        # If the new energy is lower, update the current energy and points\n+        if new_energy < energy:\n+            energy = new_energy\n+            points = construct(len(points))\n+            random.shuffle(points)\n+    \n+    return points\n+\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.7109293156608824,
+    0.0,
+    -0.7032634699271317
+   ],
+   [
+    0.8313792619845798,
+    0.17671511737120277,
+    -0.526858890059243
+   ],
+   [
+    0.8478861851648123,
+    0.37750325151219943,
+    0.37226376684332135
+   ],
+   [
+    0.4857685869399646,
+    0.3529315371809538,
+    -0.7996675621815849
+   ],
+   [
+    0.48461437303838334,
+    0.5382187875625314,
+    -0.6895429255378763
+   ],
+   [
+    0.4999580363635522,
+    0.8659527206340404,
+    0.012955597323346073
+   ],
+   [
+    0.14549224973671557,
+    0.44777910180128,
+    -0.8822277944253333
+   ],
+   [
+    0.10406759992069305,
+    0.9901370735216991,
+    0.09380037465080775
+   ],
+   [
+    -0.10218617001545312,
+    0.9722364637081742,
+    0.2105094897951088
+   ],
+   [
+    -0.19242811698771076,
+    0.5922328477427112,
+    -0.7824523460550951
+   ],
+   [
+    -0.4470529750807291,
+    0.7743184665146464,
+    0.4478555011227119
+   ],
+   [
+    -0.5411807380387801,
+    0.6010421004503687,
+    -0.5881086653519145
+   ],
+   [
+    -0.6294473012434029,
+    0.457320233491534,
+    -0.6282151693461767
+   ],
+   [
+    -0.5334397427740879,
+    0.23750267536663072,
+    -0.8118094111445173
+   ],
+   [
+    -0.9398125770302327,
+    0.19976332998778906,
+    0.27721279199918375
+   ],
+   [
+    -0.8641830473293864,
+    1.0583190027893387e-16,
+    0.5031775637968127
+   ],
+   [
+    -0.7096080208956504,
+    -0.15083184105504846,
+    0.6882631854200127
+   ],
+   [
+    -0.9083319179666428,
+    -0.40441542566006905,
+    0.10668313030289778
+   ],
+   [
+    -0.7716211268425063,
+    -0.5606155641584996,
+    0.3005179293046393
+   ],
+   [
+    -0.6529395173411284,
+    -0.7251627993855895,
+    0.21865246644295944
+   ],
+   [
+    -0.35435223048795395,
+    -0.6137560669804928,
+    -0.7055054833187681
+   ],
+   [
+    -0.2761627344790631,
+    -0.8499415014875128,
+    -0.4487021151434421
+   ],
+   [
+    -0.07442760196232374,
+    -0.708131330523355,
+    -0.70214710054045
+   ],
+   [
+    0.08415214163687951,
+    -0.8006541451366276,
+    -0.5931874551383084
+   ],
+   [
+    0.2975045306241666,
+    -0.9156247961370492,
+    -0.2704113291951381
+   ],
+   [
+    0.4284403629268656,
+    -0.7420804766025801,
+    -0.5155147152704597
+   ],
+   [
+    0.47621879341123996,
+    -0.5288945517593807,
+    0.7024857393009387
+   ],
+   [
+    0.7886881546311162,
+    -0.5730154856735744,
+    0.22276500605535457
+   ],
+   [
+    0.7804654185086539,
+    -0.34748559221138436,
+    0.5197379086786101
+   ],
+   [
+    0.9299692237689967,
+    -0.1976710606632779,
+    -0.30997321596993566
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.6,
+ "model_gpu_memory_gb": 10.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 5.4,
+ "p90_call_seconds": 16.2,
+ "prompt_tokens_per_s": 4121.4,
+ "gen_tokens_per_s": 71.2,
+ "mean_prompt_tokens": 2856,
+ "mean_gen_tokens": 473,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 23154,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 1.72,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 2.54,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 4.85,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.05,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

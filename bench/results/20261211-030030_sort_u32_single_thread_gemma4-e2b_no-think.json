@@ -1,0 +1,218 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "gemma4:e2b",
+ "variant": "no-think",
+ "model_size_gb": 4.6,
+ "model_params": "4.6B",
+ "started": "2026-12-11T03:00:30",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 49.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 21.0123218183909,
+ "best_score": 95.50110468702857,
+ "improvement": 4.54500485536262,
+ "llm_calls": 94,
+ "mean_llm_seconds": 30.7,
+ "attempts": 94,
+ "ok": 35,
+ "statuses": {
+  "compile_error": 32,
+  "ok": 35,
+  "edit_error": 10,
+  "duplicate": 6,
+  "invalid": 11
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 5,
+ "minutes_to_best": 26.24,
+ "answers_to_best": 59,
+ "fix_retries": 28,
+ "best_idea": "The current implementation uses a heap allocation (`new`/`delete[]`) inside the function, which introduces overhead. I will replace this with a stack-allocated scratch buffer of size $N$ if $N$ is sma",
+ "progress": [
+  [
+   0.0,
+   21.0123218183909,
+   0
+  ],
+  [
+   0.9,
+   25.818689455548924,
+   2
+  ],
+  [
+   1.15,
+   26.845054644927117,
+   3
+  ],
+  [
+   6.32,
+   90.26231495941094,
+   21
+  ],
+  [
+   24.28,
+   91.87239266589896,
+   50
+  ],
+  [
+   26.24,
+   95.50110468702857,
+   59
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 21.0123218183909,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 24.28,
+   "score": 91.87239266589896,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement an iterative LSD Radix Sort using a single allocated scratch buffer and ensure the counting sort steps are implemented cleanly, focusing on cache-friendly access patterns to maximize throughput, mirroring the top-scoring pattern."
+  },
+  {
+   "minutes": 26.24,
+   "score": 95.50110468702857,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "The current implementation uses a heap allocation (`new`/`delete[]`) inside the function, which introduces overhead. I will replace this with a stack-allocated scratch buffer of size $N$ if $N$ is small enough, or stick to the dynamic allocation strategy but ensure the temporary array is sized correctly and memory operations are minimized, or even better, use a ping-pong buffer if memory usage is"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,22 +19,42 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n-// 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n-}\n+extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    if (n <= 1) return;\n \n-extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    // Allocate temporary buffer using new/delete for dynamic sizing N.\n+    uint32_t* tmp = new uint32_t[n];\n+\n+    // LSD Radix Sort: 4 passes of 8 bits (bytes) for 32-bit integers.\n+    for (int pass = 0; pass < 4; ++pass) {\n+        const int shift = pass * 8;\n+        \n+        // Counting sort preparation: 256 buckets for 8 bits.\n+        uint32_t counts[256] = {0};\n+\n+        // 1. Count frequencies\n+        for (size_t i = 0; i < n; ++i) {\n+            counts[(a[i] >> shift) & 0xFF]++;\n+        }\n+\n+        // 2. Calculate starting positions (cumulative sums)\n+        uint32_t pos[256];\n+        pos[0] = 0;\n+        for (int i = 1; i < 256; ++i) {\n+            pos[i] = pos[i - 1] + counts[i - 1];\n+        }\n+\n+        // 3. Distribute elements into tmp stably\n+        for (size_t i = 0; i < n; ++i) {\n+            uint32_t key = a[i];\n+            size_t bucket = (key >> shift) & 0xFF;\n+            tmp[pos[bucket]++] = key;\n+        }\n+\n+        // 4. Copy back to a\n+        std::memcpy(a, tmp, n * sizeof(uint32_t));\n+    }\n+    \n+    delete[] tmp;\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.8,
+ "model_gpu_memory_gb": 0.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 17.5,
+ "p90_call_seconds": 76.7,
+ "prompt_tokens_per_s": 25863.2,
+ "gen_tokens_per_s": 42.1,
+ "mean_prompt_tokens": 6267,
+ "mean_gen_tokens": 1280,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 120353,
+ "cost_usd": 0,
+ "think_calls": 33,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 4.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 6.32,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 11.79,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 15.99,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 22.85,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 24.28,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 29.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 35.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 41.81,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

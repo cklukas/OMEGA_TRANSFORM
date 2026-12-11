@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-13 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+21 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,15 +12,23 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| gemma4:31b | 20.4 GB | **0.02591** | ×5.41 | 96 | 94% | 68 | 149k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.02572** | ×5.37 | 51 | 73% | 25 | 233k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.02359** | ×4.92 | 76 | 83% | 50 | 100k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.02101** | ×4.39 | 40 | 75% | 9 | 226k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **0.01969** | ×4.11 | 71 | 59% | 58 | 527k | time cap (not comparable) |
 | devstral-2:123b | 74.9 GB | **0.01781** | ×3.72 | 40 | 75% | 17 | 31k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.01331** | ×2.78 | 64 | 84% | 53 | 44k | no progress |
+| glm-4.7-flash:latest | 19.0 GB | **0.01331** | ×2.78 | 40 | 62% | 25 | 125k | no progress |
 | llama4:scout | 67.4 GB | **0.01331** | ×2.78 | 31 | 55% | 4 | 14k | no progress |
 | granite4.2:30b | 17.7 GB | **0.01331** | ×2.78 | 45 | 71% | 10 | 162k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **0.01331** | ×2.78 | 27 | 67% | 2 | 16k | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.01331** | ×2.78 | 46 | 30% | 18 | 16k | no progress |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **0.01331** | ×2.78 | 40 | 60% | 11 | 36k | no progress |
+| gemma4:e2b | 4.6 GB | **0.01331** | ×2.78 | 63 | 33% | 28 | 64k | no progress |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.01331** | ×2.78 | 31 | 13% | 4 | 150k | no progress |
+| devstral-small-2:24b | 15.2 GB | **0.01331** | ×2.78 | 31 | 45% | 5 | 13k | no progress |
+| qwen3-coder:30b | 18.6 GB | **0.00852** | ×1.78 | 32 | 38% | 4 | 20k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.00568** | ×1.19 | 55 | 35% | 22 | 104k | no progress |
 | qwen3.5:latest | 6.6 GB | **0.00558** | ×1.16 | 41 | 49% | 8 | 62k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.00479** | ×1.00 | 27 | 63% | - | 22k | no progress |
@@ -30,27 +38,31 @@
 ---
 config:
   xyChart:
-    height: 442
+    height: 520
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
-    y-axis "score" 0 --> 0.0283
-    bar [0.02572, 0.02359, 0.02101, 0.01969, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.00568, 0.005578, 0.004791]
+    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gpt-oss:120b", "glm-4.7-flash", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "qwen3:30b-a3b-instruct-2507", "gemma4:e2b", "llm-jp-4.1-32b-a3b-thinking"]
+    y-axis "score" 0 --> 0.0285
+    bar [0.02591, 0.02572, 0.02359, 0.02101, 0.01969, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331]
 ```
+
+The best 15 of 20 models; all are in the table above.
 
 ```mermaid
 ---
 config:
   xyChart:
-    height: 442
+    height: 520
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gpt-oss:120b", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "frognano-4b-2609", "qwen3.5", "qwen3-coder-next"]
-    y-axis "% of answers" 0 --> 92.81
-    bar [72.55, 82.89, 75, 59.15, 75, 84.38, 54.84, 71.11, 66.67, 34.55, 48.78, 62.96]
+    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gpt-oss:120b", "glm-4.7-flash", "llama4:scout", "granite4.2:30b", "qwen2.5-coder:7b", "apertus:8b-instruct-2509", "qwen3:30b-a3b-instruct-2507", "gemma4:e2b", "llm-jp-4.1-32b-a3b-thinking"]
+    y-axis "% of answers" 0 --> 103.1
+    bar [93.75, 72.55, 82.89, 75, 59.15, 75, 84.38, 62.5, 54.84, 71.11, 66.67, 30.43, 60, 33.33, 12.9]
 ```
+
+The best 15 of 20 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -58,15 +70,23 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| gemma4:31b | 0.02052 | 0.02351 | 0.02591 | 0.02591 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.02572 | 0.02572 | 0.02572 | 0.02572 |
 | qwen3.5:122b | 0.02077 | 0.02359 | 0.02359 | 0.02359 |
 | gemma4:26b-a4b-it-qat | 0.02101 | 0.02101 | 0.02101 | 0.02101 |
 | flint-1.1:40b-a2b | 0.01331 | 0.0195 | 0.01969 | 0.01969 |
 | devstral-2:123b | 0.01781 | 0.01781 | 0.01781 | 0.01781 |
 | gpt-oss:120b | 0.01078 | 0.01331 | 0.01331 | 0.01331 |
+| glm-4.7-flash:latest | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | llama4:scout | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | granite4.2:30b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | qwen2.5-coder:7b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| gemma4:e2b | 0.00852 | 0.01331 | 0.01331 | 0.01331 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| devstral-small-2:24b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| qwen3-coder:30b | 0.00852 | 0.00852 | 0.00852 | 0.00852 |
 | richardyoung/frognano-4b-2609:latest | 0.00568 | 0.00568 | 0.00568 | 0.00568 |
 | qwen3.5:latest | 0.00558 | 0.00558 | 0.00558 | 0.00558 |
 | qwen3-coder-next:latest | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
@@ -75,30 +95,46 @@ The best score after this many model requests (fix-ups included).
 
 | Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| gemma4:31b | 1 | 2 | 1 | 2 | 90 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 4 | 1 | 37 | 1 | 1 |
 | qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 0 | 1 |
 | gemma4:26b-a4b-it-qat | 1 | 7 | 2 | 0 | 30 | 0 | 0 |
 | flint-1.1:40b-a2b | 4 | 11 | 3 | 11 | 42 | 0 | 0 |
 | devstral-2:123b | 4 | 0 | 5 | 1 | 30 | 0 | 0 |
 | gpt-oss:120b | 2 | 3 | 5 | 0 | 54 | 0 | 0 |
+| glm-4.7-flash:latest | 2 | 3 | 10 | 0 | 25 | 0 | 0 |
 | llama4:scout | 2 | 11 | 1 | 0 | 17 | 0 | 0 |
 | granite4.2:30b | 9 | 2 | 2 | 0 | 32 | 0 | 0 |
 | qwen2.5-coder:7b | 1 | 1 | 7 | 0 | 18 | 0 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 14 | 5 | 8 | 5 | 14 | 0 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 2 | 4 | 10 | 0 | 24 | 0 | 0 |
+| gemma4:e2b | 3 | 18 | 20 | 0 | 21 | 0 | 1 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 22 | 4 | 1 | 4 | 0 | 0 |
+| devstral-small-2:24b | 7 | 3 | 7 | 0 | 14 | 0 | 0 |
+| qwen3-coder:30b | 0 | 10 | 10 | 0 | 12 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 15 | 18 | 2 | 19 | 0 | 1 |
 | qwen3.5:latest | 1 | 5 | 14 | 1 | 20 | 0 | 0 |
 | qwen3-coder-next:latest | 0 | 2 | 8 | 0 | 17 | 0 | 0 |
 
 ## Best idea per model
 
+- **gemma4:31b**: tuned BETA=120, TEMP=0.001909, ITER=14755 on top of: Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts …
 - **qwen3.5:122b**: tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice …
 - **gemma4:26b-a4b-it-qat**: tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to …
 - **flint-1.1:40b-a2b**: Add a finer polish pass (step 0.002) and increase the swap rounds from 6 to 12, because the feedback shows the minimum (0.019504) barely below the next smallest (0.01952), so …
 - **devstral-2:123b**: Use a simulated annealing approach with a soft-min objective to maximize the smallest triangle area, starting from a symmetric grid layout for better coverage.
 - **gpt-oss:120b**: tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and …
+- **glm-4.7-flash:latest**: tuned ROTATION_OFFSET=0.4, SIN_FACTOR=1 on top of: Introduce a named constant `SIN_FACTOR` to control the vertical scaling of the initial configuration, allowing the algorithm to …
 - **llama4:scout**: tuned RADIUS=0.5, CENTER=0.5 on top of: Expose the radius and center of the circle used to distribute points as named constants to allow the engine to find optimal values.
 - **granite4.2:30b**: tuned radius=0.5 on top of: expose the circle radius as a tunable parameter and increase its upper bound to better utilize the unit square, which should raise the minimum triangle …
 - **qwen2.5-coder:7b**: tuned INITIAL_RADIUS=0.5, BETA_INCREMENT=0.1, MAX_ITERATIONS=887 on top of: Move points to a more symmetric layout and use a penalty method to optimize triangle areas.
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: Use a point-symmetric arrangement to reduce the risk of collinear triples, balancing the points around the center.
+- **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned radius=0.5 on top of: Replace the fixed radius with a swept constant to find a better radial spacing that increases the minimum triangle area by balancing inner and boundary …
+- **gemma4:e2b**: Test configurations with different radii for the central circle placement to see if a specific radius maximizes the minimum triangle area, as suggested by the leaderboard analysis.
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: tuned R=0.5, MODE=circle on top of: expose the circle radius and the layout mode as tunable constants and sweep them; switching to a “perimeter” layout spreads points toward the …
+- **devstral-small-2:24b**: tuned radius=0.5 on top of: Spread the initial points more evenly over the unit square and adjust the radius to better utilize the space and improve the smallest triangle area
+- **qwen3-coder:30b**: Replace the regular polygon initialization with a more spread-out configuration that better utilizes the unit square and avoids near-collinear triples, using a symmetric layout …
 - **richardyoung/frognano-4b-2609:latest**: Replace the missing `random` module with a custom LCG-based random number generator using only `math` and built-ins to satisfy the "no outside import" constraint and fix the …
 - **qwen3.5:latest**: Replace the static hard-coded symmetric seed with a robust random local search (Simulated Annealing) that starts from the current points but optimizes them to break collinearities …
 - **qwen3-coder-next:latest**: initial program

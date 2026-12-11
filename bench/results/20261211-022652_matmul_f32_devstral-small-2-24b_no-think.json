@@ -1,0 +1,172 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "devstral-small-2:24b",
+ "variant": "no-think",
+ "model_size_gb": 15.2,
+ "model_params": "24.0B",
+ "started": "2026-12-11T02:26:52",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 32.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.631455,
+ "best_score": 76.9195,
+ "improvement": 121.81311415698664,
+ "llm_calls": 45,
+ "mean_llm_seconds": 37.8,
+ "attempts": 45,
+ "ok": 12,
+ "statuses": {
+  "compile_error": 13,
+  "invalid": 13,
+  "edit_error": 3,
+  "ok": 12,
+  "duplicate": 2,
+  "llm_error": 2
+ },
+ "sweeps": 4,
+ "sweep_variants": 32,
+ "improvements": 2,
+ "minutes_to_best": 31.43,
+ "answers_to_best": 43,
+ "fix_retries": 17,
+ "best_idea": "tuned tile_size=128 on top of: Introduce a tile size parameter for cache blocking to optimize memory access patterns and improve performance, as the current implementation lacks cache blocking and may",
+ "progress": [
+  [
+   0.0,
+   0.631455,
+   0
+  ],
+  [
+   12.79,
+   76.8697,
+   13
+  ],
+  [
+   31.43,
+   76.9195,
+   43
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.631455,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.71,
+   "score": null,
+   "model": "devstral-small-2:24b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Restructure the loop order to i-k-j and use multithreading to exploit the machine's 10 cores, which should provide significant speedup due to better cache locality and parallelization."
+  },
+  {
+   "minutes": 12.79,
+   "score": 76.8697,
+   "model": "devstral-small-2:24b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Zero-initialize the output matrix C before computing the product to ensure correctness for all matrix sizes."
+  },
+  {
+   "minutes": 31.43,
+   "score": 68.2069,
+   "model": "devstral-small-2:24b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Introduce a tile size parameter for cache blocking to optimize memory access patterns and improve performance, as the current implementation lacks cache blocking and may suffer from poor data locality for large matrices."
+  },
+  {
+   "minutes": 31.43,
+   "score": 76.9195,
+   "model": "devstral-small-2:24b",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned tile_size=128 on top of: Introduce a tile size parameter for cache blocking to optimize memory access patterns and improve performance, as the current implementation lacks cache blocking and may suffer from poor data locality for large matrices."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,35 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    constexpr int num_threads = 10;\n+    constexpr int tile_size = 128;\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+    std::vector<std::thread> threads;\n+    int rows_per_thread = (n + num_threads - 1) / num_threads;\n+\n+    for (int t = 0; t < num_threads; ++t) {\n+        int start = t * rows_per_thread;\n+        int end = std::min(start + rows_per_thread, n);\n+\n+        threads.emplace_back([=] {\n+            for (int i = start; i < end; ++i) {\n+                for (int kk = 0; kk < n; kk += tile_size) {\n+                    int kk_end = std::min(kk + tile_size, n);\n+                    for (int ii = i; ii < i + 1; ++ii) {\n+                        for (int k = kk; k < kk_end; ++k) {\n+                            float a = A[ii * n + k];\n+                            for (int jj = 0; jj < n; ++jj) {\n+                                C[ii * n + jj] += a * B[k * n + jj];\n+                            }\n+                        }\n+                    }\n+                }\n+            }\n+        });\n+    }\n+\n+    for (auto& thread : threads) {\n+        thread.join();\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.0,
+ "model_gpu_memory_gb": 21.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 29.5,
+ "p90_call_seconds": 74.6,
+ "prompt_tokens_per_s": 1819.6,
+ "gen_tokens_per_s": 16.1,
+ "mean_prompt_tokens": 3335,
+ "mean_gen_tokens": 541,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 23271,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 23.17,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 28.0,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

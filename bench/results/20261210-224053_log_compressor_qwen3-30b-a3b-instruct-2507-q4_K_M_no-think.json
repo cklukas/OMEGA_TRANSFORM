@@ -1,0 +1,179 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-10T22:40:53",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 8.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 19.712376215640127,
+ "improvement": 1.7466139704249743,
+ "llm_calls": 44,
+ "mean_llm_seconds": 11.7,
+ "attempts": 44,
+ "ok": 7,
+ "statuses": {
+  "llm_error": 2,
+  "invalid": 18,
+  "ok": 7,
+  "duplicate": 8,
+  "edit_error": 9
+ },
+ "sweeps": 4,
+ "sweep_variants": 64,
+ "improvements": 2,
+ "minutes_to_best": 1.87,
+ "answers_to_best": 11,
+ "fix_retries": 13,
+ "best_idea": "Replace plain zlib with lzma compression at a high preset level and introduce a configurable fallback mode to handle arbitrary input safely, which should improve compression ratio on structured log da",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   0.68,
+   19.662606307583275,
+   4
+  ],
+  [
+   1.87,
+   19.712376215640127,
+   11
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.87,
+   "score": 19.712376215640127,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace plain zlib with lzma compression at a high preset level and introduce a configurable fallback mode to handle arbitrary input safely, which should improve compression ratio on structured log data while maintaining correctness and speed."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,23 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+\n+# Compression mode constants\n+MODE_RAW_LZMA = 0\n+MODE_GENERIC_LZMA = 1\n+\n+# Choose the best compression preset for log data\n+COMPRESSION_PRESET = 9\n+\n+# Fallback mode: use raw lzma for structured data, or generic lzma for unstructured\n+FALLBACK_MODE = MODE_RAW_LZMA\n+\n+# Define the raw lzma compression parameters for better efficiency\n+RAW_LZMA_FILTERS = [\n+    {\"id\": lzma.FILTER_LZMA2, \"preset\": COMPRESSION_PRESET}\n+]\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,14 +36,32 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Current method: lzma with high preset and optional raw format for structured logs.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        return b\"\"\n+    try:\n+        # Try raw lzma compression with filters for better entropy encoding\n+        if FALLBACK_MODE == MODE_RAW_LZMA:\n+            return lzma.compress(data, format=lzma.FORMAT_RAW, filters=RAW_LZMA_FILTERS)\n+        else:\n+            # Generic fallback: use standard lzma container\n+            return lzma.compress(data, preset=COMPRESSION_PRESET)\n+    except Exception:\n+        # Fallback to generic lzma in case of any error (e.g., malformed input)\n+        return lzma.compress(data, preset=COMPRESSION_PRESET)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b\"\"\n+    try:\n+        # Try raw lzma decompression first\n+        return lzma.decompress(blob, format=lzma.FORMAT_RAW, filters=RAW_LZMA_FILTERS)\n+    except Exception:\n+        # Fall back to standard lzma decompression\n+        return lzma.decompress(blob)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 22519,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 6.6,
+ "p90_call_seconds": 47.4,
+ "prompt_tokens_per_s": 11640.6,
+ "gen_tokens_per_s": 69.8,
+ "mean_prompt_tokens": 3590,
+ "mean_gen_tokens": 705,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 29605,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 3.9,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 4.46,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.13,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

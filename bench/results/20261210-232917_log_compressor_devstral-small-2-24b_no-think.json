@@ -1,0 +1,257 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "devstral-small-2:24b",
+ "variant": "no-think",
+ "model_size_gb": 15.2,
+ "model_params": "24.0B",
+ "started": "2026-12-10T23:29:17",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 62.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 21.799489269753966,
+ "improvement": 1.931542503560379,
+ "llm_calls": 77,
+ "mean_llm_seconds": 47.1,
+ "attempts": 77,
+ "ok": 25,
+ "statuses": {
+  "edit_error": 15,
+  "ok": 25,
+  "invalid": 27,
+  "duplicate": 10
+ },
+ "sweeps": 11,
+ "sweep_variants": 93,
+ "improvements": 5,
+ "minutes_to_best": 61.84,
+ "answers_to_best": 76,
+ "fix_retries": 19,
+ "best_idea": "tuned LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Expose LZMA2 filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration for better compression ",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   1.39,
+   17.631990784874482,
+   4
+  ],
+  [
+   8.94,
+   21.490269171185126,
+   24
+  ],
+  [
+   29.87,
+   21.550781629284398,
+   49
+  ],
+  [
+   43.14,
+   21.551827936107202,
+   63
+  ],
+  [
+   61.84,
+   21.799489269753966,
+   76
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 8.94,
+   "score": 21.490269171185126,
+   "model": "devstral-small-2:24b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Use LZMA compression with preset 9 | LZMA_PRESSET_EXTREME for better compression ratio on structured text data, which should outperform zlib"
+  },
+  {
+   "minutes": 18.96,
+   "score": 21.489228832841167,
+   "model": "devstral-small-2:24b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Add fallback mechanism to handle non-log inputs while preserving high compression ratio for structured data"
+  },
+  {
+   "minutes": 20.01,
+   "score": 21.490269171185126,
+   "model": "devstral-small-2:24b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Expose LZMA filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration for better compression ratio on structured log data"
+  },
+  {
+   "minutes": 58.1,
+   "score": 21.551827936107202,
+   "model": "devstral-small-2:24b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Use LZMA2 with FORMAT_RAW and explicit filter parameters for smaller header overhead and better compression ratio"
+  },
+  {
+   "minutes": 61.84,
+   "score": 20.989313915551563,
+   "model": "devstral-small-2:24b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Expose LZMA2 filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration for better compression ratio"
+  },
+  {
+   "minutes": 61.84,
+   "score": 21.799489269753966,
+   "model": "devstral-small-2:24b",
+   "mode": "sweep/restart/diff/refine",
+   "status": "ok",
+   "idea": "tuned LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Expose LZMA2 filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration for better compression ratio"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,15 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+\n+LZMA_FORMAT = lzma.FORMAT_RAW\n+LZMA_PRESET = 9 | lzma.PRESET_EXTREME\n+LZMA_LC = 2\n+LZMA_LP = 0\n+LZMA_PB = 0\n+LZMA_FILTER = {\"id\": lzma.FILTER_LZMA2, \"preset\": LZMA_PRESET, \"lc\": LZMA_LC, \"lp\": LZMA_LP, \"pb\": LZMA_PB}\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,14 +28,13 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Current method: LZMA with LZMA_PRESET preset.\n     \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    return lzma.compress(data, format=LZMA_FORMAT, filters=[LZMA_FILTER])\n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    return lzma.decompress(blob, format=LZMA_FORMAT, filters=[LZMA_FILTER])\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 20363,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.0,
+ "model_gpu_memory_gb": 21.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 30.3,
+ "p90_call_seconds": 106.5,
+ "prompt_tokens_per_s": 1475.6,
+ "gen_tokens_per_s": 15.8,
+ "mean_prompt_tokens": 4361,
+ "mean_gen_tokens": 690,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 53113,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 7.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.94,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 22.14,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 28.35,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 29.87,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 48.09,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 55.91,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 61.84,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

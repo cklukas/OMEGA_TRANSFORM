@@ -1,0 +1,607 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "gemma4:31b",
+ "variant": "no-think",
+ "model_size_gb": 20.4,
+ "model_params": "30.7B",
+ "started": "2026-12-10T23:53:26",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 82.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.5318179586117093,
+ "improvement": 1.6990903908322506,
+ "llm_calls": 108,
+ "mean_llm_seconds": 44.2,
+ "attempts": 108,
+ "ok": 90,
+ "statuses": {
+  "ok": 90,
+  "invalid": 9,
+  "duplicate": 5,
+  "edit_error": 4
+ },
+ "sweeps": 73,
+ "sweep_variants": 1168,
+ "improvements": 16,
+ "minutes_to_best": 55.81,
+ "answers_to_best": 89,
+ "fix_retries": 8,
+ "best_idea": "Wrap the local hill-climbing refinement in a multi-pass loop and tune anchor parameters to improve the initial layout for expansion.",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.41,
+   1.7940217166658532,
+   1
+  ],
+  [
+   1.34,
+   2.0800848374451375,
+   3
+  ],
+  [
+   1.34,
+   2.1091747750649916,
+   3
+  ],
+  [
+   3.29,
+   2.200170952818299,
+   7
+  ],
+  [
+   3.29,
+   2.2229053958308125,
+   7
+  ],
+  [
+   5.21,
+   2.3735204744974463,
+   12
+  ],
+  [
+   8.7,
+   2.3912083020959614,
+   20
+  ],
+  [
+   8.7,
+   2.4261670662036803,
+   20
+  ],
+  [
+   13.14,
+   2.4290128877507224,
+   29
+  ],
+  [
+   18.74,
+   2.4494292418524837,
+   41
+  ],
+  [
+   25.78,
+   2.48991994620976,
+   53
+  ],
+  [
+   31.65,
+   2.498863025905935,
+   59
+  ],
+  [
+   33.99,
+   2.518516759517826,
+   64
+  ],
+  [
+   48.28,
+   2.5244202780778586,
+   79
+  ],
+  [
+   53.02,
+   2.531523134523511,
+   84
+  ],
+  [
+   55.81,
+   2.5318179586117093,
+   89
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.69,
+   "score": 2.052742697833616,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a greedy packing strategy with a dense grid and random sampling to find the largest available gaps, which typically yields a higher sum of radii than a uniform grid."
+  },
+  {
+   "minutes": 2.69,
+   "score": 2.0700443770722585,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SAMPLES=5000, GRID_SIZE=27 on top of: Use a greedy packing strategy with a dense grid and random sampling to find the largest available gaps, which typically yields a higher sum of radii than a uniform grid."
+  },
+  {
+   "minutes": 4.7,
+   "score": 2.042955578365546,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of random samples and refine the seed points to better explore the unit square and find larger radii."
+  },
+  {
+   "minutes": 4.7,
+   "score": 2.062228649247431,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SAMPLES=13763, GRID_SIZE=45 on top of: Increase the number of random samples and refine the seed points to better explore the unit square and find larger radii."
+  },
+  {
+   "minutes": 8.7,
+   "score": 2.3912083020959614,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Implement a multi-start greedy packing strategy with randomized anchor circles and a combined grid/random sampling seed, as this approach has consistently yielded higher sum of radii in previous successful attempts."
+  },
+  {
+   "minutes": 8.7,
+   "score": 2.4261670662036803,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned ANCHOR_R=0.1, ANCHOR_JITTER=0.1, SAMPLES=5453, TRIALS=5 on top of: Implement a multi-start greedy packing strategy with randomized anchor circles and a combined grid/random sampling seed, as this approach has consistently yielded higher sum of radii in previous successful attempts."
+  },
+  {
+   "minutes": 11.36,
+   "score": 2.2523091117077176,
+   "model": "gemma4:31b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Allow anchor circles to take the maximum possible radius instead of being capped at `ANCHOR_R`, potentially creating larger initial circles that better partition the space."
+  },
+  {
+   "minutes": 22.92,
+   "score": 2.4220523529939815,
+   "model": "gemma4:31b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Restore the anchor radius cap and implement a more diverse set of anchor coordinates with tuned hyperparameters to better partition the space for the remaining circles."
+  },
+  {
+   "minutes": 22.92,
+   "score": 2.439800586247065,
+   "model": "gemma4:31b",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned SAMPLES=6374, TRIALS=9, ANCHOR_R=0.124, ANCHOR_JITTER=0.1308 on top of: Restore the anchor radius cap and implement a more diverse set of anchor coordinates with tuned hyperparameters to better partition the space for the remaining circles."
+  },
+  {
+   "minutes": 32.12,
+   "score": 2.476803181760799,
+   "model": "gemma4:31b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Implement a local hill-climbing refinement step for each circle to maximize its radius against its neighbors and boundaries, increasing the total sum by filling gaps more precisely."
+  },
+  {
+   "minutes": 33.99,
+   "score": 2.518516759517826,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of local refinement iterations and adjust anchor parameters to create a better initial layout for the hill-climbing phase to further expand."
+  },
+  {
+   "minutes": 55.81,
+   "score": 2.5318179586117093,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Wrap the local hill-climbing refinement in a multi-pass loop and tune anchor parameters to improve the initial layout for expansion."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,86 @@\n import math\n \n # OMEGA-BLOCK-START\n+SAMPLES = 7245\n+GRID_SIZE = 45\n+TRIALS = 10\n+ANCHOR_R = 0.105\n+ANCHOR_JITTER = 0.1023\n+REFINE_PASSES = 3\n+\n def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    import random\n+    random.seed(42)\n+    best_overall_sum = -1.0\n+    best_overall_circles = []\n \n+    for _ in range(TRIALS):\n+        circles = []\n+        initial_coords = [\n+            (0.2 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER), 0.2 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER)),\n+            (0.8 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER), 0.2 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER)),\n+            (0.2 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER), 0.8 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER)),\n+            (0.8 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER), 0.8 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER)),\n+            (0.5 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER), 0.5 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER)),\n+            (0.5, 0.2 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER)),\n+            (0.5, 0.8 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER)),\n+            (0.2 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER), 0.5),\n+            (0.8 + random.uniform(-ANCHOR_JITTER, ANCHOR_JITTER), 0.5),\n+        ]\n+        for x, y in initial_coords:\n+            r = ANCHOR_R\n+            for cx, cy, cr in circles:\n+                r = min(r, math.dist((x, y), (cx, cy)) - cr)\n+            r = min(r, x, y, 1-x, 1-y)\n+            if r > 0: circles.append((x, y, r))\n \n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+        for _ in range(n - len(circles)):\n+            best_r = -1.0\n+            best_pos = (0.5, 0.5)\n+            for step in range(SAMPLES):\n+                if step < GRID_SIZE**2:\n+                    tx, ty = (step % GRID_SIZE + 0.5)/GRID_SIZE, (step // GRID_SIZE + 0.5)/GRID_SIZE\n+                else:\n+                    tx, ty = random.random(), random.random()\n+                tr = min(tx, ty, 1-tx, 1-ty)\n+                for cx, cy, cr in circles:\n+                    tr = min(tr, math.dist((tx, ty), (cx, cy)) - cr)\n+                if tr > best_r:\n+                    best_r, best_pos = tr, (tx, ty)\n+            if best_r > 0:\n+                circles.append((best_pos[0], best_pos[1], best_r))\n+            else:\n+                circles.append((0.5, 0.5, 0.0))\n+        \n+        # Refinement step: multi-pass local hill climbing for each circle to expand it\n+        for _ in range(REFINE_PASSES):\n+            for i in range(len(circles)):\n+                cx, cy, cr = circles[i]\n+                step_size = 0.001\n+                for _ in range(25):\n+                    best_local_r = cr\n+                    best_local_pos = (cx, cy)\n+                    for dx, dy in [(0, step_size), (0, -step_size), (step_size, 0), (-step_size, 0),\n+                                   (step_size, step_size), (step_size, -step_size), (-step_size, step_size), (-step_size, -step_size)]:\n+                        nx, ny = cx + dx, cy + dy\n+                        if 0 <= nx <= 1 and 0 <= ny <= 1:\n+                            nr = min(nx, ny, 1-nx, 1-ny)\n+                            for j in range(len(circles)):\n+                                if i == j: continue\n+                                nr = min(nr, math.dist((nx, ny), (circles[j][0], circles[j][1])) - circles[j][2])\n+                            if nr > best_local_r:\n+                                best_local_r, best_local_pos = nr, (nx, ny)\n+                    if best_local_r > cr:\n+                        cx, cy, cr = best_local_pos[0], best_local_pos[1], best_local_r\n+                    else:\n+                        step_size /= 2\n+                circles[i] = (cx, cy, cr)\n+\n+        s = sum(c[2] for c in circles)\n+        if s > best_overall_sum:\n+            best_overall_sum, best_overall_circles = s, circles\n+            \n+    return best_overall_circles\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.130213,
+    0.114935,
+    0.114935
+   ],
+   [
+    0.751175,
+    0.245442,
+    0.105972
+   ],
+   [
+    0.239544,
+    0.713748,
+    0.112072
+   ],
+   [
+    0.734506,
+    0.886738,
+    0.113262
+   ],
+   [
+    0.492901,
+    0.482358,
+    0.111234
+   ],
+   [
+    0.522604,
+    0.256778,
+    0.116293
+   ],
+   [
+    0.510207,
+    0.888952,
+    0.111048
+   ],
+   [
+    0.277388,
+    0.5,
+    0.105
+   ],
+   [
+    0.887217,
+    0.503308,
+    0.112783
+   ],
+   [
+    0.682846,
+    0.643727,
+    0.135179
+   ],
+   [
+    0.117004,
+    0.346498,
+    0.117004
+   ],
+   [
+    0.116836,
+    0.894009,
+    0.105991
+   ],
+   [
+    0.899999,
+    0.100004,
+    0.100001
+   ],
+   [
+    0.897899,
+    0.743995,
+    0.102101
+   ],
+   [
+    0.349944,
+    0.106591,
+    0.104955
+   ],
+   [
+    0.449054,
+    0.687986,
+    0.099016
+   ],
+   [
+    0.091243,
+    0.562138,
+    0.091243
+   ],
+   [
+    0.637794,
+    0.088025,
+    0.088025
+   ],
+   [
+    0.321608,
+    0.308149,
+    0.091163
+   ],
+   [
+    0.680385,
+    0.423199,
+    0.085363
+   ],
+   [
+    0.31123,
+    0.910867,
+    0.089133
+   ],
+   [
+    0.922222,
+    0.922222,
+    0.077778
+   ],
+   [
+    0.921687,
+    0.315346,
+    0.078313
+   ],
+   [
+    0.064217,
+    0.732139,
+    0.064217
+   ],
+   [
+    0.499925,
+    0.053984,
+    0.053984
+   ],
+   [
+    0.764718,
+    0.045753,
+    0.045753
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 28.0,
+ "p90_call_seconds": 117.9,
+ "prompt_tokens_per_s": 1494.5,
+ "gen_tokens_per_s": 43.7,
+ "mean_prompt_tokens": 8136,
+ "mean_gen_tokens": 1677,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 181167,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 17.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 18.74,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 22.92,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.78,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 38.57,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 46.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 48.28,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 58.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 63.37,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 73.72,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

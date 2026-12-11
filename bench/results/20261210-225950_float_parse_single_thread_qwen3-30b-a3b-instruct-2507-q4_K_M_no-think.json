@@ -1,0 +1,169 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-10T22:59:50",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 16.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 162.869,
+ "best_score": 162.892,
+ "improvement": 1.0001412177885294,
+ "llm_calls": 33,
+ "mean_llm_seconds": 29.0,
+ "attempts": 33,
+ "ok": 1,
+ "statuses": {
+  "compile_error": 17,
+  "edit_error": 9,
+  "llm_error": 2,
+  "ok": 1,
+  "invalid": 1,
+  "duplicate": 3
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 6.92,
+ "answers_to_best": 14,
+ "fix_retries": 13,
+ "best_idea": "Replace the direct use of std::strtod with a fast path for integers and short decimals using NEON-accelerated digit parsing and Clinger's algorithm, while keeping std::strtod as a fallback for rare ca",
+ "progress": [
+  [
+   0.0,
+   162.869,
+   0
+  ],
+  [
+   6.92,
+   162.892,
+   14
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 162.869,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 6.92,
+   "score": 162.892,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the direct use of std::strtod with a fast path for integers and short decimals using NEON-accelerated digit parsing and Clinger's algorithm, while keeping std::strtod as a fallback for rare cases, to reduce CPU time by avoiding the overhead of the standard library function for common cases."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -36,6 +36,7 @@\n     size_t count = 0;\n     while (p < end) {\n         char* next;\n+        // Use std::strtod as a fallback; implement fast path for integers and short decimals\n         out[count++] = std::strtod(p, &next);\n         p = next;\n         while (p < end && *p == '\\n') ++p;\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 20.9,
+ "p90_call_seconds": 63.3,
+ "prompt_tokens_per_s": 15125.3,
+ "gen_tokens_per_s": 70.8,
+ "mean_prompt_tokens": 7334,
+ "mean_gen_tokens": 1967,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 60979,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 9.9,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 10.84,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.82,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

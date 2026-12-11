@@ -1,0 +1,298 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "glm-4.7-flash:latest",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "29.9B",
+ "started": "2026-12-11T06:17:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 36.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.01330780977423507,
+ "improvement": 2.777777777777782,
+ "llm_calls": 40,
+ "mean_llm_seconds": 53.9,
+ "attempts": 40,
+ "ok": 25,
+ "statuses": {
+  "invalid": 10,
+  "ok": 25,
+  "edit_error": 3,
+  "duplicate": 2
+ },
+ "sweeps": 12,
+ "sweep_variants": 95,
+ "improvements": 4,
+ "minutes_to_best": 7.91,
+ "answers_to_best": 25,
+ "fix_retries": 7,
+ "best_idea": "tuned ROTATION_OFFSET=0.4, SIN_FACTOR=1 on top of: Introduce a named constant `SIN_FACTOR` to control the vertical scaling of the initial configuration, allowing the algorithm to explore elliptical di",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   1.09,
+   0.013307809774235053,
+   8
+  ],
+  [
+   2.3,
+   0.013307809774235067,
+   17
+  ],
+  [
+   2.58,
+   0.013307809774235069,
+   20
+  ],
+  [
+   7.91,
+   0.01330780977423507,
+   25
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.72,
+   "score": 0.013307809774235053,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the initial radius from 0.3 to 0.5 to utilize the unit square boundaries, effectively moving points from the center to the edges and avoiding collinear triples."
+  },
+  {
+   "minutes": 2.3,
+   "score": 0.013307809774235067,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the fixed radius of 0.5 with a named constant `RADIUS` and add a `SIN_FACTOR` constant to optimize the placement of points on the square edges, allowing the evolutionary search to test different positions and maximize the minimal triangle area."
+  },
+  {
+   "minutes": 2.58,
+   "score": 0.013307809774235069,
+   "model": "glm-4.7-flash:latest",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Rotate the initial regular polygon to align its vertices with the diagonal lines of the unit square, allowing points to utilize the full corner-to-corner span and potentially maximize the minimal triangle area."
+  },
+  {
+   "minutes": 7.91,
+   "score": 0.013307809774235069,
+   "model": "glm-4.7-flash:latest",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Introduce a named constant `SIN_FACTOR` to control the vertical scaling of the initial configuration, allowing the algorithm to explore elliptical distributions that may better utilize the square's aspect ratio, and expose `ROTATION_OFFSET` for parameter sweeping."
+  },
+  {
+   "minutes": 7.91,
+   "score": 0.01330780977423507,
+   "model": "glm-4.7-flash:latest",
+   "mode": "sweep/best/diff/tune",
+   "status": "ok",
+   "idea": "tuned ROTATION_OFFSET=0.4, SIN_FACTOR=1 on top of: Introduce a named constant `SIN_FACTOR` to control the vertical scaling of the initial configuration, allowing the algorithm to explore elliptical distributions that may better utilize the square's aspect ratio, and expose `ROTATION_OFFSET` for para"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,20 @@\n import math\n \n # OMEGA-BLOCK-START\n+RADIUS = 0.5\n+ROTATION_OFFSET = 0.4\n+SIN_FACTOR = 1.0\n+\n def construct(n=13):\n     \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n \n     The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n+    the points, so no three points may be (nearly) collinear. This start places\n+    points on a regular polygon rotated to utilize the square's diagonal span.\n     \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    angle_step = 2 * math.pi / n\n+    return [(0.5 + RADIUS * math.cos(k * angle_step + ROTATION_OFFSET),\n+             0.5 + RADIUS * SIN_FACTOR * math.sin(k * angle_step + ROTATION_OFFSET)) for k in range(n)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.9605304970014426,
+    0.6947091711543253
+   ],
+   [
+    0.8172936399221438,
+    0.8864256022379431
+   ],
+   [
+    0.6013686337395616,
+    0.9896165847821892
+   ],
+   [
+    0.3622212951917124,
+    0.9806423082723271
+   ],
+   [
+    0.15463739750205213,
+    0.8615586713050103
+   ],
+   [
+    0.026171909974123164,
+    0.6596462999960524
+   ],
+   [
+    0.006254727623619227,
+    0.4211608853044788
+   ],
+   [
+    0.09944863689897337,
+    0.20073656167532006
+   ],
+   [
+    0.28440403629355915,
+    0.048869885250949985
+   ],
+   [
+    0.5187498727602693,
+    0.0003516814083392439
+   ],
+   [
+    0.7488003393380632,
+    0.06629688594008853
+   ],
+   [
+    0.9218536465426339,
+    0.23159824721384098
+   ],
+   [
+    0.9982653672118459,
+    0.45838721545913563
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.2,
+ "model_gpu_memory_gb": 21.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 10.1,
+ "p90_call_seconds": 175.0,
+ "prompt_tokens_per_s": 4416.2,
+ "gen_tokens_per_s": 58.7,
+ "mean_prompt_tokens": 3035,
+ "mean_gen_tokens": 3116,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 124658,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 3.04,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 12.42,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.07,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

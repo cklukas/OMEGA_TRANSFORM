@@ -59,9 +59,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **0.02572** (×5.37 the starting program's 0.00479), reached after 25 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gemma4:31b**, run locally with Ollama on 2026-12-11: a score of **0.02591** (×5.41 the starting program's 0.00479), reached after 68 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right):
+What the starting program produces (left) and what the best program by gemma4:31b produces (right):
 
 ![heilbronn: the starting program's solution and the best one](../assets/examples/heilbronn.svg)
 
@@ -72,9 +72,14 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.00479 | start | initial program |
-| 1 | 0.0006736 | edit | Replace the naive circular layout with a simulated annealing optimizer that starts from multiple random configurations (including symmetric layouts spanning the full unit square), iteratively perturbing points to maximize the soft-min triangle area, clamping … |
-| 2 | 0.02055 | edit | Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts, better time budgeting, and a proper coordinate-descent polish, similar to the leaderboard #b8677b approach but with more restarts and better parameters. |
-| 3 | 0.02572 | parameter sweep | tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts, better time budgeting, and a proper coordinate-descent polish, similar to the … |
+| 1 | 0.00756 | edit | Use a simulated annealing approach with a soft-min objective function to maximize the minimum triangle area, utilizing random restarts and a cooling schedule. |
+| 2 | 0.01398 | edit | Replace the simple min-area objective with a soft-min surrogate (log-sum-exp) to smooth the optimization landscape and allow for better exploration of the point configurations. |
+| 3 | 0.01749 | parameter sweep | tuned BETA=147.7, TEMP=0.07923, ITER=12540, COOLING=0.9995 on top of: Replace the simple min-area objective with a soft-min surrogate (log-sum-exp) to smooth the optimization landscape and allow for better exploration of the point configurations. |
+| 4 | 0.02076 | edit | Integrate a greedy polishing phase and a more aggressive multi-restart strategy with tuned BETA and TEMP parameters to reach a higher local minimum. |
+| 5 | 0.02351 | parameter sweep | tuned BETA=100, TEMP=0.007388, ITER=14570 on top of: Integrate a greedy polishing phase and a more aggressive multi-restart strategy with tuned BETA and TEMP parameters to reach a higher local minimum. |
+| 6 | 0.02254 | edit | Improve the polishing phase by using smaller, more precise steps and allowing more iterations to refine the final configuration. |
+| 7 | 0.02214 | edit | Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values to improve the initial basin search. |
+| 8 | 0.02591 | parameter sweep | tuned BETA=120, TEMP=0.001909, ITER=14755 on top of: Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values to improve the initial basin search. |
 
 ### The best program
 
@@ -83,35 +88,16 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -5,17 +5,105 @@
+@@ -5,17 +5,87 @@
  import math
  
  # OMEGA-BLOCK-START
 +import random
-+import itertools
-+import time
-+
-+N_RESTARTS = 12
-+N_STEPS = 30000
-+POLISH_GRID = 0.025
-+POLISH_PASSES = 4
 +
  def construct(n=13):
 -    """Return a list of n points (x, y) inside the closed unit square [0,1]^2.
-+    random.seed(42)
-+    max_time = 45.0
-+    start_time = time.time()
-+    
-+    tri_indices = list(itertools.combinations(range(n), 3))
-+    
-+    def min_area(pts):
-+        m = 1.0
-+        for a, b, c in tri_indices:
-+            x1, y1 = pts[a]; x2, y2 = pts[b]; x3, y3 = pts[c]
-+            area = abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2)) * 0.5
-+            if area < m:
-+                m = area
-+        return m
++    def get_area(p1, p2, p3):
++        return 0.5 * abs(p1[0]*(p2[1]-p3[1]) + p2[0]*(p3[1]-p1[1]) + p3[0]*(p1[1]-p2[1]))
  
 -    The score is the smallest area among all triangles with corners at three of
 -    the points, so no three points may be (nearly) collinear. This start puts
@@ -121,80 +107,81 @@ What changed compared with the starting program:
 -    radius = 0.3
 -    return [(0.5 + radius * math.cos(2 * math.pi * k / n),
 -             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]
-+    def optimize(pts, time_budget):
-+        best_pts = [tuple(p) for p in pts]
-+        best_min = min_area(best_pts)
-+        step = 0.12
-+        local_start = time.time()
-+        no_improve_count = 0
++    def get_soft_min(pts, beta):
++        areas = []
++        for i in range(n):
++            for j in range(i + 1, n):
++                for k in range(j + 1, n):
++                    areas.append(get_area(pts[i], pts[j], pts[k]))
++        min_a = min(areas)
++        s = 0.0
++        for a in areas:
++            s += math.exp(-beta * (a - min_a))
++        return min_a - (1.0 / beta) * math.log(s)
++
++    def get_min_area(pts):
++        min_a = 1e10
++        for i in range(n):
++            for j in range(i + 1, n):
++                for k in range(j + 1, n):
++                    a = get_area(pts[i], pts[j], pts[k])
++                    if a < min_a: min_a = a
++        return min_a
++
++    def solve():
++        pts = [[random.random(), random.random()] for _ in range(n)]
++        curr_score = get_soft_min(pts, BETA)
++        temp = TEMP
++        step_size = 0.1
++        for step in range(ITER):
++            idx = random.randint(0, n - 1)
++            old_val = pts[idx][:]
++            pts[idx][0] = max(0, min(1, pts[idx][0] + random.uniform(-step_size, step_size)))
++            pts[idx][1] = max(0, min(1, pts[idx][1] + random.uniform(-step_size, step_size)))
++            new_score = get_soft_min(pts, BETA)
++            if new_score > curr_score or random.random() < math.exp((new_score - curr_score) / (temp + 1e-12)):
++                curr_score = new_score
++            else:
++                pts[idx] = old_val
++            temp *= COOLING
++            if step % 1000 == 0: step_size *= STEP_DECAY
 +        
-+        while time.time() - local_start < time_budget:
++        val = get_min_area(pts)
++        # Polish phase: iterative refinement with decaying step size
++        polish_step = 0.0005
++        for _ in range(2000):
 +            improved = False
-+            order = list(range(n))
-+            random.shuffle(order)
-+            for i in order:
-+                for _ in range(3):
-+                    ox, oy = pts[i]
-+                    nx = max(0.0, min(1.0, ox + random.gauss(0, step)))
-+                    ny = max(0.0, min(1.0, oy + random.gauss(0, step)))
-+                    pts[i] = (nx, ny)
-+                    cur_min = min_area(pts)
-+                    if cur_min > best_min:
-+                        best_min = cur_min
-+                        best_pts = [tuple(p) for p in pts]
++            for i in range(n):
++                old_p = pts[i][:]
++                for dx, dy in [(polish_step, 0), (-polish_step, 0), (0, polish_step), (0, -polish_step)]:
++                    pts[i][0] = max(0, min(1, old_p[0] + dx))
++                    pts[i][1] = max(0, min(1, old_p[1] + dy))
++                    v = get_min_area(pts)
++                    if v > val:
++                        val = v
 +                        improved = True
-+                        no_improve_count = 0
 +                        break
-+                    elif cur_min >= best_min - 1e-12:
-+                        no_improve_count += 1
-+                        break
-+                    else:
-+                        pts[i] = (ox, oy)
-+                else:
-+                    pts[i] = (ox, oy)
-+            
++                    pts[i] = old_p[:]
++                if improved: break
 +            if not improved:
-+                no_improve_count += 1
-+            
-+            if no_improve_count > 50:
-+                step *= 0.7
-+                no_improve_count = 0
-+                if step < 1e-6:
-+                    break
-+        
-+        return best_pts, best_min
++                polish_step *= 0.5
++                if polish_step < 1e-6: break
++        return [tuple(p) for p in pts], val
++
++    BETA = 120
++    TEMP = 0.0019087983850514707
++    ITER = 14755
++    COOLING = 0.999
++    STEP_DECAY = 0.999
 +    
-+    best_overall = None
-+    best_overall_min = -1.0
-+    
-+    for restart in range(N_RESTARTS):
-+        elapsed = time.time() - start_time
-+        remaining = max_time * 0.85 - elapsed
-+        if remaining < 0.5:
-+            break
-+        budget = min(3.0, remaining)
-+        
-+        if restart < 2:
-+            half = n // 2
-+            pts = [(random.random(), random.random()) for _ in range(half)]
-+            pts = pts + [(1.0-x, 1.0-y) for x, y in pts]
-+            if len(pts) < n:
-+                pts.append((random.random(), random.random()))
-+        else:
-+            pts = [(random.random(), random.random()) for _ in range(n)]
-+        
-+        pts, ma = optimize(pts, budget)
-+        if ma > best_overall_min:
-+            best_overall_min = ma
-+            best_overall = pts
-+    
-+    if best_overall is not None:
-+        remaining = max(1.0, max_time - (time.time() - start_time) - 1.0)
-+        pts, ma = optimize(best_overall, remaining)
-+        if ma > best_overall_min:
-+            best_overall = pts
-+    
-+    return best_overall
++    best_pts = []
++    best_val = -1
++    for _ in range(30):
++        pts, val = solve()
++        if val > best_val:
++            best_val = val
++            best_pts = pts
++    return best_pts
  # OMEGA-BLOCK-END
 ```
 
@@ -204,15 +191,23 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gemma4:31b | 20.4 GB | 0.02591 | ×5.41 | 68 | 11 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.02572 | ×5.37 | 25 | 7 |
 | qwen3.5:122b | 81.4 GB | 0.02359 | ×4.92 | 50 | 9 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.02101 | ×4.39 | 9 | 3 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.01969 | ×4.11 | 58 | 8 |
 | devstral-2:123b | 74.9 GB | 0.01781 | ×3.72 | 17 | 1 |
 | gpt-oss:120b | 65.4 GB | 0.01331 | ×2.78 | 53 | 4 |
+| glm-4.7-flash:latest | 19.0 GB | 0.01331 | ×2.78 | 25 | 4 |
 | llama4:scout | 67.4 GB | 0.01331 | ×2.78 | 4 | 1 |
 | granite4.2:30b | 17.7 GB | 0.01331 | ×2.78 | 10 | 2 |
 | qwen2.5-coder:7b | 4.7 GB | 0.01331 | ×2.78 | 2 | 1 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 0.01331 | ×2.78 | 18 | 2 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 0.01331 | ×2.78 | 11 | 1 |
+| gemma4:e2b | 4.6 GB | 0.01331 | ×2.78 | 28 | 2 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 0.01331 | ×2.78 | 4 | 1 |
+| devstral-small-2:24b | 15.2 GB | 0.01331 | ×2.78 | 5 | 2 |
+| qwen3-coder:30b | 18.6 GB | 0.00852 | ×1.78 | 4 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.00568 | ×1.19 | 22 | 1 |
 | qwen3.5:latest | 6.6 GB | 0.00558 | ×1.16 | 8 | 1 |
 | qwen3-coder-next:latest | 51.7 GB | 0.00479 | ×1.00 | - | 0 |

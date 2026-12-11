@@ -1,0 +1,599 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T02:04:16",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 164.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.5491172644686326,
+ "improvement": 1.7106998686185932,
+ "llm_calls": 109,
+ "mean_llm_seconds": 27.2,
+ "attempts": 109,
+ "ok": 76,
+ "statuses": {
+  "ok": 76,
+  "edit_error": 9,
+  "timeout": 10,
+  "invalid": 11,
+  "duplicate": 1,
+  "llm_error": 2
+ },
+ "sweeps": 60,
+ "sweep_variants": 915,
+ "improvements": 18,
+ "minutes_to_best": 158.91,
+ "answers_to_best": 107,
+ "fix_retries": 9,
+ "best_idea": "tuned SA_MOVES_PER_ITER=7, SA_INITIAL_TEMP=0.04, PHASE2_INITIAL_TEMP=0.02, SA_ITERATIONS=10000 on top of: Implement a two-phase SA approach where phase 1 uses higher temperature for exploration with f",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   2.33,
+   1.7477669491027519,
+   7
+  ],
+  [
+   4.86,
+   1.747771453249042,
+   10
+  ],
+  [
+   4.86,
+   1.7478521341160806,
+   10
+  ],
+  [
+   4.93,
+   2.0712419346601196,
+   11
+  ],
+  [
+   4.93,
+   2.265314322092138,
+   11
+  ],
+  [
+   16.4,
+   2.3188040605573823,
+   24
+  ],
+  [
+   20.3,
+   2.3545823027758264,
+   28
+  ],
+  [
+   24.58,
+   2.4143106944753296,
+   34
+  ],
+  [
+   42.53,
+   2.467817304838838,
+   46
+  ],
+  [
+   71.26,
+   2.470070665179814,
+   58
+  ],
+  [
+   72.89,
+   2.5004944307715884,
+   59
+  ],
+  [
+   98.67,
+   2.509137442916489,
+   72
+  ],
+  [
+   111.26,
+   2.518163196309171,
+   80
+  ],
+  [
+   121.68,
+   2.535142930320848,
+   84
+  ],
+  [
+   126.33,
+   2.540579271152419,
+   87
+  ],
+  [
+   148.91,
+   2.540703194408685,
+   102
+  ],
+  [
+   155.4,
+   2.5408644927467465,
+   104
+  ],
+  [
+   158.91,
+   2.5491172644686326,
+   107
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.5,
+   "score": 0.4587822284943684,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use a physics-based simulation with repulsive forces between circles and walls, then compute exact maximum radii for the final positions. This gives a naturally well-distributed packing that optimizes for total radius sum."
+  },
+  {
+   "minutes": 0.5,
+   "score": 0.4925884168908401,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned PHYSICS_ITERATIONS=800, PHYSICS_TIMESTEP=0.01, RESTARTS=5 on top of: Use a physics-based simulation with repulsive forces between circles and walls, then compute exact maximum radii for the final positions. This gives a naturally well-distributed packing that optimizes for total radius sum."
+  },
+  {
+   "minutes": 6.72,
+   "score": 1.8456440220886503,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use scipy.optimize.minimize with SLSQP/L-BFGS-B to jointly optimize centers and radii, maximizing sum of radii subject to non-overlap and boundary constraints, which directly solves the nonlinear optimization problem rather than relying on force-directed heuristics."
+  },
+  {
+   "minutes": 6.72,
+   "score": 1.8469332419818916,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned PACKING_RESTARTS=50, PACKING_ITERATIONS=8000, PACKING_LR=0.001 on top of: Use scipy.optimize.minimize with SLSQP/L-BFGS-B to jointly optimize centers and radii, maximizing sum of radii subject to non-overlap and boundary constraints, which directly solves the nonlinear optimization problem rat"
+  },
+  {
+   "minutes": 20.69,
+   "score": 2.065480213349151,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Replace the weak force-directed approach with simulated annealing (which scored 2.3188 in a sibling branch) using geometric cooling schedule, multiple moves per iteration, and tuned restart/temperature parameters for maximum exploration."
+  },
+  {
+   "minutes": 21.25,
+   "score": 2.097566652188157,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned SA_RESTARTS=25, SA_ITERATIONS=8000, SA_INITIAL_TEMP=0.04, SA_FINAL_TEMP=0.001 on top of: Replace the weak force-directed approach with simulated annealing (which scored 2.3188 in a sibling branch) using geometric cooling schedule, multiple moves per iteration, and tuned restart/temperature par"
+  },
+  {
+   "minutes": 41.2,
+   "score": null,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Replace the buggy radius computation (which uses a multiplicative shrink that doesn't converge to optimal) with the greedy approach from the inspiration program scoring 2.41431, and increase SA iterations to 12000 for better convergence."
+  },
+  {
+   "minutes": 42.53,
+   "score": 2.467817304838838,
+   "model": "qwen4:35b-a3b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing `SA_MOVES_PER_ITER` constant and fix the SA acceptance logic to properly revert moves, while also improving the objective function to use the full distance matrix for more accurate radius computation."
+  },
+  {
+   "minutes": 83.6,
+   "score": 2.4488912657761484,
+   "model": "qwen4:35b-a3b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add a local refinement phase after each SA restart that tries small perturbations of the best centers and keeps improvements, which should squeeze out additional gains from boundary cases."
+  },
+  {
+   "minutes": 126.33,
+   "score": 2.5317048119660095,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the naive `0.5 * min_dist` radius formula with the greedy iterative `min(dist - r_j)` variant used in the top-scoring program, combined with SA_MOVES_PER_ITER=6, SA_INITIAL_TEMP=0.05, and fewer SA_RESTARTS=10 to allow deeper convergence within the time limit."
+  },
+  {
+   "minutes": 158.72,
+   "score": 2.503765333962945,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement a two-phase SA approach where phase 1 uses higher temperature for exploration with fewer iterations, then phase 2 warms from the best solution with lower temperature for exploitation, plus add a structured initial layout specifically designed for 26 circles in a unit square."
+  },
+  {
+   "minutes": 158.91,
+   "score": 2.5491172644686326,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SA_MOVES_PER_ITER=7, SA_INITIAL_TEMP=0.04, PHASE2_INITIAL_TEMP=0.02, SA_ITERATIONS=10000 on top of: Implement a two-phase SA approach where phase 1 uses higher temperature for exploration with fewer iterations, then phase 2 warms from the best solution with lower temperature for exploitation,"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,228 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+import numpy as np\n+\n+SA_RESTARTS = 10\n+SA_ITERATIONS = 10000\n+SA_INITIAL_TEMP = 0.04\n+SA_FINAL_TEMP = 0.001\n+RADIUS_ITERS = 200\n+SA_MOVES_PER_ITER = 7\n+LOCAL_REFINE_ROUNDS = 500\n+LOCAL_REFINE_STEP = 0.005\n+PHASE2_ITERATIONS = 8000\n+PHASE2_INITIAL_TEMP = 0.02\n+PHASE2_FINAL_TEMP = 0.0003\n+\n def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    best_sum = -1e9\n+    best_centers = None\n+    \n+    for restart in range(SA_RESTARTS):\n+        random.seed(restart * 137 + 42)\n+        centers = _initialize_centers(n, restart)\n+        best_local_sum = -1e9\n+        best_local_centers = None\n+        \n+        # Phase 1: exploration with higher temperature\n+        for it in range(SA_ITERATIONS):\n+            temp = SA_INITIAL_TEMP * (SA_FINAL_TEMP / SA_INITIAL_TEMP) ** (it / SA_ITERATIONS)\n+            \n+            current_score = _objective(centers)\n+            if current_score > best_local_sum:\n+                best_local_sum = current_score\n+                best_local_centers = [c[:] for c in centers]\n+            \n+            saved_centers = [c[:] for c in centers]\n+            \n+            for _ in range(SA_MOVES_PER_ITER):\n+                idx = random.randrange(n)\n+                old_pos = centers[idx][:]\n+                \n+                new_x = old_pos[0] + random.gauss(0, temp)\n+                new_y = old_pos[1] + random.gauss(0, temp)\n+                centers[idx][0] = max(0.001, min(0.999, new_x))\n+                centers[idx][1] = max(0.001, min(0.999, new_y))\n+            \n+            new_score = _objective(centers)\n+            if new_score >= current_score or random.random() < math.exp((new_score - current_score) / max(temp, 1e-15)):\n+                pass\n+            else:\n+                for i in range(n):\n+                    centers[i] = saved_centers[i]\n+        \n+        # Phase 2: exploitation warm-started from best phase 1 solution\n+        if best_local_centers is not None:\n+            centers = [c[:] for c in best_local_centers]\n+            phase2_best_sum = best_local_sum\n+            \n+            for it in range(PHASE2_ITERATIONS):\n+                temp = PHASE2_INITIAL_TEMP * (PHASE2_FINAL_TEMP / PHASE2_INITIAL_TEMP) ** (it / PHASE2_ITERATIONS)\n+                \n+                current_score = _objective(centers)\n+                if current_score > phase2_best_sum:\n+                    phase2_best_sum = current_score\n+                    best_local_centers = [c[:] for c in centers]\n+                \n+                saved_centers = [c[:] for c in centers]\n+                \n+                for _ in range(SA_MOVES_PER_ITER):\n+                    idx = random.randrange(n)\n+                    old_pos = centers[idx][:]\n+                    \n+                    new_x = old_pos[0] + random.gauss(0, temp)\n+                    new_y = old_pos[1] + random.gauss(0, temp)\n+                    centers[idx][0] = max(0.001, min(0.999, new_x))\n+                    centers[idx][1] = max(0.001, min(0.999, new_y))\n+                \n+                new_score = _objective(centers)\n+                if new_score >= current_score or random.random() < math.exp((new_score - current_score) / max(temp, 1e-15)):\n+                    pass\n+                else:\n+                    for i in range(n):\n+                        centers[i] = saved_centers[i]\n+            \n+            best_local_sum = phase2_best_sum\n+            best_local_centers = [c[:] for c in best_local_centers]\n+        \n+        if best_local_sum > best_sum:\n+            best_sum = best_local_sum\n+            best_centers = [c[:] for c in best_local_centers]\n+    \n+    # Local refinement phase: greedily try small perturbations to improve\n+    best_centers = _local_refine(best_centers, n)\n+    \n+    radii = _compute_radii(best_centers)\n+    return [(x, y, r) for (x, y), r in zip(best_centers, radii)]\n+\n+\n+def _local_refine(centers, n):\n+    \"\"\"Try small perturbations of each center to improve the sum of radii.\"\"\"\n+    best_sum = sum(_compute_radii(centers))\n+    best_centers = [c[:] for c in centers]\n+    \n+    for _ in range(LOCAL_REFINE_ROUNDS):\n+        # Pick a random center and perturb it slightly\n+        idx = random.randrange(n)\n+        old_pos = best_centers[idx][:]\n+        \n+        perturb = random.gauss(0, LOCAL_REFINE_STEP)\n+        best_centers[idx][0] = max(0.001, min(0.999, old_pos[0] + perturb))\n+        best_centers[idx][1] = max(0.001, min(0.999, old_pos[1] + perturb))\n+        \n+        new_sum = sum(_compute_radii(best_centers))\n+        \n+        if new_sum > best_sum:\n+            best_sum = new_sum\n+        else:\n+            best_centers[idx] = old_pos\n+    \n+    return best_centers\n+\n+\n+def _initialize_centers(n, restart):\n+    \"\"\"Multiple initialization strategies based on restart number.\"\"\"\n+    mode = restart % 5\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n-\n-\n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+    \n+    if mode == 0:\n+        # Grid layout optimized for 26 circles: 5x5 grid with center removed + 1\n+        cols = 5\n+        rows = 5\n+        for k in range(n):\n+            i, j = k % cols, k // cols\n+            x = (i + 0.5) / cols + random.uniform(-0.02, 0.02)\n+            y = (j + 0.5) / rows + random.uniform(-0.02, 0.02)\n+            centers.append([max(0.01, min(0.99, x)), max(0.01, min(0.99, y))])\n+    elif mode == 1:\n+        # Hexagonal-like layout\n+        centers = _hex_init(n)\n+    elif mode == 2:\n+        # Concentric rings\n+        centers = _ring_init(n)\n+    elif mode == 3:\n+        # Random with boundary bias\n+        centers = []\n+        for _ in range(n):\n+            r_mode = random.random()\n+            if r_mode < 0.3:\n+                x = random.choice([random.uniform(0.01, 0.15), random.uniform(0.85, 0.99)])\n+            else:\n+                x = random.uniform(0.03, 0.97)\n+            if r_mode < 0.3:\n+                y = random.choice([random.uniform(0.01, 0.15), random.uniform(0.85, 0.99)])\n+            else:\n+                y = random.uniform(0.03, 0.97)\n+            centers.append([x, y])\n+    else:\n+        # Random uniform\n+        centers = [[random.uniform(0.03, 0.97), random.uniform(0.03, 0.97)] for _ in range(n)]\n+    \n+    return centers\n+\n+\n+def _hex_init(n):\n+    \"\"\"Hexagonal lattice initialization.\"\"\"\n+    centers = []\n+    centers.append([0.5, 0.5])\n+    for ring in range(1, 10):\n+        r = ring * 0.12\n+        n_ring = 6 if ring <= 2 else 10\n+        for k in range(n_ring):\n+            if len(centers) >= n:\n+                break\n+            angle = 2 * math.pi * k / n_ring + ring * 0.5\n+            x = 0.5 + r * math.cos(angle) + random.uniform(-0.02, 0.02)\n+            y = 0.5 + r * math.sin(angle) + random.uniform(-0.02, 0.02)\n+            centers.append([max(0.01, min(0.99, x)), max(0.01, min(0.99, y))])\n+    return centers[:n]\n+\n+\n+def _ring_init(n):\n+    \"\"\"Concentric ring initialization.\"\"\"\n+    centers = [[0.5, 0.5]]\n+    for ring in range(1, 10):\n+        r = ring * 0.14\n+        n_ring = ring * 5\n+        for k in range(n_ring):\n+            if len(centers) >= n:\n+                break\n+            angle = 2 * math.pi * k / n_ring + ring * 0.7\n+            x = 0.5 + r * math.cos(angle) + random.uniform(-0.015, 0.015)\n+            y = 0.5 + r * math.sin(angle) + random.uniform(-0.015, 0.015)\n+            centers.append([max(0.01, min(0.99, x)), max(0.01, min(0.99, y))])\n+    return centers[:n]\n+\n+\n+def _objective(centers):\n+    \"\"\"Compute sum of feasible radii for given centers using numpy vectorized computation.\"\"\"\n+    radii = _compute_radii(centers)\n+    return sum(radii)\n+\n+\n+def _compute_radii(centers):\n+    \"\"\"Compute maximum feasible radii using greedy iterative shrink-and-grow.\"\"\"\n+    n = len(centers)\n+    pts = np.array(centers)\n+    bnd = np.minimum.reduce([pts[:, 0], pts[:, 1], 1 - pts[:, 0], 1 - pts[:, 1]])\n+    diff = pts[:, np.newaxis, :] - pts[np.newaxis, :, :]\n+    dist = np.sqrt(np.sum(diff * diff, axis=2))\n+    np.fill_diagonal(dist, np.inf)\n+    radii = bnd.copy()\n+    for _ in range(RADIUS_ITERS):\n+        max_change = 0.0\n+        for i in range(n):\n+            if np.any(radii > 0):\n+                overlap_constraints = dist[i] - radii\n+                max_allowed = min(overlap_constraints.min(), bnd[i])\n+                new_r = max(0.0, max_allowed)\n+                max_change = max(max_change, abs(new_r - radii[i]))\n+                radii[i] = new_r\n+        if max_change < 1e-14:\n+            break\n+    return np.maximum(0, radii).tolist()\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.309293,
+    0.837171,
+    0.131036
+   ],
+   [
+    0.733624,
+    0.171093,
+    0.085426
+   ],
+   [
+    0.916739,
+    0.740553,
+    0.083261
+   ],
+   [
+    0.091576,
+    0.316916,
+    0.091576
+   ],
+   [
+    0.096156,
+    0.504639,
+    0.096109
+   ],
+   [
+    0.767717,
+    0.90749,
+    0.090638
+   ],
+   [
+    0.562798,
+    0.271186,
+    0.112146
+   ],
+   [
+    0.453358,
+    0.451772,
+    0.099014
+   ],
+   [
+    0.295132,
+    0.597387,
+    0.109165
+   ],
+   [
+    0.094267,
+    0.125098,
+    0.094267
+   ],
+   [
+    0.902691,
+    0.10338,
+    0.096697
+   ],
+   [
+    0.253138,
+    0.40177,
+    0.090909
+   ],
+   [
+    0.504499,
+    0.65152,
+    0.107086
+   ],
+   [
+    0.245714,
+    0.221308,
+    0.085156
+   ],
+   [
+    0.600445,
+    0.077298,
+    0.077298
+   ],
+   [
+    0.720536,
+    0.70539,
+    0.115567
+   ],
+   [
+    0.378594,
+    0.300448,
+    0.069505
+   ],
+   [
+    0.245983,
+    0.067439,
+    0.067439
+   ],
+   [
+    0.558486,
+    0.877376,
+    0.120737
+   ],
+   [
+    0.669891,
+    0.475043,
+    0.118064
+   ],
+   [
+    0.097133,
+    0.907417,
+    0.09245
+   ],
+   [
+    0.882053,
+    0.317029,
+    0.117947
+   ],
+   [
+    0.107397,
+    0.707834,
+    0.107397
+   ],
+   [
+    0.416557,
+    0.107415,
+    0.107415
+   ],
+   [
+    0.927858,
+    0.929052,
+    0.070948
+   ],
+   [
+    0.888138,
+    0.547393,
+    0.111862
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 18.1,
+ "p90_call_seconds": 42.2,
+ "prompt_tokens_per_s": 6708.8,
+ "gen_tokens_per_s": 86.2,
+ "mean_prompt_tokens": 8417,
+ "mean_gen_tokens": 2260,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 241846,
+ "cost_usd": 0,
+ "think_calls": 3,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 9.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.4,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 71.26,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 72.89,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 148.91,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 158.91,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

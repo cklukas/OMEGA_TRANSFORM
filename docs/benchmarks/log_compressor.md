@@ -4,7 +4,7 @@
 
 # log_compressor
 
-15 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+23 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -14,6 +14,7 @@
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **36.2192** | ×3.21 | 104 | 66% | 104 | 532k | answer budget |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | **36.0311** | ×3.19 | 45 | 44% | 39 | 297k | time cap (not comparable) |
+| gemma4:31b | 20.4 GB | 1 | **35.4131** | ×3.14 | 120 | 61% | 117 | 247k | answer budget |
 | gpt-oss:20b | 13.8 GB | 1 | **29.0228** | ×2.57 | 115 | 57% | 110 | 153k | answer budget |
 | devstral-2:123b | 74.9 GB | 2 | **28.5578** ± 2.40905 | ×2.53 ± 0.21 | 76.5 | 28% | 62 | 87k | no progress 2 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **28.0153** | ×2.48 | 72 | 43% | 38 | 497k | no progress |
@@ -23,10 +24,17 @@
 | granite4.2:30b | 17.7 GB | 1 | **26.8544** | ×2.38 | 62 | 48% | 52 | 333k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **26.8544** | ×2.38 | 54 | 61% | 26 | 114k | no progress |
 | qwen3.5:latest | 6.6 GB | 1 | **26.8544** | ×2.38 | 84 | 49% | 49 | 114k | no progress |
+| gemma4:e2b | 4.6 GB | 1 | **26.8544** | ×2.38 | 62 | 34% | 29 | 63k | no progress |
+| devstral-small-2:24b | 15.2 GB | 1 | **21.7995** | ×1.93 | 77 | 32% | 76 | 53k | no progress |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **21.4903** | ×1.90 | 33 | 30% | 33 | 21k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **19.7124** | ×1.75 | 44 | 27% | 10 | 126k | no progress |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **19.7124** | ×1.75 | 44 | 16% | 11 | 30k | no progress |
+| glm-4.7-flash:latest | 19.0 GB | 1 | **19.6626** | ×1.74 | 58 | 24% | 24 | 255k | no progress |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **19.6617** | ×1.74 | 47 | 9% | 20 | 552k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **17.6320** | ×1.56 | 54 | 37% | 19 | 64k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **17.6320** | ×1.56 | 46 | 7% | 18 | 67k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **11.2861** | ×1.00 | 28 | 0% | - | 18k | no progress |
+| qwen3-coder:30b | 18.6 GB | 1 | **11.2861** | ×1.00 | 27 | 37% | - | 66k | no progress |
 
 ```mermaid
 ---
@@ -36,11 +44,13 @@ config:
 ---
 xychart-beta horizontal
     title "log_compressor: best score (mean ± sd)"
-    x-axis ["Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen3.5:122b", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
+    x-axis ["Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "gemma4:e2b", "devstral-small-2:24b", "apertus:8b-instruct-2509"]
     y-axis "score" 0 --> 39.84
-    bar [36.22, 36.03, 29.02, 28.56, 28.02, 26.98, 26.85, 26.85, 26.85, 26.85, 26.85, 19.71, 17.63, 17.63, 11.29]
-    error [, , , 2.409, , , , , , , , , , , ]
+    bar [36.22, 36.03, 35.41, 29.02, 28.56, 28.02, 26.98, 26.85, 26.85, 26.85, 26.85, 26.85, 26.85, 21.8, 21.49]
+    error [, , , , 2.409, , , , , , , , , , ]
 ```
+
+The best 15 of 23 models; all are in the table above.
 
 ```mermaid
 ---
@@ -50,11 +60,13 @@ config:
 ---
 xychart-beta horizontal
     title "log_compressor: valid answers (%)"
-    x-axis ["Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "qwen3.5:122b", "frognano-4b-2609", "llm-jp-4-8b-omega", "qwen2.5-coder:7b"]
+    x-axis ["Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "gpt-oss:20b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b", "qwen3-coder-next", "qwen3.5", "gemma4:e2b", "devstral-small-2:24b", "apertus:8b-instruct-2509"]
     y-axis "% of answers" 0 --> 72.98
-    bar [66.35, 44.44, 57.39, 28.1, 43.06, 65.31, 25.29, 44.44, 48.39, 61.11, 48.81, 27.27, 37.04, 6.522, 0]
-    error [, , , 14.81, , , , , , , , , , , ]
+    bar [66.35, 44.44, 60.83, 57.39, 28.1, 43.06, 65.31, 25.29, 44.44, 48.39, 61.11, 48.81, 33.87, 32.47, 30.3]
+    error [, , , , 14.81, , , , , , , , , , ]
 ```
+
+The best 15 of 23 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -64,6 +76,7 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 27.8414 | 34.5074 | 35.0524 | 36.1927 |
 | flint-1.1:40b-a2b | 31.5945 | 36.0311 | 36.0311 | 36.0311 |
+| gemma4:31b | 29.4424 | 29.6945 | 30.7476 | 32.9623 |
 | gpt-oss:20b | 21.5518 | 26.7799 | 27.6300 | 28.7279 |
 | devstral-2:123b | 26.5009 | 27.4102 | 28.0591 | 28.0591 |
 | gemma4:26b-a4b-it-qat | 26.8528 | 28.0153 | 28.0153 | 28.0153 |
@@ -73,10 +86,17 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 17.6320 | 26.8528 | 26.8544 | 26.8544 |
 | qwen3-coder-next:latest | 21.4570 | 26.8544 | 26.8544 | 26.8544 |
 | qwen3.5:latest | 19.6626 | 26.8544 | 26.8544 | 26.8544 |
+| gemma4:e2b | 21.4570 | 26.8544 | 26.8544 | 26.8544 |
+| devstral-small-2:24b | 21.4903 | 21.5508 | 21.5518 | 21.7995 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 21.4570 | 21.4903 | 21.4903 | 21.4903 |
 | qwen3.5:122b | 19.7124 | 19.7124 | 19.7124 | 19.7124 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 19.7124 | 19.7124 | 19.7124 | 19.7124 |
+| glm-4.7-flash:latest | 19.6626 | 19.6626 | 19.6626 | 19.6626 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 19.6617 | 19.6617 | 19.6617 | 19.6617 |
 | richardyoung/frognano-4b-2609:latest | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | llm-jp-4-8b-omega:q4_k_m | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | qwen2.5-coder:7b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| qwen3-coder:30b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 
 ## What the answers did
 
@@ -86,6 +106,7 @@ Mean per completed run.
 |---|--:|--:|--:|--:|--:|--:|--:|
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4 | 13 | 4 | 14 | 69 | 0 | 0 |
 | flint-1.1:40b-a2b | 2 | 3 | 1 | 19 | 20 | 0 | 0 |
+| gemma4:31b | 9 | 14 | 23 | 1 | 73 | 0 | 0 |
 | gpt-oss:20b | 9 | 22 | 18 | 0 | 66 | 0 | 0 |
 | devstral-2:123b | 5.5 | 9 | 39.5 | 0 | 21.5 | 0.5 | 0.5 |
 | gemma4:26b-a4b-it-qat | 0 | 16 | 18 | 7 | 31 | 0 | 0 |
@@ -95,15 +116,23 @@ Mean per completed run.
 | granite4.2:30b | 5 | 6 | 19 | 2 | 30 | 0 | 0 |
 | qwen3-coder-next:latest | 5 | 6 | 9 | 1 | 33 | 0 | 0 |
 | qwen3.5:latest | 0 | 18 | 21 | 4 | 41 | 0 | 0 |
+| gemma4:e2b | 12 | 11 | 18 | 0 | 21 | 0 | 0 |
+| devstral-small-2:24b | 10 | 15 | 27 | 0 | 25 | 0 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4 | 7 | 9 | 3 | 10 | 0 | 0 |
 | qwen3.5:122b | 0 | 3 | 24 | 5 | 12 | 0 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 8 | 9 | 18 | 2 | 7 | 0 | 0 |
+| glm-4.7-flash:latest | 1 | 14 | 29 | 0 | 14 | 0 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1 | 32 | 8 | 2 | 4 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 17 | 9 | 20 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 20 | 23 | 0 | 3 | 0 | 0 |
 | qwen2.5-coder:7b | 10 | 0 | 18 | 0 | 0 | 0 | 0 |
+| qwen3-coder:30b | 3 | 5 | 9 | 0 | 10 | 0 | 0 |
 
 ## Best idea per model
 
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Replace the single fixed LZMA filter pair with an internal best-of search over several (lc, lp, pb) configurations for the text stream and the numeric stream independently (they …
 - **flint-1.1:40b-a2b**: Add a run-length column variant for all columns and a timestamp delta variant for the timestamp column, then pick the smallest encoding per column.
+- **gemma4:31b**: Implement a strong field-aware scheme: Use consecutive timestamp deltas for smaller varints, and a path template system that extracts numeric IDs from paths, replacing them with …
 - **gpt-oss:20b**: Replace fixed‑2‑byte timestamp deltas with varint encoding to reduce the epoch column size and improve compression ratio.
 - **devstral-2:123b**: Improve compression by storing sizes as binary integers (varints) when they are numeric, and only store as strings when they are "-", to reduce overhead and improve LZMA …
 - **gemma4:26b-a4b-it-qat**: Implement a columnar compression scheme that parses the Apache log into fields, compressing each column separately using `bz2`, which exploits the repetitive structure of IPs …
@@ -113,7 +142,14 @@ Mean per completed run.
 - **granite4.2:30b**: Remove the invalid preset=9 argument from bz2.compress to fix the TypeError and allow processing of empty input, while keeping bz2 compression for better ratio.
 - **qwen3-coder-next:latest**: Use zstd compression via the standard library's fallback to `bz2` with high compression level, which has shown superior ratio (26.8544) on this data, beating lzma; implement a …
 - **qwen3.5:latest**: Switch from `lzma` to `bz2` level 9 since the benchmark shows bz2 achieves ~26.85 ratio vs lzma's ~21.45 on this dataset, directly leveraging BZ2's superior performance on …
+- **gemma4:e2b**: Switch from LZMA to BZ2 with maximum compression level to leverage potentially different compression primitives on structured text data.
+- **devstral-small-2:24b**: tuned LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Expose LZMA2 filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration …
+- **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: Experiment with more aggressive LZMA presets to achieve higher compression ratio.
 - **qwen3.5:122b**: Implement a field-aware columnar compression scheme that parses Apache logs into separate lists of IPs, timestamps, methods, paths, status codes, sizes, referers, and user agents …
+- **qwen3:30b-a3b-instruct-2507-q4_K_M**: Replace plain zlib with lzma compression at a high preset level and introduce a configurable fallback mode to handle arbitrary input safely, which should improve compression ratio …
+- **glm-4.7-flash:latest**: Implement a columnar parser that extracts log fields, delta-encodes timestamps, indexes distinct strings, and compresses each column separately with LZMA, falling back to raw LZMA …
+- **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Parse the log into separate columns, build per‑column dictionaries for repeated strings, encode each column as a sequence of varint indices and compress the resulting byte streams …
 - **richardyoung/frognano-4b-2609:latest**: Switch from zlib to raw LZMA with proper filters and preset tuning, add robust round-trip verification with fallback for any input, and fix the missing lzma import that caused all …
 - **llm-jp-4-8b-omega:q4_k_m**: Define `COMPRESSION_LEVEL` locally (e.g., set to 9) so that the function can use it without raising NameError. This restores basic zlib compression while preserving the intended …
 - **qwen2.5-coder:7b**: initial program
+- **qwen3-coder:30b**: initial program

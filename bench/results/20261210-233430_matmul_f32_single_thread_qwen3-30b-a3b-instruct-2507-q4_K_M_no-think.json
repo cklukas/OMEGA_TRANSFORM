@@ -1,0 +1,153 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-10T23:34:30",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 5.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.63385,
+ "best_score": 41.2468,
+ "improvement": 25.24515714416868,
+ "llm_calls": 44,
+ "mean_llm_seconds": 6.5,
+ "attempts": 44,
+ "ok": 6,
+ "statuses": {
+  "compile_error": 18,
+  "invalid": 2,
+  "duplicate": 16,
+  "ok": 6,
+  "edit_error": 2
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 2,
+ "minutes_to_best": 1.07,
+ "answers_to_best": 10,
+ "fix_retries": 18,
+ "best_idea": "Reorder loops to i-k-j to enable streaming of B and C, which improves cache performance and enables NEON vectorization, while ensuring correct initialization of C to zero.",
+ "progress": [
+  [
+   0.0,
+   1.63385,
+   0
+  ],
+  [
+   0.77,
+   38.4333,
+   7
+  ],
+  [
+   1.07,
+   41.2468,
+   10
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.63385,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.07,
+   "score": 41.2468,
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Reorder loops to i-k-j to enable streaming of B and C, which improves cache performance and enables NEON vectorization, while ensuring correct initialization of C to zero."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,17 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+    // Initialize C to zero before accumulation\n     for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+        for (int j = 0; j < n; ++j)\n+            C[i * n + j] = 0.0f;\n+\n+    // Loop order i-k-j enables streaming of B and C, improves cache locality\n+    for (int i = 0; i < n; ++i)\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[i * n + k];\n+            for (int j = 0; j < n; ++j)\n+                C[i * n + j] += a * B[k * n + j];\n         }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 4.9,
+ "p90_call_seconds": 15.5,
+ "prompt_tokens_per_s": 15598.6,
+ "gen_tokens_per_s": 76.9,
+ "mean_prompt_tokens": 3943,
+ "mean_gen_tokens": 477,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 20979,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 2.86,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 3.57,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 4.63,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

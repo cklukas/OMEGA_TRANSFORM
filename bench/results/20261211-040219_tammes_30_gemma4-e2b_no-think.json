@@ -1,0 +1,584 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "gemma4:e2b",
+ "variant": "no-think",
+ "model_size_gb": 4.6,
+ "model_params": "4.6B",
+ "started": "2026-12-11T04:02:19",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 32.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 38.10422256567614,
+ "improvement": 11.902522181842441,
+ "llm_calls": 109,
+ "mean_llm_seconds": 17.6,
+ "attempts": 109,
+ "ok": 59,
+ "statuses": {
+  "invalid": 13,
+  "ok": 59,
+  "edit_error": 26,
+  "duplicate": 8,
+  "llm_error": 3
+ },
+ "sweeps": 7,
+ "sweep_variants": 54,
+ "improvements": 14,
+ "minutes_to_best": 30.6,
+ "answers_to_best": 103,
+ "fix_retries": 9,
+ "best_idea": "Increase the number of iterations in Phase 1 of the gradient ascent to allow the configuration to converge closer to the optimal local minimum, as suggested by leaderboard feedback.",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   1.07,
+   4.8249603829444,
+   3
+  ],
+  [
+   1.48,
+   5.402140044405025,
+   4
+  ],
+  [
+   1.63,
+   11.165129476824928,
+   5
+  ],
+  [
+   3.79,
+   20.722891908456322,
+   12
+  ],
+  [
+   4.03,
+   20.869977373582483,
+   13
+  ],
+  [
+   4.96,
+   26.662527372107647,
+   17
+  ],
+  [
+   5.25,
+   29.552950824298566,
+   19
+  ],
+  [
+   5.64,
+   30.190413027541616,
+   21
+  ],
+  [
+   12.45,
+   34.224257493226105,
+   45
+  ],
+  [
+   14.08,
+   35.39417932068537,
+   51
+  ],
+  [
+   22.63,
+   35.853528905530816,
+   77
+  ],
+  [
+   26.28,
+   36.7150396251514,
+   87
+  ],
+  [
+   27.46,
+   37.59935073704832,
+   92
+  ],
+  [
+   30.6,
+   38.10422256567614,
+   103
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.64,
+   "score": 29.13094755594006,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Implement the gradient ascent optimization suggested in the hints to move points away from close neighbors to improve the configuration, which is crucial for improving the score."
+  },
+  {
+   "minutes": 5.64,
+   "score": 30.190413027541616,
+   "model": "gemma4:e2b",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned step_size=0.02, num_iterations=500 on top of: Implement the gradient ascent optimization suggested in the hints to move points away from close neighbors to improve the configuration, which is crucial for improving the score."
+  },
+  {
+   "minutes": 13.33,
+   "score": 29.74890852727026,
+   "model": "gemma4:e2b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a Fibonacci sphere initialization and use gradient ascent with explicit re-normalization of points to ensure they remain on the unit sphere, improving stability and initial quality."
+  },
+  {
+   "minutes": 14.08,
+   "score": 35.39417932068537,
+   "model": "gemma4:e2b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a full gradient ascent loop that finds the gradient based on the minimum angle rather than just the minimum distance, and use a larger step size to aggressively explore the configuration space."
+  },
+  {
+   "minutes": 23.53,
+   "score": 35.39417932068537,
+   "model": "gemma4:e2b",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a deterministic initialization based on angular separation principles (approximating a Fibonacci/uniform distribution) to provide a much better starting configuration for the subsequent gradient ascent optimization."
+  },
+  {
+   "minutes": 27.36,
+   "score": 36.33806467035831,
+   "model": "gemma4:e2b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of gradient ascent iterations to allow the configuration to converge closer to the true minimum angle, as suggested by leaderboard feedback."
+  },
+  {
+   "minutes": 28.9,
+   "score": 37.36404592756879,
+   "model": "gemma4:e2b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Implement a two-phase optimization strategy where Phase 1 uses a larger step size for coarse movement and Phase 2 uses a significantly smaller step size for fine local polishing, which is explicitly suggested by the inspiration program and the general optimization hints."
+  },
+  {
+   "minutes": 30.6,
+   "score": 38.10422256567614,
+   "model": "gemma4:e2b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of iterations in Phase 1 of the gradient ascent to allow the configuration to converge closer to the optimal local minimum, as suggested by leaderboard feedback."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -14,13 +14,168 @@\n     start draws uniformly random points with a fixed seed, so some pairs end up\n     close together.\n     \"\"\"\n-    rng = random.Random(1)\n+    rng = random.Random(42)  # Fixed seed for reproducibility\n     points = []\n+\n+    # Fibonacci Sphere Initialization approximation: Use deterministic spherical coordinates\n+    # to achieve a better starting configuration than purely random sampling.\n+    \n+    # Generate n points based on uniform spherical distribution\n     for _ in range(n):\n+        phi = rng.uniform(0.0, 2 * math.pi)\n+        # Sample z uniformly from [-1, 1] and calculate radius\n         z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n+        if z*z >= 1.0:\n+            continue\n         s = math.sqrt(1.0 - z * z)\n         points.append((s * math.cos(phi), s * math.sin(phi), z))\n+\n+\n+    # Optimization step: two-phase gradient ascent\n+    \n+    # Phase 1: Coarse movement\n+    step_size_phase1 = 0.05\n+    num_iterations_phase1 = 2000\n+    for _ in range(num_iterations_phase1):\n+        min_angle = float('inf')\n+        \n+        # 1. Find the minimum angle\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                p1 = points[i]\n+                p2 = points[j]\n+                \n+                # Calculate cosine of the angle\n+                dot_product = p1[0] * p2[0] + p1[1] * p2[1] + p1[2] * p2[2]\n+                # Clamp dot product to [-1, 1] for numerical stability with acos\n+                cos_theta = max(-1.0, min(1.0, dot_product))\n+                \n+                angle_rad = math.acos(cos_theta)\n+                angle_deg = math.degrees(angle_rad)\n+                \n+                if angle_deg < min_angle:\n+                    min_angle = angle_deg\n+\n+        if min_angle == float('inf'): continue\n+\n+        # 2. Identify the pair defining the minimum angle\n+        closest_pair_indices = None\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                p1 = points[i]\n+                p2 = points[j]\n+                dot_product = p1[0] * p2[0] + p1[1] * p2[1] + p1[2] * p2[2]\n+                cos_theta = max(-1.0, min(1.0, dot_product))\n+                angle_deg = math.degrees(math.acos(cos_theta))\n+                \n+                if abs(angle_deg - min_angle) < 1e-4: # Identify pairs close to minimum\n+                    closest_pair_indices = (i, j)\n+                    break\n+            if closest_pair_indices: break\n+\n+\n+        if closest_pair_indices:\n+            i, j = closest_pair_indices\n+            p1 = points[i]\n+            p2 = points[j]\n+\n+            # Gradient direction for maximizing the minimum angle: push points apart along the vector connecting them\n+            dx = p1[0] - p2[0]\n+            dy = p1[1] - p2[1]\n+            dz = p1[2] - p2[2]\n+            dist = math.sqrt(dx*dx + dy*dy + dz*dz)\n+\n+            if dist < 1e-9: continue\n+\n+            nx = dx / dist\n+            ny = dy / dist\n+            nz = dz / dist\n+\n+            # Move points along the separation vector\n+            p1_new_tentative = (p1[0] + step_size_phase1 * nx, p1[1] + step_size_phase1 * ny, p1[2] + step_size_phase1 * nz)\n+            p2_new_tentative = (p2[0] - step_size_phase1 * nx, p2[1] - step_size_phase1 * ny, p2[2] - step_size_phase1 * nz)\n+\n+            # Normalize p1\n+            mag1 = math.sqrt(p1_new_tentative[0]**2 + p1_new_tentative[1]**2 + p1_new_tentative[2]**2)\n+            if mag1 > 1e-9:\n+                points[i] = (p1_new_tentative[0] / mag1, p1_new_tentative[1] / mag1, p1_new_tentative[2] / mag1)\n+            \n+            # Normalize p2\n+            mag2 = math.sqrt(p2_new_tentative[0]**2 + p2_new_tentative[1]**2 + p2_new_tentative[2]**2)\n+            if mag2 > 1e-9:\n+                points[j] = (p2_new_tentative[0] / mag2, p2_new_tentative[1] / mag2, p2_new_tentative[2] / mag2)\n+\n+\n+    # Phase 2: Local Polishing with shrinking step size\n+    step_size_phase2 = 0.005\n+    num_iterations_phase2 = 500\n+    for _ in range(num_iterations_phase2):\n+        min_angle = float('inf')\n+        \n+        # 1. Find the minimum angle\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                p1 = points[i]\n+                p2 = points[j]\n+                \n+                # Calculate cosine of the angle\n+                dot_product = p1[0] * p2[0] + p1[1] * p2[1] + p1[2] * p2[2]\n+                # Clamp dot product to [-1, 1] for numerical stability with acos\n+                cos_theta = max(-1.0, min(1.0, dot_product))\n+                \n+                angle_rad = math.acos(cos_theta)\n+                angle_deg = math.degrees(angle_rad)\n+                \n+                if angle_deg < min_angle:\n+                    min_angle = angle_deg\n+\n+        # 2. Identify the pair defining the minimum angle\n+        closest_pair_indices = None\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                p1 = points[i]\n+                p2 = points[j]\n+                dot_product = p1[0] * p2[0] + p1[1] * p2[1] + p1[2] * p2[2]\n+                cos_theta = max(-1.0, min(1.0, dot_product))\n+                angle_deg = math.degrees(math.acos(cos_theta))\n+                \n+                if abs(angle_deg - min_angle) < 1e-4: # Identify pairs close to minimum\n+                    closest_pair_indices = (i, j)\n+                    break\n+            if closest_pair_indices: break\n+\n+\n+        if closest_pair_indices:\n+            i, j = closest_pair_indices\n+            p1 = points[i]\n+            p2 = points[j]\n+\n+            # Gradient direction for maximizing the minimum angle: push points apart along the vector connecting them\n+            dx = p1[0] - p2[0]\n+            dy = p1[1] - p2[1]\n+            dz = p1[2] - p2[2]\n+            dist = math.sqrt(dx*dx + dy*dy + dz*dz)\n+\n+            if dist < 1e-9: continue\n+\n+            nx = dx / dist\n+            ny = dy / dist\n+            nz = dz / dist\n+\n+            # Move points away from each other with smaller step\n+            p1_new_tentative = (p1[0] + step_size_phase2 * nx, p1[1] + step_size_phase2 * ny, p1[2] + step_size_phase2 * nz)\n+            p2_new_tentative = (p2[0] - step_size_phase2 * nx, p2[1] - step_size_phase2 * ny, p2[2] - step_size_phase2 * nz)\n+\n+            # Normalize p1\n+            mag1 = math.sqrt(p1_new_tentative[0]**2 + p1_new_tentative[1]**2 + p1_new_tentative[2]**2)\n+            if mag1 > 1e-9:\n+                points[i] = (p1_new_tentative[0] / mag1, p1_new_tentative[1] / mag1, p1_new_tentative[2] / mag1)\n+            \n+            # Normalize p2\n+            mag2 = math.sqrt(p2_new_tentative[0]**2 + p2_new_tentative[1]**2 + p2_new_tentative[2]**2)\n+            if mag2 > 1e-9:\n+                points[j] = (p2_new_tentative[0] / mag2, p2_new_tentative[1] / mag2, p2_new_tentative[2] / mag2)\n+\n     return points\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    -0.7130704418539475,
+    -0.3133715867067703,
+    -0.6271593048014972
+   ],
+   [
+    -0.7061972935342364,
+    0.7056679882943789,
+    0.0576027160946765
+   ],
+   [
+    -0.3256857928145222,
+    -0.8471639780544843,
+    0.41981181337079787
+   ],
+   [
+    0.44527658548279425,
+    -0.7107416372658182,
+    -0.5445870797930191
+   ],
+   [
+    -0.3563022604056959,
+    0.1503314009800695,
+    -0.9221980097078725
+   ],
+   [
+    -0.12437944178340572,
+    0.9915050020272321,
+    -0.038047147286320554
+   ],
+   [
+    0.7035453060579464,
+    -0.12458157815979592,
+    -0.6996452191697199
+   ],
+   [
+    -0.6652951932400905,
+    -0.7357447487368356,
+    -0.12673582981067938
+   ],
+   [
+    -0.2901587289277937,
+    0.7773761346210045,
+    0.5581167058498725
+   ],
+   [
+    0.12081083634554488,
+    -0.3019193116764661,
+    -0.9456476463558183
+   ],
+   [
+    0.31408622349698595,
+    -0.7100817081867027,
+    0.6301855376855738
+   ],
+   [
+    -0.3082856178033526,
+    0.7306674241311039,
+    -0.6091675411323414
+   ],
+   [
+    0.9751593847171873,
+    -0.1936716188946636,
+    -0.10749641125505921
+   ],
+   [
+    0.2780303243383705,
+    0.33500414786672317,
+    -0.9002618283923801
+   ],
+   [
+    0.806265652092342,
+    -0.2867336165926476,
+    0.5174162071019917
+   ],
+   [
+    0.3509578423557028,
+    -0.05966033384933267,
+    0.9344887572646425
+   ],
+   [
+    -0.20299545546146444,
+    -0.40530624109504143,
+    0.8913583431995242
+   ],
+   [
+    -0.7698427015152262,
+    0.29284914394316464,
+    0.5670816465161734
+   ],
+   [
+    0.07670629682526056,
+    -0.9938918956805814,
+    -0.07934131160886689
+   ],
+   [
+    0.6622950059234887,
+    -0.7457931864922525,
+    0.07181816003309124
+   ],
+   [
+    -0.22225611232986187,
+    -0.7561894827375789,
+    -0.6154507996006576
+   ],
+   [
+    0.3465664505829137,
+    0.8161716584058691,
+    -0.46233701922447684
+   ],
+   [
+    0.8482568285161897,
+    0.414981641767767,
+    -0.32901457394982425
+   ],
+   [
+    0.873372914859056,
+    0.3436232229602825,
+    0.34517072910805185
+   ],
+   [
+    -0.9875703895549122,
+    -0.15276375181339166,
+    -0.03698596769391942
+   ],
+   [
+    -0.8161559642596041,
+    0.3339748351032186,
+    -0.47154029681592824
+   ],
+   [
+    -0.2315449041585291,
+    0.25102738119250156,
+    0.9398788279612709
+   ],
+   [
+    -0.7583487791150855,
+    -0.36802846554712876,
+    0.5380168935653279
+   ],
+   [
+    0.33459347213324747,
+    0.5719475210202116,
+    0.7489480900600871
+   ],
+   [
+    0.4931993546570957,
+    0.8515966674595418,
+    0.177588041651534
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 0.8,
+ "model_gpu_memory_gb": 0.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.9,
+ "p90_call_seconds": 41.8,
+ "prompt_tokens_per_s": 18067.0,
+ "gen_tokens_per_s": 50.0,
+ "mean_prompt_tokens": 5715,
+ "mean_gen_tokens": 862,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 91393,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 7.67,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 9.97,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 12.45,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 16.37,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.67,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 22.63,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

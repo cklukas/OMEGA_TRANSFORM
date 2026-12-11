@@ -1,0 +1,149 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "MichelRosselli/apertus:8b-instruct-2509-q4_k_m",
+ "variant": "no-think",
+ "model_size_gb": 5.1,
+ "model_params": "8.1B",
+ "started": "2026-12-10T21:42:10",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 11.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 65.1953,
+ "best_score": 65.1953,
+ "improvement": 1.0,
+ "llm_calls": 27,
+ "mean_llm_seconds": 24.1,
+ "attempts": 27,
+ "ok": 0,
+ "statuses": {
+  "llm_error": 5,
+  "edit_error": 7,
+  "compile_error": 12,
+  "invalid": 2,
+  "duplicate": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 0,
+ "minutes_to_best": null,
+ "answers_to_best": null,
+ "fix_retries": 10,
+ "best_idea": "initial program",
+ "progress": [
+  [
+   0.0,
+   65.1953,
+   0
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 65.1953,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  }
+ ],
+ "best_diff": "",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.6,
+ "model_gpu_memory_gb": 10.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 16.4,
+ "p90_call_seconds": 44.5,
+ "prompt_tokens_per_s": 9049.7,
+ "gen_tokens_per_s": 66.9,
+ "mean_prompt_tokens": 5689,
+ "mean_gen_tokens": 894,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 20564,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 6.54,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.0,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

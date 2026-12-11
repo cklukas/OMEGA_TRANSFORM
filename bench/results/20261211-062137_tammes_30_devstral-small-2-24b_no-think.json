@@ -1,0 +1,523 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "devstral-small-2:24b",
+ "variant": "no-think",
+ "model_size_gb": 15.2,
+ "model_params": "24.0B",
+ "started": "2026-12-11T06:21:37",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 57.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 37.75481132067731,
+ "improvement": 11.793377451569688,
+ "llm_calls": 61,
+ "mean_llm_seconds": 54.8,
+ "attempts": 61,
+ "ok": 48,
+ "statuses": {
+  "ok": 48,
+  "duplicate": 7,
+  "invalid": 6
+ },
+ "sweeps": 16,
+ "sweep_variants": 190,
+ "improvements": 6,
+ "minutes_to_best": 29.5,
+ "answers_to_best": 35,
+ "fix_retries": 5,
+ "best_idea": "tuned REPULSION_STEP_SIZE=0.05, REPULSION_DECAY=0.99 on top of: Add a local repulsion energy phase before simulated annealing to quickly improve the initial Fibonacci spiral configuration, then fine-t",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   1.57,
+   21.403349639406645,
+   2
+  ],
+  [
+   2.01,
+   32.74023108183827,
+   3
+  ],
+  [
+   3.95,
+   36.87612574761578,
+   7
+  ],
+  [
+   10.54,
+   37.17442772990524,
+   16
+  ],
+  [
+   26.08,
+   37.69135031476134,
+   31
+  ],
+  [
+   29.5,
+   37.75481132067731,
+   35
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 6.76,
+   "score": 21.403349639406645,
+   "model": "devstral-small-2:24b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the random uniform distribution with the Fibonacci spiral initialization to provide a more uniform starting configuration, which should raise the minimum angle between points."
+  },
+  {
+   "minutes": 19.38,
+   "score": 36.132162192739585,
+   "model": "devstral-small-2:24b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Add local repulsion energy minimization to the Fibonacci spiral initialization to increase the minimum angle by pushing apart close pairs after the uniform start."
+  },
+  {
+   "minutes": 19.38,
+   "score": 36.942388061890625,
+   "model": "devstral-small-2:24b",
+   "mode": "sweep/explore/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned STEP_SIZE=0.05, DECAY=0.999 on top of: Add local repulsion energy minimization to the Fibonacci spiral initialization to increase the minimum angle by pushing apart close pairs after the uniform start."
+  },
+  {
+   "minutes": 26.08,
+   "score": 33.54777517890798,
+   "model": "devstral-small-2:24b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a simulated annealing approach that directly optimizes the minimum angle between points, using a temperature schedule to escape local optima, which should better explore the solution space and yield a higher minimum angle."
+  },
+  {
+   "minutes": 26.08,
+   "score": 37.69135031476134,
+   "model": "devstral-small-2:24b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned COOLING_RATE=0.9999, STEP_SIZE=0.05, MIN_TEMPERATURE=1e-05 on top of: Implement a simulated annealing approach that directly optimizes the minimum angle between points, using a temperature schedule to escape local optima, which should better explore the solution space and yield a higher minimu"
+  },
+  {
+   "minutes": 29.5,
+   "score": 37.66246072773814,
+   "model": "devstral-small-2:24b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Add a local repulsion energy phase before simulated annealing to quickly improve the initial Fibonacci spiral configuration, then fine-tune with annealing."
+  },
+  {
+   "minutes": 29.5,
+   "score": 37.75481132067731,
+   "model": "devstral-small-2:24b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned REPULSION_STEP_SIZE=0.05, REPULSION_DECAY=0.99 on top of: Add a local repulsion energy phase before simulated annealing to quickly improve the initial Fibonacci spiral configuration, then fine-tune with annealing."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -11,17 +11,123 @@\n \n     Vectors need not be normalized (the evaluator normalizes them), but none may be\n     zero. The score is the minimum angle in degrees between any two points. This\n-    start draws uniformly random points with a fixed seed, so some pairs end up\n-    close together.\n+    start uses a Fibonacci spiral for uniform distribution, then applies simulated\n+    annealing to optimize the minimum angle.\n     \"\"\"\n-    rng = random.Random(1)\n     points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n-    return points\n+    phi = math.pi * (3.0 - math.sqrt(5.0))  # golden angle\n+    for i in range(n):\n+        y = 1.0 - (i / (n - 1)) * 2.0  # y goes from 1 to -1\n+        radius = math.sqrt(1.0 - y * y)  # radius at y\n+        theta = phi * i  # golden angle increment\n+        x = math.cos(theta) * radius\n+        z = math.sin(theta) * radius\n+        points.append([x, y, z])\n+\n+    # Local repulsion energy minimization phase\n+    REPULSION_STEP_SIZE = 0.05\n+    REPULSION_DECAY = 0.99\n+    for _ in range(100):\n+        grads = [[0.0, 0.0, 0.0] for _ in range(n)]\n+        for i in range(n):\n+            xi, yi, zi = points[i]\n+            for j in range(n):\n+                if i == j: continue\n+                xj, yj, zj = points[j]\n+                dx = xj - xi\n+                dy = yj - yi\n+                dz = zj - zi\n+                dist_sq = dx*dx + dy*dy + dz*dz\n+                if dist_sq > 0:\n+                    inv_dist = 1.0 / math.sqrt(dist_sq)\n+                    inv_dist_cubed = inv_dist * inv_dist * inv_dist\n+                    grads[i][0] += dx * inv_dist_cubed\n+                    grads[i][1] += dy * inv_dist_cubed\n+                    grads[i][2] += dz * inv_dist_cubed\n+        for i in range(n):\n+            xi, yi, zi = points[i]\n+            gx, gy, gz = grads[i]\n+            # Project gradient onto tangent plane\n+            dot = xi*gx + yi*gy + zi*gz\n+            gx -= xi * dot\n+            gy -= yi * dot\n+            gz -= zi * dot\n+            # Update point\n+            points[i][0] -= REPULSION_STEP_SIZE * gx\n+            points[i][1] -= REPULSION_STEP_SIZE * gy\n+            points[i][2] -= REPULSION_STEP_SIZE * gz\n+        REPULSION_STEP_SIZE *= REPULSION_DECAY\n+\n+    # Simulated annealing to optimize minimum angle\n+    TEMPERATURE = 1.0\n+    COOLING_RATE = 0.9999\n+    MIN_TEMPERATURE = 1e-05\n+    STEP_SIZE = 0.05\n+\n+    def get_min_angle(points):\n+        min_angle = 180.0\n+        for i in range(n):\n+            for j in range(i+1, n):\n+                xi, yi, zi = points[i]\n+                xj, yj, zj = points[j]\n+                dot = xi*xj + yi*yj + zi*zj\n+                angle = math.acos(max(-1.0, min(1.0, dot))) * 180.0 / math.pi\n+                if angle < min_angle:\n+                    min_angle = angle\n+        return min_angle\n+\n+    current_min_angle = get_min_angle(points)\n+    best_min_angle = current_min_angle\n+    best_points = [p[:] for p in points]\n+\n+    while TEMPERATURE > MIN_TEMPERATURE:\n+        # Select a random point to move\n+        idx = random.randint(0, n-1)\n+        xi, yi, zi = points[idx]\n+        # Generate a random tangent vector\n+        while True:\n+            dx, dy, dz = random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-1, 1)\n+            # Project onto tangent plane\n+            dot = xi*dx + yi*dy + zi*dz\n+            if abs(dot) > 1e-6:\n+                dx -= xi * dot\n+                dy -= yi * dot\n+                dz -= zi * dot\n+                break\n+        # Normalize the tangent vector\n+        norm = math.sqrt(dx*dx + dy*dy + dz*dz)\n+        if norm < 1e-6:\n+            continue\n+        dx /= norm\n+        dy /= norm\n+        dz /= norm\n+        # Perturb the point\n+        new_x = xi + STEP_SIZE * dx\n+        new_y = yi + STEP_SIZE * dy\n+        new_z = zi + STEP_SIZE * dz\n+        # Normalize the new point\n+        norm = math.sqrt(new_x*new_x + new_y*new_y + new_z*new_z)\n+        if norm < 1e-6:\n+            continue\n+        new_x /= norm\n+        new_y /= norm\n+        new_z /= norm\n+        # Create new configuration\n+        new_points = [p[:] for p in points]\n+        new_points[idx] = [new_x, new_y, new_z]\n+        new_min_angle = get_min_angle(new_points)\n+        # Acceptance probability\n+        delta = new_min_angle - current_min_angle\n+        if delta > 0 or random.random() < math.exp(delta / TEMPERATURE):\n+            points = new_points\n+            current_min_angle = new_min_angle\n+            if new_min_angle > best_min_angle:\n+                best_min_angle = new_min_angle\n+                best_points = [p[:] for p in points]\n+        # Cool down\n+        TEMPERATURE *= COOLING_RATE\n+\n+    return [tuple(p) for p in best_points]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    -0.024183628724019243,
+    0.9979998352405703,
+    -0.05840788441240825
+   ],
+   [
+    -0.3333745981227428,
+    0.780100108425681,
+    0.5294385688262054
+   ],
+   [
+    0.25511333134842384,
+    0.7589513032628619,
+    -0.5990910677383806
+   ],
+   [
+    -0.0941706964038717,
+    0.33764658263340896,
+    0.9365504071724012
+   ],
+   [
+    -0.3843524512823221,
+    0.6614532644397068,
+    -0.6440130217280748
+   ],
+   [
+    0.6094917698181802,
+    0.7922166325269716,
+    0.030209099151213253
+   ],
+   [
+    -0.7084695816577425,
+    0.24894413652657832,
+    0.6603769141594366
+   ],
+   [
+    0.8084243785449867,
+    0.37852221847389067,
+    -0.45074488826358994
+   ],
+   [
+    0.3101067812282577,
+    0.7323381550597114,
+    0.6062298333800373
+   ],
+   [
+    -0.980573486926501,
+    0.1907354137313879,
+    0.04577814637487614
+   ],
+   [
+    0.745915670500066,
+    -0.2513699520928019,
+    -0.616784370495313
+   ],
+   [
+    0.22260899788256489,
+    -0.9509586222321382,
+    0.21476250339403738
+   ],
+   [
+    -0.8905253869377646,
+    -0.3927896897340594,
+    -0.2295229723970261
+   ],
+   [
+    0.8326348023572275,
+    0.3359384283761778,
+    0.44030064529101515
+   ],
+   [
+    -0.6462247017424063,
+    0.7622179500884991,
+    -0.03764879042976329
+   ],
+   [
+    -0.2651827655628169,
+    0.10404272412553942,
+    -0.9585683138957771
+   ],
+   [
+    -0.36908072128314473,
+    -0.2555565447790629,
+    0.8935716387608217
+   ],
+   [
+    -0.8020382755528594,
+    0.14955809648178667,
+    -0.5782447408536805
+   ],
+   [
+    0.7520851189831016,
+    -0.4455391895017221,
+    0.48565708521787543
+   ],
+   [
+    -0.36066343543966917,
+    -0.8088562424051347,
+    0.464406573445189
+   ],
+   [
+    -0.4634999250554912,
+    -0.47697065563798857,
+    -0.7467709241352541
+   ],
+   [
+    0.19508395899229097,
+    -0.57558118105715,
+    0.7941338381889735
+   ],
+   [
+    -0.832295714501555,
+    -0.3632701199947135,
+    0.4187107158186575
+   ],
+   [
+    0.17387891442499237,
+    -0.8833198313536652,
+    -0.43532998823388996
+   ],
+   [
+    0.47030653947107653,
+    0.011512359376412392,
+    0.8824280279503417
+   ],
+   [
+    -0.44342776081277063,
+    -0.8728330352337788,
+    -0.20379968975727514
+   ],
+   [
+    0.7214534475646218,
+    -0.6807175705249904,
+    -0.12699807941727462
+   ],
+   [
+    0.9949726548992457,
+    -0.09945235301112941,
+    -0.011774781666605946
+   ],
+   [
+    0.3788600881781513,
+    0.197642498176581,
+    -0.9041031337741086
+   ],
+   [
+    0.17162796273775557,
+    -0.4167413469969607,
+    -0.8926760286406521
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.0,
+ "model_gpu_memory_gb": 21.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 46.0,
+ "p90_call_seconds": 106.0,
+ "prompt_tokens_per_s": 1244.7,
+ "gen_tokens_per_s": 15.7,
+ "mean_prompt_tokens": 5326,
+ "mean_gen_tokens": 785,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 47898,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 23.37,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 26.08,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 44.65,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 51.17,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

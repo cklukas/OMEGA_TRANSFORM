@@ -69,7 +69,8 @@
    "repo": "google/gemma-4-31B-it",
    "found_by": "Hugging Face search",
    "released": "2026-03-11",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 30.7
   },
   "gemma4:e2b": {
    "repo": "google/gemma-4-E2B-it",
@@ -148,7 +149,8 @@
    "repo": "llm-jp/llm-jp-4.1-32b-a3b-thinking",
    "found_by": "source of the quantized copy",
    "released": "2026-09-16",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 32.1
   },
   "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M": {
    "repo": "tokyotech-llm/Qwen3-Swallow-30B-A3B-RL-v0.2",
@@ -166,7 +168,8 @@
    "repo": "thinkingmachines/Inkling-2-Mini",
    "found_by": "Hugging Face search",
    "released": "2026-11-17",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 26.1
   },
   "ki-krugle-jp/llm-jp-4-8b-thinking:q4_k_m": {
    "repo": "llm-jp/llm-jp-4-8b-thinking",
@@ -323,7 +326,8 @@
    "repo": "Qwen/Qwen4-35B-A3B",
    "found_by": "ollama.com page",
    "released": "2026-12-03",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 56.4
   },
   "recursive/flint-v1.0:free": {
    "released": "2026-10-21",
@@ -339,7 +343,8 @@
    "repo": "ricursiveAI/Ripple-65B-Preview",
    "found_by": "ollama.com page",
    "released": "2026-11-04",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 64.8
   },
   "ternary-bonsai-2.5:27b-q2_0": {
    "repo": "prism-ml/Ternary-Bonsai-2.5-27B-mlx-2bit",

@@ -1,0 +1,525 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T04:48:53",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 123.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.181559242047215,
+ "improvement": 1.3112259655685146,
+ "llm_calls": 92,
+ "mean_llm_seconds": 58.4,
+ "attempts": 92,
+ "ok": 66,
+ "statuses": {
+  "ok": 66,
+  "invalid": 9,
+  "llm_error": 4,
+  "duplicate": 1,
+  "edit_error": 12
+ },
+ "sweeps": 26,
+ "sweep_variants": 351,
+ "improvements": 16,
+ "minutes_to_best": 83.93,
+ "answers_to_best": 85,
+ "fix_retries": 8,
+ "best_idea": "tuned SIGMA_START=0.2, NUM_PHASES=20, ITERS_PER_PHASE=250000, ACCEPT_P=0.005 on top of: Move tuning constants to module level for sweeping, set SIGMA_START=0.3 and NUM_PHASES=18 to match the top leade",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   0.81,
+   3.60181214912669,
+   3
+  ],
+  [
+   1.13,
+   3.6721928473422363,
+   4
+  ],
+  [
+   1.49,
+   3.8609739928290776,
+   8
+  ],
+  [
+   3.9,
+   4.011840954619854,
+   20
+  ],
+  [
+   5.75,
+   4.042241136064268,
+   24
+  ],
+  [
+   11.07,
+   4.1005973890731235,
+   33
+  ],
+  [
+   16.82,
+   4.118847238626637,
+   46
+  ],
+  [
+   19.81,
+   4.14114778838255,
+   47
+  ],
+  [
+   19.81,
+   4.158089693180907,
+   47
+  ],
+  [
+   31.88,
+   4.160982004554041,
+   64
+  ],
+  [
+   33.44,
+   4.161122181509774,
+   65
+  ],
+  [
+   33.44,
+   4.179392845339206,
+   65
+  ],
+  [
+   51.77,
+   4.180812869562525,
+   71
+  ],
+  [
+   52.52,
+   4.181342047347127,
+   72
+  ],
+  [
+   54.67,
+   4.1814541392503894,
+   76
+  ],
+  [
+   83.93,
+   4.181559242047215,
+   85
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.01,
+   "score": 2.5971671039799897,
+   "model": "qwen4:35b-a3b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the fixed ring geometry with a simulated annealing optimizer that perturbs centers and computes maximum feasible radii, then keep the best configuration across multiple restarts to maximize the sum of radii."
+  },
+  {
+   "minutes": 3.46,
+   "score": null,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Switch from the slow O(n^2) per-step full radius recomputation to a fast incremental delta-update (only the moved circle's radius changes), allow 10x more iterations, and add a final coordinate-descent polish \u2014 this should dramatically improve both the score and the runtime."
+  },
+  {
+   "minutes": 4.35,
+   "score": 3.98469605007933,
+   "model": "qwen4:35b-a3b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the typo `i == idx` to `j == idx` on line 72, which caused the UnboundLocalError."
+  },
+  {
+   "minutes": 8.83,
+   "score": 4.042241136064268,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Switch from the slow fixed-direction coordinate descent to random Gaussian perturbation trials (like the best-scoring program), increase compute_radii convergence passes to 300, and add a phased sigma cooling schedule for better exploration-exploitation balance."
+  },
+  {
+   "minutes": 19.81,
+   "score": 4.14114778838255,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase iterations from 40k to 150k per phase, use a finer sigma schedule with more stages, and add a restart-from-best mechanism after stagnation to escape local optima, matching the top leaderboard entry's approach."
+  },
+  {
+   "minutes": 31.88,
+   "score": 3.3765133378663226,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Add multiple random restarts with different seeds (3 restarts of full perturbation+coord-descent pipelines), keep the best result, and increase ITERS_PER_PHASE to 200000 to push beyond the 4.158 barrier."
+  },
+  {
+   "minutes": 31.88,
+   "score": 4.160982004554041,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned ITERS_PER_PHASE=300000, NUM_RESTARTS=5 on top of: Add multiple random restarts with different seeds (3 restarts of full perturbation+coord-descent pipelines), keep the best result, and increase ITERS_PER_PHASE to 200000 to push beyond the 4.158 barrier."
+  },
+  {
+   "minutes": 71.05,
+   "score": 3.410451351089988,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Add a 3-ring golden-angle spiral initialization (more structured starting point) and use adaptive sigma decay that responds to improvement rate, plus increase ITERS_PER_PHASE to squeeze more iterations in the time budget."
+  },
+  {
+   "minutes": 71.05,
+   "score": 4.180936348182532,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned SIGMA_START=0.25, SIGMA_DECAY=0.5, NUM_PHASES=12, STALE_LIMIT=15000 on top of: Add a 3-ring golden-angle spiral initialization (more structured starting point) and use adaptive sigma decay that responds to improvement rate, plus increase ITERS_PER_PHASE to squeeze more iterations in the time b"
+  },
+  {
+   "minutes": 83.93,
+   "score": 4.180926984582831,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Move tuning constants to module level for sweeping, set SIGMA_START=0.3 and NUM_PHASES=18 to match the top leaderboard entry, and sweep key parameters to explore the space more thoroughly."
+  },
+  {
+   "minutes": 83.93,
+   "score": 4.181559242047215,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SIGMA_START=0.2, NUM_PHASES=20, ITERS_PER_PHASE=250000, ACCEPT_P=0.005 on top of: Move tuning constants to module level for sweeping, set SIGMA_START=0.3 and NUM_PHASES=18 to match the top leaderboard entry, and sweep key parameters to explore the space more thoroughly."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,168 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random, math\n+\n+NUM_RESTARTS = 5\n+ITERS_PER_PHASE = 250000\n+SIGMA_START = 0.2\n+SIGMA_DECAY = 0.5\n+NUM_PHASES = 20\n+STALE_LIMIT = 15000\n+ACCEPT_P = 0.005\n+\n+def compute_radii(centers):\n+    n = len(centers)\n+    radii = [0.0] * n\n+    for i in range(n):\n+        cx, cy = centers[i]\n+        radii[i] = max(0.0, 1.0 - math.hypot(cx, cy))\n+    for _ in range(300):\n+        changed = False\n+        for i in range(n):\n+            cx, cy = centers[i]\n+            r_max = 1.0 - math.hypot(cx, cy)\n+            for j in range(n):\n+                if i != j:\n+                    d = math.hypot(cx - centers[j][0], cy - centers[j][1])\n+                    r_max = min(r_max, d - radii[j])\n+            new_r = max(0.0, r_max)\n+            if abs(new_r - radii[i]) > 1e-15:\n+                radii[i] = new_r\n+                changed = True\n+        if not changed:\n+            break\n+    return radii\n+\n def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n+    # Parameters defined at module level for sweeping\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n-    centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    # Build sigma schedule geometrically\n+    PHASE_SIGMAS = []\n+    s = SIGMA_START\n+    for _ in range(NUM_PHASES):\n+        PHASE_SIGMAS.append(s)\n+        s *= SIGMA_DECAY\n+\n+    best_sum = -1e30\n+    best_centers_global = None\n+\n+    for restart in range(NUM_RESTARTS):\n+        random.seed(54321 + restart * 1000)\n+\n+        # 3-ring golden-angle spiral initialization\n+        best_centers = [(0.0, 0.0)]\n+        golden = math.pi * (3 - math.sqrt(5))\n+        rings = [(1, 0.25), (7, 0.52), (n - 9, 0.82)]\n+        for count, ring_r in rings:\n+            for k in range(count):\n+                angle = golden * k\n+                best_centers.append((ring_r * math.cos(angle), ring_r * math.sin(angle)))\n+\n+        local_best_sum = -1e30\n+        for phase_sigma in PHASE_SIGMAS:\n+            sigma = phase_sigma\n+            cur_radii = compute_radii(best_centers)\n+            cur_sum = sum(cur_radii)\n+            if cur_sum > local_best_sum:\n+                local_best_sum = cur_sum\n+            stale_count = 0\n+            for it in range(ITERS_PER_PHASE):\n+                idx = random.randrange(n)\n+                cx, cy = best_centers[idx]\n+                nx = cx + random.gauss(0, sigma)\n+                ny = cy + random.gauss(0, sigma)\n+                d = math.hypot(nx, ny)\n+                if d > 0.99:\n+                    nx *= 0.99 / d\n+                    ny *= 0.99 / d\n+                old_cx, old_cy = best_centers[idx]\n+                best_centers[idx] = (nx, ny)\n+                r_new = max(0.0, 1.0 - math.hypot(nx, ny))\n+                for j in range(n):\n+                    if j == idx:\n+                        continue\n+                    xj, yj = best_centers[j]\n+                    dij = math.hypot(nx - xj, ny - yj)\n+                    r_new = min(r_new, dij - cur_radii[j])\n+                r_new = max(0.0, r_new)\n+                new_sum = cur_sum - cur_radii[idx] + r_new\n+                if new_sum > local_best_sum + 1e-10:\n+                    local_best_sum = new_sum\n+                    cur_sum = new_sum\n+                    cur_radii[idx] = r_new\n+                    stale_count = 0\n+                elif new_sum > cur_sum + 1e-10:\n+                    cur_sum = new_sum\n+                    cur_radii[idx] = r_new\n+                    stale_count = 0\n+                elif random.random() < ACCEPT_P:\n+                    cur_sum = new_sum\n+                    cur_radii[idx] = r_new\n+                else:\n+                    best_centers[idx] = (old_cx, old_cy)\n+                stale_count += 1\n+                if stale_count > STALE_LIMIT:\n+                    stale_count = 0\n+                    local_best_sum = sum(compute_radii(best_centers))\n+                    cur_radii = compute_radii(best_centers)\n+                    cur_sum = sum(cur_radii)\n+            local_best_sum = sum(compute_radii(best_centers))\n+\n+        # Coordinate descent polish with incremental radius update\n+        local_best_sum = sum(compute_radii(best_centers))\n+        cur_radii = compute_radii(best_centers)\n+        for pass_num in range(200):\n+            improved = False\n+            for i in range(n):\n+                old = best_centers[i]\n+                best_local_sum = local_best_sum\n+                best_pos = old\n+                for trial in range(100):\n+                    dx = random.gauss(0, 0.02)\n+                    dy = random.gauss(0, 0.02)\n+                    nx, ny = old[0] + dx, old[1] + dy\n+                    d = math.hypot(nx, ny)\n+                    if d > 0.99:\n+                        scale_c = 0.99 / d\n+                        nx *= scale_c\n+                        ny *= scale_c\n+                    best_centers[i] = (nx, ny)\n+                    r_new = max(0.0, 1.0 - math.hypot(nx, ny))\n+                    for j in range(n):\n+                        if j == i:\n+                            continue\n+                        xj, yj = best_centers[j]\n+                        dij = math.hypot(nx - xj, ny - yj)\n+                        r_new = min(r_new, dij - cur_radii[j])\n+                    r_new = max(0.0, r_new)\n+                    s = local_best_sum - cur_radii[i] + r_new\n+                    if s > best_local_sum + 1e-10:\n+                        best_local_sum = s\n+                        best_pos = (nx, ny)\n+                best_centers[i] = best_pos\n+                cur_radii[i] = max(0.0, 1.0 - math.hypot(best_pos[0], best_pos[1]))\n+                for j in range(n):\n+                    if j == i:\n+                        continue\n+                    xj, yj = best_centers[j]\n+                    dij = math.hypot(best_pos[0] - xj, best_pos[1] - yj)\n+                    cur_radii[i] = min(cur_radii[i], dij - cur_radii[j])\n+                cur_radii[i] = max(0.0, cur_radii[i])\n+                if best_local_sum > local_best_sum + 1e-10:\n+                    local_best_sum = best_local_sum\n+                    improved = True\n+            if not improved:\n+                break\n+\n+        local_best_sum = sum(compute_radii(best_centers))\n+        if local_best_sum > best_sum:\n+            best_sum = local_best_sum\n+            best_centers_global = [(cx, cy) for cx, cy in best_centers]\n+\n+    radii = compute_radii(best_centers_global)\n+    scale = 1.0 - 1e-9\n+    return [(x, y, r * scale) for (x, y), r in zip(best_centers_global, radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.031186,
+    0.449755,
+    0.213
+   ],
+   [
+    -0.645374,
+    0.531276,
+    0.16408
+   ],
+   [
+    0.115125,
+    -0.461136,
+    0.199232
+   ],
+   [
+    0.412581,
+    0.65936,
+    0.222196
+   ],
+   [
+    -0.460769,
+    -0.105873,
+    0.199879
+   ],
+   [
+    0.764038,
+    -0.342314,
+    0.162783
+   ],
+   [
+    -0.009989,
+    -0.020381,
+    0.258935
+   ],
+   [
+    0.499582,
+    -0.60867,
+    0.212561
+   ],
+   [
+    0.392597,
+    0.225056,
+    0.212567
+   ],
+   [
+    -0.227062,
+    -0.372074,
+    0.154355
+   ],
+   [
+    0.719355,
+    0.419099,
+    0.167464
+   ],
+   [
+    0.423543,
+    -0.194703,
+    0.208331
+   ],
+   [
+    0.186671,
+    -0.816076,
+    0.162847
+   ],
+   [
+    -0.309376,
+    0.71648,
+    0.219579
+   ],
+   [
+    -0.359941,
+    0.29064,
+    0.209253
+   ],
+   [
+    -0.811449,
+    -0.202095,
+    0.163763
+   ],
+   [
+    -0.195435,
+    -0.750032,
+    0.224924
+   ],
+   [
+    -0.766624,
+    0.17308,
+    0.214081
+   ],
+   [
+    0.061405,
+    0.829644,
+    0.168087
+   ],
+   [
+    -0.57917,
+    -0.514347,
+    0.225409
+   ],
+   [
+    0.780827,
+    0.038332,
+    0.218233
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 16.4,
+ "p90_call_seconds": 233.0,
+ "prompt_tokens_per_s": 6893.2,
+ "gen_tokens_per_s": 74.7,
+ "mean_prompt_tokens": 6847,
+ "mean_gen_tokens": 4374,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 384882,
+ "cost_usd": 0,
+ "think_calls": 13,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 26.08,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 33.44,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 55.12,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 74.44,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 89.82,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

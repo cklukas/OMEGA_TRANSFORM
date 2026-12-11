@@ -1,0 +1,456 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen3-coder:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-10T22:31:24",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 8.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 1.5644093566675092,
+ "improvement": 1.04986730827178,
+ "llm_calls": 39,
+ "mean_llm_seconds": 11.5,
+ "attempts": 39,
+ "ok": 17,
+ "statuses": {
+  "ok": 17,
+  "invalid": 10,
+  "duplicate": 10,
+  "edit_error": 1,
+  "timeout": 1
+ },
+ "sweeps": 9,
+ "sweep_variants": 98,
+ "improvements": 5,
+ "minutes_to_best": 6.88,
+ "answers_to_best": 35,
+ "fix_retries": 5,
+ "best_idea": "tuned GRID_SCALE=1.025, HEX_OFFSET=0.337 on top of: Adjust the hexagonal offset and grid scale to better balance boundary placement and reduce overlap conflicts, which should improve the total radius ",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.28,
+   1.495370674706105,
+   2
+  ],
+  [
+   0.71,
+   1.549477183823044,
+   4
+  ],
+  [
+   1.25,
+   1.5620091197621744,
+   8
+  ],
+  [
+   2.79,
+   1.564047667146397,
+   15
+  ],
+  [
+   6.88,
+   1.5644093566675092,
+   35
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.72,
+   "score": 1.495370674706105,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the uniform grid layout with a hexagonal packing pattern that better approximates optimal circle packing, which should increase the total sum of radii by improving spatial efficiency."
+  },
+  {
+   "minutes": 3.72,
+   "score": 1.5143421208806946,
+   "model": "qwen3-coder:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned GRID_SCALE=0.8304, HEX_OFFSET=0.3496 on top of: Replace the uniform grid layout with a hexagonal packing pattern that better approximates optimal circle packing, which should increase the total sum of radii by improving spatial efficiency."
+  },
+  {
+   "minutes": 4.31,
+   "score": 1.5640290805882513,
+   "model": "qwen3-coder:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the uniform grid layout with a hexagonal packing pattern that better approximates optimal circle packing, which should increase the total sum of radii by improving spatial efficiency."
+  },
+  {
+   "minutes": 6.88,
+   "score": 1.563934093784662,
+   "model": "qwen3-coder:30b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Adjust the hexagonal offset and grid scale to better balance boundary placement and reduce overlap conflicts, which should improve the total radius sum by fine-tuning the packing density."
+  },
+  {
+   "minutes": 6.88,
+   "score": 1.5644093566675092,
+   "model": "qwen3-coder:30b",
+   "mode": "sweep/restart/diff/refine",
+   "status": "ok",
+   "idea": "tuned GRID_SCALE=1.025, HEX_OFFSET=0.337 on top of: Adjust the hexagonal offset and grid scale to better balance boundary placement and reduce overlap conflicts, which should improve the total radius sum by fine-tuning the packing density."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,14 +7,27 @@\n import math\n \n # OMEGA-BLOCK-START\n+GRID_SCALE = 1.025\n+HEX_OFFSET = 0.337\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    sqrt_n = math.sqrt(n)\n+    cols = int(sqrt_n * GRID_SCALE)\n+    rows = int(math.ceil(n / cols))\n+    \n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    for j in range(rows):\n+        for i in range(cols):\n+            if len(centers) >= n:\n+                break\n+            # Offset every other row for hexagonal packing\n+            x = (i + 0.5 + (j % 2) * HEX_OFFSET) / cols\n+            y = (j + 0.5) / rows\n+            centers.append((x, y))\n+    \n+    # Trim to exactly n centers if needed\n+    centers = centers[:n]\n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.1,
+    0.083333,
+    0.059751
+   ],
+   [
+    0.3,
+    0.083333,
+    0.036695
+   ],
+   [
+    0.5,
+    0.083333,
+    0.037137
+   ],
+   [
+    0.7,
+    0.083333,
+    0.044698
+   ],
+   [
+    0.9,
+    0.083333,
+    0.08192
+   ],
+   [
+    0.1674,
+    0.25,
+    0.046152
+   ],
+   [
+    0.3674,
+    0.25,
+    0.028383
+   ],
+   [
+    0.5674,
+    0.25,
+    0.031463
+   ],
+   [
+    0.7674,
+    0.25,
+    0.068523
+   ],
+   [
+    0.9674,
+    0.25,
+    0.0326
+   ],
+   [
+    0.1,
+    0.416667,
+    0.053911
+   ],
+   [
+    0.3,
+    0.416667,
+    0.043583
+   ],
+   [
+    0.5,
+    0.416667,
+    0.044735
+   ],
+   [
+    0.7,
+    0.416667,
+    0.050806
+   ],
+   [
+    0.9,
+    0.416667,
+    0.091977
+   ],
+   [
+    0.1674,
+    0.583333,
+    0.055761
+   ],
+   [
+    0.3674,
+    0.583333,
+    0.044597
+   ],
+   [
+    0.5674,
+    0.583333,
+    0.043742
+   ],
+   [
+    0.7674,
+    0.583333,
+    0.069045
+   ],
+   [
+    0.9674,
+    0.583333,
+    0.0326
+   ],
+   [
+    0.1,
+    0.75,
+    0.08903
+   ],
+   [
+    0.3,
+    0.75,
+    0.098145
+   ],
+   [
+    0.5,
+    0.75,
+    0.095823
+   ],
+   [
+    0.7,
+    0.75,
+    0.102046
+   ],
+   [
+    0.9,
+    0.75,
+    0.097954
+   ],
+   [
+    0.1674,
+    0.916667,
+    0.083333
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.7,
+ "p90_call_seconds": 16.9,
+ "prompt_tokens_per_s": 10901.2,
+ "gen_tokens_per_s": 72.4,
+ "mean_prompt_tokens": 3628,
+ "mean_gen_tokens": 805,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 31380,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 5.1,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.12,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

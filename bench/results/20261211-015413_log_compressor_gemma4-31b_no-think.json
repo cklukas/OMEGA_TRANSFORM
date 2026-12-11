@@ -1,0 +1,308 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "gemma4:31b",
+ "variant": "no-think",
+ "model_size_gb": 20.4,
+ "model_params": "30.7B",
+ "started": "2026-12-11T01:54:13",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 43.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 35.413083366573595,
+ "improvement": 3.13777423214998,
+ "llm_calls": 120,
+ "mean_llm_seconds": 21.2,
+ "attempts": 120,
+ "ok": 73,
+ "statuses": {
+  "edit_error": 14,
+  "invalid": 23,
+  "ok": 73,
+  "duplicate": 9,
+  "llm_error": 1
+ },
+ "sweeps": 16,
+ "sweep_variants": 129,
+ "improvements": 9,
+ "minutes_to_best": 41.97,
+ "answers_to_best": 117,
+ "fix_retries": 20,
+ "best_idea": "Implement a strong field-aware scheme: Use consecutive timestamp deltas for smaller varints, and a path template system that extracts numeric IDs from paths, replacing them with `%d` placeholders and ",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   0.33,
+   26.854385964912282,
+   4
+  ],
+  [
+   1.28,
+   27.219953397105716,
+   12
+  ],
+  [
+   3.22,
+   29.442395702062743,
+   24
+  ],
+  [
+   4.46,
+   29.694494615024418,
+   32
+  ],
+  [
+   17.44,
+   30.74759299023343,
+   57
+  ],
+  [
+   27.9,
+   31.61477102770458,
+   79
+  ],
+  [
+   30.5,
+   31.830130503370142,
+   86
+  ],
+  [
+   33.8,
+   32.96227816143165,
+   95
+  ],
+  [
+   41.97,
+   35.413083366573595,
+   117
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.33,
+   "score": 26.854385964912282,
+   "model": "gemma4:31b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Use `bz2` compression which typically provides a much higher compression ratio than `zlib` for structured text like access logs."
+  },
+  {
+   "minutes": 1.28,
+   "score": 27.219953397105716,
+   "model": "gemma4:31b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a field-aware column-based compression scheme that uses dictionary encoding for repetitive fields (IP, UA, etc.) and then applies bz2 to the structured layout, significantly increasing the ratio over plain bz2."
+  },
+  {
+   "minutes": 2.43,
+   "score": null,
+   "model": "gemma4:31b",
+   "mode": "best/rewrite/refine",
+   "status": "invalid",
+   "idea": "Switch from `bz2` to `lzma` with `PRESET_EXTREME` and add the \"Path\" (column 5) to the dictionary encoding, as paths often repeat or share common segments."
+  },
+  {
+   "minutes": 3.22,
+   "score": 29.442395702062743,
+   "model": "gemma4:31b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the `decompress` function to handle the empty input case by checking the mode byte before calling `lzma.decompress` on an empty payload, and ensure the fallback logic is robust."
+  },
+  {
+   "minutes": 20.91,
+   "score": 30.74759299023343,
+   "model": "gemma4:31b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the string-based CSV columnar storage with a binary format using variable-length integers (varints) for indices and lengths, and implement timestamp delta-encoding to significantly improve the compression ratio."
+  },
+  {
+   "minutes": 27.9,
+   "score": 31.61477102770458,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Move the Ident (1) and User (2) columns to dictionary encoding as they are highly repetitive (usually \"-\"), and replace the raw string storage of the Size (8) column with a more efficient varint-based numeric encoding."
+  },
+  {
+   "minutes": 30.5,
+   "score": 31.830130503370142,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use LZMA raw filters (FORMAT_RAW) with tuned dictionary and literal length parameters to eliminate container overhead and improve ratio on the structured payload."
+  },
+  {
+   "minutes": 34.67,
+   "score": 31.830130503370142,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a larger dictionary size for the LZMA2 filter to better capture long-range redundancies across columns in the columnar payload."
+  },
+  {
+   "minutes": 41.97,
+   "score": 35.413083366573595,
+   "model": "gemma4:31b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a strong field-aware scheme: Use consecutive timestamp deltas for smaller varints, and a path template system that extracts numeric IDs from paths, replacing them with `%d` placeholders and storing the extracted integers as varints to reduce unique string cardinality."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,235 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import re\n+import datetime\n+\n+# Apache combined log format regex\n+LOG_PATTERN = re.compile(\n+    r'^(\\S+) (\\S+) (\\S+) \\[(.*?)\\] \"(.*?) (.*?) (.*?)\" (\\d{3}) (\\S+) \"(.*?)\" \"(.*?)\"$'\n+)\n+LZMA_PRESET = lzma.PRESET_EXTREME\n+RAW_DICT_SIZE = 65536\n+\n+def encode_varint(n):\n+    res = bytearray()\n+    while n >= 128:\n+        res.append((n & 0x7f) | 0x80)\n+        n >>= 7\n+    res.append(n & 0x7f)\n+    return res\n+\n+def decode_varint(data, pos):\n+    res = 0\n+    shift = 0\n+    while True:\n+        b = data[pos]\n+        res |= (b & 0x7f) << shift\n+        pos += 1\n+        if not (b & 0x80): break\n+        shift += 7\n+    return res, pos\n+\n+def get_template(s):\n+    template = []\n+    nums = []\n+    curr_num = []\n+    for char in s:\n+        if char.isdigit():\n+            curr_num.append(char)\n+        else:\n+            if curr_num:\n+                template.append('%d')\n+                nums.append(int(\"\".join(curr_num)))\n+                curr_num = []\n+            template.append(char)\n+    if curr_num:\n+        template.append('%d')\n+        nums.append(int(\"\".join(curr_num)))\n+    return \"\".join(template), nums\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    if not data:\n+        return b'\\x00'\n+    try:\n+        text = data.decode('latin-1')\n+        lines = text.split('\\n')\n+        has_trailing = False\n+        if lines and not lines[-1]:\n+            has_trailing = True\n+            lines = lines[:-1]\n+        \n+        parsed_lines = []\n+        for l in lines:\n+            m = LOG_PATTERN.match(l)\n+            if not m: raise ValueError()\n+            parsed_lines.append(m.groups())\n+        \n+        if not parsed_lines: raise ValueError()\n+        \n+        cols = [[row[i] for row in parsed_lines] for i in range(11)]\n+        payload = bytearray()\n+        \n+        payload += encode_varint(len(parsed_lines))\n+        payload.append(1 if has_trailing else 0)\n+        \n+        # Dictionary encode: IP(0), Ident(1), User(2), Method(4), Protocol(6), Status(7), Referer(9), UA(10)\n+        for i in [0, 1, 2, 4, 6, 7, 9, 10]:\n+            unique, mapping, indices = [], {}, []\n+            for val in cols[i]:\n+                if val not in mapping:\n+                    mapping[val] = len(unique)\n+                    unique.append(val)\n+                indices.append(mapping[val])\n+            \n+            payload += encode_varint(len(unique))\n+            for s in unique:\n+                b = s.encode('latin-1')\n+                payload += encode_varint(len(b)) + b\n+            for idx in indices:\n+                payload += encode_varint(idx)\n+        \n+        # Timestamp encoding: Consecutive Epoch Delta\n+        ts_vals = cols[3]\n+        fmt = \"%d/%b/%Y:%H:%M:%S %z\"\n+        try:\n+            dts = [datetime.datetime.strptime(ts, fmt) for ts in ts_vals]\n+            payload.append(1) \n+            b_base = ts_vals[0].encode('latin-1')\n+            payload += encode_varint(len(b_base)) + b_base\n+            for i in range(len(dts)):\n+                delta = 0 if i == 0 else int((dts[i] - dts[i-1]).total_seconds())\n+                payload += encode_varint(delta)\n+        except Exception:\n+            payload.append(0)\n+            for ts in ts_vals:\n+                b = ts.encode('latin-1')\n+                payload += encode_varint(len(b)) + b\n+\n+        # Path Template encoding (Column 5)\n+        paths = cols[5]\n+        path_data = [get_template(p) for p in paths]\n+        templates, t_map = [], {}\n+        for t, n in path_data:\n+            if t not in t_map:\n+                t_map[t] = len(templates)\n+                templates.append(t)\n+        \n+        payload += encode_varint(len(templates))\n+        for t in templates:\n+            b = t.encode('latin-1')\n+            payload += encode_varint(len(b)) + b\n+        for t, nums in path_data:\n+            payload += encode_varint(t_map[t])\n+            payload += encode_varint(len(nums))\n+            for n in nums:\n+                payload += encode_varint(n)\n+\n+        # Size column (8)\n+        for s in cols[8]:\n+            if s == '-':\n+                payload.append(0)\n+            else:\n+                payload.append(1)\n+                payload += encode_varint(int(s))\n+            \n+        filters = [{\"id\": lzma.FILTER_LZMA2, \"dict_size\": RAW_DICT_SIZE}]\n+        return b'\\x01' + lzma.compress(payload, format=lzma.FORMAT_RAW, filters=filters)\n+    except Exception:\n+        return b'\\x00' + lzma.compress(data, preset=LZMA_PRESET)\n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b\"\"\n+    mode = blob[0]\n+    payload = blob[1:]\n+    if mode == 0:\n+        return lzma.decompress(payload) if payload else b\"\"\n+    try:\n+        filters = [{\"id\": lzma.FILTER_LZMA2, \"dict_size\": RAW_DICT_SIZE}]\n+        data = lzma.decompress(payload, format=lzma.FORMAT_RAW, filters=filters)\n+        pos = 0\n+        num_lines, pos = decode_varint(data, pos)\n+        has_trailing = data[pos] == 1\n+        pos += 1\n+        \n+        dicts, indices = [], []\n+        for _ in range(8):\n+            num_unique, pos = decode_varint(data, pos)\n+            unique = []\n+            for _ in range(num_unique):\n+                length, pos = decode_varint(data, pos)\n+                unique.append(data[pos:pos+length].decode('latin-1'))\n+                pos += length\n+            dicts.append(unique)\n+            idx_list = []\n+            for _ in range(num_lines):\n+                idx, pos = decode_varint(data, pos)\n+                idx_list.append(idx)\n+            indices.append(idx_list)\n+            \n+        is_delta = data[pos] == 1\n+        pos += 1\n+        if is_delta:\n+            length, pos = decode_varint(data, pos)\n+            ts_base = data[pos:pos+length].decode('latin-1')\n+            pos += length\n+            fmt = \"%d/%b/%Y:%H:%M:%S %z\"\n+            dt_curr = datetime.datetime.strptime(ts_base, fmt)\n+            ts_col = []\n+            for _ in range(num_lines):\n+                d, pos = decode_varint(data, pos)\n+                dt_curr = dt_curr + datetime.timedelta(seconds=d)\n+                ts_col.append(dt_curr.strftime(fmt))\n+        else:\n+            ts_col = []\n+            for _ in range(num_lines):\n+                length, pos = decode_varint(data, pos)\n+                ts_col.append(data[pos:pos+length].decode('latin-1'))\n+                pos += length\n+            \n+        num_templates, pos = decode_varint(data, pos)\n+        templates = []\n+        for _ in range(num_templates):\n+            length, pos = decode_varint(data, pos)\n+            templates.append(data[pos:pos+length].decode('latin-1'))\n+            pos += length\n+        path_col = []\n+        for _ in range(num_lines):\n+            t_idx, pos = decode_varint(data, pos)\n+            n_count, pos = decode_varint(data, pos)\n+            path_str = templates[t_idx]\n+            for _ in range(n_count):\n+                n, pos = decode_varint(data, pos)\n+                path_str = path_str.replace('%d', str(n), 1)\n+            path_col.append(path_str)\n+            \n+        size_col = []\n+        for _ in range(num_lines):\n+            if data[pos] == 0:\n+                size_col.append('-')\n+                pos += 1\n+            else:\n+                pos += 1\n+                val, pos = decode_varint(data, pos)\n+                size_col.append(str(val))\n+        \n+        res = []\n+        c_map = [0, 1, 2, 4, 6, 7, 9, 10]\n+        for r in range(num_lines):\n+            row = [None] * 11\n+            for i in range(8):\n+                row[c_map[i]] = dicts[i][indices[i][r]]\n+            row[8] = size_col[r]\n+            row[3] = ts_col[r]\n+            row[5] = path_col[r]\n+            res.append(f'{row[0]} {row[1]} {row[2]} [{row[3]}] \"{row[4]} {row[5]} {row[6]}\" {row[7]} {row[8]} \"{row[9]}\" \"{row[10]}\"')\n+            \n+        out = \"\\n\".join(res) + (\"\\n\" if has_trailing else \"\")\n+        return out.encode('latin-1')\n+    except Exception:\n+        return b\"\"\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 12535,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 16.0,
+ "p90_call_seconds": 51.3,
+ "prompt_tokens_per_s": 2696.4,
+ "gen_tokens_per_s": 111.9,
+ "mean_prompt_tokens": 6514,
+ "mean_gen_tokens": 2078,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 247297,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 8.45,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.03,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 17.44,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 22.63,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 26.82,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 27.9,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 37.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 39.93,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 41.97,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

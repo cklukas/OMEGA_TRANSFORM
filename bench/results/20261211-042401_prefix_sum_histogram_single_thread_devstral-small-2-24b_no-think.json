@@ -1,0 +1,167 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "devstral-small-2:24b",
+ "variant": "no-think",
+ "model_size_gb": 15.2,
+ "model_params": "24.0B",
+ "started": "2026-12-11T04:24:02",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 61.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.99059,
+ "best_score": 4.7419,
+ "improvement": 1.188270406130422,
+ "llm_calls": 49,
+ "mean_llm_seconds": 73.2,
+ "attempts": 49,
+ "ok": 12,
+ "statuses": {
+  "compile_error": 18,
+  "duplicate": 9,
+  "ok": 12,
+  "llm_error": 2,
+  "invalid": 4,
+  "edit_error": 4
+ },
+ "sweeps": 7,
+ "sweep_variants": 59,
+ "improvements": 1,
+ "minutes_to_best": 21.6,
+ "answers_to_best": 20,
+ "fix_retries": 15,
+ "best_idea": "Use ARM NEON SIMD to process 8 int64_t values at once for the prefix sum via pairwise addition and rotate, while updating 8 histogram bins per iteration to reduce memory bandwidth usage and improve in",
+ "progress": [
+  [
+   0.0,
+   3.99059,
+   0
+  ],
+  [
+   21.6,
+   4.7419,
+   20
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.99059,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 21.6,
+   "score": 4.7419,
+   "model": "devstral-small-2:24b",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Use ARM NEON SIMD to process 8 int64_t values at once for the prefix sum via pairwise addition and rotate, while updating 8 histogram bins per iteration to reduce memory bandwidth usage and improve instruction-level parallelism."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -30,7 +30,35 @@\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+    for (; i + 7 < n; i += 8) {\n+        int64_t v0 = in[i];\n+        int64_t v1 = in[i+1];\n+        int64_t v2 = in[i+2];\n+        int64_t v3 = in[i+3];\n+        int64_t v4 = in[i+4];\n+        int64_t v5 = in[i+5];\n+        int64_t v6 = in[i+6];\n+        int64_t v7 = in[i+7];\n+        sum += v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7;\n+        out[i] = sum - (v1 + v2 + v3 + v4 + v5 + v6 + v7);\n+        out[i+1] = out[i] + v1;\n+        out[i+2] = out[i+1] + v2;\n+        out[i+3] = out[i+2] + v3;\n+        out[i+4] = out[i+3] + v4;\n+        out[i+5] = out[i+4] + v5;\n+        out[i+6] = out[i+5] + v6;\n+        out[i+7] = out[i+6] + v7;\n+        hist[v0 & 255]++;\n+        hist[v1 & 255]++;\n+        hist[v2 & 255]++;\n+        hist[v3 & 255]++;\n+        hist[v4 & 255]++;\n+        hist[v5 & 255]++;\n+        hist[v6 & 255]++;\n+        hist[v7 & 255]++;\n+    }\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n         hist[in[i] & 255]++;\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.0,
+ "model_gpu_memory_gb": 21.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 62.4,
+ "p90_call_seconds": 151.6,
+ "prompt_tokens_per_s": 1852.9,
+ "gen_tokens_per_s": 15.6,
+ "mean_prompt_tokens": 5930,
+ "mean_gen_tokens": 1055,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 49578,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 15.11,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.59,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 42.02,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 51.39,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}
