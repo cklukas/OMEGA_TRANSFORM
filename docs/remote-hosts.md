@@ -158,7 +158,11 @@ orphan_minutes = 120           # a Colab runtime releases itself after this long
   one run of each of its models fit between the balance and the reserve and
   within the monthly limits; a running job starts no new runs once its run in
   progress, with a margin, would no longer fit (it finishes, then the host
-  stops). With 0, the grid never runs the balance empty.
+  stops). All rented hosts spend the same balance, so each check also sets
+  aside what the others need to finish their runs in progress. With 0, the grid
+  stops in time not to run the balance empty, as far as the estimate holds: a
+  run that takes much longer than earlier ones can still use it up. A `reserve`
+  above 0 is the cushion for that.
 - **`reserve = -1`**: no estimate. Runs may use the balance up; the provider then
   stops them, and no host starts until the balance is positive again. The
   monthly limits still apply.

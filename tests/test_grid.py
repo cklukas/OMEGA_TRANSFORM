@@ -333,6 +333,43 @@ gpu_gb = 96
         self.assertEqual(stopped, [job])
         self.assertTrue(self.state["jobs"][job]["stopping"])
 
+    def test_rented_hosts_share_the_balance(self):
+        from omega_transform import spending
+        self.state["jobs"] = {f"j-{h}": {"host": h, "models": [m], "examples": [],
+                                         "started": self.now, "last_seen": self.now,
+                                         "state": "running"}
+                              for h, m in (("l4", "small"), ("g4", "big"))}
+        d = self.dispatcher()
+        g4, l4 = d.hosts["g4"], d.hosts["l4"]
+        job = self.state["jobs"]["j-g4"]
+        # one run each (60 min x 1.25): g4 12.5 units, l4 2.5
+        self.assertEqual(d.hours_needed(starting=False), {"l4": 1.25, "g4": 1.25})
+        stopped = []
+        with mock.patch.object(H, "stop_job", lambda host, j: stopped.append(j)):
+            self.usage["balance"] = 16.0
+            d.keep_within_limits(g4, "j-g4", job)
+            self.assertEqual(stopped, [])
+            self.usage["balance"] = 14.0  # enough for either host alone, not for both
+            d.keep_within_limits(g4, "j-g4", job)
+            d.keep_within_limits(l4, "j-l4", self.state["jobs"]["j-l4"])
+            self.assertEqual(stopped, ["j-g4", "j-l4"])
+        self.now += 1800  # the last runs go on: half an hour less is needed
+        self.assertEqual(d.hours_needed(starting=False)["g4"], 0.75)
+        self.now += 10 * 3600  # overdue, but still running: never nothing
+        self.assertEqual(d.hours_needed(starting=False)["g4"], spending.SETUP_HOURS)
+
+    def test_hosts_asked_for_at_once_share_the_balance(self):
+        w = self.world
+        w.probes["mac"] = free_probe(20.0, {"small": 2.0, "mid": 15.0}, load=40.0)
+        w.probes["win"] = free_probe(60.0, {"small": 2.0, "mid": 15.0}, benchmarks=9)
+        from omega_transform import spending
+        for balance in (0.0, 13.0):  # the first pass only learns the models' sizes
+            self.usage["balance"] = balance  # setup and a run: l4 2.5, g4 12.5
+            grid.Dispatcher(self.state, H.load_hosts(), log=self.lines.append,
+                            now=lambda: self.now, policy=spending.Policy(speed_up=True)).tick()
+        self.assertEqual(w.ups, ["l4"])
+        self.assertIn("other rented hosts", self.state["hosts"]["g4"]["held"])
+
     def test_a_rented_host_is_stopped_when_its_job_ends(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {})

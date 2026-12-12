@@ -78,6 +78,17 @@ gpu = "G4"
                                                      self.host, 120))
         self.assertFalse(S.may_start(self.policy, [self.host], None, self.host, 1)[0])
 
+    def test_a_dearer_provider_rate_counts_for_every_running_host(self):
+        a, b = (mock.Mock(cost_per_hour=c) for c in (10.0, 2.0))
+        with mock.patch.object(S.H, "session_open", lambda h: 1.0):
+            usage = {"balance": 100.0, "rate": 15.0, "assignments": 2}
+            self.assertAlmostEqual(S.rate_of(a, usage, [a, b]), 12.5)
+            self.assertAlmostEqual(S.rate_of(b, usage, [a, b]), 2.5)
+            usage["rate"] = 6.0  # cheaper than configured: stay on the safe side
+            self.assertEqual(S.rate_of(a, usage, [a, b]), 10.0)
+            usage.update(rate=15.0, assignments=3)  # a runtime that is not the grid's
+            self.assertEqual(S.rate_of(a, usage, [a, b]), 10.0)
+
     def test_accepting_an_empty_balance(self):
         p = S.Policy(reserve=-1)
         self.assertTrue(S.may_start(p, [self.host], {"balance": 1.0, "rate": 0,

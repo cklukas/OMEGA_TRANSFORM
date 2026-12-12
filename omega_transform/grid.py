@@ -424,6 +424,28 @@ class Dispatcher:
         mins = [sum(k) / len(k) for k in known if k]
         return max(mins) if mins else spending.DEFAULT_RUN_MINUTES
 
+    def hours_needed(self, starting: bool) -> dict[str, float]:
+        """Hours each rented host still needs to finish what it has begun: they all
+        spend the same balance. A job that starts no new runs needs less as its last
+        runs go on. ``starting``: count the hosts asked for but not up yet, too."""
+        from . import spending
+        out = {}
+        for host in self.rented_hosts():
+            jobs = [v for _, v in self.running(host.name)]
+            if jobs:
+                hours = 0.0
+                for v in jobs:
+                    h = spending.MARGIN * self.run_minutes(host, v["models"]) / 60
+                    if v.get("last_runs_since"):
+                        h -= (self.now() - v["last_runs_since"]) / 3600
+                    hours = max(hours, h, spending.SETUP_HOURS)  # never 0 while it runs
+                out[host.name] = hours
+            elif self.launcher.pending(host.name) and (starting or H.session_open(host)):
+                minutes = self.hstate(host.name).get("asked_minutes",
+                                                     spending.DEFAULT_RUN_MINUTES)
+                out[host.name] = spending.SETUP_HOURS + minutes / 60
+        return out
+
     # -- helpers
     def hstate(self, name: str) -> dict:
         return self.state["hosts"].setdefault(name, {})
@@ -632,11 +654,12 @@ class Dispatcher:
         else:
             why = spending.must_wind_down(self.policy, self.rented_hosts(), usage, host,
                                           self.run_minutes(host, info["models"]),
-                                          now=self.now())
+                                          now=self.now(),
+                                          others=self.hours_needed(starting=False))
         if why and not info.get("stopping"):
             self.log(f"{host.name}: {why}: no new runs in {job}; the run in progress finishes")
             H.stop_job(host, job)
-            info["stopping"] = True
+            info["stopping"], info["last_runs_since"] = True, self.now()
         if host.max_hours is not None and hours >= host.max_hours + 1:
             self.log(f"{host.name}: {hours:.1f} h, past max_hours: stopping the host")
             self.collect(job, info)
@@ -785,14 +808,17 @@ class Dispatcher:
             if not bundle:
                 continue
             from . import spending
+            minutes = self.run_minutes(host, bundle)
             ok, why = spending.may_start(self.policy, self.rented_hosts(), self.usage(host),
-                                         host, self.run_minutes(host, bundle), now=now)
+                                         host, minutes, now=now,
+                                         others=self.hours_needed(starting=True))
             if not ok:
                 if hs.get("held") != why:
                     self.log(f"{host.name}: not asked for: {why}")
                 hs["held"] = why
                 continue
             hs.pop("held", None)
+            hs["asked_minutes"] = minutes
             sped = [m for m in bundle if m not in orphans]
             self.log(f"{host.name}: asking for it, for {len(bundle)} model(s)"
                      + (f" ({len(sped)} to speed up)" if sped else " no free host can run")

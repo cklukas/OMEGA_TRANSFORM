@@ -16,7 +16,9 @@ The user configuration's ``[rented]`` table (``~/.config/omega/config.toml``)::
   A session starts only when its setup and one run of every model it gets fit
   between the balance and the reserve; a running job writes no new runs once the
   run in progress, with a margin, would no longer fit (it finishes, the host stops).
-  With 0 the grid never runs the balance empty.
+  The rented hosts share one room: each check also sets aside what the other hosts
+  need to finish their runs in progress. With 0 the grid stops in time not to run the
+  balance empty, as far as the estimate of a run holds.
 - ``reserve = -1``: no estimate; the provider's own stop at an empty balance is
   accepted, and no session starts while the balance is not positive.
 
@@ -148,11 +150,18 @@ def month_use(rented: list[H.Host], now: float | None = None) -> tuple[float, fl
     return units, hours
 
 
-def rate_of(host: H.Host, usage: dict | None) -> float:
+def rate_of(host: H.Host, usage: dict | None, rented: list[H.Host] | None = None) -> float:
     """Units per hour on this host: the provider's current rate when this host is the
-    only one running, else its ``cost_per_hour``."""
+    only one running, else its ``cost_per_hour``. The provider gives one rate for all
+    running hosts: when that is above the sum of what ``rented`` hosts with an open
+    session are configured to cost, every host counts as that much dearer."""
     if usage and usage.get("assignments") == 1 and usage.get("rate") and H.session_open(host):
         return usage["rate"]
+    if usage and usage.get("rate") and rented:
+        running = [h for h in rented if H.session_open(h)]
+        expected = sum(h.cost_per_hour for h in running)
+        if len(running) == usage.get("assignments") and expected > 0:
+            return host.cost_per_hour * max(1.0, usage["rate"] / expected)
     return host.cost_per_hour
 
 
@@ -193,42 +202,62 @@ def hours_left(policy: Policy, rented: list[H.Host], now: float | None = None) -
     return max(0.0, policy.max_hours_per_month - month_use(rented, now)[1])
 
 
+def _committed(rented: list[H.Host], usage: dict | None, host: H.Host,
+               others: dict[str, float] | None) -> tuple[float, float]:
+    """(hours, units) the hosts other than ``host`` still need."""
+    need = [(h, (others or {}).get(h.name, 0.0)) for h in rented if h.name != host.name]
+    return (sum(hrs for _, hrs in need),
+            sum(hrs * rate_of(h, usage, rented) for h, hrs in need if hrs))
+
+
+def _beside(amount: float, unit: str) -> str:
+    return f" beside {amount:.1f} {unit} for the other rented hosts" if amount else ""
+
+
 def may_start(policy: Policy, rented: list[H.Host], usage: dict | None, host: H.Host,
-              run_minutes: float, now: float | None = None) -> tuple[bool, str]:
+              run_minutes: float, now: float | None = None,
+              others: dict[str, float] | None = None) -> tuple[bool, str]:
     """Whether a session of ``host`` may start for a job whose longest model needs
-    ``run_minutes`` per run: its setup and one run must fit the room."""
+    ``run_minutes`` per run: its setup and one run must fit the room beside what the
+    other hosts still need (``others``: hours by host name)."""
     need_h = SETUP_HOURS + run_minutes / 60
+    other_h, other_units = _committed(rented, usage, host, others)
     hl = hours_left(policy, rented, now)
-    if hl is not None and hl < need_h:
-        return False, f"monthly hour limit: {hl:.1f} h left, {need_h:.1f} h needed"
+    if hl is not None and hl < need_h + other_h:
+        return False, (f"monthly hour limit: {hl:.1f} h left, {need_h:.1f} h needed"
+                       + _beside(other_h, "h"))
     r = room(policy, rented, usage, now)
     if r.units is None:
         return True, r.why
     if policy.accept_empty and r.units > 0 and "monthly" not in r.why:
         return True, r.why
-    cost = need_h * rate_of(host, usage)
-    if cost > r.units:
-        return False, (f"{cost:.1f} units needed for setup and one run, {r.units:.1f} left "
-                       f"({r.why})")
+    cost = need_h * rate_of(host, usage, rented)
+    if cost + other_units > r.units:
+        return False, (f"{cost:.1f} units needed for setup and one run"
+                       f"{_beside(other_units, 'units')}, {r.units:.1f} left ({r.why})")
     return True, f"{cost:.1f} of {r.units:.1f} units"
 
 
 def must_wind_down(policy: Policy, rented: list[H.Host], usage: dict | None, host: H.Host,
-                   run_minutes: float, now: float | None = None) -> str | None:
+                   run_minutes: float, now: float | None = None,
+                   others: dict[str, float] | None = None) -> str | None:
     """Why a running job on ``host`` must start no new runs now (None: it may go on):
-    the run in progress, with a margin, would no longer fit the room."""
+    the run in progress, with a margin, would no longer fit the room beside what the
+    other hosts still need (``others``: hours by host name)."""
     need_h = MARGIN * run_minutes / 60
+    other_h, other_units = _committed(rented, usage, host, others)
     hl = hours_left(policy, rented, now)
-    if hl is not None and hl < need_h:
+    if hl is not None and hl < need_h + other_h:
         return f"monthly hour limit: {hl:.1f} h left"
     r = room(policy, rented, usage, now)
     if r.units is None:
         return None
     if policy.accept_empty and "monthly" not in r.why:
         return None  # the provider stops at an empty balance; accepted
-    cost = need_h * rate_of(host, usage)
-    if cost > r.units:
-        return f"{r.units:.1f} units left ({r.why}), a run needs about {cost:.1f}"
+    cost = need_h * rate_of(host, usage, rented)
+    if cost + other_units > r.units:
+        return (f"{r.units:.1f} units left ({r.why}), a run needs about {cost:.1f}"
+                + _beside(other_units, "units"))
     return None
 
 
