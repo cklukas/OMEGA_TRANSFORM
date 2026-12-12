@@ -110,6 +110,21 @@ What the dispatcher does every few minutes (`--every-minutes`, default 5):
    model that fails there is marked unsuitable on that host and waits for
    another one: a model too slow on a free host's GPU ends up on a rented one.
 
+**Priorities.** A free host takes the largest waiting model that fits it. To run some
+models before or after the others:
+
+```bash
+omega grid priority --models phi4 --to first
+omega grid priority --models saluki --to last
+omega grid priority --models phi4 --to normal   # back to the default
+```
+
+A unique part of the model's name is enough. A model set to `last` while it runs on a
+free host finishes its started runs, then makes room for a waiting model (`--now`
+ends it at once; an unfinished run is repeated later). Nothing else is interrupted.
+When no model of a higher priority fits a host, it takes one of a lower priority
+rather than stay idle. `grid status` lists the queue in this order.
+
 The state is kept in `~/.local/state/omega/grid.json`: stopping and starting
 `grid run` again continues where it was.
 

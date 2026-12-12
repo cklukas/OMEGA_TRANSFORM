@@ -509,6 +509,37 @@ gpu_gb = 96
         self.dispatcher().tick()
         self.assertEqual(w.started[-1], ("mac", ["small"]))
 
+    def test_a_model_set_to_last_makes_room_and_waits_for_the_others(self):
+        w = self.world
+        w.probes["mac"] = free_probe(30.0, {"small": 2.0, "mid": 15.0})
+        self.state["models"] = ["small", "mid"]
+        self.dispatcher().tick()
+        self.assertEqual(w.started, [("mac", ["mid"])])  # the largest
+        job = self.job_of("mid")
+        grid.apply_requests(self.state, [{"priority": {"models": ["mid"], "to": "last"}}],
+                            log=lambda s: None)
+        stopped, unloaded = [], []
+        with mock.patch.object(H, "stop_job", lambda host, j: stopped.append(j)), \
+                mock.patch.object(H, "unload_models", lambda host, ms: unloaded.append(ms)):
+            self.dispatcher().tick()
+            self.dispatcher().tick()
+            self.assertEqual(stopped, [job])  # once; its started runs finish
+            self.assertEqual(self.state["jobs"][job]["state"], "running")
+            w.jobs[job] = "done"
+            self.dispatcher().tick()
+        self.assertEqual(unloaded, [["mid"]])
+        self.assertEqual(w.started[-1], ("mac", ["small"]))
+        self.assertNotIn("mid", self.state["failures"].get("mac", {}))
+        self.assertNotIn("mid", self.state["unsuitable"].get("mac", {}))
+        # small is done: now it is the last one's turn, with nobody to make room for
+        w.finish(self.job_of("small"), "small", self.state["example_names"].values(), self.state)
+        self.dispatcher().tick()
+        self.assertEqual(w.started[-1], ("mac", ["mid"]))
+        grid.apply_requests(self.state, [{"priority": {"models": ["mid"], "to": "last"}}],
+                            log=lambda s: None)
+        self.dispatcher().tick()
+        self.assertFalse(self.state["jobs"][self.job_of("mid")].get("stopping"))
+
     def test_pause_now_ends_the_job_at_once(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {"small": 2.0})
@@ -593,11 +624,22 @@ class RequestTest(unittest.TestCase):
 
 
 class PickTest(unittest.TestCase):
+    def test_a_unique_part_names_a_model(self):
+        state = {"models": ["gemma4:latest", "gemma4:e2b", "x/saluki-27b:iq2"]}
+        self.assertEqual(grid.find_models(state, ["Saluki", "gemma4:e2b"]),
+                         ["x/saluki-27b:iq2", "gemma4:e2b"])
+        for name in ("gemma4", "phi"):
+            with self.assertRaises(H.HostError):
+                grid.find_models(state, [name])
+
     def test_largest_that_fits_and_is_there(self):
         offer = grid.Offer("mac", 16.0, {"a": 2.0, "b": 12.0, "c": 30.0}, False)
         need = {"a": 3.0, "b": 14.0, "c": 33.0, "d": 1.0}
         self.assertEqual(grid.pick_for_free_host(offer, ["a", "b", "c", "d"], need, {}), "b")
         self.assertEqual(grid.pick_for_free_host(offer, ["a", "b"], need, {"b": "slow"}), "a")
+        self.assertEqual(grid.pick_for_free_host(offer, ["a", "b"], need, {}, {"a": 1}), "a")
+        self.assertEqual(grid.pick_for_free_host(offer, ["a", "b"], need, {}, {"b": -1}), "a")
+        self.assertEqual(grid.pick_for_free_host(offer, ["b"], need, {}, {"b": -1}), "b")
         pull = grid.Offer("x", 16.0, {}, True)
         self.assertEqual(grid.pick_for_free_host(pull, ["d"], need, {}), "d")
 

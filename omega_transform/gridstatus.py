@@ -372,7 +372,8 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
         else:
             where = st.red("no host can run it")
         n_ok = len(state["examples"]) - n_runs
-        rows_by_model[m] = [st.dim("queued"), where, n_ok,
+        level = {1: " · first", -1: " · last"}.get(G.priority(state, m), "")
+        rows_by_model[m] = [st.dim("queued" + level), where, n_ok,
                             st.dim("after the job running now") if m in left_out else "",
                             "", 2, need or 0.0]
         queue.append((need or 0.0, m, n_runs, where))
@@ -439,12 +440,13 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
     rows = []
     for m, r in rows_by_model.items():
         need = r[6] if len(r) > 6 else (G.need_gb(m, measured, sizes) or 0.0)
-        rows.append((r[5], -need, m, r, need))
+        level = G.priority(state, m) if r[5] == 2 else 0  # the queue: in its order
+        rows.append((r[5], -level, -need, m, r, need))
     rows.sort()
     shown = rows if all_models else [x for x in rows if x[0] < 3]
     out += table(["MODEL", "SIZE", "STATE", "HOST", "DONE", "NOW", "ETA"],
                  [[clip(short(m), 44), f"{need:.0f} GB" if need else "?", r[0], r[1],
-                   f"{r[2]}/{n_ex}", r[3], r[4]] for _, _, m, r, need in shown],
+                   f"{r[2]}/{n_ex}", r[3], r[4]] for _, _, _, m, r, need in shown],
                  {1, 4}, st)
     hidden = len(rows) - len(shown)
     if hidden:

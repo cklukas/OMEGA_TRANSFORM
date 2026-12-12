@@ -85,6 +85,28 @@ def requests_path() -> Path:
     return grid_dir() / "grid-requests.json"
 
 
+#: ``grid priority``: models of a higher level are started first
+PRIORITIES = {"first": 1, "normal": 0, "last": -1}
+
+
+def priority(state: dict, model: str) -> int:
+    return state.get("priority", {}).get(model, 0)
+
+
+def find_models(state: dict, names: list[str]) -> list[str]:
+    """The grid's models for the names given: the full name, or a part of it that only
+    one model has."""
+    out = []
+    for name in names:
+        hits = [m for m in state["models"] if m == name] or \
+               [m for m in state["models"] if name.lower() in m.lower()]
+        if len(hits) != 1:
+            raise H.HostError(f"{name}: " + ("no such model in the grid" if not hits else
+                                             "several models match: " + ", ".join(hits)))
+        out.append(hits[0])
+    return out
+
+
 def apply_requests(state: dict, requests: list[dict], log=print) -> None:
     """Changes asked for while the grid runs (``grid add``, ``grid stop``)."""
     for req in requests:
@@ -109,6 +131,17 @@ def apply_requests(state: dict, requests: list[dict], log=print) -> None:
                 if state.get("unsuitable", {}).get(host, {}).pop(m, None) is not None:
                     log(f"{host}: {m} may run there again")
                 state.get("failures", {}).get(host, {}).pop(m, None)
+        prio = req.get("priority")
+        if prio:
+            levels, give_way = state.setdefault("priority", {}), state.setdefault("give_way", {})
+            for m in prio["models"]:
+                levels.pop(m, None)
+                give_way.pop(m, None)
+                if PRIORITIES[prio["to"]]:
+                    levels[m] = PRIORITIES[prio["to"]]
+                if prio["to"] == "last":  # a running job of it makes room for the others
+                    give_way[m] = "now" if prio.get("now") else "after the current runs"
+            log(f"priority {prio['to']}: {', '.join(prio['models'])}")
         pause = req.get("pause")
         if pause:
             hs = state.setdefault("hosts", {}).setdefault(pause["host"], {})
@@ -302,9 +335,11 @@ def capacity(info: dict, reserve_gb: float) -> float:
 
 
 def pick_for_free_host(offer: Offer, waiting: list[str], need: dict[str, float | None],
-                       unsuitable: dict[str, str]) -> str | None:
+                       unsuitable: dict[str, str],
+                       levels: dict[str, int] | None = None) -> str | None:
     """The largest waiting model that fits the host now and is there (or may be
-    pulled), not marked unsuitable there."""
+    pulled), not marked unsuitable there; one of a higher priority (``levels``) goes
+    before any larger one."""
     fits = []
     for m in waiting:
         if m in unsuitable:
@@ -320,8 +355,8 @@ def pick_for_free_host(offer: Offer, waiting: list[str], need: dict[str, float |
         if n is None:
             n = need_from_size(offer.installed.get(m))
         if n is not None and n <= offer.capacity_gb:
-            fits.append((n, m))
-    return max(fits)[1] if fits else None
+            fits.append(((levels or {}).get(m, 0), n, m))
+    return max(fits)[2] if fits else None
 
 
 def need_from_size(size_gb: float | None) -> float | None:
@@ -534,8 +569,8 @@ class Dispatcher:
             v = verdicts.get(m)
             if v is not None and v.get("verdict") != "ok":
                 bad[m] = f"{v.get('verdict')}: {v.get('reason', '')}"[:200]
-            elif info.get("paused"):
-                pass  # ended for a pause of its host: not the model's fault
+            elif info.get("paused") or info.get("gave_way"):
+                pass  # ended for a pause of its host or for other models: not its fault
             elif v is None and how == "done":
                 bad[m] = "not available there (not installed, pull failed or no sandbox)"
             elif how != "done" or exit_code != 0:
@@ -561,12 +596,13 @@ class Dispatcher:
         self.log(f"{info['host']}: job {job} {how}"
                  + (f" (exit {exit_code})" if exit_code else ""))
         host = self.hosts.get(info["host"])
-        if info.get("paused") and host is not None:
+        if (info.get("paused") or info.get("gave_way")) and host is not None:
+            why = "for the pause" if info.get("paused") else "to make room"
             try:
                 H.unload_models(host, info["models"])
-                self.log(f"{host.name}: unloaded {', '.join(info['models'])} for the pause")
+                self.log(f"{host.name}: unloaded {', '.join(info['models'])} {why}")
             except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
-                self.log(f"{host.name}: unloading for the pause failed: {e}")
+                self.log(f"{host.name}: unloading {why} failed: {e}")
 
     def watch_jobs(self) -> None:
         for job, info in self.running():
@@ -681,7 +717,8 @@ class Dispatcher:
         done = done_runs(self.state)
         left = missing_examples(self.state, done)
         busy = {m for _, v in self.running() for m in v["models"]}
-        waiting = [m for m in left if m not in busy]
+        waiting = sorted((m for m in left if m not in busy),
+                         key=lambda m: -priority(self.state, m))
         if not waiting:
             return
         measured = measured_need(self.state)
@@ -695,7 +732,8 @@ class Dispatcher:
                 offer = self.offer(host)
                 if offer is None:
                     break
-                m = pick_for_free_host(offer, waiting, need, self.unsuitable(host.name))
+                m = pick_for_free_host(offer, waiting, need, self.unsuitable(host.name),
+                                       self.state.get("priority"))
                 if m is None:
                     break
                 try:
@@ -769,7 +807,7 @@ class Dispatcher:
         extras = []
         if getattr(self.policy, "speed_up", False):
             extras = sorted((m for m in waiting if m not in orphans and need.get(m) is not None),
-                            key=lambda m: -need[m])
+                            key=lambda m: (-priority(self.state, m), -need[m]))
         rented = sorted((h for h in self.hosts.values()
                          if not h.free and h.name in self.state["hosts"]),
                         key=lambda h: h.cost_per_hour)
@@ -914,9 +952,48 @@ class Dispatcher:
             self.log(f"{host.name}: {job} " + ("ended for the pause" if how == "now" else
                                                 "starts no new runs (pause)"))
 
+    def make_room(self) -> None:
+        """A model set to ``last`` while it runs on a free host: its job starts no new
+        runs (``--now``: ends at once) when a model of a higher priority waits that the
+        host could take. Jobs on rented hosts go on: ending one wastes its setup."""
+        asked = self.state.pop("give_way", None)
+        if not asked:
+            return
+        left = missing_examples(self.state, done_runs(self.state))
+        busy = {m for _, v in self.running() for m in v["models"]}
+        measured, sizes = measured_need(self.state), dict(self.state.get("sizes", {}))
+        for hs in self.state["hosts"].values():
+            sizes.update(hs.get("installed", {}))
+        failed = {}
+        for job, info in self.running():
+            host = self.hosts.get(info["host"])
+            if host is None or not host.free or info.get("gave_way") \
+                    or not all(m in asked for m in info["models"]):
+                continue
+            there = {host.name: self.hstate(host.name)}
+            level = max(priority(self.state, m) for m in info["models"])
+            if not any(m not in busy and priority(self.state, m) > level and
+                       free_host_could_run(m, there, need_gb(m, measured, sizes),
+                                           self.state["unsuitable"]) for m in left):
+                self.log(f"{host.name}: {job} goes on: no other model waits for this host")
+                continue
+            now = any(asked[m] == "now" for m in info["models"])
+            try:
+                (H.kill_job if now else H.stop_job)(host, job)
+            except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
+                self.log(f"{host.name}: stopping {job} failed, trying again: {e}")
+                failed.update({m: asked[m] for m in info["models"]})
+                continue
+            info["gave_way"], info["stopping"] = True, True
+            self.log(f"{host.name}: {job} " + ("ended" if now else "starts no new runs")
+                     + " to make room for other models")
+        if failed:
+            self.state["give_way"] = failed
+
     def tick(self) -> None:
         apply_requests(self.state, take_requests(), log=self.log)
         self.pause_jobs()
+        self.make_room()
         self.watch_jobs()
         if self.state.get("stopping"):
             self.stop_all()
@@ -1163,6 +1240,13 @@ def main(a) -> int:
             if not a.host:
                 raise H.HostError("name the host: grid clear --host H [--models M ...]")
             request({"clear": {"host": a.host, "models": a.models or []}}, log=print)
+        elif a.action == "priority":
+            if not a.models or not a.to:
+                raise H.HostError("name the models and the place: grid priority --models M "
+                                  "[M ...] --to first|normal|last")
+            models = find_models(load_state(), a.models)
+            request({"priority": {"models": models, "to": a.to, "now": a.now}}, log=print)
+            print(f"{', '.join(models)}: priority {a.to}")
         elif a.action in ("pause", "resume"):
             load_state()
             if not a.host:

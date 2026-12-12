@@ -126,15 +126,16 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 Run the benchmark on every configured host, each model once: free hosts first, rented ones for what nothing else runs.
 
 ```text
-omega grid [-h] [--models MODELS [MODELS ...]] [--host HOST] [--now] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--skip-cost-confirmation] [--watch [SECONDS]] [--all] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,clear,code,pause,resume,stop}
+omega grid [-h] [--models MODELS [MODELS ...]] [--to {first,normal,last}] [--host HOST] [--now] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--skip-cost-confirmation] [--watch [SECONDS]] [--all] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,clear,code,priority,pause,resume,stop}
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: hosts, running jobs and their progress, the queue and an estimate; add: add models to the running grid; clear: let a host or models on it be used again; code: move the grid to the committed HEAD (hosts get it with their next job); pause: no new jobs on a host (--host), its running job finishes its started runs (--now: ends at once); resume: use it again; stop: start no new runs, end rented hosts |
-| `--models` | init, add: models to benchmark |
+| `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: hosts, running jobs and their progress, the queue and an estimate; add: add models to the running grid; clear: let a host or models on it be used again; code: move the grid to the committed HEAD (hosts get it with their next job); priority: run models (--models) before or after the others (--to); pause: no new jobs on a host (--host), its running job finishes its started runs (--now: ends at once); resume: use it again; stop: start no new runs, end rented hosts |
+| `--models` | init, add: models to benchmark; priority: the models to move (a unique part of the name is enough) |
+| `--to` | priority: first: before all others; normal: the largest that fits goes first; last: after all others (a running job of the model on a free host finishes its started runs, then makes room) |
 | `--host` | clear: the host to clear (without --models: its "broken" mark; with --models: those models' unsuitable marks there); pause, resume: the host |
-| `--now` | pause: end the host's running job at once instead of letting its started runs finish |
+| `--now` | pause: end the host's running job at once instead of letting its started runs finish; priority --to last: the same for the models' running job |
 | `--size-gb` | add: download size of the added models, where the Ollama registry does not know it (hf.co/ tags) |
 | `--models-file` | init: file with one model per line (# comments) |
 | `--examples` | init: example directories (default: all except toy) |
