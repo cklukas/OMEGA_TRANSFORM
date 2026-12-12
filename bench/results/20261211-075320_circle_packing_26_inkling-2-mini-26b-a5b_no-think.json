@@ -1,0 +1,477 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-11T07:53:20",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.621673502265162,
+ "improvement": 1.7593919975355639,
+ "llm_calls": 46,
+ "mean_llm_seconds": 462.5,
+ "attempts": 46,
+ "ok": 25,
+ "statuses": {
+  "llm_error": 6,
+  "invalid": 5,
+  "ok": 25,
+  "edit_error": 7,
+  "duplicate": 3
+ },
+ "sweeps": 18,
+ "sweep_variants": 214,
+ "improvements": 11,
+ "minutes_to_best": 336.55,
+ "answers_to_best": 43,
+ "fix_retries": 5,
+ "best_idea": "Add an exact max-radius propagation pass (grow each circle to the largest radius allowed by its neighbors and walls, iterate) after the polish step \u2014 this is a different, deterministic feasibility-pre",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   97.62,
+   2.068728013636552,
+   6
+  ],
+  [
+   107.82,
+   2.114436617864315,
+   8
+  ],
+  [
+   107.82,
+   2.26755157097804,
+   8
+  ],
+  [
+   126.47,
+   2.2803237349557337,
+   10
+  ],
+  [
+   142.61,
+   2.45201768686045,
+   11
+  ],
+  [
+   197.72,
+   2.491348215511228,
+   17
+  ],
+  [
+   202.83,
+   2.520776323834562,
+   18
+  ],
+  [
+   206.31,
+   2.567055452970762,
+   19
+  ],
+  [
+   240.89,
+   2.6150081605865565,
+   27
+  ],
+  [
+   275.43,
+   2.6198278420089793,
+   32
+  ],
+  [
+   336.55,
+   2.621673502265162,
+   43
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 97.62,
+   "score": 2.068728013636552,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the fixed grid with a joint (center, radius) penalty-gradient optimizer (pure Python, restarts) that maximizes sum of radii under overlap/wall penalties, then compute exact feasible radii at the end."
+  },
+  {
+   "minutes": 211.7,
+   "score": 2.520776323834562,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the weak fixed-grid/simple-gradient optimizer with the proven multi-restart Adam joint (center, radius) penalty optimizer with annealed weights and a tighter feasible-radius pass, keeping the current structure."
+  },
+  {
+   "minutes": 211.7,
+   "score": 2.561617698248265,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned LR=0.03, ITERS=600, RESTARTS=8, W_PAIR=30 on top of: Replace the weak fixed-grid/simple-gradient optimizer with the proven multi-restart Adam joint (center, radius) penalty optimizer with annealed weights and a tighter feasible-radius pass, keeping the current structure."
+  },
+  {
+   "minutes": 310.68,
+   "score": 2.6182476833844257,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Adopt the proven polish-pass recipe (low-LR Adam re-optimization after the feasible-radius shrink, inside each restart) with the sweep-winning constants (LR=0.04, ITERS=700, RESTARTS=8, POLISH_ITERS=150) to close the gap toward 2.635."
+  },
+  {
+   "minutes": 336.55,
+   "score": 2.621673502265162,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add an exact max-radius propagation pass (grow each circle to the largest radius allowed by its neighbors and walls, iterate) after the polish step \u2014 this is a different, deterministic feasibility-preserving radius optimizer that should push sum-of-radii past the shrink-only heuristic."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,28 +7,199 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n+W_PAIR = 40.0\n+W_WALL = 90.0\n+LR = 0.04\n+ITERS = 700\n+RESTARTS = 8\n+POLISH_ITERS = 150\n+POLISH_LR = 0.02\n+GROW_PASSES = 40\n+\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n+    best_sum = -1.0\n+    best_centers = None\n+    best_radii = None\n+    for r_idx in range(RESTARTS):\n+        centers, radii = _initial_layout(n, r_idx)\n+        centers, radii = _optimize(centers, radii, ITERS, LR, W_PAIR, W_WALL)\n+        radii = _feasible_radii(centers, radii)\n+        centers, radii = _optimize(centers, radii, POLISH_ITERS, POLISH_LR, W_PAIR, W_WALL)\n+        radii = _feasible_radii(centers, radii)\n+        radii = _grow_radii(centers, radii, GROW_PASSES)\n+        s = float(sum(radii))\n+        if s > best_sum:\n+            best_sum = s\n+            best_centers = centers\n+            best_radii = radii\n+    return [(float(c[0]), float(c[1]), float(r)) for c, r in zip(best_centers, best_radii)]\n+\n+\n+def _initial_layout(n, restart):\n+    rng = random.Random(1234 + 97 * restart)\n+    cols = 6\n     rows = math.ceil(n / cols)\n     centers = []\n     for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n-\n-\n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+        row = k // cols\n+        col = k % cols\n+        x = (col + 0.5 + (0.5 if row % 2 == 1 else 0.0)) / (cols + 0.5)\n+        y = (row + 0.5) / rows\n+        x = min(0.95, max(0.05, x + rng.gauss(0.0, 0.02)))\n+        y = min(0.95, max(0.05, y + rng.gauss(0.0, 0.02)))\n+        centers.append((x, y))\n+    radii = [0.035 + 0.008 * (restart % 3) for _ in range(n)]\n+    return centers, radii\n+\n+\n+def _optimize(centers, radii, iters, lr, w_pair, w_wall):\n+    n = len(radii)\n+    mx = [0.0] * n\n+    my = [0.0] * n\n+    mr = [0.0] * n\n+    vx = [0.0] * n\n+    vy = [0.0] * n\n+    vr = [0.0] * n\n+    beta1, beta2, eps = 0.9, 0.999, 1e-8\n+    for it in range(1, iters + 1):\n+        gx = [0.0] * n\n+        gy = [0.0] * n\n+        gr = [0.0] * n\n+        for i in range(n):\n+            xi, yi = centers[i]\n+            ri = radii[i]\n+            for j in range(i + 1, n):\n+                xj, yj = centers[j]\n+                rj = radii[j]\n+                dx = xi - xj\n+                dy = yi - yj\n+                d2 = dx * dx + dy * dy\n+                d = math.sqrt(d2) if d2 > 0.0 else 1e-12\n+                viol = ri + rj - d\n+                if viol > 0.0:\n+                    p = 2.0 * w_pair * viol\n+                    gr[i] += p\n+                    gr[j] += p\n+                    inv = p / d\n+                    gx[i] += inv * (xj - xi)\n+                    gx[j] += inv * (xi - xj)\n+                    gy[i] += inv * (yj - yi)\n+                    gy[j] += inv * (yi - yj)\n+        for i in range(n):\n+            x, y = centers[i]\n+            r = radii[i]\n+            left = r - x\n+            right = r - (1.0 - x)\n+            bottom = r - y\n+            top = r - (1.0 - y)\n+            s = 0.0\n+            cnt = 0\n+            d_x = 0.0\n+            d_y = 0.0\n+            if left > 0.0:\n+                s += left\n+                cnt += 1\n+                d_x -= 1.0\n+            if right > 0.0:\n+                s += right\n+                cnt += 1\n+                d_x += 1.0\n+            if bottom > 0.0:\n+                s += bottom\n+                cnt += 1\n+                d_y -= 1.0\n+            if top > 0.0:\n+                s += top\n+                cnt += 1\n+                d_y += 1.0\n+            if s > 0.0:\n+                p = 2.0 * w_wall * s\n+                gr[i] += p * cnt\n+                gx[i] += p * d_x\n+                gy[i] += p * d_y\n+            gr[i] -= 1.0\n+        b1 = 1.0 - beta1 ** it\n+        b2 = 1.0 - beta2 ** it\n+        for i in range(n):\n+            mx[i] = beta1 * mx[i] + (1 - beta1) * gx[i]\n+            my[i] = beta1 * my[i] + (1 - beta1) * gy[i]\n+            mr[i] = beta1 * mr[i] + (1 - beta1) * gr[i]\n+            vx[i] = beta2 * vx[i] + (1 - beta2) * gx[i] * gx[i]\n+            vy[i] = beta2 * vy[i] + (1 - beta2) * gy[i] * gy[i]\n+            vr[i] = beta2 * vr[i] + (1 - beta2) * gr[i] * gr[i]\n+            mc = mx[i] / b1\n+            my_h = my[i] / b1\n+            vc = vx[i] / b2\n+            vy_h = vy[i] / b2\n+            mr_h = mr[i] / b1\n+            vr_h = vr[i] / b2\n+            cx, cy = centers[i]\n+            new_x = cx - lr * mc / (math.sqrt(vc) + eps)\n+            new_y = cy - lr * my_h / (math.sqrt(vy_h) + eps)\n+            new_x = min(0.985, max(0.015, new_x))\n+            new_y = min(0.985, max(0.015, new_y))\n+            new_r = radii[i] - lr * mr_h / (math.sqrt(vr_h) + eps)\n+            new_r = min(0.45, max(0.005, new_r))\n+            centers[i] = (new_x, new_y)\n+            radii[i] = new_r\n+    return centers, radii\n+\n+\n+def _grow_radii(centers, radii, passes):\n+    n = len(radii)\n+    radii = list(radii)\n+    for _ in range(passes):\n+        changed = False\n+        for i in range(n):\n+            x, y = centers[i]\n+            rmax = min(x, y, 1.0 - x, 1.0 - y)\n+            for j in range(n):\n+                if j == i:\n+                    continue\n+                dx = centers[j][0] - x\n+                dy = centers[j][1] - y\n+                d = math.hypot(dx, dy)\n+                lim = d - radii[j]\n+                if lim < rmax:\n+                    rmax = lim\n+            if rmax < 0.0:\n+                rmax = 0.0\n+            if rmax > radii[i] + 1e-15:\n+                radii[i] = rmax\n+                changed = True\n+        if not changed:\n+            break\n+    return radii\n+\n+\n+def _feasible_radii(centers, radii):\n+    n = len(radii)\n+    radii = [min(r, centers[i][0], centers[i][1], 1.0 - centers[i][0], 1.0 - centers[i][1]) for i, r in enumerate(radii)]\n+    radii = [max(r, 0.0) for r in radii]\n+    for _ in range(500):\n+        changed = False\n+        for a in range(n):\n+            ax, ay = centers[a]\n+            ra = radii[a]\n+            for b in range(a + 1, n):\n+                bx, by = centers[b]\n+                rb = radii[b]\n+                d = math.hypot(ax - bx, ay - by)\n+                s = ra + rb\n+                if s > d and s > 0.0:\n+                    scale = d / s\n+                    ra *= scale\n+                    rb *= scale\n+                    radii[a] = ra\n+                    radii[b] = rb\n+                    changed = True\n+        if not changed:\n+            break\n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.11714,
+    0.118525,
+    0.114202
+   ],
+   [
+    0.251777,
+    0.2478,
+    0.072451
+   ],
+   [
+    0.522646,
+    0.098417,
+    0.098417
+   ],
+   [
+    0.607594,
+    0.266568,
+    0.088425
+   ],
+   [
+    0.903878,
+    0.671762,
+    0.096122
+   ],
+   [
+    0.889344,
+    0.267153,
+    0.110656
+   ],
+   [
+    0.421485,
+    0.267157,
+    0.097586
+   ],
+   [
+    0.327573,
+    0.096058,
+    0.096058
+   ],
+   [
+    0.732924,
+    0.391422,
+    0.088482
+   ],
+   [
+    0.731883,
+    0.110506,
+    0.110506
+   ],
+   [
+    0.575541,
+    0.710096,
+    0.106876
+   ],
+   [
+    0.901458,
+    0.47617,
+    0.098542
+   ],
+   [
+    0.109703,
+    0.54487,
+    0.109447
+   ],
+   [
+    0.101111,
+    0.334325,
+    0.101111
+   ],
+   [
+    0.525079,
+    0.474453,
+    0.133407
+   ],
+   [
+    0.329668,
+    0.670252,
+    0.142204
+   ],
+   [
+    0.732463,
+    0.578148,
+    0.09736
+   ],
+   [
+    0.920201,
+    0.078819,
+    0.078819
+   ],
+   [
+    0.10116,
+    0.754815,
+    0.100672
+   ],
+   [
+    0.289777,
+    0.42402,
+    0.107238
+   ],
+   [
+    0.45494,
+    0.890172,
+    0.109449
+   ],
+   [
+    0.665689,
+    0.899136,
+    0.100864
+   ],
+   [
+    0.883418,
+    0.884324,
+    0.115676
+   ],
+   [
+    0.75191,
+    0.747642,
+    0.073247
+   ],
+   [
+    0.073129,
+    0.926232,
+    0.072979
+   ],
+   [
+    0.244784,
+    0.89866,
+    0.100877
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 5.1,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 325.3,
+ "p90_call_seconds": 918.0,
+ "prompt_tokens_per_s": 205.7,
+ "gen_tokens_per_s": 12.5,
+ "mean_prompt_tokens": 7505,
+ "mean_gen_tokens": 4093,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 175979,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-23 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+31 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,8 +12,12 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| qwen4:35b-a3b | 37.0 GB | 1 | **0.969** | ×1.56 | 111 | 75% | 93 | 212k | answer budget |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **0.965** | ×1.55 | 110 | 84% | 102 | 123k | answer budget |
 | gpt-oss:120b | 65.4 GB | 1 | **0.958** | ×1.54 | 113 | 68% | 102 | 62k | answer budget |
+| ingu627/exaone4.0:32b | 19.3 GB | 1 | **0.952** | ×1.53 | 119 | 61% | 103 | 138k | answer budget |
+| gemma4:12b-it-qat | 7.2 GB | 1 | **0.948** | ×1.52 | 116 | 78% | 116 | 493k | answer budget |
+| inkling-2-mini:26b-a5b | 19.0 GB | 1 | **0.94** | ×1.51 | 66 | 73% | 52 | 199k | time cap (not comparable) |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **0.939** | ×1.51 | 60 | 83% | 32 | 63k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **0.937** | ×1.50 | 112 | 71% | 103 | 336k | answer budget |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **0.935** | ×1.50 | 121 | 61% | 92 | 221k | answer budget |
@@ -23,6 +27,7 @@
 | gpt-oss:20b | 13.8 GB | 1 | **0.928** | ×1.49 | 92 | 74% | 61 | 94k | no progress |
 | devstral-small-2:24b | 15.2 GB | 1 | **0.911** | ×1.46 | 59 | 93% | 32 | 33k | no progress |
 | granite4.2:30b | 17.7 GB | 1 | **0.889** | ×1.43 | 108 | 86% | 107 | 267k | answer budget |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **0.887** | ×1.42 | 78 | 53% | 45 | 202k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **0.879** | ×1.41 | 44 | 75% | 20 | 83k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **0.878** | ×1.41 | 68 | 15% | 40 | 226k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | 1 | **0.868** | ×1.39 | 90 | 79% | 60 | 161k | no progress |
@@ -31,7 +36,10 @@
 | gemma4:31b | 20.4 GB | 1 | **0.835** | ×1.34 | 66 | 82% | 36 | 117k | no progress |
 | gemma4:e2b | 4.6 GB | 1 | **0.83** | ×1.33 | 73 | 70% | 39 | 52k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **0.824** | ×1.32 | 82 | 65% | 50 | 38k | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **0.818** | ×1.31 | 69 | 35% | 36 | 355k | no progress |
+| frob/sarvam:30b | 19.6 GB | 1 | **0.806** | ×1.29 | 85 | 21% | 80 | 1.7M | time cap (not comparable) |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **0.772** | ×1.24 | 60 | 88% | 60 | 49k | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **0.771** | ×1.24 | 68 | 88% | 49 | 130k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.76** | ×1.22 | 117 | 25% | 117 | 140k | no progress |
 | llama4:scout | 67.4 GB | 1 | **0.747** | ×1.20 | 37 | 24% | 10 | 17k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **0.623** | ×1.00 | 27 | 0% | - | 8k | no progress |
@@ -44,13 +52,12 @@ config:
 ---
 xychart-beta horizontal
     title "feature_engineering: best score (mean ± sd)"
-    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b", "granite4.2:30b", "qwen3.5:122b", "llm-jp-4.1-32b-a3b-thinking", "glm-4.7-flash", "devstral-2:123b"]
-    y-axis "score" 0 --> 1.062
-    bar [0.965, 0.958, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.911, 0.889, 0.879, 0.878, 0.868, 0.848]
-    error [, , , , , , , , , , , , , , 0.02687]
+    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gpt-oss:120b", "exaone4.0:32b", "gemma4:12b-it-qat", "inkling-2-mini:26b-a5b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b", "granite4.2:30b"]
+    y-axis "score" 0 --> 1.066
+    bar [0.969, 0.965, 0.958, 0.952, 0.948, 0.94, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.911, 0.889]
 ```
 
-The best 15 of 23 models; all are in the table above.
+The best 15 of 31 models; all are in the table above.
 
 ```mermaid
 ---
@@ -60,13 +67,12 @@ config:
 ---
 xychart-beta horizontal
     title "feature_engineering: valid answers (%)"
-    x-axis ["Qwen4-35B-A3B", "gpt-oss:120b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b", "granite4.2:30b", "qwen3.5:122b", "llm-jp-4.1-32b-a3b-thinking", "glm-4.7-flash", "devstral-2:123b"]
+    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gpt-oss:120b", "exaone4.0:32b", "gemma4:12b-it-qat", "inkling-2-mini:26b-a5b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b", "granite4.2:30b"]
     y-axis "% of answers" 0 --> 102.5
-    bar [83.64, 68.14, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 93.22, 86.11, 75, 14.71, 78.89, 82.12]
-    error [, , , , , , , , , , , , , , 3.342]
+    bar [74.77, 83.64, 68.14, 60.5, 78.45, 72.73, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 93.22, 86.11]
 ```
 
-The best 15 of 23 models; all are in the table above.
+The best 15 of 31 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -74,8 +80,12 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| qwen4:35b-a3b | 0.933 | 0.939 | 0.963 | 0.969 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.928 | 0.94 | 0.96 | 0.964 |
 | gpt-oss:120b | 0.803 | 0.851 | 0.87 | 0.881 |
+| ingu627/exaone4.0:32b | 0.882 | 0.944 | 0.946 | 0.951 |
+| gemma4:12b-it-qat | 0.887 | 0.93 | 0.931 | 0.94 |
+| inkling-2-mini:26b-a5b | 0.934 | 0.939 | 0.94 | 0.94 |
 | qwen3-coder-next:latest | 0.938 | 0.939 | 0.939 | 0.939 |
 | gemma4:26b-a4b-it-qat | 0.872 | 0.924 | 0.932 | 0.936 |
 | richardyoung/frognano-4b-2609:latest | 0.759 | 0.844 | 0.934 | 0.935 |
@@ -85,6 +95,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:20b | 0.873 | 0.881 | 0.928 | 0.928 |
 | devstral-small-2:24b | 0.892 | 0.911 | 0.911 | 0.911 |
 | granite4.2:30b | 0.843 | 0.852 | 0.886 | 0.886 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.77 | 0.887 | 0.887 | 0.887 |
 | qwen3.5:122b | 0.879 | 0.879 | 0.879 | 0.879 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.823 | 0.878 | 0.878 | 0.878 |
 | glm-4.7-flash:latest | 0.855 | 0.867 | 0.868 | 0.868 |
@@ -93,7 +104,10 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 0.83 | 0.835 | 0.835 | 0.835 |
 | gemma4:e2b | 0.809 | 0.83 | 0.83 | 0.83 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0.82 | 0.824 | 0.824 | 0.824 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.793 | 0.818 | 0.818 | 0.818 |
+| frob/sarvam:30b | 0.796 | 0.8 | 0.805 | 0.806 |
 | gemma4:e4b-it-qat | 0.769 | 0.769 | 0.772 | 0.772 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 0.767 | 0.771 | 0.771 | 0.771 |
 | llm-jp-4-8b-omega:q4_k_m | 0.721 | 0.722 | 0.723 | 0.759 |
 | llama4:scout | 0.747 | 0.747 | 0.747 | 0.747 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.623 | 0.623 | 0.623 | 0.623 |
@@ -104,8 +118,12 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok |
 |---|--:|--:|--:|--:|--:|
+| qwen4:35b-a3b | 8 | 5 | 13 | 2 | 83 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 10 | 1 | 92 |
 | gpt-oss:120b | 5 | 15 | 15 | 1 | 77 |
+| ingu627/exaone4.0:32b | 4 | 16 | 22 | 5 | 72 |
+| gemma4:12b-it-qat | 0 | 2 | 21 | 2 | 91 |
+| inkling-2-mini:26b-a5b | 7 | 3 | 7 | 1 | 48 |
 | qwen3-coder-next:latest | 2 | 0 | 8 | 0 | 50 |
 | gemma4:26b-a4b-it-qat | 2 | 16 | 13 | 1 | 80 |
 | richardyoung/frognano-4b-2609:latest | 3 | 13 | 25 | 6 | 74 |
@@ -115,6 +133,7 @@ Mean per completed run.
 | gpt-oss:20b | 7 | 6 | 11 | 0 | 68 |
 | devstral-small-2:24b | 0 | 0 | 4 | 0 | 55 |
 | granite4.2:30b | 7 | 0 | 8 | 0 | 93 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2 | 7 | 23 | 5 | 41 |
 | qwen3.5:122b | 1 | 2 | 7 | 1 | 33 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 43 | 13 | 2 | 10 |
 | glm-4.7-flash:latest | 6 | 9 | 3 | 1 | 71 |
@@ -123,15 +142,22 @@ Mean per completed run.
 | gemma4:31b | 4 | 1 | 7 | 0 | 54 |
 | gemma4:e2b | 4 | 12 | 6 | 0 | 51 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 4 | 5 | 20 | 0 | 53 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 15 | 8 | 22 | 24 |
+| frob/sarvam:30b | 3 | 60 | 2 | 2 | 18 |
 | gemma4:e4b-it-qat | 3 | 2 | 2 | 0 | 53 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 7 | 0 | 1 | 0 | 60 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 45 | 41 | 2 | 29 |
 | llama4:scout | 0 | 23 | 5 | 0 | 9 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0 | 8 | 17 | 2 | 0 |
 
 ## Best idea per model
 
+- **qwen4:35b-a3b**: tuned SHIFT_NEG_X4=-2, SHIFT_NEG_X5=-2, SHIFT_NEG_X1=0.5, SHIFT_NEG_X2=-1 on top of: Add per-feature negative thresholds for x4 and x5 individually, since the feedback shows …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned AND_X3=1.5, AND_RT=2.75 on top of: The three largest weights (f9 = step at x3=1, f19 = radial cut on x4²+x5², f26 = sign(x1·x2)) show the label is essentially the …
 - **gpt-oss:120b**: add a triple interaction term x1·x2·x6 and a sign indicator of x1·x2 to capture higher‑order relationships that the hidden rule may use, while staying within the feature limit.
+- **ingu627/exaone4.0:32b**: tuned ANGULAR_THRESH=0.6 on top of: Optimize the angular threshold for x1/x6 and x2/x6 interactions and introduce a sinusoidal feature for x1/x2 to capture periodic patterns …
+- **gemma4:12b-it-qat**: Replace the redundant raw x1 with a more expressive x1*x2 interaction and test different coefficients for x4/x5 interactions to capture the asymmetry more precisely.
+- **inkling-2-mini:26b-a5b**: tuned TANH_K=0.6, LX_K=0.5, X3_THRESH=1, X3_THRESH2=4 on top of: Add an x3^2 (skewed-input curvature) feature in place of one of the weaker pairwise products, and sweep the …
 - **qwen3-coder-next:latest**: Add a set of interaction binning features for (x1, x2) quadrant combinations (one-hot over 4 quadrants) plus an additional radial bin feature for log-radius to explicitly encode …
 - **gemma4:26b-a4b-it-qat**: Add thresholded features for the circular boundary (x4, x5), the angular component (atan2(x5, x4)), and more thresholds for the skewed x3 to better capture non-linearities.
 - **richardyoung/frognano-4b-2609:latest**: Fix the feature count to exactly 30 by adding 2 more x6-pairs to reach 12 products, keeping 12 signs, 3 squares, and 3 thresholds to match the proven 0.934 configuration from …
@@ -141,6 +167,7 @@ Mean per completed run.
 - **gpt-oss:20b**: tuned SIGN_THRESHOLD=0.5, LOG_THRESHOLD=0 on top of: Add higher‑order interactions: log(x3) with x1/x2, squares of x4/x5, and a radial norm of (x1,x2) to give the linear model …
 - **devstral-small-2:24b**: tuned X4_THRESH1=-1.5, X4_THRESH2=2, X4_THRESH3=2, X5_THRESH1=-1.5 on top of: Add a cross-feature interaction between the most informative logistic features for x3 and x5 to …
 - **granite4.2:30b**: Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.
+- **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: tuned PRODUCT_THRESHOLD=2.6, PRODUCT_S=1.482, PRODUCT2_THRESHOLD=1.515, PRODUCT2_S=0.5868 on top of: add logistic and step features for the product x₁·x₃, a logistic for x₂·x₃ …
 - **qwen3.5:122b**: tuned T1=-1, T2=0, T3=2.5 on top of: Add interaction features (products of step indicators) between the key variables identified by the largest weights (x1, x2, x6, and x3 log) to …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Add sign‑bit features for each raw input and their pairwise sign products (sign(xᵢ)*sign(xⱼ)), which let a linear model directly capture quadrant relationships that often encode …
 - **glm-4.7-flash:latest**: Introduce a high-order interaction term `x1 * x2 * x6` to capture synergistic effects where the product of the two standard-normal variables `x1` and `x2` only becomes significant …
@@ -149,7 +176,10 @@ Mean per completed run.
 - **gemma4:31b**: tuned SIG_T=0, SIG_S=0.005703, TRIG_SCALE=0.5 on top of: Expose and sweep the trigonometric scale and sigmoid parameters to optimize the capture of periodicities and step-like …
 - **gemma4:e2b**: Replace the fixed threshold of 0.5 for $x_3$ with a sweep over candidate thresholds to find the optimal separation boundary, as suggested by the leaderboard.
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned log_x3_min=-2.571, log_x3_max=-0.1054, bin_count=4 on top of: Replace fixed binning of x3 with adaptive log-space binning using a smaller number of bins (5) and optimized …
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Introduce a full squared distance feature (x1²+x4²+x5²+x6²) and replace the hard sign with a smooth sigmoid on x3, adding an extra quadratic difference term for uniform …
+- **frob/sarvam:30b**: Define the missing scaling constants for the product and interaction terms, and set X1_X2_SCALE to 2.0 to fix the NameError and enable the Box-Cox transformation.
 - **gemma4:e4b-it-qat**: Fix the NameError by replacing undefined variables `x1_sq`, `x2_sq`, and `x6_sq` with their computed values (`x1*x1`, `x2*x2`, `x6*x6`) to correctly implement the planned …
+- **qwen3.6:27b-coding-mtp-q4_K_M**: tuned RBF_CENTER_1=1, RBF_CENTER_2=1.5, RBF_CENTER_3=2.5, RBF_WIDTH=1 on top of: Replace the current mix of tanh thresholds and RBFs with a set of Gaussian Radial Basis Functions …
 - **llm-jp-4-8b-omega:q4_k_m**: add a polar‑encoded radius `r` together with its squared value `r2`, expose their product with raw x1 (a simple quadrant cue), tune the variance‑driven pruning epsilon from 1e‑9 …
 - **llama4:scout**: edit: THRESHOLD_X3 = 1.0 / SCALE_X3 = 0.1
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

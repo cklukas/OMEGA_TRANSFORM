@@ -1,0 +1,269 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T12:21:55",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 47.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.565996,
+ "best_score": 1395.36,
+ "improvement": 2465.317776097357,
+ "llm_calls": 118,
+ "mean_llm_seconds": 20.2,
+ "attempts": 118,
+ "ok": 64,
+ "statuses": {
+  "llm_error": 3,
+  "compile_error": 15,
+  "invalid": 9,
+  "edit_error": 19,
+  "ok": 64,
+  "duplicate": 7,
+  "timeout": 1
+ },
+ "sweeps": 41,
+ "sweep_variants": 377,
+ "improvements": 13,
+ "minutes_to_best": 44.26,
+ "answers_to_best": 99,
+ "fix_retries": 18,
+ "best_idea": "Increase KB unrolling from 4 to 8 to further amortize C load/store traffic and expose more ILP, while also trying KC=128 which aligns well with Apple's 128-byte cache lines.",
+ "progress": [
+  [
+   0.0,
+   0.565996,
+   0
+  ],
+  [
+   22.12,
+   491.723,
+   26
+  ],
+  [
+   22.36,
+   537.589,
+   28
+  ],
+  [
+   22.71,
+   703.187,
+   31
+  ],
+  [
+   22.82,
+   737.061,
+   32
+  ],
+  [
+   22.82,
+   759.073,
+   32
+  ],
+  [
+   22.94,
+   817.921,
+   33
+  ],
+  [
+   26.33,
+   834.828,
+   49
+  ],
+  [
+   40.0,
+   875.249,
+   73
+  ],
+  [
+   40.0,
+   893.364,
+   73
+  ],
+  [
+   40.73,
+   1143.87,
+   78
+  ],
+  [
+   41.78,
+   1277.04,
+   85
+  ],
+  [
+   43.35,
+   1282.95,
+   92
+  ],
+  [
+   44.26,
+   1395.36,
+   99
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.565996,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 22.82,
+   "score": 737.061,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the cache-hostile i-j-k reduction loop with an i-k-j accumulation loop (element-wise inner loop that the compiler can vectorize without fast-math), block it over small row groups (MR) so each B row is reused from L1, and parallelize over disjoint row blocks with std::thread (hardware concurrency, capped) \u2014 avoiding NEON intrinsics and `restrict` entirely, which caused all previous compile"
+  },
+  {
+   "minutes": 26.33,
+   "score": 834.828,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add K-blocking (KC=128) to reduce the working set of B rows in cache \u2014 for each KC\u00d7n panel of B, multiply into all owned rows of A. This reduces cache pressure dramatically since each B panel fits in L1 cache, enabling better data reuse across multiple A rows. Also keep MR=8 (proven best)."
+  },
+  {
+   "minutes": 42.48,
+   "score": 1270.43,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Combine KB=4 k-unrolling (the proven breakthrough for amortizing C load/store) with persistent worker pool (saves per-call thread creation overhead) to get the combined ~1144 GFLOPS score."
+  },
+  {
+   "minutes": 44.26,
+   "score": 1395.36,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Increase KB unrolling from 4 to 8 to further amortize C load/store traffic and expose more ILP, while also trying KC=128 which aligns well with Apple's 128-byte cache lines."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,112 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+#include <atomic>\n+\n+namespace {\n+\n+constexpr int KC_T = 128;\n+constexpr int MI_T = 8;\n+constexpr int KB_T = 8;\n+\n+void kernel(int i0, int i1, int n, const float* A, const float* B, float* C) {\n+    for (int i = i0; i < i1; ++i)\n+        std::fill(C + (size_t)i * n, C + (size_t)(i + 1) * n, 0.0f);\n+    for (int k0 = 0; k0 < n; k0 += KC_T) {\n+        const int k1 = k0 + KC_T < n ? k0 + KC_T : n;\n+        for (int ib = i0; ib < i1; ib += MI_T) {\n+            const int ie = ib + MI_T < i1 ? ib + MI_T : i1;\n+            int k = k0;\n+            for (; k + KB_T <= k1; k += KB_T) {\n+                const float* b0 = B + (size_t)k * n;\n+                const float* b1 = B + (size_t)(k + 1) * n;\n+                const float* b2 = B + (size_t)(k + 2) * n;\n+                const float* b3 = B + (size_t)(k + 3) * n;\n+                const float* b4 = B + (size_t)(k + 4) * n;\n+                const float* b5 = B + (size_t)(k + 5) * n;\n+                const float* b6 = B + (size_t)(k + 6) * n;\n+                const float* b7 = B + (size_t)(k + 7) * n;\n+                for (int i = ib; i < ie; ++i) {\n+                    const float a0 = A[(size_t)i * n + k];\n+                    const float a1 = A[(size_t)i * n + k + 1];\n+                    const float a2 = A[(size_t)i * n + k + 2];\n+                    const float a3 = A[(size_t)i * n + k + 3];\n+                    const float a4 = A[(size_t)i * n + k + 4];\n+                    const float a5 = A[(size_t)i * n + k + 5];\n+                    const float a6 = A[(size_t)i * n + k + 6];\n+                    const float a7 = A[(size_t)i * n + k + 7];\n+                    float* crow = C + (size_t)i * n;\n+#pragma clang loop vectorize(enable)\n+#pragma clang loop interleave(enable)\n+                    for (int j = 0; j < n; ++j)\n+                        crow[j] += a0 * b0[j] + a1 * b1[j] + a2 * b2[j] + a3 * b3[j]\n+                                 + a4 * b4[j] + a5 * b5[j] + a6 * b6[j] + a7 * b7[j];\n+                }\n+            }\n+            for (; k < k1; ++k) {\n+                const float* bk = B + (size_t)k * n;\n+                for (int i = ib; i < ie; ++i) {\n+                    const float a = A[(size_t)i * n + k];\n+                    float* ci = C + (size_t)i * n;\n+#pragma clang loop vectorize(enable)\n+                    for (int j = 0; j < n; ++j) ci[j] += a * bk[j];\n+                }\n+            }\n+        }\n+    }\n+}\n+\n+struct Pool {\n+    int T;\n+    int n;\n+    const float* A;\n+    const float* B;\n+    float* C;\n+    std::atomic<unsigned> gen{0};\n+    std::atomic<int> remaining{0};\n+    std::vector<std::thread> th;\n+\n+    Pool() {\n+        unsigned hw = std::thread::hardware_concurrency();\n+        T = hw > 0 ? (int)hw : 1;\n+        if (T > 16) T = 16;\n+        A = nullptr; B = nullptr; C = nullptr; n = 0;\n+        for (int t = 1; t < T; ++t)\n+            th.emplace_back([this, t] {\n+                unsigned last = 0;\n+                for (;;) {\n+                    unsigned g;\n+                    while ((g = gen.load(std::memory_order_acquire)) == last)\n+                        std::this_thread::yield();\n+                    last = g;\n+                    const int nn = n;\n+                    const float* Aa = A;\n+                    const float* Bb = B;\n+                    float* Cc = C;\n+                    const int i0 = (int)((long long)nn * t / T);\n+                    const int i1 = (int)((long long)nn * (t + 1) / T);\n+                    kernel(i0, i1, nn, Aa, Bb, Cc);\n+                    remaining.fetch_sub(1, std::memory_order_release);\n+                }\n+            });\n+    }\n+};\n+\n+}  // namespace\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    if (n <= 0) return;\n+    static Pool* pool = new Pool;\n+    const int T = pool->T;\n+    if (T <= 1 || n < 64) { kernel(0, n, n, A, B, C); return; }\n+    pool->A = A;\n+    pool->B = B;\n+    pool->C = C;\n+    pool->n = n;\n+    pool->remaining.store(T - 1, std::memory_order_relaxed);\n+    pool->gen.fetch_add(1, std::memory_order_release);\n+    kernel(0, (int)((long long)n / T), n, A, B, C);\n+    while (pool->remaining.load(std::memory_order_acquire) != 0)\n+        std::this_thread::yield();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 7.3,
+ "p90_call_seconds": 66.4,
+ "prompt_tokens_per_s": 9779.5,
+ "gen_tokens_per_s": 209.0,
+ "mean_prompt_tokens": 7006,
+ "mean_gen_tokens": 4066,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 467615,
+ "cost_usd": 0,
+ "think_calls": 25,
+ "think_improvements": 9,
+ "escalations": [
+  {
+   "minutes": 2.45,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.74,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 22.12,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.32,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 26.33,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 28.37,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 34.21,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 38.29,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 40.0,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 46.27,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

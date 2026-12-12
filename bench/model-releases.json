@@ -129,7 +129,8 @@
    "repo": "andreasmartin/apertus-v1.5-8b-text",
    "found_by": "source of the quantized copy",
    "released": "2026-08-16",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 8.05
   },
   "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M": {
    "repo": "LiquidAI/LFM3-1.7B",
@@ -156,7 +157,8 @@
    "repo": "tokyotech-llm/Qwen3-Swallow-30B-A3B-RL-v0.2",
    "found_by": "source of the quantized copy",
    "released": "2026-02-03",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 30.5
   },
   "ingu627/exaone4.0:32b": {
    "repo": "LGAI-EXAONE/EXAONE-4.0-32B",

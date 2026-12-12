@@ -1,0 +1,256 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-12T00:21:14",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 5.61058,
+ "best_score": 10.2715,
+ "improvement": 1.8307376420976085,
+ "llm_calls": 105,
+ "mean_llm_seconds": 204.4,
+ "attempts": 105,
+ "ok": 61,
+ "statuses": {
+  "ok": 61,
+  "invalid": 7,
+  "compile_error": 7,
+  "llm_error": 2,
+  "edit_error": 21,
+  "duplicate": 7
+ },
+ "sweeps": 28,
+ "sweep_variants": 316,
+ "improvements": 13,
+ "minutes_to_best": 315.36,
+ "answers_to_best": 84,
+ "fix_retries": 11,
+ "best_idea": "tuned NSUB=8, PFI=512, PFO=256 on top of: Switch to bin-major sub-histogram layout with NSUB=8 uint32_t counters, 8-wide unrolling, suffix-sum prefix computation, and prefetching input/output to maxim",
+ "progress": [
+  [
+   0.0,
+   5.61058,
+   0
+  ],
+  [
+   16.19,
+   5.90932,
+   10
+  ],
+  [
+   16.95,
+   6.29267,
+   11
+  ],
+  [
+   33.92,
+   6.39825,
+   25
+  ],
+  [
+   37.06,
+   6.46694,
+   28
+  ],
+  [
+   245.22,
+   6.70006,
+   58
+  ],
+  [
+   245.22,
+   7.28799,
+   58
+  ],
+  [
+   298.01,
+   7.40633,
+   78
+  ],
+  [
+   298.01,
+   9.34697,
+   78
+  ],
+  [
+   313.08,
+   9.60985,
+   81
+  ],
+  [
+   313.08,
+   9.72352,
+   81
+  ],
+  [
+   314.76,
+   10.0074,
+   83
+  ],
+  [
+   314.76,
+   10.0836,
+   83
+  ],
+  [
+   315.36,
+   10.2715,
+   84
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 5.61058,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 315.36,
+   "score": 10.0224,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Switch to bin-major sub-histogram layout with NSUB=8 uint32_t counters, 8-wide unrolling, suffix-sum prefix computation, and prefetching input/output to maximize throughput."
+  },
+  {
+   "minutes": 315.36,
+   "score": 10.2715,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned NSUB=8, PFI=512, PFO=256 on top of: Switch to bin-major sub-histogram layout with NSUB=8 uint32_t counters, 8-wide unrolling, suffix-sum prefix computation, and prefetching input/output to maximize throughput."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,70 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n-extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+namespace {\n+constexpr size_t NSUB = 8;\n+constexpr size_t SMASK = NSUB - 1;\n+constexpr size_t PFI = 512;\n+constexpr size_t PFO = 256;\n+}\n+\n+extern \"C\" void scan_and_histogram(const int64_t* __restrict in, int64_t* __restrict out, size_t n, uint64_t* __restrict hist) {\n+    uint32_t sub[256 * NSUB];\n+    memset(sub, 0, sizeof(sub));\n+    \n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+    \n+    for (; i + 8 <= n; i += 8) {\n+        if (PFI > 0) __builtin_prefetch(in + i + PFI, 0, 3);\n+        if (PFO > 0) __builtin_prefetch(out + i + PFO, 1, 0);\n+        \n+        int64_t v0 = in[i], v1 = in[i+1], v2 = in[i+2], v3 = in[i+3];\n+        int64_t v4 = in[i+4], v5 = in[i+5], v6 = in[i+6], v7 = in[i+7];\n+        \n+        sum += v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7;\n+        out[i]   = sum - (v1+v2+v3+v4+v5+v6+v7);\n+        out[i+1] = sum - (v2+v3+v4+v5+v6+v7);\n+        out[i+2] = sum - (v3+v4+v5+v6+v7);\n+        out[i+3] = sum - (v4+v5+v6+v7);\n+        out[i+4] = sum - (v5+v6+v7);\n+        out[i+5] = sum - (v6+v7);\n+        out[i+6] = sum - v7;\n+        out[i+7] = sum;\n+        \n+        sub[(((uint32_t)v0 & 255) * NSUB) + (0 & SMASK)]++;\n+        sub[(((uint32_t)v1 & 255) * NSUB) + (1 & SMASK)]++;\n+        sub[(((uint32_t)v2 & 255) * NSUB) + (2 & SMASK)]++;\n+        sub[(((uint32_t)v3 & 255) * NSUB) + (3 & SMASK)]++;\n+        sub[(((uint32_t)v4 & 255) * NSUB) + (4 & SMASK)]++;\n+        sub[(((uint32_t)v5 & 255) * NSUB) + (5 & SMASK)]++;\n+        sub[(((uint32_t)v6 & 255) * NSUB) + (6 & SMASK)]++;\n+        sub[(((uint32_t)v7 & 255) * NSUB) + (7 & SMASK)]++;\n+    }\n+    \n+    for (; i + 4 <= n; i += 4) {\n+        int64_t v0 = in[i], v1 = in[i+1], v2 = in[i+2], v3 = in[i+3];\n+        sum += v0 + v1 + v2 + v3;\n+        out[i]   = sum - (v1+v2+v3);\n+        out[i+1] = sum - (v2+v3);\n+        out[i+2] = sum - v3;\n+        out[i+3] = sum;\n+        sub[(((uint32_t)v0 & 255) * NSUB) + (0 & SMASK)]++;\n+        sub[(((uint32_t)v1 & 255) * NSUB) + (1 & SMASK)]++;\n+        sub[(((uint32_t)v2 & 255) * NSUB) + (2 & SMASK)]++;\n+        sub[(((uint32_t)v3 & 255) * NSUB) + (3 & SMASK)]++;\n+    }\n+    \n+    for (; i < n; i++) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        sub[(((uint32_t)in[i] & 255) * NSUB) + (i & SMASK)]++;\n+    }\n+    \n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t s = 0;\n+        for (size_t k = 0; k < NSUB; ++k) s += sub[b * NSUB + k];\n+        hist[b] = s;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 22.8,
+ "model_gpu_memory_gb": 22.8,
+ "context_length": 40960,
+ "load_seconds": 579.2,
+ "median_call_seconds": 54.5,
+ "p90_call_seconds": 774.6,
+ "prompt_tokens_per_s": 4028.4,
+ "gen_tokens_per_s": 29.7,
+ "mean_prompt_tokens": 8555,
+ "mean_gen_tokens": 5859,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 603461,
+ "cost_usd": 0,
+ "think_calls": 25,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 51.9,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 119.36,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 204.74,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 245.22,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 261.46,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 298.01,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 322.15,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 347.62,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

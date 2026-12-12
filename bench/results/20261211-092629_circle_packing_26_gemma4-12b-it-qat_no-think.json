@@ -1,0 +1,526 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-11T09:26:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 167.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.44492050529208,
+ "improvement": 1.6407739437824254,
+ "llm_calls": 87,
+ "mean_llm_seconds": 114.8,
+ "attempts": 87,
+ "ok": 70,
+ "statuses": {
+  "edit_error": 11,
+  "ok": 70,
+  "invalid": 3,
+  "duplicate": 2,
+  "llm_error": 1
+ },
+ "sweeps": 29,
+ "sweep_variants": 341,
+ "improvements": 8,
+ "minutes_to_best": 72.58,
+ "answers_to_best": 56,
+ "fix_retries": 2,
+ "best_idea": "Improve the circle packing by refining the hexagonal grid center selection, using a more compact staggered layout (shifting odd rows to the left), and implementing a more robust two-pass (Gauss-Seidel",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   1.05,
+   1.6040642515667702,
+   4
+  ],
+  [
+   22.04,
+   1.8880433970352657,
+   20
+  ],
+  [
+   22.04,
+   1.8955427638102977,
+   20
+  ],
+  [
+   32.59,
+   2.1887301263230197,
+   22
+  ],
+  [
+   33.51,
+   2.2087301263230197,
+   25
+  ],
+  [
+   35.7,
+   2.318253838625413,
+   30
+  ],
+  [
+   36.75,
+   2.338253838625413,
+   33
+  ],
+  [
+   72.58,
+   2.44492050529208,
+   56
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.05,
+   "score": 1.4901019817854253,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Improve the initial center distribution by using a stratified grid and a multi-pass shrinking algorithm to better maximize the sum of radii."
+  },
+  {
+   "minutes": 1.05,
+   "score": 1.6040642515667702,
+   "model": "gemma4:12b-it-qat",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned cols=5, rows=6 on top of: Improve the initial center distribution by using a stratified grid and a multi-pass shrinking algorithm to better maximize the sum of radii."
+  },
+  {
+   "minutes": 5.42,
+   "score": 1.5972833849696975,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Introduce a small jitter to the grid centers and more iterations of the shrinking algorithm to better explore the local configuration space."
+  },
+  {
+   "minutes": 5.42,
+   "score": 1.6040642515667702,
+   "model": "gemma4:12b-it-qat",
+   "mode": "sweep/best/diff/tune",
+   "status": "ok",
+   "idea": "tuned JITTER=0, ITERATIONS=5 on top of: Introduce a small jitter to the grid centers and more iterations of the shrinking algorithm to better explore the local configuration space."
+  },
+  {
+   "minutes": 35.47,
+   "score": 1.8447006554165615,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the fixed grid with a staggered hexagonal-like layout and use a coordinate descent optimization to maximize radii, which is more robust than simple shrinking."
+  },
+  {
+   "minutes": 35.47,
+   "score": 2.2087301263230197,
+   "model": "gemma4:12b-it-qat",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned cols=5, rows=6 on top of: Replace the fixed grid with a staggered hexagonal-like layout and use a coordinate descent optimization to maximize radii, which is more robust than simple shrinking."
+  },
+  {
+   "minutes": 36.75,
+   "score": 2.338253838625413,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "A slight global shift of the grid centers in the y-direction allows for better utilization of the boundary space, which often unblocks more growth for the radii."
+  },
+  {
+   "minutes": 72.58,
+   "score": 2.44492050529208,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Improve the circle packing by refining the hexagonal grid center selection, using a more compact staggered layout (shifting odd rows to the left), and implementing a more robust two-pass (Gauss-Seidel) coordinate descent to maximize radii."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,26 +9,77 @@\n # OMEGA-BLOCK-START\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n+    import math\n+    # Hexagonal-like grid parameters\n+    COLS = 5\n+    ROWS = 6\n+    Y_SHIFT = 0.02\n+    \n+    all_centers = []\n+    for r in range(ROWS):\n+        for c in range(COLS):\n+            # Standard hexagonal grid: x-coordinates are offset every other row\n+            x = (c + 0.5) / COLS\n+            y = (r + 0.5) / ROWS + Y_SHIFT\n+            if r % 2 == 1:\n+                x -= 0.5 / COLS\n+            # Ensure centers are slightly away from the boundary to allow radius growth\n+            all_centers.append((max(0.01, min(0.99, x)), max(0.01, min(0.99, y))))\n+    \n+    # Select the 26 most \"central\" centers by maximizing their distance to the nearest boundary\n+    all_centers.sort(key=lambda p: min(p[0], p[1], 1 - p[0], 1 - p[1]), reverse=True)\n+    centers = all_centers[:n]\n+    \n+    # Initial radii limited by the boundary\n+    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+    \n+    # Multi-pass coordinate descent with Gauss-Seidel (forward and backward passes)\n+    # This converges faster and more reliably than a single-pass update.\n+    for _ in range(500):\n+        changed = False\n+        # Forward pass\n+        for i in range(n):\n+            x, y = centers[i]\n+            max_r = min(x, y, 1 - x, 1 - y)\n+            for j in range(n):\n+                if i == j: continue\n+                d = math.dist(centers[i], centers[j])\n+                # Circle i must not overlap with circle j: r_i <= d_ij - r_j\n+                max_r = min(max_r, d - radii[j])\n+            \n+            if abs(radii[i] - max_r) > 1e-11:\n+                radii[i] = max(0.0, max_r)\n+                changed = True\n+        # Backward pass\n+        for i in range(n - 1, -1, -1):\n+            x, y = centers[i]\n+            max_r = min(x, y, 1 - x, 1 - y)\n+            for j in range(n):\n+                if i == j: continue\n+                d = math.dist(centers[i], centers[j])\n+                max_r = min(max_r, d - radii[j])\n+            \n+            if abs(radii[i] - max_r) > 1e-11:\n+                radii[i] = max(0.0, max_r)\n+                changed = True\n+                \n+        if not changed:\n+            break\n+            \n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n-\n def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n+    \"\"\"Keep for compatibility, though the main logic is now integrated.\"\"\"\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    for _ in range(50):\n+        for i in range(len(centers)):\n+            x, y = centers[i]\n+            max_r = min(x, y, 1 - x, 1 - y)\n+            for j in range(len(centers)):\n+                if i == j: continue\n+                d = math.dist(centers[i], centers[j])\n+                max_r = min(max_r, d - radii[j])\n+            radii[i] = max(0.0, max_r)\n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.5,
+    0.436667,
+    0.1
+   ],
+   [
+    0.4,
+    0.603333,
+    0.094365
+   ],
+   [
+    0.6,
+    0.603333,
+    0.094365
+   ],
+   [
+    0.7,
+    0.436667,
+    0.1
+   ],
+   [
+    0.3,
+    0.436667,
+    0.1
+   ],
+   [
+    0.4,
+    0.27,
+    0.094365
+   ],
+   [
+    0.6,
+    0.27,
+    0.094365
+   ],
+   [
+    0.3,
+    0.77,
+    0.1
+   ],
+   [
+    0.5,
+    0.77,
+    0.1
+   ],
+   [
+    0.7,
+    0.77,
+    0.1
+   ],
+   [
+    0.2,
+    0.27,
+    0.094365
+   ],
+   [
+    0.2,
+    0.603333,
+    0.094365
+   ],
+   [
+    0.8,
+    0.27,
+    0.094365
+   ],
+   [
+    0.8,
+    0.603333,
+    0.094365
+   ],
+   [
+    0.3,
+    0.103333,
+    0.1
+   ],
+   [
+    0.5,
+    0.103333,
+    0.1
+   ],
+   [
+    0.7,
+    0.103333,
+    0.1
+   ],
+   [
+    0.1,
+    0.103333,
+    0.1
+   ],
+   [
+    0.1,
+    0.436667,
+    0.1
+   ],
+   [
+    0.1,
+    0.77,
+    0.1
+   ],
+   [
+    0.9,
+    0.103333,
+    0.1
+   ],
+   [
+    0.9,
+    0.436667,
+    0.1
+   ],
+   [
+    0.9,
+    0.77,
+    0.1
+   ],
+   [
+    0.2,
+    0.936667,
+    0.063333
+   ],
+   [
+    0.4,
+    0.936667,
+    0.063333
+   ],
+   [
+    0.6,
+    0.936667,
+    0.063333
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 8.7,
+ "model_gpu_memory_gb": 8.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 27.2,
+ "p90_call_seconds": 352.5,
+ "prompt_tokens_per_s": 1515.1,
+ "gen_tokens_per_s": 41.1,
+ "mean_prompt_tokens": 5834,
+ "mean_gen_tokens": 4435,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 381410,
+ "cost_usd": 0,
+ "think_calls": 27,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 5.42,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 22.04,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 43.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 65.79,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 72.58,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 81.21,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 103.56,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 130.59,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

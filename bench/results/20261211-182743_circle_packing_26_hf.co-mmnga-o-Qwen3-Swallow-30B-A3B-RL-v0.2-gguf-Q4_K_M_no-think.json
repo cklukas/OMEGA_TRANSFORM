@@ -1,0 +1,475 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-11T18:27:43",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 68.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 1.9948540447042316,
+ "improvement": 1.3387365892326493,
+ "llm_calls": 65,
+ "mean_llm_seconds": 61.0,
+ "attempts": 65,
+ "ok": 24,
+ "statuses": {
+  "ok": 24,
+  "llm_error": 14,
+  "edit_error": 10,
+  "invalid": 16,
+  "duplicate": 1
+ },
+ "sweeps": 13,
+ "sweep_variants": 177,
+ "improvements": 2,
+ "minutes_to_best": 36.15,
+ "answers_to_best": 36,
+ "fix_retries": 11,
+ "best_idea": "Expose the hill\u2011climbing step size, the number of iterations, and the lattice column count as sweepable constants, letting the automated search tune these parameters for a denser initial hexagonal lat",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   27.1,
+   1.957874086234959,
+   26
+  ],
+  [
+   36.15,
+   1.9948540447042316,
+   36
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.51,
+   "score": 1.2984331071794362,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the regular rectangular grid with a hexagonal\u2011lattice arrangement of initial circle centres, which packs circles more tightly; expose the horizontal offset used for odd rows as a sweepable constant."
+  },
+  {
+   "minutes": 2.51,
+   "score": 1.30220394498197,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned HEX_OFFSET=0.5551 on top of: Replace the regular rectangular grid with a hexagonal\u2011lattice arrangement of initial circle centres, which packs circles more tightly; expose the horizontal offset used for odd rows as a sweepable constant."
+  },
+  {
+   "minutes": 10.35,
+   "score": 1.30220394498197,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "expose the grid\u2019s column count as a sweepable integer parameter so the optimizer can explore aspect\u2011ratio changes that may improve the packing."
+  },
+  {
+   "minutes": 10.35,
+   "score": 1.3984606671925603,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned COLS=5.834 on top of: expose the grid\u2019s column count as a sweepable integer parameter so the optimizer can explore aspect\u2011ratio changes that may improve the packing."
+  },
+  {
+   "minutes": 27.1,
+   "score": 1.957874086234959,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "restart/rewrite/bold",
+   "status": "ok",
+   "idea": "Start from a hexagonal grid of circle centres, then run a stochastic hill\u2011climbing search that repeatedly perturbs a single centre and keeps the move if it increases the total sum of feasible radii (computed as the largest possible radii for the fixed positions). This local optimisation of the layout lets the packing adapt to the square boundary and to relieve overlaps, typically raising the total"
+  },
+  {
+   "minutes": 36.15,
+   "score": 1.9948540447042316,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Expose the hill\u2011climbing step size, the number of iterations, and the lattice column count as sweepable constants, letting the automated search tune these parameters for a denser initial hexagonal lattice and a more effective local optimisation."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,20 +7,63 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+\n+# ---- sweepable numeric parameters ------------------------------------------------\n+STEP = 0.02                 # magnitude of a single centre move\n+MAX_ITER = 2000             # number of hill\u2011climbing iterations\n+COLS = 6                    # number of columns in the initial hexagonal lattice\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n+    # ---- initial hexagonal lattice of centres -----------------\n+    cols = COLS\n     rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    centres = []\n+    for r in range(rows):\n+        for c in range(cols):\n+            # half\u2011offset rows for hexagonal packing\n+            x = (c + 0.5 * (r % 2)) / cols\n+            y = (r + 0.5) / rows\n+            centres.append((x, y))\n+            if len(centres) == n:\n+                break\n+        if len(centres) == n:\n+            break\n \n+    # ---- hill\u2011climbing optimisation of the positions ----------\n+    step = STEP          # will be swept by the engine\n+    max_iter = MAX_ITER  # will be swept by the engine\n+\n+    def total_sum(positions):\n+        radii = max_radii(positions)\n+        return sum(radii)\n+\n+    best = list(centres)\n+    best_score = total_sum(best)\n+\n+    for _ in range(max_iter):\n+        i = random.randrange(n)\n+        ox, oy = best[i]\n+        nx = ox + random.uniform(-step, step)\n+        ny = oy + random.uniform(-step, step)\n+        # keep inside the square with a small margin\n+        nx = max(step, min(nx, 1.0 - step))\n+        ny = max(step, min(ny, 1.0 - step))\n+\n+        trial = list(best)\n+        trial[i] = (nx, ny)\n+        trial_score = total_sum(trial)\n+        if trial_score > best_score:\n+            best = trial\n+            best_score = trial_score\n+\n+    # ---- final radii after the optimised layout ----------------\n+    radii = max_radii(best)\n+    return [(x, y, r) for (x, y), r in zip(best, radii)]\n \n def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n+    \"\"\"Largest radii for fixed centres: limit by walls, then shrink overlapping pairs.\"\"\"\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n     for a in range(len(centers)):\n         for b in range(a + 1, len(centers)):\n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.048463,
+    0.152587,
+    0.039435
+   ],
+   [
+    0.137126,
+    0.071703,
+    0.065681
+   ],
+   [
+    0.309789,
+    0.102661,
+    0.028318
+   ],
+   [
+    0.486312,
+    0.07449,
+    0.042564
+   ],
+   [
+    0.646726,
+    0.080682,
+    0.061412
+   ],
+   [
+    0.857588,
+    0.1341,
+    0.095287
+   ],
+   [
+    0.075958,
+    0.273689,
+    0.052078
+   ],
+   [
+    0.225609,
+    0.288882,
+    0.056366
+   ],
+   [
+    0.371995,
+    0.196313,
+    0.079901
+   ],
+   [
+    0.560339,
+    0.235262,
+    0.068042
+   ],
+   [
+    0.735138,
+    0.373958,
+    0.071848
+   ],
+   [
+    0.926882,
+    0.289223,
+    0.073118
+   ],
+   [
+    0.054506,
+    0.589266,
+    0.039388
+   ],
+   [
+    0.102445,
+    0.440481,
+    0.101188
+   ],
+   [
+    0.436246,
+    0.73438,
+    0.027059
+   ],
+   [
+    0.399889,
+    0.476875,
+    0.111217
+   ],
+   [
+    0.639712,
+    0.576827,
+    0.129531
+   ],
+   [
+    0.880271,
+    0.496151,
+    0.117741
+   ],
+   [
+    0.076491,
+    0.730695,
+    0.073166
+   ],
+   [
+    0.26125,
+    0.686987,
+    0.108279
+   ],
+   [
+    0.381731,
+    0.889239,
+    0.098944
+   ],
+   [
+    0.547097,
+    0.778034,
+    0.091576
+   ],
+   [
+    0.795802,
+    0.835596,
+    0.163704
+   ],
+   [
+    0.941193,
+    0.661784,
+    0.058741
+   ],
+   [
+    0.031056,
+    0.868844,
+    0.031056
+   ],
+   [
+    0.172396,
+    0.885823,
+    0.109214
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 51.0,
+ "p90_call_seconds": 111.6,
+ "prompt_tokens_per_s": 8841.7,
+ "gen_tokens_per_s": 57.5,
+ "mean_prompt_tokens": 4241,
+ "mean_gen_tokens": 3312,
+ "stopped_calls": 14,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 168890,
+ "cost_usd": 0,
+ "think_calls": 29,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 10.35,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.01,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.63,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 27.1,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 49.27,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 54.61,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 62.15,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

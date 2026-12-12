@@ -1,0 +1,208 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-11T20:15:17",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 37.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 26.854385964912282,
+ "improvement": 2.3794313369630973,
+ "llm_calls": 55,
+ "mean_llm_seconds": 40.2,
+ "attempts": 55,
+ "ok": 11,
+ "statuses": {
+  "llm_error": 7,
+  "edit_error": 8,
+  "invalid": 25,
+  "ok": 11,
+  "duplicate": 4
+ },
+ "sweeps": 5,
+ "sweep_variants": 58,
+ "improvements": 3,
+ "minutes_to_best": 16.63,
+ "answers_to_best": 22,
+ "fix_retries": 16,
+ "best_idea": "Fix the TypeError by using the correct `compresslevel` argument for `bz2.compress` instead of the non\u2011existent `compress_level`.",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   6.97,
+   17.631990784874482,
+   9
+  ],
+  [
+   12.38,
+   21.45702822892498,
+   16
+  ],
+  [
+   16.63,
+   26.854385964912282,
+   22
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.44,
+   "score": null,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "invalid",
+   "idea": "expose the zlib compression level as a tunable constant so the engine can search for the best level, which should improve the ratio beyond the fixed level\u20111 choice."
+  },
+  {
+   "minutes": 6.97,
+   "score": 17.631990784874482,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the compression level constant (9) before it is used so the program runs without a NameError and still uses a tunable level."
+  },
+  {
+   "minutes": 13.27,
+   "score": null,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Replace the zlib compressor with bz2 (level 9), which yields a much higher compression ratio for log text while staying lossless and within the CPU limit."
+  },
+  {
+   "minutes": 16.63,
+   "score": 26.854385964912282,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the TypeError by using the correct `compresslevel` argument for `bz2.compress` instead of the non\u2011existent `compress_level`."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,7 +10,10 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import bz2\n+LEVEL = 9\n def compress(data: bytes) -> bytes:\n+\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n     decompress(compress(data)) must equal data exactly for EVERY input, including\n@@ -19,14 +22,15 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    The compression level is now a configurable constant so the optimizer can\n+    choose the optimal level.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    return bz2.compress(data, compresslevel=9)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    return bz2.decompress(blob)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 16530,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 32.4,
+ "p90_call_seconds": 86.8,
+ "prompt_tokens_per_s": 10978.4,
+ "gen_tokens_per_s": 58.3,
+ "mean_prompt_tokens": 3371,
+ "mean_gen_tokens": 2043,
+ "stopped_calls": 7,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 98042,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 25.81,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 29.95,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 34.38,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

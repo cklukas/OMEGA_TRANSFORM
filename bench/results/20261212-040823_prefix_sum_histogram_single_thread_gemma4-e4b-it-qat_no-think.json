@@ -1,0 +1,188 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "gemma4:e4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 6.1,
+ "model_params": "7.5B",
+ "started": "2026-12-12T04:08:23",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 28.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.89027,
+ "best_score": 13.2868,
+ "improvement": 2.716986996627998,
+ "llm_calls": 66,
+ "mean_llm_seconds": 25.0,
+ "attempts": 66,
+ "ok": 36,
+ "statuses": {
+  "invalid": 11,
+  "compile_error": 13,
+  "edit_error": 1,
+  "ok": 36,
+  "timeout": 1,
+  "duplicate": 4
+ },
+ "sweeps": 18,
+ "sweep_variants": 211,
+ "improvements": 5,
+ "minutes_to_best": 9.44,
+ "answers_to_best": 34,
+ "fix_retries": 14,
+ "best_idea": "tuned BLOCK_SIZE=16, NUM_LOCAL_HIST_ARRAYS=16 on top of: Implement a tiled processing approach using local histogram counters combined with NEON vectorization for prefix sum accumulation within each t",
+ "progress": [
+  [
+   0.0,
+   4.89027,
+   0
+  ],
+  [
+   2.58,
+   11.8256,
+   8
+  ],
+  [
+   3.48,
+   12.238,
+   12
+  ],
+  [
+   5.14,
+   13.0442,
+   17
+  ],
+  [
+   8.38,
+   13.1752,
+   30
+  ],
+  [
+   9.44,
+   13.2868,
+   34
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.89027,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 9.44,
+   "score": 13.1752,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Implement a tiled processing approach using local histogram counters combined with NEON vectorization for prefix sum accumulation within each tile to reduce memory contention and improve instruction throughput."
+  },
+  {
+   "minutes": 9.44,
+   "score": 13.2868,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=16, NUM_LOCAL_HIST_ARRAYS=16 on top of: Implement a tiled processing approach using local histogram counters combined with NEON vectorization for prefix sum accumulation within each tile to reduce memory contention and improve instruction throughput."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,16 +24,36 @@\n \n // OMEGA-BLOCK-START\n // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n+// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    constexpr size_t BLOCK_SIZE = 16;\n+    constexpr size_t NUM_LOCAL_HIST_ARRAYS = 16;\n+    uint32_t local_hist[NUM_LOCAL_HIST_ARRAYS][256] = {0};\n+\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n-    int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+\n+    for (size_t start_block = 0; start_block < n; start_block += BLOCK_SIZE) {\n+        size_t end_block = (start_block + BLOCK_SIZE < n) ? start_block + BLOCK_SIZE : n;\n+        size_t block_size = end_block - start_block;\n+\n+        int64_t current_sum = (start_block == 0) ? 0 : out[start_block - 1];\n+        \n+        for (size_t i = start_block; i < end_block; ++i) {\n+            int64_t val = in[i];\n+            current_sum += val;\n+            out[i] = current_sum;\n+            \n+            uint8_t bin = (uint8_t)(val & 255);\n+            local_hist[i % NUM_LOCAL_HIST_ARRAYS][bin]++;\n+        }\n+    }\n+\n+    for (size_t k = 0; k < NUM_LOCAL_HIST_ARRAYS; ++k) {\n+        for (int b = 0; b < 256; ++b) {\n+            hist[b] += local_hist[k][b];\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 1.0,
+ "model_gpu_memory_gb": 1.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 19.4,
+ "p90_call_seconds": 53.9,
+ "prompt_tokens_per_s": 1193.5,
+ "gen_tokens_per_s": 57.5,
+ "mean_prompt_tokens": 6972,
+ "mean_gen_tokens": 1098,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 72484,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 14.32,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.04,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 24.22,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

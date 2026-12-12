@@ -1,0 +1,307 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-12T02:54:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 129.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.14077,
+ "best_score": 21.5488,
+ "improvement": 2.3574381589297184,
+ "llm_calls": 105,
+ "mean_llm_seconds": 71.7,
+ "attempts": 105,
+ "ok": 66,
+ "statuses": {
+  "llm_error": 22,
+  "ok": 66,
+  "invalid": 2,
+  "duplicate": 2,
+  "edit_error": 10,
+  "compile_error": 3
+ },
+ "sweeps": 25,
+ "sweep_variants": 154,
+ "improvements": 9,
+ "minutes_to_best": 112.53,
+ "answers_to_best": 91,
+ "fix_retries": 5,
+ "best_idea": "replace the per\u2011element `(i+k) & (SUBS\u20111)` computation with a running slice index, so the histogram updates use only a simple increment rather than a costly modulo each iteration.",
+ "progress": [
+  [
+   0.0,
+   9.14077,
+   0
+  ],
+  [
+   6.26,
+   14.8601,
+   4
+  ],
+  [
+   7.26,
+   19.4308,
+   6
+  ],
+  [
+   7.26,
+   19.4969,
+   6
+  ],
+  [
+   24.79,
+   20.6221,
+   22
+  ],
+  [
+   26.56,
+   20.7869,
+   24
+  ],
+  [
+   58.35,
+   21.0851,
+   48
+  ],
+  [
+   64.96,
+   21.2733,
+   55
+  ],
+  [
+   83.62,
+   21.3192,
+   70
+  ],
+  [
+   112.53,
+   21.5488,
+   91
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.14077,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 6.26,
+   "score": 14.8601,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "edit: // Number of private histogram slices (must be a power of two) / constexpr int SUBS = 4; // will be swept: SUBS = [2,4,8]"
+  },
+  {
+   "minutes": 16.66,
+   "score": 15.4923,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "expose the number of private histogram slices ( `SUBS` ) as a configurable constant and sweep the power\u2011of\u2011two values [2, 4, 8] to let the engine pick the optimal slice count that balances histogram cache\u2011friendly writes and reduces write\u2011to\u2011load dependencies."
+  },
+  {
+   "minutes": 16.66,
+   "score": 16.3035,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned SUBS=8 on top of: expose the number of private histogram slices ( `SUBS` ) as a configurable constant and sweep the power\u2011of\u2011two values [2, 4, 8] to let the engine pick the optimal slice count that balances histogram cache\u2011friendly writes and reduces write\u2011to\u2011load dependencies."
+  },
+  {
+   "minutes": 26.56,
+   "score": 20.7869,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "add an 8\u2011element unroll to the main loop, processing 8 values per iteration so the loop overhead and store\u2011to\u2011load chains for the private histogram slices are reduced, which typically yields a noticeable speed\u2011up on Apple Silicon."
+  },
+  {
+   "minutes": 62.78,
+   "score": 20.8529,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "increase the unroll factor from 8 to 16 so each loop iteration processes more elements, lowering loop overhead and exposing more parallelism on Apple Silicon."
+  },
+  {
+   "minutes": 64.96,
+   "score": 20.6443,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "increase the number of private histogram slices from 8 to 16 (or sweep between 8 and 16) so that writes to hot low\u2011byte bins are spread across more slices, breaking the write\u2011to\u2011load dependency chain and gaining a modest score boost."
+  },
+  {
+   "minutes": 64.96,
+   "score": 21.2733,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned SUBS=16 on top of: increase the number of private histogram slices from 8 to 16 (or sweep between 8 and 16) so that writes to hot low\u2011byte bins are spread across more slices, breaking the write\u2011to\u2011load dependency chain and gaining a modest score boost."
+  },
+  {
+   "minutes": 83.62,
+   "score": 21.3192,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Sweep the unroll factor and number of private histogram slices to let the engine test larger UNROLL (32) and larger SUBS (32) and pick the variant that yields the highest CPU\u2011seconds\u2011to\u2011byte ratio, which can improve cache\u2011friendly histogram updates and reduce modulo overhead."
+  },
+  {
+   "minutes": 112.53,
+   "score": 21.5488,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "replace the per\u2011element `(i+k) & (SUBS\u20111)` computation with a running slice index, so the histogram updates use only a simple increment rather than a costly modulo each iteration."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,54 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    // Number of private histogram slices (must be a power of two; will be swept)\n+    constexpr int SUBS = 16;\n+    // Unroll factor (must be a power of two; will be swept)\n+    constexpr int UNROLL = 16;\n+\n+    // Zero final histogram\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+\n+    // Private sub\u2011histograms, each 256 uint32_t counters\n+    static uint32_t hist_private[SUBS][256];\n+    // Reset sub\u2011histograms efficiently\n+    std::memset(hist_private, 0, sizeof(hist_private));\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+\n+    // Main loop with unrolled batch of UNROLL elements\n+    while (i + UNROLL <= n) {\n+        int curSlice = static_cast<int>(i & (SUBS - 1));\n+        for (int k = 0; k < UNROLL; ++k) {\n+            sum += in[i + k];\n+            out[i + k] = sum;\n+\n+            uint8_t byte = static_cast<uint8_t>(in[i + k] & 255);\n+            ++hist_private[curSlice][byte];\n+            curSlice = (curSlice + 1) & (SUBS - 1);\n+        }\n+        i += UNROLL;\n+    }\n+\n+    // Tail loop for remaining elements\n+    while (i < n) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+\n+        uint8_t byte = static_cast<uint8_t>(in[i] & 255);\n+        int subIdx = static_cast<int>(i & (SUBS - 1));\n+        ++hist_private[subIdx][byte];\n+        ++i;\n+    }\n+\n+    // Combine private histograms into the final 256\u2011bin histogram\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t total = 0;\n+        for (int k = 0; k < SUBS; ++k)\n+            total += hist_private[k][b];\n+        hist[b] = total;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 59.3,
+ "p90_call_seconds": 137.5,
+ "prompt_tokens_per_s": 10459.5,
+ "gen_tokens_per_s": 56.3,
+ "mean_prompt_tokens": 8278,
+ "mean_gen_tokens": 3448,
+ "stopped_calls": 22,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 286216,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 22.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 24.79,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 43.41,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 50.21,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 56.43,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 58.35,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 81.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 83.61,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 103.56,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 111.04,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 112.53,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

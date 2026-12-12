@@ -1,0 +1,287 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "glm-4.7-flash:latest",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "29.9B",
+ "started": "2026-12-11T10:35:37",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 121.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 22.04391360727087,
+ "best_score": 101.27192285849468,
+ "improvement": 4.594099063475352,
+ "llm_calls": 141,
+ "mean_llm_seconds": 51.1,
+ "attempts": 141,
+ "ok": 41,
+ "statuses": {
+  "invalid": 29,
+  "compile_error": 41,
+  "edit_error": 20,
+  "ok": 41,
+  "duplicate": 6,
+  "llm_error": 3,
+  "timeout": 1
+ },
+ "sweeps": 22,
+ "sweep_variants": 232,
+ "improvements": 10,
+ "minutes_to_best": 118.12,
+ "answers_to_best": 132,
+ "fix_retries": 41,
+ "best_idea": "Replace the heap-allocated vector b(n) with a large static buffer to eliminate allocation overhead and enable direct-write on the last pass, then switch to the optimized 4-pass 8-bit LSD radix sort im",
+ "progress": [
+  [
+   0.0,
+   22.04391360727087,
+   0
+  ],
+  [
+   2.23,
+   92.80258519185949,
+   9
+  ],
+  [
+   3.12,
+   93.16447031037427,
+   13
+  ],
+  [
+   4.6,
+   94.2046702859043,
+   22
+  ],
+  [
+   13.02,
+   95.17104874530544,
+   38
+  ],
+  [
+   16.6,
+   96.87368812032904,
+   40
+  ],
+  [
+   47.13,
+   98.35981672029773,
+   66
+  ],
+  [
+   65.84,
+   99.78983046861684,
+   86
+  ],
+  [
+   109.83,
+   100.00679019321493,
+   115
+  ],
+  [
+   114.55,
+   100.32429413408417,
+   123
+  ],
+  [
+   118.12,
+   101.27192285849468,
+   132
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 22.04391360727087,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.12,
+   "score": 90.73283890579482,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the generic O(N log N) recursive merge sort with a specialized Counting Radix Sort (4 passes of 8-bit) which leverages NEON load/store throughput and eliminates recursion overhead, using ping-pong buffers."
+  },
+  {
+   "minutes": 3.12,
+   "score": 93.16447031037427,
+   "model": "glm-4.7-flash:latest",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned RADIX_BITS=8, NUM_RADIXES=4 on top of: Replace the generic O(N log N) recursive merge sort with a specialized Counting Radix Sort (4 passes of 8-bit) which leverages NEON load/store throughput and eliminates recursion overhead, using ping-pong buffers."
+  },
+  {
+   "minutes": 4.21,
+   "score": 92.86286437673503,
+   "model": "glm-4.7-flash:latest",
+   "mode": "best/rewrite/tune",
+   "status": "ok",
+   "idea": "Switch from fixed 4 passes of 8-bit to a dynamic count of passes based on the input range (0 to 2^32) to reduce overhead when the high bits of values are uniform, and enable the optimizer to remove redundant passes."
+  },
+  {
+   "minutes": 5.37,
+   "score": 91.30229048215251,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Combine the high throughput of 4-pass 8-bit radix sorting with the reduced overhead of the dynamic pass-count logic to create a fast, adaptive single-threaded sort that avoids unnecessary passes."
+  },
+  {
+   "minutes": 20.54,
+   "score": 95.60402166245163,
+   "model": "glm-4.7-flash:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the fixed-size local counting array with a static lookup table to eliminate stack allocation overhead per sort call."
+  },
+  {
+   "minutes": 118.12,
+   "score": 101.27192285849468,
+   "model": "glm-4.7-flash:latest",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the heap-allocated vector b(n) with a large static buffer to eliminate allocation overhead and enable direct-write on the last pass, then switch to the optimized 4-pass 8-bit LSD radix sort implementation."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,22 +19,64 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n-// 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+constexpr int RADIX_BITS = 8;\n+constexpr int NUM_RADIXES = 4;\n+constexpr size_t RADIX_TABLE_SIZE = 1 << RADIX_BITS;\n+constexpr size_t INSERTION_SORT_THRESHOLD = 48;\n+constexpr size_t MAX_SORT_SIZE = 2000000u;\n+\n+static inline uint8_t get_radix(uint32_t v, int pass) {\n+    return (uint8_t)(v >> (pass * RADIX_BITS));\n+}\n+\n+static void insertion_sort(uint32_t* a, size_t lo, size_t hi) {\n+    for (size_t i = lo + 1; i < hi; ++i) {\n+        uint32_t key = a[i];\n+        size_t j = i;\n+        while (j > lo && a[j - 1] > key) {\n+            a[j] = a[j - 1];\n+            --j;\n+        }\n+        a[j] = key;\n+    }\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    if (n < 2) return;\n+    if (n < INSERTION_SORT_THRESHOLD) {\n+        insertion_sort(a, 0, n);\n+        return;\n+    }\n+\n+    static uint32_t scratch[RADIX_TABLE_SIZE];\n+    static uint32_t b[MAX_SORT_SIZE];\n+    uint32_t* src = a;\n+    uint32_t* dst = b;\n+\n+    for (int pass = 0; pass < NUM_RADIXES; ++pass) {\n+        for (int r = 0; r < RADIX_TABLE_SIZE; ++r) scratch[r] = 0;\n+        \n+        for (size_t i = 0; i < n; ++i) {\n+            scratch[get_radix(src[i], pass)]++;\n+        }\n+        \n+        size_t total = 0;\n+        for (int r = 0; r < RADIX_TABLE_SIZE; ++r) {\n+            size_t c = scratch[r];\n+            scratch[r] = total;\n+            total += c;\n+        }\n+        \n+        for (size_t i = 0; i < n; ++i) {\n+            uint8_t r = get_radix(src[i], pass);\n+            dst[scratch[r]++] = src[i];\n+        }\n+        \n+        std::swap(src, dst);\n+    }\n+    \n+    if (src != a) {\n+        std::memcpy(a, src, n * sizeof(uint32_t));\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 21.2,
+ "model_gpu_memory_gb": 21.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 20.3,
+ "p90_call_seconds": 170.0,
+ "prompt_tokens_per_s": 3987.3,
+ "gen_tokens_per_s": 57.2,
+ "mean_prompt_tokens": 7157,
+ "mean_gen_tokens": 2834,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 391158,
+ "cost_usd": 0,
+ "think_calls": 29,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 8.8,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.02,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 22.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 27.88,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 47.13,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 56.79,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 65.84,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 74.61,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 87.31,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 105.88,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 109.83,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

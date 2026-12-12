@@ -251,6 +251,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
 | granite4.2:30b | 17.7 GB | 38.5970 | ×12.06 | 51 | 9 |
+| gemma4:31b | 20.4 GB | 38.5942 | ×12.06 | 50 | 18 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 38.5905 | ×12.05 | 31 | 8 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 38.5839 | ×12.05 | 67 | 11 |
 | gpt-oss:120b | 65.4 GB | 38.5728 | ×12.05 | 90 | 20 |
@@ -263,6 +264,8 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | devstral-small-2:24b | 15.2 GB | 37.7548 | ×11.79 | 35 | 6 |
 | llama4:scout | 67.4 GB | 37.4212 | ×11.69 | 42 | 4 |
 | flint-1.1:40b-a2b | 24.2 GB | 37.0975 | ×11.59 | 37 | 11 |
+| gemma4:e4b-it-qat | 6.1 GB | 36.9424 | ×11.54 | 45 | 7 |
+| glm-4.7-flash:latest | 19.0 GB | 36.9424 | ×11.54 | 50 | 8 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 33.1719 | ×10.36 | 11 | 4 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 31.0498 | ×9.70 | 8 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 23.7239 | ×7.41 | 35 | 3 |

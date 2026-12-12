@@ -1,0 +1,148 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "glm-4.7-flash:latest",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "29.9B",
+ "started": "2026-12-11T09:39:09",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 56.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 5.93839,
+ "best_score": 5.93839,
+ "improvement": 1.0,
+ "llm_calls": 34,
+ "mean_llm_seconds": 99.1,
+ "attempts": 34,
+ "ok": 0,
+ "statuses": {
+  "invalid": 7,
+  "compile_error": 24,
+  "llm_error": 1,
+  "edit_error": 2
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 0,
+ "minutes_to_best": null,
+ "answers_to_best": null,
+ "fix_retries": 14,
+ "best_idea": "initial program",
+ "progress": [
+  [
+   0.0,
+   5.93839,
+   0
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 5.93839,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  }
+ ],
+ "best_diff": "",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.2,
+ "model_gpu_memory_gb": 21.2,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 108.1,
+ "p90_call_seconds": 209.3,
+ "prompt_tokens_per_s": 6270.2,
+ "gen_tokens_per_s": 57.6,
+ "mean_prompt_tokens": 4333,
+ "mean_gen_tokens": 5810,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 191730,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 3.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 21.47,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 37.89,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

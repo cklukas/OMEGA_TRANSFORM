@@ -1,0 +1,488 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "ingu627/exaone4.0:32b",
+ "variant": "no-think",
+ "model_size_gb": 19.3,
+ "model_params": "32.0B",
+ "started": "2026-12-11T19:41:28",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 160.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 1.6939625404862257,
+ "improvement": 1.1368098030824285,
+ "llm_calls": 70,
+ "mean_llm_seconds": 137.1,
+ "attempts": 70,
+ "ok": 35,
+ "statuses": {
+  "invalid": 15,
+  "ok": 35,
+  "edit_error": 3,
+  "llm_error": 16,
+  "duplicate": 1
+ },
+ "sweeps": 15,
+ "sweep_variants": 195,
+ "improvements": 4,
+ "minutes_to_best": 144.47,
+ "answers_to_best": 67,
+ "fix_retries": 12,
+ "best_idea": "tuned HEX_OFFSET=0.68, PERTURBATION=0.002 on top of: Optimize hexagonal packing parameters and perturbation to increase radius sum by aligning with best-known configuration (HEX_OFFSET\u22480.7, PERTURBATI",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   3.81,
+   1.4946027850331587,
+   11
+  ],
+  [
+   7.47,
+   1.6010658703435403,
+   19
+  ],
+  [
+   48.48,
+   1.6925070391977384,
+   41
+  ],
+  [
+   144.47,
+   1.6939625404862257,
+   67
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 4.08,
+   "score": null,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "Use a hexagonal packing layout with larger circles in the interior and smaller ones near the edges to better utilize space and increase the sum of radii."
+  },
+  {
+   "minutes": 7.47,
+   "score": 1.6010658703435403,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the hexagonal packing layout by ensuring HEX_OFFSET is properly scaled and validated to prevent invalid circle placements."
+  },
+  {
+   "minutes": 8.84,
+   "score": 1.2974640864561025,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use a hybrid approach combining hexagonal packing with random perturbations to fill gaps more efficiently and increase the sum of radii."
+  },
+  {
+   "minutes": 8.84,
+   "score": 1.5241032613336607,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned perturbation=0.01 on top of: Use a hybrid approach combining hexagonal packing with random perturbations to fill gaps more efficiently and increase the sum of radii."
+  },
+  {
+   "minutes": 13.42,
+   "score": 1.5241032613336607,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "explore/rewrite/tune",
+   "status": "ok",
+   "idea": "Optimize the hexagonal packing by adjusting the radius and offset parameters, and introduce adaptive perturbations to fill gaps more efficiently."
+  },
+  {
+   "minutes": 144.47,
+   "score": 1.6910328101514949,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Optimize hexagonal packing parameters and perturbation to increase radius sum by aligning with best-known configuration (HEX_OFFSET\u22480.7, PERTURBATION\u22480.002) while sweeping nearby values."
+  },
+  {
+   "minutes": 144.47,
+   "score": 1.6939625404862257,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "sweep/restart/diff/refine",
+   "status": "ok",
+   "idea": "tuned HEX_OFFSET=0.68, PERTURBATION=0.002 on top of: Optimize hexagonal packing parameters and perturbation to increase radius sum by aligning with best-known configuration (HEX_OFFSET\u22480.7, PERTURBATION\u22480.002) while sweeping nearby values."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,12 +9,28 @@\n # OMEGA-BLOCK-START\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n+    HEX_RADIUS = 0.1\n+    HEX_OFFSET = 0.68\n+    PERTURBATION = 0.002\n+    COLS_ADJUST = 1.0\n+    centers = []\n+    cols = math.ceil(math.sqrt(n) * COLS_ADJUST)\n     rows = math.ceil(n / cols)\n-    centers = []\n     for k in range(n):\n         i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+        x = (i + 0.5) / cols\n+        y = (j + 0.5) / rows\n+        if k % 2 == 0:\n+            y += HEX_OFFSET / rows\n+        centers.append((x, y))\n+    \n+    # Apply random perturbations to centers\n+    for k in range(n):\n+        x, y = centers[k]\n+        x += PERTURBATION * (2 * (k % 3) - 1)\n+        y += PERTURBATION * (2 * (k // 3) - 1)\n+        centers[k] = (max(0.05, min(x, 0.95)), max(0.05, min(y, 0.95)))\n+    \n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.081333,
+    0.234,
+    0.038613
+   ],
+   [
+    0.252,
+    0.098,
+    0.058133
+   ],
+   [
+    0.422667,
+    0.234,
+    0.01556
+   ],
+   [
+    0.581333,
+    0.102,
+    0.05815
+   ],
+   [
+    0.752,
+    0.238,
+    0.05028
+   ],
+   [
+    0.922667,
+    0.102,
+    0.071676
+   ],
+   [
+    0.081333,
+    0.442,
+    0.045197
+   ],
+   [
+    0.252,
+    0.306,
+    0.069703
+   ],
+   [
+    0.422667,
+    0.442,
+    0.025047
+   ],
+   [
+    0.581333,
+    0.31,
+    0.070916
+   ],
+   [
+    0.752,
+    0.446,
+    0.05648
+   ],
+   [
+    0.922667,
+    0.31,
+    0.077333
+   ],
+   [
+    0.081333,
+    0.65,
+    0.045197
+   ],
+   [
+    0.252,
+    0.514,
+    0.076284
+   ],
+   [
+    0.422667,
+    0.65,
+    0.040257
+   ],
+   [
+    0.581333,
+    0.518,
+    0.075432
+   ],
+   [
+    0.752,
+    0.654,
+    0.085045
+   ],
+   [
+    0.922667,
+    0.518,
+    0.077286
+   ],
+   [
+    0.081333,
+    0.858,
+    0.056975
+   ],
+   [
+    0.252,
+    0.722,
+    0.093476
+   ],
+   [
+    0.422667,
+    0.858,
+    0.116996
+   ],
+   [
+    0.581333,
+    0.726,
+    0.086376
+   ],
+   [
+    0.752,
+    0.862,
+    0.122955
+   ],
+   [
+    0.922667,
+    0.726,
+    0.077333
+   ],
+   [
+    0.081333,
+    0.95,
+    0.035025
+   ],
+   [
+    0.252,
+    0.93,
+    0.068236
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.3,
+ "model_gpu_memory_gb": 21.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 39.0,
+ "p90_call_seconds": 445.7,
+ "prompt_tokens_per_s": 1498.0,
+ "gen_tokens_per_s": 20.7,
+ "mean_prompt_tokens": 3379,
+ "mean_gen_tokens": 1247,
+ "stopped_calls": 16,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 67334,
+ "cost_usd": 0,
+ "think_calls": 23,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 15.12,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 46.12,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 48.48,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 59.94,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 89.63,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 132.29,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

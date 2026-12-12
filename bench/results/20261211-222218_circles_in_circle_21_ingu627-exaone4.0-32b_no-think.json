@@ -1,0 +1,366 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "ingu627/exaone4.0:32b",
+ "variant": "no-think",
+ "model_size_gb": 19.3,
+ "model_params": "32.0B",
+ "started": "2026-12-11T22:22:18",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 131.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 3.738351690462336,
+ "improvement": 1.1722478437400594,
+ "llm_calls": 46,
+ "mean_llm_seconds": 170.8,
+ "attempts": 46,
+ "ok": 13,
+ "statuses": {
+  "invalid": 16,
+  "edit_error": 1,
+  "ok": 13,
+  "timeout": 1,
+  "duplicate": 1,
+  "llm_error": 14
+ },
+ "sweeps": 1,
+ "sweep_variants": 16,
+ "improvements": 2,
+ "minutes_to_best": 10.31,
+ "answers_to_best": 22,
+ "fix_retries": 11,
+ "best_idea": "Adjust the ring radii and counts to better fill the space near the container wall, increasing the sum of radii by optimizing the configuration.",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   6.77,
+   3.738347952114384,
+   13
+  ],
+  [
+   10.31,
+   3.738351690462336,
+   22
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 10.31,
+   "score": 3.738351690462336,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Adjust the ring radii and counts to better fill the space near the container wall, increasing the sum of radii by optimizing the configuration."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -13,7 +13,7 @@\n     apart and every circle inside the container.\n     \"\"\"\n     centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n+    for count, ring in ((6, 0.4), (n - 7, 0.8)):\n         centers += [(ring * math.cos(2 * math.pi * k / count),\n                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n     r = min(1.0 - math.hypot(x, y) for x, y in centers)\n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.178017
+   ],
+   [
+    0.4,
+    0.0,
+    0.178017
+   ],
+   [
+    0.2,
+    0.34641,
+    0.178017
+   ],
+   [
+    -0.2,
+    0.34641,
+    0.178017
+   ],
+   [
+    -0.4,
+    0.0,
+    0.178017
+   ],
+   [
+    -0.2,
+    -0.34641,
+    0.178017
+   ],
+   [
+    0.2,
+    -0.34641,
+    0.178017
+   ],
+   [
+    0.8,
+    0.0,
+    0.178017
+   ],
+   [
+    0.720775,
+    0.347107,
+    0.178017
+   ],
+   [
+    0.498792,
+    0.625465,
+    0.178017
+   ],
+   [
+    0.178017,
+    0.779942,
+    0.178017
+   ],
+   [
+    -0.178017,
+    0.779942,
+    0.178017
+   ],
+   [
+    -0.498792,
+    0.625465,
+    0.178017
+   ],
+   [
+    -0.720775,
+    0.347107,
+    0.178017
+   ],
+   [
+    -0.8,
+    0.0,
+    0.178017
+   ],
+   [
+    -0.720775,
+    -0.347107,
+    0.178017
+   ],
+   [
+    -0.498792,
+    -0.625465,
+    0.178017
+   ],
+   [
+    -0.178017,
+    -0.779942,
+    0.178017
+   ],
+   [
+    0.178017,
+    -0.779942,
+    0.178017
+   ],
+   [
+    0.498792,
+    -0.625465,
+    0.178017
+   ],
+   [
+    0.720775,
+    -0.347107,
+    0.178017
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.3,
+ "model_gpu_memory_gb": 21.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 37.5,
+ "p90_call_seconds": 465.3,
+ "prompt_tokens_per_s": 1476.4,
+ "gen_tokens_per_s": 20.2,
+ "mean_prompt_tokens": 2470,
+ "mean_gen_tokens": 982,
+ "stopped_calls": 14,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 31425,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 12.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 53.79,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 86.28,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

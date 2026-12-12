@@ -1,0 +1,623 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "gemma4:31b",
+ "variant": "no-think",
+ "model_size_gb": 20.4,
+ "model_params": "30.7B",
+ "started": "2026-12-11T07:53:03",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 21.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 38.594162044200324,
+ "improvement": 12.055563370410015,
+ "llm_calls": 55,
+ "mean_llm_seconds": 22.9,
+ "attempts": 55,
+ "ok": 46,
+ "statuses": {
+  "ok": 46,
+  "invalid": 4,
+  "edit_error": 1,
+  "llm_error": 2,
+  "duplicate": 2
+ },
+ "sweeps": 28,
+ "sweep_variants": 441,
+ "improvements": 18,
+ "minutes_to_best": 16.52,
+ "answers_to_best": 50,
+ "fix_retries": 3,
+ "best_idea": "edit: def normalize(p): / mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.18,
+   3.449615348275246,
+   1
+  ],
+  [
+   0.37,
+   4.61078417839294,
+   2
+  ],
+  [
+   0.61,
+   9.239836450586392,
+   3
+  ],
+  [
+   0.81,
+   10.087371992596342,
+   4
+  ],
+  [
+   1.85,
+   13.553288558889156,
+   8
+  ],
+  [
+   1.85,
+   21.40064138911065,
+   8
+  ],
+  [
+   2.25,
+   33.73310782365118,
+   11
+  ],
+  [
+   2.45,
+   35.98137258191631,
+   13
+  ],
+  [
+   2.8,
+   37.089239316774766,
+   15
+  ],
+  [
+   3.01,
+   37.130261690105385,
+   16
+  ],
+  [
+   3.09,
+   37.89537473967221,
+   17
+  ],
+  [
+   3.09,
+   38.143114689767515,
+   17
+  ],
+  [
+   3.53,
+   38.44732680009771,
+   19
+  ],
+  [
+   4.61,
+   38.45580174099969,
+   25
+  ],
+  [
+   5.09,
+   38.458569315464466,
+   28
+  ],
+  [
+   5.28,
+   38.56469419874267,
+   29
+  ],
+  [
+   6.98,
+   38.594094204263804,
+   34
+  ],
+  [
+   16.52,
+   38.594162044200324,
+   50
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.18,
+   "score": 3.449615348275246,
+   "model": "gemma4:31b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Implement a gradient descent on the Riesz s-energy (sum of $1/d^s$) starting from a Fibonacci spiral, increasing $s$ to approach the max-min distance problem."
+  },
+  {
+   "minutes": 0.61,
+   "score": 9.239836450586392,
+   "model": "gemma4:31b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of iterations for Riesz energy and add a polishing phase that pushes apart the closest pairs to maximize the minimum angle."
+  },
+  {
+   "minutes": 2.45,
+   "score": 11.684476134844756,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Increase the number of iterations and refine the polishing phase parameters to allow the points to reach a more optimal configuration, while exposing these to a sweep."
+  },
+  {
+   "minutes": 3.09,
+   "score": 37.89537473967221,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Update the polishing phase parameters POLISH_ITER and POLISH_STEP to the high-performing values found in the leaderboard to maximize the minimum distance."
+  },
+  {
+   "minutes": 3.09,
+   "score": 38.143114689767515,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned POLISH_ITER=1985, POLISH_STEP=0.5721 on top of: Update the polishing phase parameters POLISH_ITER and POLISH_STEP to the high-performing values found in the leaderboard to maximize the minimum distance."
+  },
+  {
+   "minutes": 5.28,
+   "score": 38.3164619336253,
+   "model": "gemma4:31b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Update the polishing phase parameters POLISH_ITER, POLISH_STEP, and DECAY to match the high-performing configuration from the leaderboard."
+  },
+  {
+   "minutes": 5.28,
+   "score": 38.56469419874267,
+   "model": "gemma4:31b",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned POLISH_ITER=1810, POLISH_STEP=0.8253, DECAY=0.9963 on top of: Update the polishing phase parameters POLISH_ITER, POLISH_STEP, and DECAY to match the high-performing configuration from the leaderboard."
+  },
+  {
+   "minutes": 6.88,
+   "score": 38.4018216991769,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Refine the polishing phase by introducing a margin to push all points near the minimum distance, rather than just the single closest pair, to better balance the configuration."
+  },
+  {
+   "minutes": 7.82,
+   "score": 37.53972784331004,
+   "model": "gemma4:31b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use a fixed-seed random rotation of the initial Fibonacci spiral to explore different basins of attraction, and refine the polishing phase parameters."
+  },
+  {
+   "minutes": 7.82,
+   "score": 38.58074147391477,
+   "model": "gemma4:31b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned POLISH_ITER=1900, POLISH_STEP=0.7377, DECAY=0.9957 on top of: Use a fixed-seed random rotation of the initial Fibonacci spiral to explore different basins of attraction, and refine the polishing phase parameters."
+  },
+  {
+   "minutes": 16.52,
+   "score": 38.594162044200324,
+   "model": "gemma4:31b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "edit: def normalize(p): / mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,21 +7,120 @@\n \n # OMEGA-BLOCK-START\n def construct(n=30):\n-    \"\"\"Return a list of n points (x, y, z) on the unit sphere.\n+    # Fixed seed for reproducibility\n+    random.seed(42)\n+    \n+    def normalize(p):\n+        mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)\n+        return [p[0]/mag, p[1]/mag, p[2]/mag]\n \n-    Vectors need not be normalized (the evaluator normalizes them), but none may be\n-    zero. The score is the minimum angle in degrees between any two points. This\n-    start draws uniformly random points with a fixed seed, so some pairs end up\n-    close together.\n-    \"\"\"\n-    rng = random.Random(1)\n-    points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n-    return points\n+    def get_min_dist_sq(pts):\n+        min_d2 = 1e10\n+        for i in range(len(pts)):\n+            pi = pts[i]\n+            for j in range(i + 1, len(pts)):\n+                pj = pts[j]\n+                d2 = (pi[0]-pj[0])**2 + (pi[1]-pj[1])**2 + (pi[2]-pj[2])**2\n+                if d2 < min_d2:\n+                    min_d2 = d2\n+        return min_d2\n+\n+    def rotate(p, axis, angle):\n+        cos_a, sin_a = math.cos(angle), math.sin(angle)\n+        ux, uy, uz = axis\n+        dot = ux*p[0] + uy*p[1] + uz*p[2]\n+        cross_x = uy*p[2] - uz*p[1]\n+        cross_y = uz*p[0] - ux*p[2]\n+        cross_z = ux*p[1] - uy*p[0]\n+        return [\n+            p[0]*cos_a + cross_x*sin_a + ux*dot*(1-cos_a),\n+            p[1]*cos_a + cross_y*sin_a + uy*dot*(1-cos_a),\n+            p[2]*cos_a + cross_z*sin_a + uz*dot*(1-cos_a)\n+        ]\n+\n+    best_points = None\n+    best_min_d2 = -1.0\n+    \n+    # Multi-start to explore different basins of attraction\n+    NUM_STARTS = 5\n+    for start_idx in range(NUM_STARTS):\n+        # Fibonacci spiral initialization\n+        points = []\n+        phi_gold = math.pi * (3.0 - math.sqrt(5.0))\n+        for i in range(n):\n+            y = 1.0 - (i / float(n - 1)) * 2.0 if n > 1 else 0\n+            radius = math.sqrt(max(0, 1.0 - y * y))\n+            theta = phi_gold * i\n+            points.append([radius * math.cos(theta), radius * math.sin(theta), y])\n+\n+        # Apply a random rotation\n+        rot_axis = [random.random(), random.random(), random.random()]\n+        axis_mag = math.sqrt(sum(x*x for x in rot_axis))\n+        rot_axis = [x/axis_mag for x in rot_axis]\n+        rot_angle = random.random() * 2 * math.pi\n+        for i in range(n):\n+            points[i] = rotate(points[i], rot_axis, rot_angle)\n+\n+        # Riesz energy minimization: sum(1/dist^s)\n+        # Using a progression of s-values to move from global to local structure\n+        S_VALS = [2.0, 8.0, 32.0]\n+        LR = 0.01\n+        for s in S_VALS:\n+            for _ in range(400):\n+                grads = [[0.0, 0.0, 0.0] for _ in range(n)]\n+                for i in range(n):\n+                    pi = points[i]\n+                    for j in range(i + 1, n):\n+                        pj = points[j]\n+                        dx, dy, dz = pi[0]-pj[0], pi[1]-pj[1], pi[2]-pj[2]\n+                        d2 = dx*dx + dy*dy + dz*dz\n+                        if d2 < 1e-9: d2 = 1e-9\n+                        f = s * (d2**(-(s + 2.0) / 2.0))\n+                        grads[i][0] += f * dx; grads[i][1] += f * dy; grads[i][2] += f * dz\n+                        grads[j][0] -= f * dx; grads[j][1] -= f * dy; grads[j][2] -= f * dz\n+                for i in range(n):\n+                    p = points[i]\n+                    g = grads[i]\n+                    dot = g[0]*p[0] + g[1]*p[1] + g[2]*p[2]\n+                    p[0] += LR * (g[0] - dot * p[0])\n+                    p[1] += LR * (g[1] - dot * p[1])\n+                    p[2] += LR * (g[2] - dot * p[2])\n+                    points[i] = normalize(p)\n+\n+        # Final Polish: Push apart only the single closest pair iteratively\n+        POLISH_ITER = 2071\n+        POLISH_STEP = 0.9564\n+        DECAY = 0.9949\n+        step = POLISH_STEP\n+        for _ in range(POLISH_ITER):\n+            min_d2 = 1e10\n+            pair = (0, 1)\n+            for i in range(n):\n+                pi = points[i]\n+                for j in range(i + 1, n):\n+                    pj = points[j]\n+                    d2 = (pi[0]-pj[0])**2 + (pi[1]-pj[1])**2 + (pi[2]-pj[2])**2\n+                    if d2 < min_d2:\n+                        min_d2 = d2\n+                        pair = (i, j)\n+            \n+            i, j = pair\n+            dx, dy, dz = points[i][0]-points[j][0], points[i][1]-points[j][1], points[i][2]-points[j][2]\n+            for idx, sign in [(i, 1), (j, -1)]:\n+                p = points[idx]\n+                p[0] += sign * step * dx\n+                p[1] += sign * step * dy\n+                p[2] += sign * step * dz\n+                points[idx] = normalize(p)\n+            step *= DECAY\n+        \n+        # Evaluate this start\n+        current_min_d2 = get_min_dist_sq(points)\n+        if current_min_d2 > best_min_d2:\n+            best_min_d2 = current_min_d2\n+            best_points = [p[:] for p in points]\n+\n+    return [tuple(p) for p in best_points]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    -0.7405258693096282,
+    -0.10360589783677927,
+    -0.6639934147389223
+   ],
+   [
+    -0.39047621719618913,
+    -0.8919086705194128,
+    0.22809482075761386
+   ],
+   [
+    -0.8114597009457665,
+    -0.4160870986292364,
+    0.4103713928812672
+   ],
+   [
+    0.7549223870439152,
+    0.631362053757633,
+    0.17740954488093633
+   ],
+   [
+    0.07031053883917629,
+    0.5590276811103253,
+    -0.8261625021026779
+   ],
+   [
+    0.15002070082079152,
+    0.5475397570400589,
+    0.8232217221294345
+   ],
+   [
+    -0.9978923682626196,
+    0.0038744998185374496,
+    -0.06477506938920759
+   ],
+   [
+    0.21998049747233722,
+    -0.8503466290453887,
+    0.47803680946446714
+   ],
+   [
+    0.4007373127856679,
+    0.8528057796870155,
+    -0.33486102829941755
+   ],
+   [
+    0.18105742126650923,
+    0.9421464069230155,
+    0.28209636319239134
+   ],
+   [
+    0.8329272252460999,
+    0.36006720613411175,
+    -0.42021880551756374
+   ],
+   [
+    -0.2836685682140081,
+    -0.5514878050769274,
+    0.7844701041205125
+   ],
+   [
+    0.9924078537505959,
+    0.017072400734950734,
+    0.12179977400340801
+   ],
+   [
+    -0.8165574681088049,
+    0.23435545067959215,
+    0.5275522950499822
+   ],
+   [
+    -0.5646282517998534,
+    0.5326255484079642,
+    -0.6304799461145112
+   ],
+   [
+    -0.7805149324541231,
+    0.6251221024655826,
+    -0.004335576679671351
+   ],
+   [
+    0.625898902292762,
+    -0.7788728480803457,
+    -0.04009551885094487
+   ],
+   [
+    0.7301523546489764,
+    -0.43318175426355754,
+    0.5284232269438034
+   ],
+   [
+    0.332081239618374,
+    -0.5924856885227299,
+    -0.7339501067438242
+   ],
+   [
+    0.8466237537498246,
+    -0.3004786973799783,
+    -0.43925023848301786
+   ],
+   [
+    0.03476643268614273,
+    -0.9613580925290178,
+    -0.2730968932215236
+   ],
+   [
+    0.48099811970020423,
+    0.035621409995341795,
+    -0.8759976735099312
+   ],
+   [
+    -0.32807866483653897,
+    -0.6179867722081337,
+    -0.7144625525909992
+   ],
+   [
+    0.2625855383054822,
+    -0.21388118148861743,
+    0.9409057738572196
+   ],
+   [
+    -0.16678741382142137,
+    -0.03705507916417957,
+    -0.9852963410562826
+   ],
+   [
+    -0.7709162347696089,
+    -0.596133365495634,
+    -0.22430597297329857
+   ],
+   [
+    0.7001625394805537,
+    0.2088876137926424,
+    0.6827432776030519
+   ],
+   [
+    -0.40333743431374397,
+    0.7502118492230638,
+    0.5239285212378856
+   ],
+   [
+    -0.3203511313575221,
+    0.09760528603519027,
+    0.9422570566336685
+   ],
+   [
+    -0.2444526466240475,
+    0.9435131678004509,
+    -0.2236644937080019
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 2.1,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.3,
+ "p90_call_seconds": 66.0,
+ "prompt_tokens_per_s": 2549.3,
+ "gen_tokens_per_s": 98.4,
+ "mean_prompt_tokens": 6977,
+ "mean_gen_tokens": 1960,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 103860,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 5.09,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.28,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 8.47,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 11.65,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 16.52,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

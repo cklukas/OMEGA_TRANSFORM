@@ -1,0 +1,312 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-11T15:35:16",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 181.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 28.70186214923057,
+ "improvement": 2.5431268589163327,
+ "llm_calls": 127,
+ "mean_llm_seconds": 85.2,
+ "attempts": 127,
+ "ok": 52,
+ "statuses": {
+  "invalid": 38,
+  "edit_error": 17,
+  "duplicate": 4,
+  "ok": 52,
+  "llm_error": 16
+ },
+ "sweeps": 7,
+ "sweep_variants": 61,
+ "improvements": 10,
+ "minutes_to_best": 173.17,
+ "answers_to_best": 114,
+ "fix_retries": 27,
+ "best_idea": "Improve dictionary construction by only including strings that appear frequently enough to justify the overhead of a 3-byte token, and use a 3-byte token to reduce collision risks.",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   2.06,
+   21.45702822892498,
+   12
+  ],
+  [
+   34.77,
+   26.854385964912282,
+   35
+  ],
+  [
+   63.22,
+   27.85186347094993,
+   56
+  ],
+  [
+   106.35,
+   28.51930613556055,
+   79
+  ],
+  [
+   113.34,
+   28.567024905077545,
+   84
+  ],
+  [
+   119.37,
+   28.594627673280083,
+   97
+  ],
+  [
+   158.06,
+   28.598312073186445,
+   109
+  ],
+  [
+   169.96,
+   28.62782148845608,
+   111
+  ],
+  [
+   172.61,
+   28.629667849080942,
+   112
+  ],
+  [
+   173.17,
+   28.70186214923057,
+   114
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.25,
+   "score": 21.45702822892498,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace zlib with lzma using a high preset to achieve a much better compression ratio for text-heavy logs while maintaining robustness for arbitrary bytes."
+  },
+  {
+   "minutes": 42.75,
+   "score": 26.854385964912282,
+   "model": "gemma4:12b-it-qat",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Switch to `bz2` as the primary compressor because it is known to outperform `lzma` for this specific log size and format, while keeping `lzma` as a robust fallback."
+  },
+  {
+   "minutes": 63.22,
+   "score": 27.85186347094993,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement a dictionary-based encoding for the most common User-Agents to reduce redundancy, as they are long and frequently repeated, then use `bz2` for the final compression."
+  },
+  {
+   "minutes": 111.66,
+   "score": null,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Add IP addresses and Referers to the dictionary encoding to significantly reduce redundancy since they are also highly repetitive in access logs."
+  },
+  {
+   "minutes": 114.8,
+   "score": 28.54314557613169,
+   "model": "gemma4:12b-it-qat",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the round-trip bug by using a unique token format that avoids collisions with actual log content and ensures that the dictionary replacement doesn't corrupt existing tokens."
+  },
+  {
+   "minutes": 120.11,
+   "score": 28.57989956219418,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a more robust and efficient dictionary encoding method by only replacing long, repeated strings and using a multi-byte token to reduce collisions and improve the compression ratio."
+  },
+  {
+   "minutes": 173.17,
+   "score": 28.70186214923057,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Improve dictionary construction by only including strings that appear frequently enough to justify the overhead of a 3-byte token, and use a 3-byte token to reduce collision risks."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,10 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import bz2\n+import lzma\n+import re\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,14 +23,113 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Current method: Dictionary encoding for User-Agents + bz2.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        return b\"\"\n+    \n+    is_log = b\"HTTP/1.1\" in data or b\"GET \" in data or b\"POST \" in data\n+    if is_log:\n+        try:\n+            # Dictionary encoding for IPs, Referers, and User-Agents\n+            entries = []\n+            entry_map = {}\n+            lines = data.splitlines()\n+            for line in lines:\n+                # Capture IP\n+                parts = line.split(b' ', 1)\n+                if parts:\n+                    ip = parts[0]\n+                    if ip not in entry_map:\n+                        entry_map[ip] = len(entries)\n+                        entries.append(ip)\n+                # Capture Quoted Strings (Referer and User-Agent)\n+                quotes = re.findall(b'\"([^\"]*)\"', line)\n+                if len(quotes) >= 2:\n+                    for q in quotes[-2:]:\n+                        if q not in entry_map:\n+                            entry_map[q] = len(entries)\n+                            entries.append(q)\n+                elif len(quotes) == 1:\n+                    q = quotes[0]\n+                    if q not in entry_map:\n+                        entry_map[q] = len(entries)\n+                        entries.append(q)\n+            \n+            # Only replace strings that appear frequently enough to justify the overhead\n+            # and are long enough to provide significant savings.\n+            counts = {}\n+            for line in lines:\n+                parts = line.split(b' ', 1)\n+                if parts:\n+                    ip = parts[0]\n+                    counts[ip] = counts.get(ip, 0) + 1\n+                quotes = re.findall(b'\"([^\"]*)\"', line)\n+                if len(quotes) >= 2:\n+                    for q in quotes[-2:]:\n+                        counts[q] = counts.get(q, 0) + 1\n+                elif len(quotes) == 1:\n+                    q = quotes[0]\n+                    counts[q] = counts.get(q, 0) + 1\n+\n+            # Filter entries: must appear at least twice and be > 5 bytes\n+            valid_entries = [s for s, c in counts.items() if c >= 2 and len(s) > 5]\n+            # Sort by length descending to ensure longest strings are replaced first\n+            valid_entries.sort(key=len, reverse=True)\n+            \n+            entries = []\n+            entry_map = {}\n+            for s in valid_entries:\n+                if s not in entry_map:\n+                    entry_map[s] = len(entries)\n+                    entries.append(s)\n+            \n+            new_data = data\n+            for item in valid_entries:\n+                if item in entry_map:\n+                    idx = entry_map[item]\n+                    token = b'\\xAA\\xAA' + idx.to_bytes(2, 'big')\n+                    new_data = new_data.replace(item, token)\n+            \n+            # Header: Magic(2) + Count(2) + [Len(1) + Data]\n+            header = b'\\xAA\\xAA' + len(entries).to_bytes(2, 'big')\n+            for item in entries:\n+                header += len(item).to_bytes(1, 'big') + item\n+            return bz2.compress(header + new_data, 9)\n+        except Exception:\n+            return bz2.compress(data, 9)\n+    \n+    return lzma.compress(data, preset=lzma.PRESET_EXTREME)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b\"\"\n+    try:\n+        data = bz2.decompress(blob)\n+        if data.startswith(b'\\xAA\\xAA'):\n+            num_entries = int.from_bytes(data[2:4], 'big')\n+            entry_list = []\n+            pos = 4\n+            for _ in range(num_entries):\n+                entry_len = data[pos]\n+                entry_list.append(data[pos+1 : pos+1+entry_len])\n+                pos += 1 + entry_len\n+            \n+            new_data = data[pos:]\n+            # Replace tokens \\xAA\\xAA + idx with the actual strings\n+            # Iterate in reverse order to avoid issues with overlapping replacements\n+            for i in range(num_entries - 1, -1, -1):\n+                token = b'\\xAA\\xAA' + i.to_bytes(2, 'big')\n+                new_data = new_data.replace(token, entry_list[i])\n+            return new_data\n+        return data\n+    except Exception:\n+        try:\n+            return lzma.decompress(blob)\n+        except Exception:\n+            return b\"\"\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 15466,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 8.7,
+ "model_gpu_memory_gb": 8.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 26.0,
+ "p90_call_seconds": 291.8,
+ "prompt_tokens_per_s": 1778.1,
+ "gen_tokens_per_s": 53.1,
+ "mean_prompt_tokens": 4825,
+ "mean_gen_tokens": 3798,
+ "stopped_calls": 16,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 421614,
+ "cost_usd": 0,
+ "think_calls": 31,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 7.45,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.32,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 34.77,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 49.41,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 63.22,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 78.55,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 102.91,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 106.35,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 120.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 141.49,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 164.24,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 169.96,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

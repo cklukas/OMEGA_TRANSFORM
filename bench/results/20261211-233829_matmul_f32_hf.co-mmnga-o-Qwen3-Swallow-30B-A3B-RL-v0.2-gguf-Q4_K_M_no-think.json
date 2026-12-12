@@ -1,0 +1,153 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-11T23:38:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 58.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.54056,
+ "best_score": 39.5725,
+ "improvement": 73.2064895663756,
+ "llm_calls": 35,
+ "mean_llm_seconds": 98.8,
+ "attempts": 35,
+ "ok": 1,
+ "statuses": {
+  "llm_error": 10,
+  "compile_error": 11,
+  "edit_error": 12,
+  "invalid": 1,
+  "ok": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 58.1,
+ "answers_to_best": 35,
+ "fix_retries": 9,
+ "best_idea": "Replace the na\u00efve triple loop with an **i\u2011k\u2011j** layout and vectorize the innermost `j` loop using NEON FMA intrinsics (`vfmaq_f32`). The scalar `aik` is broadcast to a 4\u2011float vector, multiplied by a ",
+ "progress": [
+  [
+   0.0,
+   0.54056,
+   0
+  ],
+  [
+   58.1,
+   39.5725,
+   35
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.54056,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 58.1,
+   "score": 39.5725,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the na\u00efve triple loop with an **i\u2011k\u2011j** layout and vectorize the innermost `j` loop using NEON FMA intrinsics (`vfmaq_f32`). The scalar `aik` is broadcast to a 4\u2011float vector, multiplied by a 4\u2011float tile of `B`, and the product is fused\u2011added into the same\u2011size tile of `C`. This keeps the inner loops streaming rows of `B`/`C`, maximizes data reuse in L1, and lets the compiler generate tig"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,40 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+    // zero the output (required by the harness)\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+#if defined(__ARM_NEON)\n+    // i\u2011k\u2011j ordering, inner j loop vectorised with NEON FMA\n+    for (int i = 0; i < n; ++i) {\n+        for (int k = 0; k < n; ++k) {\n+            float aik = A[i * n + k];\n+            if (aik == 0.0f) continue;               // skip zero aik early\n+            float32x4_t avec = vdupq_n_f32(aik);     // broadcast aik to 4 lanes\n+\n+            // vectorised j loop, 4\u2011float tiles\n+            int j = 0;\n+            for (; j + 4 <= n; j += 4) {\n+                float32x4_t bvec = vld1q_f32(B + k * n + j);   // load 4 B elements\n+                float32x4_t cvec = vld1q_f32(C + i * n + j);   // load current C tile\n+                // C += aik * B   (FMA)\n+                cvec = vfmaq_f32(cvec, avec, bvec);\n+                vst1q_f32(C + i * n + j, cvec);                // store back\n+            }\n+            // remainder j loop (no NEON)\n+            for (; j < n; ++j) {\n+                C[i * n + j] += aik * B[k * n + j];\n+            }\n+        }\n+    }\n+#else\n+    // fallback scalar implementation (should never be used on Apple\u2011Silicon)\n     for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+        for (int k = 0; k < n; ++k) {\n+            float aik = A[i * n + k];\n+            for (int j = 0; j < n; ++j)\n+                C[i * n + j] += aik * B[k * n + j];\n         }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 91.7,
+ "p90_call_seconds": 144.5,
+ "prompt_tokens_per_s": 12363.6,
+ "gen_tokens_per_s": 56.6,
+ "mean_prompt_tokens": 3380,
+ "mean_gen_tokens": 5364,
+ "stopped_calls": 9,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 139456,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 22.59,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.38,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 43.45,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 58.09,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

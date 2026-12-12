@@ -1,0 +1,377 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-11T20:54:43",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 362.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.94,
+ "improvement": 1.508828250401284,
+ "llm_calls": 66,
+ "mean_llm_seconds": 312.1,
+ "attempts": 66,
+ "ok": 48,
+ "statuses": {
+  "ok": 48,
+  "duplicate": 7,
+  "edit_error": 3,
+  "invalid": 7,
+  "llm_error": 1
+ },
+ "sweeps": 38,
+ "sweep_variants": 562,
+ "improvements": 8,
+ "minutes_to_best": 300.14,
+ "answers_to_best": 52,
+ "fix_retries": 5,
+ "best_idea": "tuned TANH_K=0.6, LX_K=0.5, X3_THRESH=1, X3_THRESH2=4 on top of: Add an x3^2 (skewed-input curvature) feature in place of one of the weaker pairwise products, and sweep the sharpness/threshold constan",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   3.67,
+   0.925,
+   1
+  ],
+  [
+   64.19,
+   0.933,
+   16
+  ],
+  [
+   99.41,
+   0.934,
+   21
+  ],
+  [
+   209.07,
+   0.935,
+   38
+  ],
+  [
+   220.59,
+   0.936,
+   40
+  ],
+  [
+   227.83,
+   0.938,
+   41
+  ],
+  [
+   227.83,
+   0.939,
+   41
+  ],
+  [
+   300.14,
+   0.94,
+   52
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.67,
+   "score": 0.925,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace raw inputs with a broad nonlinear basis \u2014 log of the skewed input, squares, pairwise products, tanh soft thresholds, quadrant sign, and simple indicators \u2014 so the linear model can approximate the hidden nonlinear rule."
+  },
+  {
+   "minutes": 64.19,
+   "score": 0.925,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Expose the tanh sharpness (applied to raw inputs and to log(x3)) and the x3 indicator threshold as named constants, then sweep them to find the best values for the linear classifier."
+  },
+  {
+   "minutes": 64.19,
+   "score": 0.933,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/best/diff/tune",
+   "status": "ok",
+   "idea": "tuned TANH_K=0.3, LX_K=0.3, X3_THRESH=1 on top of: Expose the tanh sharpness (applied to raw inputs and to log(x3)) and the x3 indicator threshold as named constants, then sweep them to find the best values for the linear classifier."
+  },
+  {
+   "minutes": 185.55,
+   "score": 0.93,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the hard 0-threshold x4/x5 indicators (and the raw x3/lx*lx/x6^2 terms) with a multi-threshold soft-indicator basis for x4 and x5 (tanh bins at -1/0/+1), plus a radius feature and a 3-way x1*x2*x6 product \u2014 a different layout that lets the linear model fit non-monotone 1-D shapes in the uniform inputs."
+  },
+  {
+   "minutes": 185.55,
+   "score": 0.931,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned TANH_K=0.4, LX_K=0.3, X3_THRESH=1, K_SOFT=4 on top of: Replace the hard 0-threshold x4/x5 indicators (and the raw x3/lx*lx/x6^2 terms) with a multi-threshold soft-indicator basis for x4 and x5 (tanh bins at -1/0/+1), plus a radius feature and a 3-way x1*x2*x6 product \u2014 a different layout that"
+  },
+  {
+   "minutes": 220.59,
+   "score": 0.935,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the current K_SOFT-soft-indicator layout (0.931) with the proven pruned layout that scored 0.935 \u2014 keep radius term, drop raw x3/lx*lx/x6^2-style redundancy, add a second x3 threshold \u2014 and sweep the key constants."
+  },
+  {
+   "minutes": 248.28,
+   "score": 0.932,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Drop the redundant x4/x5 raw and square terms (radius already covers their norm) and spend the freed budget on raw-x3 skew interactions (x3*x3, x1*x3, x2*x3, x6*x3), which are new probes of how the skewed input modulates the normal-like inputs."
+  },
+  {
+   "minutes": 248.28,
+   "score": 0.938,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned TANH_K=0.5, LX_K=0.3, X3_THRESH=1, X3_THRESH2=4 on top of: Drop the redundant x4/x5 raw and square terms (radius already covers their norm) and spend the freed budget on raw-x3 skew interactions (x3*x3, x1*x3, x2*x3, x6*x3), which are new probes of how the skewed input modulates the normal-lik"
+  },
+  {
+   "minutes": 259.81,
+   "score": 0.939,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the blunt x4/x5 tanh + single-threshold indicators and the raw-x3 interaction block with the proven one-hot x4/x5 bin layout (which scored 0.939), keeping 30 features, and sweep the sharpness/threshold constants."
+  },
+  {
+   "minutes": 300.14,
+   "score": 0.939,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Add an x3^2 (skewed-input curvature) feature in place of one of the weaker pairwise products, and sweep the sharpness/threshold constants around the known 0.939 optimum."
+  },
+  {
+   "minutes": 300.14,
+   "score": 0.94,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned TANH_K=0.6, LX_K=0.5, X3_THRESH=1, X3_THRESH2=4 on top of: Add an x3^2 (skewed-input curvature) feature in place of one of the weaker pairwise products, and sweep the sharpness/threshold constants around the known 0.939 optimum."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,17 +9,37 @@\n import math\n \n # OMEGA-BLOCK-START\n+TANH_K = 0.6\n+LX_K = 0.5\n+X3_THRESH = 1.0\n+X3_THRESH2 = 4.0\n+\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n+    \"\"\"Return a nonlinear feature vector for one row.\n \n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n+    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. All features finite.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    lx = math.log(max(x3, 1e-9))\n+    p = x1 * x2\n+    return [\n+        x1, x2, x6,\n+        lx,\n+        x1 * x1, x2 * x2, x6 * x6,\n+        x4 * x4 + x5 * x5,\n+        x1 * x2, x1 * x6, x2 * x6, x4 * x5, x1 * x4, x2 * x5, x3 * x3,\n+        math.tanh(TANH_K * x1), math.tanh(TANH_K * x2), math.tanh(TANH_K * x6),\n+        math.tanh(LX_K * lx),\n+        1.0 if p > 0.0 else (-1.0 if p < 0.0 else 0.0),\n+        1.0 if x3 > X3_THRESH else 0.0,\n+        1.0 if x3 > X3_THRESH2 else 0.0,\n+        1.0 if x4 < -1.0 else 0.0,\n+        1.0 if -1.0 <= x4 < 0.0 else 0.0,\n+        1.0 if 0.0 <= x4 < 1.0 else 0.0,\n+        1.0 if x4 >= 1.0 else 0.0,\n+        1.0 if x5 < -1.0 else 0.0,\n+        1.0 if -1.0 <= x5 < 0.0 else 0.0,\n+        1.0 if 0.0 <= x5 < 1.0 else 0.0,\n+        1.0 if x5 >= 1.0 else 0.0,\n+    ]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1111111111111111011111011111111101111111111111111001111111111111111101111111111111111011111111111111101111011111111111111101111111111111111111111111111110011111111111111111111111011111111111111111011111110111111101110111111111011111111011111011111111111111111111111111111111111111011111111111111111111111101111111111111111111110111111110111111111111111111111011111111111111111111110110011111111110111111111111111111011111111111101111111101111111111111111011111111101111111111111111111111111101111111111111011111111111101111111111111111111011111111111111111111111111111101111111111111111111111111110111111111111111111111111111111110100111111101111111101111111111111111111011111111111111111111101111111111101011111111111111111011111010111111111111111101111110111111111111110111111111111111111111111111111111111111110111111111111011111101111111111111111111111111111111111111111111011111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 5.1,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 4.6,
+ "median_call_seconds": 238.1,
+ "p90_call_seconds": 566.9,
+ "prompt_tokens_per_s": 205.2,
+ "gen_tokens_per_s": 11.4,
+ "mean_prompt_tokens": 6548,
+ "mean_gen_tokens": 3020,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 199333,
+ "cost_usd": 0,
+ "think_calls": 7,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 62.46,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 64.19,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 140.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 170.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 209.07,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 349.28,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

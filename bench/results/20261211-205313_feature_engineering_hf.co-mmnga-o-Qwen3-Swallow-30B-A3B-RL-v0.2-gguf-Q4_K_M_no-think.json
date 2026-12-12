@@ -1,0 +1,329 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-11T20:53:13",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 65.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.887,
+ "improvement": 1.4237560192616372,
+ "llm_calls": 78,
+ "mean_llm_seconds": 48.4,
+ "attempts": 78,
+ "ok": 41,
+ "statuses": {
+  "llm_error": 5,
+  "ok": 41,
+  "edit_error": 7,
+  "invalid": 23,
+  "duplicate": 2
+ },
+ "sweeps": 9,
+ "sweep_variants": 144,
+ "improvements": 5,
+ "minutes_to_best": 34.75,
+ "answers_to_best": 45,
+ "fix_retries": 17,
+ "best_idea": "tuned PRODUCT_THRESHOLD=2.6, PRODUCT_S=1.482, PRODUCT2_THRESHOLD=1.515, PRODUCT2_S=0.5868 on top of: add logistic and step features for the product x\u2081\u00b7x\u2083, a logistic for x\u2082\u00b7x\u2083, and a Euclidean\u2011radius ",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   1.57,
+   0.733,
+   2
+  ],
+  [
+   5.67,
+   0.765,
+   9
+  ],
+  [
+   14.83,
+   0.77,
+   21
+  ],
+  [
+   34.75,
+   0.88,
+   45
+  ],
+  [
+   34.75,
+   0.887,
+   45
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 9.33,
+   "score": null,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "invalid",
+   "idea": "add informative transformations of the positive\u2011skewed $x_3$ (log, square, ReLU) together with useful pairwise products, so the hidden rule becomes linearizable for the ridge classifier."
+  },
+  {
+   "minutes": 12.11,
+   "score": 0.733,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "replace the undefined **THRESHOLD** with a concrete constant (0.0) in the ReLU term, fixing the NameError and preserving the intended ReLU transformation."
+  },
+  {
+   "minutes": 14.83,
+   "score": 0.754,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Add a logistic\u2011threshold feature on the skewed $x_3$ (sweepable), together with a radial norm feature for the normal pair $(x_1,x_2)$ and their sign product, letting the linear classifier capture a quadrant\u2011and\u2011magnitude rule."
+  },
+  {
+   "minutes": 19.19,
+   "score": null,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "invalid",
+   "idea": "add a logistic feature that depends on the product `x1 * x3`, giving the linear model a new interaction pattern that the hidden rule exploits."
+  },
+  {
+   "minutes": 23.86,
+   "score": 0.753,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing constants `PRODUCT_THRESHOLD` and `PRODUCT_S` (e.g., 0.0 and 1.0) before they are used, so the program no longer raises a NameError."
+  },
+  {
+   "minutes": 34.75,
+   "score": 0.88,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "add logistic and step features for the product x\u2081\u00b7x\u2083, a logistic for x\u2082\u00b7x\u2083, and a Euclidean\u2011radius feature for the uniform pair (x\u2084,x\u2085); these give the linear model extra ways to separate points where the hidden rule couples the skewed variable with either normal input and also captures quadrant effects of the uniform inputs."
+  },
+  {
+   "minutes": 34.75,
+   "score": 0.887,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned PRODUCT_THRESHOLD=2.6, PRODUCT_S=1.482, PRODUCT2_THRESHOLD=1.515, PRODUCT2_S=0.5868 on top of: add logistic and step features for the product x\u2081\u00b7x\u2083, a logistic for x\u2082\u00b7x\u2083, and a Euclidean\u2011radius feature for the uniform pair (x\u2084,x\u2085); these give the linear model extra ways to separate points wher"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,17 +9,49 @@\n import math\n \n # OMEGA-BLOCK-START\n+THRESHOLD = 0.0          # logistic cut\u2011off for x3 (will be swept)\n+S = 1.0                  # scale factor for the logistic (will be swept)\n+\n+PRODUCT_THRESHOLD = 2.600076240123742  # threshold for logistic on x1*x3 (will be swept)\n+PRODUCT_S = 1.4817555963897764          # scale for logistic on x1*x3 (will be swept)\n+\n+PRODUCT2_THRESHOLD = 1.5153309675864044 # threshold for logistic on x2*x3 (will be swept)\n+PRODUCT2_S = 0.5867554065687846         # scale for logistic on x2*x3 (will be swept)\n+\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n+    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\"\"\"\n+    x1, x2, x3, x4, x5, x6 = row\n+    f = [x1, x2, x3, x4, x5, x6]\n \n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n+    # guarded log of the skewed feature\n+    f.append(math.log(max(x3, 1e-8)))\n \n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    # quadratic term for x3\n+    f.append(x3 * x3)\n+\n+    # Euclidean radius of the normal pair (x1,x2)\n+    f.append(x1 * x1 + x2 * x2)\n+\n+    # sign product of x1 and x2, indicating quadrant\n+    f.append(math.copysign(1.0, x1 * x2))\n+\n+    # logistic threshold on x3, allowing the classifier to learn the optimal cut\u2011off\n+    logistic = 1.0 / (1.0 + math.exp(- (x3 - THRESHOLD) / S))\n+    f.append(logistic)\n+\n+    # logistic on product x1*x3\n+    logistic13 = 1.0 / (1.0 + math.exp(- (x1 * x3 - PRODUCT_THRESHOLD) / PRODUCT_S))\n+    f.append(logistic13)\n+\n+    # step indicator for product x1*x3 (1 if > threshold, else 0)\n+    f.append(1 if x1 * x3 > PRODUCT_THRESHOLD else 0)\n+\n+    # logistic on product x2*x3\n+    logistic23 = 1.0 / (1.0 + math.exp(- (x2 * x3 - PRODUCT2_THRESHOLD) / PRODUCT2_S))\n+    f.append(logistic23)\n+\n+    # Euclidean radius of the uniform pair (x4,x5)\n+    f.append(x4 * x4 + x5 * x5)\n+\n+    return f\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 15,
+  "test_correct": "1111111111111111011111011111111001111111111101111001111111111111111111101111111111111111110101111010101111111111111111110101111111111111111111110111111111011111111111111111111111011111101111010101011111110111111101111111111111011011111011111110111111111111111100111111111111111100111111011011111111111110101111111111111111010110111111110111111111111101111110011101111111111111110110110011111111110101111111111110111011011111001101100111101111111111111111011111111100011111111111011111111111101111111111111011111111111111111111111111111111011111111111111111111111111111100111111011111111111011111011111111111011111111111111111101110010101111101111111101111111111101111111010111111111011011111101111111111101111111111111111111011111111111101111111111101111110101111111111110111111111011111111111111111010111111111110111110111111011111101111111111011111111111111111011111111111011011111111001111111111111110111101111111111111111111111111111111111011111111111111111111111111111011111111111111111110111011"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 43.7,
+ "p90_call_seconds": 81.1,
+ "prompt_tokens_per_s": 9774.3,
+ "gen_tokens_per_s": 58.2,
+ "mean_prompt_tokens": 4491,
+ "mean_gen_tokens": 2773,
+ "stopped_calls": 5,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 202393,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 27.27,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.86,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 34.75,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 47.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 55.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 59.51,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,568 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "qwen3.8:27b-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "27.3B",
+ "started": "2026-12-12T00:23:04",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 197.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.149167531527438,
+ "improvement": 1.301068785090087,
+ "llm_calls": 107,
+ "mean_llm_seconds": 93.5,
+ "attempts": 107,
+ "ok": 86,
+ "statuses": {
+  "ok": 86,
+  "edit_error": 6,
+  "timeout": 1,
+  "invalid": 11,
+  "llm_error": 3
+ },
+ "sweeps": 53,
+ "sweep_variants": 697,
+ "improvements": 17,
+ "minutes_to_best": 128.91,
+ "answers_to_best": 87,
+ "fix_retries": 7,
+ "best_idea": "tuned GRAD_TOPK=2 on top of: The gradient move only considers each circle's single most-binding constraint, ignoring other close neighbors that also limit its radius; using the sum of top-K binding gr",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   1.29,
+   3.40577714489321,
+   2
+  ],
+  [
+   1.76,
+   3.7473307327694574,
+   3
+  ],
+  [
+   8.12,
+   3.808512350538811,
+   10
+  ],
+  [
+   8.12,
+   3.9083647228436007,
+   10
+  ],
+  [
+   9.54,
+   4.005407599050079,
+   12
+  ],
+  [
+   9.54,
+   4.062076780663371,
+   12
+  ],
+  [
+   20.98,
+   4.062831771590926,
+   27
+  ],
+  [
+   22.56,
+   4.0751030464333216,
+   28
+  ],
+  [
+   22.64,
+   4.076368805008331,
+   29
+  ],
+  [
+   26.86,
+   4.076372982234249,
+   30
+  ],
+  [
+   38.51,
+   4.08011693433765,
+   31
+  ],
+  [
+   39.57,
+   4.101134702533495,
+   32
+  ],
+  [
+   57.53,
+   4.101319522517656,
+   48
+  ],
+  [
+   60.27,
+   4.101759641408629,
+   50
+  ],
+  [
+   76.29,
+   4.137993866293951,
+   57
+  ],
+  [
+   117.25,
+   4.145288102430295,
+   79
+  ],
+  [
+   128.91,
+   4.149167531527438,
+   87
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.49,
+   "score": 2.5690083212391346,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current program fixes equal radii and fixed ring radii, which is suboptimal; I'll replace it with a randomized center search that derives maximum feasible radii per-circle, sweeping the number of restarts, annealing iterations, and initial step size to find a better packing."
+  },
+  {
+   "minutes": 2.49,
+   "score": 3.2993499916534796,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned RESTARTS=10, ITERATIONS=3000, STEP=0.12 on top of: The current program fixes equal radii and fixed ring radii, which is suboptimal; I'll replace it with a randomized center search that derives maximum feasible radii per-circle, sweeping the number of restarts, annealing iterations, and initial"
+  },
+  {
+   "minutes": 9.54,
+   "score": 4.005407599050079,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the slow simulated annealing and expensive radius solver with a fast hill-climbing local search and a lightweight radius feasibility check, allowing for significantly more iterations within the time limit to escape local minima more effectively."
+  },
+  {
+   "minutes": 9.54,
+   "score": 4.062076780663371,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned ITERATIONS=20000, STEP=0.1 on top of: Replace the slow simulated annealing and expensive radius solver with a fast hill-climbing local search and a lightweight radius feasibility check, allowing for significantly more iterations within the time limit to escape local minima more effectively."
+  },
+  {
+   "minutes": 19.65,
+   "score": 4.062076780663371,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Expose the radius-iteration pass count (currently hardcoded 8) as a named constant so the sweep can find the optimum; the pass count controls how tightly the feasible-radius inner loop converges, directly affecting the sum-of-radii score."
+  },
+  {
+   "minutes": 39.57,
+   "score": 4.062076780663371,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the step decay factor and decay interval as named constants (DECAY=0.8, DECAY_INTERVAL=500) so the sweep can find values that keep the step size meaningful for more of the 20000 iterations, avoiding the current rapid step collapse that wastes late iterations."
+  },
+  {
+   "minutes": 39.57,
+   "score": 4.101134702533495,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned DECAY=0.9, DECAY_INTERVAL=500 on top of: Expose the step decay factor and decay interval as named constants (DECAY=0.8, DECAY_INTERVAL=500) so the sweep can find values that keep the step size meaningful for more of the 20000 iterations, avoiding the current rapid step collapse that wastes lat"
+  },
+  {
+   "minutes": 57.53,
+   "score": 4.101134702533495,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current hill-climb has no polish phase; adding a second fine-grained coordinate-descent pass (smaller step, more iterations) after the main search should let it squeeze out extra sum-of-radii by escaping the plateau of the coarse step, matching the leaderboard's best multi-stage programs."
+  },
+  {
+   "minutes": 57.53,
+   "score": 4.101319522517656,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned POLISH_ITERS=8000, POLISH_STEP=0.01 on top of: The current hill-climb has no polish phase; adding a second fine-grained coordinate-descent pass (smaller step, more iterations) after the main search should let it squeeze out extra sum-of-radii by escaping the plateau of the coarse step, matchin"
+  },
+  {
+   "minutes": 124.39,
+   "score": 4.145288102430295,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the pure-random hill-climb with the proven gradient-guided hybrid (analytic binding-constraint gradient + closest-pair pushing + noise) and add a stall-detection kick mechanism, which together produced the best score 4.14529 in inspiration program 1."
+  },
+  {
+   "minutes": 128.91,
+   "score": 4.11473639039835,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The gradient move only considers each circle's single most-binding constraint, ignoring other close neighbors that also limit its radius; using the sum of top-K binding gradients (scaled) should better steer circles into larger gaps and raise the sum of radii."
+  },
+  {
+   "minutes": 128.91,
+   "score": 4.149167531527438,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned GRAD_TOPK=2 on top of: The gradient move only considers each circle's single most-binding constraint, ignoring other close neighbors that also limit its radius; using the sum of top-K binding gradients (scaled) should better steer circles into larger gaps and raise the sum of radii."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,207 @@\n import math\n \n # OMEGA-BLOCK-START\n-def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n+import random\n+import math\n+\n+RESTARTS = 6\n+ITERATIONS = 12000\n+STEP = 0.08\n+RADI_PASSES = 6\n+DECAY = 0.95\n+DECAY_INTERVAL = 400\n+POLISH_ITERS = 8000\n+POLISH_STEP = 0.008\n+NOISE = 0.7\n+PAIR_FRAC = 0.3\n+STALL_THRESH = 400\n+KICK_MULT = 2.0\n+\n+def _feasible_radii(centers):\n+    n = len(centers)\n+    radii = [1.0 - math.hypot(x, y) for x, y in centers]\n+    for _ in range(RADI_PASSES):\n+        for i in range(n):\n+            best = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+            for j in range(n):\n+                if i != j:\n+                    d = math.hypot(centers[i][0]-centers[j][0], centers[i][1]-centers[j][1])\n+                    cand = d - radii[j]\n+                    if cand < best:\n+                        best = cand\n+            radii[i] = max(0.0, best)\n+    return radii\n+\n+def _score(centers):\n+    return sum(_feasible_radii(centers))\n+\n+GRAD_TOPK = 2\n+\n+def _grad_for_circle(cur, radii, i):\n+    n = len(cur)\n+    d_center = math.hypot(cur[i][0], cur[i][1])\n+    wall_r = 1.0 - d_center\n+    # collect candidate constraints (wall + each neighbor) with their allowed radius\n+    cands = []\n+    if d_center > 1e-12:\n+        cands.append((-cur[i][0]/d_center, -cur[i][1]/d_center, wall_r))\n+    for j in range(n):\n+        if j != i:\n+            dx = cur[i][0] - cur[j][0]\n+            dy = cur[i][1] - cur[j][1]\n+            d = math.hypot(dx, dy)\n+            if d > 1e-12:\n+                cands.append((dx/d, dy/d, d - radii[j]))\n+    if not cands:\n+        return (0.0, 0.0)\n+    cands.sort(key=lambda t: t[2])\n+    k = min(GRAD_TOPK, len(cands))\n+    # weights: closer to binding (smaller allowed radius) gets more weight\n+    allowed = [c[2] for c in cands[:k]]\n+    mn = min(allowed)\n+    mx = max(allowed)\n+    span = mx - mn if mx > mn else 1.0\n+    gx, gy = 0.0, 0.0\n+    tot = 0.0\n+    for t in cands[:k]:\n+        w = 1.0 - (t[2] - mn) / span  # 1 for tightest, ->0 for loosest\n+        if w < 0.2:\n+            w = 0.2\n+        gx += t[0] * w\n+        gy += t[1] * w\n+        tot += w\n+    if tot > 1e-12:\n+        gx /= tot\n+        gy /= tot\n+    norm = math.hypot(gx, gy)\n+    if norm > 1e-12:\n+        return (gx/norm, gy/norm)\n+    return (0.0, 0.0)\n+\n+def _find_closest_pair(cur, radii):\n+    n = len(cur)\n+    best_gap = float('inf')\n+    bi, bj = 0, 1\n+    for i in range(n):\n+        for j in range(i+1, n):\n+            d = math.hypot(cur[i][0]-cur[j][0], cur[i][1]-cur[j][1])\n+            gap = d - radii[i] - radii[j]\n+            if gap < best_gap:\n+                best_gap = gap\n+                bi, bj = i, j\n+    return bi, bj\n+\n+def _hill_climb(centers, iters, step, seed=0):\n+    rng = random.Random(seed)\n+    n = len(centers)\n+    best = [list(c) for c in centers]\n+    best_radii = _feasible_radii([tuple(c) for c in best])\n+    best_s = sum(best_radii)\n+    cur = [list(c) for c in centers]\n+    cur_radii = _feasible_radii([tuple(c) for c in cur])\n+    cur_s = sum(cur_radii)\n+    stall = 0\n+\n+    for it in range(iters):\n+        if stall >= STALL_THRESH:\n+            idx = rng.randrange(n)\n+            angle = rng.random() * 2.0 * math.pi\n+            kick = step * KICK_MULT\n+            cur[idx][0] += kick * math.cos(angle)\n+            cur[idx][1] += kick * math.sin(angle)\n+            stall = 0\n+            new_radii = _feasible_radii([tuple(c) for c in cur])\n+            ns = sum(new_radii)\n+            cur_s = ns\n+            cur_radii = new_radii\n+            if ns > best_s:\n+                best_s = ns\n+                best = [list(c) for c in cur]\n+                best_radii = new_radii\n+            if it % DECAY_INTERVAL == 0:\n+                step *= DECAY\n+            continue\n+\n+        if rng.random() < PAIR_FRAC and n >= 2:\n+            i, j = _find_closest_pair(cur, cur_radii)\n+            dx = cur[i][0] - cur[j][0]\n+            dy = cur[i][1] - cur[j][1]\n+            d = math.hypot(dx, dy)\n+            if d > 1e-12:\n+                ux, uy = dx/d, dy/d\n+            else:\n+                ux, uy = 1.0, 0.0\n+            push = step * 0.5\n+            cur[i][0] += ux * push\n+            cur[i][1] += uy * push\n+            cur[j][0] -= ux * push\n+            cur[j][1] -= uy * push\n+            new_radii = _feasible_radii([tuple(c) for c in cur])\n+            ns = sum(new_radii)\n+            if ns > cur_s:\n+                cur_s = ns\n+                cur_radii = new_radii\n+                stall = 0\n+                if ns > best_s:\n+                    best_s = ns\n+                    best = [list(c) for c in cur]\n+                    best_radii = new_radii\n+            else:\n+                cur[i][0] -= ux * push\n+                cur[i][1] -= uy * push\n+                cur[j][0] += ux * push\n+                cur[j][1] += uy * push\n+                stall += 1\n+        else:\n+            idx = rng.randrange(n)\n+            gx, gy = _grad_for_circle(cur, cur_radii, idx)\n+            dx = (gx + (rng.random()*2-1)*NOISE) * step\n+            dy = (gy + (rng.random()*2-1)*NOISE) * step\n+            old_x, old_y = cur[idx]\n+            cur[idx][0] += dx\n+            cur[idx][1] += dy\n+            new_radii = _feasible_radii([tuple(c) for c in cur])\n+            ns = sum(new_radii)\n+            if ns > cur_s:\n+                cur_s = ns\n+                cur_radii = new_radii\n+                stall = 0\n+                if ns > best_s:\n+                    best_s = ns\n+                    best = [list(c) for c in cur]\n+                    best_radii = new_radii\n+            else:\n+                cur[idx][0] = old_x\n+                cur[idx][1] = old_y\n+                stall += 1\n+\n+        if it % DECAY_INTERVAL == 0:\n+            step *= DECAY\n+\n+    return best, best_s\n+\n+def _initial(n):\n     centers = [(0.0, 0.0)]\n     for count, ring in ((7, 0.35), (n - 8, 0.75)):\n         centers += [(ring * math.cos(2 * math.pi * k / count),\n                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    return centers\n+\n+def construct(n=21):\n+    random.seed(42)\n+    best_centers = None\n+    best_score = -1.0\n+    for i in range(RESTARTS):\n+        c0 = _initial(n)\n+        c0 = [(x + random.gauss(0, 0.05), y + random.gauss(0, 0.05)) for x, y in c0]\n+        bc, bs = _hill_climb([list(c) for c in c0], ITERATIONS, STEP, seed=i)\n+        bc, bs = _hill_climb(bc, POLISH_ITERS, POLISH_STEP, seed=i+1000)\n+        if bs > best_score:\n+            best_score = bs\n+            best_centers = bc\n+    radii = _feasible_radii(best_centers)\n+    radii = [max(r, 0.0) * (1 - 1e-10) for r in radii]\n+    return [(x, y, r) for (x, y), r in zip(best_centers, radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.01746,
+    -0.036756,
+    0.262543
+   ],
+   [
+    0.454596,
+    -0.029594,
+    0.209567
+   ],
+   [
+    0.26511,
+    0.353106,
+    0.217023
+   ],
+   [
+    -0.156046,
+    0.414124,
+    0.208023
+   ],
+   [
+    -0.449595,
+    0.129887,
+    0.199295
+   ],
+   [
+    -0.379419,
+    -0.264394,
+    0.164604
+   ],
+   [
+    -0.100316,
+    -0.469995,
+    0.178396
+   ],
+   [
+    0.260251,
+    -0.394134,
+    0.190053
+   ],
+   [
+    0.831448,
+    -0.049087,
+    0.167105
+   ],
+   [
+    0.710092,
+    0.319661,
+    0.220989
+   ],
+   [
+    0.508179,
+    0.655326,
+    0.170724
+   ],
+   [
+    0.133578,
+    0.769099,
+    0.219269
+   ],
+   [
+    -0.260533,
+    0.782701,
+    0.175077
+   ],
+   [
+    -0.568536,
+    0.533332,
+    0.220464
+   ],
+   [
+    -0.802608,
+    0.22527,
+    0.166377
+   ],
+   [
+    -0.756911,
+    -0.164003,
+    0.225525
+   ],
+   [
+    -0.593867,
+    -0.54866,
+    0.191479
+   ],
+   [
+    -0.296275,
+    -0.767191,
+    0.177589
+   ],
+   [
+    0.079015,
+    -0.799471,
+    0.196517
+   ],
+   [
+    0.433244,
+    -0.708943,
+    0.169097
+   ],
+   [
+    0.669831,
+    -0.40073,
+    0.21945
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.1,
+ "model_gpu_memory_gb": 17.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 46.4,
+ "p90_call_seconds": 299.3,
+ "prompt_tokens_per_s": 1507.9,
+ "gen_tokens_per_s": 31.7,
+ "mean_prompt_tokens": 8034,
+ "mean_gen_tokens": 2737,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 284646,
+ "cost_usd": 0,
+ "think_calls": 27,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 18.21,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 22.56,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 56.79,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 61.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 76.29,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 98.96,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 114.55,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 117.25,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 134.59,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 153.36,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 182.59,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

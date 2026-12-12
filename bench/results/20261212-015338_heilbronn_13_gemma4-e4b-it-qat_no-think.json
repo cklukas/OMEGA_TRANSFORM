@@ -1,0 +1,279 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "gemma4:e4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 6.1,
+ "model_params": "7.5B",
+ "started": "2026-12-12T01:53:38",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 34.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.019601208884393845,
+ "improvement": 4.091417248995002,
+ "llm_calls": 71,
+ "mean_llm_seconds": 28.3,
+ "attempts": 71,
+ "ok": 44,
+ "statuses": {
+  "ok": 44,
+  "invalid": 16,
+  "edit_error": 9,
+  "duplicate": 2
+ },
+ "sweeps": 1,
+ "sweep_variants": 16,
+ "improvements": 4,
+ "minutes_to_best": 10.68,
+ "answers_to_best": 36,
+ "fix_retries": 13,
+ "best_idea": "Implement a proper Simulated Annealing schedule using temperature decay instead of a fixed step size decay and a small random acceptance probability, leveraging the concept of accepting worse moves ba",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   3.91,
+   0.005379540331028047,
+   13
+  ],
+  [
+   4.4,
+   0.006215248821635136,
+   16
+  ],
+  [
+   6.76,
+   0.011834204890194808,
+   23
+  ],
+  [
+   10.68,
+   0.019601208884393845,
+   36
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.01,
+   "score": 0.0,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the fixed regular polygon placement with a configuration that utilizes the boundary of the square more effectively, distributing points to mimic known good configurations."
+  },
+  {
+   "minutes": 6.76,
+   "score": 0.011834204890194808,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a random local search starting from a boundary-heavy configuration, iteratively refining the point positions to maximize the minimum triangle area using a simple greedy move acceptance strategy."
+  },
+  {
+   "minutes": 10.68,
+   "score": 0.019601208884393845,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement a proper Simulated Annealing schedule using temperature decay instead of a fixed step size decay and a small random acceptance probability, leveraging the concept of accepting worse moves based on the energy landscape (area) and temperature."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -8,14 +8,88 @@\n def construct(n=13):\n     \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n+    This configuration uses a randomized local search starting from a structured layout.\n     \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    import random\n+    import math\n+\n+    # Initial configuration based on boundary utilization (from previous successful attempts)\n+    points = [\n+        (0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0),  # Corners\n+        (0.5, 0.0), (1.0, 0.5), (0.5, 1.0), (0.0, 0.5),  # Edge midpoints\n+        (0.5, 0.5),  # Center\n+        (1/3, 1/3), (2/3, 1/3), (1/3, 2/3), (2/3, 2/3) # Inner points\n+    ]\n+    \n+    current_points = [list(p) for p in points]\n+    \n+    MAX_ITER = 50000\n+    STEP_SIZE_START = 0.1\n+    \n+    def calculate_area(p1, p2, p3):\n+        # Area of triangle using determinant formula: 0.5 * |x1(y2-y3) + x2(y3-y1) + x3(y1-y2)|\n+        x1, y1 = p1\n+        x2, y2 = p2\n+        x3, y3 = p3\n+        return 0.5 * abs(x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))\n+\n+    def get_min_area(pts):\n+        # Calculates the minimum area among all C(n, 3) triangles\n+        n_pts = len(pts)\n+        if n_pts < 3:\n+            return float('inf')\n+        \n+        min_area = float('inf')\n+        for i in range(n_pts):\n+            for j in range(i + 1, n_pts):\n+                for k in range(j + 1, n_pts):\n+                    area = calculate_area(pts[i], pts[j], pts[k])\n+                    min_area = min(min_area, area)\n+        return min_area\n+\n+    current_min_area = get_min_area(current_points)\n+    \n+    T = 1.0 # Initial temperature for SA\n+    step_size = STEP_SIZE_START\n+    \n+    for iteration in range(MAX_ITER):\n+        # Calculate acceptance probability based on temperature T\n+        \n+        # Select a random point to perturb\n+        p_idx = random.randrange(n)\n+        \n+        # Propose a new position\n+        old_p = current_points[p_idx]\n+        new_p = [\n+            old_p[0] + random.uniform(-step_size, step_size),\n+            old_p[1] + random.uniform(-step_size, step_size)\n+        ]\n+        \n+        # Clamp new position to [0, 1]\n+        new_p[0] = max(0.0, min(1.0, new_p[0]))\n+        new_p[1] = max(0.0, min(1.0, new_p[1]))\n+\n+        # Create candidate set\n+        candidate_points = [list(p) for p in current_points]\n+        candidate_points[p_idx] = new_p\n+        \n+        new_min_area = get_min_area(candidate_points)\n+        \n+        delta = new_min_area - current_min_area\n+        \n+        # Simulated Annealing acceptance criterion\n+        if delta > 0 or random.random() < math.exp(delta / T):\n+            current_points = candidate_points\n+            current_min_area = new_min_area\n+        \n+        # Annealing schedule: Geometric cooling\n+        T *= (1.0 - (1.0 / MAX_ITER)) # Simple linear decay in inverse temperature space or geometric decay\n+        # Let's use a standard geometric decay for T\n+        T *= 0.995 \n+\n+    # Convert back to tuple format for return\n+    final_points = [tuple(p) for p in current_points]\n+    return final_points\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.32664636320784074,
+    0.0
+   ],
+   [
+    0.9994582847011815,
+    0.8673078666208514
+   ],
+   [
+    0.20342616377272824,
+    0.07275907477386818
+   ],
+   [
+    0.8398991725493627,
+    1.0
+   ],
+   [
+    0.38319416430047326,
+    1.0
+   ],
+   [
+    0.4335928930182116,
+    0.7683536327941208
+   ],
+   [
+    1.0,
+    0.00934148706031096
+   ],
+   [
+    0.0,
+    0.6232515086901571
+   ],
+   [
+    0.0,
+    0.8272518816265263
+   ],
+   [
+    0.7829962533108352,
+    0.2280357651431991
+   ],
+   [
+    0.19258441199332202,
+    0.46571062350649156
+   ],
+   [
+    0.9532089371308243,
+    0.5489114271395356
+   ],
+   [
+    0.7501544471159963,
+    0.4748612602990242
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.7,
+ "model_gpu_memory_gb": 0.7,
+ "context_length": 40960,
+ "load_seconds": 0.2,
+ "median_call_seconds": 21.7,
+ "p90_call_seconds": 64.8,
+ "prompt_tokens_per_s": 1052.4,
+ "gen_tokens_per_s": 48.6,
+ "mean_prompt_tokens": 4516,
+ "mean_gen_tokens": 1168,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 82935,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 17.28,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 23.47,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 29.36,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

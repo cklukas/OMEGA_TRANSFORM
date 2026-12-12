@@ -1,0 +1,595 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen3.8:27b-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "27.3B",
+ "started": "2026-12-11T21:58:50",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 144.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.5032098659473214,
+ "improvement": 1.6798916426834092,
+ "llm_calls": 113,
+ "mean_llm_seconds": 74.3,
+ "attempts": 113,
+ "ok": 83,
+ "statuses": {
+  "ok": 83,
+  "invalid": 16,
+  "edit_error": 10,
+  "llm_error": 1,
+  "duplicate": 3
+ },
+ "sweeps": 61,
+ "sweep_variants": 777,
+ "improvements": 16,
+ "minutes_to_best": 98.74,
+ "answers_to_best": 105,
+ "fix_retries": 13,
+ "best_idea": "tuned LS_STEPS=50000, SA_T_INIT=0.003 on top of: Fix the critical bug in `_local_search` where it compares delta against `best_sum` instead of `cur_sum`, and returns the final (not best) state; also i",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.96,
+   1.8895826243976508,
+   2
+  ],
+  [
+   14.34,
+   2.27998554965195,
+   15
+  ],
+  [
+   19.99,
+   2.2962856718491356,
+   17
+  ],
+  [
+   24.35,
+   2.299645703159639,
+   24
+  ],
+  [
+   26.97,
+   2.311253482831066,
+   27
+  ],
+  [
+   32.78,
+   2.316147052325809,
+   35
+  ],
+  [
+   37.02,
+   2.371955862296215,
+   41
+  ],
+  [
+   38.12,
+   2.39546701694425,
+   44
+  ],
+  [
+   43.65,
+   2.451725328435752,
+   52
+  ],
+  [
+   46.5,
+   2.459932251147282,
+   56
+  ],
+  [
+   49.08,
+   2.4796357784863976,
+   59
+  ],
+  [
+   55.31,
+   2.479710606632223,
+   71
+  ],
+  [
+   61.48,
+   2.4958653223369396,
+   73
+  ],
+  [
+   81.71,
+   2.4977651218319625,
+   89
+  ],
+  [
+   81.71,
+   2.501887105816511,
+   89
+  ],
+  [
+   98.74,
+   2.5032098659473214,
+   105
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.96,
+   "score": 1.8895826243976508,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the fixed 5x5 grid with an initial ring layout (one large center, 8 inner ring, 17 outer ring) and add a joint penalty-based optimizer on centers+radii, which should lift the sum of radii far above the grid value."
+  },
+  {
+   "minutes": 5.37,
+   "score": 0.7929168659610736,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "The current optimizer uses tiny finite-difference steps that stall far from the optimum; replace the optimizer with a fast simulated-annealing search that perturbs a random center or radius, accepts moves that lower the sum-of-violation penalty, and lets the final `_feasible_radii` call compute the true sum \u2014 this explores the landscape globally instead of local-gradient steps."
+  },
+  {
+   "minutes": 26.97,
+   "score": 2.299645703159639,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The simulated-annealing optimizer stalls at a poor local optimum (score 0.79) because it minimizes violations without driving radii up; replace it with the proven penalty-gradient optimizer plus a local-search polish that jointly optimizes centers and radii to maximize sum of radii, using the best-known tuned constants."
+  },
+  {
+   "minutes": 26.97,
+   "score": 2.311253482831066,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned PEN_W=150, LS_STEPS=10000, LS_STEP_INIT=0.02 on top of: The simulated-annealing optimizer stalls at a poor local optimum (score 0.79) because it minimizes violations without driving radii up; replace it with the proven penalty-gradient optimizer plus a local-search polish that jointly optimize"
+  },
+  {
+   "minutes": 40.5,
+   "score": 2.349092245232064,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The single-start local search is stuck in a local optimum (leaderboard top uses multi-start); add a seeded multi-start that restarts the penalty+LS pipeline from perturbed initial layouts and keeps the best, which the prior sweep showed jumps scores from ~2.29 to 2.37."
+  },
+  {
+   "minutes": 43.65,
+   "score": 2.2106866155338465,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current annealed local search only accepts moves that improve the objective (greedy), which traps it in local minima; adding simulated-annealing acceptance (accept worse moves with probability exp(-delta/T) using a decaying temperature) lets it escape local optima and the prior SA sweep showed this raises scores."
+  },
+  {
+   "minutes": 43.65,
+   "score": 2.451725328435752,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned SA_T_INIT=0.003, SA_T_ANNEAL=0.9, LS_STEPS=16000 on top of: The current annealed local search only accepts moves that improve the objective (greedy), which traps it in local minima; adding simulated-annealing acceptance (accept worse moves with probability exp(-delta/T) using a decaying temper"
+  },
+  {
+   "minutes": 46.5,
+   "score": 2.459932251147282,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use different KICK values for each multi-start to create genuinely diverse initial configurations, improving the chance of finding better local optima."
+  },
+  {
+   "minutes": 49.08,
+   "score": 2.4796357784863976,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "The penalty optimizer is pure steepest-descent and gets stuck in local minima; adding simulated-annealing-style acceptance of occasional center moves (with temperature annealed) lets it escape poor basins and find better packings, consistent with the SA gains seen in local search."
+  },
+  {
+   "minutes": 98.74,
+   "score": 2.500591996142553,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Fix the critical bug in `_local_search` where it compares delta against `best_sum` instead of `cur_sum`, and returns the final (not best) state; also increase LS_STEPS to 35000 to match the best-performing configuration on the leaderboard."
+  },
+  {
+   "minutes": 98.74,
+   "score": 2.5032098659473214,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned LS_STEPS=50000, SA_T_INIT=0.003 on top of: Fix the critical bug in `_local_search` where it compares delta against `best_sum` instead of `cur_sum`, and returns the final (not best) state; also increase LS_STEPS to 35000 to match the best-performing configuration on the leaderboard."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,192 @@\n import math\n \n # OMEGA-BLOCK-START\n-def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n-\n-\n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+N_CIRCLES = 26\n+INNER = 8\n+MID = 17\n+EPS = 1e-12\n+INNER_DIST = 0.22\n+OUTER_DIST = 0.5\n+OPT_STEPS = 400\n+OPT_STEP = 0.01\n+PEN_W = 150.0\n+LS_STEPS = 50000\n+LS_STEP_INIT = 0.02\n+LS_ANNEAL_EVERY = 1000\n+LS_STEP_ANNEAL = 0.88\n+SA_T_INIT = 0.003\n+SA_T_ANNEAL = 0.9\n+MULTI_STARTS = 3\n+KICK = 0.06\n+\n+\n+def _initial_layout():\n+    pts = [(0.5, 0.5)]\n+    for k in range(INNER):\n+        a = 2 * math.pi * k / INNER\n+        pts.append((0.5 + INNER_DIST * math.cos(a), 0.5 + INNER_DIST * math.sin(a)))\n+    for k in range(MID):\n+        a = 2 * math.pi * k / MID + 0.1\n+        pts.append((0.5 + OUTER_DIST * math.cos(a), 0.5 + OUTER_DIST * math.sin(a)))\n+    return pts\n+\n+\n+def _feasible_radii(centers):\n+    rad = [min(x, y, 1.0 - x, 1.0 - y) for x, y in centers]\n     for a in range(len(centers)):\n         for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+            d = math.hypot(centers[a][0] - centers[b][0], centers[a][1] - centers[b][1])\n+            if rad[a] + rad[b] > d:\n+                s = d / (rad[a] + rad[b])\n+                rad[a] *= s\n+                rad[b] *= s\n+    return rad\n+\n+\n+def _objective(centers, radii):\n+    pen = 0.0\n+    for i, (x, y) in enumerate(centers):\n+        r = radii[i]\n+        pen += max(0.0, r - x) ** 2 + max(0.0, r - y) ** 2\n+        pen += max(0.0, r - (1.0 - x)) ** 2 + max(0.0, r - (1.0 - y)) ** 2\n+        pen += max(0.0, -r) ** 2\n+    for a in range(len(centers)):\n+        for b in range(a + 1, len(centers)):\n+            d = math.hypot(centers[a][0] - centers[b][0], centers[a][1] - centers[b][1])\n+            pen += max(0.0, radii[a] + radii[b] - d) ** 2\n+    return -sum(radii) + PEN_W * pen\n+\n+\n+import random\n+\n+\n+def _violation(centers, radii):\n+    pen = 0.0\n+    for i, (x, y) in enumerate(centers):\n+        r = radii[i]\n+        pen += max(0.0, r - x) ** 2 + max(0.0, r - y) ** 2\n+        pen += max(0.0, r - (1.0 - x)) ** 2 + max(0.0, r - (1.0 - y)) ** 2\n+        pen += max(0.0, -r) ** 2\n+    for a in range(len(centers)):\n+        ca = centers[a]\n+        for b in range(a + 1, len(centers)):\n+            d = math.hypot(ca[0] - centers[b][0], ca[1] - centers[b][1])\n+            pen += max(0.0, radii[a] + radii[b] - d) ** 2\n+    return pen\n+\n+\n+def _penalty_optimize(centers, radii):\n+    step = OPT_STEP\n+    m = len(centers)\n+    T = 0.005\n+    random.seed(99)\n+    for _ in range(OPT_STEPS):\n+        for i in range(m):\n+            c = centers[i]\n+            for axis in (0, 1):\n+                c[axis] += step\n+                f1 = _objective(centers, radii)\n+                c[axis] -= 2.0 * step\n+                f2 = _objective(centers, radii)\n+                c[axis] += step\n+                g = (f1 - f2) / (2.0 * step)\n+                new_val = c[axis] - step * g\n+                if new_val < 0.0:\n+                    new_val = 0.0\n+                elif new_val > 1.0:\n+                    new_val = 1.0\n+                # occasionally accept a random perturbation to escape minima\n+                if T > 1e-12 and random.random() < 0.05:\n+                    cand = c[axis] + random.uniform(-step, step)\n+                    cand = max(0.0, min(1.0, cand))\n+                    c[axis] = cand\n+                    fc = _objective(centers, radii)\n+                    c[axis] = new_val\n+                    fn = _objective(centers, radii)\n+                    d = fn - fc\n+                    if d > 0 or random.random() < math.exp(d / T):\n+                        c[axis] = cand\n+                    else:\n+                        c[axis] = new_val\n+                else:\n+                    c[axis] = new_val\n+            r = radii[i]\n+            r += step\n+            f1 = _objective(centers, radii)\n+            r -= 2.0 * step\n+            f2 = _objective(centers, radii)\n+            r += step\n+            g = (f1 - f2) / (2.0 * step)\n+            radii[i] = max(0.0, r - step * g)\n+        T *= 0.9995\n+    return centers, radii\n+\n+\n+def _local_search(centers, n_iter=LS_STEPS):\n+    random.seed(42)\n+    cur_sum = sum(_feasible_radii(centers))\n+    best_sum = cur_sum\n+    best_c = [c[:] for c in centers]\n+    step = LS_STEP_INIT\n+    n = len(centers)\n+    T = SA_T_INIT\n+    for it in range(n_iter):\n+        i = random.randint(0, n - 1)\n+        dx = random.uniform(-step, step)\n+        dy = random.uniform(-step, step)\n+        ox, oy = centers[i]\n+        nx = max(0.005, min(0.995, ox + dx))\n+        ny = max(0.005, min(0.995, oy + dy))\n+        centers[i] = [nx, ny]\n+        radii = _feasible_radii(centers)\n+        s = sum(radii)\n+        delta = s - cur_sum\n+        if delta > 0 or (T > 1e-12 and random.random() < math.exp(delta / T)):\n+            cur_sum = s\n+            if s > best_sum:\n+                best_sum = s\n+                best_c = [c[:] for c in centers]\n+        else:\n+            centers[i] = [ox, oy]\n+        if it % LS_ANNEAL_EVERY == LS_ANNEAL_EVERY - 1:\n+            step *= LS_STEP_ANNEAL\n+            T *= SA_T_ANNEAL\n+    return best_c\n+\n+\n+def _optimize_once(n, seed, kick):\n+    random.seed(seed)\n+    centers = [list(p) for p in _initial_layout()][:n]\n+    for _ in range(30):\n+        i = random.randint(0, n - 1)\n+        centers[i][0] = max(0.005, min(0.995, centers[i][0] + random.uniform(-kick, kick)))\n+        centers[i][1] = max(0.005, min(0.995, centers[i][1] + random.uniform(-kick, kick)))\n+    if kick > 0.08:\n+        # Extra randomization for high-kick starts\n+        for _ in range(20):\n+            i = random.randint(0, n - 1)\n+            centers[i][0] = max(0.005, min(0.995, centers[i][0] + random.uniform(-0.05, 0.05)))\n+            centers[i][1] = max(0.005, min(0.995, centers[i][1] + random.uniform(-0.05, 0.05)))\n+    radii = _feasible_radii(centers)\n+    centers, radii = _penalty_optimize(centers, radii)\n+    centers = _local_search(centers)\n+    radii = _feasible_radii(centers)\n+    return centers, radii\n+\n+\n+def construct_packing(n=N_CIRCLES):\n+    best = None\n+    best_sum = -1.0\n+    for s in range(MULTI_STARTS):\n+        kick = KICK * (1.0 + 0.5 * s)\n+        centers, radii = _optimize_once(n, 42 + 7 * s, kick)\n+        total = sum(radii)\n+        if total > best_sum:\n+            best_sum = total\n+            best = (centers, radii)\n+    centers, radii = best\n+    radii = _feasible_radii(centers)\n+    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.445101,
+    0.365789,
+    0.003905
+   ],
+   [
+    0.748811,
+    0.344613,
+    0.113182
+   ],
+   [
+    0.724113,
+    0.732836,
+    0.124281
+   ],
+   [
+    0.44677,
+    0.753936,
+    0.069976
+   ],
+   [
+    0.266542,
+    0.682356,
+    0.123683
+   ],
+   [
+    0.291035,
+    0.443262,
+    0.095472
+   ],
+   [
+    0.350456,
+    0.262892,
+    0.09113
+   ],
+   [
+    0.539633,
+    0.288558,
+    0.099717
+   ],
+   [
+    0.520655,
+    0.541996,
+    0.154422
+   ],
+   [
+    0.878216,
+    0.540913,
+    0.121764
+   ],
+   [
+    0.92545,
+    0.731446,
+    0.074533
+   ],
+   [
+    0.899569,
+    0.90201,
+    0.097984
+   ],
+   [
+    0.73189,
+    0.928476,
+    0.071514
+   ],
+   [
+    0.556748,
+    0.892828,
+    0.107172
+   ],
+   [
+    0.345512,
+    0.895953,
+    0.104044
+   ],
+   [
+    0.121,
+    0.879032,
+    0.12096
+   ],
+   [
+    0.071568,
+    0.692963,
+    0.071526
+   ],
+   [
+    0.105276,
+    0.51946,
+    0.105221
+   ],
+   [
+    0.129868,
+    0.285631,
+    0.129868
+   ],
+   [
+    0.080833,
+    0.080734,
+    0.080734
+   ],
+   [
+    0.258752,
+    0.097769,
+    0.097747
+   ],
+   [
+    0.459535,
+    0.102687,
+    0.102677
+   ],
+   [
+    0.682121,
+    0.120574,
+    0.120544
+   ],
+   [
+    0.837153,
+    0.049859,
+    0.049853
+   ],
+   [
+    0.897919,
+    0.189117,
+    0.102081
+   ],
+   [
+    0.930774,
+    0.357246,
+    0.069219
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.1,
+ "model_gpu_memory_gb": 17.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 38.9,
+ "p90_call_seconds": 117.2,
+ "prompt_tokens_per_s": 1498.2,
+ "gen_tokens_per_s": 32.6,
+ "mean_prompt_tokens": 9065,
+ "mean_gen_tokens": 2211,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 247680,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 7.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 14.34,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 55.31,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 61.48,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 69.09,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 81.71,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 91.58,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 98.74,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 132.96,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

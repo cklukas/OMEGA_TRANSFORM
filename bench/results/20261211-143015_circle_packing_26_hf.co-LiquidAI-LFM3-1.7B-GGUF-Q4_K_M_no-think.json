@@ -1,0 +1,483 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 1.1,
+ "model_params": "1.73B",
+ "started": "2026-12-11T14:30:15",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 177.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 1.998297287419448,
+ "improvement": 1.3410473322269583,
+ "llm_calls": 107,
+ "mean_llm_seconds": 99.1,
+ "attempts": 107,
+ "ok": 36,
+ "statuses": {
+  "llm_error": 28,
+  "edit_error": 32,
+  "invalid": 10,
+  "ok": 36,
+  "duplicate": 1
+ },
+ "sweeps": 4,
+ "sweep_variants": 38,
+ "improvements": 3,
+ "minutes_to_best": 114.23,
+ "answers_to_best": 74,
+ "fix_retries": 9,
+ "best_idea": "edit: N = 26 / COLS = 5   # optimal grid columns for n=26 (empirically chosen)",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   43.53,
+   1.6040642515667702,
+   26
+  ],
+  [
+   85.03,
+   1.8837086806332735,
+   52
+  ],
+  [
+   114.23,
+   1.998297287419448,
+   74
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 85.03,
+   "score": 1.8837086806332735,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "edit: # Copyright (c) 2026 by C. Klukas / # SPDX-License-Identifier: MIT"
+  },
+  {
+   "minutes": 114.23,
+   "score": 1.998297287419448,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "edit: N = 26 / COLS = 5 # optimal grid columns for n=26 (empirically chosen)"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,58 @@\n import math\n \n # OMEGA-BLOCK-START\n-def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+import math\n+\n+N = 26\n+COLS = 5   # optimal grid columns for n=26 (empirically chosen)\n+ROWS = 6   # rows needed to cover N circles in this layout\n+EPS = 1e-9\n+MAX_ITER = 200   # maximum pairwise shrink iterations\n+\n+def construct_packing(n=N):\n     centers = []\n     for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+        col_idx = k % COLS\n+        row_idx = k // COLS\n+        cx = (col_idx + 0.5) / COLS\n+        cy = (row_idx + 0.5) / ROWS\n+        if row_idx % 2 == 1:\n+            cx += 0.5 / COLS\n+        centers.append((cx, cy))\n+\n+    radi = [min(cx, cy, 1 - cx, 1 - cy) for (cx, cy) in centers]\n+\n+    for _ in range(MAX_ITER):\n+        changed = False\n+        for a in range(n):\n+            ax, ay = centers[a]\n+            ra = radi[a]\n+            for b in range(a + 1, n):\n+                bx, by = centers[b]\n+                rb = radi[b]\n+                d = math.hypot(ax - bx, ay - by)\n+                if ra + rb > d + EPS:\n+                    s = d / (ra + rb)\n+                    radi[a] = ra * s\n+                    radi[b] = rb * s\n+                    changed = True\n+        if not changed:\n+            break\n+\n+    result = []\n+    for i in range(n):\n+        cx, cy = centers[i]\n+        rad = radi[i]\n+        result.append((cx, cy, rad))\n+    return result\n \n \n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+def run():\n+    return construct_packing(26)\n+\n+\n+if __name__ == \"__main__\":\n+    print(run())\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.1,
+    0.083333,
+    0.057166
+   ],
+   [
+    0.3,
+    0.083333,
+    0.064788
+   ],
+   [
+    0.5,
+    0.083333,
+    0.068204
+   ],
+   [
+    0.7,
+    0.083333,
+    0.072464
+   ],
+   [
+    0.9,
+    0.083333,
+    0.073445
+   ],
+   [
+    0.2,
+    0.25,
+    0.105374
+   ],
+   [
+    0.4,
+    0.25,
+    0.078472
+   ],
+   [
+    0.6,
+    0.25,
+    0.087265
+   ],
+   [
+    0.8,
+    0.25,
+    0.097555
+   ],
+   [
+    1.0,
+    0.25,
+    0.0
+   ],
+   [
+    0.1,
+    0.416667,
+    0.05938
+   ],
+   [
+    0.3,
+    0.416667,
+    0.088664
+   ],
+   [
+    0.5,
+    0.416667,
+    0.094329
+   ],
+   [
+    0.7,
+    0.416667,
+    0.096141
+   ],
+   [
+    0.9,
+    0.416667,
+    0.082982
+   ],
+   [
+    0.2,
+    0.583333,
+    0.100423
+   ],
+   [
+    0.4,
+    0.583333,
+    0.058621
+   ],
+   [
+    0.6,
+    0.583333,
+    0.059531
+   ],
+   [
+    0.8,
+    0.583333,
+    0.094331
+   ],
+   [
+    1.0,
+    0.583333,
+    0.0
+   ],
+   [
+    0.1,
+    0.75,
+    0.090559
+   ],
+   [
+    0.3,
+    0.75,
+    0.093943
+   ],
+   [
+    0.5,
+    0.75,
+    0.095836
+   ],
+   [
+    0.7,
+    0.75,
+    0.100035
+   ],
+   [
+    0.9,
+    0.75,
+    0.095457
+   ],
+   [
+    0.2,
+    0.916667,
+    0.083333
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 1.5,
+ "model_gpu_memory_gb": 1.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 44.0,
+ "p90_call_seconds": 231.2,
+ "prompt_tokens_per_s": 9321.4,
+ "gen_tokens_per_s": 106.7,
+ "mean_prompt_tokens": 3791,
+ "mean_gen_tokens": 12997,
+ "stopped_calls": 28,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 1026734,
+ "cost_usd": 0,
+ "think_calls": 46,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 6.6,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 24.84,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 40.53,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 43.53,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 48.18,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 63.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 81.99,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 85.03,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 93.14,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 110.88,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 114.23,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 121.53,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 138.31,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 154.92,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

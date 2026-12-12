@@ -1,0 +1,429 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-11T10:30:16",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.119778232759843,
+ "improvement": 1.2918530812286118,
+ "llm_calls": 36,
+ "mean_llm_seconds": 588.5,
+ "attempts": 36,
+ "ok": 27,
+ "statuses": {
+  "ok": 27,
+  "invalid": 2,
+  "edit_error": 5,
+  "duplicate": 2
+ },
+ "sweeps": 20,
+ "sweep_variants": 276,
+ "improvements": 8,
+ "minutes_to_best": 330.75,
+ "answers_to_best": 32,
+ "fix_retries": 1,
+ "best_idea": "tuned PASSES_SA=13, RESTART_INTERVAL=9019, RESTART_SIGMA=0.1682, HILL_STEP=0.01283 on top of: The SA/hill-climb schedule is only partially tuned (SA_TIME, HILL_TIME, T0, COOL, STEP_SIZE were swept, bu",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   67.99,
+   3.560751427831265,
+   4
+  ],
+  [
+   67.99,
+   3.8728236767895283,
+   4
+  ],
+  [
+   91.75,
+   3.9318909316951975,
+   6
+  ],
+  [
+   95.05,
+   4.060712573063108,
+   7
+  ],
+  [
+   217.65,
+   4.070518750721895,
+   16
+  ],
+  [
+   254.55,
+   4.112944540009985,
+   18
+  ],
+  [
+   285.67,
+   4.115775062286753,
+   24
+  ],
+  [
+   330.75,
+   4.119778232759843,
+   32
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 254.55,
+   "score": 3.9845187054279374,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the equal-radius construction with a simulated-annealing optimizer over circle centers that computes feasible radii iteratively, using multiple initial layouts, adaptive step sizes, periodic restarts, and a final local search to substantially increase the sum of radii."
+  },
+  {
+   "minutes": 254.55,
+   "score": 4.112944540009985,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned TIME_LIMIT=35, T0=0.02, COOL=1, STEP_SIZE=0.2 on top of: Replace the equal-radius construction with a simulated-annealing optimizer over circle centers that computes feasible radii iteratively, using multiple initial layouts, adaptive step sizes, periodic restarts, and a final local search to"
+  },
+  {
+   "minutes": 285.67,
+   "score": 4.112944540009985,
+   "model": "ripple-preview:latest",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "The final hill-climbing stage is currently dead code \u2014 it is time-gated by `TIME_LIMIT - 1.0`, but the SA loop already consumes the entire `TIME_LIMIT`, so it never runs. I will split the budget into an SA phase plus a real hill-climbing phase, and add a safeguard that keeps whichever center set yields the larger exact radius sum."
+  },
+  {
+   "minutes": 285.67,
+   "score": 4.115775062286753,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned SA_TIME=30, HILL_TIME=8 on top of: The final hill-climbing stage is currently dead code \u2014 it is time-gated by `TIME_LIMIT - 1.0`, but the SA loop already consumes the entire `TIME_LIMIT`, so it never runs. I will split the budget into an SA phase plus a real hill-climbing phase, and add a safe"
+  },
+  {
+   "minutes": 330.75,
+   "score": 4.110712015768242,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "The SA/hill-climb schedule is only partially tuned (SA_TIME, HILL_TIME, T0, COOL, STEP_SIZE were swept, but the per-iteration cost, restart cadence/scale, and hill-climb step were never exposed). I will name these as constants and sweep them so the engine can find a better operating point."
+  },
+  {
+   "minutes": 330.75,
+   "score": 4.119778232759843,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned PASSES_SA=13, RESTART_INTERVAL=9019, RESTART_SIGMA=0.1682, HILL_STEP=0.01283 on top of: The SA/hill-climb schedule is only partially tuned (SA_TIME, HILL_TIME, T0, COOL, STEP_SIZE were swept, but the per-iteration cost, restart cadence/scale, and hill-climb step were never exposed). I will nam"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,212 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+import time\n+\n+TIME_LIMIT = 40\n+SA_TIME = 30\n+HILL_TIME = 8\n+T0 = 0.02\n+T_MIN = 0.001\n+COOL = 0.99995\n+STEP_SIZE = 0.2\n+PASSES_SA = 13\n+PASSES_FINAL = 100\n+RESTART_INTERVAL = 9019\n+RESTART_SIGMA = 0.16817840541816842\n+HILL_STEP = 0.012832258725300139\n+\n+\n def construct(n=21):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n+    radius 1) without overlaps, maximizing the sum of radii via simulated\n+    annealing on centers with iterative feasible radii.\"\"\"\n+    random.seed(12345)\n+    start_time = time.time()\n+\n+    def feasible_radii(centers, passes=PASSES_SA):\n+        n = len(centers)\n+        r = [max(0.0, 1.0 - math.hypot(x, y)) for x, y in centers]\n+        for _ in range(passes):\n+            changed = False\n+            for i in range(n):\n+                xi, yi = centers[i]\n+                wall = 1.0 - math.hypot(xi, yi)\n+                max_r = wall\n+                for j in range(n):\n+                    if i == j:\n+                        continue\n+                    dx = xi - centers[j][0]\n+                    dy = yi - centers[j][1]\n+                    d = math.hypot(dx, dy)\n+                    limit = d - r[j]\n+                    if limit < max_r:\n+                        max_r = limit\n+                if max_r < 0.0:\n+                    max_r = 0.0\n+                if max_r > r[i] + 1e-12:\n+                    r[i] = max_r\n+                    changed = True\n+            if not changed:\n+                break\n+        # Repair overlaps\n+        for _ in range(5):\n+            for i in range(n):\n+                for j in range(i + 1, n):\n+                    dx = centers[i][0] - centers[j][0]\n+                    dy = centers[i][1] - centers[j][1]\n+                    d = math.hypot(dx, dy)\n+                    if r[i] + r[j] > d:\n+                        excess = r[i] + r[j] - d\n+                        if r[i] >= r[j]:\n+                            r[i] = max(0.0, r[i] - excess)\n+                        else:\n+                            r[j] = max(0.0, r[j] - excess)\n+            for i in range(n):\n+                wall = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+                if r[i] > wall:\n+                    r[i] = wall\n+        return r\n+\n+    def total_sum(centers, passes=PASSES_SA):\n+        r = feasible_radii(centers, passes)\n+        return sum(r), r\n+\n+    # Initial configurations\n+    initial_centers = []\n+    # 1 center, 6 inner, 14 outer\n+    centers = [(0.0, 0.0)]\n+    for count, ring in ((6, 0.35), (n - 7, 0.75)):\n+        for k in range(count):\n+            ang = 2 * math.pi * k / count\n+            centers.append((ring * math.cos(ang), ring * math.sin(ang)))\n+    initial_centers.append(centers)\n+    # 1 center, 7 inner, 13 outer\n     centers = [(0.0, 0.0)]\n     for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+        for k in range(count):\n+            ang = 2 * math.pi * k / count\n+            centers.append((ring * math.cos(ang), ring * math.sin(ang)))\n+    initial_centers.append(centers)\n+    # 1 center, 5 inner, 15 outer\n+    centers = [(0.0, 0.0)]\n+    for count, ring in ((5, 0.30), (n - 6, 0.75)):\n+        for k in range(count):\n+            ang = 2 * math.pi * k / count\n+            centers.append((ring * math.cos(ang), ring * math.sin(ang)))\n+    initial_centers.append(centers)\n+    # Random configurations\n+    for _ in range(5):\n+        centers = []\n+        for _ in range(n):\n+            ang = random.uniform(0, 2 * math.pi)\n+            rad = random.uniform(0, 0.95)\n+            centers.append((rad * math.cos(ang), rad * math.sin(ang)))\n+        initial_centers.append(centers)\n+\n+    best_sum = -1.0\n+    best_centers = None\n+    best_radii = None\n+    for centers in initial_centers:\n+        s, r = total_sum(centers, passes=20)\n+        if s > best_sum:\n+            best_sum = s\n+            best_centers = list(centers)\n+            best_radii = list(r)\n+\n+    current_centers = list(best_centers)\n+    current_sum, current_radii = total_sum(current_centers, passes=PASSES_SA)\n+    T = T0\n+    iter_count = 0\n+    last_restart = 0\n+\n+    while time.time() - start_time < SA_TIME:\n+        i = random.randrange(n)\n+        cx, cy = current_centers[i]\n+        sigma = STEP_SIZE * math.sqrt(max(T, T_MIN) / T0) + 0.001\n+        dx = random.gauss(0, sigma)\n+        dy = random.gauss(0, sigma)\n+        new_cx = cx + dx\n+        new_cy = cy + dy\n+        if math.hypot(new_cx, new_cy) > 0.99:\n+            ang = random.uniform(0, 2 * math.pi)\n+            rad = random.uniform(0, 0.99)\n+            new_cx = rad * math.cos(ang)\n+            new_cy = rad * math.sin(ang)\n+        new_centers = list(current_centers)\n+        new_centers[i] = (new_cx, new_cy)\n+        new_sum, new_radii = total_sum(new_centers, passes=PASSES_SA)\n+        if new_sum >= current_sum or random.random() < math.exp((new_sum - current_sum) / T):\n+            current_centers = new_centers\n+            current_sum = new_sum\n+            current_radii = new_radii\n+            if new_sum > best_sum:\n+                best_sum = new_sum\n+                best_centers = list(new_centers)\n+                best_radii = list(new_radii)\n+        iter_count += 1\n+        T *= COOL\n+        if T < T_MIN:\n+            T = T_MIN\n+        # Periodic random restart with larger perturbation\n+        if iter_count - last_restart >= RESTART_INTERVAL:\n+            last_restart = iter_count\n+            new_centers = []\n+            for x, y in best_centers:\n+                nx = x + random.gauss(0, RESTART_SIGMA)\n+                ny = y + random.gauss(0, RESTART_SIGMA)\n+                d = math.hypot(nx, ny)\n+                if d > 0.95:\n+                    ang = random.uniform(0, 2 * math.pi)\n+                    rad = random.uniform(0, 0.95)\n+                    nx = rad * math.cos(ang)\n+                    ny = rad * math.sin(ang)\n+                new_centers.append((nx, ny))\n+            s, r = total_sum(new_centers, passes=PASSES_SA)\n+            if s > current_sum:\n+                current_centers = new_centers\n+                current_sum = s\n+                current_radii = r\n+                if s > best_sum:\n+                    best_sum = s\n+                    best_centers = list(new_centers)\n+                    best_radii = list(r)\n+\n+    # Hill climbing on the best centers\n+    pre_hill_centers = best_centers[:] if best_centers is not None else None\n+    hill_end = start_time + SA_TIME + HILL_TIME\n+    improved = True\n+    while improved and time.time() < hill_end:\n+        improved = False\n+        for i in range(n):\n+            cx, cy = best_centers[i]\n+            for _ in range(10):\n+                dx = random.uniform(-HILL_STEP, HILL_STEP)\n+                dy = random.uniform(-HILL_STEP, HILL_STEP)\n+                nx, ny = cx + dx, cy + dy\n+                if math.hypot(nx, ny) > 0.99:\n+                    continue\n+                trial_centers = list(best_centers)\n+                trial_centers[i] = (nx, ny)\n+                trial_sum, trial_radii = total_sum(trial_centers, passes=PASSES_SA)\n+                if trial_sum > best_sum + 1e-12:\n+                    best_sum = trial_sum\n+                    best_centers = trial_centers\n+                    best_radii = trial_radii\n+                    improved = True\n+                    break\n+\n+    # Final exact feasible radii; keep the better of before/after hill climbing\n+    final_radii = feasible_radii(best_centers, passes=PASSES_FINAL)\n+    if pre_hill_centers is not None:\n+        pre_radii = feasible_radii(pre_hill_centers, passes=PASSES_FINAL)\n+        if sum(pre_radii) > sum(final_radii):\n+            best_centers = pre_hill_centers\n+            final_radii = pre_radii\n+    final_radii = [max(0.0, r * (1.0 - 1e-10)) for r in final_radii]\n+    return [(x, y, r) for (x, y), r in zip(best_centers, final_radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.26354,
+    0.347609,
+    0.210619
+   ],
+   [
+    0.540465,
+    0.583178,
+    0.20489
+   ],
+   [
+    -0.145024,
+    0.764071,
+    0.222107
+   ],
+   [
+    -0.563561,
+    -0.609474,
+    0.169904
+   ],
+   [
+    -0.337495,
+    -0.352919,
+    0.172041
+   ],
+   [
+    0.63405,
+    -0.544901,
+    0.163976
+   ],
+   [
+    0.374193,
+    -0.277789,
+    0.208682
+   ],
+   [
+    0.149756,
+    0.438462,
+    0.21127
+   ],
+   [
+    0.858817,
+    0.102129,
+    0.135006
+   ],
+   [
+    0.23831,
+    0.80223,
+    0.163122
+   ],
+   [
+    -0.193956,
+    -0.750909,
+    0.224446
+   ],
+   [
+    0.491645,
+    0.147867,
+    0.232881
+   ],
+   [
+    0.791106,
+    0.359441,
+    0.131066
+   ],
+   [
+    -0.5262,
+    0.632738,
+    0.177052
+   ],
+   [
+    -0.710501,
+    0.247319,
+    0.247456
+   ],
+   [
+    0.026667,
+    0.005558,
+    0.237956
+   ],
+   [
+    -0.727697,
+    -0.236078,
+    0.234967
+   ],
+   [
+    0.268093,
+    -0.712485,
+    0.238528
+   ],
+   [
+    -0.382951,
+    -0.013508,
+    0.169729
+   ],
+   [
+    0.775529,
+    -0.215811,
+    0.193662
+   ],
+   [
+    0.001411,
+    -0.402114,
+    0.170417
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 40.7,
+ "model_gpu_memory_gb": 40.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 551.4,
+ "p90_call_seconds": 1212.0,
+ "prompt_tokens_per_s": 920.3,
+ "gen_tokens_per_s": 24.0,
+ "mean_prompt_tokens": 6627,
+ "mean_gen_tokens": 13963,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 502668,
+ "cost_usd": 0,
+ "think_calls": 5,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 311.9,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 330.75,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

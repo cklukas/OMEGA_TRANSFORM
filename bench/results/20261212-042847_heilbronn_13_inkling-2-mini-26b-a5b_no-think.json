@@ -1,0 +1,351 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-12T04:28:47",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 364.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.022719594218439335,
+ "improvement": 4.742326875027556,
+ "llm_calls": 41,
+ "mean_llm_seconds": 512.4,
+ "attempts": 41,
+ "ok": 35,
+ "statuses": {
+  "invalid": 2,
+  "edit_error": 3,
+  "ok": 35,
+  "llm_error": 1
+ },
+ "sweeps": 28,
+ "sweep_variants": 405,
+ "improvements": 8,
+ "minutes_to_best": 355.99,
+ "answers_to_best": 41,
+ "fix_retries": 2,
+ "best_idea": "tuned GRAD_LR=0.06, GRAD_BETA1=800, JITTER=0.05 on top of: Adopt the leaderboard-best gradient-polish constants (LR 0.09, beta-end 800, zero jitter) into the current pipeline, and sweep those three kn",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   39.33,
+   0.014842409398271464,
+   3
+  ],
+  [
+   56.67,
+   0.01877409823656155,
+   8
+  ],
+  [
+   96.16,
+   0.019521355556675543,
+   13
+  ],
+  [
+   110.96,
+   0.01972441015940732,
+   17
+  ],
+  [
+   110.96,
+   0.02116984047866412,
+   17
+  ],
+  [
+   276.33,
+   0.022434445568940045,
+   33
+  ],
+  [
+   318.75,
+   0.022633491209757085,
+   37
+  ],
+  [
+   355.99,
+   0.022719594218439335,
+   41
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 39.33,
+   "score": 0.014842409398271464,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the trivial polygon seed with a simulated-annealing max-min optimizer (bottleneck-triangle-targeted moves, soft acceptance, clamping, multi-restart, then a greedy polish) to push the smallest triangle area up."
+  },
+  {
+   "minutes": 56.67,
+   "score": 0.01877409823656155,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Raise the search effort (more restarts and iterations) and strengthen the greedy polish (more rounds, finer final step) since the current 0.62s CPU leaves large time headroom, improving the bottleneck min-area."
+  },
+  {
+   "minutes": 87.02,
+   "score": null,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/tune",
+   "status": "invalid",
+   "idea": "Expose the search effort and step-size knobs as named constants (and add a slightly broader bottleneck selection that picks among the near-minimum triangles) so a SWEEP can find a better balance, keeping the proven anneal + greedy-polish structure."
+  },
+  {
+   "minutes": 110.96,
+   "score": 0.01972441015940732,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Remove the invalid trailing sweep block so the proven anneal-and-polish program runs again."
+  },
+  {
+   "minutes": 110.96,
+   "score": 0.02116984047866412,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/retry/diff/fix",
+   "status": "ok",
+   "idea": "tuned NUM_RESTARTS=10, ITERATIONS=18000, STEP_START=0.1144, POLISH_STEP=0.03138 on top of: Remove the invalid trailing sweep block so the proven anneal-and-polish program runs again."
+  },
+  {
+   "minutes": 276.33,
+   "score": 0.020814268193447547,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the plateau-stuck pipeline with a better jittered symmetric seed plus a gradient-ascent polish on a soft-min surrogate (analytic gradients, beta increasing) between annealing and a finer coordinate-descent polish, to escape the 0.02117 basin."
+  },
+  {
+   "minutes": 276.33,
+   "score": 0.022434445568940045,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned GRAD_LR=0.06, GRAD_BETA1=500, GRAD_STEPS=400, JITTER=0.05 on top of: Replace the plateau-stuck pipeline with a better jittered symmetric seed plus a gradient-ascent polish on a soft-min surrogate (analytic gradients, beta increasing) between annealing and a finer coordinate-descent polish, to"
+  },
+  {
+   "minutes": 355.99,
+   "score": 0.019991038010932452,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Adopt the leaderboard-best gradient-polish constants (LR 0.09, beta-end 800, zero jitter) into the current pipeline, and sweep those three knobs to confirm the best point."
+  },
+  {
+   "minutes": 355.99,
+   "score": 0.022719594218439335,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned GRAD_LR=0.06, GRAD_BETA1=800, JITTER=0.05 on top of: Adopt the leaderboard-best gradient-polish constants (LR 0.09, beta-end 800, zero jitter) into the current pipeline, and sweep those three knobs to confirm the best point."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,194 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n+NUM_RESTARTS = 10\n+ITERATIONS = 18000\n+STEP_START = 0.11441539749356738\n+STEP_END = 0.010\n+TEMP_START = 0.0016\n+TEMP_END = 0.00035\n+BOTTOM_PROB = 0.70\n+POLISH_ROUNDS = 10\n+POLISH_STEP = 0.03138439542007392\n+POLISH_SHRINK = 0.5\n+GRAD_STEPS = 400\n+GRAD_BETA0 = 20.0\n+GRAD_BETA1 = 800.0\n+GRAD_LR = 0.06\n+JITTER = 0.05\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    \"\"\"Return n points in the unit square maximizing the smallest triangle area.\"\"\"\n+    if n != 13:\n+        radius = 0.3\n+        return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n+                 0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    rng = random.Random(20240507)\n+    TRIPLES = tuple((i, j, k) for i in range(n) for j in range(i + 1, n) for k in range(j + 1, n))\n+    NTR = len(TRIPLES)\n+    CONTAINS = [[] for _ in range(n)]\n+    for idx, (i, j, k) in enumerate(TRIPLES):\n+        CONTAINS[i].append(idx)\n+        CONTAINS[j].append(idx)\n+        CONTAINS[k].append(idx)\n+\n+    def area_of(pts, idx):\n+        i, j, k = TRIPLES[idx]\n+        ax, ay = pts[i]\n+        bx, by = pts[j]\n+        cx, cy = pts[k]\n+        return abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) * 0.5\n+\n+    def clamp01(v):\n+        return 0.0 if v < 0.0 else (1.0 if v > 1.0 else v)\n+\n+    def seed(jitter):\n+        base = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0),\n+                (0.5, 0.0), (1.0, 0.5), (0.5, 1.0), (0.0, 0.5),\n+                (0.5, 0.5),\n+                (0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)]\n+        pts = []\n+        for bx, by in base:\n+            pts.append((clamp01(bx + rng.gauss(0.0, jitter)),\n+                        clamp01(by + rng.gauss(0.0, jitter))))\n+        return pts\n+\n+    def soft_min_grads(pts, beta):\n+        signed = []\n+        areas = []\n+        for idx in range(NTR):\n+            i, j, k = TRIPLES[idx]\n+            ax, ay = pts[i]\n+            bx, by = pts[j]\n+            cx, cy = pts[k]\n+            S = ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) * 0.5\n+            signed.append(S)\n+            areas.append(abs(S))\n+        m = min(areas)\n+        exps = [math.exp(-beta * (a - m)) for a in areas]\n+        Z = sum(exps)\n+        grads = [(0.0, 0.0) for _ in range(n)]\n+        for idx in range(NTR):\n+            w = exps[idx] / Z\n+            S = signed[idx]\n+            sgn = 1.0 if S >= 0.0 else -1.0\n+            i, j, k = TRIPLES[idx]\n+            ax, ay = pts[i]\n+            bx, by = pts[j]\n+            cx, cy = pts[k]\n+            wi_sgn = w * sgn\n+            gx, gy = grads[i]\n+            grads[i] = (gx + wi_sgn * 0.5 * (by - cy), gy + wi_sgn * 0.5 * (cx - bx))\n+            gx, gy = grads[j]\n+            grads[j] = (gx + wi_sgn * 0.5 * (cy - ay), gy + wi_sgn * 0.5 * (ax - cx))\n+            gx, gy = grads[k]\n+            grads[k] = (gx + wi_sgn * 0.5 * (ay - by), gy + wi_sgn * 0.5 * (bx - ax))\n+        return grads\n+\n+    best_pts = None\n+    best_m = -1.0\n+    for restart in range(NUM_RESTARTS):\n+        pts = seed(0.0 if restart == 0 else JITTER)\n+        vals = [area_of(pts, idx) for idx in range(NTR)]\n+        cur = min(vals)\n+        if cur > best_m:\n+            best_m = cur\n+            best_pts = [p for p in pts]\n+        for it in range(ITERATIONS):\n+            t = it / ITERATIONS\n+            step = STEP_START * (1.0 - t) + STEP_END\n+            temp = TEMP_START * (1.0 - t) + TEMP_END\n+            if rng.random() < BOTTOM_PROB:\n+                m_idx = 0\n+                for idx in range(NTR):\n+                    if vals[idx] < vals[m_idx]:\n+                        m_idx = idx\n+                mval = vals[m_idx]\n+                near = [idx for idx in range(NTR) if vals[idx] <= mval * 1.10 + 1e-6]\n+                tri = TRIPLES[near[rng.randrange(len(near))]]\n+                i = tri[rng.randrange(3)]\n+            else:\n+                i = rng.randrange(n)\n+            ax, ay = pts[i]\n+            nx = clamp01(ax + rng.gauss(0.0, step))\n+            ny = clamp01(ay + rng.gauss(0.0, step))\n+            if nx == ax and ny == ay:\n+                continue\n+            pts[i] = (nx, ny)\n+            for idx in CONTAINS[i]:\n+                vals[idx] = area_of(pts, idx)\n+            new_m = min(vals)\n+            if new_m >= cur or rng.random() < math.exp((new_m - cur) / temp):\n+                cur = new_m\n+                if cur > best_m:\n+                    best_m = cur\n+                    best_pts = [p for p in pts]\n+            else:\n+                pts[i] = (ax, ay)\n+                for idx in CONTAINS[i]:\n+                    vals[idx] = area_of(pts, idx)\n+\n+    # gradient-ascent polish on the soft-min surrogate\n+    pts = [p for p in best_pts]\n+    vals = [area_of(pts, idx) for idx in range(NTR)]\n+    cur = min(vals)\n+    pre_m = cur\n+    pre_pts = [p for p in pts]\n+    for step in range(GRAD_STEPS):\n+        beta = GRAD_BETA0 * (GRAD_BETA1 / GRAD_BETA0) ** (step / GRAD_STEPS)\n+        grads = soft_min_grads(pts, beta)\n+        for i in range(n):\n+            gx, gy = grads[i]\n+            nx = clamp01(pts[i][0] + GRAD_LR * gx)\n+            ny = clamp01(pts[i][1] + GRAD_LR * gy)\n+            pts[i] = (nx, ny)\n+    vals = [area_of(pts, idx) for idx in range(NTR)]\n+    cur = min(vals)\n+    if cur < pre_m:\n+        pts = [p for p in pre_pts]\n+        vals = [area_of(pts, idx) for idx in range(NTR)]\n+        cur = min(vals)\n+\n+    # finer coordinate-descent polish\n+    s = POLISH_STEP\n+    for _ in range(POLISH_ROUNDS):\n+        improved = False\n+        for i in range(n):\n+            ax, ay = pts[i]\n+            local_pts = (ax, ay)\n+            local_m = cur\n+            for dx in (-s, -0.5 * s, 0.0, 0.5 * s, s):\n+                for dy in (-s, -0.5 * s, 0.0, 0.5 * s, s):\n+                    if dx == 0.0 and dy == 0.0:\n+                        continue\n+                    nx = ax + dx\n+                    ny = ay + dy\n+                    if nx < 0.0 or nx > 1.0 or ny < 0.0 or ny > 1.0:\n+                        continue\n+                    pts[i] = (nx, ny)\n+                    for idx in CONTAINS[i]:\n+                        vals[idx] = area_of(pts, idx)\n+                    m = min(vals)\n+                    pts[i] = (ax, ay)\n+                    for idx in CONTAINS[i]:\n+                        vals[idx] = area_of(pts, idx)\n+                    if m > local_m:\n+                        local_m = m\n+                        local_pts = (nx, ny)\n+            if local_pts != (ax, ay):\n+                pts[i] = local_pts\n+                for idx in CONTAINS[i]:\n+                    vals[idx] = area_of(pts, idx)\n+                cur = min(vals)\n+                improved = True\n+        if not improved:\n+            break\n+        s *= POLISH_SHRINK\n+\n+    return pts\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.5477193649962824,
+    0.0
+   ],
+   [
+    0.7183610021845627,
+    0.8003308823870608
+   ],
+   [
+    1.0,
+    0.5384127981741612
+   ],
+   [
+    0.8186089495223292,
+    1.0
+   ],
+   [
+    0.3159953124362365,
+    0.6104911431898553
+   ],
+   [
+    0.12334964658775224,
+    0.07417464804901452
+   ],
+   [
+    0.0,
+    0.5763956242629616
+   ],
+   [
+    0.12331600864471597,
+    0.9141316824297854
+   ],
+   [
+    0.720701353257616,
+    0.3196997812969118
+   ],
+   [
+    0.8169573956030441,
+    0.06151633867645814
+   ],
+   [
+    0.0,
+    0.20652049146293994
+   ],
+   [
+    0.28943602844206,
+    1.0
+   ],
+   [
+    1.0,
+    0.28656923458665057
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 5.1,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 334.5,
+ "p90_call_seconds": 1065.9,
+ "prompt_tokens_per_s": 206.8,
+ "gen_tokens_per_s": 11.4,
+ "mean_prompt_tokens": 7326,
+ "mean_gen_tokens": 5173,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 212107,
+ "cost_usd": 0,
+ "think_calls": 6,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 156.54,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 206.47,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 276.33,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "gpt-oss:20b",
+ "variant": "no-think",
+ "model_size_gb": 13.8,
+ "model_params": "20.9B",
+ "started": "2026-12-12T02:02:16",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 17.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.65634,
+ "best_score": 23.591,
+ "improvement": 14.242848690486253,
+ "llm_calls": 49,
+ "mean_llm_seconds": 20.6,
+ "attempts": 49,
+ "ok": 22,
+ "statuses": {
+  "edit_error": 6,
+  "invalid": 7,
+  "ok": 22,
+  "compile_error": 12,
+  "duplicate": 1,
+  "llm_error": 1
+ },
+ "sweeps": 2,
+ "sweep_variants": 32,
+ "improvements": 3,
+ "minutes_to_best": 2.38,
+ "answers_to_best": 15,
+ "fix_retries": 17,
+ "best_idea": "tuned BLOCK=32 on top of: Introduce a block size constant to enable cache blocking; the optimal block size is uncertain, so expose it for sweeping.",
+ "progress": [
+  [
+   0.0,
+   1.65634,
+   0
+  ],
+  [
+   0.82,
+   19.4224,
+   5
+  ],
+  [
+   2.38,
+   23.1622,
+   15
+  ],
+  [
+   2.38,
+   23.591,
+   15
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.65634,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.82,
+   "score": 19.4224,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Reorder loops to i\u2011k\u2011j with an explicit zeroing of C to improve cache locality and enable better vectorization, which should reduce CPU time."
+  },
+  {
+   "minutes": 2.38,
+   "score": 23.1622,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Introduce a block size constant to enable cache blocking; the optimal block size is uncertain, so expose it for sweeping."
+  },
+  {
+   "minutes": 2.38,
+   "score": 23.591,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK=32 on top of: Introduce a block size constant to enable cache blocking; the optimal block size is uncertain, so expose it for sweeping."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,12 +23,23 @@\n // OMEGA-BLOCK-START\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n+constexpr int BLOCK = 32; // block size for cache tiling, to be swept\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+    for (int ii = 0; ii < n; ii += BLOCK) {\n+        int i_end = std::min(ii + BLOCK, n);\n+        for (int kk = 0; kk < n; kk += BLOCK) {\n+            int k_end = std::min(kk + BLOCK, n);\n+            for (int i = ii; i < i_end; ++i) {\n+                int i_n = i * n;\n+                for (int k = kk; k < k_end; ++k) {\n+                    float a = A[i_n + k];\n+                    int k_n = k * n;\n+                    for (int j = 0; j < n; ++j)\n+                        C[i_n + j] += a * B[k_n + j];\n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 14.1,
+ "model_gpu_memory_gb": 12.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.5,
+ "p90_call_seconds": 42.2,
+ "prompt_tokens_per_s": 8145.6,
+ "gen_tokens_per_s": 52.8,
+ "mean_prompt_tokens": 3852,
+ "mean_gen_tokens": 1062,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 50979,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 5.65,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 9.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.0,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

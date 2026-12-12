@@ -1,0 +1,305 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 1.1,
+ "model_params": "1.73B",
+ "started": "2026-12-11T22:09:00",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 98.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.00752220240278684,
+ "improvement": 1.5701311507219047,
+ "llm_calls": 95,
+ "mean_llm_seconds": 61.8,
+ "attempts": 95,
+ "ok": 47,
+ "statuses": {
+  "ok": 47,
+  "edit_error": 16,
+  "llm_error": 14,
+  "invalid": 16,
+  "duplicate": 2
+ },
+ "sweeps": 2,
+ "sweep_variants": 14,
+ "improvements": 3,
+ "minutes_to_best": 43.54,
+ "answers_to_best": 60,
+ "fix_retries": 14,
+ "best_idea": "Place four corners at the square's vertices and distribute the remaining nine points on three concentric circles (radii 0.2, 0.35, 0.45) with three points per circle; this spreads interior points to a",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   10.92,
+   0.00507312900429719,
+   18
+  ],
+  [
+   19.2,
+   0.0069351189582336145,
+   35
+  ],
+  [
+   43.54,
+   0.00752220240278684,
+   60
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 19.2,
+   "score": 0.0069351189582336145,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Place the four square corners at the unit\u2011square vertices, put nine interior points on a circle of radius \u221a2/4 centered at (0.5, 0.5), and run a hill\u2011climb that simultaneously perturbs each interior point to maximize the minimum triangle area; this symmetry plus local search should raise the min area above 0.00479."
+  },
+  {
+   "minutes": 43.54,
+   "score": 0.00752220240278684,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Place four corners at the square's vertices and distribute the remaining nine points on three concentric circles (radii 0.2, 0.35, 0.45) with three points per circle; this spreads interior points to avoid small triangles and should raise the minimal triangle area beyond a single\u2011circle arrangement."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,89 @@\n import math\n \n # OMEGA-BLOCK-START\n+# Copyright (c) 2026 by C. Klukas\n+# SPDX-License-Identifier: MIT\n+\"\"\"Heilbronn triangle problem: place 13 points in the closed unit square [0,1]x[0,1] so that the\n+smallest triangle formed by any 3 of them has the largest possible area.\"\"\"\n+import math\n+import random\n+\n+# Constants for interior radii and point counts (sweep values)\n+INTERIOR_R1 = 0.2      # inner circle radius\n+NUM_INTERIOR_1 = 3     # points on inner circle\n+INTERIOR_R2 = 0.35     # middle circle radius\n+NUM_INTERIOR_2 = 3     # points on middle circle\n+INTERIOR_R3 = 0.45     # outer circle radius\n+NUM_INTERIOR_3 = 3     # points on outer circle\n+\n+def compute_min_area(points):\n+    n = len(points)\n+    min_val = float('inf')\n+    for i in range(n):\n+        x1, y1 = points[i]\n+        for j in range(i+1, n):\n+            x2, y2 = points[j]\n+            dx1 = x2 - x1\n+            dy1 = y2 - y1\n+            for k in range(j+1, n):\n+                x3, y3 = points[k]\n+                dx2 = x3 - x1\n+                dy2 = y3 - y1\n+                area2 = abs(dx1 * dy2 - dy1 * dx2)\n+                area = area2 / 2.0\n+                if area < min_val:\n+                    min_val = area\n+    return min_val\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n+    random.seed(42)\n+    corners = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)]\n+    interior_points = []\n+    \n+    # inner circle\n+    for k in range(NUM_INTERIOR_1):\n+        a = 2 * math.pi * k / NUM_INTERIOR_1\n+        x = 0.5 + INTERIOR_R1 * math.cos(a)\n+        y = 0.5 + INTERIOR_R1 * math.sin(a)\n+        interior_points.append((x, y))\n+    \n+    # middle circle\n+    for k in range(NUM_INTERIOR_2):\n+        a = 2 * math.pi * k / NUM_INTERIOR_2\n+        x = 0.5 + INTERIOR_R2 * math.cos(a)\n+        y = 0.5 + INTERIOR_R2 * math.sin(a)\n+        interior_points.append((x, y))\n+    \n+    # outer circle\n+    for k in range(NUM_INTERIOR_3):\n+        a = 2 * math.pi * k / NUM_INTERIOR_3\n+        x = 0.5 + INTERIOR_R3 * math.cos(a)\n+        y = 0.5 + INTERIOR_R3 * math.sin(a)\n+        interior_points.append((x, y))\n+    \n+    best_min_area = compute_min_area(corners + interior_points)\n+    step_size = 0.2\n+    for _ in range(5000):\n+        cand_interior = []\n+        for (x, y) in interior_points:\n+            dx = random.uniform(-step_size, step_size)\n+            dy = random.uniform(-step_size, step_size)\n+            nx = max(0.0, min(1.0, x + dx))\n+            ny = max(0.0, min(1.0, y + dy))\n+            cand_interior.append((nx, ny))\n+        cur_min = compute_min_area(corners + cand_interior)\n+        if cur_min > best_min_area:\n+            best_min_area = cur_min\n+            interior_points = cand_interior\n+        step_size *= 0.95\n+    return corners + interior_points\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+def run():\n+    return construct(13)\n+\n+if __name__ == \"__main__\":\n+    result = run()\n+    print(result)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.7001261078027646,
+    0.6022872759740534
+   ],
+   [
+    0.5201196065259734,
+    0.8815408389294748
+   ],
+   [
+    0.4951577661145358,
+    0.15170133093471155
+   ],
+   [
+    0.8916517730030871,
+    0.39196513565281516
+   ],
+   [
+    0.2983668929225123,
+    0.8849400683584381
+   ],
+   [
+    0.28936467815235334,
+    0.319089533689936
+   ],
+   [
+    0.7282225762698048,
+    0.39716930446553517
+   ],
+   [
+    0.26898315823235674,
+    0.7096093126240469
+   ],
+   [
+    0.1473376388632369,
+    0.5077213260243877
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 1.5,
+ "model_gpu_memory_gb": 1.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.4,
+ "p90_call_seconds": 192.4,
+ "prompt_tokens_per_s": 9675.2,
+ "gen_tokens_per_s": 106.1,
+ "mean_prompt_tokens": 3560,
+ "mean_gen_tokens": 7183,
+ "stopped_calls": 14,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 589028,
+ "cost_usd": 0,
+ "think_calls": 33,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 3.29,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 10.92,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 16.75,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.2,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 26.34,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 37.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 43.54,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 49.5,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 64.0,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 78.31,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

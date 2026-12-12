@@ -1,0 +1,398 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "ingu627/exaone4.0:32b",
+ "variant": "no-think",
+ "model_size_gb": 19.3,
+ "model_params": "32.0B",
+ "started": "2026-12-12T02:22:24",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 154.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.952,
+ "improvement": 1.5280898876404494,
+ "llm_calls": 119,
+ "mean_llm_seconds": 76.8,
+ "attempts": 119,
+ "ok": 72,
+ "statuses": {
+  "ok": 72,
+  "edit_error": 16,
+  "invalid": 22,
+  "duplicate": 4,
+  "llm_error": 5
+ },
+ "sweeps": 12,
+ "sweep_variants": 132,
+ "improvements": 15,
+ "minutes_to_best": 148.54,
+ "answers_to_best": 103,
+ "fix_retries": 19,
+ "best_idea": "tuned ANGULAR_THRESH=0.6 on top of: Optimize the angular threshold for x1/x6 and x2/x6 interactions and introduce a sinusoidal feature for x1/x2 to capture periodic patterns, which should improve sepa",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.63,
+   0.726,
+   1
+  ],
+  [
+   0.63,
+   0.739,
+   1
+  ],
+  [
+   1.57,
+   0.817,
+   3
+  ],
+  [
+   2.54,
+   0.876,
+   5
+  ],
+  [
+   7.59,
+   0.88,
+   16
+  ],
+  [
+   8.88,
+   0.882,
+   18
+  ],
+  [
+   14.53,
+   0.937,
+   27
+  ],
+  [
+   22.77,
+   0.941,
+   38
+  ],
+  [
+   27.61,
+   0.942,
+   45
+  ],
+  [
+   29.37,
+   0.944,
+   49
+  ],
+  [
+   30.27,
+   0.946,
+   51
+  ],
+  [
+   136.03,
+   0.947,
+   82
+  ],
+  [
+   142.8,
+   0.949,
+   90
+  ],
+  [
+   142.8,
+   0.951,
+   90
+  ],
+  [
+   148.54,
+   0.952,
+   103
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.54,
+   "score": 0.876,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add pairwise sign features and radial features to capture quadrant patterns and circular boundaries in the data."
+  },
+  {
+   "minutes": 29.37,
+   "score": 0.944,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add threshold features for x3 (lognormal) and radial bounds for x4/x5 to better capture their nonlinear distributions and improve separation."
+  },
+  {
+   "minutes": 31.72,
+   "score": 0.945,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add optimized threshold features for x3 and radial bounds for x4/x5 to better capture their nonlinear distributions and improve separation."
+  },
+  {
+   "minutes": 37.06,
+   "score": 0.946,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add quadrant-based angular features for x1/x2 and x4/x5 to capture directional relationships and improve separation."
+  },
+  {
+   "minutes": 136.03,
+   "score": 0.945,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "restart/rewrite/refine",
+   "status": "ok",
+   "idea": "Remove redundant radial feature for x4/x5 and add quadrant sign features for x1/x6 and x2/x6 to capture directional relationships with the new input x6, while optimizing the radial cutoff threshold through sweeping."
+  },
+  {
+   "minutes": 136.03,
+   "score": 0.947,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "sweep/restart/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned RADIAL_CUTOFF=0.75 on top of: Remove redundant radial feature for x4/x5 and add quadrant sign features for x1/x6 and x2/x6 to capture directional relationships with the new input x6, while optimizing the radial cutoff threshold through sweeping."
+  },
+  {
+   "minutes": 142.8,
+   "score": 0.949,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Add angular feature for x1/x6 and x2/x6 to capture directional relationships with the new input x6, while optimizing the radial cutoff threshold through sweeping."
+  },
+  {
+   "minutes": 142.8,
+   "score": 0.951,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned RADIAL_CUTOFF=0.8 on top of: Add angular feature for x1/x6 and x2/x6 to capture directional relationships with the new input x6, while optimizing the radial cutoff threshold through sweeping."
+  },
+  {
+   "minutes": 148.54,
+   "score": 0.951,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "explore/rewrite/tune",
+   "status": "ok",
+   "idea": "Optimize the angular threshold for x1/x6 and x2/x6 interactions and introduce a sinusoidal feature for x1/x2 to capture periodic patterns, which should improve separation accuracy."
+  },
+  {
+   "minutes": 148.54,
+   "score": 0.952,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "sweep/explore/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned ANGULAR_THRESH=0.6 on top of: Optimize the angular threshold for x1/x6 and x2/x6 interactions and introduce a sinusoidal feature for x1/x2 to capture periodic patterns, which should improve separation accuracy."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,17 +9,35 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n+# Feature constants\n+X3_LOW_THRESH = 0.5\n+X3_HIGH_THRESH = 1.0\n+RADIAL_CUTOFF = 0.8\n+ANGULAR_THRESH = 0.6\n+\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n-\n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n-\n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    radial_x4x5 = math.sqrt(x4**2 + x5**2)\n+    features = [\n+        x1, x2, x3, x4, x5, x6,\n+        math.sqrt(x1**2 + x2**2),\n+        radial_x4x5,\n+        1 if x1 * x2 > 0 else 0,\n+        1 if x1 * x4 > 0 else 0,\n+        1 if x2 * x5 > 0 else 0,\n+        math.log(x3 + 1) if x3 > 0 else 0,\n+        1 if x3 > X3_LOW_THRESH else 0,\n+        1 if x3 > X3_HIGH_THRESH else 0,\n+        1 if radial_x4x5 > RADIAL_CUTOFF else 0,\n+        math.atan2(x1, x6) > ANGULAR_THRESH,\n+        math.atan2(x2, x6) > ANGULAR_THRESH,\n+        math.sin(x1 + x2),\n+        math.tanh((x4 - 0) / 1),\n+        math.tanh((x5 - 0) / 1),\n+        1 if x1 * x6 > 0 else 0,\n+        1 if x2 * x6 > 0 else 0\n+    ]\n+    return features\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 22,
+  "test_correct": "1111111111111111111111011111111111111111111111111101111111111111111101111111111111111111111111111011101111111111111111111101111111111111111111111111111110011111111111111111111111111111111111111111011111110111111101110111111111011111111011111111111111111111111111111111111111111110011111111111111111111110101111111111111111111111111111110111111111111111111111011111111111111111111110111011111111110111111111111111111011111111111101110111111111111111111111011111111111111111111111111111111111101111111111111011111111111101111111111111111111011111111111111111111111111111101111111111111111111111111111111111111111111111111111111111110100111111101111111101111111111111111111011111111111111111111111111111111111111111111111111111011111010111111111111111111111110111111111111110111111111111111111111111111111111111111110111111111111011111111111111111111111111111111111111111111111111111111111101111111111111110111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 21.3,
+ "model_gpu_memory_gb": 21.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 28.2,
+ "p90_call_seconds": 330.1,
+ "prompt_tokens_per_s": 1581.0,
+ "gen_tokens_per_s": 20.1,
+ "mean_prompt_tokens": 5266,
+ "mean_gen_tokens": 1207,
+ "stopped_calls": 5,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 137560,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 38.79,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 71.65,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 116.51,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 136.03,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 154.2,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,249 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "qwen3.8:27b-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "27.3B",
+ "started": "2026-12-12T03:40:42",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 172.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 28.76509849663038,
+ "improvement": 2.548729911871436,
+ "llm_calls": 74,
+ "mean_llm_seconds": 138.3,
+ "attempts": 74,
+ "ok": 48,
+ "statuses": {
+  "invalid": 16,
+  "ok": 48,
+  "edit_error": 6,
+  "llm_error": 2,
+  "duplicate": 2
+ },
+ "sweeps": 8,
+ "sweep_variants": 54,
+ "improvements": 6,
+ "minutes_to_best": 151.56,
+ "answers_to_best": 70,
+ "fix_retries": 12,
+ "best_idea": "Detect and remove constant fields (like ident=\"-\", auth=\"-\", protocol=\"HTTP/1.1\") from the compressed data stream, storing their values in the header instead, which eliminates ~26KB of repetitive raw ",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   2.94,
+   21.490269171185126,
+   2
+  ],
+  [
+   39.09,
+   25.65023691205362,
+   22
+  ],
+  [
+   40.24,
+   26.854385964912282,
+   23
+  ],
+  [
+   45.06,
+   27.867599974888567,
+   27
+  ],
+  [
+   58.32,
+   28.74460920805543,
+   42
+  ],
+  [
+   151.56,
+   28.76509849663038,
+   70
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 10.27,
+   "score": 21.490269171185126,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "The current zlib-1 is far below the lzma reference; switch both functions to lzma preset 9|EXTREME, which the feedback says gives a ratio of ~21.49 (vs the current 11.29), and the lzma import is already present in the inspiration so this is a safe, high-gain change."
+  },
+  {
+   "minutes": 14.42,
+   "score": 21.487148458299046,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a field-aware (columnar) compressor that parses the Apache log into columns (timestamps as deltas, IP/UA/referer/method/status as dictionaries, size as numbers, paths split into templates+digits), compresses each column with lzma, and falls back to plain lzma for non-matching input; this should substantially beat the generic 21.49 ratio."
+  },
+  {
+   "minutes": 48.93,
+   "score": 27.867599974888567,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The current structured path uses lzma per-column and under-performs raw bz2 (21.49x vs 26.85x); the top leaderboard program (27.87x) is a clean columnar bz2-9 scheme, so adopt its correct columnar+bz2 implementation (with empty-input handling and roundtrip fallback) to beat the current score."
+  },
+  {
+   "minutes": 68.37,
+   "score": 28.358972720884175,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "The 11 individual column streams each pay ~20+ bytes of bz2/BZ header overhead (~220+ bytes total) and the small numeric columns (IP, method, status, size) compress poorly in isolation; the leaderboard's top program (28.74) groups fields into fewer super-columns, so I merge the small fields (IP/ident/auth, method/version, status/size) into 3 logical super-columns (Context, Request, Meta) to cut pe"
+  },
+  {
+   "minutes": 94.06,
+   "score": 28.74460920805543,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current program uses 5 super-column groups, but the leaderboard top (28.74) uses only 3 groups; expose NUM_GROUPS and BZ2_LEVEL as named constants and sweep them to let the engine find the optimal grouping (3 vs 4 vs 5 vs 11) and compress level."
+  },
+  {
+   "minutes": 151.56,
+   "score": 28.76509849663038,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Detect and remove constant fields (like ident=\"-\", auth=\"-\", protocol=\"HTTP/1.1\") from the compressed data stream, storing their values in the header instead, which eliminates ~26KB of repetitive raw bytes that only marginally benefit from BWT compression."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,198 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import bz2\n+import re\n+import struct\n+\n+NUM_GROUPS = 3\n+BZ2_LEVEL = 9\n+\n+_LOG_RE = re.compile(\n+    r'^(\\S+) (\\S+) (\\S+) \\[([^\\]]+)\\] \"(\\S+) (\\S+) (\\S+)\" (\\d{3}) (\\S+) \"([^\"]*)\" \"([^\"]*)\"'\n+)\n+\n+GROUPS_MAP = {\n+    3: [[0, 1, 2, 3], [4, 5, 6, 7, 8], [9, 10]],\n+    4: [[0, 1, 2, 3], [4, 5, 6], [7, 8], [9, 10]],\n+    5: [[0, 1, 2, 3], [4, 5, 6], [7, 8], [9], [10]],\n+    11: [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10]],\n+}\n+GROUPS = GROUPS_MAP[NUM_GROUPS]\n+NGROUPS = len(GROUPS)\n+NUM_FIELDS = 11\n+\n+\n+def _c(data):\n+    if not data:\n+        return b''\n+    return bz2.compress(data, compresslevel=BZ2_LEVEL)\n+\n+\n+def _d(data):\n+    if not data:\n+        return b''\n+    return bz2.decompress(data)\n+\n+\n+def _try_parse(data):\n+    try:\n+        text = data.decode('latin-1')\n+    except (UnicodeDecodeError, ValueError):\n+        return None\n+    lines = text.split('\\n')\n+    trailing_nl = 0\n+    while lines and lines[-1] == '':\n+        lines.pop()\n+        trailing_nl = 1\n+    if not lines:\n+        return None\n+    rows = []\n+    for line in lines:\n+        if not line:\n+            return None\n+        m = _LOG_RE.match(line)\n+        if not m:\n+            return None\n+        rows.append(m.groups())\n+    return rows, trailing_nl\n+\n+\n+def _build_group(rows, group):\n+    n = len(rows)\n+    parts = []\n+    for i in range(n):\n+        r = rows[i]\n+        parts.append('\\x00'.join(r[j] for j in group))\n+    return '\\n'.join(parts).encode('latin-1')\n+\n+\n+def _rebuild_lines(rows, n, trailing_nl):\n+    lines = []\n+    for i in range(n):\n+        r = rows[i]\n+        lines.append(\n+            r[0] + ' ' + r[1] + ' ' + r[2] + ' [' +\n+            r[3] + '] \"' + r[4] + ' ' + r[5] + ' ' +\n+            r[6] + '\" ' + r[7] + ' ' + r[8] +\n+            ' \"' + r[9] + '\" \"' + r[10] + '\"'\n+        )\n+    text = '\\n'.join(lines)\n+    if trailing_nl:\n+        text += '\\n'\n+    return text.encode('latin-1')\n+\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        return b'\\xff'\n+    try:\n+        parsed = _try_parse(data)\n+        if parsed is not None:\n+            rows, trailing_nl = parsed\n+            n = len(rows)\n+            if n == 0:\n+                raise ValueError(\"no lines\")\n+            # Detect constant fields\n+            const_fields = []\n+            const_values = []\n+            for f in range(NUM_FIELDS):\n+                first_val = rows[0][f]\n+                if all(r[f] == first_val for r in rows[1:]):\n+                    const_fields.append(f)\n+                    const_values.append(first_val)\n+            const_set = set(const_fields)\n+            # Build groups excluding constant fields\n+            adj_groups = [[f for f in g if f not in const_set] for g in GROUPS]\n+            comp_groups = []\n+            for g in adj_groups:\n+                if g:\n+                    comp_groups.append(_c(_build_group(rows, g)))\n+                else:\n+                    comp_groups.append(b'')\n+            out = bytearray()\n+            out.append(0x03)\n+            out.extend(struct.pack('>I', n))\n+            out.append(trailing_nl)\n+            out.append(len(const_fields))\n+            for cf, cv in zip(const_fields, const_values):\n+                out.append(cf)\n+                cv_bytes = cv.encode('latin-1')\n+                out.append(len(cv_bytes))\n+                out.extend(cv_bytes)\n+            for cc in comp_groups:\n+                out.extend(struct.pack('>I', len(cc)))\n+                out.extend(cc)\n+            blob = bytes(out)\n+            if decompress(blob) != data:\n+                raise ValueError(\"roundtrip\")\n+            return blob\n+    except Exception:\n+        pass\n+    comp = bz2.compress(data, compresslevel=BZ2_LEVEL)\n+    out = bytearray()\n+    out.append(0x00)\n+    out.extend(struct.pack('>I', len(comp)))\n+    out.extend(comp)\n+    return bytes(out)\n \n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    if blob == b'\\xff':\n+        return b''\n+    flag = blob[0]\n+    rest = blob[1:]\n+    if flag == 0x03:\n+        if len(rest) < 5:\n+            raise ValueError(\"bad blob\")\n+        n = struct.unpack('>I', rest[:4])[0]\n+        trailing_nl = rest[4]\n+        rest = rest[5:]\n+        nconst = rest[0]\n+        rest = rest[1:]\n+        const_map = {}\n+        for _ in range(nconst):\n+            fidx = rest[0]\n+            rest = rest[1:]\n+            vlen = rest[0]\n+            rest = rest[1:]\n+            val = rest[:vlen].decode('latin-1')\n+            rest = rest[vlen:]\n+            const_map[fidx] = val\n+        const_set = set(const_map.keys())\n+        group_data = []\n+        for _ in range(NGROUPS):\n+            if len(rest) < 4:\n+                raise ValueError(\"bad blob\")\n+            clen = struct.unpack('>I', rest[:4])[0]\n+            rest = rest[4:]\n+            if len(rest) < clen:\n+                raise ValueError(\"bad blob\")\n+            raw = _d(rest[:clen]) if clen > 0 else b''\n+            rest = rest[clen:]\n+            group_data.append(raw)\n+        rows = [[''] * NUM_FIELDS for _ in range(n)]\n+        for fidx, val in const_map.items():\n+            for i in range(n):\n+                rows[i][fidx] = val\n+        for g_idx, raw in enumerate(group_data):\n+            group = [f for f in GROUPS[g_idx] if f not in const_set]\n+            if not group or not raw:\n+                continue\n+            rows_in_group = raw.decode('latin-1').split('\\n')\n+            for i in range(n):\n+                fields = rows_in_group[i].split('\\x00')\n+                for k, idx in enumerate(group):\n+                    rows[i][idx] = fields[k]\n+        return _rebuild_lines(rows, n, trailing_nl)\n+    elif flag == 0x00:\n+        if len(rest) < 4:\n+            raise ValueError(\"bad blob\")\n+        clen = struct.unpack('>I', rest[:4])[0]\n+        return bz2.decompress(rest[4:4 + clen])\n+    raise ValueError(\"unknown flag\")\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 15432,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.1,
+ "model_gpu_memory_gb": 17.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 58.0,
+ "p90_call_seconds": 461.6,
+ "prompt_tokens_per_s": 1553.3,
+ "gen_tokens_per_s": 30.7,
+ "mean_prompt_tokens": 5829,
+ "mean_gen_tokens": 4121,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 296724,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 16.78,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 39.09,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 72.16,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 94.06,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 136.53,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,324 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T10:04:19",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 137.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.026139705337264865,
+ "improvement": 5.45621660027728,
+ "llm_calls": 91,
+ "mean_llm_seconds": 24.2,
+ "attempts": 91,
+ "ok": 63,
+ "statuses": {
+  "llm_error": 1,
+  "invalid": 9,
+  "ok": 63,
+  "edit_error": 13,
+  "duplicate": 2,
+  "timeout": 3
+ },
+ "sweeps": 36,
+ "sweep_variants": 535,
+ "improvements": 12,
+ "minutes_to_best": 109.0,
+ "answers_to_best": 72,
+ "fix_retries": 8,
+ "best_idea": "Replace the current greedy hill-climbing with simulated annealing using the proven T_START=1.5, T_END=1e-7 cooling schedule (leaderboard best 0.02614), add point-symmetric initialization, and use time",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   0.83,
+   0.014587026286778312,
+   4
+  ],
+  [
+   3.47,
+   0.014729045642235525,
+   15
+  ],
+  [
+   9.38,
+   0.01501272828827322,
+   24
+  ],
+  [
+   11.16,
+   0.02268891699751216,
+   29
+  ],
+  [
+   27.28,
+   0.023692595324026164,
+   39
+  ],
+  [
+   27.28,
+   0.02420887898033388,
+   39
+  ],
+  [
+   35.72,
+   0.024926626234133848,
+   40
+  ],
+  [
+   40.27,
+   0.024926658272012632,
+   46
+  ],
+  [
+   59.01,
+   0.025335330221563094,
+   51
+  ],
+  [
+   65.44,
+   0.025747778608629056,
+   53
+  ],
+  [
+   79.21,
+   0.026139704967234487,
+   57
+  ],
+  [
+   109.0,
+   0.026139705337264865,
+   72
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.83,
+   "score": 0.014587026286778312,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use a multi-start local search (random restarts) with coordinate perturbation to maximize the minimum triangle area, clamping all points to [0,1] and accepting only improvements."
+  },
+  {
+   "minutes": 19.36,
+   "score": 0.015705617923664556,
+   "model": "qwen4:35b-a3b",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Switch from axis-aligned coordinate perturbations to isotropic random-direction perturbations with a larger step range, more restarts, and more iterations per restart to explore the configuration space more thoroughly and find better minimum triangle areas."
+  },
+  {
+   "minutes": 109.0,
+   "score": 0.026139705337264865,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the current greedy hill-climbing with simulated annealing using the proven T_START=1.5, T_END=1e-7 cooling schedule (leaderboard best 0.02614), add point-symmetric initialization, and use time-based restarts to maximize iterations within budget."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,102 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+import time\n+import math\n+\n+def _min_tri_area(pts):\n+    n = len(pts)\n+    mn = float('inf')\n+    xs = [p[0] for p in pts]\n+    ys = [p[1] for p in pts]\n+    for i in range(n):\n+        xi = xs[i]; yi = ys[i]\n+        for j in range(i+1, n):\n+            xj = xs[j]; yj = ys[j]\n+            dxj = xj - xi; dyj = yj - yi\n+            for k in range(j+1, n):\n+                area = abs(dxj * (ys[k] - yi) - (xs[k] - xi) * dyj) * 0.5\n+                if area < mn:\n+                    mn = area\n+                    if mn <= 0:\n+                        return 0.0\n+    return mn\n+\n+T_START = 1.5\n+T_END = 1e-07\n+ITERS_PER_RESTART = 300000\n+TIME_BUDGET = 55\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n+    random.seed(42)\n+    best_pts = None\n+    best_val = -1.0\n+    deadline = time.time() + TIME_BUDGET\n+    COOL_RATE = (T_END / T_START) ** (1.0 / ITERS_PER_RESTART)\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    while time.time() < deadline:\n+        half = (n + 1) // 2\n+        pts = [(random.random(), random.random()) for _ in range(half)]\n+        for i in range(half, n):\n+            src = pts[i % half]\n+            pts.append((1.0 - src[0], 1.0 - src[1]))\n+\n+        cur_val = _min_tri_area(pts)\n+        T = T_START\n+\n+        for it in range(ITERS_PER_RESTART):\n+            pi = random.randint(0, n - 1)\n+            old_x, old_y = pts[pi]\n+\n+            dx = random.gauss(0, T)\n+            dy = random.gauss(0, T)\n+            new_x = max(0.0, min(1.0, old_x + dx))\n+            new_y = max(0.0, min(1.0, old_y + dy))\n+            pts[pi] = (new_x, new_y)\n+\n+            val = _min_tri_area(pts)\n+            if val >= cur_val:\n+                cur_val = val\n+                if cur_val > best_val:\n+                    best_val = cur_val\n+                    best_pts = pts[:]\n+            else:\n+                pts[pi] = (old_x, old_y)\n+\n+            T *= COOL_RATE\n+\n+    # Final polish: greedy hill-climbing with tiny perturbations on best config\n+    if best_pts is not None:\n+        pts = best_pts[:]\n+        cur_val = _min_tri_area(pts)\n+        polish_step = 0.01\n+        polish_deadline = time.time() + 3.0\n+        while time.time() < polish_deadline:\n+            improved = False\n+            for pi in range(n):\n+                old_x, old_y = pts[pi]\n+                for _ in range(20):\n+                    dx = random.gauss(0, polish_step)\n+                    dy = random.gauss(0, polish_step)\n+                    new_x = max(0.0, min(1.0, old_x + dx))\n+                    new_y = max(0.0, min(1.0, old_y + dy))\n+                    pts[pi] = (new_x, new_y)\n+                    val = _min_tri_area(pts)\n+                    if val > cur_val:\n+                        cur_val = val\n+                        best_val = cur_val\n+                        best_pts = pts[:]\n+                        old_x, old_y = new_x, new_y\n+                        improved = True\n+                    else:\n+                        pts[pi] = (old_x, old_y)\n+            if not improved:\n+                polish_step *= 0.5\n+                if polish_step < 1e-9:\n+                    break\n+\n+    return best_pts\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.9336805242311399,
+    0.10333206239915832
+   ],
+   [
+    0.253428938553518,
+    0.7224596440551362
+   ],
+   [
+    0.09573097875325695,
+    0.020823019323956773
+   ],
+   [
+    0.2443932329236777,
+    0.31185546477931864
+   ],
+   [
+    0.6676140032428511,
+    0.2596681972987581
+   ],
+   [
+    0.1322131278294185,
+    0.9999999960318083
+   ],
+   [
+    0.0,
+    0.871428136675894
+   ],
+   [
+    0.775136190533521,
+    0.0
+   ],
+   [
+    5.041204180479397e-09,
+    0.18507851077482076
+   ],
+   [
+    0.7755396951234231,
+    1.0
+   ],
+   [
+    1.0,
+    0.48990501468143144
+   ],
+   [
+    0.6678100041041265,
+    0.7454145981138895
+   ],
+   [
+    0.9327585225637075,
+    0.8862542702115966
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 6.7,
+ "p90_call_seconds": 110.5,
+ "prompt_tokens_per_s": 9792.3,
+ "gen_tokens_per_s": 208.8,
+ "mean_prompt_tokens": 6196,
+ "mean_gen_tokens": 4898,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 440780,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 105.97,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 115.23,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 123.94,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

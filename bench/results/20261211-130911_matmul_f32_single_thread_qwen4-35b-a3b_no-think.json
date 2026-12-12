@@ -1,0 +1,216 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T13:09:11",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 41.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.6436,
+ "best_score": 53.6332,
+ "improvement": 32.63154052080799,
+ "llm_calls": 58,
+ "mean_llm_seconds": 42.9,
+ "attempts": 58,
+ "ok": 25,
+ "statuses": {
+  "compile_error": 4,
+  "ok": 25,
+  "invalid": 12,
+  "llm_error": 4,
+  "edit_error": 13
+ },
+ "sweeps": 15,
+ "sweep_variants": 209,
+ "improvements": 5,
+ "minutes_to_best": 5.8,
+ "answers_to_best": 27,
+ "fix_retries": 10,
+ "best_idea": "tuned MR=2, KC=16, NB=128 on top of: Combine B-panel packing (to eliminate stride n access on B) with MR=4 row blocking (4 rows of C accumulated simultaneously, sharing each B load across 4 FMAs) and ",
+ "progress": [
+  [
+   0.0,
+   1.6436,
+   0
+  ],
+  [
+   0.5,
+   52.4128,
+   3
+  ],
+  [
+   2.44,
+   52.845,
+   13
+  ],
+  [
+   2.82,
+   52.9012,
+   14
+  ],
+  [
+   3.68,
+   53.439,
+   17
+  ],
+  [
+   5.8,
+   53.6332,
+   27
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.6436,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.1,
+   "score": null,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/bold",
+   "status": "compile_error",
+   "idea": "Implement a cache-friendly matmul with i-k-j loop order, NEON vectorization using fma intrinsics, and register blocking for small tiles to maximize throughput on Apple Silicon's NEON unit."
+  },
+  {
+   "minutes": 0.85,
+   "score": 52.1475,
+   "model": "qwen4:35b-a3b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the NEON compilation error by guarding NEON intrinsics behind `__ARM_NEON` and using portable types, and fix correctness by properly zeroing C before accumulation with a 4x4 register-blocked micro-kernel in i-k-j loop order."
+  },
+  {
+   "minutes": 2.22,
+   "score": 52.0145,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Add register-level blocking over i (compute 2 or 4 rows of C simultaneously for each k) to reduce memory traffic on the B matrix by reusing each row of B across multiple accumulator rows, and use more NEON registers to increase compute density."
+  },
+  {
+   "minutes": 2.22,
+   "score": 52.3197,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned MR=2 on top of: Add register-level blocking over i (compute 2 or 4 rows of C simultaneously for each k) to reduce memory traffic on the B matrix by reusing each row of B across multiple accumulator rows, and use more NEON registers to increase compute density."
+  },
+  {
+   "minutes": 2.82,
+   "score": 52.9012,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add cache blocking by tiling the i-k-j loops into blocks of size MC\u00d7KC\u00d7NC that fit in L1/L2 cache (e.g., 64\u00d764\u00d7256), so B tiles stay in cache across multiple i-rows and C accumulator rows benefit from temporal locality, dramatically reducing memory bandwidth pressure at n=768."
+  },
+  {
+   "minutes": 5.8,
+   "score": 51.5813,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Combine B-panel packing (to eliminate stride n access on B) with MR=4 row blocking (4 rows of C accumulated simultaneously, sharing each B load across 4 FMAs) and tuned MC=128, KC=16, NB=256, which should improve arithmetic intensity and cache reuse over the current MR=1 approach."
+  },
+  {
+   "minutes": 5.8,
+   "score": 53.6332,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned MR=2, KC=16, NB=128 on top of: Combine B-panel packing (to eliminate stride n access on B) with MR=4 row blocking (4 rows of C accumulated simultaneously, sharing each B load across 4 FMAs) and tuned MC=128, KC=16, NB=256, which should improve arithmetic intensity and cache reuse over the curr"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,14 +21,89 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n-// n is any size from 1 to 2048.\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+    if (n <= 0) return;\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+#if defined(__ARM_NEON)\n+    constexpr int MR = 2;\n+    constexpr int KC = 16;\n+    constexpr int NB = 128;\n+\n+    std::vector<float> Bbuf((size_t)KC * NB);\n+\n+    for (int j0 = 0; j0 < n; j0 += NB) {\n+        int j_end = std::min(j0 + NB, n);\n+        int nj = j_end - j0;\n+\n+        for (int k0 = 0; k0 < n; k0 += KC) {\n+            int k_end = std::min(k0 + KC, n);\n+            int nk = k_end - k0;\n+\n+            // Pack B[k0..k_end-1, j0..j_end-1] into contiguous buffer\n+            for (int kk = 0; kk < nk; ++kk) {\n+                std::memcpy(Bbuf.data() + (size_t)kk * NB,\n+                            B + (size_t)(k0 + kk) * n + j0,\n+                            (size_t)nj * sizeof(float));\n+            }\n+\n+            for (int i0 = 0; i0 < n; i0 += MR) {\n+                int i_end_blk = std::min(i0 + MR, n);\n+                int mr = i_end_blk - i0;\n+\n+                // Load C values into local accumulators\n+                float32x4_t acc[MR][NB / 4];\n+                for (int mi = 0; mi < mr; ++mi) {\n+                    const float* crow = C + (size_t)(i0 + mi) * n + j0;\n+                    float32x4_t* accrow = acc[mi];\n+                    for (int jj = 0; jj < nj; jj += 4) {\n+                        accrow[jj / 4] = vld1q_f32(crow + jj);\n+                    }\n+                }\n+\n+                for (int kk = 0; kk < nk; ++kk) {\n+                    const float* b_packed = Bbuf.data() + (size_t)kk * NB;\n+                    float aval[MR];\n+                    for (int mi = 0; mi < mr; ++mi) {\n+                        aval[mi] = A[(size_t)(i0 + mi) * n + k0 + kk];\n+                    }\n+\n+                    int jj = 0;\n+                    for (; jj + 4 <= nj; jj += 4) {\n+                        float32x4_t bv = vld1q_f32(b_packed + jj);\n+                        for (int mi = 0; mi < mr; ++mi) {\n+                            float32x4_t av = vdupq_n_f32(aval[mi]);\n+                            acc[mi][jj / 4] = vfmaq_f32(acc[mi][jj / 4], av, bv);\n+                        }\n+                    }\n+                    for (; jj < nj; ++jj) {\n+                        float bv = b_packed[jj];\n+                        for (int mi = 0; mi < mr; ++mi) {\n+                            float* crow = C + (size_t)(i0 + mi) * n + j0 + jj;\n+                            crow[0] += aval[mi] * bv;\n+                        }\n+                    }\n+                }\n+\n+                // Store accumulated values back\n+                for (int mi = 0; mi < mr; ++mi) {\n+                    float* crow = C + (size_t)(i0 + mi) * n + j0;\n+                    float32x4_t* accrow = acc[mi];\n+                    for (int jj = 0; jj < nj; jj += 4) {\n+                        vst1q_f32(crow + jj, accrow[jj / 4]);\n+                    }\n+                }\n+            }\n+        }\n+    }\n+#else\n     for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[(size_t)i * n + k];\n+            for (int j = 0; j < n; ++j)\n+                C[(size_t)i * n + j] += a * B[(size_t)k * n + j];\n         }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 17.0,
+ "p90_call_seconds": 130.5,
+ "prompt_tokens_per_s": 10921.1,
+ "gen_tokens_per_s": 200.6,
+ "mean_prompt_tokens": 8546,
+ "mean_gen_tokens": 8741,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 472009,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 8.34,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 18.19,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 28.19,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

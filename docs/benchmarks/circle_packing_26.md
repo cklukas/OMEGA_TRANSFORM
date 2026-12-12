@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-24 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+33 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,21 +12,30 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| inkling-2-mini:26b-a5b | 19.0 GB | 1 | **2.62167** | ×1.76 | 46 | 54% | 43 | 176k | time cap (not comparable) |
+| ripple-preview:latest | 38.8 GB | 1 | **2.59089** | ×1.74 | 21 | 43% | 16 | 413k | time cap (not comparable) |
 | qwen4:35b-a3b | 37.0 GB | 1 | **2.54912** | ×1.71 | 109 | 70% | 107 | 242k | answer budget |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **2.53758** | ×1.70 | 110 | 57% | 98 | 312k | answer budget |
 | gemma4:31b | 20.4 GB | 1 | **2.53182** | ×1.70 | 108 | 83% | 89 | 181k | no progress |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | **2.50321** | ×1.68 | 113 | 73% | 105 | 248k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **2.5** | ×1.68 | 115 | 50% | 109 | 199k | no progress |
 | gpt-oss:120b | 65.4 GB | 1 | **2.49727** | ×1.68 | 96 | 75% | 91 | 71k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **2.49395** | ×1.67 | 83 | 57% | 49 | 379k | no progress |
+| gemma4:12b-it-qat | 7.2 GB | 1 | **2.44492** | ×1.64 | 87 | 80% | 56 | 381k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | 1 | **2.42159** | ×1.63 | 144 | 40% | 129 | 415k | answer budget |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | **2.40398** | ×1.61 | 51 | 18% | 43 | 379k | time cap (not comparable) |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **2.38356** | ×1.60 | 37 | 73% | 37 | 128k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **2.38315** | ×1.60 | 117 | 64% | 80 | 216k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **2.32242** | ×1.56 | 35 | 57% | 7 | 22k | no progress |
 | gpt-oss:20b | 13.8 GB | 1 | **2.27116** | ×1.52 | 121 | 50% | 108 | 108k | answer budget |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **2.22967** | ×1.50 | 109 | 52% | 77 | 137k | no progress |
 | granite4.2:30b | 17.7 GB | 1 | **2.16667** | ×1.45 | 76 | 54% | 46 | 214k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **2.15366** | ×1.45 | 57 | 70% | 34 | 93k | no progress |
+| frob/sarvam:30b | 19.6 GB | 1 | **2.06258** | ×1.38 | 64 | 22% | 34 | 1.2M | no progress |
 | qwen3.5:latest | 6.6 GB | 1 | **2.05778** | ×1.38 | 75 | 48% | 40 | 200k | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **1.9983** | ×1.34 | 107 | 34% | 74 | 1.0M | no progress |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **1.99485** | ×1.34 | 65 | 37% | 36 | 169k | no progress |
+| ingu627/exaone4.0:32b | 19.3 GB | 1 | **1.69396** | ×1.14 | 70 | 50% | 67 | 67k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **1.59634** | ×1.07 | 23 | 48% | 2 | 14k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **1.57316** ± 0.11747 | ×1.06 ± 0.08 | 32 | 64% | 43 | 20k | no progress 2 |
 | qwen3-coder:30b | 18.6 GB | 1 | **1.56441** | ×1.05 | 39 | 44% | 35 | 31k | no progress |
@@ -45,12 +54,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: best score (mean ± sd)"
-    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.5:122b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:20b", "gemma4:e4b-it-qat", "granite4.2:30b", "qwen3-coder-next", "qwen3.5"]
-    y-axis "score" 0 --> 2.804
-    bar [2.549, 2.538, 2.532, 2.5, 2.497, 2.494, 2.422, 2.404, 2.383, 2.322, 2.271, 2.23, 2.167, 2.154, 2.058]
+    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "qwen3:30b-a3b-instruct-2507"]
+    y-axis "score" 0 --> 2.884
+    bar [2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383, 2.322]
 ```
 
-The best 15 of 24 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ```mermaid
 ---
@@ -60,12 +69,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.5:122b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:20b", "gemma4:e4b-it-qat", "granite4.2:30b", "qwen3-coder-next", "qwen3.5"]
+    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "qwen3:30b-a3b-instruct-2507"]
     y-axis "% of answers" 0 --> 91.67
-    bar [69.72, 57.27, 83.33, 49.57, 75, 56.63, 39.58, 17.65, 64.1, 57.14, 49.59, 52.29, 53.95, 70.18, 48]
+    bar [54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1, 57.14]
 ```
 
-The best 15 of 24 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -73,21 +82,30 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| inkling-2-mini:26b-a5b | 2.56706 | 2.62167 | 2.62167 | 2.62167 |
+| ripple-preview:latest | 2.59089 | 2.59089 | 2.59089 | 2.59089 |
 | qwen4:35b-a3b | 2.3188 | 2.46782 | 2.50914 | 2.54058 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2.28031 | 2.40415 | 2.45783 | 2.53758 |
 | gemma4:31b | 2.42617 | 2.44943 | 2.51852 | 2.53182 |
+| qwen3.8:27b-mtp-q4_K_M | 2.29965 | 2.39547 | 2.49587 | 2.50189 |
 | richardyoung/frognano-4b-2609:latest | 1.60406 | 1.8724 | 2.31542 | 2.5 |
 | gpt-oss:120b | 2.24929 | 2.38057 | 2.47405 | 2.49727 |
 | gemma4:26b-a4b-it-qat | 2.27441 | 2.49395 | 2.49395 | 2.49395 |
+| gemma4:12b-it-qat | 2.20873 | 2.33825 | 2.44492 | 2.44492 |
 | glm-4.7-flash:latest | 1.76829 | 1.80841 | 1.87573 | 2.04822 |
 | flint-1.1:40b-a2b | 2.2 | 2.40398 | 2.40398 | 2.40398 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 2.30274 | 2.38356 | 2.38356 | 2.38356 |
 | qwen3.5:122b | 2.01689 | 2.26263 | 2.31152 | 2.38315 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 2.32242 | 2.32242 | 2.32242 | 2.32242 |
 | gpt-oss:20b | 1.82386 | 2.07826 | 2.10056 | 2.17089 |
 | gemma4:e4b-it-qat | 1.59634 | 1.62233 | 2.19345 | 2.22967 |
 | granite4.2:30b | 1.58624 | 2.16667 | 2.16667 | 2.16667 |
 | qwen3-coder-next:latest | 2.09048 | 2.15366 | 2.15366 | 2.15366 |
+| frob/sarvam:30b | 1.4901 | 2.06258 | 2.06258 | 2.06258 |
 | qwen3.5:latest | 1.86683 | 2.05778 | 2.05778 | 2.05778 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.4901 | 1.60406 | 1.9983 | 1.9983 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1.4901 | 1.99485 | 1.99485 | 1.99485 |
+| ingu627/exaone4.0:32b | 1.60107 | 1.69251 | 1.69396 | 1.69396 |
 | qwen2.5-coder:7b | 1.59634 | 1.59634 | 1.59634 | 1.59634 |
 | devstral-2:123b | 1.56887 | 1.57316 | 1.57316 | 1.57316 |
 | qwen3-coder:30b | 1.56405 | 1.56441 | 1.56441 | 1.56441 |
@@ -104,21 +122,30 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
+| inkling-2-mini:26b-a5b | 3 | 7 | 5 | 6 | 25 | 0 |
+| ripple-preview:latest | 2 | 9 | 1 | 0 | 9 | 0 |
 | qwen4:35b-a3b | 1 | 9 | 11 | 2 | 76 | 10 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 11 | 5 | 63 | 24 |
 | gemma4:31b | 5 | 4 | 9 | 0 | 90 | 0 |
+| qwen3.8:27b-mtp-q4_K_M | 3 | 10 | 16 | 1 | 83 | 0 |
 | richardyoung/frognano-4b-2609:latest | 2 | 14 | 39 | 3 | 57 | 0 |
 | gpt-oss:120b | 3 | 8 | 11 | 1 | 72 | 1 |
 | gemma4:26b-a4b-it-qat | 1 | 21 | 11 | 0 | 47 | 3 |
+| gemma4:12b-it-qat | 2 | 11 | 3 | 1 | 70 | 0 |
 | glm-4.7-flash:latest | 8 | 9 | 62 | 8 | 57 | 0 |
 | flint-1.1:40b-a2b | 0 | 10 | 6 | 24 | 9 | 2 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 0 | 1 | 8 | 0 | 27 | 1 |
 | qwen3.5:122b | 7 | 13 | 21 | 0 | 75 | 1 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 3 | 2 | 10 | 0 | 20 | 0 |
 | gpt-oss:20b | 8 | 24 | 23 | 1 | 60 | 5 |
 | gemma4:e4b-it-qat | 6 | 15 | 31 | 0 | 57 | 0 |
 | granite4.2:30b | 4 | 1 | 29 | 1 | 41 | 0 |
 | qwen3-coder-next:latest | 0 | 6 | 11 | 0 | 40 | 0 |
+| frob/sarvam:30b | 0 | 41 | 7 | 2 | 14 | 0 |
 | qwen3.5:latest | 0 | 13 | 25 | 0 | 36 | 1 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1 | 32 | 10 | 28 | 36 | 0 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1 | 10 | 16 | 14 | 24 | 0 |
+| ingu627/exaone4.0:32b | 1 | 3 | 15 | 16 | 35 | 0 |
 | qwen2.5-coder:7b | 2 | 1 | 9 | 0 | 11 | 0 |
 | devstral-2:123b | 2.5 | 0.5 | 8 | 0 | 20.5 | 0.5 |
 | qwen3-coder:30b | 10 | 1 | 10 | 0 | 17 | 1 |
@@ -131,21 +158,30 @@ Mean per completed run.
 
 ## Best idea per model
 
+- **inkling-2-mini:26b-a5b**: Add an exact max-radius propagation pass (grow each circle to the largest radius allowed by its neighbors and walls, iterate) after the polish step — this is a different …
+- **ripple-preview:latest**: tuned LAMBDA=50, STEPS=20000, LR=0.02, DECAY=0.999 on top of: Add a learning rate decay to the Adam optimizer to allow finer convergence near the end of optimization, and sweep …
 - **qwen4:35b-a3b**: tuned SA_MOVES_PER_ITER=7, SA_INITIAL_TEMP=0.04, PHASE2_INITIAL_TEMP=0.02, SA_ITERATIONS=10000 on top of: Implement a two-phase SA approach where phase 1 uses higher temperature …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, INIT_TEMP=0.1, STEP_INIT=0.03, COOLING=0.9998 on top of: Replace the naive grid with a fully vectorized NumPy simulated annealing optimizer using incremental …
 - **gemma4:31b**: Wrap the local hill-climbing refinement in a multi-pass loop and tune anchor parameters to improve the initial layout for expansion.
+- **qwen3.8:27b-mtp-q4_K_M**: tuned LS_STEPS=50000, SA_T_INIT=0.003 on top of: Fix the critical bug in `_local_search` where it compares delta against `best_sum` instead of `cur_sum`, and returns the final …
 - **richardyoung/frognano-4b-2609:latest**: Revert to the proven 5x6 hex grid configuration that achieved 2.5, fix all coordinate generation to match the winning baseline exactly, use simple max_radii with proper …
 - **gpt-oss:120b**: tuned RESTARTS=16, ITERATIONS=25000, STEP=0.015, START_TEMP=0.008 on top of: Use simulated‑annealing style hill‑climbing that sometimes accepts worsening moves with a decaying …
 - **gemma4:26b-a4b-it-qat**: Implement a more robust radius maximization using coordinate descent within the hill-climbing loop and use a jittered hexagonal grid for initialization.
+- **gemma4:12b-it-qat**: Improve the circle packing by refining the hexagonal grid center selection, using a more compact staggered layout (shifting odd rows to the left), and implementing a more robust …
 - **glm-4.7-flash:latest**: Fix the UnboundLocalError by defining GRID_ROWS before usage and using a static grid size to prevent dynamic resizing that causes the loop variable issue.
 - **flint-1.1:40b-a2b**: Replace the flawed radius collapse with a correct fixed-point radius computation for fixed centers, try many hexagonal center layouts, and add a light local search that moves one …
+- **qwen3.6:27b-coding-mtp-q4_K_M**: Replace the slow simulated annealing with a fast, vectorized physical simulation that expands circles until constrained, then resolves overlaps with repulsive forces, finally …
 - **qwen3.5:122b**: tuned INIT_PERTURB=0.03, ANNEAL_TEMP=0.15, ANNEAL_DECAY=0.9995, PERTURB_MAGNITUDE=0.1 on top of: Replace the single-run simulated annealing with a multi-start strategy that runs …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned lr=7.565e-05, max_iter=1631 on top of: Replace the fixed hexagonal layout with a dynamic optimization of circle centers and radii using a projected gradient descent method …
 - **gpt-oss:20b**: tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle’s center and radius …
 - **gemma4:e4b-it-qat**: tuned STAG_FACTOR=0.45 on top of: Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration …
 - **granite4.2:30b**: tuned SPACING_FACTOR=1 on top of: Replace the iterative pairwise shrinkage radius assignment with a greedy sequential algorithm that assigns the maximum feasible radius to each …
 - **qwen3-coder-next:latest**: tuned BOUNDARY_Y=0.09, CORNER_X=0.05 on top of: Replace the fixed hexagonal-like grid initialization with a hybrid layout combining a dense interior hexagonal core (19 circles in …
+- **frob/sarvam:30b**: Use simulated annealing with jittered hexagonal initial positions and iterative radius recomputation to globally explore and locally refine circle placements, increasing the sum …
 - **qwen3.5:latest**: Replace the slow O(N²) loop inside `max_radii` that uses a single scaling factor with a robust "pairwise reduction" approach that iterates neighbors to minimize overlap, which …
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: edit: N = 26 / COLS = 5 # optimal grid columns for n=26 (empirically chosen)
+- **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Expose the hill‑climbing step size, the number of iterations, and the lattice column count as sweepable constants, letting the automated search tune these parameters for a denser …
+- **ingu627/exaone4.0:32b**: tuned HEX_OFFSET=0.68, PERTURBATION=0.002 on top of: Optimize hexagonal packing parameters and perturbation to increase radius sum by aligning with best-known configuration …
 - **qwen2.5-coder:7b**: Optimize the initial center placement to better utilize the space, using a hexagonal-like layout.
 - **devstral-2:123b**: Introduce a grid aspect ratio parameter to better fit the hexagonal grid into the unit square, improving packing density by adjusting the column/row ratio.
 - **qwen3-coder:30b**: tuned GRID_SCALE=1.025, HEX_OFFSET=0.337 on top of: Adjust the hexagonal offset and grid scale to better balance boundary placement and reduce overlap conflicts, which should …

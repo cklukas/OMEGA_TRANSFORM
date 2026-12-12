@@ -1,0 +1,402 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-11T13:55:12",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 296.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.17766816545707,
+ "improvement": 1.3100058272508004,
+ "llm_calls": 29,
+ "mean_llm_seconds": 599.1,
+ "attempts": 29,
+ "ok": 23,
+ "statuses": {
+  "ok": 23,
+  "edit_error": 4,
+  "duplicate": 2
+ },
+ "sweeps": 17,
+ "sweep_variants": 260,
+ "improvements": 8,
+ "minutes_to_best": 140.49,
+ "answers_to_best": 20,
+ "fix_retries": 0,
+ "best_idea": "tuned LR=0.03, P=15, P2=60, PERTURB_EPS=0.03 on top of: Adopt the tuned penalty-based joint center/radius optimizer (restarts + feasibility projection + local perturbation polish) with the leaderboard",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   17.93,
+   4.073031765936695,
+   2
+  ],
+  [
+   17.93,
+   4.1627468294952275,
+   2
+  ],
+  [
+   34.28,
+   4.168622884332939,
+   4
+  ],
+  [
+   44.12,
+   4.170735276870029,
+   7
+  ],
+  [
+   44.12,
+   4.174720574279505,
+   7
+  ],
+  [
+   68.84,
+   4.174804426439116,
+   11
+  ],
+  [
+   90.84,
+   4.176632252392192,
+   18
+  ],
+  [
+   140.49,
+   4.17766816545707,
+   20
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 140.49,
+   "score": 4.175273738797273,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "explore/rewrite/tune",
+   "status": "ok",
+   "idea": "Adopt the tuned penalty-based joint center/radius optimizer (restarts + feasibility projection + local perturbation polish) with the leaderboard-best constants, plus one extra low-LR final polish stage, and sweep the main penalty constants to find a slightly better setting."
+  },
+  {
+   "minutes": 140.49,
+   "score": 4.17766816545707,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/explore/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned LR=0.03, P=15, P2=60, PERTURB_EPS=0.03 on top of: Adopt the tuned penalty-based joint center/radius optimizer (restarts + feasibility projection + local perturbation polish) with the leaderboard-best constants, plus one extra low-LR final polish stage, and sweep the main penalty constants to f"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,149 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n+LR = 0.03\n+P = 15.0\n+P2 = 60.0\n+RESTARTS = 10\n+ITER1 = 400\n+ITER2 = 180\n+SEED = 20260721\n+RING1 = 0.36\n+RING2 = 0.72\n+JITTER = 0.06\n+POLISH_ITERS = 250\n+PERTURB_TRIES = 150\n+PERTURB_EPS = 0.03\n+\n+\n+def _feasible(centers, radii, n):\n+    r = list(radii)\n+    for _ in range(200):\n+        changed = False\n+        for i in range(n):\n+            xi, yi = centers[i]\n+            cap = 1.0 - math.hypot(xi, yi)\n+            for j in range(n):\n+                if j == i:\n+                    continue\n+                d = math.hypot(xi - centers[j][0], yi - centers[j][1])\n+                cap = min(cap, d - r[j])\n+            val = cap if cap > 0.0 else 0.0\n+            if abs(r[i] - val) > 1e-18:\n+                r[i] = val\n+                changed = True\n+        if not changed:\n+            break\n+    return r\n+\n+\n+def _optimize(centers, radii, iters, lr, pen, pen_w, n, rng):\n+    centers = [list(c) for c in centers]\n+    radii = list(radii)\n+    for it in range(iters):\n+        cur_lr = lr * (1.0 - 0.5 * it / max(1, iters))\n+        new_c = []\n+        new_r = list(radii)\n+        for i in range(n):\n+            xi, yi = centers[i]\n+            ri = radii[i]\n+            di = math.hypot(xi, yi)\n+            gx = 0.0\n+            gy = 0.0\n+            gr = 1.0\n+            v = di + ri - 1.0\n+            if v > 0.0 and di > 1e-12:\n+                gx -= 2.0 * pen_w * v * xi / di\n+                gy -= 2.0 * pen_w * v * yi / di\n+                gr -= 2.0 * pen_w * v\n+            for j in range(n):\n+                if j == i:\n+                    continue\n+                dx = xi - centers[j][0]\n+                dy = yi - centers[j][1]\n+                d = math.hypot(dx, dy)\n+                o = ri + radii[j] - d\n+                if o > 0.0 and d > 1e-12:\n+                    gx += 2.0 * pen * o * dx / d\n+                    gy += 2.0 * pen * o * dy / d\n+                    gr -= 2.0 * pen * o\n+            nx = xi + cur_lr * gx\n+            ny = yi + cur_lr * gy\n+            nd = math.hypot(nx, ny)\n+            if nd > 0.97:\n+                nx *= 0.97 / nd\n+                ny *= 0.97 / nd\n+            new_c.append((nx, ny))\n+            new_r[i] = max(0.0, ri + cur_lr * gr)\n+        centers = new_c\n+        radii = new_r\n+    return centers, radii\n+\n+\n def construct(n=21):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n-    centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    radius 1) without overlaps.\"\"\"\n+    rng = random.Random(SEED)\n+    best = None\n+    best_sum = -1.0\n+    for restart in range(RESTARTS):\n+        rot = rng.uniform(0.0, 2.0 * math.pi)\n+        centers = [(0.0, 0.0)]\n+        for count, ring in ((7, RING1), (n - 8, RING2)):\n+            for k in range(count):\n+                ang = rot + 2.0 * math.pi * k / count\n+                centers.append((ring * math.cos(ang), ring * math.sin(ang)))\n+        centers = [(x + rng.uniform(-JITTER, JITTER), y + rng.uniform(-JITTER, JITTER))\n+                   for x, y in centers]\n+        centers[0] = (0.0, 0.0)\n+        radii = [0.15] * n\n+        centers, radii = _optimize(centers, radii, ITER1, LR, P, P2, n, rng)\n+        centers, radii = _optimize(centers, radii, ITER2, LR * 0.4, P * 2.5, P2 * 2.0, n, rng)\n+        radii = _feasible(centers, radii, n)\n+        s = sum(radii)\n+        if s > best_sum:\n+            best_sum = s\n+            best = (centers, radii)\n+    centers, radii = best\n+    centers, radii = _optimize(centers, radii, POLISH_ITERS, LR * 0.2, P * 3.0, P2 * 3.0, n, rng)\n+    radii = _feasible(centers, radii, n)\n+    s = sum(radii)\n+    if s > best_sum:\n+        best_sum = s\n+        best = (centers, radii)\n+    centers, radii = best\n+    # Local search: small random center nudges, keep the best feasible result.\n+    for _ in range(PERTURB_TRIES):\n+        trial = []\n+        for i, (x, y) in enumerate(centers):\n+            if i == 0:\n+                trial.append((0.0, 0.0))\n+                continue\n+            nx = x + rng.uniform(-PERTURB_EPS, PERTURB_EPS)\n+            ny = y + rng.uniform(-PERTURB_EPS, PERTURB_EPS)\n+            nd = math.hypot(nx, ny)\n+            if nd > 0.97:\n+                nx *= 0.97 / nd\n+                ny *= 0.97 / nd\n+            trial.append((nx, ny))\n+        r = _feasible(trial, radii, n)\n+        s = sum(r)\n+        if s > best_sum + 1e-12:\n+            best_sum = s\n+            best = (trial, r)\n+    centers, radii = best\n+    # Final low-LR refinement from the best perturbed configuration.\n+    centers, radii = _optimize(centers, radii, POLISH_ITERS, LR * 0.1, P * 4.0, P2 * 4.0, n, rng)\n+    radii = _feasible(centers, radii, n)\n+    s = sum(radii)\n+    if s > best_sum:\n+        best_sum = s\n+        best = (centers, radii)\n+    centers, radii = best\n+    return [(x, y, r * (1.0 - 1e-10)) for (x, y), r in zip(centers, radii)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.021423,
+    -0.008445,
+    0.258754
+   ],
+   [
+    0.280013,
+    0.353625,
+    0.212371
+   ],
+   [
+    -0.130816,
+    0.445393,
+    0.208082
+   ],
+   [
+    -0.439256,
+    0.178941,
+    0.199174
+   ],
+   [
+    -0.400724,
+    -0.172284,
+    0.154159
+   ],
+   [
+    -0.171371,
+    -0.441353,
+    0.199388
+   ],
+   [
+    0.234573,
+    -0.399204,
+    0.208394
+   ],
+   [
+    0.449018,
+    -0.036442,
+    0.21252
+   ],
+   [
+    0.520491,
+    0.648826,
+    0.16756
+   ],
+   [
+    0.152261,
+    0.766088,
+    0.218814
+   ],
+   [
+    -0.227788,
+    0.80464,
+    0.163185
+   ],
+   [
+    -0.53049,
+    0.581098,
+    0.213113
+   ],
+   [
+    -0.780775,
+    0.300221,
+    0.163098
+   ],
+   [
+    -0.770355,
+    -0.087313,
+    0.224577
+   ],
+   [
+    -0.592619,
+    -0.499618,
+    0.224406
+   ],
+   [
+    -0.317606,
+    -0.773531,
+    0.163554
+   ],
+   [
+    0.059284,
+    -0.784074,
+    0.213483
+   ],
+   [
+    0.43043,
+    -0.716472,
+    0.163769
+   ],
+   [
+    0.662898,
+    -0.412231,
+    0.21912
+   ],
+   [
+    0.829224,
+    -0.062674,
+    0.167768
+   ],
+   [
+    0.713166,
+    0.309813,
+    0.222381
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 5.1,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 312.7,
+ "p90_call_seconds": 1884.2,
+ "prompt_tokens_per_s": 205.3,
+ "gen_tokens_per_s": 10.6,
+ "mean_prompt_tokens": 7444,
+ "mean_gen_tokens": 5937,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 172186,
+ "cost_usd": 0,
+ "think_calls": 11,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 85.64,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 140.49,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 191.15,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

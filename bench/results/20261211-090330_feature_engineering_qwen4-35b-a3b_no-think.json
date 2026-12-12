@@ -1,0 +1,516 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T09:03:30",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 18.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.969,
+ "improvement": 1.5553772070626002,
+ "llm_calls": 111,
+ "mean_llm_seconds": 9.5,
+ "attempts": 111,
+ "ok": 83,
+ "statuses": {
+  "invalid": 13,
+  "ok": 83,
+  "duplicate": 8,
+  "edit_error": 5,
+  "llm_error": 2
+ },
+ "sweeps": 71,
+ "sweep_variants": 886,
+ "improvements": 19,
+ "minutes_to_best": 13.92,
+ "answers_to_best": 93,
+ "fix_retries": 11,
+ "best_idea": "tuned SHIFT_NEG_X4=-2, SHIFT_NEG_X5=-2, SHIFT_NEG_X1=0.5, SHIFT_NEG_X2=-1 on top of: Add per-feature negative thresholds for x4 and x5 individually, since the feedback shows soft_r45 has a large negat",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.07,
+   0.726,
+   2
+  ],
+  [
+   0.14,
+   0.869,
+   3
+  ],
+  [
+   0.38,
+   0.895,
+   7
+  ],
+  [
+   0.38,
+   0.909,
+   7
+  ],
+  [
+   0.86,
+   0.91,
+   14
+  ],
+  [
+   0.99,
+   0.911,
+   15
+  ],
+  [
+   1.18,
+   0.918,
+   17
+  ],
+  [
+   1.18,
+   0.928,
+   17
+  ],
+  [
+   1.29,
+   0.93,
+   19
+  ],
+  [
+   1.48,
+   0.933,
+   20
+  ],
+  [
+   2.56,
+   0.936,
+   33
+  ],
+  [
+   3.12,
+   0.939,
+   38
+  ],
+  [
+   6.19,
+   0.958,
+   54
+  ],
+  [
+   7.06,
+   0.959,
+   57
+  ],
+  [
+   7.26,
+   0.96,
+   60
+  ],
+  [
+   7.85,
+   0.963,
+   66
+  ],
+  [
+   11.34,
+   0.967,
+   79
+  ],
+  [
+   12.9,
+   0.968,
+   85
+  ],
+  [
+   13.92,
+   0.969,
+   93
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.07,
+   "score": 0.726,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add pairwise products (x1*x2, x1*x6, x2*x6), squares (x1^2, x2^2, x6^2), and log(x3) to capture nonlinear interactions and skewed input effects that a linear model on raw features would miss."
+  },
+  {
+   "minutes": 0.26,
+   "score": null,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Add tanh-based soft-threshold indicators for key interactions (x1*x2, x1*x6, x2*x6) and absolute values of normal inputs, plus cubic terms, to capture sharp nonlinear boundaries and XOR-like patterns that the current quadratic-only features miss."
+  },
+  {
+   "minutes": 0.6,
+   "score": 0.752,
+   "model": "qwen4:35b-a3b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing threshold constants THRESH_T and THRESH_S before using them in the tanh soft-threshold features."
+  },
+  {
+   "minutes": 0.83,
+   "score": 0.748,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Remove noisy/useless features (cross with uniform, cubic terms, absolute values) to reduce overfitting, and sweep the SOFT_SCALE parameter for the tanh soft-threshold features to find the optimal sharpness of the sign indicator, matching the approach that achieved 0.909 on the leaderboard."
+  },
+  {
+   "minutes": 0.83,
+   "score": 0.751,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned SOFT_SCALE=0.3 on top of: Remove noisy/useless features (cross with uniform, cubic terms, absolute values) to reduce overfitting, and sweep the SOFT_SCALE parameter for the tanh soft-threshold features to find the optimal sharpness of the sign indicator, matching the approach that achieved 0.9"
+  },
+  {
+   "minutes": 1.18,
+   "score": 0.918,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Match the feature set of the top-scoring program (0.911) by adding three-way interaction signs, soft-threshold indicators for x1/x2/x6/lx3, abs features, and squares of uniform inputs, while sweeping SOFT_SCALE to find the optimal sharpness."
+  },
+  {
+   "minutes": 1.18,
+   "score": 0.928,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned SOFT_SCALE=0.1 on top of: Match the feature set of the top-scoring program (0.911) by adding three-way interaction signs, soft-threshold indicators for x1/x2/x6/lx3, abs features, and squares of uniform inputs, while sweeping SOFT_SCALE to find the optimal sharpness."
+  },
+  {
+   "minutes": 1.29,
+   "score": 0.927,
+   "model": "qwen4:35b-a3b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "The trend shows SOFT_SCALE=0.1 is best; try even smaller values (0.03, 0.05, 0.07) to push closer to hard sign, and replace the two redundant product-log interactions with a three-way sign and a product-of-abs feature to capture the XOR-like boundary more sharply."
+  },
+  {
+   "minutes": 2.7,
+   "score": 0.93,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the redundant raw x1,x2,x6 features (which duplicate soft-threshold/sign info) with shifted threshold indicators (SOFT_SCALE=0.02, SHIFT=0.5) that achieved 0.933 on the leaderboard, and sweep both parameters to find the optimal configuration."
+  },
+  {
+   "minutes": 3.78,
+   "score": 0.939,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Match the leaderboard #56a0de configuration (SOFT_SCALE=0.01, SHIFT=0.3) with negative-shifted tanh thresholds and remove raw x1,x2,x6 redundancy, replacing with lx3_pos/lx3_neg pair for richer threshold encoding."
+  },
+  {
+   "minutes": 6.19,
+   "score": 0.921,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "edit: R_T = 2.0 / # Uniform inputs: squares, product, radius"
+  },
+  {
+   "minutes": 6.19,
+   "score": 0.958,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned R_T=2.5 on top of: edit: R_T = 2.0 / # Uniform inputs: squares, product, radius"
+  },
+  {
+   "minutes": 7.26,
+   "score": 0.959,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Add a negative-shifted threshold (SHIFT_NEG = -1.0) for x1, x2, x6, lx3 and replace x4_sq/x5_sq with a single soft radius threshold (soft_r45) to match the top-scoring configuration #065381 (R_T=2.5, SHIFT_NEG=-1) that achieved 0.959, while carefully controlling feature count at 29."
+  },
+  {
+   "minutes": 7.26,
+   "score": 0.96,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned SHIFT_NEG=-0.7, R_T=2.7 on top of: Add a negative-shifted threshold (SHIFT_NEG = -1.0) for x1, x2, x6, lx3 and replace x4_sq/x5_sq with a single soft radius threshold (soft_r45) to match the top-scoring configuration #065381 (R_T=2.5, SHIFT_NEG=-1) that achieved 0.959, while carefully controll"
+  },
+  {
+   "minutes": 7.85,
+   "score": 0.959,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Use a logistic-style sigmoid instead of tanh for threshold features, since sigmoid maps to [0,1] rather than [-1,1], providing a different numerical landscape for the ridge regression that may better separate boundary-adjacent points from clearly interior/exterior points."
+  },
+  {
+   "minutes": 7.85,
+   "score": 0.963,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned R_T=2.6, R_T2=2 on top of: Use a logistic-style sigmoid instead of tanh for threshold features, since sigmoid maps to [0,1] rather than [-1,1], providing a different numerical landscape for the ridge regression that may better separate boundary-adjacent points from clearly interior/exterior po"
+  },
+  {
+   "minutes": 11.34,
+   "score": 0.963,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Remove the exact duplicate three-way-interaction feature (`s126`/`soft_s126` are identical columns, wasting a slot and splitting ridge weight), freeing a slot and reducing redundancy, then sweep the sharpness `SOFT_SCALE` and the radial thresholds `R_T`/`R_T2` which control how well the step boundaries align with the hidden rule."
+  },
+  {
+   "minutes": 11.34,
+   "score": 0.967,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned SOFT_SCALE=0.005, R_T=2.6, R_T2=1.5, SHIFT_NEG=-1.5 on top of: Remove the exact duplicate three-way-interaction feature (`s126`/`soft_s126` are identical columns, wasting a slot and splitting ridge weight), freeing a slot and reducing redundancy, then sweep the sharpness `SOFT_SCALE` and the r"
+  },
+  {
+   "minutes": 13.4,
+   "score": 0.967,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add asymmetric SHIFT_NEG values for x1, x2, x6, and lx3 separately, since the hidden boundary may have different per-feature thresholds, and sweep the most promising asymmetric configuration."
+  },
+  {
+   "minutes": 13.92,
+   "score": 0.968,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add per-feature negative thresholds for x4 and x5 individually, since the feedback shows soft_r45 has a large negative weight (-0.481) suggesting these features carry signal individually even though the radius threshold works; replacing the combined r45 with individual per-feature thresholds for x4 and x5 should capture more signal."
+  },
+  {
+   "minutes": 13.92,
+   "score": 0.969,
+   "model": "qwen4:35b-a3b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SHIFT_NEG_X4=-2, SHIFT_NEG_X5=-2, SHIFT_NEG_X1=0.5, SHIFT_NEG_X2=-1 on top of: Add per-feature negative thresholds for x4 and x5 individually, since the feedback shows soft_r45 has a large negative weight (-0.481) suggesting these features carry signal individually even though the radius thres"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,17 +9,91 @@\n import math\n \n # OMEGA-BLOCK-START\n+SOFT_SCALE = 0.005\n+SHIFT = 0.3\n+SHIFT_NEG_X1 = 0.5\n+SHIFT_NEG_X2 = -1.0\n+SHIFT_NEG_X6 = -1.5\n+SHIFT_NEG_LX3 = -1.5\n+SHIFT_NEG_X4 = -2.0\n+SHIFT_NEG_X5 = -2.0\n+R_T = 2.6\n+R_T2 = 1.5\n+\n+def sigmoid(x):\n+    if x > 500:\n+        return 1.0\n+    if x < -500:\n+        return 0.0\n+    return 1.0 / (1.0 + math.exp(-x))\n+\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n+    x1, x2, x3, x4, x5, x6 = row\n+    lx3 = math.log(max(x3, 1e-6))\n+    \n+    # Pairwise products\n+    x1_x2 = x1 * x2\n+    x1_x6 = x1 * x6\n+    x2_x6 = x2 * x6\n+    \n+    # Squares\n+    x1_sq = x1 * x1\n+    x2_sq = x2 * x2\n+    x6_sq = x6 * x6\n+    \n+    # Sign-based quadrant features (using sigmoid for smooth 0/1)\n+    s = SOFT_SCALE\n+    sx1x2 = sigmoid(x1_x2 / s)\n+    sx1x6 = sigmoid(x1_x6 / s)\n+    sx2x6 = sigmoid(x2_x6 / s)\n+    \n+    # Three-way interaction sign via sigmoid\n+    p126 = x1 * x2 * x6\n+    s126 = sigmoid(p126 / s)\n+    \n+    # Soft threshold indicators using sigmoid (at 0)\n+    soft_x1 = sigmoid(x1 / s)\n+    soft_x2 = sigmoid(x2 / s)\n+    soft_x6 = sigmoid(x6 / s)\n+    soft_lx3 = sigmoid(lx3 / s)\n \n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n+    # Positive-shifted threshold indicators (per-feature, using SHIFT_NEG_X1 etc shifted positive)\n+    SHIFT_POS_X1 = -SHIFT_NEG_X1 - SHIFT\n+    SHIFT_POS_X2 = -SHIFT_NEG_X2 - SHIFT\n+    SHIFT_POS_X6 = -SHIFT_NEG_X6 - SHIFT\n+    SHIFT_POS_LX3 = -SHIFT_NEG_LX3 - SHIFT\n+    soft_x1_pos = sigmoid((x1 - SHIFT_POS_X1) / s)\n+    soft_x2_pos = sigmoid((x2 - SHIFT_POS_X2) / s)\n+    soft_x6_pos = sigmoid((x6 - SHIFT_POS_X6) / s)\n+    soft_lx3_pos = sigmoid((lx3 - SHIFT_POS_LX3) / s)\n \n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    # Negative-shifted threshold indicators (per-feature asymmetric)\n+    soft_x1_neg = sigmoid((x1 - SHIFT_NEG_X1) / s)\n+    soft_x2_neg = sigmoid((x2 - SHIFT_NEG_X2) / s)\n+    soft_x6_neg = sigmoid((x6 - SHIFT_NEG_X6) / s)\n+    soft_lx3_neg = sigmoid((lx3 - SHIFT_NEG_LX3) / s)\n+    soft_x4_neg = sigmoid((x4 - SHIFT_NEG_X4) / s)\n+    soft_x5_neg = sigmoid((x5 - SHIFT_NEG_X5) / s)\n+\n+    # Radius thresholds on normal inputs\n+    r126 = x1_sq + x2_sq + x6_sq\n+    soft_r126 = sigmoid((r126 - R_T) / s)\n+    r12 = x1_sq + x2_sq\n+    soft_r12 = sigmoid((r12 - R_T2) / s)\n+\n+    # Uniform inputs: radius threshold\n+    r45 = x4 * x4 + x5 * x5\n+    soft_r45 = sigmoid((r45 - R_T) / s)\n+\n+    return [\n+        x1_x2, x1_x6, x2_x6,\n+        lx3,\n+        x1_sq, x2_sq, x6_sq,\n+        sx1x2, sx1x6, sx2x6, s126,\n+        soft_x1, soft_x2, soft_x6, soft_lx3,\n+        soft_x1_pos, soft_x2_pos, soft_x6_pos, soft_lx3_pos,\n+        soft_x1_neg, soft_x2_neg, soft_x6_neg, soft_lx3_neg,\n+        soft_x4_neg, soft_x5_neg,\n+        soft_r126, soft_r12, soft_r45,\n+    ]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 28,
+  "test_correct": "1111111111111111111111011111111111111111111111111101111111111111111101111111111111111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111110111111111110111111111011111111011111111111111111111111111111111111111111111111111111111111111111110101111111111111111111111111111110111111111111111111111011111111111111111111110111111111110111111111111111111111011111111111101110111111111111111111111111111111111111111111111111111111111111111111111111011111111111101111111111111111111011111111111111111111111111111111111111111111111111011111111111111111111111111111111111111110110111111101111111101111111111111111111111111111111111111111111111111111111111111111111111111011111010111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 5.5,
+ "p90_call_seconds": 11.5,
+ "prompt_tokens_per_s": 10063.0,
+ "gen_tokens_per_s": 225.4,
+ "mean_prompt_tokens": 8381,
+ "mean_gen_tokens": 1941,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 211612,
+ "cost_usd": 0,
+ "think_calls": 12,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 4.47,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 6.19,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 8.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 11.34,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 15.3,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 17.95,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

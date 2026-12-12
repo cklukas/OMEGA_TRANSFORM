@@ -1,0 +1,318 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "frob/sarvam:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.6,
+ "model_params": "32.2B",
+ "started": "2026-12-11T22:59:52",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.806,
+ "improvement": 1.2937399678972714,
+ "llm_calls": 85,
+ "mean_llm_seconds": 248.8,
+ "attempts": 85,
+ "ok": 18,
+ "statuses": {
+  "edit_error": 60,
+  "ok": 18,
+  "duplicate": 3,
+  "llm_error": 2,
+  "invalid": 2
+ },
+ "sweeps": 7,
+ "sweep_variants": 75,
+ "improvements": 7,
+ "minutes_to_best": 330.48,
+ "answers_to_best": 80,
+ "fix_retries": 1,
+ "best_idea": "Define the missing scaling constants for the product and interaction terms, and set X1_X2_SCALE to 2.0 to fix the NameError and enable the Box-Cox transformation.",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   37.1,
+   0.795,
+   8
+  ],
+  [
+   104.58,
+   0.796,
+   25
+  ],
+  [
+   137.55,
+   0.798,
+   32
+  ],
+  [
+   179.73,
+   0.8,
+   43
+  ],
+  [
+   273.94,
+   0.804,
+   64
+  ],
+  [
+   275.65,
+   0.805,
+   65
+  ],
+  [
+   330.48,
+   0.806,
+   80
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 38.04,
+   "score": 0.678,
+   "model": "frob/sarvam:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Add a log-transformed feature of the skewed positive input x3 to linearize its distribution, which should improve the linear classifier's ability to capture the hidden nonlinearity."
+  },
+  {
+   "minutes": 255.07,
+   "score": 0.796,
+   "model": "frob/sarvam:30b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Add scaled pairwise products and interactions, and expose thresholds and scaling factors for optimization."
+  },
+  {
+   "minutes": 273.94,
+   "score": 0.804,
+   "model": "frob/sarvam:30b",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned LOG_X3_THRESHOLD=0.2, X1_X2_SCALE=2, X4_SQ_SUM_SCALE=0.5, X3_X4_SCALE=1 on top of: Add scaled pairwise products and interactions, and expose thresholds and scaling factors for optimization."
+  },
+  {
+   "minutes": 310.38,
+   "score": null,
+   "model": "frob/sarvam:30b",
+   "mode": "explore/rewrite/bold",
+   "status": "invalid",
+   "idea": "Replace the log-threshold on x3 with a Box-Cox transformation, and add two cross-feature interactions (x1*x4 and x6*x4) to capture additional nonlinear relationships."
+  },
+  {
+   "minutes": 330.48,
+   "score": 0.806,
+   "model": "frob/sarvam:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing scaling constants for the product and interaction terms, and set X1_X2_SCALE to 2.0 to fix the NameError and enable the Box-Cox transformation."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,12 @@\n import math\n \n # OMEGA-BLOCK-START\n+BOX_COX_BETA = 0.5\n+X1_X4_SCALE = 1.0\n+X6_X4_SCALE = 1.0\n+X1_X2_SCALE = 2.0\n+X4_SQ_SUM_SCALE = 1.0\n+X3_X4_SCALE = 1.0\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -21,5 +27,25 @@\n \n     Current method: the raw inputs.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    # Box-Cox transformation on x3 with threshold at 0, using beta BOX_COX_BETA.\n+    if x3 > 0:\n+        if abs(BOX_COX_BETA) < 1e-12:\n+            box_cox_x3 = math.log(x3)\n+        else:\n+            box_cox_x3 = (x3**BOX_COX_BETA - 1) / BOX_COX_BETA\n+    else:\n+        box_cox_x3 = 0.0\n+    # Product of x1 and x2, scaled.\n+    x1_x2 = X1_X2_SCALE * (x1 * x2)\n+    # Squared sum of x4 and x5, scaled.\n+    x4_sq_sum = X4_SQ_SUM_SCALE * (x4**2 + x5**2)\n+    # Interaction between x3 and x4.\n+    x3_x4 = X3_X4_SCALE * (x3 * x4)\n+    # Product of x1 and x4, scaled.\n+    x1_x4 = X1_X4_SCALE * (x1 * x4)\n+    # Interaction between x6 and x4, scaled.\n+    x6_x4 = X6_X4_SCALE * (x6 * x4)\n+    # Return features: original x1, x2, x3, x4, x5, x6, then transformed.\n+    return [x1, x2, x3, x4, x5, x6, box_cox_x3, x1_x2, x4_sq_sum, x3_x4, x1_x4, x6_x4]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 12,
+  "test_correct": "1101101111111111011101011111001001111111111111110001111111111111111100111111101110111011111101111011111111011111111111101111111111011111101111011110100111010111111101111111111111110111110101011111011001111011111111010100011011010111110101111100110111110110111110110111110111111110011111011011101111111111001111011111111111011101111111110110110111111111111111011111111111111111111011000111101101111101011111111110111010111111011101100111101111111111111011111101111100111111111111111100111011111111101111111011111111111001110101011101011111010101110111111111111111111111111101111100111111111101111010111111011010111010111111111111100000110110101010100101111111101111111101110111101111101101111101111111011111001111111111111111010110110111111110111111100111001101111111111111010111110111111111111100011111111110111100111111111110001000101111111111011111001011111011011111111111011110111110111111111111111111101101111110011111111111111111100111011111101111101101111111101111111011111110111110001110011011"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 20.0,
+ "model_gpu_memory_gb": 20.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 311.1,
+ "p90_call_seconds": 313.6,
+ "prompt_tokens_per_s": 4811.1,
+ "gen_tokens_per_s": 79.5,
+ "mean_prompt_tokens": 4649,
+ "mean_gen_tokens": 19973,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 1657796,
+ "cost_usd": 0,
+ "think_calls": 7,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 102.2,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 104.58,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 253.38,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 272.01,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 273.94,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

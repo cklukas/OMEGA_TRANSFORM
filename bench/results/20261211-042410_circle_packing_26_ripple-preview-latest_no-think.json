@@ -1,0 +1,419 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-11T04:24:10",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 366.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.590887087351961,
+ "improvement": 1.7387313882017565,
+ "llm_calls": 21,
+ "mean_llm_seconds": 1027.7,
+ "attempts": 21,
+ "ok": 9,
+ "statuses": {
+  "ok": 9,
+  "invalid": 1,
+  "edit_error": 9,
+  "duplicate": 2
+ },
+ "sweeps": 4,
+ "sweep_variants": 62,
+ "improvements": 3,
+ "minutes_to_best": 291.0,
+ "answers_to_best": 16,
+ "fix_retries": 1,
+ "best_idea": "tuned LAMBDA=50, STEPS=20000, LR=0.02, DECAY=0.999 on top of: Add a learning rate decay to the Adam optimizer to allow finer convergence near the end of optimization, and sweep the decay factor togeth",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   141.67,
+   2.5654704061374223,
+   7
+  ],
+  [
+   141.67,
+   2.5754358278227465,
+   7
+  ],
+  [
+   291.0,
+   2.590887087351961,
+   16
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 141.67,
+   "score": 2.5654704061374223,
+   "model": "ripple-preview:latest",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the simple grid initialization and one-pass radius shrinking with a hexagonal lattice initialization followed by an Adam penalty-based joint optimization of centers and radii, then a final iterative projection to guarantee feasibility. This should substantially increase the sum of radii by allowing circles to grow into gaps and adapt their sizes."
+  },
+  {
+   "minutes": 291.0,
+   "score": 2.570713752814236,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a learning rate decay to the Adam optimizer to allow finer convergence near the end of optimization, and sweep the decay factor together with the existing penalty and step parameters to find a better combination."
+  },
+  {
+   "minutes": 291.0,
+   "score": 2.590887087351961,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned LAMBDA=50, STEPS=20000, LR=0.02, DECAY=0.999 on top of: Add a learning rate decay to the Adam optimizer to allow finer convergence near the end of optimization, and sweep the decay factor together with the existing penalty and step parameters to find a better combination."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,128 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n+LAMBDA = 50.0\n+STEPS = 20000\n+LR = 0.02\n+D0 = 0.18\n+DECAY = 0.999\n+\n def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    d = D0\n+    h = d * math.sqrt(3) / 2\n+    counts = [4, 5, 4, 5, 4, 4]\n+    offset_y = (1 - (5 * h + d)) / 2\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    for j, k in enumerate(counts):\n+        y = offset_y + j * h + d / 2\n+        start_x = (1 - (k - 1) * d) / 2\n+        if j % 2 == 1:\n+            start_x += d / 2\n+        for i in range(k):\n+            x = start_x + i * d\n+            centers.append((x, y, d / 2))\n+    params = []\n+    for x, y, r in centers:\n+        params.extend([x, y, r])\n+    params = optimize(params, LAMBDA, STEPS, LR, DECAY)\n+    circles = project(params)\n+    return circles\n \n+def optimize(params, lam, steps, lr, decay):\n+    n = len(params) // 3\n+    beta1 = 0.9\n+    beta2 = 0.999\n+    eps = 1e-8\n+    m = [0.0] * len(params)\n+    v = [0.0] * len(params)\n+    t = 0\n+    for step in range(steps):\n+        t += 1\n+        grad = [0.0] * len(params)\n+        for i in range(n):\n+            xi = params[3 * i]\n+            yi = params[3 * i + 1]\n+            ri = params[3 * i + 2]\n+            if ri > xi:\n+                val = 2 * (ri - xi)\n+                grad[3 * i] += lam * (-val)\n+                grad[3 * i + 2] += lam * val\n+            if ri > yi:\n+                val = 2 * (ri - yi)\n+                grad[3 * i + 1] += lam * (-val)\n+                grad[3 * i + 2] += lam * val\n+            if ri > 1 - xi:\n+                val = 2 * (ri - (1 - xi))\n+                grad[3 * i] += lam * val\n+                grad[3 * i + 2] += lam * val\n+            if ri > 1 - yi:\n+                val = 2 * (ri - (1 - yi))\n+                grad[3 * i + 1] += lam * val\n+                grad[3 * i + 2] += lam * val\n+            grad[3 * i + 2] += -1.0\n+        for i in range(n):\n+            xi = params[3 * i]\n+            yi = params[3 * i + 1]\n+            ri = params[3 * i + 2]\n+            for j in range(i + 1, n):\n+                xj = params[3 * j]\n+                yj = params[3 * j + 1]\n+                rj = params[3 * j + 2]\n+                dx = xi - xj\n+                dy = yi - yj\n+                d = math.sqrt(dx * dx + dy * dy)\n+                if ri + rj > d:\n+                    val = 2 * (ri + rj - d)\n+                    gxi = -val * dx / d\n+                    gyi = -val * dy / d\n+                    gxj = val * dx / d\n+                    gyj = val * dy / d\n+                    grad[3 * i] += lam * gxi\n+                    grad[3 * i + 1] += lam * gyi\n+                    grad[3 * j] += lam * gxj\n+                    grad[3 * j + 1] += lam * gyj\n+                    grad[3 * i + 2] += lam * val\n+                    grad[3 * j + 2] += lam * val\n+        for i in range(len(params)):\n+            m[i] = beta1 * m[i] + (1 - beta1) * grad[i]\n+            v[i] = beta2 * v[i] + (1 - beta2) * grad[i] * grad[i]\n+            m_hat = m[i] / (1 - beta1 ** t)\n+            v_hat = v[i] / (1 - beta2 ** t)\n+            lr_t = lr * (decay ** t)\n+            params[i] -= lr_t * m_hat / (math.sqrt(v_hat) + eps)\n+    return params\n \n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+def project(params):\n+    n = len(params) // 3\n+    radii = [max(params[3 * i + 2], 1e-6) for i in range(n)]\n+    for _ in range(200):\n+        changed = False\n+        for i in range(n):\n+            xi = min(max(params[3 * i], 1e-6), 1 - 1e-6)\n+            yi = min(max(params[3 * i + 1], 1e-6), 1 - 1e-6)\n+            params[3 * i] = xi\n+            params[3 * i + 1] = yi\n+            max_r = min(xi, yi, 1 - xi, 1 - yi)\n+            if radii[i] > max_r:\n+                radii[i] = max_r\n+                changed = True\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                xi = params[3 * i]\n+                yi = params[3 * i + 1]\n+                xj = params[3 * j]\n+                yj = params[3 * j + 1]\n+                d = math.dist((xi, yi), (xj, yj))\n+                if radii[i] + radii[j] > d:\n+                    s = d / (radii[i] + radii[j])\n+                    radii[i] *= s\n+                    radii[j] *= s\n+                    changed = True\n+        if not changed:\n+            break\n+    return [(params[3 * i], params[3 * i + 1], radii[i]) for i in range(n)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.130495,
+    0.130529,
+    0.130495
+   ],
+   [
+    0.378572,
+    0.114121,
+    0.114121
+   ],
+   [
+    0.614028,
+    0.117405,
+    0.117405
+   ],
+   [
+    0.867381,
+    0.13206,
+    0.13206
+   ],
+   [
+    0.104476,
+    0.368382,
+    0.104476
+   ],
+   [
+    0.279428,
+    0.289774,
+    0.085436
+   ],
+   [
+    0.489639,
+    0.334101,
+    0.128685
+   ],
+   [
+    0.716556,
+    0.30915,
+    0.098164
+   ],
+   [
+    0.905448,
+    0.360173,
+    0.094552
+   ],
+   [
+    0.090069,
+    0.566637,
+    0.090069
+   ],
+   [
+    0.295855,
+    0.499857,
+    0.124083
+   ],
+   [
+    0.64324,
+    0.460946,
+    0.068844
+   ],
+   [
+    0.778182,
+    0.4621,
+    0.065816
+   ],
+   [
+    0.215649,
+    0.705164,
+    0.093709
+   ],
+   [
+    0.382533,
+    0.681052,
+    0.074499
+   ],
+   [
+    0.510064,
+    0.562791,
+    0.098593
+   ],
+   [
+    0.714735,
+    0.635575,
+    0.117918
+   ],
+   [
+    0.909198,
+    0.551562,
+    0.090802
+   ],
+   [
+    0.06003,
+    0.71884,
+    0.06003
+   ],
+   [
+    0.349065,
+    0.877711,
+    0.122289
+   ],
+   [
+    0.53732,
+    0.759024,
+    0.098221
+   ],
+   [
+    0.902639,
+    0.743871,
+    0.097361
+   ],
+   [
+    0.112671,
+    0.887622,
+    0.112378
+   ],
+   [
+    0.537069,
+    0.929839,
+    0.070161
+   ],
+   [
+    0.724704,
+    0.877389,
+    0.122611
+   ],
+   [
+    0.92189,
+    0.921708,
+    0.07811
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 40.7,
+ "model_gpu_memory_gb": 40.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 1260.5,
+ "p90_call_seconds": 1288.2,
+ "prompt_tokens_per_s": 678.2,
+ "gen_tokens_per_s": 19.3,
+ "mean_prompt_tokens": 4164,
+ "mean_gen_tokens": 19669,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 413043,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

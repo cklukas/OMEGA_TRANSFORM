@@ -1,0 +1,499 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "gemma4:e4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 6.1,
+ "model_params": "7.5B",
+ "started": "2026-12-12T05:41:44",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 21.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 36.942388062000006,
+ "improvement": 11.539602798621857,
+ "llm_calls": 48,
+ "mean_llm_seconds": 24.5,
+ "attempts": 48,
+ "ok": 30,
+ "statuses": {
+  "ok": 30,
+  "invalid": 11,
+  "duplicate": 4,
+  "llm_error": 1,
+  "edit_error": 2
+ },
+ "sweeps": 2,
+ "sweep_variants": 20,
+ "improvements": 7,
+ "minutes_to_best": 19.62,
+ "answers_to_best": 45,
+ "fix_retries": 8,
+ "best_idea": "Implement a geometric decay schedule for the learning rate to allow the optimizer to take large steps initially and fine-tune the position with smaller steps towards convergence.",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.09,
+   4.329424303610438,
+   1
+  ],
+  [
+   0.48,
+   34.0428578578271,
+   3
+  ],
+  [
+   1.64,
+   36.915084929368646,
+   8
+  ],
+  [
+   2.58,
+   36.942388061964984,
+   12
+  ],
+  [
+   3.81,
+   36.94238806199858,
+   17
+  ],
+  [
+   5.76,
+   36.94238806199994,
+   23
+  ],
+  [
+   19.62,
+   36.942388062000006,
+   45
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.12,
+   "score": 4.329424303610438,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the random initialization with the Fibonacci lattice construction, which is known to provide a much better initial configuration for sphere packing problems."
+  },
+  {
+   "minutes": 2.58,
+   "score": 36.942388061964984,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement the energy minimization approach described in the hints, starting with the Fibonacci lattice and iteratively applying gradient descent to maximize the minimum angle."
+  },
+  {
+   "minutes": 6.79,
+   "score": 36.94238806199858,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of iterations to allow the gradient descent to converge further towards a better local minimum, as the current iteration count might be insufficient."
+  },
+  {
+   "minutes": 19.62,
+   "score": 36.942388062000006,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Implement a geometric decay schedule for the learning rate to allow the optimizer to take large steps initially and fine-tune the position with smaller steps towards convergence."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,21 +7,66 @@\n \n # OMEGA-BLOCK-START\n def construct(n=30):\n-    \"\"\"Return a list of n points (x, y, z) on the unit sphere.\n+    \"\"\"Return a list of n points (x, y, z) on the unit sphere.\"\"\"\n+    phi_base = 2 * math.pi * (3 - math.sqrt(5)) / 2\n+    points = []\n+    for i in range(n):\n+        z = 1 - (2 * i) / (2 * (n - 1))\n+        r = math.sqrt(1 - z*z)\n+        phi = i * phi_base / (n - 1)\n+        points.append((r * math.cos(phi), r * math.sin(phi), z))\n \n-    Vectors need not be normalized (the evaluator normalizes them), but none may be\n-    zero. The score is the minimum angle in degrees between any two points. This\n-    start draws uniformly random points with a fixed seed, so some pairs end up\n-    close together.\n-    \"\"\"\n-    rng = random.Random(1)\n-    points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n-    return points\n+    current_points = [list(p) for p in points]\n+    \n+    S = 2.0  # Repulsion parameter for energy V = sum(1/d^S)\n+    learning_rate = 0.05\n+    decay_rate = 0.99999\n+    iterations = 200000\n+\n+    for i in range(iterations):\n+        current_lr = learning_rate * (decay_rate ** i)\n+        forces = [[0.0, 0.0, 0.0] for _ in range(n)]\n+        \n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                p_i = current_points[i]\n+                p_j = current_points[j]\n+                \n+                diff = [p_i[k] - p_j[k] for k in range(3)]\n+                dist_sq = sum(d*d for d in diff)\n+                dist = math.sqrt(dist_sq)\n+                \n+                if dist < 1e-9:\n+                    continue\n+                \n+                inv_dist_pow_s_plus_1 = dist**(-(S + 1))\n+                force_magnitude = inv_dist_pow_s_plus_1\n+                \n+                for k in range(3):\n+                    f_k = force_magnitude * diff[k]\n+                    forces[i][k] += f_k\n+                    forces[j][k] -= f_k\n+        \n+        new_points = []\n+        for i in range(n):\n+            p_i = current_points[i]\n+            f_i = forces[i]\n+            \n+            # Projection onto the tangent plane\n+            dot_product = sum(f_i[k] * p_i[k] for k in range(3))\n+            tangent_force = [f_i[k] - dot_product * p_i[k] for k in range(3)]\n+            \n+            # Update position\n+            next_p = [p_i[k] + learning_rate * tangent_force[k] for k in range(3)]\n+            \n+            # Renormalize\n+            mag = math.sqrt(sum(x*x for x in next_p))\n+            normalized_p = tuple(x / mag for x in next_p)\n+            new_points.append(normalized_p)\n+\n+        current_points = new_points\n+        \n+    return current_points\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    -0.31717516787146965,
+    -0.3811941732437992,
+    -0.8683840827483433
+   ],
+   [
+    0.5311926480956641,
+    0.6034966801345355,
+    -0.5946647187077018
+   ],
+   [
+    0.24851423333353395,
+    0.773130477773001,
+    0.5835322957378941
+   ],
+   [
+    -0.5494329515673929,
+    -0.811227950478314,
+    0.20008159359295674
+   ],
+   [
+    -0.9140840499714034,
+    -0.2966393307289803,
+    0.276505799310864
+   ],
+   [
+    -0.6529445408778353,
+    0.6888359754344843,
+    -0.31491018637868096
+   ],
+   [
+    0.612550853752855,
+    -0.04056574564723066,
+    -0.7893895564591241
+   ],
+   [
+    0.3690732543272959,
+    -0.9081218588074819,
+    -0.19773624477142066
+   ],
+   [
+    -0.5817146719030617,
+    0.2073212053831364,
+    -0.7865277860897203
+   ],
+   [
+    0.05158332263285493,
+    0.1909456635436536,
+    -0.9802443136279999
+   ],
+   [
+    -0.7695360702511419,
+    -0.4962496818991185,
+    -0.40193343951138655
+   ],
+   [
+    0.2781770525209398,
+    -0.5783462081563713,
+    -0.7668984228448442
+   ],
+   [
+    -0.35011105912287166,
+    0.603801369211937,
+    0.7161327759694088
+   ],
+   [
+    0.6827726733295749,
+    -0.6477935200882339,
+    0.33791275780307634
+   ],
+   [
+    -0.6423789862045944,
+    -0.00047670969901972553,
+    0.7663869850347279
+   ],
+   [
+    0.3640752174800243,
+    -0.4118344233681854,
+    0.8353691661450448
+   ],
+   [
+    0.9367607543015714,
+    -0.06729457511752018,
+    0.34343955706951357
+   ],
+   [
+    -0.30480567385779656,
+    -0.5393706633198688,
+    0.7849667437121011
+   ],
+   [
+    -0.30085375685110805,
+    0.9422801140028715,
+    0.14695306646446715
+   ],
+   [
+    -0.8439829516790139,
+    0.44850840177323964,
+    0.2941649041167107
+   ],
+   [
+    0.06393973175181787,
+    -0.9197612113053202,
+    0.387235102853132
+   ],
+   [
+    0.5851000464175001,
+    0.23881385758349993,
+    0.7750005658761335
+   ],
+   [
+    0.9424068460666272,
+    0.21117668637845768,
+    -0.25937182502532335
+   ],
+   [
+    -0.013417707944419877,
+    0.1089433257876486,
+    0.9939574019442908
+   ],
+   [
+    0.2815080730213623,
+    0.9536082661386136,
+    -0.10669807672074685
+   ],
+   [
+    -0.2409720339518254,
+    -0.8941737316644728,
+    -0.37734045165387675
+   ],
+   [
+    -0.9613690412710519,
+    0.09314380321708672,
+    -0.25902470617266443
+   ],
+   [
+    -0.11085286625508158,
+    0.7602594231444008,
+    -0.6400915962291459
+   ],
+   [
+    0.8439829516790136,
+    -0.44850840177324003,
+    -0.2941649041167111
+   ],
+   [
+    0.7619938708694329,
+    0.6172929357905906,
+    0.19574159542736866
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 1.0,
+ "model_gpu_memory_gb": 1.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 19.6,
+ "p90_call_seconds": 49.1,
+ "prompt_tokens_per_s": 1036.3,
+ "gen_tokens_per_s": 59.7,
+ "mean_prompt_tokens": 3833,
+ "mean_gen_tokens": 1252,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 58841,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 6.27,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.76,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 14.09,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

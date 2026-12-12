@@ -1,0 +1,405 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-11T18:37:00",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 170.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.948,
+ "improvement": 1.521669341894061,
+ "llm_calls": 116,
+ "mean_llm_seconds": 87.3,
+ "attempts": 116,
+ "ok": 91,
+ "statuses": {
+  "ok": 91,
+  "invalid": 21,
+  "llm_error": 2,
+  "edit_error": 2
+ },
+ "sweeps": 5,
+ "sweep_variants": 55,
+ "improvements": 9,
+ "minutes_to_best": 170.14,
+ "answers_to_best": 116,
+ "fix_retries": 16,
+ "best_idea": "Replace the redundant raw x1 with a more expressive x1*x2 interaction and test different coefficients for x4/x5 interactions to capture the asymmetry more precisely.",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.3,
+   0.862,
+   1
+  ],
+  [
+   1.28,
+   0.887,
+   6
+  ],
+  [
+   39.47,
+   0.888,
+   34
+  ],
+  [
+   42.48,
+   0.93,
+   36
+  ],
+  [
+   108.77,
+   0.931,
+   67
+  ],
+  [
+   161.91,
+   0.938,
+   97
+  ],
+  [
+   164.75,
+   0.94,
+   100
+  ],
+  [
+   165.99,
+   0.945,
+   103
+  ],
+  [
+   170.14,
+   0.948,
+   116
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.28,
+   "score": 0.887,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The feedback shows x3 (f2) has a significant weight, so adding its log and its interaction with other features will help linearize the skewed signal and capture nonlinearities."
+  },
+  {
+   "minutes": 42.48,
+   "score": 0.93,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Based on the feedback that x1*x4 and x1*x5 have opposite signs and x4 is a primary signal, I will focus on high-precision interaction terms between x4, x5, and the skewed x3, while adding a log-space binning for x3 to capture its non-monotonic behavior."
+  },
+  {
+   "minutes": 86.25,
+   "score": 0.93,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "I will implement a comprehensive 30-feature set that includes multiple non-linearities for the skewed x3 (log, sqrt, square, and multi-bin), all primary interactions for x4 and x5 (including the x1*(x4-x5) and x2*(x4-x5) terms suggested by previous successes), and key quadratic/radial components."
+  },
+  {
+   "minutes": 112.64,
+   "score": null,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "Refining the $x_3$ binning thresholds and introducing a more expressive interaction between $x_1$ and the $x_4, x_5$ difference to capture the \"opposite sign\" signal more cleanly."
+  },
+  {
+   "minutes": 113.56,
+   "score": 0.93,
+   "model": "gemma4:12b-it-qat",
+   "mode": "repair/rewrite/fix",
+   "status": "ok",
+   "idea": "Fix the NameError by defining T1 and T2 as constants and optimize the feature set to include the high-signal interactions between x1 and the x4/x5 range."
+  },
+  {
+   "minutes": 131.38,
+   "score": 0.93,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace several non-contributing or redundant features with higher-order x3 powers and interaction terms (x1*(x4+x5), x2*(x4+x5), x1*x6, x2*x6) while keeping the high-signal features identified in the feedback (x1*x2 > 0, x6, x3 < 1.0, x4^2+x5^2)."
+  },
+  {
+   "minutes": 161.91,
+   "score": 0.938,
+   "model": "gemma4:12b-it-qat",
+   "mode": "restart/diff/tune",
+   "status": "ok",
+   "idea": "Replace the less certain interaction and quadratic terms (x1*x6, x2*x6, x6^2) with more expressive terms like x4^2 - x5^2, x3^2, and x4^2 * x5^2 to better capture the underlying nonlinearities of the skewed and uniform inputs."
+  },
+  {
+   "minutes": 164.75,
+   "score": 0.94,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the lower-weight raw input x2 and the less impactful x1*x2 interaction with higher-order x3 interactions (x3*x4 and x3*x5) to better capture the interaction between the skewed signal and the primary uniform inputs."
+  },
+  {
+   "minutes": 165.99,
+   "score": 0.94,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the redundant raw x1 entry with a more expressive x1*x2 interaction and refine the x3 binning/powers to capture non-linearities more effectively."
+  },
+  {
+   "minutes": 165.99,
+   "score": 0.945,
+   "model": "gemma4:12b-it-qat",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned T2=2, P1=1.5, P2=4 on top of: Replace the redundant raw x1 entry with a more expressive x1*x2 interaction and refine the x3 binning/powers to capture non-linearities more effectively."
+  },
+  {
+   "minutes": 170.14,
+   "score": 0.948,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the redundant raw x1 with a more expressive x1*x2 interaction and test different coefficients for x4/x5 interactions to capture the asymmetry more precisely."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,8 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -19,7 +21,55 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Current method: a 30-feature set targeting x3 skewness, x4/x5 interactions,\n+    and x1/x2/x6 sign/quadratic components.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    f = []\n+    \n+    # 1-6: Inputs and interactions (Replacing x1 with x1*x2)\n+    f.append(float(x1 * x2))\n+    f.append(float(x2))\n+    f.append(float(x3))\n+    f.append(float(x4))\n+    f.append(float(x5))\n+    f.append(float(x6))\n+    \n+    # 7-12: Comprehensive x3 handling\n+    T1 = 1.0\n+    T2 = 2.0\n+    P1 = 1.5\n+    P2 = 4.0\n+    f.append(float(math.log1p(max(0.0, x3))))\n+    f.append(float(math.sqrt(max(0.0, x3))))\n+    f.append(float(x3**P1))\n+    f.append(1.0 if x3 < T1 else 0.0)\n+    f.append(1.0 if T1 <= x3 < T2 else 0.0)\n+    f.append(float(x3**P2))\n+\n+    # 13-19: Key interactions\n+    f.append(float(x1 * x4))\n+    f.append(float(x3 * x4))\n+    f.append(float(x2 * x4))\n+    f.append(float(x2 * x5))\n+    f.append(float(x1 * (x4 + x5)))\n+    f.append(float(x2 * (x4 + x5)))\n+    f.append(float(x3 * x5))\n+    \n+    # 20-24: Quadratic and interaction terms\n+    f.append(float(x4**2 - x5**2))\n+    f.append(float(x3**2))\n+    f.append(float(x4**2))\n+    f.append(float(x5**2))\n+    f.append(float(x4**2 * x5**2))\n+    \n+    # 25-30: Radial, signs, and differences\n+    f.append(float(x4**2 + x5**2))\n+    f.append(1.0 if x1 * x2 > 0 else -1.0)\n+    f.append(1.0 if x4 * x5 > 0 else -1.0)\n+    f.append(1.0 if x6 > 0 else -1.0)\n+    f.append(float(x1 * (x4 - x5)))\n+    f.append(float(x2 * (x4 - x5)))\n+    \n+    return f\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1111111111111111111111011111111111111111111111111101111111111111111101111111111111111111111111111011111111111111111111111111110111111111111111111111111101111111111111111111111111011111111101111111011111110111111101110111111111011111111011111111111111111111111111111111111111111111011111011111111111111111101111111111111111111111111111110111111111111111111111011111111111111111111110111111111111110111111111111110111011111111111101111111111111110111111111011111111111111111111111111111111111111111111111111011111111111101111111111111111111011111111111111111111111111111110111111111111111111011111110111111111111111111111011111111110100111111101111011100111111111111111111011111111111111111111101111111111111111111111111111111011111010111111111111111111111110111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111111111111111111011111111111111111111111110111101111111111111111111111111111111111011111111111111111111111111111111111111111111111110111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 8.7,
+ "model_gpu_memory_gb": 8.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 20.3,
+ "p90_call_seconds": 244.3,
+ "prompt_tokens_per_s": 1904.6,
+ "gen_tokens_per_s": 53.3,
+ "mean_prompt_tokens": 5083,
+ "mean_gen_tokens": 4328,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 493350,
+ "cost_usd": 0,
+ "think_calls": 43,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 4.35,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 22.39,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.47,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 46.43,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 65.31,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 86.25,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 108.77,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 115.47,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 131.38,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 150.62,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 161.91,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

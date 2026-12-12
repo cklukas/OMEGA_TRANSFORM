@@ -1,0 +1,1386 @@
+{
+ "schema": 6,
+ "example": "bin_packing_1d",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-11T17:51:27",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 119.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.7942635036246238,
+ "best_score": 0.9632418611724612,
+ "improvement": 1.2127484855802944,
+ "llm_calls": 63,
+ "mean_llm_seconds": 112.3,
+ "attempts": 63,
+ "ok": 45,
+ "statuses": {
+  "ok": 45,
+  "edit_error": 2,
+  "duplicate": 1,
+  "invalid": 13,
+  "timeout": 1,
+  "llm_error": 1
+ },
+ "sweeps": 18,
+ "sweep_variants": 268,
+ "improvements": 4,
+ "minutes_to_best": 33.08,
+ "answers_to_best": 31,
+ "fix_retries": 8,
+ "best_idea": "tuned CONSTRUCTION_TIME_FRACTION=0.2, SEARCH_TIME_FRACTION=0.8, SWAP_ITEM_LIMIT=2, RESTART_ON_SWAP=False on top of: Replace the complex and bug-prone local search with a robust \"Best Fit Decreasing + ",
+ "progress": [
+  [
+   0.0,
+   0.7942635036246238,
+   0
+  ],
+  [
+   0.32,
+   0.9512800819252432,
+   1
+  ],
+  [
+   8.92,
+   0.9519941782240652,
+   14
+  ],
+  [
+   18.04,
+   0.9621811090027409,
+   19
+  ],
+  [
+   33.08,
+   0.9632418611724612,
+   31
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.7942635036246238,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.32,
+   "score": 0.9512800819252432,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the naive next-fit with First-Fit Decreasing (FFD), which is a well-known heuristic for bin packing that significantly reduces the number of bins by placing larger items first and finding the best existing bin for each item."
+  },
+  {
+   "minutes": 21.54,
+   "score": 0.9519941782240652,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the simple FFD construction with a hybrid approach that uses Best-Fit Decreasing for initial packing and then performs a local search phase to close bins by moving items from the least filled bins, exposing key time budget and search depth parameters as constants for sweeping."
+  },
+  {
+   "minutes": 33.08,
+   "score": 0.9621811090027409,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the complex and bug-prone local search with a robust \"Best Fit Decreasing + Bin Closing\" heuristic that prioritizes closing the emptiest bin by moving its items to others, using efficient O(1) removal and limited 1-1 swaps, with tunable parameters for time budgeting and swap limits."
+  },
+  {
+   "minutes": 33.08,
+   "score": 0.9632418611724612,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned CONSTRUCTION_TIME_FRACTION=0.2, SEARCH_TIME_FRACTION=0.8, SWAP_ITEM_LIMIT=2, RESTART_ON_SWAP=False on top of: Replace the complex and bug-prone local search with a robust \"Best Fit Decreasing + Bin Closing\" heuristic that prioritizes closing the emptiest bin by moving its items to others, usin"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,11 @@\n import time\n \n # OMEGA-BLOCK-START\n+CONSTRUCTION_TIME_FRACTION = 0.2\n+SEARCH_TIME_FRACTION = 0.8\n+SWAP_ITEM_LIMIT = 2\n+RESTART_ON_SWAP = False\n+\n def pack(sizes, capacity):\n     \"\"\"Return a list of bins; each bin is a list of item indices into sizes.\n \n@@ -19,17 +24,109 @@\n     (time.process_time(); more than 1.5 x the limit makes the program invalid).\n     Only the Python standard library may be used.\n \n-    Current method: next fit (open a new bin whenever the next item does not fit).\n+    Current method: FFD construction followed by local search to empty sparse bins.\n     \"\"\"\n+    start = time.process_time()\n+    time_limit = 1.95\n+    indexed = sorted(enumerate(sizes), key=lambda x: x[1], reverse=True)\n     bins = []\n-    current, load = [], 0\n-    for i, s in enumerate(sizes):\n-        if load + s > capacity:\n-            bins.append(current)\n-            current, load = [], 0\n-        current.append(i)\n-        load += s\n-    if current:\n-        bins.append(current)\n+    loads = []\n+    placed_count = 0\n+    for idx, s in indexed:\n+        placed = False\n+        for b, load in enumerate(loads):\n+            if load + s <= capacity:\n+                bins[b].append(idx)\n+                loads[b] = load + s\n+                placed = True\n+                break\n+        if not placed:\n+            bins.append([idx])\n+            loads.append(s)\n+        placed_count += 1\n+        if time.process_time() - start > time_limit * CONSTRUCTION_TIME_FRACTION:\n+            break\n+    if placed_count < len(indexed):\n+        for i in range(placed_count, len(indexed)):\n+            idx, s = indexed[i]\n+            placed = False\n+            for b, load in enumerate(loads):\n+                if load + s <= capacity:\n+                    bins[b].append(idx)\n+                    loads[b] = load + s\n+                    placed = True\n+                    break\n+            if not placed:\n+                bins.append([idx])\n+                loads.append(s)\n+\n+    num_bins = len(bins)\n+    improved = True\n+    while improved and time.process_time() - start < time_limit * (CONSTRUCTION_TIME_FRACTION + SEARCH_TIME_FRACTION):\n+        improved = False\n+        bin_order = sorted(range(num_bins), key=lambda b: loads[b])\n+        for b_idx in bin_order:\n+            if len(bins[b_idx]) == 0:\n+                continue\n+            items_to_move = list(bins[b_idx])\n+            temp_loads = list(loads)\n+            temp_bins = [list(b) for b in bins]\n+            temp_loads[b_idx] = 0\n+            temp_bins[b_idx] = []\n+            success = True\n+            for item_idx in items_to_move:\n+                s = sizes[item_idx]\n+                best_bin = -1\n+                best_slack = capacity + 1\n+                for b in range(num_bins):\n+                    if b == b_idx:\n+                        continue\n+                    rem = capacity - temp_loads[b]\n+                    if rem >= s:\n+                        slack = rem - s\n+                        if slack < best_slack:\n+                            best_slack = slack\n+                            best_bin = b\n+                            if slack == 0:\n+                                break\n+                if best_bin != -1:\n+                    temp_bins[best_bin].append(item_idx)\n+                    temp_loads[best_bin] += s\n+                else:\n+                    success = False\n+                    break\n+            if success:\n+                bins = temp_bins\n+                loads = temp_loads\n+                bins.pop(b_idx)\n+                loads.pop(b_idx)\n+                num_bins = len(bins)\n+                improved = True\n+                break\n+        if improved:\n+            continue\n+        if len(bin_order) >= 2:\n+            sparse_bin = bin_order[0]\n+            for other_bin in bin_order[1:]:\n+                max_a = min(len(bins[sparse_bin]), SWAP_ITEM_LIMIT)\n+                max_b = min(len(bins[other_bin]), SWAP_ITEM_LIMIT)\n+                for i in range(max_a):\n+                    item_a = bins[sparse_bin][i]\n+                    size_a = sizes[item_a]\n+                    for j in range(max_b):\n+                        item_b = bins[other_bin][j]\n+                        size_b = sizes[item_b]\n+                        new_load_a = loads[sparse_bin] - size_a + size_b\n+                        new_load_b = loads[other_bin] - size_b + size_a\n+                        if new_load_a <= capacity and new_load_b <= capacity:\n+                            bins[sparse_bin][i], bins[other_bin][j] = bins[other_bin][j], bins[sparse_bin][i]\n+                            loads[sparse_bin] = new_load_a\n+                            loads[other_bin] = new_load_b\n+                            improved = True\n+                            break\n+                if improved and RESTART_ON_SWAP:\n+                    break\n+        if improved and RESTART_ON_SWAP:\n+            break\n     return bins\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    237,
+    682
+   ],
+   [
+    164,
+    361,
+    220
+   ],
+   [
+    607
+   ],
+   [
+    560
+   ],
+   [
+    583
+   ],
+   [
+    488,
+    314,
+    196
+   ],
+   [
+    599,
+    129
+   ],
+   [
+    499
+   ],
+   [
+    543,
+    102
+   ],
+   [
+    556,
+    372
+   ],
+   [
+    334,
+    204,
+    425
+   ],
+   [
+    131,
+    122,
+    126
+   ],
+   [
+    654,
+    109
+   ],
+   [
+    490,
+    321
+   ],
+   [
+    532,
+    129
+   ],
+   [
+    640,
+    327
+   ],
+   [
+    548
+   ],
+   [
+    607
+   ],
+   [
+    666
+   ],
+   [
+    338,
+    453
+   ],
+   [
+    336,
+    324
+   ],
+   [
+    570,
+    396
+   ],
+   [
+    122,
+    526
+   ],
+   [
+    669,
+    202
+   ],
+   [
+    290,
+    403,
+    223
+   ],
+   [
+    440
+   ],
+   [
+    612
+   ],
+   [
+    532
+   ],
+   [
+    619,
+    294
+   ],
+   [
+    410,
+    390
+   ],
+   [
+    611
+   ],
+   [
+    617
+   ],
+   [
+    502,
+    135
+   ],
+   [
+    591,
+    348
+   ],
+   [
+    513
+   ],
+   [
+    524,
+    277
+   ],
+   [
+    475
+   ],
+   [
+    661
+   ],
+   [
+    483,
+    188
+   ],
+   [
+    549
+   ],
+   [
+    620,
+    210
+   ],
+   [
+    267,
+    633
+   ],
+   [
+    502,
+    479
+   ],
+   [
+    601,
+    130
+   ],
+   [
+    580,
+    144
+   ],
+   [
+    415
+   ],
+   [
+    692
+   ],
+   [
+    503,
+    274
+   ],
+   [
+    272,
+    614
+   ],
+   [
+    332,
+    112,
+    304
+   ],
+   [
+    652
+   ],
+   [
+    661,
+    337
+   ],
+   [
+    514
+   ],
+   [
+    626
+   ],
+   [
+    452
+   ],
+   [
+    691
+   ],
+   [
+    461
+   ],
+   [
+    570,
+    375
+   ],
+   [
+    661,
+    105
+   ],
+   [
+    492
+   ],
+   [
+    624,
+    232
+   ],
+   [
+    631
+   ],
+   [
+    674,
+    310
+   ],
+   [
+    536,
+    157
+   ],
+   [
+    592
+   ],
+   [
+    473
+   ],
+   [
+    683
+   ],
+   [
+    667,
+    304
+   ],
+   [
+    616
+   ],
+   [
+    523
+   ],
+   [
+    596
+   ],
+   [
+    465,
+    524
+   ],
+   [
+    454,
+    101
+   ],
+   [
+    651
+   ],
+   [
+    653
+   ],
+   [
+    439
+   ],
+   [
+    569,
+    128
+   ],
+   [
+    335,
+    281
+   ],
+   [
+    663
+   ],
+   [
+    698,
+    285
+   ],
+   [
+    193,
+    664
+   ],
+   [
+    361,
+    133,
+    172,
+    185,
+    117
+   ],
+   [
+    563,
+    114
+   ],
+   [
+    387,
+    355
+   ],
+   [
+    375,
+    212,
+    289
+   ],
+   [
+    452,
+    397
+   ],
+   [
+    171,
+    271,
+    263
+   ],
+   [
+    361
+   ],
+   [
+    640,
+    272
+   ],
+   [
+    379,
+    401
+   ],
+   [
+    565,
+    429
+   ],
+   [
+    608
+   ],
+   [
+    585,
+    216,
+    124
+   ],
+   [
+    419,
+    495
+   ],
+   [
+    451,
+    531
+   ],
+   [
+    292,
+    364,
+    211
+   ],
+   [
+    359,
+    622
+   ],
+   [
+    314,
+    542,
+    121
+   ],
+   [
+    330,
+    118,
+    506
+   ],
+   [
+    249,
+    136,
+    264
+   ],
+   [
+    556
+   ],
+   [
+    618
+   ],
+   [
+    536
+   ],
+   [
+    657,
+    325
+   ],
+   [
+    628
+   ],
+   [
+    561,
+    328
+   ],
+   [
+    636,
+    131
+   ],
+   [
+    504
+   ],
+   [
+    689
+   ],
+   [
+    428,
+    536
+   ],
+   [
+    160,
+    405,
+    228
+   ],
+   [
+    317,
+    148,
+    413
+   ],
+   [
+    172,
+    178,
+    417
+   ],
+   [
+    405,
+    262
+   ],
+   [
+    526
+   ],
+   [
+    678
+   ],
+   [
+    358,
+    233,
+    108
+   ],
+   [
+    674,
+    138
+   ],
+   [
+    322
+   ],
+   [
+    683
+   ],
+   [
+    571,
+    275
+   ],
+   [
+    621,
+    138
+   ],
+   [
+    487,
+    305
+   ],
+   [
+    455,
+    201,
+    310
+   ],
+   [
+    687
+   ],
+   [
+    543,
+    298
+   ],
+   [
+    604,
+    206
+   ],
+   [
+    499,
+    403
+   ],
+   [
+    616
+   ],
+   [
+    611,
+    117
+   ],
+   [
+    433,
+    511
+   ],
+   [
+    388,
+    118,
+    260
+   ],
+   [
+    305,
+    435
+   ],
+   [
+    676,
+    238
+   ],
+   [
+    447,
+    539
+   ],
+   [
+    318,
+    372,
+    198
+   ],
+   [
+    488
+   ],
+   [
+    660
+   ],
+   [
+    452
+   ],
+   [
+    647
+   ],
+   [
+    596
+   ],
+   [
+    645,
+    340
+   ],
+   [
+    166,
+    141,
+    186,
+    236
+   ],
+   [
+    273,
+    270
+   ],
+   [
+    651,
+    318
+   ],
+   [
+    374,
+    440
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    476,
+    446
+   ],
+   [
+    448,
+    216
+   ],
+   [
+    398,
+    340
+   ],
+   [
+    600,
+    238
+   ],
+   [
+    693
+   ],
+   [
+    664,
+    206
+   ],
+   [
+    428,
+    140
+   ],
+   [
+    516,
+    174
+   ],
+   [
+    489,
+    250,
+    228
+   ],
+   [
+    449,
+    217
+   ],
+   [
+    487,
+    178
+   ],
+   [
+    684
+   ],
+   [
+    663,
+    329
+   ],
+   [
+    679,
+    183
+   ],
+   [
+    373,
+    473
+   ],
+   [
+    402
+   ],
+   [
+    677
+   ],
+   [
+    647,
+    217
+   ],
+   [
+    568,
+    383
+   ],
+   [
+    210
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    698,
+    298
+   ],
+   [
+    647,
+    131
+   ],
+   [
+    653,
+    124
+   ],
+   [
+    693,
+    305
+   ],
+   [
+    689,
+    310
+   ],
+   [
+    692,
+    304
+   ],
+   [
+    684,
+    314
+   ],
+   [
+    683,
+    317
+   ],
+   [
+    683,
+    314
+   ],
+   [
+    682,
+    318
+   ],
+   [
+    679,
+    321
+   ],
+   [
+    678,
+    322
+   ],
+   [
+    677,
+    318
+   ],
+   [
+    676,
+    324
+   ],
+   [
+    674,
+    325
+   ],
+   [
+    691,
+    304
+   ],
+   [
+    669,
+    330
+   ],
+   [
+    667,
+    332
+   ],
+   [
+    666,
+    334
+   ],
+   [
+    664,
+    336
+   ],
+   [
+    664,
+    335
+   ],
+   [
+    663,
+    337
+   ],
+   [
+    663,
+    329
+   ],
+   [
+    661,
+    338
+   ],
+   [
+    661,
+    328
+   ],
+   [
+    661,
+    327
+   ],
+   [
+    660,
+    340
+   ],
+   [
+    657,
+    340
+   ],
+   [
+    687,
+    305
+   ],
+   [
+    647,
+    228
+   ],
+   [
+    652,
+    348
+   ],
+   [
+    674,
+    294
+   ],
+   [
+    654,
+    289
+   ],
+   [
+    651,
+    281
+   ],
+   [
+    651,
+    285
+   ],
+   [
+    645,
+    355
+   ],
+   [
+    640,
+    359
+   ],
+   [
+    640,
+    358
+   ],
+   [
+    636,
+    364
+   ],
+   [
+    633,
+    361
+   ],
+   [
+    631,
+    361
+   ],
+   [
+    628,
+    372
+   ],
+   [
+    626,
+    374
+   ],
+   [
+    624,
+    375
+   ],
+   [
+    622,
+    375
+   ],
+   [
+    621,
+    379
+   ],
+   [
+    620,
+    373
+   ],
+   [
+    619,
+    372
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    617,
+    383
+   ],
+   [
+    616,
+    277,
+    105
+   ],
+   [
+    616,
+    275,
+    109
+   ],
+   [
+    614,
+    274,
+    112
+   ],
+   [
+    612,
+    388
+   ],
+   [
+    611,
+    387
+   ],
+   [
+    611,
+    273,
+    114
+   ],
+   [
+    608,
+    390
+   ],
+   [
+    607,
+    272,
+    121
+   ],
+   [
+    607,
+    272,
+    118
+   ],
+   [
+    604,
+    396
+   ],
+   [
+    601,
+    398
+   ],
+   [
+    600,
+    397
+   ],
+   [
+    599,
+    401
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    592,
+    405
+   ],
+   [
+    591,
+    405
+   ],
+   [
+    585,
+    415
+   ],
+   [
+    583,
+    417
+   ],
+   [
+    580,
+    419
+   ],
+   [
+    571,
+    429
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    569,
+    425
+   ],
+   [
+    568,
+    413
+   ],
+   [
+    565,
+    435
+   ],
+   [
+    563,
+    433
+   ],
+   [
+    561,
+    439
+   ],
+   [
+    560,
+    440
+   ],
+   [
+    556,
+    440
+   ],
+   [
+    556,
+    410
+   ],
+   [
+    549,
+    451
+   ],
+   [
+    548,
+    452
+   ],
+   [
+    543,
+    455
+   ],
+   [
+    543,
+    454
+   ],
+   [
+    542,
+    453
+   ],
+   [
+    539,
+    461
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    536,
+    449
+   ],
+   [
+    532,
+    465
+   ],
+   [
+    532,
+    448
+   ],
+   [
+    531,
+    447
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    524,
+    476
+   ],
+   [
+    524,
+    475
+   ],
+   [
+    523,
+    446
+   ],
+   [
+    516,
+    483
+   ],
+   [
+    514,
+    479
+   ],
+   [
+    513,
+    487
+   ],
+   [
+    511,
+    489
+   ],
+   [
+    506,
+    492
+   ],
+   [
+    504,
+    495
+   ],
+   [
+    503,
+    490
+   ],
+   [
+    502,
+    488
+   ],
+   [
+    502,
+    488
+   ],
+   [
+    499,
+    499
+   ],
+   [
+    487,
+    402,
+    108
+   ],
+   [
+    271,
+    270,
+    267,
+    188
+   ],
+   [
+    264,
+    263,
+    262,
+    211
+   ],
+   [
+    260,
+    250,
+    249,
+    238
+   ],
+   [
+    290,
+    238,
+    236,
+    233
+   ],
+   [
+    310,
+    237,
+    228,
+    223
+   ],
+   [
+    220,
+    217,
+    217,
+    216,
+    130
+   ],
+   [
+    216,
+    212,
+    210,
+    210,
+    148
+   ],
+   [
+    206,
+    206,
+    204,
+    202,
+    178
+   ],
+   [
+    201,
+    198,
+    196,
+    193,
+    186
+   ],
+   [
+    185,
+    183,
+    178,
+    174,
+    172,
+    102
+   ],
+   [
+    172,
+    171,
+    166,
+    164,
+    160,
+    157
+   ],
+   [
+    144,
+    141,
+    140,
+    138,
+    138,
+    136,
+    135
+   ],
+   [
+    122,
+    232,
+    131,
+    129,
+    129,
+    128,
+    126
+   ],
+   [
+    292,
+    133,
+    122,
+    118,
+    117,
+    117,
+    101
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.5,
+ "model_gpu_memory_gb": 17.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 64.6,
+ "p90_call_seconds": 271.1,
+ "prompt_tokens_per_s": 1567.7,
+ "gen_tokens_per_s": 31.1,
+ "mean_prompt_tokens": 5977,
+ "mean_gen_tokens": 3304,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 204855,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 11.91,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 18.04,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 50.02,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 69.81,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 96.15,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

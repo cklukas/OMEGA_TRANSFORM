@@ -1,0 +1,434 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "frob/sarvam:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.6,
+ "model_params": "32.2B",
+ "started": "2026-12-11T10:18:53",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 274.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.0625824831792863,
+ "improvement": 1.3841888061298466,
+ "llm_calls": 64,
+ "mean_llm_seconds": 250.5,
+ "attempts": 64,
+ "ok": 14,
+ "statuses": {
+  "llm_error": 2,
+  "ok": 14,
+  "edit_error": 41,
+  "invalid": 7
+ },
+ "sweeps": 3,
+ "sweep_variants": 34,
+ "improvements": 2,
+ "minutes_to_best": 148.66,
+ "answers_to_best": 34,
+ "fix_retries": 7,
+ "best_idea": "Use simulated annealing with jittered hexagonal initial positions and iterative radius recomputation to globally explore and locally refine circle placements, increasing the sum of radii beyond simple",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   108.92,
+   1.7500494899169443,
+   26
+  ],
+  [
+   148.66,
+   2.0625824831792863,
+   34
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 148.66,
+   "score": 2.0625824831792863,
+   "model": "frob/sarvam:30b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Use simulated annealing with jittered hexagonal initial positions and iterative radius recomputation to globally explore and locally refine circle placements, increasing the sum of radii beyond simple grid-based packing."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,18 +9,90 @@\n # OMEGA-BLOCK-START\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n+    import random\n+    import math\n+\n+    # initial hexagonal-like grid\n     cols = math.ceil(math.sqrt(n))\n     rows = math.ceil(n / cols)\n     centers = []\n     for k in range(n):\n         i, j = k % cols, k // cols\n         centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n+\n+    # jitter\n+    jitter_range = 0.01\n+    for i in range(len(centers)):\n+        x, y = centers[i]\n+        x += random.uniform(-jitter_range, jitter_range)\n+        y += random.uniform(-jitter_range, jitter_range)\n+        centers[i] = (x, y)\n+\n+    # initial radii: min distance to walls\n+    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+\n+    # iterative refinement: for each pair, scale if overlapping\n+    def recompute_radii(centers_list, radii_list):\n+        radii_list = [min(x, y, 1 - x, 1 - y) for x, y in centers_list]\n+        changed = True\n+        while changed:\n+            changed = False\n+            for a in range(len(centers_list)):\n+                for b in range(a + 1, len(centers_list)):\n+                    d = math.dist(centers_list[a], centers_list[b])\n+                    if radii_list[a] + radii_list[b] > d:\n+                        s = d / (radii_list[a] + radii_list[b])\n+                        radii_list[a] *= s\n+                        radii_list[b] *= s\n+                        changed = True\n+        return radii_list\n+\n+    # simulated annealing parameters\n+    T0 = 0.1\n+    cooling_rate = 0.9995\n+    steps = 20000\n+\n+    prev_total = 0.0\n+    T = T0\n+\n+    for step in range(steps):\n+        # propose move: pick random circle\n+        idx = random.randrange(len(centers))\n+        old_x, old_y = centers[idx]\n+        # propose new position\n+        new_x = old_x + random.uniform(-0.005, 0.005)\n+        new_y = old_y + random.uniform(-0.005, 0.005)\n+        # project to [0,1]\n+        new_x = max(0.0, min(1.0, new_x))\n+        new_y = max(0.0, min(1.0, new_y))\n+        centers[idx] = (new_x, new_y)\n+\n+        # recompute radii\n+        new_radii = recompute_radii(centers, radii)\n+        total = sum(new_radii)\n+\n+        # acceptance\n+        delta_total = total - prev_total\n+        if delta_total > 0 or random.random() < math.exp(delta_total / T):\n+            prev_total = total\n+        else:\n+            # reject: revert position\n+            centers[idx] = (old_x, old_y)\n+            # recompute radii again\n+            new_radii = recompute_radii(centers, radii)\n+            total = sum(new_radii)\n+            # update prev_total to current total for next iteration\n+            prev_total = total\n+\n+        T *= cooling_rate\n+\n+    # final radii: recompute with current centers\n+    radii = recompute_radii(centers, [])\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n-\n+# Keep the original max_radii for compatibility\n def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n+    \"\"\"Original max_radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n     for a in range(len(centers)):\n         for b in range(a + 1, len(centers)):\n@@ -30,6 +102,7 @@\n                 radii[a] *= s\n                 radii[b] *= s\n     return radii\n+\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083443,
+    0.083383,
+    0.07138
+   ],
+   [
+    0.226417,
+    0.06111,
+    0.046741
+   ],
+   [
+    0.428471,
+    0.256939,
+    0.005547
+   ],
+   [
+    0.599074,
+    0.048949,
+    0.047469
+   ],
+   [
+    0.743787,
+    0.108563,
+    0.107396
+   ],
+   [
+    0.924657,
+    0.075334,
+    0.075334
+   ],
+   [
+    0.072796,
+    0.239199,
+    0.072699
+   ],
+   [
+    0.227484,
+    0.307149,
+    0.056817
+   ],
+   [
+    0.499178,
+    0.490056,
+    0.003867
+   ],
+   [
+    0.543447,
+    0.191544,
+    0.105408
+   ],
+   [
+    0.788837,
+    0.421629,
+    0.054457
+   ],
+   [
+    0.897615,
+    0.251389,
+    0.080839
+   ],
+   [
+    0.091828,
+    0.437413,
+    0.091823
+   ],
+   [
+    0.282673,
+    0.520394,
+    0.115488
+   ],
+   [
+    0.433708,
+    0.462957,
+    0.046101
+   ],
+   [
+    0.567419,
+    0.397405,
+    0.101712
+   ],
+   [
+    0.731984,
+    0.57149,
+    0.105826
+   ],
+   [
+    0.911346,
+    0.495679,
+    0.088654
+   ],
+   [
+    0.108926,
+    0.662512,
+    0.108926
+   ],
+   [
+    0.360915,
+    0.814666,
+    0.058595
+   ],
+   [
+    0.482661,
+    0.798911,
+    0.063834
+   ],
+   [
+    0.508678,
+    0.615284,
+    0.121627
+   ],
+   [
+    0.704582,
+    0.83843,
+    0.16157
+   ],
+   [
+    0.905414,
+    0.679314,
+    0.094586
+   ],
+   [
+    0.09473,
+    0.884093,
+    0.094712
+   ],
+   [
+    0.267236,
+    0.918417,
+    0.081176
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 20.0,
+ "model_gpu_memory_gb": 20.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 307.7,
+ "p90_call_seconds": 312.4,
+ "prompt_tokens_per_s": 4473.1,
+ "gen_tokens_per_s": 80.0,
+ "mean_prompt_tokens": 3105,
+ "mean_gen_tokens": 20000,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 1239994,
+ "cost_usd": 0,
+ "think_calls": 27,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 59.8,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 85.57,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 106.84,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 108.92,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 202.39,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 227.61,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 247.74,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

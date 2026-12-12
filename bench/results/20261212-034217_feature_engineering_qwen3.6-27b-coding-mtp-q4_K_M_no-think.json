@@ -1,0 +1,340 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-12T03:42:17",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 73.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.771,
+ "improvement": 1.2375601926163724,
+ "llm_calls": 68,
+ "mean_llm_seconds": 62.8,
+ "attempts": 68,
+ "ok": 60,
+ "statuses": {
+  "ok": 60,
+  "duplicate": 7,
+  "invalid": 1
+ },
+ "sweeps": 40,
+ "sweep_variants": 616,
+ "improvements": 9,
+ "minutes_to_best": 29.56,
+ "answers_to_best": 49,
+ "fix_retries": 1,
+ "best_idea": "tuned RBF_CENTER_1=1, RBF_CENTER_2=1.5, RBF_CENTER_3=2.5, RBF_WIDTH=1 on top of: Replace the current mix of tanh thresholds and RBFs with a set of Gaussian Radial Basis Functions (RBFs) centered at mu",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.33,
+   0.734,
+   1
+  ],
+  [
+   0.95,
+   0.735,
+   3
+  ],
+  [
+   1.52,
+   0.742,
+   4
+  ],
+  [
+   4.46,
+   0.755,
+   10
+  ],
+  [
+   6.87,
+   0.766,
+   15
+  ],
+  [
+   11.04,
+   0.767,
+   23
+  ],
+  [
+   16.26,
+   0.768,
+   33
+  ],
+  [
+   21.63,
+   0.77,
+   39
+  ],
+  [
+   29.56,
+   0.771,
+   49
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.33,
+   "score": 0.734,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Introduce log(x3) and pairwise interaction terms (x1*x2, x1*x6, x2*x6) to capture potential nonlinear dependencies in the hidden rule, especially given that x1, x2, and x6 are Gaussian-like and x3 is lognormal-like."
+  },
+  {
+   "minutes": 0.95,
+   "score": 0.735,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add pairwise interactions involving the log-transformed x3 (log_x3 * x1, log_x3 * x2, log_x3 * x6) to capture potential nonlinear dependencies between the skewed variable and the Gaussian-like variables, as the current high weights on log_x3 and interactions suggest such cross-terms may be informative."
+  },
+  {
+   "minutes": 6.87,
+   "score": 0.755,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace hard pairwise products with soft threshold features (using tanh) for radius and log(x3), as seen in the top-performing programs, to better capture the nonlinear boundaries and improve generalization."
+  },
+  {
+   "minutes": 6.87,
+   "score": 0.766,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned R_SOFT_1=2, R_SOFT_2=2, LOG_X3_SOFT_1=-1, LOG_X3_SOFT_2=0.5 on top of: Replace hard pairwise products with soft threshold features (using tanh) for radius and log(x3), as seen in the top-performing programs, to better capture the nonlinear boundaries and improve generalization."
+  },
+  {
+   "minutes": 16.71,
+   "score": 0.764,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Introduce interaction terms between the soft radius thresholds and soft log(x3) thresholds to capture coupled nonlinearities, as suggested by promising directions in the analysis, while keeping the existing effective features."
+  },
+  {
+   "minutes": 20.11,
+   "score": 0.768,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Introduce Gaussian radial basis functions (RBFs) centered at different radii to capture annular decision boundaries that monotonic tanh thresholds cannot represent, as suggested by promising directions in the analysis."
+  },
+  {
+   "minutes": 29.56,
+   "score": 0.768,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the current mix of tanh thresholds and RBFs with a set of Gaussian Radial Basis Functions (RBFs) centered at multiple distinct radii along with soft-thresholded log(x3) features and their interactions, aiming to better capture complex annular decision boundaries and coupled nonlinearities that simple monotonic thresholds miss."
+  },
+  {
+   "minutes": 29.56,
+   "score": 0.771,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned RBF_CENTER_1=1, RBF_CENTER_2=1.5, RBF_CENTER_3=2.5, RBF_WIDTH=1 on top of: Replace the current mix of tanh thresholds and RBFs with a set of Gaussian Radial Basis Functions (RBFs) centered at multiple distinct radii along with soft-thresholded log(x3) features and their interactions, aiming to"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,17 @@\n import math\n \n # OMEGA-BLOCK-START\n+# Constants for Gaussian Radial Basis Functions (RBFs)\n+RBF_CENTER_1 = 1.0\n+RBF_CENTER_2 = 1.5\n+RBF_CENTER_3 = 2.5\n+RBF_WIDTH = 1.0\n+\n+# Constants for log(x3) soft thresholds\n+LOG_X3_SOFT_1 = -1.5\n+LOG_X3_SOFT_2 = 0.5\n+TANH_STEEPNESS = 2.0\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -19,7 +30,48 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Current method: Gaussian RBFs on radius to capture annular boundaries, plus tanh thresholds on log(x3) and their interactions.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    \n+    # Transform x3 to linearize its skew\n+    log_x3 = math.log(max(x3, 1e-6))\n+    \n+    # Radius of Gaussian-like inputs\n+    r = math.sqrt(x1*x1 + x2*x2)\n+    \n+    # Gaussian RBF features for radius\n+    # exp(-(r - c)^2 / width^2)\n+    rbf_1 = math.exp(-((r - RBF_CENTER_1) ** 2) / (RBF_WIDTH ** 2))\n+    rbf_2 = math.exp(-((r - RBF_CENTER_2) ** 2) / (RBF_WIDTH ** 2))\n+    rbf_3 = math.exp(-((r - RBF_CENTER_3) ** 2) / (RBF_WIDTH ** 2))\n+    \n+    # Soft threshold features for log(x3) using tanh\n+    log_x3_soft_1 = math.tanh((log_x3 - LOG_X3_SOFT_1) * TANH_STEEPNESS)\n+    log_x3_soft_2 = math.tanh((log_x3 - LOG_X3_SOFT_2) * TANH_STEEPNESS)\n+    \n+    # Quadrant indicators for x1, x2, x6 (signs)\n+    sign_x1 = 1.0 if x1 > 0 else -1.0\n+    sign_x2 = 1.0 if x2 > 0 else -1.0\n+    sign_x6 = 1.0 if x6 > 0 else -1.0\n+    \n+    # Interaction of signs\n+    sign_x1_x2 = sign_x1 * sign_x2\n+    sign_x1_x6 = sign_x1 * sign_x6\n+    sign_x2_x6 = sign_x2 * sign_x6\n+    \n+    # Interactions between RBFs and log_x3 soft thresholds\n+    rbf_log_int_1 = rbf_1 * log_x3_soft_1\n+    rbf_log_int_2 = rbf_2 * log_x3_soft_2\n+    rbf_log_int_3 = rbf_3 * log_x3_soft_1\n+    \n+    # Return features: base transforms, RBFs, soft thresholds, signs, interactions\n+    return [\n+        x1, x2, x6, log_x3, \n+        r, rbf_1, rbf_2, rbf_3, \n+        log_x3_soft_1, log_x3_soft_2, \n+        sign_x1, sign_x2, sign_x6, \n+        sign_x1_x2, sign_x1_x6, sign_x2_x6,\n+        rbf_log_int_1, rbf_log_int_2, rbf_log_int_3\n+    ]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 19,
+  "test_correct": "1111111111101111011111011101101011001111111101111001111110111111111111101101110111110101100001011110100101011111111111100101111111111101111111110111110110011111111111111011110111011011101111010100000110111111110110111111011101111001111111111111111111110111111101111001111011111100111111011000111111111111011100011101111111000001110100101111111111111101110111011111110101100111110010110011101111110101110111111110101011011011001111110111111011111011101111110100110111011111111111101111110101101101111011001011111100111101111111111110101011011101111111111111111111000110100011011001011001011001101111100111011001111111111111111001111001110111111011111101111111111101111111010111111111010010110100111100111110111011111111110111111111111101101111111111101111011011111011111100011111111001111111111110011010101101011110111110110110011001111111101110011111011111111111011111101111001111110111001011111111101110111101111111111101111110010111111111111011111111111101011101101111101001111111111111111100011010"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.5,
+ "model_gpu_memory_gb": 17.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 39.3,
+ "p90_call_seconds": 220.5,
+ "prompt_tokens_per_s": 1546.1,
+ "gen_tokens_per_s": 32.8,
+ "mean_prompt_tokens": 6808,
+ "mean_gen_tokens": 1910,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 129864,
+ "cost_usd": 0,
+ "think_calls": 9,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 37.59,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 46.21,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 58.23,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

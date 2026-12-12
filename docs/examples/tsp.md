@@ -69,9 +69,9 @@ def solve(points, time_limit):
 
 ## Benchmark results
 
-The best result so far comes from **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**, run locally with Ollama on 2026-12-09: a score of **1.1997** (×1.20 the starting program's 1), reached after 105 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **gemma4:31b**, run locally with Ollama on 2026-12-11: a score of **1.20547** (×1.21 the starting program's 1), reached after 96 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K produces (right), drawn for the instance `n200`:
+What the starting program produces (left) and what the best program by gemma4:31b produces (right), drawn for the instance `n200`:
 
 ![tsp: the starting program's solution and the best one](../assets/examples/tsp.svg)
 
@@ -82,20 +82,19 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 1 | start | initial program |
-| 1 | 0.99573 | edit | Replace the naive nearest-neighbor with a full pipeline: greedy edge matching for initial tour, 2-opt with neighbor lists and don't-look bits, Or-opt moves, and iterated local search with double-bridge kicks, exposing key parameters for sweep. |
-| 2 | 1.04684 | parameter sweep | tuned K_NEIGHBORS=10, ILS_KICK_RATIO=0.08, ILS_TIME_RATIO=0.75 on top of: Replace the naive nearest-neighbor with a full pipeline: greedy edge matching for initial tour, 2-opt with neighbor lists and don't-look bits, Or-opt moves, and iterated local search … |
-| 3 | 1.06719 | edit | Replace the O(n²) Or-opt with a neighbor-restricted version and optimize 2-opt to flip the shorter side of the reversal, plus use a Hilbert curve initial tour instead of greedy edges for a better starting point. |
-| 4 | 1.10464 | edit | Add Or-opt moves within the ILS loop (after 2-opt) so that each perturbation is fully optimized before comparing to the best tour, and set sweep parameters to the known-best values (K_NEIGHBORS=10, KICK_SEG_MIN=5, KICK_SEG_MAX=20). |
-| 5 | 1.10872 | parameter sweep | tuned RUN_OROPT_IN_ILS=0, KICK_SEG_MAX=20 on top of: Add Or-opt moves within the ILS loop (after 2-opt) so that each perturbation is fully optimized before comparing to the best tour, and set sweep parameters to the known-best values (K_NEIGHBORS=10 … |
-| 6 | 1.11067 | edit | Fix a critical timing bug — `time.process_time()` is process-wide, so `deadline = time_limit * ILS_TIME_RATIO` is an absolute timestamp that the 2nd and 3rd instances (n=500, n=1000, which currently score only 1.12 and 1.03 and burn just ~1 s each) barely … |
-| 7 | 1.17287 | edit | Replace the full-rescan 2-opt with a queue-based (dirty-city propagation) 2-opt that is seeded only with boundary cities around the kick point, add a double-bridge kick at 15% probability, increase K_NEIGHBORS to 12, and tune time ratios — combining the … |
-| 8 | 1.17657 | parameter sweep | tuned DOUBLE_BRIDGE_PROB=0.1, ILS_TIME_RATIO=0.92, INIT_2OPT_RATIO=0.3, OR_OPT_EXTRA=0.05 on top of: Replace the full-rescan 2-opt with a queue-based (dirty-city propagation) 2-opt that is seeded only with boundary cities around the kick point, add a … |
-| 9 | 1.17555 | edit | Increase K_NEIGHBORS to 15 for better candidate coverage in 2-opt, and sweep ILS_TIME_RATIO and INIT_2OPT_RATIO around the current best configuration since the previous sweep showed these parameters have meaningful impact. |
-| 10 | 1.17763 | parameter sweep | tuned K_NEIGHBORS=12, ILS_TIME_RATIO=0.95, INIT_2OPT_RATIO=0.3, DOUBLE_BRIDGE_PROB=0.1 on top of: Increase K_NEIGHBORS to 15 for better candidate coverage in 2-opt, and sweep ILS_TIME_RATIO and INIT_2OPT_RATIO around the current best configuration since the … |
-| 11 | invalid | edit | Make each ILS iteration cheaper so more kick/re-optimize cycles fit in the budget: have queue-based 2-opt return the summed real edge delta of applied moves, compute the reversal-kick delta in O(1), and reuse a fast C-level copy of the position array (updated … |
-| 12 | 1.1904 | fix-up | The crash comes from `two_opt`'s deadline branch doing a bare `return` (yielding `None`) which is then added to `best_len + kick_delta`; make that path return the accumulated delta and guard the call site so the cheap O(1)-delta acceptance test can never … |
-| 13 | 1.18511 | edit | Increase K_NEIGHBORS to 17, use the grid sizing formula from the best leaderboard entry (CELL_BLOCK_K parameter), increase DOUBLE_BRIDGE_PROB to 0.15, and sweep these four parameters around the top-scoring configuration to find the optimal combination. |
-| 14 | 1.1997 | parameter sweep | tuned K_NEIGHBORS=17, DOUBLE_BRIDGE_PROB=0.08, CELL_BLOCK_K=3, ILS_TIME_RATIO=0.96 on top of: Increase K_NEIGHBORS to 17, use the grid sizing formula from the best leaderboard entry (CELL_BLOCK_K parameter), increase DOUBLE_BRIDGE_PROB to 0.15, and sweep … |
+| 1 | 1.13768 | edit | Implement a 2-opt local search to improve the initial nearest-neighbour tour within the time limit. |
+| 2 | 1.13993 | edit | Implement "don't-look" bits to skip cities that cannot possibly participate in an improving 2-opt move, significantly speeding up the local search. |
+| 3 | 1.13993 | edit | Use a faster initial tour by calculating the squared distance in the nearest-neighbor phase and pre-calculating the distance matrix more efficiently to save time for the 2-opt search. |
+| 4 | 1.15424 | edit | Use a candidate list of the nearest neighbors to restrict the 2-opt search, significantly speeding up iterations on the 1000-city instance and allowing more search time. |
+| 5 | 1.17813 | edit | Implement Iterated Local Search (ILS) using a double-bridge kick and set-based candidate lookups to escape local optima and accelerate 2-opt. |
+| 6 | 1.18357 | parameter sweep | tuned CANDIDATE_SIZE=57 on top of: Implement Iterated Local Search (ILS) using a double-bridge kick and set-based candidate lookups to escape local optima and accelerate 2-opt. |
+| 7 | 1.19086 | edit | Implement a position array to replace the $O(n)$ inner loop in 2-opt with an $O(\text{CANDIDATE\_SIZE})$ lookup, significantly speeding up the optimization. |
+| 8 | 1.19271 | parameter sweep | tuned CANDIDATE_SIZE=30 on top of: Implement a position array to replace the $O(n)$ inner loop in 2-opt with an $O(\text{CANDIDATE\_SIZE})$ lookup, significantly speeding up the optimization. |
+| 9 | 1.2037 | rewrite | edit: """Return a closed tour through all cities as a permutation of range(len(points)).""" / import math |
+| 10 | 1.19902 | edit | Replace the slow `t.pop()` and `t.insert()` in `optimize_3opt_insertion` with slice assignments and use a more efficient `get_len` loop to increase the number of ILS iterations. |
+| 11 | 1.20493 | parameter sweep | tuned CANDIDATE_SIZE=28 on top of: Replace the slow `t.pop()` and `t.insert()` in `optimize_3opt_insertion` with slice assignments and use a more efficient `get_len` loop to increase the number of ILS iterations. |
+| 12 | 1.19928 | edit | Replace the slow `pop()` and `insert()` in `optimize_3opt_insertion` with slice assignments and use a faster position update to increase search velocity. |
+| 13 | 1.20547 | parameter sweep | tuned CANDIDATE_SIZE=32 on top of: Replace the slow `pop()` and `insert()` in `optimize_3opt_insertion` with slice assignments and use a faster position update to increase search velocity. |
 
 ### The best program
 
@@ -104,332 +103,136 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -10,24 +10,308 @@
- import time
+@@ -11,23 +11,118 @@
  
  # OMEGA-BLOCK-START
-+K_NEIGHBORS = 17
-+KICK_SEG_MIN = 5
-+KICK_SEG_MAX = 19
-+DOUBLE_BRIDGE_PROB = 0.08
-+ILS_TIME_RATIO = 0.96
-+INIT_2OPT_RATIO = 0.3
-+OR_OPT_EXTRA = 0.05
-+CELL_BLOCK_K = 3.0
-+
  def solve(points, time_limit):
 -    """Return a closed tour through all cities as a permutation of range(len(points)).
--
++    """Return a closed tour through all cities as a permutation of range(len(points))."""
++    import math
++    import random
++    import time
+ 
 -    points: list of (x, y) float tuples in the unit square; time_limit: CPU seconds
 -    allowed for this call (measured with time.process_time(); more than 1.5 x the limit
 -    makes the program invalid). The tour returns from the last city to the first.
 -    Only the Python standard library may be used.
--
++    n = len(points)
++    if n < 2: return list(range(n))
+ 
 -    Current method: plain nearest-neighbour construction starting at city 0.
 -    """
-     n = len(points)
--    unvisited = set(range(1, n))
--    tour = [0]
+-    n = len(points)
++    # Precompute distance matrix
++    dists = [[0.0] * n for _ in range(n)]
++    for i in range(n):
++        xi, yi = points[i]
++        for j in range(i + 1, n):
++            xj, yj = points[j]
++            dists[i][j] = dists[j][i] = math.hypot(xi - xj, yi - yj)
++
++    # Initial tour: Nearest Neighbor
+     unvisited = set(range(1, n))
+     tour = [0]
 -    x, y = points[0]
--    while unvisited:
++    curr = 0
+     while unvisited:
 -        nxt = min(unvisited, key=lambda j: (points[j][0] - x) ** 2 + (points[j][1] - y) ** 2)
--        unvisited.remove(nxt)
--        tour.append(nxt)
++        nxt = min(unvisited, key=lambda j: dists[curr][j])
+         unvisited.remove(nxt)
+         tour.append(nxt)
 -        x, y = points[nxt]
 -    return tour
-+    if n <= 2:
-+        return list(range(n))
++        curr = nxt
 +
-+    t0 = time.process_time()
-+    px = [p[0] for p in points]
-+    py = [p[1] for p in points]
++    CANDIDATE_SIZE = 32
++    candidates = [sorted([j for j in range(n) if j != i], key=lambda j: dists[i][j])[:CANDIDATE_SIZE] for i in range(n)]
++    
++    def get_len(t):
++        length = 0.0
++        for i in range(n):
++            length += dists[t[i]][t[(i + 1) % n]]
++        return length
 +
-+    ncells = int(math.sqrt(9.0 * n / (CELL_BLOCK_K * K_NEIGHBORS)))
-+    if ncells < 4:
-+        ncells = 4
-+    cell_size = 1.0 / ncells
-+    grid = {}
-+    for i in range(n):
-+        cx = int(px[i] / cell_size)
-+        cy = int(py[i] / cell_size)
-+        grid.setdefault((cx, cy), []).append(i)
-+
-+    def get_neighbors(i, k):
-+        xi = px[i]
-+        yi = py[i]
-+        cx = int(xi / cell_size)
-+        cy = int(yi / cell_size)
-+        cands = []
-+        rad = 1
++    def optimize_2opt(t, start_time):
++        pos = [0] * n
++        for idx, city in enumerate(t): pos[city] = idx
++        dl = [False] * n
 +        while True:
-+            for dx in range(-rad, rad + 1):
-+                ax = dx if dx >= 0 else -dx
-+                for dy in range(-rad, rad + 1):
-+                    ay = dy if dy >= 0 else -dy
-+                    if rad > 1 and ax != rad and ay != rad:
-+                        continue
-+                    bucket = grid.get((cx + dx, cy + dy))
-+                    if bucket is None:
-+                        continue
-+                    for j in bucket:
-+                        if j != i:
-+                            ddx = xi - px[j]
-+                            ddy = yi - py[j]
-+                            cands.append((ddx * ddx + ddy * ddy, j))
-+            if len(cands) >= k or rad >= 5:
-+                break
-+            rad += 1
-+        cands.sort()
-+        return [j for _, j in cands[:k]]
++            improved = False
++            for i in range(n):
++                if dl[i]: continue
++                a, b = t[i], t[(i + 1) % n]
++                d_ab = dists[a][b]
++                city_improved = False
++                for c in candidates[a]:
++                    j = pos[c]
++                    if i + 2 <= j < n:
++                        if i == 0 and j == n - 1: continue
++                        d_city = t[(j + 1) % n]
++                        if dists[a][c] + dists[b][d_city] < d_ab + dists[c][d_city]:
++                            t[i+1 : j+1] = t[i+1 : j+1][::-1]
++                            for k in range(i + 1, j + 1): pos[t[k]] = k
++                            improved = city_improved = True
++                            dl[i] = dl[(i + 1) % n] = dl[j] = dl[(j + 1) % n] = False
++                            b = t[(i + 1) % n]
++                            d_ab = dists[a][b]
++                if not city_improved: dl[i] = True
++                if time.process_time() - start_time > time_limit * 0.9: return t, True
++            if not improved: break
++        return t, False
 +
-+    def d2(i, j):
-+        dx = px[i] - px[j]
-+        dy = py[i] - py[j]
-+        return dx * dx + dy * dy
-+
-+    def tour_len(t):
-+        s = 0.0
-+        m = len(t)
-+        for i in range(m):
-+            dx = px[t[i]] - px[t[(i + 1) % m]]
-+            dy = py[t[i]] - py[t[(i + 1) % m]]
-+            s += (dx * dx + dy * dy) ** 0.5
-+        return s
-+
-+    K = K_NEIGHBORS
-+    nbrs = [get_neighbors(i, K) for i in range(n)]
-+
-+    # Hilbert curve initial tour
-+    def xy2d(n_grid, x, y):
-+        d = 0
-+        s = n_grid >> 1
-+        while s > 0:
-+            rx = 1 if (x & s) else 0
-+            ry = 1 if (y & s) else 0
-+            d += s * s * ((3 * rx) ^ ry)
-+            if ry == 0:
-+                if rx == 1:
-+                    x = s - 1 - x
-+                    y = s - 1 - y
-+                x, y = y, x
-+            s >>= 1
-+        return d
-+
-+    hgrid = 1 << 12
-+    indices = []
-+    for i in range(n):
-+        gx = int(px[i] * (hgrid - 1))
-+        gy = int(py[i] * (hgrid - 1))
-+        indices.append((xy2d(hgrid, gx, gy), i))
-+    indices.sort()
-+    tour = [i for _, i in indices]
-+
-+    # Queue-based 2-opt: process dirty cities, propagate to boundary cities of
-+    # any reversed segment. seeds limits the initial dirty set (used after kicks).
-+    def two_opt(t, deadline, seeds=None, pos_of=None):
-+        m = len(t)
-+        if pos_of is None:
-+            pos_of = [0] * m
-+            for i in range(m):
-+                pos_of[t[i]] = i
-+
-+        pxl = px
-+        pyl = py
-+        nbrs_l = nbrs
-+        inq = bytearray(m)
-+        if seeds is None:
-+            queue = list(range(m))
-+            for c in queue:
-+                inq[c] = 1
-+        else:
-+            queue = []
-+            for c in seeds:
-+                if not inq[c]:
-+                    inq[c] = 1
-+                    queue.append(c)
-+        head = 0
-+        pt = time.process_time
-+        total_delta = 0.0
-+        sqrt = math.sqrt
-+
-+        while head < len(queue):
-+            if (head & 127) == 0 and pt() > deadline:
-+                return total_delta
-+            c = queue[head]
-+            head += 1
-+            inq[c] = 0
-+            i = pos_of[c]
-+            i1 = i + 1
-+            y = t[i1] if i1 < m else t[0]
-+            xpx = pxl[c]
-+            xpy = pyl[c]
-+            ypx = pxl[y]
-+            ypy = pyl[y]
-+            dx = xpx - ypx
-+            dy = xpy - ypy
-+            dxy = dx * dx + dy * dy
-+            for j in nbrs_l[c]:
-+                pj = pos_of[j]
-+                if pj == i1:
-+                    continue
-+                u = t[pj]
-+                j2 = pj + 1
-+                v = t[j2] if j2 < m else t[0]
-+                upx = pxl[u]
-+                upy = pyl[u]
-+                vpx = pxl[v]
-+                vpy = pyl[v]
-+                ex = xpx - upx
-+                ey = xpy - upy
-+                fx = ypx - vpx
-+                fy = ypy - vpy
-+                gx = upx - vpx
-+                gy = upy - vpy
-+                if ex * ex + ey * ey + fx * fx + fy * fy < dxy + gx * gx + gy * gy - 1e-12:
-+                    if i < pj:
-+                        lo = i1
-+                        hi = pj
-+                    else:
-+                        lo = pj + 1
-+                        hi = i
-+                    prev = t[lo - 1] if lo > 0 else t[m - 1]
-+                    nxt = t[hi + 1] if hi + 1 < m else t[0]
-+                    seg = t[lo:hi + 1]
-+                    seg.reverse()
-+                    t[lo:hi + 1] = seg
-+                    for k in range(lo, hi + 1):
-+                        pos_of[t[k]] = k
-+                    total_delta += (sqrt(ex * ex + ey * ey) + sqrt(fx * fx + fy * fy)
-+                                    - sqrt(dxy) - sqrt(gx * gx + gy * gy))
-+                    for cc in (prev, nxt, seg[0], seg[-1]):
-+                        if not inq[cc]:
-+                            inq[cc] = 1
-+                            queue.append(cc)
++    def optimize_3opt_insertion(t, start_time):
++        pos = [0] * n
++        for idx, city in enumerate(t): pos[city] = idx
++        improved = False
++        for i in range(n):
++            b = t[i]
++            a = t[i-1]
++            c = t[(i+1)%n]
++            d_ac, d_ab, d_bc = dists[a][c], dists[a][b], dists[b][c]
++            for u in candidates[b]:
++                u_idx = pos[u]
++                v_idx = (u_idx + 1) % n
++                v = t[v_idx]
++                if u == a or v == c: continue
++                if dists[u][b] + dists[b][v] - dists[u][v] + d_ac - d_ab - d_bc < -1e-9:
++                    # Faster move using slices
++                    city_b = t[i]
++                    new_t = t[:i] + t[i+1:]
++                    u_idx_new = pos[u] if pos[u] < i else pos[u] - 1
++                    new_t[u_idx_new+1:u_idx_new+1] = [city_b]
++                    t[:] = new_t
++                    for idx, city in enumerate(t): pos[city] = idx
++                    improved = True
 +                    break
++            if time.process_time() - start_time > time_limit * 0.9: return t, True
++        return t, False
 +
-+        return total_delta
++    start_time = time.process_time()
++    best_tour, timed_out = optimize_2opt(tour, start_time)
++    if not timed_out:
++        best_tour, timed_out = optimize_3opt_insertion(best_tour, start_time)
++    if timed_out: return best_tour
++    best_len = get_len(best_tour)
 +
-+    two_opt(tour, t0 + time_limit * INIT_2OPT_RATIO)
-+    best = tour[:]
-+    best_len = tour_len(tour)
-+
-+    def or_opt(t, deadline):
-+        m = len(t)
-+        pos_of = [0] * m
-+        for i in range(m):
-+            pos_of[t[i]] = i
-+        for seg_len in (1, 2, 3):
-+            changed = True
-+            while changed and time.process_time() < deadline:
-+                changed = False
-+                for i in range(m):
-+                    city = t[i]
-+                    for j in nbrs[city]:
-+                        if time.process_time() > deadline:
-+                            return
-+                        pj = pos_of[j]
-+                        if abs(pj - i) < seg_len + 2:
-+                            continue
-+                        a = t[(i - 1) % m]
-+                        b = t[i]
-+                        e_idx = (i + seg_len - 1) % m
-+                        f_idx = (i + seg_len) % m
-+                        e = t[e_idx]
-+                        f = t[f_idx]
-+                        rem_cost = d2(a, b) + d2(e, f) - d2(a, f)
-+                        c = t[pj]
-+                        dd = t[(pj + 1) % m]
-+                        seg = [t[(i + k) % m] for k in range(seg_len)]
-+                        for s in (seg, seg[::-1]):
-+                            ins_cost = d2(c, s[0]) + d2(s[-1], dd) - d2(c, dd)
-+                            if ins_cost < rem_cost - 1e-12:
-+                                new_t = [t[k] for k in range(m) if k not in set((i + q) % m for q in range(seg_len))]
-+                                ins_pos = None
-+                                for k in range(len(new_t)):
-+                                    if new_t[k] == c:
-+                                        ins_pos = k + 1
-+                                        break
-+                                if ins_pos is None:
-+                                    ins_pos = 0
-+                                for k, city_c in enumerate(s):
-+                                    new_t.insert(ins_pos + k, city_c)
-+                                t[:] = new_t
-+                                for k in range(m):
-+                                    pos_of[t[k]] = k
-+                                changed = True
-+                                break
-+                        if changed:
-+                            break
-+                    if changed:
-+                        break
-+
-+    or_opt(tour, t0 + time_limit * (INIT_2OPT_RATIO + OR_OPT_EXTRA))
-+    tl = tour_len(tour)
-+    if tl < best_len:
-+        best_len = tl
-+        best = tour[:]
-+
-+    deadline = t0 + time_limit * ILS_TIME_RATIO
-+    rng = random.Random(42)
-+    sqrt = math.sqrt
-+    pxl = px
-+    pyl = py
-+
-+    # Position array valid for the current best tour; copied per iteration.
-+    pos_of_best = [0] * n
-+    for i in range(n):
-+        pos_of_best[tour[i]] = i
-+
-+    if n >= 8:
-+        while time.process_time() < deadline:
-+            tour[:] = best
-+            pos_of = pos_of_best[:]
-+            if rng.random() < DOUBLE_BRIDGE_PROB and n >= 8:
-+                # Double-bridge: split tour into 4 segments, rearrange as B D A C
-+                cuts = sorted(rng.sample(range(1, n), 3))
-+                c1, c2, c3 = cuts
-+                new_tour = tour[c1:c2] + tour[c3:] + tour[:c1] + tour[c2:c3]
-+                tour[:] = new_tour
-+                pos_of = [0] * n
-+                for i in range(n):
-+                    pos_of[tour[i]] = i
-+                # Seed 2-opt with boundary cities of the double-bridge
-+                seeds = set()
-+                for s in (0, c1, c2, c3):
-+                    seeds.add(tour[s])
-+                    seeds.add(tour[(s - 1) % n])
-+                two_opt(tour, deadline, tuple(seeds), pos_of)
-+                tl = tour_len(tour)
-+            else:
-+                seg_len = rng.randint(KICK_SEG_MIN, min(KICK_SEG_MAX, n - 2))
-+                start = rng.randrange(n - seg_len)
-+                seg = tour[start:start + seg_len]
-+                seg.reverse()
-+                tour[start:start + seg_len] = seg
-+                for k in range(seg_len):
-+                    pos_of[tour[start + k]] = start + k
-+                prev = tour[start - 1] if start > 0 else tour[n - 1]
-+                nxt = tour[start + seg_len] if start + seg_len < n else tour[0]
-+                a = tour[start]
-+                b = tour[start + seg_len - 1]
-+                d1x = pxl[prev] - pxl[a]
-+                d1y = pyl[prev] - pyl[a]
-+                d2x = pxl[b] - pxl[nxt]
-+                d2y = pyl[b] - pyl[nxt]
-+                o1x = pxl[prev] - pxl[b]
-+                o1y = pyl[prev] - pyl[b]
-+                o2x = pxl[a] - pxl[nxt]
-+                o2y = pyl[a] - pyl[nxt]
-+                kick_delta = (sqrt(d1x * d1x + d1y * d1y) + sqrt(d2x * d2x + d2y * d2y)
-+                              - sqrt(o1x * o1x + o1y * o1y) - sqrt(o2x * o2x + o2y * o2y))
-+                delta = two_opt(tour, deadline, (prev, nxt, a, b), pos_of)
-+                tl = best_len + kick_delta + (delta if delta is not None else 0.0)
-+            if tl < best_len - 1e-10:
-+                best_len = tour_len(tour)
-+                best = tour[:]
-+                pos_of_best = pos_of
-+
-+    return best
++    while True:
++        if time.process_time() - start_time > time_limit * 0.9: break
++        # Double-bridge kick
++        i, j, k = sorted([random.randrange(n) for _ in range(3)])
++        curr_tour = best_tour[:i+1] + best_tour[j+1:k+1] + best_tour[i+1:j+1] + best_tour[k+1:]
++        
++        curr_tour, timed_out = optimize_2opt(curr_tour, start_time)
++        if not timed_out:
++            curr_tour, timed_out = optimize_3opt_insertion(curr_tour, start_time)
++            curr_tour, timed_out = optimize_2opt(curr_tour, start_time)
++        
++        if not timed_out:
++            curr_len = get_len(curr_tour)
++            if curr_len < best_len:
++                best_len, best_tour = curr_len, curr_tour
++        if timed_out: break
++    return best_tour
  # OMEGA-BLOCK-END
 ```
 
@@ -439,12 +242,15 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| gemma4:31b | 20.4 GB | 1.20547 | ×1.21 | 96 | 16 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1.1997 | ×1.20 | 105 | 19 |
 | qwen3.5:122b | 81.4 GB | 1.19596 | ×1.20 | 101 | 11 |
+| flint-1.1:40b-a2b | 24.2 GB | 1.18549 | ×1.19 | 105 | 15 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1.17696 | ×1.18 | 76 | 8 |
 | gpt-oss:120b | 65.4 GB | 1.17391 | ×1.17 | 94 | 10 |
 | devstral-2:123b | 74.9 GB | 1.16702 | ×1.17 | 36 | 4 |
 | qwen3-coder-next:latest | 51.7 GB | 1.14888 | ×1.15 | 26 | 4 |
+| gemma4:e4b-it-qat | 6.1 GB | 1.14317 | ×1.14 | 18 | 5 |
 | devstral-small-2:24b | 15.2 GB | 1.09733 | ×1.10 | 1 | 1 |
 | granite4.2:30b | 17.7 GB | 1.0915 | ×1.09 | 24 | 5 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1.0906 | ×1.09 | 86 | 5 |
@@ -452,6 +258,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.05687 | ×1.06 | 39 | 2 |
 | llama4:scout | 67.4 GB | 1.02581 | ×1.03 | 47 | 5 |
 | qwen2.5-coder:7b | 4.7 GB | 1.00591 | ×1.01 | 28 | 1 |
+| glm-4.7-flash:latest | 19.0 GB | 1.00037 | ×1.00 | 9 | 1 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | ×1.00 | 26 | 1 |
 | qwen3.5:latest | 6.6 GB | 1 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | ×1.00 | - | 0 |

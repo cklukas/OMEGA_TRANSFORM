@@ -1,0 +1,256 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T06:52:22",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 131.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 35.30886096086542,
+ "improvement": 3.1285396118358255,
+ "llm_calls": 107,
+ "mean_llm_seconds": 73.1,
+ "attempts": 107,
+ "ok": 59,
+ "statuses": {
+  "ok": 59,
+  "edit_error": 27,
+  "invalid": 7,
+  "duplicate": 7,
+  "llm_error": 6,
+  "runtime_error": 1
+ },
+ "sweeps": 10,
+ "sweep_variants": 132,
+ "improvements": 6,
+ "minutes_to_best": 122.18,
+ "answers_to_best": 88,
+ "fix_retries": 7,
+ "best_idea": "Add per-column alternative encodings (IP as 4-byte binary, timestamps as zigzag delta streams, sizes as varints, and a generic value-dictionary scheme for every column), each verified against the orig",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   0.13,
+   21.755685159772593,
+   1
+  ],
+  [
+   25.03,
+   26.852761478434456,
+   22
+  ],
+  [
+   26.0,
+   26.854385964912282,
+   23
+  ],
+  [
+   91.05,
+   28.052515166835185,
+   51
+  ],
+  [
+   109.08,
+   31.894165828423624,
+   70
+  ],
+  [
+   122.18,
+   35.30886096086542,
+   88
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 28.18,
+   "score": 26.852761478434456,
+   "model": "qwen4:35b-a3b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Use a mode-selecting compressor that tries bz2, raw LZMA, and raw deflate, keeping whichever produces the smallest output \u2014 bz2 achieves 26.85 via BWT while LZMA achieves 21.49, and the selector guarantees we get the best for any input type."
+  },
+  {
+   "minutes": 115.25,
+   "score": 31.894165828423624,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement columnar decomposition (split each log line into 9 fields, compress each column independently with bz2+LZMA) to achieve the ~31.89 score seen in the leaderboard, as the current simple whole-file bz2 only scores 26.85."
+  },
+  {
+   "minutes": 122.18,
+   "score": 35.30886096086542,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add per-column alternative encodings (IP as 4-byte binary, timestamps as zigzag delta streams, sizes as varints, and a generic value-dictionary scheme for every column), each verified against the original column and kept only if the packed result is smaller \u2014 this removes the textual redundancy that LZMA still has to model, which should break the 31.89 plateau."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,380 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import bz2, zlib, lzma, re, struct\n+\n+BZ2_LEVEL = 9\n+LZMA_LC = 0\n+LZMA_LP = 0\n+LZMA_PB = 0\n+\n+_LZMA_FILTERS = [{\"id\": lzma.FILTER_LZMA1, \"preset\": 9 | lzma.PRESET_EXTREME,\n+                  \"dict_size\": 1 << 24, \"lc\": LZMA_LC, \"lp\": LZMA_LP, \"pb\": LZMA_PB}]\n+\n+_LINE_RE = re.compile(\n+    rb'^(\\S+) - - \\[([^\\]]*)\\] \"([^\" ]*) ([^\" ]*) ([^\" ]*)\" (\\d+) (\\S+) \"([^\"]*)\" \"([^\"]*)\"$'\n+)\n+_IP4_RE = re.compile(rb'^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$')\n+_TS_RE = re.compile(\n+    rb'^(\\d{1,4})/([A-Za-z]{3})/(\\d{1,2}):(\\d{1,2}):(\\d{1,2}):(\\d{1,2})([+-])(\\d{1,2})(\\d{1,2})$'\n+)\n+_MONTHS = (b'Jan', b'Feb', b'Mar', b'Apr', b'May', b'Jun',\n+           b'Jul', b'Aug', b'Sep', b'Oct', b'Nov', b'Dec')\n+_MIDX = {m: i for i, m in enumerate(_MONTHS)}\n+\n+\n+def _varint(n):\n+    out = bytearray()\n+    while n >= 0x80:\n+        out.append((n & 0x7F) | 0x80)\n+        n >>= 7\n+    out.append(n)\n+    return bytes(out)\n+\n+\n+def _read_varint(buf, pos):\n+    shift = 0\n+    result = 0\n+    while True:\n+        b = buf[pos]\n+        pos += 1\n+        result |= (b & 0x7F) << shift\n+        if not (b & 0x80):\n+            return result, pos\n+        shift += 7\n+\n+\n+def _lzma_c(data):\n+    if not data:\n+        return b''\n+    return lzma.compress(data, format=lzma.FORMAT_RAW, filters=_LZMA_FILTERS)\n+\n+\n+def _lzma_d(data):\n+    if not data:\n+        return b''\n+    return lzma.decompress(data, format=lzma.FORMAT_RAW, filters=_LZMA_FILTERS)\n+\n+\n+def _zig(n):\n+    return _varint(n * 2 if n >= 0 else (-n) * 2 - 1)\n+\n+\n+def _unzig(u):\n+    return (u >> 1) if not (u & 1) else -((u + 1) >> 1)\n+\n+\n+def _best_c(data):\n+    if not data:\n+        return b''\n+    cb = bz2.compress(data, BZ2_LEVEL)\n+    cl = _lzma_c(data)\n+    if len(cl) <= len(cb):\n+        return b'\\x01' + cl\n+    return b'\\x00' + cb\n+\n+\n+def _best_d(blob):\n+    if not blob:\n+        return b''\n+    if blob[0]:\n+        return _lzma_d(blob[1:])\n+    return bz2.decompress(blob[1:])\n+\n+\n+def _gen_text(col):\n+    return [b'\\n'.join(col)]\n+\n+\n+def _gen_dict(col):\n+    if not col:\n+        return [b'']\n+    index = {}\n+    order = []\n+    idx = bytearray()\n+    for v in col:\n+        i = index.get(v)\n+        if i is None:\n+            i = len(order)\n+            index[v] = i\n+            order.append(v)\n+        idx += _varint(i)\n+    return [b'\\n'.join(order), bytes(idx)]\n+\n+\n+def _gen_ip4(col):\n+    out = bytearray()\n+    for v in col:\n+        m = _IP4_RE.match(v)\n+        if m is None:\n+            return None\n+        a, b, c, d = (int(x) for x in m.groups())\n+        if a > 255 or b > 255 or c > 255 or d > 255:\n+            return None\n+        out += struct.pack('<I', (a << 24) | (b << 16) | (c << 8) | d)\n+    return [bytes(out)]\n+\n+\n+def _gen_time(col):\n+    if not col:\n+        return None\n+    db = bytearray()\n+    tb = bytearray()\n+    ib = bytearray()\n+    order = []\n+    index = {}\n+    prevd = 0\n+    prevt = 0\n+    for t in col:\n+        m = _TS_RE.match(t)\n+        if m is None:\n+            return None\n+        mo = _MIDX.get(m.group(2))\n+        if mo is None:\n+            return None\n+        day = int(m.group(1))\n+        yr = int(m.group(3))\n+        secs = int(m.group(4)) * 3600 + int(m.group(5)) * 60 + int(m.group(6))\n+        dn = yr * 384 + mo * 32 + day\n+        db += _zig(dn - prevd)\n+        prevd = dn\n+        tb += _zig(secs - prevt)\n+        prevt = secs\n+        tz = m.group(7) + m.group(8) + m.group(9)\n+        i = index.get(tz)\n+        if i is None:\n+            i = len(order)\n+            index[tz] = i\n+            order.append(tz)\n+        ib += _varint(i)\n+    return [bytes(db), bytes(tb), bytes(ib), b'\\n'.join(order)]\n+\n+\n+def _gen_size(col):\n+    out = bytearray()\n+    for v in col:\n+        if v == b'-':\n+            out += _varint(0)\n+        elif v.isdigit():\n+            out += _varint(int(v) + 1)\n+        else:\n+            return None\n+    return [bytes(out)]\n+\n+\n+def _unpack_text(streams, n):\n+    if n == 0:\n+        return []\n+    return streams[0].split(b'\\n')\n+\n+\n+def _unpack_dict(streams, n):\n+    if n == 0:\n+        return []\n+    order = streams[0].split(b'\\n') if streams[0] else []\n+    blob = streams[1]\n+    out = []\n+    pos = 0\n+    for _ in range(n):\n+        i, pos = _read_varint(blob, pos)\n+        out.append(order[i])\n+    return out\n+\n+\n+def _unpack_ip4(streams, n):\n+    if n == 0:\n+        return []\n+    vals = struct.unpack('<' + 'I' * n, streams[0])\n+    return [b'%d.%d.%d.%d' % ((v >> 24) & 255, (v >> 16) & 255,\n+                               (v >> 8) & 255, v & 255) for v in vals]\n+\n+\n+def _unpack_time(streams, n):\n+    if n == 0:\n+        return []\n+    db = streams[0]\n+    tb = streams[1]\n+    ib = streams[2]\n+    order = streams[3].split(b'\\n') if streams[3] else []\n+    out = []\n+    pos = 0\n+    prevd = 0\n+    prevt = 0\n+    for _ in range(n):\n+        u, pos = _read_varint(db, pos)\n+        prevd += _unzig(u)\n+        u, pos = _read_varint(tb, pos)\n+        prevt += _unzig(u)\n+        u, pos = _read_varint(ib, pos)\n+        out.append(b'%02d/%s/%04d:%02d:%02d:%02d %s'\n+                   % (prevd % 32, _MONTHS[(prevd // 32) % 12], prevd // 384,\n+                      prevt // 3600, (prevt // 60) % 60, prevt % 60, order[u]))\n+    return out\n+\n+\n+def _unpack_size(streams, n):\n+    if n == 0:\n+        return []\n+    blob = streams[0]\n+    out = []\n+    pos = 0\n+    for _ in range(n):\n+        u, pos = _read_varint(blob, pos)\n+        out.append(b'-' if u == 0 else str(u - 1).encode())\n+    return out\n+\n+\n+_GENS = (\n+    ((0, _gen_text, _unpack_text), (1, _gen_dict, _unpack_dict),\n+     (2, _gen_ip4, _unpack_ip4)),\n+    ((0, _gen_text, _unpack_text), (3, _gen_time, _unpack_time)),\n+    ((0, _gen_text, _unpack_text), (1, _gen_dict, _unpack_dict)),\n+    ((0, _gen_text, _unpack_text), (1, _gen_dict, _unpack_dict)),\n+    ((0, _gen_text, _unpack_text),),\n+    ((0, _gen_text, _unpack_text), (1, _gen_dict, _unpack_dict)),\n+    ((0, _gen_text, _unpack_text), (4, _gen_size, _unpack_size)),\n+    ((0, _gen_text, _unpack_text), (1, _gen_dict, _unpack_dict)),\n+    ((0, _gen_text, _unpack_text), (1, _gen_dict, _unpack_dict)),\n+)\n+\n+\n+def _pack_columns(cols):\n+    payload = bytearray()\n+    for ci in range(9):\n+        col = cols[ci]\n+        best = None\n+        bestlen = 0\n+        for scheme, gen, unpack in _GENS[ci]:\n+            streams = gen(col)\n+            if streams is None:\n+                continue\n+            try:\n+                if unpack(streams, len(col)) != col:\n+                    continue\n+            except Exception:\n+                continue\n+            buf = bytearray()\n+            buf += _varint(scheme)\n+            buf += _varint(len(streams))\n+            for data in streams:\n+                cd = _best_c(data)\n+                buf += _varint(len(cd))\n+                buf += cd\n+            if best is None or len(buf) < bestlen:\n+                bestlen = len(buf)\n+                best = buf\n+        if best is None:\n+            raise ValueError('no encoding for column')\n+        payload += best\n+    return bytes(payload)\n+\n+\n+def _columnar_c(data):\n+    if not data:\n+        return None, False\n+    trailing_nl = 1 if data.endswith(b'\\n') else 0\n+    lines = data.split(b'\\n')\n+    if trailing_nl and lines and lines[-1] == b'':\n+        body = lines[:-1]\n+    else:\n+        body = lines\n+    cols = [[] for _ in range(9)]\n+    for line in body:\n+        m = _LINE_RE.match(line)\n+        if m is None:\n+            return None, False\n+        for i in range(9):\n+            cols[i].append(m.group(i + 1))\n+    out = bytearray([trailing_nl])\n+    out += _varint(len(body))\n+    out += _varint(9)\n+    out += _pack_columns(cols)\n+    return bytes(out), True\n+\n+\n+_SCHEMES = (None, _unpack_dict, None, None, None)\n+\n+\n+def _columnar_d(blob):\n+    pos = 0\n+    trailing_nl = blob[pos]\n+    pos += 1\n+    n, pos = _read_varint(blob, pos)\n+    ncols, pos = _read_varint(blob, pos)\n+    cols = []\n+    for _ in range(ncols):\n+        scheme, pos = _read_varint(blob, pos)\n+        ns, pos = _read_varint(blob, pos)\n+        streams = []\n+        for _ in range(ns):\n+            ln, pos = _read_varint(blob, pos)\n+            streams.append(_best_d(blob[pos:pos + ln]))\n+            pos += ln\n+        cols.append(_unpack_for(scheme, streams, n))\n+    out = bytearray()\n+    for i in range(n):\n+        if i:\n+            out += b'\\n'\n+        out += (cols[0][i] + b' - - [' + cols[1][i] + b'] \"' + cols[2][i] + b' '\n+                + cols[3][i] + b' ' + cols[4][i] + b'\" ' + cols[5][i] + b' '\n+                + cols[6][i] + b' \"' + cols[7][i] + b'\" \"' + cols[8][i] + b'\"')\n+    if trailing_nl:\n+        out += b'\\n'\n+    return bytes(out)\n+\n+\n+def _unpack_for(scheme, streams, n):\n+    if scheme == 0:\n+        return _unpack_text(streams, n)\n+    if scheme == 1:\n+        return _unpack_dict(streams, n)\n+    if scheme == 2:\n+        return _unpack_ip4(streams, n)\n+    if scheme == 3:\n+        return _unpack_time(streams, n)\n+    if scheme == 4:\n+        return _unpack_size(streams, n)\n+    raise ValueError('unknown scheme')\n+\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n+    if not data:\n+        return b'\\x00'\n+    best = None\n+    best_flag = 1\n+    for flag, blob in ((1, bz2.compress(data, BZ2_LEVEL)),\n+                       (2, _lzma_c(data)),\n+                       (3, zlib.compress(data, 9))):\n+        if best is None or len(blob) < len(best):\n+            best = blob\n+            best_flag = flag\n+    col, ok = _columnar_c(data)\n+    if ok and col is not None:\n+        try:\n+            if len(col) < len(best) and _columnar_d(col) == data:\n+                best = col\n+                best_flag = 4\n+        except Exception:\n+            pass\n+    return bytes((best_flag,)) + best\n \n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    flag = blob[0]\n+    body = blob[1:]\n+    if flag == 0:\n+        return b''\n+    if flag == 1:\n+        return bz2.decompress(body)\n+    if flag == 2:\n+        return _lzma_d(body)\n+    if flag == 3:\n+        return zlib.decompress(body)\n+    if flag == 4:\n+        return _columnar_d(body)\n+    raise ValueError('unknown mode')\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 12572,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 21.3,
+ "p90_call_seconds": 300.8,
+ "prompt_tokens_per_s": 7175.2,
+ "gen_tokens_per_s": 84.8,
+ "mean_prompt_tokens": 6574,
+ "mean_gen_tokens": 6254,
+ "stopped_calls": 6,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 631644,
+ "cost_usd": 0,
+ "think_calls": 27,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 8.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.03,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 30.98,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 57.98,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 86.32,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 91.05,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 102.5,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 109.08,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 117.4,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 122.18,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 127.5,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

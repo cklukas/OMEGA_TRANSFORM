@@ -1,0 +1,197 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-12T00:21:14",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 36.68316668043963,
+ "improvement": 3.2503098917444837,
+ "llm_calls": 32,
+ "mean_llm_seconds": 650.5,
+ "attempts": 32,
+ "ok": 24,
+ "statuses": {
+  "ok": 24,
+  "duplicate": 2,
+  "edit_error": 6
+ },
+ "sweeps": 9,
+ "sweep_variants": 135,
+ "improvements": 6,
+ "minutes_to_best": 348.97,
+ "answers_to_best": 32,
+ "fix_retries": 0,
+ "best_idea": "tuned LZMA_PRESET=2147483657, LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Replace the naive 9-column newline-join + per-column LZMA scheme with the known high-scoring field-aware encoder: dictionary/va",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   9.77,
+   31.08564425770308,
+   1
+  ],
+  [
+   32.29,
+   34.547669079305784,
+   3
+  ],
+  [
+   155.51,
+   35.6462699751064,
+   16
+  ],
+  [
+   330.03,
+   36.43327314510834,
+   30
+  ],
+  [
+   348.97,
+   36.43925463799048,
+   32
+  ],
+  [
+   348.97,
+   36.68316668043963,
+   32
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 25.42,
+   "score": 21.489228832841167,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace plain zlib level 1 with a field-aware compressor that parses Apache log lines into columns, compresses each column with raw LZMA2, and falls back to LZMA for arbitrary input, verified by round-trip inside compress()."
+  },
+  {
+   "minutes": 348.97,
+   "score": 36.43925463799048,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the naive 9-column newline-join + per-column LZMA scheme with the known high-scoring field-aware encoder: dictionary/varint columns, delta+zigzag timestamps, template-plus-numbers paths, typed sizes, and a single raw LZMA2 stream over all encoded columns; expose LZMA filter parameters as named constants for sweeping."
+  },
+  {
+   "minutes": 348.97,
+   "score": 36.68316668043963,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned LZMA_PRESET=2147483657, LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Replace the naive 9-column newline-join + per-column LZMA scheme with the known high-scoring field-aware encoder: dictionary/varint columns, delta+zigzag timestamps, template-plus-numbers paths, typed sizes, and a single raw LZ"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,388 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import re\n+import calendar\n+import time\n+\n+LZMA_PRESET = 2147483657\n+LZMA_LC = 2\n+LZMA_LP = 0\n+LZMA_PB = 0\n+\n+MONTHS = [b'Jan', b'Feb', b'Mar', b'Apr', b'May', b'Jun',\n+          b'Jul', b'Aug', b'Sep', b'Oct', b'Nov', b'Dec']\n+MONTH_MAP = {m: i + 1 for i, m in enumerate(MONTHS)}\n+\n+_LINE_RE = re.compile(rb'^(\\S+) (\\S+) (\\S+) \\[([^\\]]+)\\] \"([^\"]*)\" (\\S+) (\\S+) \"([^\"]*)\" \"([^\"]*)\"$')\n+\n+def _lzma_filters():\n+    return [{\"id\": lzma.FILTER_LZMA2, \"preset\": LZMA_PRESET,\n+             \"lc\": LZMA_LC, \"lp\": LZMA_LP, \"pb\": LZMA_PB}]\n+\n+def _lzma_compress(data: bytes) -> bytes:\n+    if not data:\n+        return b''\n+    return lzma.compress(data, format=lzma.FORMAT_RAW, filters=_lzma_filters())\n+\n+def _lzma_decompress(data: bytes) -> bytes:\n+    if not data:\n+        return b''\n+    return lzma.decompress(data, format=lzma.FORMAT_RAW, filters=_lzma_filters())\n+\n+def _put_uvarint(out: bytearray, n: int) -> None:\n+    while True:\n+        b = n & 0x7f\n+        n >>= 7\n+        if n:\n+            out.append(b | 0x80)\n+        else:\n+            out.append(b)\n+            break\n+\n+def _get_uvarint(data: bytes, pos: int):\n+    result = 0\n+    shift = 0\n+    while True:\n+        b = data[pos]\n+        pos += 1\n+        result |= (b & 0x7f) << shift\n+        if not (b & 0x80):\n+            break\n+        shift += 7\n+    return result, pos\n+\n+def _zigzag_encode(n: int) -> int:\n+    return (n << 1) if n >= 0 else (-n << 1) - 1\n+\n+def _zigzag_decode(n: int) -> int:\n+    if n & 1:\n+        return -((n + 1) >> 1)\n+    return n >> 1\n+\n+def _parse_timestamp(ts: bytes):\n+    m = re.match(rb'(\\d{2})/(\\w{3})/(\\d{4}):(\\d{2}):(\\d{2}):(\\d{2}) ([+-]\\d{4})', ts)\n+    if not m:\n+        return None\n+    day = int(m.group(1))\n+    mon_name = m.group(2)\n+    if mon_name not in MONTH_MAP:\n+        return None\n+    mon = MONTH_MAP[mon_name]\n+    year = int(m.group(3))\n+    hour = int(m.group(4))\n+    minute = int(m.group(5))\n+    sec = int(m.group(6))\n+    tz = m.group(7)\n+    sign = 1 if tz[0:1] == b'+' else -1\n+    off_h = int(tz[1:3])\n+    off_m = int(tz[3:5])\n+    offset = sign * (off_h * 3600 + off_m * 60)\n+    epoch = calendar.timegm((year, mon, day, hour, minute, sec, 0, 0, 0)) - offset\n+    return epoch, tz\n+\n+def _format_timestamp(epoch: int, tz: bytes) -> bytes:\n+    sign = 1 if tz[0:1] == b'+' else -1\n+    off_h = int(tz[1:3])\n+    off_m = int(tz[3:5])\n+    offset = sign * (off_h * 3600 + off_m * 60)\n+    local_epoch = epoch + offset\n+    tm = time.gmtime(local_epoch)\n+    mon_name = MONTHS[tm.tm_mon - 1].decode()\n+    return (f\"{tm.tm_mday:02d}/{mon_name}/{tm.tm_year}:{tm.tm_hour:02d}:\"\n+            f\"{tm.tm_min:02d}:{tm.tm_sec:02d} {tz.decode()}\").encode()\n+\n+def _encode_dict_col(values):\n+    dict_list = []\n+    index = {}\n+    encoded = bytearray()\n+    for v in values:\n+        if v not in index:\n+            index[v] = len(dict_list)\n+            dict_list.append(v)\n+        _put_uvarint(encoded, index[v])\n+    out = bytearray()\n+    _put_uvarint(out, len(dict_list))\n+    for v in dict_list:\n+        _put_uvarint(out, len(v))\n+        out += v\n+    out += encoded\n+    return bytes(out)\n+\n+def _decode_dict_col(data, pos, N):\n+    num_dict, pos = _get_uvarint(data, pos)\n+    dict_list = []\n+    for _ in range(num_dict):\n+        length, pos = _get_uvarint(data, pos)\n+        v = data[pos:pos+length]\n+        pos += length\n+        dict_list.append(v)\n+    values = []\n+    for _ in range(N):\n+        idx, pos = _get_uvarint(data, pos)\n+        values.append(dict_list[idx])\n+    return values, pos\n+\n+def _encode_timestamp_col(values):\n+    if not values:\n+        return b''\n+    parsed = []\n+    for ts in values:\n+        p = _parse_timestamp(ts)\n+        if p is None:\n+            raise ValueError\n+        parsed.append(p)\n+    first_epoch, first_tz = parsed[0]\n+    tz_dict = []\n+    tz_index = {}\n+    tz_indices = []\n+    for epoch, tz in parsed:\n+        if tz not in tz_index:\n+            tz_index[tz] = len(tz_dict)\n+            tz_dict.append(tz)\n+        tz_indices.append(tz_index[tz])\n+    deltas = []\n+    prev_epoch = first_epoch\n+    for i in range(1, len(parsed)):\n+        curr_epoch = parsed[i][0]\n+        deltas.append(curr_epoch - prev_epoch)\n+        prev_epoch = curr_epoch\n+    out = bytearray()\n+    _put_uvarint(out, len(values[0]))\n+    out += values[0]\n+    _put_uvarint(out, len(tz_dict))\n+    for tz in tz_dict:\n+        _put_uvarint(out, len(tz))\n+        out += tz\n+    for idx in tz_indices:\n+        _put_uvarint(out, idx)\n+    for d in deltas:\n+        _put_uvarint(out, _zigzag_encode(d))\n+    return bytes(out)\n+\n+def _decode_timestamp_col(data, pos, N):\n+    first_len, pos = _get_uvarint(data, pos)\n+    first_ts = data[pos:pos+first_len]\n+    pos += first_len\n+    num_tz, pos = _get_uvarint(data, pos)\n+    tz_dict = []\n+    for _ in range(num_tz):\n+        length, pos = _get_uvarint(data, pos)\n+        tz = data[pos:pos+length]\n+        pos += length\n+        tz_dict.append(tz)\n+    tz_indices = []\n+    for _ in range(N):\n+        idx, pos = _get_uvarint(data, pos)\n+        tz_indices.append(idx)\n+    deltas = []\n+    for _ in range(N - 1):\n+        d, pos = _get_uvarint(data, pos)\n+        deltas.append(_zigzag_decode(d))\n+    first_epoch, _ = _parse_timestamp(first_ts)\n+    out = [first_ts]\n+    curr_epoch = first_epoch\n+    for i in range(1, N):\n+        curr_epoch += deltas[i - 1]\n+        tz = tz_dict[tz_indices[i]]\n+        out.append(_format_timestamp(curr_epoch, tz))\n+    return out, pos\n+\n+def _encode_size_col(values):\n+    out = bytearray()\n+    for v in values:\n+        if v == b'-':\n+            out.append(0)\n+        elif v.isdigit():\n+            out.append(1)\n+            _put_uvarint(out, int(v))\n+        else:\n+            out.append(2)\n+            _put_uvarint(out, len(v))\n+            out += v\n+    return bytes(out)\n+\n+def _decode_size_col(data, pos, N):\n+    out = []\n+    for _ in range(N):\n+        typ = data[pos]\n+        pos += 1\n+        if typ == 0:\n+            out.append(b'-')\n+        elif typ == 1:\n+            val, pos = _get_uvarint(data, pos)\n+            out.append(str(val).encode())\n+        else:\n+            length, pos = _get_uvarint(data, pos)\n+            v = data[pos:pos+length]\n+            pos += length\n+            out.append(v)\n+    return out, pos\n+\n+def _encode_path_col(values):\n+    templates = []\n+    template_index = {}\n+    path_data = []\n+    for p in values:\n+        if b'\\x00' in p:\n+            raise ValueError\n+        numbers = []\n+        template = bytearray()\n+        i = 0\n+        while i < len(p):\n+            if 48 <= p[i] <= 57:\n+                j = i\n+                while j < len(p) and 48 <= p[j] <= 57:\n+                    j += 1\n+                num_str = p[i:j]\n+                if len(num_str) > 1 and num_str[0:1] == b'0':\n+                    raise ValueError\n+                numbers.append(int(num_str))\n+                template.append(0)\n+                i = j\n+            else:\n+                template.append(p[i])\n+                i += 1\n+        template = bytes(template)\n+        if template not in template_index:\n+            template_index[template] = len(templates)\n+            templates.append(template)\n+        path_data.append((template_index[template], numbers))\n+    out = bytearray()\n+    _put_uvarint(out, len(templates))\n+    for t in templates:\n+        _put_uvarint(out, len(t))\n+        out += t\n+    for idx, nums in path_data:\n+        _put_uvarint(out, idx)\n+        for num in nums:\n+            _put_uvarint(out, num)\n+    return bytes(out)\n+\n+def _decode_path_col(data, pos, N):\n+    num_templates, pos = _get_uvarint(data, pos)\n+    templates = []\n+    for _ in range(num_templates):\n+        length, pos = _get_uvarint(data, pos)\n+        t = data[pos:pos+length]\n+        pos += length\n+        templates.append(t)\n+    out = []\n+    for _ in range(N):\n+        idx, pos = _get_uvarint(data, pos)\n+        template = templates[idx]\n+        num_placeholders = template.count(0)\n+        numbers = []\n+        for _ in range(num_placeholders):\n+            num, pos = _get_uvarint(data, pos)\n+            numbers.append(num)\n+        res = bytearray()\n+        num_iter = iter(numbers)\n+        for b in template:\n+            if b == 0:\n+                num = next(num_iter)\n+                res += str(num).encode()\n+            else:\n+                res.append(b)\n+        out.append(bytes(res))\n+    return out, pos\n+\n+def _encode_all_cols(cols, N):\n+    buf = bytearray()\n+    buf += _encode_dict_col(cols[0])\n+    buf += _encode_dict_col(cols[1])\n+    buf += _encode_dict_col(cols[2])\n+    buf += _encode_timestamp_col(cols[3])\n+    buf += _encode_dict_col(cols[4])\n+    buf += _encode_path_col(cols[5])\n+    buf += _encode_dict_col(cols[6])\n+    buf += _encode_dict_col(cols[7])\n+    buf += _encode_size_col(cols[8])\n+    buf += _encode_dict_col(cols[9])\n+    buf += _encode_dict_col(cols[10])\n+    return bytes(buf)\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\"\"\"\n+    if not data:\n+        return b'\\x00' + lzma.compress(b'', preset=9 | lzma.PRESET_EXTREME)\n+    try:\n+        parts = data.split(b'\\n')\n+        trailing_newline = False\n+        if parts and parts[-1] == b'':\n+            trailing_newline = True\n+            parts = parts[:-1]\n+        parsed = []\n+        for line in parts:\n+            if line == b'':\n+                raise ValueError\n+            m = _LINE_RE.match(line)\n+            if not m:\n+                raise ValueError\n+            ip, ident, auth, ts, req, status, size, ref, ua = m.groups()\n+            req_parts = req.split(b' ', 2)\n+            if len(req_parts) != 3:\n+                raise ValueError\n+            method, path, proto = req_parts\n+            parsed.append((ip, ident, auth, ts, method, path, proto, status, size, ref, ua))\n+        N = len(parsed)\n+        cols = [[] for _ in range(11)]\n+        for p in parsed:\n+            for i, v in enumerate(p):\n+                cols[i].append(v)\n+        encoded = _encode_all_cols(cols, N)\n+        comp = _lzma_compress(encoded)\n+        out = bytearray()\n+        out.append(1)\n+        _put_uvarint(out, N)\n+        out.append(1 if trailing_newline else 0)\n+        out += comp\n+        blob = bytes(out)\n+        if decompress(blob) == data:\n+            return blob\n+    except Exception:\n+        pass\n+    return b'\\x00' + lzma.compress(data, preset=9 | lzma.PRESET_EXTREME)\n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    flag = blob[0]\n+    if flag == 0:\n+        return lzma.decompress(blob[1:], format=lzma.FORMAT_XZ)\n+    if flag == 1:\n+        pos = 1\n+        N, pos = _get_uvarint(blob, pos)\n+        trailing_newline = blob[pos]\n+        pos += 1\n+        comp = blob[pos:]\n+        data = _lzma_decompress(comp)\n+        pos = 0\n+        ip_col, pos = _decode_dict_col(data, pos, N)\n+        ident_col, pos = _decode_dict_col(data, pos, N)\n+        auth_col, pos = _decode_dict_col(data, pos, N)\n+        ts_col, pos = _decode_timestamp_col(data, pos, N)\n+        method_col, pos = _decode_dict_col(data, pos, N)\n+        path_col, pos = _decode_path_col(data, pos, N)\n+        proto_col, pos = _decode_dict_col(data, pos, N)\n+        status_col, pos = _decode_dict_col(data, pos, N)\n+        size_col, pos = _decode_size_col(data, pos, N)\n+        ref_col, pos = _decode_dict_col(data, pos, N)\n+        ua_col, pos = _decode_dict_col(data, pos, N)\n+        lines = []\n+        for i in range(N):\n+            line = (ip_col[i] + b' ' + ident_col[i] + b' ' + auth_col[i] + b' [' +\n+                    ts_col[i] + b'] \"' + method_col[i] + b' ' + path_col[i] + b' ' +\n+                    proto_col[i] + b'\" ' + status_col[i] + b' ' + size_col[i] + b' \"' +\n+                    ref_col[i] + b'\" \"' + ua_col[i] + b'\"')\n+            lines.append(line)\n+        result = b'\\n'.join(lines)\n+        if trailing_newline:\n+            result += b'\\n'\n+        return result\n... (4 more lines)\n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 12101,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 39.7,
+ "model_gpu_memory_gb": 39.7,
+ "context_length": 40960,
+ "load_seconds": 30.5,
+ "median_call_seconds": 626.4,
+ "p90_call_seconds": 1004.9,
+ "prompt_tokens_per_s": 781.4,
+ "gen_tokens_per_s": 22.7,
+ "mean_prompt_tokens": 8428,
+ "mean_gen_tokens": 14470,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 463051,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

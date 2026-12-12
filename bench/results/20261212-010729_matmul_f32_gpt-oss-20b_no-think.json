@@ -1,0 +1,283 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "gpt-oss:20b",
+ "variant": "no-think",
+ "model_size_gb": 13.8,
+ "model_params": "20.9B",
+ "started": "2026-12-12T01:07:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 54.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.400947,
+ "best_score": 212.024,
+ "improvement": 528.8080469488486,
+ "llm_calls": 126,
+ "mean_llm_seconds": 24.2,
+ "attempts": 126,
+ "ok": 75,
+ "statuses": {
+  "compile_error": 18,
+  "invalid": 16,
+  "edit_error": 9,
+  "ok": 75,
+  "duplicate": 4,
+  "llm_error": 4
+ },
+ "sweeps": 2,
+ "sweep_variants": 14,
+ "improvements": 10,
+ "minutes_to_best": 53.84,
+ "answers_to_best": 126,
+ "fix_retries": 26,
+ "best_idea": "tuned JBLOCK=32 on top of: Introduce a tunable inner\u2011column block size (`JBLOCK`) and restructure the inner loop to process tiles of that size, allowing the engine to find the optimal tile width for c",
+ "progress": [
+  [
+   0.0,
+   0.400947,
+   0
+  ],
+  [
+   2.53,
+   14.9611,
+   9
+  ],
+  [
+   3.26,
+   14.9655,
+   12
+  ],
+  [
+   4.33,
+   15.1409,
+   15
+  ],
+  [
+   5.06,
+   15.6035,
+   19
+  ],
+  [
+   7.17,
+   158.439,
+   25
+  ],
+  [
+   8.74,
+   169.637,
+   31
+  ],
+  [
+   20.11,
+   191.816,
+   56
+  ],
+  [
+   23.35,
+   194.434,
+   66
+  ],
+  [
+   47.38,
+   206.194,
+   104
+  ],
+  [
+   53.84,
+   212.024,
+   126
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.400947,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.76,
+   "score": null,
+   "model": "gpt-oss:20b",
+   "mode": "best/diff/refine",
+   "status": "invalid",
+   "idea": "Reorder loops to i\u2011k\u2011j and use NEON vector loads/stores to compute four columns at once, improving cache use and vectorization while keeping correctness for all n."
+  },
+  {
+   "minutes": 3.26,
+   "score": 14.9655,
+   "model": "gpt-oss:20b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Zero C before accumulation so that the algorithm produces correct results for all n, fixing the large error when C contains garbage."
+  },
+  {
+   "minutes": 5.37,
+   "score": 14.4369,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Unroll the inner column loop by 8 using two NEON vectors to reduce loop overhead and increase throughput."
+  },
+  {
+   "minutes": 8.74,
+   "score": 169.637,
+   "model": "gpt-oss:20b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Parallelise over row blocks using std::thread to utilize all 10 cores, reducing runtime for large n and raising GFLOPS."
+  },
+  {
+   "minutes": 20.11,
+   "score": 191.816,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Reorder loops to k\u2011i\u2011j so each B row is loaded once per k, reducing memory traffic and improving cache reuse; add `__restrict__` qualifiers to the pointers for better optimization."
+  },
+  {
+   "minutes": 23.35,
+   "score": 194.434,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Limit thread count to `min(n, hardware_concurrency())` so small matrices avoid unnecessary thread creation overhead, improving overall GFLOPS."
+  },
+  {
+   "minutes": 51.13,
+   "score": 172.961,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add hardware prefetch hints for A rows, B rows, and C rows inside the inner loops to hide memory latency and improve throughput."
+  },
+  {
+   "minutes": 53.84,
+   "score": 186.457,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Introduce a tunable inner\u2011column block size (`JBLOCK`) and restructure the inner loop to process tiles of that size, allowing the engine to find the optimal tile width for cache reuse."
+  },
+  {
+   "minutes": 53.84,
+   "score": 212.024,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned JBLOCK=32 on top of: Introduce a tunable inner\u2011column block size (`JBLOCK`) and restructure the inner loop to process tiles of that size, allowing the engine to find the optimal tile width for cache reuse."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,12 +21,56 @@\n // OMEGA-BLOCK-START\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n-extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+extern \"C\" void matmul(int n, const float* __restrict__ A, const float* __restrict__ B, float* __restrict__ C) {\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+    unsigned int thr = std::thread::hardware_concurrency();\n+    if (thr == 0) thr = 1;\n+    thr = std::min(thr, (unsigned int)n);\n+    size_t block = (n + thr - 1) / thr;\n+    std::vector<std::thread> threads;\n+    for (unsigned int t = 0; t < thr; ++t) {\n+        int start = t * block;\n+        int end = std::min(start + (int)block, n);\n+        threads.emplace_back([=, &A, &B, &C]() {\n+            for (int k = 0; k < n; ++k) {\n+                int k_n = k * n;\n+                const float* Brow = &B[k_n];\n+                for (int i = start; i < end; ++i) {\n+                    int i_n = i * n;\n+                    float aik = A[i_n + k];\n+                    // prefetch A and B for next iterations\n+                    __builtin_prefetch(&A[i_n + k], 0, 1);\n+                    __builtin_prefetch(&Brow[k], 0, 1);\n+                    constexpr int JBLOCK = 32; // tunable inner column block size\n+                    int j = 0;\n+                    #if defined(__ARM_NEON)\n+                    for (int j0 = 0; j0 < n; j0 += JBLOCK) {\n+                        int jend = std::min(j0 + JBLOCK, n);\n+                        // prefetch next cache line of C\n+                        __builtin_prefetch(C + i_n + j0 + 64, 0, 1);\n+                        for (j = j0; j + 7 < jend; j += 8) {\n+                            float32x4_t b0 = vld1q_f32(Brow + j);\n+                            float32x4_t b1 = vld1q_f32(Brow + j + 4);\n+                            float32x4_t c0 = vld1q_f32(C + i_n + j);\n+                            float32x4_t c1 = vld1q_f32(C + i_n + j + 4);\n+                            float32x4_t a_vec = vdupq_n_f32(aik);\n+                            c0 = vfmaq_f32(c0, b0, a_vec);\n+                            c1 = vfmaq_f32(c1, b1, a_vec);\n+                            vst1q_f32(C + i_n + j, c0);\n+                            vst1q_f32(C + i_n + j + 4, c1);\n+                        }\n+                        for (; j < jend; ++j) {\n+                            C[i_n + j] += aik * Brow[j];\n+                        }\n+                    }\n+                    #endif\n+                    for (; j < n; ++j) {\n+                        C[i_n + j] += aik * Brow[j];\n+                    }\n+                }\n+            }\n+        });\n+    }\n+    for (auto& th : threads) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 14.1,
+ "model_gpu_memory_gb": 12.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 18.2,
+ "p90_call_seconds": 56.5,
+ "prompt_tokens_per_s": 7078.4,
+ "gen_tokens_per_s": 52.7,
+ "mean_prompt_tokens": 4579,
+ "mean_gen_tokens": 1217,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 148418,
+ "cost_usd": 0,
+ "think_calls": 27,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 12.71,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 20.11,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 29.42,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 35.16,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 42.2,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 47.38,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 53.36,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 53.84,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

@@ -1,0 +1,443 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-11T19:51:14",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 71.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 4
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.383561083033055,
+ "improvement": 1.5995959418677477,
+ "llm_calls": 37,
+ "mean_llm_seconds": 113.5,
+ "attempts": 37,
+ "ok": 27,
+ "statuses": {
+  "ok": 27,
+  "invalid": 8,
+  "timeout": 1,
+  "edit_error": 1
+ },
+ "sweeps": 14,
+ "sweep_variants": 199,
+ "improvements": 2,
+ "minutes_to_best": 70.6,
+ "answers_to_best": 37,
+ "fix_retries": 6,
+ "best_idea": "Replace the slow simulated annealing with a fast, vectorized physical simulation that expands circles until constrained, then resolves overlaps with repulsive forces, finally computing exact feasible ",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   9.32,
+   2.30273881990688,
+   11
+  ],
+  [
+   70.6,
+   2.383561083033055,
+   37
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.37,
+   "score": 1.0562754929214464,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the simple grid initialization with a hexagonal packing layout, which is denser than a square grid, and improve the radius calculation by iteratively relaxing constraints to handle overlapping pairs more effectively, allowing larger radii."
+  },
+  {
+   "minutes": 15.42,
+   "score": null,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "Replace the static hexagonal initialization and simple radius shrinking with a simulated annealing optimization that jointly optimizes circle centers to maximize the minimum clearance, which allows for larger radii and a higher sum of radii."
+  },
+  {
+   "minutes": 22.3,
+   "score": 2.30273881990688,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Move the SA constant definitions to the top of the OMEGA-BLOCK so they are defined before the function that references them, fixing the NameError."
+  },
+  {
+   "minutes": 70.6,
+   "score": 2.383561083033055,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "restart/diff/bold",
+   "status": "ok",
+   "idea": "Replace the slow simulated annealing with a fast, vectorized physical simulation that expands circles until constrained, then resolves overlaps with repulsive forces, finally computing exact feasible radii to guarantee constraint satisfaction and maximize sum of radii."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,78 @@\n import math\n \n # OMEGA-BLOCK-START\n+import numpy as np\n+\n+MAX_ITER = 15000\n+GROWTH_RATE = 0.05\n+REPULSION = 10.0\n+DT = 0.05\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    centers = np.array(hex_init(n))\n+    radii = np.full(n, 0.01)\n+    \n+    # Physics-based expansion and repulsion simulation\n+    for _ in range(MAX_ITER):\n+        wall_dists = np.minimum(np.minimum(centers[:,0], centers[:,1]), \n+                               np.minimum(1-centers[:,0], 1-centers[:,1]))\n+        diff = centers[:, None, :] - centers[None, :, :]\n+        dists = np.linalg.norm(diff, axis=2)\n+        np.fill_diagonal(dists, np.inf)\n+        \n+        rad_sum = radii[:, None] + radii[None, :]\n+        overlap_pairs = np.maximum(0, rad_sum - dists)\n+        overlap_walls = np.maximum(0, radii - wall_dists)\n+        \n+        # If no overlaps, expand radii\n+        if np.max(overlap_pairs) < 1e-7:\n+            min_clear = np.minimum(np.min(dists), np.min(wall_dists))\n+            radii += min_clear * GROWTH_RATE\n+            continue\n+            \n+        # Compute repulsive forces to resolve overlaps\n+        safe_dists = np.maximum(dists, 1e-9)\n+        unit_vec = diff / safe_dists[:, :, None]\n+        f_mag = overlap_pairs * REPULSION\n+        forces = np.sum(f_mag[:, :, None] * unit_vec, axis=1)\n+        \n+        # Push inward if hitting walls\n+        inward = np.sign(0.5 - centers)\n+        forces += overlap_walls[:, None] * REPULSION * inward\n+        \n+        centers += forces * DT\n+        centers = np.clip(centers, 0.01, 0.99)\n+        \n+    # Compute exact maximal feasible radii for the optimized centers\n+    wall_dists = np.minimum(np.minimum(centers[:,0], centers[:,1]), \n+                           np.minimum(1-centers[:,0], 1-centers[:,1]))\n+    diff = centers[:, None, :] - centers[None, :, :]\n+    dists = np.linalg.norm(diff, axis=2)\n+    np.fill_diagonal(dists, np.inf)\n+    radii = np.minimum(wall_dists, np.min(dists, axis=1) / 2)\n+    \n+    return [(float(x), float(y), float(r)) for x, y, r in zip(centers[:,0], centers[:,1], radii)]\n+\n+def hex_init(n):\n+    \"\"\"Generate centers in a hexagonal grid pattern, scaled to fit the unit square.\"\"\"\n+    cols = max(1, math.ceil(math.sqrt(n * math.sqrt(3) / 2)))\n+    rows = max(1, math.ceil((n - 1) / cols) + 1)\n     centers = []\n+    spacing_x = 1.0 / (cols + 0.5) if cols > 0 else 1.0\n+    spacing_y = math.sqrt(3) / 2 * spacing_x\n+    \n     for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n-\n-\n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+        col = k % cols\n+        row = k // cols\n+        x = (col + 0.5) * spacing_x\n+        y = (row + 0.5) * spacing_y\n+        if row % 2 == 1:\n+            x += spacing_x / 2\n+        x = max(0.05, min(0.95, x))\n+        y = max(0.05, min(0.95, y))\n+        centers.append([x, y])\n+    return centers\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.090439,
+    0.196184,
+    0.090439
+   ],
+   [
+    0.244989,
+    0.092666,
+    0.092666
+   ],
+   [
+    0.500061,
+    0.089724,
+    0.089724
+   ],
+   [
+    0.684596,
+    0.091625,
+    0.091625
+   ],
+   [
+    0.871255,
+    0.092867,
+    0.092867
+   ],
+   [
+    0.090262,
+    0.380336,
+    0.090262
+   ],
+   [
+    0.25116,
+    0.287386,
+    0.090142
+   ],
+   [
+    0.429548,
+    0.261306,
+    0.090142
+   ],
+   [
+    0.615366,
+    0.262009,
+    0.091202
+   ],
+   [
+    0.90812,
+    0.292537,
+    0.09188
+   ],
+   [
+    0.090386,
+    0.564583,
+    0.090386
+   ],
+   [
+    0.252246,
+    0.471189,
+    0.090733
+   ],
+   [
+    0.431512,
+    0.443024,
+    0.090733
+   ],
+   [
+    0.606613,
+    0.503426,
+    0.091119
+   ],
+   [
+    0.74815,
+    0.387067,
+    0.091202
+   ],
+   [
+    0.251393,
+    0.656162,
+    0.091106
+   ],
+   [
+    0.433354,
+    0.628719,
+    0.092009
+   ],
+   [
+    0.577746,
+    0.743422,
+    0.091547
+   ],
+   [
+    0.728239,
+    0.639137,
+    0.091119
+   ],
+   [
+    0.909041,
+    0.478062,
+    0.090959
+   ],
+   [
+    0.09169,
+    0.748607,
+    0.09169
+   ],
+   [
+    0.3441,
+    0.813027,
+    0.091106
+   ],
+   [
+    0.501885,
+    0.910232,
+    0.089768
+   ],
+   [
+    0.762941,
+    0.852822,
+    0.107547
+   ],
+   [
+    0.910367,
+    0.660916,
+    0.089633
+   ],
+   [
+    0.186269,
+    0.908041,
+    0.091959
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.5,
+ "model_gpu_memory_gb": 17.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 61.7,
+ "p90_call_seconds": 277.2,
+ "prompt_tokens_per_s": 1665.6,
+ "gen_tokens_per_s": 31.3,
+ "mean_prompt_tokens": 4221,
+ "mean_gen_tokens": 3468,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 128312,
+ "cost_usd": 0,
+ "think_calls": 12,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 22.3,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 31.97,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 43.59,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 70.6,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

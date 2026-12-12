@@ -8,8 +8,8 @@ Each country is represented by its best model in the [overall ranking](../benchm
 
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gemma4:31b | 2026-03-11 | Google | **83%** | – | 8 |
-| 2 | China | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2026-12-03 | Alibaba (Qwen) | **79%** | −5% | 7 |
-| 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **67%** | −19% | 2 |
-| 4 | Japan | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | NII (LLM-jp) | **32%** | −62% | 2 |
+| 1 | USA | gemma4:31b | 2026-03-11 | Google | **83%** | – | 10 |
+| 2 | China | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2026-12-03 | Alibaba (Qwen) | **77%** | −7% | 8 |
+| 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **66%** | −21% | 2 |
+| 4 | Japan | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | NII (LLM-jp) | **31%** | −62% | 2 |
 | 5 | Switzerland | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 2025-08-13 | Swiss AI Initiative | **7%** | −91% | 1 |

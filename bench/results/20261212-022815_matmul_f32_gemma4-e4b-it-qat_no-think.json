@@ -1,0 +1,185 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "gemma4:e4b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 6.1,
+ "model_params": "7.5B",
+ "started": "2026-12-12T02:28:15",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 40.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.70494,
+ "best_score": 154.769,
+ "improvement": 90.77680152967261,
+ "llm_calls": 105,
+ "mean_llm_seconds": 21.6,
+ "attempts": 105,
+ "ok": 48,
+ "statuses": {
+  "compile_error": 24,
+  "invalid": 22,
+  "edit_error": 4,
+  "ok": 48,
+  "duplicate": 7
+ },
+ "sweeps": 1,
+ "sweep_variants": 16,
+ "improvements": 5,
+ "minutes_to_best": 16.76,
+ "answers_to_best": 60,
+ "fix_retries": 31,
+ "best_idea": "Implement threading over row blocks combined with loop reordering to i-k-j to leverage all 10 cores and improve data locality for cache efficiency.",
+ "progress": [
+  [
+   0.0,
+   1.70494,
+   0
+  ],
+  [
+   2.57,
+   11.0515,
+   9
+  ],
+  [
+   4.49,
+   150.99,
+   16
+  ],
+  [
+   7.07,
+   151.02,
+   30
+  ],
+  [
+   8.3,
+   151.543,
+   37
+  ],
+  [
+   16.76,
+   154.769,
+   60
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.70494,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 16.76,
+   "score": 154.769,
+   "model": "gemma4:e4b-it-qat",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Implement threading over row blocks combined with loop reordering to i-k-j to leverage all 10 cores and improve data locality for cache efficiency."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,45 @@\n #endif\n \n // OMEGA-BLOCK-START\n+#include <algorithm>\n+#include <chrono>\n+#include <cmath>\n+#include <cstdio>\n+#include <cstdlib>\n+#include <cstring>\n+#include <thread>\n+#include <vector>\n+#if defined(__ARM_NEON)\n+#include <arm_neon.h>\n+#endif\n+\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    const int num_threads = 10;\n+    std::vector<std::thread> threads;\n+    int chunk_size = (n + num_threads - 1) / num_threads;\n+\n+    // Initialize C to zero first, as the harness does not guarantee it.\n+    std::memset(C, 0, n * n * sizeof(float));\n+\n+    for (int t = 0; t < num_threads; ++t) {\n+        int start_i = t * chunk_size;\n+        int end_i = std::min((t + 1) * chunk_size, n);\n+        if (start_i >= n) break;\n+\n+        threads.emplace_back([n, A, B, C, start_i, end_i]() {\n+            for (int i = start_i; i < end_i; ++i) {\n+                for (int k = 0; k < n; ++k) {\n+                    float a_ik = A[i * n + k];\n+                    // Accumulate into row i of C using j-loop (inner loop for C elements)\n+                    for (int j = 0; j < n; ++j) {\n+                        C[i * n + j] += a_ik * B[k * n + j];\n+                    }\n+                }\n+            }\n+        });\n+    }\n+    for (auto& th : threads) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 1.0,
+ "model_gpu_memory_gb": 1.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 15.1,
+ "p90_call_seconds": 44.3,
+ "prompt_tokens_per_s": 1264.6,
+ "gen_tokens_per_s": 59.0,
+ "mean_prompt_tokens": 4483,
+ "mean_gen_tokens": 1062,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 111505,
+ "cost_usd": 0,
+ "think_calls": 30,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 7.84,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.3,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 13.12,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.76,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 20.66,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.39,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 32.42,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

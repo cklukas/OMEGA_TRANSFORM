@@ -1,0 +1,290 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "gpt-oss:20b",
+ "variant": "no-think",
+ "model_size_gb": 13.8,
+ "model_params": "20.9B",
+ "started": "2026-12-12T00:52:24",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 15.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA H100 80GB HBM3, 81559 MiB"
+  ],
+  "host": "Google Colab H100 (80 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.013307809774235064,
+ "improvement": 2.777777777777781,
+ "llm_calls": 45,
+ "mean_llm_seconds": 19.6,
+ "attempts": 45,
+ "ok": 32,
+ "statuses": {
+  "ok": 32,
+  "invalid": 6,
+  "duplicate": 4,
+  "edit_error": 3
+ },
+ "sweeps": 20,
+ "sweep_variants": 215,
+ "improvements": 4,
+ "minutes_to_best": 2.59,
+ "answers_to_best": 19,
+ "fix_retries": 6,
+ "best_idea": "tuned RADIUS=0.5, ROTATION=0.05 on top of: Expose the circle radius and an optional rotation offset as named constants so the evaluator can sweep them for better spread of points, which should increas",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   0.33,
+   0.008516998255510434,
+   2
+  ],
+  [
+   1.8,
+   0.010779325917130394,
+   13
+  ],
+  [
+   2.17,
+   0.013307809774235058,
+   16
+  ],
+  [
+   2.59,
+   0.013307809774235064,
+   19
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.74,
+   "score": null,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/rewrite/refine",
+   "status": "invalid",
+   "idea": "Add the four corners and the center to a circular layout with a moderate radius to spread points over the square and increase the minimal triangle area."
+  },
+  {
+   "minutes": 1.38,
+   "score": 0.006520826789375173,
+   "model": "gpt-oss:20b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define CIRCLE_RADIUS so the circular points stay inside the unit square, fixing the NameError and ensuring all points lie within bounds."
+  },
+  {
+   "minutes": 2.59,
+   "score": 0.006520826789375173,
+   "model": "gpt-oss:20b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the circle radius and an optional rotation offset as named constants so the evaluator can sweep them for better spread of points, which should increase the smallest triangle area."
+  },
+  {
+   "minutes": 2.59,
+   "score": 0.013307809774235064,
+   "model": "gpt-oss:20b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned RADIUS=0.5, ROTATION=0.05 on top of: Expose the circle radius and an optional rotation offset as named constants so the evaluator can sweep them for better spread of points, which should increase the smallest triangle area."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,15 +7,19 @@\n # OMEGA-BLOCK-START\n def construct(n=13):\n     \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n+    \n+    Uses a circle of given radius plus the four corners and the center to\n+    spread points over the square, improving the smallest triangle area.\n     \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    RADIUS = 0.5  # radius that keeps points inside [0,1]^2\n+    ROTATION = 0.05  # optional rotation offset for the circle\n+    points = [(0.5 + RADIUS * math.cos(2 * math.pi * k / n + ROTATION),\n+               0.5 + RADIUS * math.sin(2 * math.pi * k / n + ROTATION)) for k in range(n)]\n+    # add four corners\n+    points.extend([(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0)])\n+    # add center\n+    points.append((0.5, 0.5))\n+    return points[:n]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.9993751301974831,
+    0.5249895846353392
+   ],
+   [
+    0.9305614790549266,
+    0.7541983728390762
+   ],
+   [
+    0.7631113818892031,
+    0.9251733772478634
+   ],
+   [
+    0.5353856379685488,
+    0.9987462848238158
+   ],
+   [
+    0.29955347083246603,
+    0.9580624290909362
+   ],
+   [
+    0.10964118788612148,
+    0.8124419911040155
+   ],
+   [
+    0.009155404461408057,
+    0.595244858289338
+   ],
+   [
+    0.02111620255596064,
+    0.35622827626554554
+   ],
+   [
+    0.14278350746956014,
+    0.1501480635122192
+   ],
+   [
+    0.3462848058964737,
+    0.024214713235355234
+   ],
+   [
+    0.5850004028235999,
+    0.0072780383219905875
+   ],
+   [
+    0.8042434318297389,
+    0.10321802688571768
+   ],
+   [
+    0.9537879571345087,
+    0.29005598374878766
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 14.1,
+ "model_gpu_memory_gb": 12.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 10.3,
+ "p90_call_seconds": 45.9,
+ "prompt_tokens_per_s": 6301.9,
+ "gen_tokens_per_s": 52.5,
+ "mean_prompt_tokens": 3472,
+ "mean_gen_tokens": 997,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 44853,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 4.67,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 9.37,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 12.67,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

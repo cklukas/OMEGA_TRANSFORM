@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-22 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -19,20 +19,26 @@
 | qwen2.5-coder:7b | 4.7 GB | **321.4750** | ×1.00 | 27 | 11% | - | 14k | no progress |
 | qwen3.5:latest | 6.6 GB | **309.0210** | ×1.00 | 33 | 0% | - | 133k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **192.0520** | ×1.18 | 48 | 35% | 26 | 189k | no progress |
+| qwen4:35b-a3b | 37.0 GB | **188.9480** | ×1.15 | 58 | 21% | 35 | 434k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **188.0200** | ×2.88 | 48 | 6% | 20 | 404k | no progress |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **164.6050** | ×1.00 | 54 | 37% | 21 | 164k | no progress |
 | gemma4:31b | 20.4 GB | **164.5930** | ×1.01 | 82 | 68% | 48 | 232k | no progress |
 | devstral-2:123b | 74.9 GB | **164.1820** | ×1.00 | 43 | 37% | 18 | 32k | no progress |
 | qwen3.5:122b | 81.4 GB | **163.9190** | ×1.00 | 40 | 45% | 5 | 72k | no progress |
 | qwen3-coder:30b | 18.6 GB | **163.8890** | ×1.00 | 32 | 62% | 3 | 75k | no progress |
 | llama4:scout | 67.4 GB | **162.9210** | ×1.00 | 27 | 0% | - | 25k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **162.8920** | ×1.00 | 33 | 3% | 14 | 61k | no progress |
+| gpt-oss:20b | 13.8 GB | **119.6990** | ×1.00 | 34 | 53% | - | 62k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **115.6550** | ×1.00 | 34 | 3% | - | 174k | no progress |
 | gemma4:e2b | 4.6 GB | **113.4360** | ×1.00 | 32 | 22% | - | 57k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **79.3752** | ×1.21 | 41 | 20% | 10 | 445k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **75.8046** | ×1.00 | 34 | 44% | - | 284k | no progress |
 | granite4.2:30b | 17.7 GB | **75.6718** | ×1.15 | 127 | 41% | 117 | 388k | answer budget |
+| gemma4:12b-it-qat | 7.2 GB | **65.6907** | ×1.02 | 66 | 52% | 31 | 385k | no progress |
 | devstral-small-2:24b | 15.2 GB | **65.5133** | ×1.00 | 28 | 14% | - | 18k | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **65.2287** | ×1.00 | 32 | 12% | - | 302k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **65.1953** | ×1.00 | 27 | 0% | - | 21k | no progress |
+| inkling-2-mini:26b-a5b | 19.0 GB | | | | | | | failed: all 6 model requests failed: inkling-2-mini:26b-a5b: no … |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
 
 ```mermaid
@@ -43,12 +49,12 @@ config:
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: best score"
-    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "llm-jp-4.1-32b-a3b-thinking", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b", "llama4:scout", "qwen3:30b-a3b-instruct-2507", "glm-4.7-flash"]
+    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b", "llama4:scout"]
     y-axis "score" 0 --> 2.588e+04
-    bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 309, 192.1, 188, 164.6, 164.2, 163.9, 163.9, 162.9, 162.9, 115.7]
+    bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 309, 192.1, 188.9, 188, 164.6, 164.6, 164.2, 163.9, 163.9, 162.9]
 ```
 
-The best 15 of 21 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ```mermaid
 ---
@@ -58,12 +64,12 @@ config:
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: valid answers (%)"
-    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "llm-jp-4.1-32b-a3b-thinking", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b", "llama4:scout", "qwen3:30b-a3b-instruct-2507", "glm-4.7-flash"]
+    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b", "llama4:scout"]
     y-axis "% of answers" 0 --> 84.69
-    bar [43.4, 76.99, 15, 54.81, 11.11, 0, 35.42, 6.25, 68.29, 37.21, 45, 62.5, 0, 3.03, 2.941]
+    bar [43.4, 76.99, 15, 54.81, 11.11, 0, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21, 45, 62.5, 0]
 ```
 
-The best 15 of 21 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -78,19 +84,24 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 321.4750 | 321.4750 | 321.4750 | 321.4750 |
 | qwen3.5:latest | 309.0210 | 309.0210 | 309.0210 | 309.0210 |
 | qwen3-coder-next:latest | 191.9550 | 192.0520 | 192.0520 | 192.0520 |
+| qwen4:35b-a3b | 185.2890 | 188.9480 | 188.9480 | 188.9480 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 188.0200 | 188.0200 | 188.0200 | 188.0200 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 164.6050 | 164.6050 | 164.6050 | 164.6050 |
 | gemma4:31b | 164.3310 | 164.5930 | 164.5930 | 164.5930 |
 | devstral-2:123b | 164.1820 | 164.1820 | 164.1820 | 164.1820 |
 | qwen3.5:122b | 163.9190 | 163.9190 | 163.9190 | 163.9190 |
 | qwen3-coder:30b | 163.8890 | 163.8890 | 163.8890 | 163.8890 |
 | llama4:scout | 162.9210 | 162.9210 | 162.9210 | 162.9210 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 162.8920 | 162.8920 | 162.8920 | 162.8920 |
+| gpt-oss:20b | 119.6990 | 119.6990 | 119.6990 | 119.6990 |
 | glm-4.7-flash:latest | 115.6550 | 115.6550 | 115.6550 | 115.6550 |
 | gemma4:e2b | 113.4360 | 113.4360 | 113.4360 | 113.4360 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 79.3752 | 79.3752 | 79.3752 | 79.3752 |
 | gemma4:26b-a4b-it-qat | 75.8046 | 75.8046 | 75.8046 | 75.8046 |
 | granite4.2:30b | 69.6348 | 72.7285 | 74.3414 | 75.4572 |
+| gemma4:12b-it-qat | 64.7873 | 65.6907 | 65.6907 | 65.6907 |
 | devstral-small-2:24b | 65.5133 | 65.5133 | 65.5133 | 65.5133 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 65.2287 | 65.2287 | 65.2287 | 65.2287 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 65.1953 | 65.1953 | 65.1953 | 65.1953 |
 
 ## What the answers did
@@ -104,19 +115,24 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 12 | 3 | 0 | 8 | 1 | 3 | 0 |
 | qwen3.5:latest | 12 | 0 | 9 | 5 | 6 | 0 | 1 |
 | qwen3-coder-next:latest | 8 | 1 | 4 | 17 | 1 | 17 | 0 |
+| qwen4:35b-a3b | 4 | 2 | 16 | 16 | 8 | 12 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 7 | 0 | 24 | 9 | 5 | 3 | 0 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 14 | 2 | 5 | 6 | 7 | 20 | 0 |
 | gemma4:31b | 3 | 13 | 5 | 4 | 0 | 56 | 1 |
 | devstral-2:123b | 3 | 6 | 1 | 17 | 0 | 16 | 0 |
 | qwen3.5:122b | 4 | 1 | 1 | 16 | 0 | 18 | 0 |
 | qwen3-coder:30b | 1 | 2 | 0 | 6 | 3 | 20 | 0 |
 | llama4:scout | 6 | 0 | 12 | 9 | 0 | 0 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 17 | 3 | 9 | 1 | 2 | 1 | 0 |
+| gpt-oss:20b | 3 | 0 | 3 | 9 | 1 | 18 | 0 |
 | glm-4.7-flash:latest | 16 | 0 | 2 | 13 | 2 | 1 | 0 |
 | gemma4:e2b | 16 | 0 | 6 | 2 | 0 | 7 | 1 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2 | 1 | 18 | 8 | 4 | 8 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 0 | 9 | 5 | 4 | 15 | 0 |
 | granite4.2:30b | 15 | 18 | 5 | 26 | 11 | 52 | 0 |
+| gemma4:12b-it-qat | 1 | 0 | 4 | 18 | 9 | 34 | 0 |
 | devstral-small-2:24b | 2 | 1 | 0 | 15 | 6 | 4 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 6 | 0 | 6 | 1 | 15 | 4 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 12 | 1 | 7 | 2 | 5 | 0 | 0 |
 
 ## Best idea per model
@@ -128,17 +144,22 @@ The best score after this many model requests (fix-ups included).
 - **qwen2.5-coder:7b**: initial program
 - **qwen3.5:latest**: initial program
 - **qwen3-coder-next:latest**: Optimize the fast-path exit condition by adding a stricter upper bound on the mantissa for the Clinger fast path to avoid expensive fallbacks on values near the 53-bit boundary …
+- **qwen4:35b-a3b**: Implement Clinger's fast path for numbers with ≤19 digits and |exp|≤22, plus direct integer conversion for small integers, falling back to strtod only for complex cases - this …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Replace the per‑token `std::strtod` calls with `std::from_chars<double>` for fast exact parsing of each newline‑terminated token, falling back to `std::strtod` only on malformed …
+- **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Replace the hard‑coded “+ 1” used to skip the newline with a named constant, letting the sweep engine test different skip lengths and possibly find a faster or more cache‑friendly …
 - **gemma4:31b**: Use a highly optimized lean `std::strtod` loop while minimizing pointer arithmetic and utilizing a local pointer for the output array to maximize throughput on the ARM …
 - **devstral-2:123b**: tuned MAX_INTEGER_DIGITS=19 on top of: Expose the maximum number of digits for the integer fast path as a named constant to allow the engine to find the optimal threshold between …
 - **qwen3.5:122b**: Expose the buffer prefetch distance and the lookahead window size as named constants to allow the engine to tune the balance between memory bandwidth and branch prediction …
 - **qwen3-coder:30b**: Fix the incorrect handling of the exponent adjustment in Clinger's fast path by properly computing the decimal exponent from the number of digits and fractional part, and improve …
 - **llama4:scout**: initial program
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: Replace the direct use of std::strtod with a fast path for integers and short decimals using NEON-accelerated digit parsing and Clinger's algorithm, while keeping std::strtod as a …
+- **gpt-oss:20b**: initial program
 - **glm-4.7-flash:latest**: initial program
 - **gemma4:e2b**: initial program
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Extend the fast path to handle scientific notation with small exponents (within Clinger's table range) by parsing the exponent inline instead of falling back to strtod, and …
 - **gemma4:26b-a4b-it-qat**: initial program
 - **granite4.2:30b**: Remove the redundant newline-skipping loop in the integer and decimal fast paths by directly advancing to the next number (q+1) since the grammar guarantees exactly one newline …
+- **gemma4:12b-it-qat**: Implement a fast path for integers that fit within the range of a 64-bit signed integer to bypass the heavy `std::strtod` logic for common cases, while carefully preserving the …
 - **devstral-small-2:24b**: initial program
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

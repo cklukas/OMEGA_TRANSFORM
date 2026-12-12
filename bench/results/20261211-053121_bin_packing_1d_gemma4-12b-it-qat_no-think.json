@@ -1,0 +1,1403 @@
+{
+ "schema": 6,
+ "example": "bin_packing_1d",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-11T05:31:22",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 235.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.7942635036246238,
+ "best_score": 0.956110003691399,
+ "improvement": 1.2037692772337998,
+ "llm_calls": 90,
+ "mean_llm_seconds": 156.0,
+ "attempts": 90,
+ "ok": 69,
+ "statuses": {
+  "ok": 69,
+  "duplicate": 2,
+  "edit_error": 8,
+  "invalid": 8,
+  "timeout": 2,
+  "llm_error": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 3,
+ "minutes_to_best": 127.41,
+ "answers_to_best": 56,
+ "fix_retries": 5,
+ "best_idea": "Implement a Bin Completion-style heuristic that uses Best Fit for initial placement but, when an item cannot fit, constructs a new bin by finding the best remaining pair or single item to pack with it",
+ "progress": [
+  [
+   0.0,
+   0.7942635036246238,
+   0
+  ],
+  [
+   0.14,
+   0.9512800819252432,
+   1
+  ],
+  [
+   61.82,
+   0.953041176828067,
+   29
+  ],
+  [
+   127.41,
+   0.956110003691399,
+   56
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.7942635036246238,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.98,
+   "score": 0.9512800819252432,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement First Fit Decreasing (FFD) by sorting items in descending order, which significantly improves bin utilization over the simple next-fit approach."
+  },
+  {
+   "minutes": 3.11,
+   "score": 0.9512800819252432,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use Best Fit Decreasing (BFD) instead of First Fit Decreasing (FFD) to minimize the remaining space in each bin, which helps pack items more tightly and reduces the total number of bins used."
+  },
+  {
+   "minutes": 4.01,
+   "score": 0.9512800819252432,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Use a First Fit Decreasing approach with a randomized shuffle of items of the same size to explore different packing configurations."
+  },
+  {
+   "minutes": 127.41,
+   "score": 0.956110003691399,
+   "model": "gemma4:12b-it-qat",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a Bin Completion-style heuristic that uses Best Fit for initial placement but, when an item cannot fit, constructs a new bin by finding the best remaining pair or single item to pack with it."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,15 +21,82 @@\n \n     Current method: next fit (open a new bin whenever the next item does not fit).\n     \"\"\"\n+    # Sort items by size descending, keeping track of original indices\n+    indexed_sizes = sorted(range(len(sizes)), key=lambda x: sizes[x], reverse=True)\n+    # Keep a list of unpacked indices sorted by size ascending for two-pointer search\n+    unpacked_indices = sorted(range(len(sizes)), key=lambda x: sizes[x])\n+    packed = [False] * len(sizes)\n     bins = []\n-    current, load = [], 0\n-    for i, s in enumerate(sizes):\n-        if load + s > capacity:\n-            bins.append(current)\n-            current, load = [], 0\n-        current.append(i)\n-        load += s\n-    if current:\n-        bins.append(current)\n+    bin_loads = []\n+    \n+    for i in indexed_sizes:\n+        if packed[i]:\n+            continue\n+            \n+        s = sizes[i]\n+        # Remove current item from unpacked list before trying to find buddies\n+        unpacked_indices.remove(i)\n+        \n+        best_bin_idx = -1\n+        min_remaining = capacity + 1\n+        # Best Fit: find the bin that leaves the minimum remaining space\n+        for b_idx, load in enumerate(bin_loads):\n+            if load + s <= capacity:\n+                remaining = capacity - (load + s)\n+                if remaining < min_remaining:\n+                    min_remaining = remaining\n+                    best_bin_idx = b_idx\n+        \n+        if best_bin_idx != -1:\n+            # If it fits in an existing bin, use Best Fit\n+            bins[best_bin_idx].append(i)\n+            bin_loads[best_bin_idx] += s\n+            packed[i] = True\n+        else:\n+            # If it doesn't fit, try to form a new bin with buddies\n+            target = capacity - s\n+            best_pair = (-1, -1)\n+            L = 0\n+            R = len(unpacked_indices) - 1\n+            \n+            # Two-pointer search for the best pair (j, k) such that sizes[j] + sizes[k] <= target\n+            while L < R:\n+                j_idx = unpacked_indices[L]\n+                k_idx = unpacked_indices[R]\n+                if sizes[j_idx] + sizes[k_idx] <= target:\n+                    best_pair = (L, R)\n+                    L += 1\n+                else:\n+                    R -= 1\n+            \n+            if best_pair != (-1, -1):\n+                # Found a pair of buddies to create a near-perfect bin\n+                j_idx = unpacked_indices[best_pair[0]]\n+                k_idx = unpacked_indices[best_pair[1]]\n+                bins.append([i, j_idx, k_idx])\n+                bin_loads.append(sizes[i] + sizes[j_idx] + sizes[k_idx])\n+                packed[i] = packed[j_idx] = packed[k_idx] = True\n+                unpacked_indices.remove(j_idx)\n+                unpacked_indices.remove(k_idx)\n+            else:\n+                # No pair found, try to find the best single buddy\n+                best_j = -1\n+                for idx in reversed(unpacked_indices):\n+                    if sizes[idx] <= target:\n+                        best_j = idx\n+                        break\n+                \n+                if best_j != -1:\n+                    # Found a single buddy to create a bin\n+                    bins.append([i, best_j])\n+                    bin_loads.append(sizes[i] + sizes[best_j])\n+                    packed[i] = packed[best_j] = True\n+                    unpacked_indices.remove(best_j)\n+                else:\n+                    # No buddy fits, put the item in its own bin\n+                    bins.append([i])\n+                    bin_loads.append(s)\n+                    packed[i] = True\n+            \n     return bins\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    237,
+    682
+   ],
+   [
+    164,
+    361,
+    220
+   ],
+   [
+    607
+   ],
+   [
+    560
+   ],
+   [
+    583
+   ],
+   [
+    488,
+    314,
+    196
+   ],
+   [
+    599,
+    129
+   ],
+   [
+    499
+   ],
+   [
+    543,
+    102
+   ],
+   [
+    556,
+    372
+   ],
+   [
+    334,
+    204,
+    425
+   ],
+   [
+    131,
+    122,
+    126
+   ],
+   [
+    654,
+    109
+   ],
+   [
+    490,
+    321
+   ],
+   [
+    532,
+    129
+   ],
+   [
+    640,
+    327
+   ],
+   [
+    548
+   ],
+   [
+    607
+   ],
+   [
+    666
+   ],
+   [
+    338,
+    453
+   ],
+   [
+    336,
+    324
+   ],
+   [
+    570,
+    396
+   ],
+   [
+    122,
+    526
+   ],
+   [
+    669,
+    202
+   ],
+   [
+    290,
+    403,
+    223
+   ],
+   [
+    440
+   ],
+   [
+    612
+   ],
+   [
+    532
+   ],
+   [
+    619,
+    294
+   ],
+   [
+    410,
+    390
+   ],
+   [
+    611
+   ],
+   [
+    617
+   ],
+   [
+    502,
+    135
+   ],
+   [
+    591,
+    348
+   ],
+   [
+    513
+   ],
+   [
+    524,
+    277
+   ],
+   [
+    475
+   ],
+   [
+    661
+   ],
+   [
+    483,
+    188
+   ],
+   [
+    549
+   ],
+   [
+    620,
+    210
+   ],
+   [
+    267,
+    633
+   ],
+   [
+    502,
+    479
+   ],
+   [
+    601,
+    130
+   ],
+   [
+    580,
+    144
+   ],
+   [
+    415
+   ],
+   [
+    692
+   ],
+   [
+    503,
+    274
+   ],
+   [
+    272,
+    614
+   ],
+   [
+    332,
+    112,
+    304
+   ],
+   [
+    652
+   ],
+   [
+    661,
+    337
+   ],
+   [
+    514
+   ],
+   [
+    626
+   ],
+   [
+    452
+   ],
+   [
+    691
+   ],
+   [
+    461
+   ],
+   [
+    570,
+    375
+   ],
+   [
+    661,
+    105
+   ],
+   [
+    492
+   ],
+   [
+    624,
+    232
+   ],
+   [
+    631
+   ],
+   [
+    674,
+    310
+   ],
+   [
+    536,
+    157
+   ],
+   [
+    592
+   ],
+   [
+    473
+   ],
+   [
+    683
+   ],
+   [
+    667,
+    304
+   ],
+   [
+    616
+   ],
+   [
+    523
+   ],
+   [
+    596
+   ],
+   [
+    465,
+    524
+   ],
+   [
+    454,
+    101
+   ],
+   [
+    651
+   ],
+   [
+    653
+   ],
+   [
+    439
+   ],
+   [
+    569,
+    128
+   ],
+   [
+    335,
+    281
+   ],
+   [
+    663
+   ],
+   [
+    698,
+    285
+   ],
+   [
+    193,
+    664
+   ],
+   [
+    361,
+    133,
+    172,
+    185,
+    117
+   ],
+   [
+    563,
+    114
+   ],
+   [
+    387,
+    355
+   ],
+   [
+    375,
+    212,
+    289
+   ],
+   [
+    452,
+    397
+   ],
+   [
+    171,
+    271,
+    263
+   ],
+   [
+    361
+   ],
+   [
+    640,
+    272
+   ],
+   [
+    379,
+    401
+   ],
+   [
+    565,
+    429
+   ],
+   [
+    608
+   ],
+   [
+    585,
+    216,
+    124
+   ],
+   [
+    419,
+    495
+   ],
+   [
+    451,
+    531
+   ],
+   [
+    292,
+    364,
+    211
+   ],
+   [
+    359,
+    622
+   ],
+   [
+    314,
+    542,
+    121
+   ],
+   [
+    330,
+    118,
+    506
+   ],
+   [
+    249,
+    136,
+    264
+   ],
+   [
+    556
+   ],
+   [
+    618
+   ],
+   [
+    536
+   ],
+   [
+    657,
+    325
+   ],
+   [
+    628
+   ],
+   [
+    561,
+    328
+   ],
+   [
+    636,
+    131
+   ],
+   [
+    504
+   ],
+   [
+    689
+   ],
+   [
+    428,
+    536
+   ],
+   [
+    160,
+    405,
+    228
+   ],
+   [
+    317,
+    148,
+    413
+   ],
+   [
+    172,
+    178,
+    417
+   ],
+   [
+    405,
+    262
+   ],
+   [
+    526
+   ],
+   [
+    678
+   ],
+   [
+    358,
+    233,
+    108
+   ],
+   [
+    674,
+    138
+   ],
+   [
+    322
+   ],
+   [
+    683
+   ],
+   [
+    571,
+    275
+   ],
+   [
+    621,
+    138
+   ],
+   [
+    487,
+    305
+   ],
+   [
+    455,
+    201,
+    310
+   ],
+   [
+    687
+   ],
+   [
+    543,
+    298
+   ],
+   [
+    604,
+    206
+   ],
+   [
+    499,
+    403
+   ],
+   [
+    616
+   ],
+   [
+    611,
+    117
+   ],
+   [
+    433,
+    511
+   ],
+   [
+    388,
+    118,
+    260
+   ],
+   [
+    305,
+    435
+   ],
+   [
+    676,
+    238
+   ],
+   [
+    447,
+    539
+   ],
+   [
+    318,
+    372,
+    198
+   ],
+   [
+    488
+   ],
+   [
+    660
+   ],
+   [
+    452
+   ],
+   [
+    647
+   ],
+   [
+    596
+   ],
+   [
+    645,
+    340
+   ],
+   [
+    166,
+    141,
+    186,
+    236
+   ],
+   [
+    273,
+    270
+   ],
+   [
+    651,
+    318
+   ],
+   [
+    374,
+    440
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    476,
+    446
+   ],
+   [
+    448,
+    216
+   ],
+   [
+    398,
+    340
+   ],
+   [
+    600,
+    238
+   ],
+   [
+    693
+   ],
+   [
+    664,
+    206
+   ],
+   [
+    428,
+    140
+   ],
+   [
+    516,
+    174
+   ],
+   [
+    489,
+    250,
+    228
+   ],
+   [
+    449,
+    217
+   ],
+   [
+    487,
+    178
+   ],
+   [
+    684
+   ],
+   [
+    663,
+    329
+   ],
+   [
+    679,
+    183
+   ],
+   [
+    373,
+    473
+   ],
+   [
+    402
+   ],
+   [
+    677
+   ],
+   [
+    647,
+    217
+   ],
+   [
+    568,
+    383
+   ],
+   [
+    210
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    698,
+    144,
+    157
+   ],
+   [
+    693,
+    141,
+    166
+   ],
+   [
+    692,
+    148,
+    160
+   ],
+   [
+    691,
+    140,
+    164
+   ],
+   [
+    689,
+    138,
+    172
+   ],
+   [
+    687,
+    138,
+    174
+   ],
+   [
+    684,
+    136,
+    178
+   ],
+   [
+    683,
+    135,
+    178
+   ],
+   [
+    683,
+    133,
+    183
+   ],
+   [
+    682,
+    131,
+    186
+   ],
+   [
+    679,
+    131,
+    188
+   ],
+   [
+    678,
+    130,
+    185
+   ],
+   [
+    677,
+    129,
+    193
+   ],
+   [
+    676,
+    129,
+    172
+   ],
+   [
+    674,
+    128,
+    198
+   ],
+   [
+    674,
+    126,
+    196
+   ],
+   [
+    669,
+    124,
+    206
+   ],
+   [
+    667,
+    122,
+    211
+   ],
+   [
+    666,
+    122,
+    212
+   ],
+   [
+    664,
+    121,
+    210
+   ],
+   [
+    664,
+    118,
+    217
+   ],
+   [
+    663,
+    118,
+    217
+   ],
+   [
+    663,
+    117,
+    220
+   ],
+   [
+    661,
+    117,
+    216
+   ],
+   [
+    661,
+    114,
+    223
+   ],
+   [
+    661,
+    112,
+    216
+   ],
+   [
+    660,
+    109,
+    228
+   ],
+   [
+    657,
+    108,
+    233
+   ],
+   [
+    654,
+    105,
+    238
+   ],
+   [
+    653,
+    102,
+    238
+   ],
+   [
+    652,
+    101,
+    237
+   ],
+   [
+    651,
+    348
+   ],
+   [
+    651,
+    340
+   ],
+   [
+    647,
+    340
+   ],
+   [
+    647,
+    338
+   ],
+   [
+    645,
+    355
+   ],
+   [
+    640,
+    359
+   ],
+   [
+    640,
+    358
+   ],
+   [
+    636,
+    364
+   ],
+   [
+    633,
+    361
+   ],
+   [
+    631,
+    361
+   ],
+   [
+    628,
+    171,
+    201
+   ],
+   [
+    626,
+    374
+   ],
+   [
+    624,
+    375
+   ],
+   [
+    622,
+    375
+   ],
+   [
+    621,
+    379
+   ],
+   [
+    620,
+    373
+   ],
+   [
+    619,
+    372
+   ],
+   [
+    618,
+    372
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    617,
+    383
+   ],
+   [
+    616,
+    361
+   ],
+   [
+    616,
+    337
+   ],
+   [
+    614,
+    336
+   ],
+   [
+    612,
+    388
+   ],
+   [
+    611,
+    387
+   ],
+   [
+    611,
+    335
+   ],
+   [
+    608,
+    390
+   ],
+   [
+    607,
+    334
+   ],
+   [
+    607,
+    332
+   ],
+   [
+    604,
+    396
+   ],
+   [
+    601,
+    398
+   ],
+   [
+    600,
+    397
+   ],
+   [
+    599,
+    401
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    592,
+    202,
+    206
+   ],
+   [
+    591,
+    405
+   ],
+   [
+    585,
+    204,
+    210
+   ],
+   [
+    583,
+    417
+   ],
+   [
+    580,
+    419
+   ],
+   [
+    571,
+    429
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    569,
+    425
+   ],
+   [
+    568,
+    415
+   ],
+   [
+    565,
+    435
+   ],
+   [
+    563,
+    433
+   ],
+   [
+    561,
+    439
+   ],
+   [
+    560,
+    440
+   ],
+   [
+    556,
+    440
+   ],
+   [
+    556,
+    413
+   ],
+   [
+    549,
+    451
+   ],
+   [
+    548,
+    452
+   ],
+   [
+    543,
+    455
+   ],
+   [
+    543,
+    454
+   ],
+   [
+    542,
+    453
+   ],
+   [
+    539,
+    228,
+    232
+   ],
+   [
+    536,
+    461
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    532,
+    465
+   ],
+   [
+    532,
+    449
+   ],
+   [
+    531,
+    448
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    524,
+    476
+   ],
+   [
+    524,
+    475
+   ],
+   [
+    523,
+    447
+   ],
+   [
+    516,
+    483
+   ],
+   [
+    514,
+    236,
+    250
+   ],
+   [
+    513,
+    487
+   ],
+   [
+    511,
+    489
+   ],
+   [
+    506,
+    492
+   ],
+   [
+    504,
+    495
+   ],
+   [
+    503,
+    490
+   ],
+   [
+    502,
+    488
+   ],
+   [
+    502,
+    488
+   ],
+   [
+    499,
+    499
+   ],
+   [
+    487,
+    249,
+    264
+   ],
+   [
+    479,
+    446
+   ],
+   [
+    410,
+    292,
+    298
+   ],
+   [
+    405,
+    290,
+    305
+   ],
+   [
+    402,
+    294,
+    304
+   ],
+   [
+    330,
+    328,
+    329
+   ],
+   [
+    327,
+    324,
+    325
+   ],
+   [
+    322,
+    318,
+    321
+   ],
+   [
+    318,
+    314,
+    317
+   ],
+   [
+    314,
+    310,
+    310
+   ],
+   [
+    305,
+    289,
+    304
+   ],
+   [
+    285,
+    277,
+    281
+   ],
+   [
+    275,
+    273,
+    274
+   ],
+   [
+    272,
+    271,
+    272
+   ],
+   [
+    270,
+    263,
+    267
+   ],
+   [
+    262,
+    260
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 8.7,
+ "model_gpu_memory_gb": 8.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 37.0,
+ "p90_call_seconds": 386.4,
+ "prompt_tokens_per_s": 1572.6,
+ "gen_tokens_per_s": 41.4,
+ "mean_prompt_tokens": 4751,
+ "mean_gen_tokens": 6354,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 565483,
+ "cost_usd": 0,
+ "think_calls": 40,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 3.68,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 27.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 61.82,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 75.75,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 100.09,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 127.41,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 141.29,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 165.0,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 198.68,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

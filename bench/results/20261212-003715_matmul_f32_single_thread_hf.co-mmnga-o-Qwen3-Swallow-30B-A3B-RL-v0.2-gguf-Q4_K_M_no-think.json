@@ -1,0 +1,161 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-12T00:37:15",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 52.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.64985,
+ "best_score": 1.65523,
+ "improvement": 1.0032609025062884,
+ "llm_calls": 33,
+ "mean_llm_seconds": 94.1,
+ "attempts": 33,
+ "ok": 2,
+ "statuses": {
+  "llm_error": 6,
+  "compile_error": 16,
+  "edit_error": 7,
+  "invalid": 2,
+  "ok": 2
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 52.26,
+ "answers_to_best": 33,
+ "fix_retries": 12,
+ "best_idea": "Switch to the classic i\u2011k\u2011j ordering and keep the inner j loop vectorised with a 4\u2011wide NEON fma, so that each B row is streamed consecutively and the cache\u2011friendly C tile is updated in\u2011place. This o",
+ "progress": [
+  [
+   0.0,
+   1.64985,
+   0
+  ],
+  [
+   52.26,
+   1.65523,
+   33
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.64985,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 46.03,
+   "score": 1.64051,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "replace the na\u00efve O(n\u00b3) loops with the i\u2011k\u2011j order, block the inner j\u2011loop by 4 (NEON\u2011wide) and use a single\u2011row NEON\u2011fma micro\u2011kernel that updates a 4\u2011element C tile directly from the current A row and the B row. This keeps the code inside the OMEGA\u2011BLOCK, uses only scalar\u2011to\u2011vector broadcast and the fast `vfmaq_f32` intrinsic, and eliminates the inner\u2011k scalar multiply\u2011add, gaining ~0.10 s."
+  },
+  {
+   "minutes": 52.26,
+   "score": 1.65523,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "restart/rewrite/bold",
+   "status": "ok",
+   "idea": "Switch to the classic i\u2011k\u2011j ordering and keep the inner j loop vectorised with a 4\u2011wide NEON fma, so that each B row is streamed consecutively and the cache\u2011friendly C tile is updated in\u2011place. This ordering gives a better data\u2011locality pattern on Apple\u2011Silicon than the i\u2011j\u2011k layout used in the previous program."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,14 +21,43 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n-// n is any size from 1 to 2048.\n+// OMEGA\u2011BLOCK\u2011START\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+#if defined(__ARM_NEON__)\n+    constexpr int UNROLL = 4;                     // SIMD width\n+    const int lastJ = n & ~(UNROLL - 1);          // largest multiple of UNROLL \u2264 n\n+    const int remJ  = n - lastJ;                  // remainder columns\n+\n+    for (int i = 0; i < n; ++i) {\n+        // Process the whole row i\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[i * n + k];\n+            float32x4_t aVec = vdupq_n_f32(a);   // broadcast a\n+\n+            // Vectorised updates for the UNROLL\u2011wide j\u2011blocks\n+            for (int jj = 0; jj < lastJ; jj += UNROLL) {\n+                float32x4_t cvec = vld1q_f32(C + i * n + jj);\n+                float32x4_t bvec = vld1q_f32(B + k * n + jj);\n+                cvec = vfmaq_f32(cvec, aVec, bvec);   // C += a * B\n+                vst1q_f32(C + i * n + jj, cvec);\n+            }\n+\n+            // Tail part (n % UNROLL columns) \u2013 scalar fallback\n+            if (remJ > 0) {\n+                for (int jj = lastJ; jj < n; ++jj)\n+                    C[i * n + jj] += a * B[k * n + jj];\n+            }\n+        }\n+    }\n+#else\n+    // Fallback for non\u2011ARM targets (identical to the original implementation)\n     for (int i = 0; i < n; ++i)\n         for (int j = 0; j < n; ++j) {\n             float s = 0.0f;\n             for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n             C[i * n + j] = s;\n         }\n+#endif\n }\n+// OMEGA\u2011BLOCK\u2011END\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.9,
+ "model_gpu_memory_gb": 22.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 88.1,
+ "p90_call_seconds": 140.5,
+ "prompt_tokens_per_s": 14648.8,
+ "gen_tokens_per_s": 60.3,
+ "mean_prompt_tokens": 3732,
+ "mean_gen_tokens": 5486,
+ "stopped_calls": 6,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 148130,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 22.0,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.28,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 41.85,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 52.26,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

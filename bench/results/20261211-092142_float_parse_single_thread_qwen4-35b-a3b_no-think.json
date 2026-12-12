@@ -1,0 +1,194 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "qwen4:35b-a3b",
+ "variant": "no-think",
+ "model_size_gb": 37.0,
+ "model_params": "56.4B",
+ "started": "2026-12-11T09:21:42",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 42.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 164.026,
+ "best_score": 188.948,
+ "improvement": 1.1519393266921099,
+ "llm_calls": 58,
+ "mean_llm_seconds": 43.8,
+ "attempts": 58,
+ "ok": 12,
+ "statuses": {
+  "ok": 12,
+  "llm_error": 8,
+  "invalid": 16,
+  "duplicate": 2,
+  "compile_error": 4,
+  "edit_error": 16
+ },
+ "sweeps": 1,
+ "sweep_variants": 4,
+ "improvements": 4,
+ "minutes_to_best": 11.86,
+ "answers_to_best": 35,
+ "fix_retries": 14,
+ "best_idea": "Implement Clinger's fast path for numbers with \u226419 digits and |exp|\u226422, plus direct integer conversion for small integers, falling back to strtod only for complex cases - this matches the best known a",
+ "progress": [
+  [
+   0.0,
+   164.026,
+   0
+  ],
+  [
+   0.75,
+   177.378,
+   1
+  ],
+  [
+   5.62,
+   185.289,
+   18
+  ],
+  [
+   10.81,
+   188.786,
+   26
+  ],
+  [
+   11.86,
+   188.948,
+   35
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 164.026,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 11.86,
+   "score": 188.948,
+   "model": "qwen4:35b-a3b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement Clinger's fast path for numbers with \u226419 digits and |exp|\u226422, plus direct integer conversion for small integers, falling back to strtod only for complex cases - this matches the best known approach scoring 188.79."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,20 +24,88 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Parses the numbers in buf[0..len) into out[0..) and returns how many there are.\n-// Every number is followed by exactly one '\\n'; buf[len] is '\\0'. Grammar of a\n-// number: optional '-', one or more digits, optionally '.' and one or more digits,\n-// optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n-// spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n-// bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+#include <cstdint>\n+#include <cstdlib>\n+\n+static const double pow10_exact[23] = {\n+    1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9,\n+    1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19,\n+    1e20, 1e21, 1e22\n+};\n+\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n-        char* next;\n-        out[count++] = std::strtod(p, &next);\n-        p = next;\n+        const char* line_start = p;\n+        bool negative = false;\n+        if (*p == '-') { negative = true; p++; }\n+\n+        // Parse integer part digits\n+        uint64_t mantissa = 0;\n+        int digits = 0;\n+        while (p < end && (unsigned char)*p >= '0' && (unsigned char)*p <= '9') {\n+            if (digits < 19) {\n+                mantissa = mantissa * 10 + (uint64_t)(*p - '0');\n+                digits++;\n+            } else {\n+                digits++;\n+            }\n+            p++;\n+        }\n+\n+        int32_t exp10 = 0;\n+\n+        // Parse fractional part\n+        if (p < end && *p == '.') {\n+            p++;\n+            while (p < end && (unsigned char)*p >= '0' && (unsigned char)*p <= '9') {\n+                if (digits < 19) {\n+                    mantissa = mantissa * 10 + (uint64_t)(*p - '0');\n+                    digits++;\n+                } else {\n+                    digits++;\n+                }\n+                exp10--;\n+                p++;\n+            }\n+        }\n+\n+        // Parse scientific exponent\n+        int32_t sci_exp = 0;\n+        bool has_exp = false;\n+        if (p < end && (*p == 'e' || *p == 'E')) {\n+            has_exp = true;\n+            p++;\n+            bool exp_neg = false;\n+            if (p < end && *p == '-') { exp_neg = true; p++; }\n+            else if (p < end && *p == '+') { p++; }\n+            while (p < end && (unsigned char)*p >= '0' && (unsigned char)*p <= '9') {\n+                sci_exp = sci_exp * 10 + (*p - '0');\n+                p++;\n+            }\n+            if (exp_neg) sci_exp = -sci_exp;\n+        }\n+\n+        // Clinger fast path: digits fit in uint64, |total_exp| <= 22\n+        int32_t total_exp = exp10 + (has_exp ? sci_exp : 0);\n+        if (digits <= 19 && mantissa <= 9007199254740991ULL && total_exp >= -22 && total_exp <= 22) {\n+            double result = (double)mantissa;\n+            if (total_exp >= 0) {\n+                result *= pow10_exact[total_exp];\n+            } else {\n+                result /= pow10_exact[-total_exp];\n+            }\n+            out[count++] = negative ? -result : result;\n+        } else {\n+            // Fallback to strtod\n+            char* next;\n+            out[count++] = std::strtod(line_start, &next);\n+            p = next;\n+        }\n+\n+        // Skip newline\n         while (p < end && *p == '\\n') ++p;\n     }\n     return count;\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 22.4,
+ "model_gpu_memory_gb": 22.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 12.7,
+ "p90_call_seconds": 128.2,
+ "prompt_tokens_per_s": 9779.3,
+ "gen_tokens_per_s": 200.8,
+ "mean_prompt_tokens": 8632,
+ "mean_gen_tokens": 8685,
+ "stopped_calls": 8,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 434238,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 5.42,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.62,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 13.06,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.1,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 29.76,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}
