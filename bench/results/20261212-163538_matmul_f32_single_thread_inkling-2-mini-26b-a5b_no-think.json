@@ -1,0 +1,157 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-12T16:35:39",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.69413,
+ "best_score": 1.7404,
+ "improvement": 1.027311953628116,
+ "llm_calls": 32,
+ "mean_llm_seconds": 608.6,
+ "attempts": 32,
+ "ok": 22,
+ "statuses": {
+  "compile_error": 6,
+  "ok": 22,
+  "duplicate": 1,
+  "edit_error": 1,
+  "llm_error": 2
+ },
+ "sweeps": 17,
+ "sweep_variants": 176,
+ "improvements": 2,
+ "minutes_to_best": 61.35,
+ "answers_to_best": 9,
+ "fix_retries": 3,
+ "best_idea": "Sweep the register-tile dimensions (MR x NR) around the current 4x16 kernel to find the best NEON register-blocking shape for this machine.",
+ "progress": [
+  [
+   0.0,
+   1.69413,
+   0
+  ],
+  [
+   20.34,
+   1.69709,
+   2
+  ],
+  [
+   61.35,
+   1.7404,
+   9
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.69413,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 20.34,
+   "score": 1.69709,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive triple loop with a register-blocked (4 rows x 16 cols) NEON micro-kernel over i/j tiles, with a scalar fallback for edge tiles, keeping i-k-j style accumulation so C tiles stay in registers."
+  },
+  {
+   "minutes": 61.35,
+   "score": 1.7404,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Sweep the register-tile dimensions (MR x NR) around the current 4x16 kernel to find the best NEON register-blocking shape for this machine."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,61 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+#if defined(__ARM_NEON)\n+    constexpr int MR = 4;\n+    constexpr int NR = 16;\n+    for (int i0 = 0; i0 < n; i0 += MR) {\n+        int mr = std::min(MR, n - i0);\n+        for (int j0 = 0; j0 < n; j0 += NR) {\n+            int nr = std::min(NR, n - j0);\n+            if (mr == MR && nr == NR) {\n+                float32x4_t acc[MR][NR / 4];\n+                for (int r = 0; r < MR; ++r)\n+                    for (int c = 0; c < NR / 4; ++c) acc[r][c] = vdupq_n_f32(0.0f);\n+                const float* A0 = A + (size_t)i0 * n;\n+                for (int k = 0; k < n; ++k) {\n+                    const float* Bp = B + (size_t)k * n + j0;\n+                    float32x4_t b0 = vld1q_f32(Bp);\n+                    float32x4_t b1 = vld1q_f32(Bp + 4);\n+                    float32x4_t b2 = vld1q_f32(Bp + 8);\n+                    float32x4_t b3 = vld1q_f32(Bp + 12);\n+                    for (int r = 0; r < MR; ++r) {\n+                        float a = A0[(size_t)r * n + k];\n+                        float32x4_t av = vdupq_n_f32(a);\n+                        acc[r][0] = vfmaq_f32(acc[r][0], av, b0);\n+                        acc[r][1] = vfmaq_f32(acc[r][1], av, b1);\n+                        acc[r][2] = vfmaq_f32(acc[r][2], av, b2);\n+                        acc[r][3] = vfmaq_f32(acc[r][3], av, b3);\n+                    }\n+                }\n+                for (int r = 0; r < MR; ++r) {\n+                    float* Cp = C + (size_t)(i0 + r) * n + j0;\n+                    vst1q_f32(Cp, acc[r][0]);\n+                    vst1q_f32(Cp + 4, acc[r][1]);\n+                    vst1q_f32(Cp + 8, acc[r][2]);\n+                    vst1q_f32(Cp + 12, acc[r][3]);\n+                }\n+            } else {\n+                for (int r = 0; r < mr; ++r) {\n+                    int i = i0 + r;\n+                    const float* Ap = A + (size_t)i * n;\n+                    for (int c = 0; c < nr; ++c) {\n+                        int j = j0 + c;\n+                        float s = 0.0f;\n+                        for (int k = 0; k < n; ++k) s += Ap[k] * B[(size_t)k * n + j];\n+                        C[(size_t)i * n + j] = s;\n+                    }\n+                }\n+            }\n+        }\n+    }\n+#else\n     for (int i = 0; i < n; ++i)\n         for (int j = 0; j < n; ++j) {\n             float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+            for (int k = 0; k < n; ++k) s += A[(size_t)i * n + k] * B[(size_t)k * n + j];\n+            C[(size_t)i * n + j] = s;\n         }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 5.1,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 417.2,
+ "p90_call_seconds": 1032.3,
+ "prompt_tokens_per_s": 207.0,
+ "gen_tokens_per_s": 10.9,
+ "mean_prompt_tokens": 6167,
+ "mean_gen_tokens": 5848,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 181275,
+ "cost_usd": 0,
+ "think_calls": 6,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 180.29,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 315.48,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

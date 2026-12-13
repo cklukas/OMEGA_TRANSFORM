@@ -13,6 +13,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | Developer | Local models (Ollama) | Cloud models (OpenRouter) |
 |---|---|---|
 | Alibaba (Qwen) | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K, qwen2.5-coder:7b, qwen3-coder-next:latest, qwen3-coder:30b, qwen3.5:122b, qwen3.5:latest, qwen3.6:27b-coding-mtp-q4_K_M, qwen3.8:27b-mtp-q4_K_M, qwen3:30b-a3b-instruct-2507-q4_K_M, qwen4:35b-a3b | – |
+| Conway | underdog-saluki-27b:iq2-mix | – |
 | Google | gemma4:12b-it-qat, gemma4:26b-a4b-it-qat, gemma4:31b, gemma4:e2b, gemma4:e4b-it-qat | – |
 | IBM | granite4.2:30b | – |
 | LG | ingu627/exaone4.0:32b | – |
@@ -33,6 +34,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 **About the developers** (as of October 2026; many of these companies and their open models are only a few years old):
 
 - **Alibaba (Qwen)** (founded 1999, Hangzhou, China): China's largest e-commerce and cloud group. Its Qwen team has released open-weight models since 2023, in many sizes and mostly under Apache 2.0; Qwen is among the most widely used open model families.
+- **Conway** (founded 2026, USA): AI lab (Conway Research) behind Underdog, an assistant that runs on the user's own devices; its open-weight Saluki 27B (October 2026, Apache 2.0) is a 2-bit build of Alibaba's Qwen3.8-27B that is tuned to keep tool calling intact.
 - **Google** (founded 1998, Mountain View, USA): Publishes the Gemma family as open-weight models since 2024, built from the research behind its larger proprietary models, from phone-sized to mid-sized models.
 - **IBM** (founded 1911, Armonk, USA): Publishes the Granite family for enterprise use (coding, RAG, tool use) as open-weight models under Apache 2.0.
 - **LG** (founded 2020, Seoul, South Korea): LG AI Research, the AI lab of the LG group, develops the EXAONE models.
@@ -56,7 +58,7 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| Google | 4 | gemma4:31b | 2026-03-11 | **83%** | 59% | 86% |
+| Google | 5 | gemma4:31b | 2026-03-11 | **83%** | 61% | 87% |
 | Alibaba (Qwen) | 7 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2026-12-03 | **77%** | 55% | 88% |
 | OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 64% | 78% |
 | Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **67%** | 67% | 67% |
@@ -83,6 +85,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Alibaba (Qwen) | 15B and up | 2026-12-03 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 56.4B | 77% |
 | Google | under 15B | 2026-03-02 | gemma4:e2b | 5.1B | 31% |
 | Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat | 7.5B | 56% |
+| Google | under 15B | 2026-05-23 | gemma4:12b-it-qat | 11.9B | 72% |
 | Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 65% |
 | Google | 15B and up | 2026-03-11 | gemma4:31b | 30.7B | 83% |
 | IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 50% |
@@ -103,5 +106,5 @@ xychart-beta
     title "Alibaba (Qwen), 15B and up: share by release date"
     x-axis ["qwen3:30b-a3b-instruct-2507 (2025-07)", "qwen3-coder:30b (2025-07)", "qwen3-coder-next (2026-01)", "qwen3.5:122b (2026-02)", "Qwen4-35B-A3B (2026-12)"]
     y-axis "% of the best gain" 0 --> 100
-    line [52.65, 40.41, 62.43, 74.26, 77.37]
+    line [52.65, 40.39, 62.4, 74.23, 77.35]
 ```

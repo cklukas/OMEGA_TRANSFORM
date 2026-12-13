@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-23 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+24 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -18,6 +18,7 @@
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **737.6597** | ×23.79 | 129 | 26% | 129 | 91k | no progress |
 | devstral-2:123b | 74.9 GB | **707.3235** | ×22.82 | 99 | 71% | 75 | 119k | no progress |
 | qwen3-coder:30b | 18.6 GB | **704.8191** | ×22.69 | 85 | 53% | 59 | 94k | no progress |
+| gemma4:12b-it-qat | 7.2 GB | **448.3093** | ×18.94 | 106 | 76% | 97 | 237k | answer budget |
 | gemma4:e4b-it-qat | 6.1 GB | **418.9356** | ×17.57 | 106 | 52% | 71 | 119k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **382.5064** | ×12.37 | 30 | 53% | 1 | 46k | no progress |
 | qwen3.5:latest | 6.6 GB | **369.4945** | ×16.14 | 160 | 21% | 152 | 326k | answer budget |
@@ -44,12 +45,12 @@ config:
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: best score"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:e4b-it-qat", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:12b-it-qat", "gemma4:e4b-it-qat", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "granite4.2:30b"]
     y-axis "score" 0 --> 1070
-    bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 418.9, 382.5, 369.5, 360.2, 297.3, 261.1, 223.5, 212.9, 192.6]
+    bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 448.3, 418.9, 382.5, 369.5, 360.2, 297.3, 261.1, 223.5, 212.9]
 ```
 
-The best 15 of 23 models; all are in the table above.
+The best 15 of 24 models; all are in the table above.
 
 ```mermaid
 ---
@@ -59,12 +60,12 @@ config:
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:e4b-it-qat", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "granite4.2:30b", "gemma4:26b-a4b-it-qat"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:12b-it-qat", "gemma4:e4b-it-qat", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "flint-1.1:40b-a2b", "qwen2.5-coder:7b", "granite4.2:30b"]
     y-axis "% of answers" 0 --> 88
-    bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 51.89, 53.33, 21.25, 30.61, 27.4, 40, 25.45, 68.22, 57.55]
+    bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 76.42, 51.89, 53.33, 21.25, 30.61, 27.4, 40, 25.45, 68.22]
 ```
 
-The best 15 of 23 models; all are in the table above.
+The best 15 of 24 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -78,6 +79,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 523.0690 | 733.2373 | 733.2373 | 736.7584 |
 | devstral-2:123b | 485.8724 | 642.7727 | 707.3235 | 707.3235 |
 | qwen3-coder:30b | 499.5162 | 698.6966 | 704.8191 | 704.8191 |
+| gemma4:12b-it-qat | 412.2356 | 443.2228 | 447.5469 | 448.3093 |
 | gemma4:e4b-it-qat | 198.6019 | 283.5432 | 418.9356 | 418.9356 |
 | qwen3-coder-next:latest | 382.5064 | 382.5064 | 382.5064 | 382.5064 |
 | qwen3.5:latest | 165.4206 | 184.7745 | 186.4281 | 251.3949 |
@@ -106,6 +108,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 30 | 14 | 21 | 23 | 8 | 33 | 0 | 0 |
 | devstral-2:123b | 9 | 8 | 2 | 8 | 2 | 70 | 0 | 0 |
 | qwen3-coder:30b | 2 | 16 | 0 | 22 | 0 | 45 | 0 | 0 |
+| gemma4:12b-it-qat | 3 | 8 | 6 | 5 | 3 | 81 | 0 | 0 |
 | gemma4:e4b-it-qat | 21 | 9 | 9 | 10 | 2 | 55 | 0 | 0 |
 | qwen3-coder-next:latest | 3 | 2 | 0 | 6 | 1 | 16 | 0 | 2 |
 | qwen3.5:latest | 64 | 1 | 17 | 32 | 12 | 34 | 0 | 0 |
@@ -132,6 +135,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: Replace the scalar fallback loop in the NEON counting pass with a correct, optimized NEON-optimized 4-element vectorized loop using `vshrn_n_u32` and `vaddq_u16`, eliminating …
 - **devstral-2:123b**: tuned small_threshold=126, medium_threshold=552 on top of: Implement a 3-pass adaptive radix sort (11-11-10 bits) with NEON-optimized counting and pass skipping for low-entropy …
 - **qwen3-coder:30b**: Replace the simple loop-based histogram counting with a NEON-optimized version that processes 4 elements at once, which should improve performance on Apple Silicon by leveraging …
+- **gemma4:12b-it-qat**: Increase the small-n threshold to 96 to match the best-known configuration and slightly optimize the constant check.
 - **gemma4:e4b-it-qat**: Implement LSD Radix Sort using 11-bit chunks instead of 8-bit chunks to reduce the number of passes from 4 to 3, which should improve constant factors and potentially offset the …
 - **qwen3-coder-next:latest**: Replace merge sort with a cache-efficient, branchless radix sort using 8-bit LSD passes with early-exit when histograms show all keys share the same digit, plus a …
 - **qwen3.5:latest**: Replace the scalar histogram accumulation loop with a manually unrolled NEON-lite version processing 4 elements at a time using bitwise masking to reduce loop overhead while …

@@ -254,6 +254,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | gemma4:31b | 20.4 GB | 38.5942 | ×12.06 | 50 | 18 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 38.5905 | ×12.05 | 31 | 8 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 38.5839 | ×12.05 | 67 | 11 |
+| gemma4:12b-it-qat | 7.2 GB | 38.5780 | ×12.05 | 66 | 11 |
 | gpt-oss:120b | 65.4 GB | 38.5728 | ×12.05 | 90 | 20 |
 | devstral-2:123b | 74.9 GB | 38.5011 | ×12.03 | 65 | 11 |
 | qwen3-coder-next:latest | 51.7 GB | 38.3701 | ×11.99 | 99 | 14 |

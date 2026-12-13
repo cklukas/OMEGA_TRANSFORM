@@ -1,0 +1,540 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-13T08:27:07",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 142.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 38.57804642505524,
+ "improvement": 12.050529374137874,
+ "llm_calls": 72,
+ "mean_llm_seconds": 116.8,
+ "attempts": 72,
+ "ok": 63,
+ "statuses": {
+  "invalid": 9,
+  "ok": 63
+ },
+ "sweeps": 19,
+ "sweep_variants": 163,
+ "improvements": 11,
+ "minutes_to_best": 102.49,
+ "answers_to_best": 66,
+ "fix_retries": 9,
+ "best_idea": "Implement a Jacobi-style multi-pair push-apart mechanism that accumulates movements for all points before updating them, which improves stability and avoids the \"ping-ponging\" effect of immediate upda",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   2.59,
+   4.353284394505208,
+   5
+  ],
+  [
+   8.78,
+   5.483767290111931,
+   15
+  ],
+  [
+   10.81,
+   21.403349639406645,
+   18
+  ],
+  [
+   18.26,
+   36.96877360873014,
+   27
+  ],
+  [
+   21.82,
+   37.128325893522984,
+   31
+  ],
+  [
+   28.34,
+   37.587471307269894,
+   38
+  ],
+  [
+   33.21,
+   38.548428816117244,
+   43
+  ],
+  [
+   38.53,
+   38.566977236082494,
+   48
+  ],
+  [
+   42.82,
+   38.56697725104758,
+   52
+  ],
+  [
+   59.08,
+   38.572468512001386,
+   60
+  ],
+  [
+   102.49,
+   38.57804642505524,
+   66
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.02,
+   "score": 0.00024258501632363138,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the random initialization with a Fibonacci spiral and apply a repulsion-based gradient descent to maximize the minimum distance."
+  },
+  {
+   "minutes": 10.39,
+   "score": 0.0,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of iterations and use a decaying learning rate to allow the points to settle into a more stable, lower-energy configuration."
+  },
+  {
+   "minutes": 21.82,
+   "score": 37.128325893522984,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the gradient descent with a targeted \"push-apart\" max-min polish because it is more stable and directly optimizes the bottleneck of the Tammes problem."
+  },
+  {
+   "minutes": 35.27,
+   "score": 37.70540934702838,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a multi-pair push-apart mechanism with a small stochastic perturbation to break symmetries and avoid local minima."
+  },
+  {
+   "minutes": 39.74,
+   "score": 37.992257238644896,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of iterations and refine the push-apart mechanism by removing the stochasticity (which can introduce noise and prevent convergence) and using a more aggressive step size decay."
+  },
+  {
+   "minutes": 59.08,
+   "score": 38.572468512001386,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of iterations and slightly adjust the initial strength and tolerance for the multi-pair push-apart mechanism to achieve a more refined configuration."
+  },
+  {
+   "minutes": 102.49,
+   "score": 38.57804642505524,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a Jacobi-style multi-pair push-apart mechanism that accumulates movements for all points before updating them, which improves stability and avoids the \"ping-ponging\" effect of immediate updates, while using a tangent-plane projection and a larger iteration count."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -14,13 +14,73 @@\n     start draws uniformly random points with a fixed seed, so some pairs end up\n     close together.\n     \"\"\"\n-    rng = random.Random(1)\n+    # Fibonacci spiral for uniform initialization\n     points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n+    phi_gold = (1 + 5**0.5) / 2\n+    for i in range(n):\n+        y = 1 - (i / (n - 1)) * 2\n+        radius = math.sqrt(1 - y**2)\n+        theta = i * math.pi * (1 + 5**0.5)\n+        points.append((radius * math.cos(theta), radius * math.sin(theta), y))\n+    \n+    # Multi-pair push-apart with Jacobi-style update\n+    ITERATIONS = 5000\n+    for step in range(ITERATIONS):\n+        min_dist_sq = float('inf')\n+        pairs = []\n+        \n+        # Identify all pairs within a small tolerance of the minimum distance\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                dx = points[i][0] - points[j][0]\n+                dy = points[i][1] - points[j][1]\n+                dz = points[i][2] - points[j][2]\n+                d2 = dx*dx + dy*dy + dz*dz\n+                if d2 < min_dist_sq:\n+                    min_dist_sq = d2\n+                    pairs = [(i, j)]\n+                elif d2 < min_dist_sq * 1.001:\n+                    pairs.append((i, j))\n+        \n+        if not pairs: break\n+        \n+        # Accumulate moves for all points in this iteration\n+        moves = [[0.0, 0.0, 0.0] for _ in range(n)]\n+        step_size = 0.1 * (1.0 - step / ITERATIONS)\n+        \n+        for i, j in pairs:\n+            pi = points[i]\n+            pj = points[j]\n+            dot_pj = pi[0]*pj[0] + pi[1]*pj[1] + pi[2]*pj[2]\n+            \n+            # Tangent component of the vector from pj to pi: v_tan = dot_pj * pi - pj\n+            tx = dot_pj * pi[0] - pj[0]\n+            ty = dot_pj * pi[1] - pj[1]\n+            tz = dot_pj * pi[2] - pj[2]\n+            \n+            dist_t = math.sqrt(tx*tx + ty*ty + tz*tz)\n+            if dist_t < 1e-9: continue\n+            \n+            mx = (tx / dist_t) * step_size\n+            my = (ty / dist_t) * step_size\n+            mz = (tz / dist_t) * step_size\n+            \n+            # Accumulate pushes\n+            moves[i][0] += mx\n+            moves[i][1] += my\n+            moves[i][2] += mz\n+            moves[j][0] -= mx\n+            moves[j][1] -= my\n+            moves[j][2] -= mz\n+            \n+        # Apply all moves and re-normalize\n+        for i in range(n):\n+            new_pi = (points[i][0] + moves[i][0], \n+                       points[i][1] + moves[i][1], \n+                       points[i][2] + moves[i][2])\n+            mag = math.sqrt(new_pi[0]**2 + new_pi[1]**2 + new_pi[2]**2)\n+            if mag > 1e-9:\n+                points[i] = (new_pi[0]/mag, new_pi[1]/mag, new_pi[2]/mag)\n     return points\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.4856114665433005,
+    0.0987594084338596,
+    0.8685781961386431
+   ],
+   [
+    -0.10250969305241923,
+    -0.1816322642315926,
+    0.9780089383131444
+   ],
+   [
+    -0.0605789714229627,
+    0.4707154353234969,
+    0.8802029124977642
+   ],
+   [
+    0.2914437682533173,
+    -0.6400660832138367,
+    0.7108979807719281
+   ],
+   [
+    -0.6287879980077572,
+    0.15484710237401064,
+    0.7620026433338466
+   ],
+   [
+    0.8571484088428566,
+    0.3461696280583199,
+    0.38139637364312157
+   ],
+   [
+    -0.18456247154533206,
+    -0.9230407324482576,
+    0.33753888715000335
+   ],
+   [
+    -0.27100193804633743,
+    0.8790266257730884,
+    0.392262846516348
+   ],
+   [
+    0.8191498879630905,
+    -0.31718583462800976,
+    0.4778981139964765
+   ],
+   [
+    -0.5811042831149367,
+    -0.49423184162896105,
+    0.6465699489347777
+   ],
+   [
+    0.3750485699053845,
+    0.7839612778973051,
+    0.4947153575234455
+   ],
+   [
+    0.4378381942262894,
+    -0.8913714660322578,
+    0.11728011434239717
+   ],
+   [
+    -0.8121925662586064,
+    0.527968452136752,
+    0.24817846172176442
+   ],
+   [
+    0.9519270100852634,
+    0.17654977049776388,
+    -0.25033007411679054
+   ],
+   [
+    -0.7225754317414875,
+    -0.6905767925865743,
+    0.031439449493313704
+   ],
+   [
+    0.04192925963082973,
+    0.9824806008225109,
+    -0.18158691085606501
+   ],
+   [
+    0.8659433845585158,
+    -0.47290076040497125,
+    -0.16280947622218592
+   ],
+   [
+    -0.9591706740922895,
+    -0.11639362205774607,
+    0.25776761376406737
+   ],
+   [
+    0.6551478892722089,
+    0.7484723776116683,
+    -0.10281217405786991
+   ],
+   [
+    -0.21472310849110415,
+    -0.9217961153114446,
+    -0.3227784200913183
+   ],
+   [
+    -0.5655671070486448,
+    0.7603811936609369,
+    -0.319302815132275
+   ],
+   [
+    0.6651951372248474,
+    -0.18540350773180972,
+    -0.7232848461935016
+   ],
+   [
+    -0.7316535528607113,
+    -0.3909446676751545,
+    -0.5584311465191223
+   ],
+   [
+    -0.07743982893172399,
+    0.6544257804071852,
+    -0.752150231558478
+   ],
+   [
+    0.39096813292213267,
+    -0.7541538073272399,
+    -0.5276324041728391
+   ],
+   [
+    -0.9253679761102372,
+    0.20562543631436472,
+    -0.3184529615660227
+   ],
+   [
+    0.55297298977368,
+    0.46521500135368826,
+    -0.6912278026065252
+   ],
+   [
+    -0.14654440997494889,
+    -0.5188056966751576,
+    -0.8422383184126085
+   ],
+   [
+    -0.5184939796125809,
+    0.1693468474791434,
+    -0.8381441632287278
+   ],
+   [
+    0.11680699600044521,
+    0.06900258868892248,
+    -0.9907546459338858
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 1.8,
+ "model_gpu_memory_gb": 1.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 56.5,
+ "p90_call_seconds": 364.2,
+ "prompt_tokens_per_s": 211.1,
+ "gen_tokens_per_s": 29.2,
+ "mean_prompt_tokens": 4650,
+ "mean_gen_tokens": 2768,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 199317,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 47.96,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 70.69,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 110.8,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

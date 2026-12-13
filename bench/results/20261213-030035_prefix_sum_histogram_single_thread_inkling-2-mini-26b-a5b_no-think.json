@@ -1,0 +1,173 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-13T03:00:36",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 364.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 5.34602,
+ "best_score": 6.18368,
+ "improvement": 1.156688527166004,
+ "llm_calls": 39,
+ "mean_llm_seconds": 491.5,
+ "attempts": 39,
+ "ok": 20,
+ "statuses": {
+  "compile_error": 3,
+  "ok": 20,
+  "llm_error": 6,
+  "duplicate": 5,
+  "edit_error": 5
+ },
+ "sweeps": 16,
+ "sweep_variants": 135,
+ "improvements": 4,
+ "minutes_to_best": 136.71,
+ "answers_to_best": 19,
+ "fix_retries": 3,
+ "best_idea": "Replace the scalar loop with the proven 8-wide NEON pairwise-scan block fused with position-indexed uint32 sub-histograms, sweeping the sub-histogram count and prefetch distance.",
+ "progress": [
+  [
+   0.0,
+   5.34602,
+   0
+  ],
+  [
+   22.0,
+   5.75208,
+   2
+  ],
+  [
+   64.89,
+   5.97058,
+   8
+  ],
+  [
+   119.58,
+   5.97524,
+   15
+  ],
+  [
+   136.71,
+   6.18368,
+   19
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 5.34602,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 136.71,
+   "score": 6.18368,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the scalar loop with the proven 8-wide NEON pairwise-scan block fused with position-indexed uint32 sub-histograms, sweeping the sub-histogram count and prefetch distance."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,11 +23,57 @@\n #endif\n \n // OMEGA-BLOCK-START\n+#if defined(__ARM_NEON)\n+constexpr int SH_KSUB = 16;\n+constexpr size_t PREFETCH = 128;\n+#endif\n // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+#if defined(__ARM_NEON)\n+    constexpr int SK = SH_KSUB;\n+    uint32_t sub[SK][256] = {};\n+    int64_t run = 0;\n+    size_t i = 0;\n+    for (; i + 8 <= n; i += 8) {\n+        __builtin_prefetch(in + i + PREFETCH);\n+        __builtin_prefetch(out + i + PREFETCH);\n+        int64x2_t v0 = vld1q_s64(in + i);\n+        int64x2_t v1 = vld1q_s64(in + i + 2);\n+        int64x2_t v2 = vld1q_s64(in + i + 4);\n+        int64x2_t v3 = vld1q_s64(in + i + 6);\n+        int64_t t0 = vaddvq_s64(v0);\n+        int64_t t1 = vaddvq_s64(v1);\n+        int64_t t2 = vaddvq_s64(v2);\n+        int64_t block_total = t0 + t1 + t2 + vaddvq_s64(v3);\n+        int64x2_t p0 = vsetq_lane_s64(vgetq_lane_s64(v0, 0), vaddq_s64(v0, vdupq_lane_s64(v0, 0)), 0);\n+        int64x2_t p1 = vsetq_lane_s64(vgetq_lane_s64(v1, 0), vaddq_s64(v1, vdupq_lane_s64(v1, 0)), 0);\n+        int64x2_t p2 = vsetq_lane_s64(vgetq_lane_s64(v2, 0), vaddq_s64(v2, vdupq_lane_s64(v2, 0)), 0);\n+        int64x2_t p3 = vsetq_lane_s64(vgetq_lane_s64(v3, 0), vaddq_s64(v3, vdupq_lane_s64(v3, 0)), 0);\n+        p0 = vaddq_s64(p0, vdupq_n_s64(run));\n+        p1 = vaddq_s64(p1, vdupq_n_s64(run + t0));\n+        p2 = vaddq_s64(p2, vdupq_n_s64(run + t0 + t1));\n+        p3 = vaddq_s64(p3, vdupq_n_s64(run + t0 + t1 + t2));\n+        vst1q_s64(out + i, p0);\n+        vst1q_s64(out + i + 2, p1);\n+        vst1q_s64(out + i + 4, p2);\n+        vst1q_s64(out + i + 6, p3);\n+        run += block_total;\n+        for (int k = 0; k < 8; ++k) sub[(i + k) & (SK - 1)][in[i + k] & 255]++;\n+    }\n+    for (; i < n; ++i) {\n+        run += in[i];\n+        out[i] = run;\n+        sub[i & (SK - 1)][in[i] & 255]++;\n+    }\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t s = 0;\n+        for (int k = 0; k < SK; ++k) s += sub[k][b];\n+        hist[b] = s;\n+    }\n+#else\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n     int64_t sum = 0;\n     for (size_t i = 0; i < n; ++i) {\n@@ -35,5 +81,6 @@\n         out[i] = sum;\n         hist[in[i] & 255]++;\n     }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 5.1,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 391.1,
+ "p90_call_seconds": 953.4,
+ "prompt_tokens_per_s": 206.0,
+ "gen_tokens_per_s": 11.4,
+ "mean_prompt_tokens": 8197,
+ "mean_gen_tokens": 4906,
+ "stopped_calls": 5,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 166810,
+ "cost_usd": 0,
+ "think_calls": 6,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 217.44,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 301.18,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

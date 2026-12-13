@@ -4,7 +4,7 @@
 
 # tammes_30
 
-22 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+23 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -16,6 +16,7 @@
 | gemma4:31b | 20.4 GB | **38.5942** | ×12.06 | 55 | 84% | 50 | 104k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **38.5905** | ×12.05 | 52 | 67% | 31 | 235k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **38.5839** | ×12.05 | 69 | 68% | 67 | 497k | no progress |
+| gemma4:12b-it-qat | 7.2 GB | **38.5780** | ×12.05 | 72 | 88% | 66 | 199k | no progress |
 | gpt-oss:120b | 65.4 GB | **38.5728** | ×12.05 | 105 | 83% | 90 | 88k | answer budget |
 | devstral-2:123b | 74.9 GB | **38.5011** | ×12.03 | 66 | 85% | 65 | 72k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **38.3701** | ×11.99 | 99 | 77% | 99 | 145k | no progress |
@@ -43,12 +44,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: best score"
-    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat"]
+    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout", "flint-1.1:40b-a2b"]
     y-axis "score" 0 --> 42.46
-    bar [38.6, 38.59, 38.59, 38.58, 38.57, 38.5, 38.37, 38.27, 38.24, 38.1, 38.04, 37.75, 37.42, 37.1, 36.94]
+    bar [38.6, 38.59, 38.59, 38.58, 38.58, 38.57, 38.5, 38.37, 38.27, 38.24, 38.1, 38.04, 37.75, 37.42, 37.1]
 ```
 
-The best 15 of 22 models; all are in the table above.
+The best 15 of 23 models; all are in the table above.
 
 ```mermaid
 ---
@@ -58,12 +59,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: valid answers (%)"
-    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat"]
+    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout", "flint-1.1:40b-a2b"]
     y-axis "% of answers" 0 --> 96.95
-    bar [59.26, 83.64, 67.31, 68.12, 82.86, 84.85, 76.77, 88.14, 63.03, 54.13, 87.25, 78.69, 23.88, 56.52, 62.5]
+    bar [59.26, 83.64, 67.31, 68.12, 87.5, 82.86, 84.85, 76.77, 88.14, 63.03, 54.13, 87.25, 78.69, 23.88, 56.52]
 ```
 
-The best 15 of 22 models; all are in the table above.
+The best 15 of 23 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -75,6 +76,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 38.4558 | 38.5942 | 38.5942 | 38.5942 |
 | gemma4:26b-a4b-it-qat | 38.5797 | 38.5905 | 38.5905 | 38.5905 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 38.4960 | 38.5728 | 38.5839 | 38.5839 |
+| gemma4:12b-it-qat | 21.4033 | 38.5670 | 38.5780 | 38.5780 |
 | gpt-oss:120b | 38.0217 | 38.1821 | 38.4079 | 38.5728 |
 | devstral-2:123b | 37.6442 | 38.4546 | 38.5011 | 38.5011 |
 | qwen3-coder-next:latest | 38.0541 | 38.0954 | 38.3141 | 38.3701 |
@@ -102,6 +104,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 2 | 1 | 4 | 2 | 46 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 12 | 5 | 0 | 35 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 9 | 12 | 0 | 47 | 0 |
+| gemma4:12b-it-qat | 0 | 0 | 9 | 0 | 63 | 0 |
 | gpt-oss:120b | 9 | 2 | 5 | 2 | 87 | 0 |
 | devstral-2:123b | 4 | 3 | 2 | 1 | 56 | 0 |
 | qwen3-coder-next:latest | 8 | 3 | 11 | 1 | 76 | 0 |
@@ -127,6 +130,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:31b**: edit: def normalize(p): / mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)
 - **gemma4:26b-a4b-it-qat**: tuned NUM_RESTARTS=5, ITER_Local=800, JITTER_MAG_START=0.02 on top of: Increase the number of restarts and implement a "shaking" jitter that is more aggressive in early restarts …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned DEEP_STEP=0.09, DEEP_K=12, DEEP_MARGIN=0.15, DEEP_TIME=6 on top of: Add a final exact min-angle coordinate-ascent polish (single-point best-response on the true objective …
+- **gemma4:12b-it-qat**: Implement a Jacobi-style multi-pair push-apart mechanism that accumulates movements for all points before updating them, which improves stability and avoids the "ping-ponging" …
 - **gpt-oss:120b**: tuned ANNEAL_STEPS=20000, ANNEAL_STEP=0.02, INIT_TEMP=5e-05, COOLING_RATE=0.9999 on top of: add a deterministic simulated‑annealing phase that randomly perturbs points on the …
 - **devstral-2:123b**: tuned initial_learning_rate=0.01, final_learning_rate=0.003, start_exponent=5.5, end_exponent=2 on top of: Implement a multi-stage cooling schedule for the repulsion optimization …
 - **qwen3-coder-next:latest**: Replace the fixed-step-size max-min polish with an adaptive step-size scheme that starts with a larger move (0.005) and decays linearly to 0.001 over 529 iterations, as …

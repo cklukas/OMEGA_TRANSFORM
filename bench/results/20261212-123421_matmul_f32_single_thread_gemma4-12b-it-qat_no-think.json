@@ -1,0 +1,235 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-12T12:34:21",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.74585,
+ "best_score": 28.2392,
+ "improvement": 16.175043675000715,
+ "llm_calls": 96,
+ "mean_llm_seconds": 217.6,
+ "attempts": 96,
+ "ok": 49,
+ "statuses": {
+  "compile_error": 12,
+  "ok": 49,
+  "invalid": 16,
+  "edit_error": 10,
+  "llm_error": 7,
+  "duplicate": 2
+ },
+ "sweeps": 3,
+ "sweep_variants": 48,
+ "improvements": 8,
+ "minutes_to_best": 299.06,
+ "answers_to_best": 79,
+ "fix_retries": 19,
+ "best_idea": "Implement an i-j-k loop order with a 32-wide register-blocked micro-kernel to maximize register reuse for matrix C while maintaining efficient streaming of matrix B, and use a robust SIMD/scalar fallb",
+ "progress": [
+  [
+   0.0,
+   1.74585,
+   0
+  ],
+  [
+   2.36,
+   21.5681,
+   4
+  ],
+  [
+   2.36,
+   22.6872,
+   4
+  ],
+  [
+   5.54,
+   22.874,
+   10
+  ],
+  [
+   8.18,
+   23.4458,
+   13
+  ],
+  [
+   14.31,
+   23.4616,
+   19
+  ],
+  [
+   41.92,
+   26.1019,
+   31
+  ],
+  [
+   160.82,
+   27.5882,
+   54
+  ],
+  [
+   299.06,
+   28.2392,
+   79
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.74585,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 178.55,
+   "score": 26.0516,
+   "model": "gemma4:12b-it-qat",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Implement an i-k-j loop order with NEON SIMD vectorization and a 16-wide inner loop unroll to maximize throughput and register reuse."
+  },
+  {
+   "minutes": 184.48,
+   "score": null,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "compile_error",
+   "idea": "Use register-blocking by keeping multiple elements of the `c_row` in registers across the `k` loop to reduce memory traffic."
+  },
+  {
+   "minutes": 191.75,
+   "score": 25.9167,
+   "model": "gemma4:12b-it-qat",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the compilation error by closing the `#if defined(__ARM_NEON)` block and optimizing the i-k-j loop by keeping `c_row` values in registers to reduce memory traffic."
+  },
+  {
+   "minutes": 299.06,
+   "score": 28.2392,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement an i-j-k loop order with a 32-wide register-blocked micro-kernel to maximize register reuse for matrix C while maintaining efficient streaming of matrix B, and use a robust SIMD/scalar fallback for non-multiple sizes."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,14 +21,58 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n-// n is any size from 1 to 2048.\n+#if defined(__ARM_NEON)\n+#include <arm_neon.h>\n+#endif\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n+    std::memset(C, 0, (size_t)n * n * sizeof(float));\n+\n+    for (int i = 0; i < n; ++i) {\n+        float* c_row = &C[i * n];\n+        int sim_limit = (n / 32) * 32;\n+        \n+        for (int j = 0; j < sim_limit; j += 32) {\n+            float32x4_t vc[8];\n+            for (int m = 0; m < 8; ++m) {\n+                vc[m] = vld1q_f32(&c_row[j + m * 4]);\n+            }\n+\n+            int k_sim_limit = (n / 4) * 4;\n+            for (int k = 0; k < k_sim_limit; k += 4) {\n+                float32x4_t va0 = vdupq_n_f32(A[i * n + k]);\n+                float32x4_t va1 = vdupq_n_f32(A[i * n + k + 1]);\n+                float32x4_t va2 = vdupq_n_f32(A[i * n + k + 2]);\n+                float32x4_t va3 = vdupq_n_f32(A[i * n + k + 3]);\n+\n+                for (int m = 0; m < 8; ++m) {\n+                    vc[m] = vfmaq_f32(vc[m], va0, vld1q_f32(&B[k * n + j + m * 4]));\n+                    vc[m] = vfmaq_f32(vc[m], va1, vld1q_f32(&B[(k + 1) * n + j + m * 4]));\n+                    vc[m] = vfmaq_f32(vc[m], va2, vld1q_f32(&B[(k + 2) * n + j + m * 4]));\n+                    vc[m] = vfmaq_f32(vc[m], va3, vld1q_f32(&B[(k + 3) * n + j + m * 4]));\n+                }\n+            }\n+\n+            for (int k = k_sim_limit; k < n; ++k) {\n+                float a_val = A[i * n + k];\n+                float32x4_t va = vdupq_n_f32(a_val);\n+                for (int m = 0; m < 8; ++m) {\n+                    vc[m] = vfmaq_f32(vc[m], va, vld1q_f32(&B[k * n + j + m * 4]));\n+                }\n+            }\n+\n+            for (int m = 0; m < 8; ++m) {\n+                vst1q_f32(&c_row[j + m * 4], vc[m]);\n+            }\n+        }\n+\n+        for (int j = sim_limit; j < n; ++j) {\n             float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+            for (int k = 0; k < n; ++k) {\n+                s += A[i * n + k] * B[k * n + j];\n+            }\n+            c_row[j] = s;\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 1.8,
+ "model_gpu_memory_gb": 1.8,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 85.1,
+ "p90_call_seconds": 739.0,
+ "prompt_tokens_per_s": 213.0,
+ "gen_tokens_per_s": 28.1,
+ "mean_prompt_tokens": 6343,
+ "mean_gen_tokens": 4705,
+ "stopped_calls": 6,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 423447,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 22.23,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 41.92,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 68.39,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 132.98,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 160.82,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 203.9,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 266.08,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 299.05,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 342.89,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

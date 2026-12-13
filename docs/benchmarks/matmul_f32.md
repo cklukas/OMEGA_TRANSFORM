@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-27 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -30,6 +30,7 @@
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **43.4481** | ×80.90 | 56 | 11% | 16 | 29k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **39.5725** | ×73.21 | 35 | 3% | 35 | 139k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **29.2314** | ×19.79 | 99 | 37% | 97 | 431k | time cap (not comparable) |
+| inkling-2-mini:26b-a5b | 19.0 GB | **19.2111** | ×14.31 | 46 | 57% | 42 | 177k | time cap (not comparable) |
 | qwen2.5-coder:7b | 4.7 GB | **12.5989** | ×7.93 | 57 | 14% | 22 | 39k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **12.2553** | ×18.47 | 37 | 11% | 37 | 374k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.65527** | ×1.00 | 33 | 3% | - | 55k | no progress |
@@ -53,7 +54,7 @@ xychart-beta horizontal
     bar [1395, 1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 212, 154.8, 141.7, 78.06, 76.92, 74.94, 69.19]
 ```
 
-The best 15 of 27 models; all are in the table above.
+The best 15 of 28 models; all are in the table above.
 
 ```mermaid
 ---
@@ -68,7 +69,7 @@ xychart-beta horizontal
     bar [54.24, 69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 45.71, 26, 51.33, 26.67, 55.91, 79.05]
 ```
 
-The best 15 of 27 models; all are in the table above.
+The best 15 of 28 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -94,6 +95,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 43.4481 | 43.4481 | 43.4481 | 43.4481 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.54056 | 39.5725 | 39.5725 | 39.5725 |
 | flint-1.1:40b-a2b | 21.8557 | 24.0665 | 28.4885 | 29.2314 |
+| inkling-2-mini:26b-a5b | 18.2579 | 19.2111 | 19.2111 | 19.2111 |
 | qwen2.5-coder:7b | 12.5989 | 12.5989 | 12.5989 | 12.5989 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.66353 | 12.2553 | 12.2553 | 12.2553 |
 | richardyoung/frognano-4b-2609:latest | 1.65527 | 1.65527 | 1.65527 | 1.65527 |
@@ -126,6 +128,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 26 | 11 | 3 | 10 | 0 | 6 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 11 | 0 | 12 | 1 | 10 | 1 | 0 |
 | flint-1.1:40b-a2b | 11 | 10 | 10 | 6 | 25 | 37 | 0 |
+| inkling-2-mini:26b-a5b | 7 | 1 | 5 | 1 | 6 | 26 | 0 |
 | qwen2.5-coder:7b | 10 | 7 | 0 | 32 | 0 | 8 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 5 | 1 | 7 | 7 | 13 | 4 | 0 |
 | richardyoung/frognano-4b-2609:latest | 14 | 0 | 2 | 8 | 8 | 1 | 0 |
@@ -156,6 +159,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: Fix the incorrect loop order and missing initialization of C by adding proper zeroing of C before accumulation, as the current code assumes C is zeroed but the harness initializes …
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Replace the naïve triple loop with an **i‑k‑j** layout and vectorize the innermost `j` loop using NEON FMA intrinsics (`vfmaq_f32`). The scalar `aik` is broadcast to a 4‑float …
 - **flint-1.1:40b-a2b**: tuned UNROLL=8, NTHREADS=10 on top of: Expose the unroll factor and thread count as named constants and use a loop that unrolls by UNROLL, so the engine can sweep UNROLL and …
+- **inkling-2-mini:26b-a5b**: tuned MR=8, NR=16, NTHREADS=0 on top of: Replace the current unpacked kernel with the proven packed-B NR-wide panel + register-blocked NEON micro-kernel structure, exposing MR, NR …
 - **qwen2.5-coder:7b**: tuned UNROLL=8 on top of: Loop unroll the inner loop for better instruction-level parallelism and reduce the number of iterations.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Initialize the output array `C` with zeros before accumulating contributions so that any caller‑provided garbage does not pollute the result (and keep the i‑k‑j loop order for …
 - **richardyoung/frognano-4b-2609:latest**: initial program

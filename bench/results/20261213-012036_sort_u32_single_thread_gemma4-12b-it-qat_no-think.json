@@ -1,0 +1,282 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-13T01:20:36",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 200.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 23.674001149666807,
+ "best_score": 448.30932594568594,
+ "improvement": 18.93677892095547,
+ "llm_calls": 106,
+ "mean_llm_seconds": 111.3,
+ "attempts": 106,
+ "ok": 81,
+ "statuses": {
+  "ok": 81,
+  "duplicate": 8,
+  "llm_error": 3,
+  "edit_error": 6,
+  "invalid": 5,
+  "compile_error": 3
+ },
+ "sweeps": 13,
+ "sweep_variants": 113,
+ "improvements": 12,
+ "minutes_to_best": 184.02,
+ "answers_to_best": 97,
+ "fix_retries": 6,
+ "best_idea": "Increase the small-n threshold to 96 to match the best-known configuration and slightly optimize the constant check.",
+ "progress": [
+  [
+   0.0,
+   23.674001149666807,
+   0
+  ],
+  [
+   0.79,
+   229.95911764799246,
+   1
+  ],
+  [
+   1.36,
+   308.16641687355803,
+   3
+  ],
+  [
+   8.38,
+   382.93582549867,
+   16
+  ],
+  [
+   13.94,
+   412.23558378625535,
+   23
+  ],
+  [
+   25.02,
+   415.28273465393806,
+   35
+  ],
+  [
+   25.02,
+   417.78061882958553,
+   35
+  ],
+  [
+   33.32,
+   442.8701113517252,
+   43
+  ],
+  [
+   34.03,
+   443.2228098867573,
+   44
+  ],
+  [
+   44.01,
+   444.0104331259689,
+   53
+  ],
+  [
+   56.99,
+   444.08975604392776,
+   67
+  ],
+  [
+   56.99,
+   447.5469449874648,
+   67
+  ],
+  [
+   184.02,
+   448.30932594568594,
+   97
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 23.674001149666807,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.79,
+   "score": 229.95911764799246,
+   "model": "gemma4:12b-it-qat",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Implement a 3-pass LSD radix sort using 11-bit buckets to minimize the number of passes while maintaining good cache locality and using a ping-pong buffer."
+  },
+  {
+   "minutes": 1.36,
+   "score": 308.16641687355803,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add a fast-path for already-sorted and reverse-sorted data to significantly improve scores on those distributions."
+  },
+  {
+   "minutes": 8.38,
+   "score": 382.93582549867,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Improve the radix sort by using a 3-pass 11-bit LSD scheme that skips the final pass if the data already satisfies the required ordering for that specific bit range, and optimize the counting loop."
+  },
+  {
+   "minutes": 13.94,
+   "score": 412.23558378625535,
+   "model": "gemma4:12b-it-qat",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Use a more efficient buffer for the offsets and eliminate the redundant `constant` check by checking if all elements fall into the same bucket during the counting pass."
+  },
+  {
+   "minutes": 33.32,
+   "score": 442.8701113517252,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the redundant O(n) `constant` check with a more efficient check that determines if all elements share the same bits during the counting pass."
+  },
+  {
+   "minutes": 44.01,
+   "score": 444.0104331259689,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a small-n fast-path using insertion sort to handle small array sizes where radix sort overhead is significant."
+  },
+  {
+   "minutes": 56.99,
+   "score": 444.08975604392776,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Extract the bucket size and the small-n threshold into constants to allow for optimization through sweeping."
+  },
+  {
+   "minutes": 98.27,
+   "score": 442.7909702187674,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Reduce the memory footprint of `buckets` and `offsets` from 32KB to 16KB by using `uint32_t` instead of `size_t`, improving L1 cache hits."
+  },
+  {
+   "minutes": 184.02,
+   "score": 448.30932594568594,
+   "model": "gemma4:12b-it-qat",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Increase the small-n threshold to 96 to match the best-known configuration and slightly optimize the constant check."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,73 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n-}\n+extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    if (n < 2) return;\n+    \n+    constexpr size_t SMALL_N_THRESHOLD = 96;\n+    if (n < SMALL_N_THRESHOLD) {\n+        for (size_t i = 1; i < n; ++i) {\n+            uint32_t key = a[i];\n+            size_t j = i;\n+            while (j > 0 && a[j - 1] > key) {\n+                a[j] = a[j - 1];\n+                --j;\n+            }\n+            a[j] = key;\n+        }\n+        return;\n+    }\n \n-extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    bool sorted = true;\n+    bool reverse_sorted = true;\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i] < a[i-1]) sorted = false;\n+        if (a[i] > a[i-1]) reverse_sorted = false;\n+    }\n+    if (sorted || reverse_sorted) {\n+        if (reverse_sorted) {\n+            for (size_t i = 0; i < n / 2; ++i) {\n+                std::swap(a[i], a[n - 1 - i]);\n+            }\n+        }\n+        return;\n+    }\n+\n     std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    uint32_t* src = a;\n+    uint32_t* dst = tmp.data();\n+\n+    for (int shift = 0; shift < 32; shift += 11) {\n+        constexpr size_t BUCKET_COUNT = 2048;\n+        uint32_t buckets[BUCKET_COUNT] = {0};\n+        for (size_t i = 0; i < n; ++i) {\n+            buckets[(src[i] >> shift) & 0x7FF]++;\n+        }\n+        \n+        uint32_t offsets[BUCKET_COUNT];\n+        offsets[0] = 0;\n+        for (size_t i = 1; i < BUCKET_COUNT; ++i) {\n+            offsets[i] = offsets[i - 1] + buckets[i - 1];\n+        }\n+\n+        // Skip if only one bucket is non-empty (all keys identical for this shift)\n+        bool constant = true;\n+        for (size_t i = 1; i < BUCKET_COUNT; ++i) {\n+            if (buckets[i] > 0) {\n+                constant = false;\n+                break;\n+            }\n+        }\n+        if (constant) continue;\n+\n+        for (size_t i = 0; i < n; ++i) {\n+            dst[offsets[(src[i] >> shift) & 0x7FF]++] = src[i];\n+        }\n+        std::swap(src, dst);\n+    }\n+\n+    if (src != a) {\n+        std::memcpy(a, src, n * sizeof(uint32_t));\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 1.8,
+ "model_gpu_memory_gb": 1.8,
+ "context_length": 40960,
+ "load_seconds": 1.5,
+ "median_call_seconds": 56.2,
+ "p90_call_seconds": 398.2,
+ "prompt_tokens_per_s": 236.7,
+ "gen_tokens_per_s": 28.4,
+ "mean_prompt_tokens": 7284,
+ "mean_gen_tokens": 2300,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 236888,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 70.36,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 114.3,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 153.39,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 184.02,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

@@ -240,6 +240,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 43.4481 | ×80.90 | 16 | 1 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 39.5725 | ×73.21 | 35 | 1 |
 | flint-1.1:40b-a2b | 24.2 GB | 29.2314 | ×19.79 | 97 | 10 |
+| inkling-2-mini:26b-a5b | 19.0 GB | 19.2111 | ×14.31 | 42 | 7 |
 | qwen2.5-coder:7b | 4.7 GB | 12.5989 | ×7.93 | 22 | 3 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 12.2553 | ×18.47 | 37 | 2 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.65527 | ×1.00 | - | 0 |

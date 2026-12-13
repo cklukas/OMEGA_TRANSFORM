@@ -1,0 +1,218 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "gemma4:12b-it-qat",
+ "variant": "no-think",
+ "model_size_gb": 7.2,
+ "model_params": "11.9B",
+ "started": "2026-12-12T21:26:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 234.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.99719,
+ "best_score": 14.9393,
+ "improvement": 2.98954012154831,
+ "llm_calls": 50,
+ "mean_llm_seconds": 279.1,
+ "attempts": 50,
+ "ok": 34,
+ "statuses": {
+  "invalid": 5,
+  "ok": 34,
+  "compile_error": 3,
+  "llm_error": 1,
+  "edit_error": 7
+ },
+ "sweeps": 8,
+ "sweep_variants": 52,
+ "improvements": 8,
+ "minutes_to_best": 23.06,
+ "answers_to_best": 20,
+ "fix_retries": 8,
+ "best_idea": "Use a larger unroll factor and more independent accumulators to better break the prefix sum's serial dependency chain and improve instruction-level parallelism.",
+ "progress": [
+  [
+   0.0,
+   4.99719,
+   0
+  ],
+  [
+   1.52,
+   7.83929,
+   2
+  ],
+  [
+   2.2,
+   13.7245,
+   3
+  ],
+  [
+   3.81,
+   13.8576,
+   5
+  ],
+  [
+   5.79,
+   14.1368,
+   7
+  ],
+  [
+   6.88,
+   14.6789,
+   8
+  ],
+  [
+   15.07,
+   14.8093,
+   15
+  ],
+  [
+   20.03,
+   14.9254,
+   18
+  ],
+  [
+   23.06,
+   14.9393,
+   20
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.99719,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.52,
+   "score": 7.83929,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a multi-histogram approach to reduce cache contention and store-to-load dependencies on hot bins, while unrolling the main loop to improve instruction-level parallelism."
+  },
+  {
+   "minutes": 2.88,
+   "score": 11.6686,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a manual loop unrolling of 8 with multiple accumulators to break the serial dependency of the prefix sum, significantly increasing Instruction Level Parallelism (ILP)."
+  },
+  {
+   "minutes": 11.1,
+   "score": 12.2175,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a larger number of private sub-histograms and `uint32_t` for the accumulators to reduce cache pressure and improve memory bandwidth, while maintaining the unrolled prefix sum."
+  },
+  {
+   "minutes": 23.06,
+   "score": 14.9393,
+   "model": "gemma4:12b-it-qat",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use a larger unroll factor and more independent accumulators to better break the prefix sum's serial dependency chain and improve instruction-level parallelism."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -29,11 +29,61 @@\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    \n+    // Use 16 private sub-histograms with uint32_t to reduce cache pressure and\n+    // improve memory bandwidth. 16 * 256 * 4 bytes = 16KB, fits in L1D.\n+    uint32_t sub_hists[16][256] = {0};\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    \n+    size_t i = 0;\n+    // Unroll loop by 16 and use multiple independent accumulators to break prefix sum dependency chains.\n+    for (; i + 15 < n; i += 16) {\n+        int64_t v0 = in[i];   int64_t v1 = in[i+1];   int64_t v2 = in[i+2];   int64_t v3 = in[i+3];\n+        int64_t v4 = in[i+4]; int64_t v5 = in[i+5];   int64_t v6 = in[i+6];   int64_t v7 = in[i+7];\n+        int64_t v8 = in[i+8]; int64_t v9 = in[i+9];   int64_t v10 = in[i+10];  int64_t v11 = in[i+11];\n+        int64_t v12 = in[i+12];int64_t v13 = in[i+13]; int64_t v14 = in[i+14];  int64_t v15 = in[i+15];\n+\n+        int64_t s0 = sum + v0;\n+        int64_t s1 = s0 + v1;\n+        int64_t s2 = s1 + v2;\n+        int64_t s3 = s2 + v3;\n+        int64_t s4 = s3 + v4;\n+        int64_t s5 = s4 + v5;\n+        int64_t s6 = s5 + v6;\n+        int64_t s7 = s6 + v7;\n+        int64_t s8 = s7 + v8;\n+        int64_t s9 = s8 + v9;\n+        int64_t s10 = s9 + v10;\n+        int64_t s11 = s10 + v11;\n+        int64_t s12 = s11 + v12;\n+        int64_t s13 = s12 + v13;\n+        int64_t s14 = s13 + v14;\n+        int64_t s15 = s14 + v15;\n+        sum = s15;\n+\n+        out[i]   = s0; out[i+1] = s1; out[i+2] = s2; out[i+3] = s3;\n+        out[i+4] = s4; out[i+5] = s5; out[i+6] = s6; out[i+7] = s7;\n+        out[i+8] = s8; out[i+9] = s9; out[i+10] = s10; out[i+11] = s11;\n+        out[i+12] = s12; out[i+13] = s13; out[i+14] = s14; out[i+15] = s15;\n+\n+        sub_hists[0][v0 & 255]++; sub_hists[1][v1 & 255]++; sub_hists[2][v2 & 255]++; sub_hists[3][v3 & 255]++;\n+        sub_hists[4][v4 & 255]++; sub_hists[5][v5 & 255]++; sub_hists[6][v6 & 255]++; sub_hists[7][v7 & 255]++;\n+        sub_hists[8][v8 & 255]++; sub_hists[9][v9 & 255]++; sub_hists[10][v10 & 255]++; sub_hists[11][v11 & 255]++;\n+        sub_hists[12][v12 & 255]++; sub_hists[13][v13 & 255]++; sub_hists[14][v14 & 255]++; sub_hists[15][v15 & 255]++;\n+    }\n+    \n+    // Handle remaining elements\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        sub_hists[i % 16][in[i] & 255]++;\n+    }\n+    \n+    // Merge sub-histograms into the final histogram.\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t total = 0;\n+        for (int k = 0; k < 16; ++k) total += sub_hists[k][b];\n+        hist[b] = total;\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 1.8,
+ "model_gpu_memory_gb": 1.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 104.8,
+ "p90_call_seconds": 825.6,
+ "prompt_tokens_per_s": 234.0,
+ "gen_tokens_per_s": 27.0,
+ "mean_prompt_tokens": 7696,
+ "mean_gen_tokens": 6737,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 330129,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 42.32,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 96.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 162.6,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -185,9 +185,11 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 |---|--:|--:|--:|--:|--:|
 | gemma4:31b | 20.4 GB | 0.76768 | ×1.50 | 9 | 2 |
 | qwen4:35b-a3b | 37.0 GB | 0.76768 | ×1.50 | 17 | 4 |
+| inkling-2-mini:26b-a5b | 19.0 GB | 0.76768 | ×1.50 | 7 | 4 |
 | gpt-oss:120b | 65.4 GB | 0.76745 | ×1.50 | 96 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.76745 | ×1.50 | 99 | 8 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.76745 | ×1.50 | 29 | 3 |
+| gemma4:12b-it-qat | 7.2 GB | 0.76745 | ×1.50 | 39 | 5 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.7673 | ×1.50 | 62 | 11 |
 | devstral-2:123b | 74.9 GB | 0.76721 | ×1.50 | 23 | 6 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.76518 | ×1.49 | 69 | 8 |
