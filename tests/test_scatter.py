@@ -76,9 +76,17 @@ class ChartTest(unittest.TestCase):
     def test_empty_and_one_point(self):
         self.assertIsNone(chart([], "t"))
         text = chart([{"label": "m", "size": 12.5, "quality": 1.0, "think": False}], "t")
-        self.assertIn('scatter "Pareto front" {color: "#', text)
+        self.assertIn('scatter "Pareto front (1)" {color: "#', text)
         self.assertIn('[(12.5, 100, !"m")]', text)
         self.assertNotIn("    line ", text)  # a front of one point needs no line
+
+    def test_series_counts_in_legend(self):
+        text = chart([{"label": "a", "size": 2, "quality": 0.8, "think": False},
+                      {"label": "b", "size": 10, "quality": 0.9, "think": False},
+                      {"label": "c", "size": 15, "quality": 0.5, "think": False},
+                      {"label": "d", "size": 20, "quality": 0.4, "think": False}], "t")
+        self.assertIn('scatter "other models (2)"', text)
+        self.assertIn('scatter "Pareto front (2)"', text)
 
     def test_log_scale_only_for_wide_ranges(self):
         narrow = chart([{"label": "a", "size": 10, "quality": 1, "think": False},

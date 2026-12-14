@@ -149,7 +149,7 @@ def chart(points: list[dict], title: str) -> str | None:
             return ""
         marker = ", marker: diamond" if think else ""
         cells = ", ".join(f"({xy(i)}, {'!' if must else ''}{_quote(names[i])})" for i in idx)
-        return f'    scatter {_quote(name)} {{color: "{color}"{marker}}} [{cells}]\n'
+        return f'    scatter {_quote(f"{name} ({len(idx)})")} {{color: "{color}"{marker}}} [{cells}]\n'
 
     out = ["```mermaid\n---\nconfig:\n  xyChart:\n",
            f"    width: {W}\n    height: {H}\n",

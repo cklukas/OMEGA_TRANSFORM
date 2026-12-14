@@ -21,17 +21,16 @@ version: 1
 on:
   branches: [main]
 sisters:
-  # Release v1.1.0 (2026-12-07): ckdocs draws its diagrams and charts with ckplots.
+  # Release v1.1.2 (2026-12-14): ckdocs draws its diagrams and charts with ckplots v0.1.0.
   # The GitHub Pages workflow reads the first `ref:` here, so this entry stays first.
   - name: ck-git-hosting
-    ref: e664ca174aab42646f97a0dc472519357ecaecb3
+    ref: 3fac8df8ebf6ad5fc43b84995777bf0e5af4d794
   # ckdocs builds on ckplots at the commit ck-git-hosting pins
   # (third_party/ckplots/ckplots.cmake); the sandbox has no network, so it
   # comes in as a sister at ../ckplots, where that build looks for it. Move
-  # this ref together with ck-git-hosting's pin (v1.1.0 pins this commit, the
-  # newest of ckplots).
+  # this ref together with ck-git-hosting's pin (v1.1.2 pins ckplots v0.1.0).
   - name: ckplots
-    ref: 1ad31230b5458122222051bfbfa6faff624aa2e4
+    ref: 54eb434307572160f81db63ecbc9745a121e80a7
 jobs:
   - name: docs
     steps:
