@@ -383,6 +383,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | qwen3-coder:30b | 18.6 GB | 704.8191 | ×22.69 | 59 | 9 |
 | gemma4:12b-it-qat | 7.2 GB | 448.3093 | ×18.94 | 97 | 12 |
 | gemma4:e4b-it-qat | 6.1 GB | 418.9356 | ×17.57 | 71 | 12 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 383.0239 | ×16.23 | 79 | 15 |
 | qwen3-coder-next:latest | 51.7 GB | 382.5064 | ×12.37 | 1 | 1 |
 | qwen3.5:latest | 6.6 GB | 369.4945 | ×16.14 | 152 | 12 |
 | llama4:scout | 67.4 GB | 360.2140 | ×11.65 | 23 | 5 |

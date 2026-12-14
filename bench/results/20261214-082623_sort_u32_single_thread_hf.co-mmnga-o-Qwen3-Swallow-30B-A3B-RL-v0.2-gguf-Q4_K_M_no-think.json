@@ -1,0 +1,303 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 18.6,
+ "model_params": "30.5B",
+ "started": "2026-12-14T08:26:23",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 252.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 23.60496219183665,
+ "best_score": 383.0239447613671,
+ "improvement": 16.22641636315897,
+ "llm_calls": 108,
+ "mean_llm_seconds": 137.7,
+ "attempts": 108,
+ "ok": 52,
+ "statuses": {
+  "llm_error": 16,
+  "ok": 52,
+  "duplicate": 5,
+  "compile_error": 8,
+  "edit_error": 17,
+  "invalid": 10
+ },
+ "sweeps": 29,
+ "sweep_variants": 437,
+ "improvements": 15,
+ "minutes_to_best": 172.02,
+ "answers_to_best": 79,
+ "fix_retries": 16,
+ "best_idea": "expose the radix\u2011sort cutoff and the duplicate\u2011range limit as sweepable constants so the engine can pick optimal thresholds.",
+ "progress": [
+  [
+   0.0,
+   23.60496219183665,
+   0
+  ],
+  [
+   4.15,
+   36.52041725402702,
+   3
+  ],
+  [
+   12.19,
+   42.56769803400956,
+   8
+  ],
+  [
+   20.02,
+   44.36772281554434,
+   15
+  ],
+  [
+   20.79,
+   195.91070749060202,
+   16
+  ],
+  [
+   26.9,
+   209.23889918972333,
+   20
+  ],
+  [
+   34.41,
+   211.43791718546606,
+   24
+  ],
+  [
+   42.71,
+   224.41343104886786,
+   28
+  ],
+  [
+   42.71,
+   226.44154664317298,
+   28
+  ],
+  [
+   46.45,
+   229.3732799002959,
+   31
+  ],
+  [
+   54.44,
+   241.97760230447977,
+   33
+  ],
+  [
+   131.79,
+   302.37833190025276,
+   58
+  ],
+  [
+   150.1,
+   337.74572107923956,
+   67
+  ],
+  [
+   150.1,
+   345.20830641505205,
+   67
+  ],
+  [
+   151.24,
+   380.312760044429,
+   69
+  ],
+  [
+   172.02,
+   383.0239447613671,
+   79
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 23.60496219183665,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.53,
+   "score": 36.05331981271579,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the custom merge\u2011sort with a call to the highly tuned `std::sort`, which uses introsort with insertion\u2011sort fallback and is far faster on all test distributions while producing exactly the same results."
+  },
+  {
+   "minutes": 12.19,
+   "score": 42.56769803400956,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Detect arrays that are already sorted ascending or descending and avoid an expensive `std::sort` call (or just reverse the descending case), which speeds up the sorted and reverse\u2011sorted benchmarks."
+  },
+  {
+   "minutes": 34.41,
+   "score": 211.43791718546606,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Detect already\u2011sorted runs early, then for large unsorted arrays use a high\u2011performance LSD radix sort (four 8\u2011bit passes) with a configurable cutoff `MIN_RADIX_N`; fall back to `std::sort` otherwise."
+  },
+  {
+   "minutes": 42.71,
+   "score": 224.41343104886786,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Make the radix\u2011sort cutoff `MIN_RADIX_N` a swept parameter so the engine can find the optimal value for the current hardware instead of fixing it at a guess."
+  },
+  {
+   "minutes": 42.71,
+   "score": 226.44154664317298,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned MIN_RADIX_N=6.038e+05 on top of: Make the radix\u2011sort cutoff `MIN_RADIX_N` a swept parameter so the engine can find the optimal value for the current hardware instead of fixing it at a guess."
+  },
+  {
+   "minutes": 82.83,
+   "score": 235.9053031318878,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The even number of radix\u2011sort passes always leaves the sorted data in the original buffer `a`, so the final `memcpy` and the `src != a` check are unnecessary and waste time."
+  },
+  {
+   "minutes": 131.79,
+   "score": 302.37833190025276,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Detect when the value range of an array is tiny (\u2264 DUP_LIMIT) and replace the generic radix fallback with a linear counting sort, which finishes the \u201cmany\u2011duplicates\u201d case in O(n + range) time and avoids the expensive histogram\u2011based radix passes. This speeds up the dups1000 distribution dramatically while leaving the other distributions untouched, gaining a few % on the overall score."
+  },
+  {
+   "minutes": 172.02,
+   "score": 383.0239447613671,
+   "model": "hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "expose the radix\u2011sort cutoff and the duplicate\u2011range limit as sweepable constants so the engine can pick optimal thresholds."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,22 +19,83 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n-// 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n-}\n+// Copyright (c) 2026 by C. Klukas\n+// SPDX-License-Identifier: MIT\n+// Single-threaded in\u2011place sort of 32\u2011bit unsigned integers, scored by CPU time.\n+extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    if (n <= 1) return;\n \n-extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    // Fast\u2011path: already sorted or reverse\u2011sorted.\n+    bool asc = true, desc = true;\n+    uint32_t mn = a[0], mx = a[0];\n+    for (size_t i = 1; i < n; ++i) {\n+        uint32_t v = a[i];\n+        if (v > mx) mx = v;\n+        if (v < mn) mn = v;\n+        if (v < a[i-1]) asc = false;\n+        if (v > a[i-1]) desc = false;\n+    }\n+    if (asc) return;\n+    if (desc) { std::reverse(a, a + n); return; }\n+\n+    // Duplicates\u2011heavy case: tiny value range \u2192 counting sort.\n+    #define DUP_LIMIT 1000   // placeholder, swept later\n+    static constexpr uint32_t MAX_DUP = 2000;\n+    static uint32_t hist[MAX_DUP + 1];     // histogram for counting sort\n+\n+    if (mx - mn <= DUP_LIMIT) {\n+        std::memset(hist, 0, sizeof(hist));\n+        for (size_t i = 0; i < n; ++i) ++hist[a[i] - mn];\n+        uint32_t out = 0;\n+        for (uint32_t v = mn; v <= mx; ++v) {\n+            uint32_t cnt = hist[v - mn];\n+            for (uint32_t k = 0; k < cnt; ++k) a[out++] = v;\n+        }\n+        return;\n+    }\n+\n+    // Threshold for switching to radix sort (tuned by SWEEP).\n+    #define MIN_RADIX_N 600000.0\n+\n+    if (n >= MIN_RADIX_N) {\n+        static uint32_t* scratch = new uint32_t[2000000];\n+        uint32_t* src = a;\n+        uint32_t* dst = scratch;\n+        uint32_t hist_pass[4][256];\n+        const int PASS_COUNT = 4;\n+\n+        for (int pass = 0; pass < PASS_COUNT; ++pass) {\n+            for (int i = 0; i < 256; ++i) hist_pass[pass][i] = 0;\n+\n+            for (size_t i = 0; i < n; ++i) {\n+                uint8_t b = (src[i] >> (8 * pass)) & 0xFFu;\n+                ++hist_pass[pass][b];\n+            }\n+\n+            uint32_t sum = 0;\n+            for (int i = 0; i < 256; ++i) {\n+                uint32_t t = hist_pass[pass][i];\n+                hist_pass[pass][i] = sum;\n+                sum += t;\n+            }\n+\n+            for (size_t i = 0; i < n; ++i) {\n+                uint8_t b = (src[i] >> (8 * pass)) & 0xFFu;\n+                uint32_t dest = hist_pass[pass][b]++;\n+                dst[dest] = src[i];\n+            }\n+\n+            uint32_t* tmp = src;\n+            src = dst;\n+            dst = tmp;\n+        }\n+\n+        // Sorted data ends up in `src`; if it is not the original array, copy back.\n+        if (src != a) std::memcpy(a, src, n * sizeof(uint32_t));\n+        return;\n+    }\n+\n+    // Resort to the highly tuned library introsort for the remaining cases.\n+    std::sort(a, a + n);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 23.0,
+ "model_gpu_memory_gb": 19.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 114.3,
+ "p90_call_seconds": 251.4,
+ "prompt_tokens_per_s": 706.3,
+ "gen_tokens_per_s": 29.6,
+ "mean_prompt_tokens": 7314,
+ "mean_gen_tokens": 3525,
+ "stopped_calls": 16,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 324282,
+ "cost_usd": 0,
+ "think_calls": 24,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 89.21,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 119.93,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 131.79,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 207.15,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 219.17,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 231.7,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

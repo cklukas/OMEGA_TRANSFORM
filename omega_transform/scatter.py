@@ -148,8 +148,9 @@ def chart(points: list[dict], title: str) -> str | None:
         if not idx:
             return ""
         marker = ", marker: diamond" if think else ""
+        bold = ", bold: true" if must else ""
         cells = ", ".join(f"({xy(i)}, {'!' if must else ''}{_quote(names[i])})" for i in idx)
-        return f'    scatter {_quote(f"{name} ({len(idx)})")} {{color: "{color}"{marker}}} [{cells}]\n'
+        return f'    scatter {_quote(f"{name} ({len(idx)})")} {{color: "{color}"{marker}{bold}}} [{cells}]\n'
 
     out = ["```mermaid\n---\nconfig:\n  xyChart:\n",
            f"    width: {W}\n    height: {H}\n",
@@ -160,12 +161,12 @@ def chart(points: list[dict], title: str) -> str | None:
            f"{_num(lo)} --> {_num(hi)}\n",
            f'    y-axis "score (%), better upwards" {ymin} --> 110\n']
     if len(front) > 1:
-        out.append(f'    line {{step: pre, marker: none, color: "{ACCENT}"}} ['
+        out.append(f'    line {{step: post, marker: none, color: "{ACCENT}"}} ['
                    + ", ".join(f"({xy(i)})" for i in front) + "]\n")
-    out += [series("other models", others, OTHER, False, False),
-            series("other models, reasoning on", others, OTHER, True, False),
-            series("Pareto front", front, ACCENT, False, True),
-            series("Pareto front, reasoning on", front, ACCENT, True, True)]
+    out += [series("Pareto front", front, ACCENT, False, True),
+            series("Pareto front, reasoning on", front, ACCENT, True, True),
+            series("other models", others, OTHER, False, False),
+            series("other models, reasoning on", others, OTHER, True, False)]
     out.append("```\n")
     return "".join(out)
 

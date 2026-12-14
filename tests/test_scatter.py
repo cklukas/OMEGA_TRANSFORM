@@ -70,7 +70,7 @@ class ChartTest(unittest.TestCase):
         self.assertTrue(a.endswith("```\n"))
         self.assertIn("    title \"ex: 'quality' & size\"\n", a)
         self.assertIn("\nxychart-beta\n", a)
-        self.assertIn("    line {step: pre, marker: none", a)
+        self.assertIn("    line {step: post, marker: none", a)
         self.assertIn("marker: diamond", a)  # the points that ran with reasoning
 
     def test_empty_and_one_point(self):
