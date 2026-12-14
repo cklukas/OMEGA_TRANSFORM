@@ -11,5 +11,5 @@ Each country is represented by its best model in the [overall ranking](../benchm
 | 1 | USA | gemma4:31b | 2026-03-11 | Google | **83%** | – | 14 |
 | 2 | China | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2026-12-03 | Alibaba (Qwen) | **77%** | −7% | 8 |
 | 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **66%** | −21% | 2 |
-| 4 | Japan | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | Science Tokyo (Swallow) | **50%** | −39% | 3 |
+| 4 | Japan | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | Science Tokyo (Swallow) | **47%** | −43% | 3 |
 | 5 | Switzerland | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 2025-08-13 | Swiss AI Initiative | **7%** | −91% | 1 |

@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-26 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+27 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -35,6 +35,7 @@
 | llama4:scout | 67.4 GB | **0.38215** | ×1.22 | 29 | 52% | 16 | 14k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **0.38087** | ×1.22 | 30 | 60% | 18 | 24k | no progress |
 | devstral-small-2:24b | 15.2 GB | **0.38007** | ×1.21 | 29 | 90% | 19 | 10k | no progress |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **0.37971** | ×1.21 | 42 | 40% | 24 | 90k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.37945** | ×1.21 | 40 | 40% | 12 | 25k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.37942** | ×1.21 | 33 | 6% | 6 | 70k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
@@ -52,7 +53,7 @@ xychart-beta horizontal
     bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4973]
 ```
 
-The best 15 of 25 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ```mermaid
 ---
@@ -67,7 +68,7 @@ xychart-beta horizontal
     bar [79.31, 95.24, 94.59, 81.25, 41.46, 93.75, 94.83, 74.19, 72.97, 76.47, 80.49, 94.87, 90.91, 73.17, 71.43]
 ```
 
-The best 15 of 25 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -98,6 +99,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 0.38215 | 0.38215 | 0.38215 | 0.38215 |
 | qwen2.5-coder:7b | 0.38087 | 0.38087 | 0.38087 | 0.38087 |
 | devstral-small-2:24b | 0.38007 | 0.38007 | 0.38007 | 0.38007 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.37971 | 0.37971 | 0.37971 | 0.37971 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.37945 | 0.37945 | 0.37945 | 0.37945 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.37942 | 0.37942 | 0.37942 | 0.37942 |
 
@@ -128,6 +130,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 0 | 11 | 3 | 0 | 15 | 0 |
 | qwen2.5-coder:7b | 3 | 0 | 9 | 0 | 18 | 0 |
 | devstral-small-2:24b | 2 | 0 | 1 | 0 | 26 | 0 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 4 | 14 | 4 | 3 | 17 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 6 | 12 | 5 | 1 | 16 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 25 | 6 | 0 | 2 | 0 |
 
@@ -156,5 +159,6 @@ The best score after this many model requests (fix-ups included).
 - **llama4:scout**: tuned POW_1=4, POW_2=1, COEF_1=2, RIDGE=1e-05 on top of: I will expose the powers and coefficients used in the polynomial basis functions as named constants to allow the engine to …
 - **qwen2.5-coder:7b**: Reduce the degree of the polynomial basis functions to see if fewer terms can still capture the essential nonlinearity while reducing overfitting.
 - **devstral-small-2:24b**: Add a logarithmic term in x3 (log(1+x3)) to better capture nonlinear growth behavior in the nonnegative input x3, which should improve extrapolation performance as the current …
+- **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: add the cubic term `x3**3` to the basis, providing the missing high‑order growth needed for accurate extrapolation beyond the training range.
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: edit: def least_squares(columns, targets, ridge=1e-9): / """Fixed helper: coefficients c minimizing sum_i (sum_j c_j * columns[j][i] - targe
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: tuned SIN_SCALE=0.01, INTER_SCALE=20 on top of: Extend the linear basis with squared terms, pairwise interaction terms, and a sinusoidal term (scaled) to let the regression …

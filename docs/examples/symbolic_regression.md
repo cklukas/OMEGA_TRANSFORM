@@ -323,6 +323,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | llama4:scout | 67.4 GB | 0.38215 | ×1.22 | 16 | 5 |
 | qwen2.5-coder:7b | 4.7 GB | 0.38087 | ×1.22 | 18 | 5 |
 | devstral-small-2:24b | 15.2 GB | 0.38007 | ×1.21 | 19 | 3 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 0.37971 | ×1.21 | 24 | 4 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 0.37945 | ×1.21 | 12 | 2 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 0.37942 | ×1.21 | 6 | 2 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

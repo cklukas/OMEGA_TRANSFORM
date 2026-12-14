@@ -66,9 +66,9 @@ The developer's best single model, the mean share over all its models, and the m
 | Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **67%** | 67% | 67% |
 | Mistral AI | 2 | devstral-2:123b | 2025-11-28 | **66%** | 53% | 67% |
 | Thinking Machines Lab | 1 | inkling-2-mini:26b-a5b | 2026-11-17 | **60%** | 60% | 60% |
-| Science Tokyo (Swallow) | 1 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | **50%** | 50% | 50% |
 | IBM | 1 | granite4.2:30b | 2026-08-07 | **50%** | 50% | 50% |
 | Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 48% | 48% |
+| Science Tokyo (Swallow) | 1 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | **47%** | 47% | 47% |
 | Meta | 1 | llama4:scout | 2025-04-02 | **43%** | 43% | 43% |
 | Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **38%** | 38% | 38% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
@@ -106,7 +106,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 77% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 51% |
 | Recursive | 15B and up | 2026-12-02 | flint-1.1:40b-a2b | 39.8B | 67% |
-| Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 50% |
+| Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 47% |
 | Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 8.1B | 7% |
 | Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 60% |
 | Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest | 29.9B | 38% |

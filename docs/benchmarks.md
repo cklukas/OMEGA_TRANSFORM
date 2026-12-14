@@ -43,9 +43,9 @@ Per example, each run's gain over the starting program is divided by the best me
 | 12 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 2025-07-28 | **53%** | ×3.19 | 0 of 15 | 15 |
 | 13 | gpt-oss:20b | 13.8 GB | 2025-08-04 | **51%** | ×3.42 | 0 of 12 | 12 |
 | 14 | qwen3.5:latest | 6.6 GB | 2026-02-27 | **50%** | ×3.13 | 0 of 15 | 15 |
-| 15 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 2026-02-03 | **50%** | ×2.56 | 0 of 12 | 12 |
-| 16 | granite4.2:30b | 17.7 GB | 2026-08-07 | **50%** | ×3.02 | 1 of 15 | 15 |
-| 17 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 2026-09-17 | **48%** | ×1.81 | 0 of 15 | 15 |
+| 15 | granite4.2:30b | 17.7 GB | 2026-08-07 | **50%** | ×3.02 | 1 of 15 | 15 |
+| 16 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 2026-09-17 | **48%** | ×1.81 | 0 of 15 | 15 |
+| 17 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 2026-02-03 | **47%** | ×2.42 | 0 of 13 | 13 |
 | 18 | llama4:scout | 67.4 GB | 2025-04-02 | **43%** | ×3.40 | 0 of 15 | 15 |
 | 19 | devstral-small-2:24b | 15.2 GB | 2025-11-28 | **41%** | ×2.48 | 0 of 15 | 15 |
 | 20 | qwen3-coder:30b | 18.6 GB | 2025-07-31 | **40%** | ×1.81 | 0 of 15 | 15 |
@@ -73,9 +73,9 @@ config:
 ---
 xychart-beta horizontal
     title "Score of each model (%) ± standard error"
-    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "gpt-oss:120b", "qwen3.5:122b", "gemma4:12b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "inkling-2-mini:26b-a5b", "gemma4:e4b-it-qat", "qwen3:30b-a3b-instruct-2507", "gpt-oss:20b", "qwen3.5", "Qwen3-Swallow-30B-A3B-RL-v0.2"]
+    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "gpt-oss:120b", "qwen3.5:122b", "gemma4:12b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "inkling-2-mini:26b-a5b", "gemma4:e4b-it-qat", "qwen3:30b-a3b-instruct-2507", "gpt-oss:20b", "qwen3.5", "granite4.2:30b"]
     y-axis "% of the best result" 0 --> 91.16
-    bar [82.87, 77.35, 77.24, 74.23, 72, 66.6, 65.68, 65.2, 62.4, 60.34, 55.71, 52.65, 51.2, 50.41, 50.19]
+    bar [82.87, 77.35, 77.24, 74.23, 72, 66.6, 65.68, 65.2, 62.4, 60.34, 55.71, 52.65, 51.2, 50.41, 49.58]
     error [, , , , , , 2.4, , , , , , , , ]
 ```
 
@@ -102,7 +102,7 @@ xychart-beta
     y-axis "score (%), better upwards" 0 --> 110
     line {step: post, marker: none, color: "#7b6cff"} [(1.1, 28.5), (3.5, 48.3), (6.1, 55.7), (7.2, 72), (20.4, 82.9)]
     scatter "Pareto front (5)" {color: "#7b6cff", bold: true} [(1.1, 28.5, !"LFM3-1.7B"), (3.5, 48.3, !"frognano-4b-2609"), (6.1, 55.7, !"gemma4:e4b-it-qat"), (7.2, 72, !"gemma4:12b-it-qat"), (20.4, 82.9, !"gemma4:31b")]
-    scatter "other models (23)" {color: "#9aa0b8"} [(54.2, 77.4, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (13.8, 51.2, "gpt-oss:20b"), (6.6, 50.4, "qwen3.5"), (18.6, 50.2, "Qwen3-Swallow-30B-A3B-R…"), (17.7, 49.6, "granite4.2:30b"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (5.1, 7.3, "apertus:8b-instruct-2509")]
+    scatter "other models (23)" {color: "#9aa0b8"} [(54.2, 77.4, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (13.8, 51.2, "gpt-oss:20b"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 47.1, "Qwen3-Swallow-30B-A3B-R…"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (5.1, 7.3, "apertus:8b-instruct-2509")]
 ```
 
 ### Score per example
@@ -140,9 +140,9 @@ heatmap-beta
     row "12" "qwen3:30b-a3b-instruct-2507" [0.8394, 0.7355, 0.5979, 0.5809, 0, 0.3989, 0.3318, 0.0324, 0.4722, 0.8723, 0, 0.7492, 0.9988, 0.8467, 0.4409] [0.5265]
     row "13" "gpt-oss:20b" [0.8488, 0.6902, 0.8687, 0.8815, 0, 0.3989, 0.6984, 0.2142, 0.2579, 0.9837, 0.0647, 0.2373, , , ] [0.512]
     row "14" "qwen3.5" [0.8394, 0.5017, 0, 0.9017, 0, 0.0369, 0.613, 0.0392, 0.2791, 0.9286, 0.9716, 0.4978, 0.9632, 0.9899, 0] [0.5041]
-    row "15" "Qwen3-Swallow-30B-A3B-RL-v0.2" [0.8394, 0.4461, 0.7803, 0.763, 0, 0.3989, 0.613, 0.0293, 0.0001, 0.9695, 0.6823, 0.5005, , , ] [0.5019]
-    row "16" "granite4.2:30b" [0.8432, 0.5979, 0.8731, 0.7688, 0.0005, 0.3989, 0.613, 0.0458, 0.2411, 0.902, 0.0501, 0.3998, 0.257, 1, 0.4453] [0.4958]
-    row "17" "frognano-4b-2609" [0.8394, 0.8925, 0.3852, 0.9017, 0.0004, 0.0416, 0.2499, 0, 0, 0.9902, 0.9931, 0.3889, 0.7783, 0.504, 0.2768] [0.4828]
+    row "15" "granite4.2:30b" [0.8432, 0.5979, 0.8731, 0.7688, 0.0005, 0.3989, 0.613, 0.0458, 0.2411, 0.902, 0.0501, 0.3998, 0.257, 1, 0.4453] [0.4958]
+    row "16" "frognano-4b-2609" [0.8394, 0.8925, 0.3852, 0.9017, 0.0004, 0.0416, 0.2499, 0, 0, 0.9902, 0.9931, 0.3889, 0.7783, 0.504, 0.2768] [0.4828]
+    row "17" "Qwen3-Swallow-30B-A3B-RL-v0.2" [0.8394, 0.4461, 0.7803, 0.763, 0, 0.3989, 0.613, 0.0293, 0.0001, 0.9695, 0.6823, 0.5005, 0.0975, , ] [0.4708]
     row "18" "llama4:scout" [0.8665, 0, 0.7201, 0.3584, 0, 0.3989, 0.613, 0.5225, 0.4543, 0.9897, 0.0004, 0.35, 0.101, 0.9668, 0.1256] [0.4312]
     row "19" "devstral-small-2:24b" [0.8394, 0, 0.8149, 0.8324, 0, 0.3989, 0.414, 0.049, 0.2152, 0.9436, 0.0946, 0.0259, 0.098, 0.9762, 0.4737] [0.4117]
     row "20" "qwen3-coder:30b" [0.9254, 0.0657, 0.7201, 0.6185, 0, 0.1745, 0, 0, 0, 0.4009, 0.4502, 0.7131, 0.9992, 0.9908, 0] [0.4039]
@@ -183,6 +183,6 @@ heatmap-beta
 | [max_cut](benchmarks/max_cut.md) | 29 models: scores, answers and progress |
 | [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 29 models: scores, answers and progress |
 | [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 28 models: scores, answers and progress |
-| [symbolic_regression](benchmarks/symbolic_regression.md) | 26 models: scores, answers and progress |
+| [symbolic_regression](benchmarks/symbolic_regression.md) | 27 models: scores, answers and progress |
 | [tammes_30](benchmarks/tammes_30.md) | 26 models: scores, answers and progress |
 | [tsp_heuristic](benchmarks/tsp_heuristic.md) | 26 models: scores, answers and progress |
