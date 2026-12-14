@@ -1,0 +1,183 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "nemotron-3-nano:4b",
+ "variant": "no-think",
+ "model_size_gb": 2.9,
+ "model_params": "",
+ "started": "2026-12-13T17:21:05",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 44.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.62566,
+ "best_score": 1.65358,
+ "improvement": 1.0171745629467417,
+ "llm_calls": 74,
+ "mean_llm_seconds": 30.9,
+ "attempts": 74,
+ "ok": 9,
+ "statuses": {
+  "compile_error": 27,
+  "invalid": 10,
+  "edit_error": 27,
+  "duplicate": 1,
+  "ok": 9
+ },
+ "sweeps": 3,
+ "sweep_variants": 44,
+ "improvements": 2,
+ "minutes_to_best": 43.79,
+ "answers_to_best": 74,
+ "fix_retries": 26,
+ "best_idea": "tuned TILE=12 on top of: Replace the naive O(n\u00b2) triple loop with an 8\u00d78 tiled kernel using NEON `vfmaq_f32` for vectorized accumulation, reducing memory traffic and enabling near-full SIMD throughput",
+ "progress": [
+  [
+   0.0,
+   1.62566,
+   0
+  ],
+  [
+   19.64,
+   1.64022,
+   33
+  ],
+  [
+   43.79,
+   1.65358,
+   74
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.62566,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 43.79,
+   "score": 1.42931,
+   "model": "nemotron-3-nano:4b",
+   "mode": "explore/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the naive O(n\u00b2) triple loop with an 8\u00d78 tiled kernel using NEON `vfmaq_f32` for vectorized accumulation, reducing memory traffic and enabling near-full SIMD throughput."
+  },
+  {
+   "minutes": 43.79,
+   "score": 1.65358,
+   "model": "nemotron-3-nano:4b",
+   "mode": "sweep/explore/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned TILE=12 on top of: Replace the naive O(n\u00b2) triple loop with an 8\u00d78 tiled kernel using NEON `vfmaq_f32` for vectorized accumulation, reducing memory traffic and enabling near-full SIMD throughput."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,14 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+constexpr int TILE = 12;\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n+    for (int i = 0; i < n; ++i) {\n         for (int j = 0; j < n; ++j) {\n             float s = 0.0f;\n             for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n             C[i * n + j] = s;\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 7.4,
+ "model_gpu_memory_gb": 7.4,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 29.5,
+ "p90_call_seconds": 61.2,
+ "prompt_tokens_per_s": 1003.9,
+ "gen_tokens_per_s": 59.8,
+ "mean_prompt_tokens": 3635,
+ "mean_gen_tokens": 1627,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 120389,
+ "cost_usd": 0,
+ "think_calls": 40,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 2.73,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 8.79,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 13.71,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 19.64,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 25.34,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 30.35,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 37.28,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 43.79,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

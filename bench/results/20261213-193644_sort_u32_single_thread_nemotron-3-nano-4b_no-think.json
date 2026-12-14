@@ -1,0 +1,208 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "nemotron-3-nano:4b",
+ "variant": "no-think",
+ "model_size_gb": 2.9,
+ "model_params": "",
+ "started": "2026-12-13T19:36:44",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 56.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 21.397438496491812,
+ "best_score": 126.24362467355446,
+ "improvement": 5.899940999678656,
+ "llm_calls": 83,
+ "mean_llm_seconds": 39.7,
+ "attempts": 83,
+ "ok": 7,
+ "statuses": {
+  "edit_error": 37,
+  "compile_error": 36,
+  "invalid": 2,
+  "ok": 7,
+  "llm_error": 1
+ },
+ "sweeps": 5,
+ "sweep_variants": 67,
+ "improvements": 2,
+ "minutes_to_best": 34.19,
+ "answers_to_best": 50,
+ "fix_retries": 22,
+ "best_idea": "Replace the O(n\u202flog\u202fn) recursive merge\u2011sort with the tuned `std::sort` for large inputs to exploit its average\u2011case linearithmic speed and avoid manual pointer juggling.",
+ "progress": [
+  [
+   0.0,
+   21.397438496491812,
+   0
+  ],
+  [
+   22.74,
+   22.193820164922393,
+   30
+  ],
+  [
+   34.19,
+   126.24362467355446,
+   50
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 21.397438496491812,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 26.9,
+   "score": 21.446170569149714,
+   "model": "nemotron-3-nano:4b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use insertion sort for small inputs to reduce overhead and avoid vector allocation for n \u2264 1024."
+  },
+  {
+   "minutes": 26.9,
+   "score": 22.047400697439762,
+   "model": "nemotron-3-nano:4b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned SMALL_N=1083 on top of: Use insertion sort for small inputs to reduce overhead and avoid vector allocation for n \u2264 1024."
+  },
+  {
+   "minutes": 34.19,
+   "score": 126.24362467355446,
+   "model": "nemotron-3-nano:4b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Replace the O(n log n) recursive merge\u2011sort with the tuned `std::sort` for large inputs to exploit its average\u2011case linearithmic speed and avoid manual pointer juggling."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -33,8 +33,20 @@\n     for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n }\n \n+static constexpr size_t SMALL_N = 1083;\n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    if (n <= SMALL_N) {\n+        for (size_t i = 1; i < n; ++i) {\n+            uint32_t key = a[i];\n+            size_t j = i - 1;\n+            while (j >= 0 && a[j] > key) {\n+                a[j + 1] = a[j];\n+                --j;\n+            }\n+            a[j + 1] = key;\n+        }\n+    } else {\n+        std::sort(a, a + n);\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 5.0,
+ "model_gpu_memory_gb": 5.0,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 24.7,
+ "p90_call_seconds": 67.1,
+ "prompt_tokens_per_s": 895.4,
+ "gen_tokens_per_s": 57.0,
+ "mean_prompt_tokens": 5360,
+ "mean_gen_tokens": 1803,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 147867,
+ "cost_usd": 0,
+ "think_calls": 37,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 3.83,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 7.26,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 20.2,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 22.74,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 28.04,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 34.19,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 42.16,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 44.58,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 50.19,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

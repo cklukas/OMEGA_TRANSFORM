@@ -4,7 +4,7 @@
 
 # tammes_30
 
-23 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+26 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -15,6 +15,7 @@
 | granite4.2:30b | 17.7 GB | **38.5970** | ×12.06 | 54 | 59% | 51 | 184k | no progress |
 | gemma4:31b | 20.4 GB | **38.5942** | ×12.06 | 55 | 84% | 50 | 104k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **38.5905** | ×12.05 | 52 | 67% | 31 | 235k | no progress |
+| inkling-2-mini:26b-a5b | 19.0 GB | **38.5894** | ×12.05 | 36 | 86% | 28 | 223k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **38.5839** | ×12.05 | 69 | 68% | 67 | 497k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **38.5780** | ×12.05 | 72 | 88% | 66 | 199k | no progress |
 | gpt-oss:120b | 65.4 GB | **38.5728** | ×12.05 | 105 | 83% | 90 | 88k | answer budget |
@@ -34,6 +35,8 @@
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **23.7239** | ×7.41 | 64 | 28% | 35 | 74k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **21.4033** | ×6.69 | 29 | 48% | 1 | 21k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **21.0395** | ×6.57 | 46 | 54% | 41 | 53k | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **13.5439** | ×4.23 | 74 | 31% | 44 | 518k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | **10.4956** | ×3.28 | 76 | 33% | 65 | 46k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **9.94558** | ×3.11 | 50 | 18% | 24 | 23k | no progress |
 
 ```mermaid
@@ -44,12 +47,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: best score"
-    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout", "flint-1.1:40b-a2b"]
+    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout"]
     y-axis "score" 0 --> 42.46
-    bar [38.6, 38.59, 38.59, 38.58, 38.58, 38.57, 38.5, 38.37, 38.27, 38.24, 38.1, 38.04, 37.75, 37.42, 37.1]
+    bar [38.6, 38.59, 38.59, 38.59, 38.58, 38.58, 38.57, 38.5, 38.37, 38.27, 38.24, 38.1, 38.04, 37.75, 37.42]
 ```
 
-The best 15 of 23 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ```mermaid
 ---
@@ -59,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: valid answers (%)"
-    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout", "flint-1.1:40b-a2b"]
+    x-axis ["granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "gemma4:e2b", "qwen3.5:122b", "devstral-small-2:24b", "llama4:scout"]
     y-axis "% of answers" 0 --> 96.95
-    bar [59.26, 83.64, 67.31, 68.12, 87.5, 82.86, 84.85, 76.77, 88.14, 63.03, 54.13, 87.25, 78.69, 23.88, 56.52]
+    bar [59.26, 83.64, 67.31, 86.11, 68.12, 87.5, 82.86, 84.85, 76.77, 88.14, 63.03, 54.13, 87.25, 78.69, 23.88]
 ```
 
-The best 15 of 23 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -75,6 +78,7 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 38.5502 | 38.5970 | 38.5970 | 38.5970 |
 | gemma4:31b | 38.4558 | 38.5942 | 38.5942 | 38.5942 |
 | gemma4:26b-a4b-it-qat | 38.5797 | 38.5905 | 38.5905 | 38.5905 |
+| inkling-2-mini:26b-a5b | 38.5865 | 38.5894 | 38.5894 | 38.5894 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 38.4960 | 38.5728 | 38.5839 | 38.5839 |
 | gemma4:12b-it-qat | 21.4033 | 38.5670 | 38.5780 | 38.5780 |
 | gpt-oss:120b | 38.0217 | 38.1821 | 38.4079 | 38.5728 |
@@ -94,6 +98,8 @@ The best score after this many model requests (fix-ups included).
 | llm-jp-4-8b-omega:q4_k_m | 19.1559 | 23.7239 | 23.7239 | 23.7239 |
 | qwen2.5-coder:7b | 21.4033 | 21.4033 | 21.4033 | 21.4033 |
 | richardyoung/frognano-4b-2609:latest | 21.0395 | 21.0395 | 21.0395 | 21.0395 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 12.9770 | 13.5439 | 13.5439 | 13.5439 |
+| nemotron-3-nano:4b | 9.94768 | 10.4931 | 10.4956 | 10.4956 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 9.94558 | 9.94558 | 9.94558 | 9.94558 |
 
 ## What the answers did
@@ -103,6 +109,7 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 8 | 1 | 11 | 2 | 32 | 0 |
 | gemma4:31b | 2 | 1 | 4 | 2 | 46 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 12 | 5 | 0 | 35 | 0 |
+| inkling-2-mini:26b-a5b | 0 | 1 | 3 | 1 | 31 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 9 | 12 | 0 | 47 | 0 |
 | gemma4:12b-it-qat | 0 | 0 | 9 | 0 | 63 | 0 |
 | gpt-oss:120b | 9 | 2 | 5 | 2 | 87 | 0 |
@@ -122,6 +129,8 @@ The best score after this many model requests (fix-ups included).
 | llm-jp-4-8b-omega:q4_k_m | 0 | 17 | 28 | 1 | 18 | 0 |
 | qwen2.5-coder:7b | 4 | 1 | 10 | 0 | 14 | 0 |
 | richardyoung/frognano-4b-2609:latest | 3 | 5 | 9 | 3 | 25 | 1 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 27 | 8 | 16 | 23 | 0 |
+| nemotron-3-nano:4b | 5 | 20 | 25 | 1 | 25 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 6 | 13 | 20 | 2 | 9 | 0 |
 
 ## Best idea per model
@@ -129,6 +138,7 @@ The best score after this many model requests (fix-ups included).
 - **granite4.2:30b**: Replace the pure Fibonacci spiral initial configuration with a hybrid icosahedron (first 12 points) plus Fibonacci spiral (remaining points) to leverage the high symmetry of the …
 - **gemma4:31b**: edit: def normalize(p): / mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)
 - **gemma4:26b-a4b-it-qat**: tuned NUM_RESTARTS=5, ITER_Local=800, JITTER_MAG_START=0.02 on top of: Increase the number of restarts and implement a "shaking" jitter that is more aggressive in early restarts …
+- **inkling-2-mini:26b-a5b**: tuned REPEL_ITERS=220, POLISH_STEP=0.04, MAXIMIN_STEP=0.02 on top of: Replace the fixed-step polish with a gated line-search max-min ascent (subgradient over the active contact …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned DEEP_STEP=0.09, DEEP_K=12, DEEP_MARGIN=0.15, DEEP_TIME=6 on top of: Add a final exact min-angle coordinate-ascent polish (single-point best-response on the true objective …
 - **gemma4:12b-it-qat**: Implement a Jacobi-style multi-pair push-apart mechanism that accumulates movements for all points before updating them, which improves stability and avoids the "ping-ponging" …
 - **gpt-oss:120b**: tuned ANNEAL_STEPS=20000, ANNEAL_STEP=0.02, INIT_TEMP=5e-05, COOLING_RATE=0.9999 on top of: add a deterministic simulated‑annealing phase that randomly perturbs points on the …
@@ -148,4 +158,6 @@ The best score after this many model requests (fix-ups included).
 - **llm-jp-4-8b-omega:q4_k_m**: Replace the broken `random.Random` call (which creates an unused object) with a proper deterministic golden‑spiral generator that uses only integer indices, and correct the …
 - **qwen2.5-coder:7b**: Implement a Fibonacci (golden-spiral) sphere as a starting point and then use a repulsion energy minimization approach to improve the configuration.
 - **richardyoung/frognano-4b-2609:latest**: Fix the unpacking bug in _swap_to_improve where it expects 3 return values but _min_angle only returns 1, changing unpacking to single variable assignment
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Use a deterministic Fibonacci golden‑spiral start (FIB_SEED=3, GOLDEN) and apply a focused repulsion push with strength REPULSION_STEP/REPULSION_S after generating points …
+- **nemotron-3-nano:4b**: Replace the logarithmic Fibonacci scaling with a fixed golden‑ratio constant to produce a more uniform angular distribution.
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: Use a Fibonacci spiral layout to distribute points and then refine the spacing using a repulsion energy based on the chord distance.

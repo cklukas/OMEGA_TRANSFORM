@@ -96,9 +96,9 @@ def predict(params, x1, x2, x3):
 
 ## Benchmark results
 
-The best result so far comes from **qwen3.5:122b**, run locally with Ollama on 2026-12-07: a score of **0.99879** (×3.19 the starting program's 0.31284), reached after 43 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **inkling-2-mini:26b-a5b**, run locally with Ollama on 2026-12-13: a score of **0.9988** (×3.19 the starting program's 0.31284), reached after 22 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by qwen3.5:122b produces (right):
+What the starting program produces (left) and what the best program by inkling-2-mini:26b-a5b produces (right):
 
 ![symbolic_regression: the starting program's solution and the best one](../assets/examples/symbolic_regression.svg)
 
@@ -109,12 +109,9 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.31284 | start | initial program |
-| 1 | 0.37664 | edit | Expand the basis functions to include quadratic terms (squares), pairwise interactions, and trigonometric functions (sin/cos) of the inputs, as the large extrapolation errors suggest the current linear model fails to capture curvature and periodicity. |
-| 2 | 0.3801 | edit | Replace the over-parameterized basis containing trigonometric and modulated terms (which cause unbounded oscillation during extrapolation) with a sparse polynomial basis including $x_1^3$ to correct negative $x_1$ extrapolation errors, while keeping $x_3$ … |
-| 3 | 0.96549 | edit | Replace the polynomial basis with a hybrid basis combining a dominant sinusoidal term `sin(x1)` (to capture periodicity and bounded extrapolation) with a cubic term `x1**3` (to capture the magnitude growth observed in large /x1/ errors) and limited … |
-| 4 | 0.99879 | edit | Replace the current hybrid basis (which mixes bounded sine with unbounded cubic $x_1^3$) with a purely trigonometric basis that includes $\sin(x_1)$, $\cos(x_1)$, $\sin(2x_1)$, $\cos(2x_1)$ to capture the periodic nature of $x_1$ and a quadratic term $x_3^2$ … |
-| 5 | 0.99879 | edit | Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the optimizer to balance the periodic sine/cosine components and the quadratic x3 term without relying on a fixed … |
-| 6 | 0.99879 | parameter sweep | tuned C_LINEAR_X1=0 on top of: Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the optimizer to balance the periodic sine/cosine components and the quadratic x3 term … |
+| 1 | 0.99879 | rewrite | Replace the linear-only basis with greedy forward-selected nonlinear basis terms (powers, interactions, trig/exp/log) chosen by 5-fold CV, plus a backward-elimination pass, so the fitted form captures the true periodic/nonlinear structure and extrapolates far … |
+| 2 | 0.99879 | edit | Expand the candidate basis with more structured interaction/harmonic terms (x1^2x3, x1x2x3, sin(x1*x3), sin/cos(x3^2), exp(-x3), sin(2*x1), x3*sin(x1), x3*cos(x2), x2^2x3) and make the selection loop alternate backward-elimination and forward-add until … |
+| 3 | 0.9988 | parameter sweep | tuned FOLDS=10, IMPROVE=0.995 on top of: Expand the candidate basis with more structured interaction/harmonic terms (x1^2x3, x1x2x3, sin(x1*x3), sin/cos(x3^2), exp(-x3), sin(2*x1), x3*sin(x1), x3*cos(x2), x2^2x3) and make the selection loop alternate … |
 
 ### The best program
 
@@ -123,42 +120,178 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -33,9 +33,33 @@
+@@ -33,28 +33,154 @@
  
  
  # OMEGA-BLOCK-START
-+C_LINEAR_X1 = 0.0
-+
- def basis(x1, x2, x3):
+-def basis(x1, x2, x3):
 -    """Basis functions of the model; the prediction is a weighted sum of them."""
 -    return [1.0, x1, x2, x3]
-+    """Trigonometric basis for x1 periodicity + quadratic for x3 growth.
-+    Uses sin(x1), cos(x1), sin(2*x1), cos(2*x1) to model periodicity.
-+    Uses x3^2 to model the observed quadratic growth in x3.
-+    Removes x1^3 (divergent) and linear x3 (likely subsumed or wrong sign) to fix extrapolation.
-+    """
-+    s1 = math.sin(x1)
-+    c1 = math.cos(x1)
-+    s2 = math.sin(2 * x1)
-+    c2 = math.cos(2 * x1)
-+    x3_sq = x3 * x3
-+    return [
-+        1.0,          # constant
-+        C_LINEAR_X1 * x1, x2,       # linear x1 (weighted), x2
-+        x3,           # linear x3 (retained as baseline)
-+        x3_sq,        # quadratic x3 (dominant growth)
-+        s1,           # fundamental sine
-+        c1,           # fundamental cosine
-+        s2,           # 2x frequency sine
-+        c2,           # 2x frequency cosine
-+        s1 * x2,      # interaction sine*x2
-+        s1 * x3,      # interaction sine*x3
-+        c1 * x2,      # interaction cosine*x2
-+        c1 * x3,      # interaction cosine*x3
-+    ]
++import math
++
++MAX_TERMS = 14
++FOLDS = 10
++IMPROVE = 0.995
++BACK_IMPROVE = 0.99
++RIDGE = 1e-6
++CV_RIDGE = 1e-6
++
++
++def _terms(x1, x2, x3):
++    s = math.sin
++    c = math.cos
++    return {
++        '1': 1.0,
++        'x1': float(x1),
++        'x2': float(x2),
++        'x3': float(x3),
++        'x1^2': x1 * x1,
++        'x2^2': x2 * x2,
++        'x3^2': x3 * x3,
++        'x1^3': x1 * x1 * x1,
++        'x2^3': x2 * x2 * x2,
++        'x3^3': x3 * x3 * x3,
++        'x1x2': x1 * x2,
++        'x1x3': x1 * x3,
++        'x2x3': x2 * x3,
++        'x1^2x2': x1 * x1 * x2,
++        'x1x2^2': x1 * x2 * x2,
++        'x1x3^2': x1 * x3 * x3,
++        'x2x3^2': x2 * x3 * x3,
++        'sin_x1': s(x1),
++        'sin_x2': s(x2),
++        'sin_x3': s(x3),
++        'cos_x1': c(x1),
++        'cos_x2': c(x2),
++        'cos_x3': c(x3),
++        'sin_x1x2': s(x1 * x2),
++        'cos_x1x2': c(x1 * x2),
++        'sin_x2x3': s(x2 * x3),
++        'cos_x2x3': c(x2 * x3),
++        'exp_neg_x1': math.exp(-abs(x1)),
++        'exp_neg_x2': math.exp(-abs(x2)),
++        'log1p_x3': math.log1p(max(x3, 0.0)),
++        'x1_sin_x2': x1 * s(x2),
++        'x2_sin_x1': x2 * s(x1),
++        'x1^2_sin_x2': x1 * x1 * s(x2),
++        'x1^2x3': x1 * x1 * x3,
++        'x2^2x3': x2 * x2 * x3,
++        'x1x2x3': x1 * x2 * x3,
++        'sin_x1x3': s(x1 * x3),
++        'cos_x1x3': c(x1 * x3),
++        'sin_x3^2': s(x3 * x3),
++        'cos_x3^2': c(x3 * x3),
++        'exp_neg_x3': math.exp(-max(x3, 0.0)),
++        'sin_2x1': s(2.0 * x1),
++        'cos_2x1': c(2.0 * x1),
++        'x3_sin_x1': x3 * s(x1),
++        'x3_cos_x2': x3 * c(x2),
++    }
++
++
++def _cols(rows, names):
++    return [[_terms(x1, x2, x3)[n] for x1, x2, x3, _ in rows] for n in names]
++
++
++def _cv_err(rows, names, folds=FOLDS):
++    if not names:
++        return 0.0
++    ys = [y for *_, y in rows]
++    n = len(ys)
++    cols = _cols(rows, names)
++    err = 0.0
++    for f in range(folds):
++        tr = [i for i in range(n) if i % folds != f]
++        va = [i for i in range(n) if i % folds == f]
++        if not tr or not va:
++            continue
++        tcols = [[c[i] for i in tr] for c in cols]
++        co = least_squares(tcols, [ys[i] for i in tr], ridge=CV_RIDGE)
++        for i in va:
++            p = sum(co[j] * cols[j][i] for j in range(len(names)))
++            d = p - ys[i]
++            err += d * d
++    return err / n
  
  
  def fit(rows):
+-    """Fit the model on the training rows and return its parameters.
+-
+-    The parameters must be plain data (numbers, strings, lists, dicts), not functions
+-    or class instances. predict() receives them as JSON would carry them: tuples become
+-    lists and dict keys become strings.
+-    rows: list of [x1, x2, x3, y] float lists, x1 in [-3, 3], x2 in [-2, 2],
+-    x3 in [0, 3]. Only the Python standard library may be used (math, statistics,
+-    random, ...; no numpy). fit plus all predictions must take at most 10 CPU seconds.
+-
+-    Current method: linear regression on the raw inputs.
+-    """
+-    cols = list(zip(*[basis(x1, x2, x3) for x1, x2, x3, _ in rows]))
+-    return least_squares([list(c) for c in cols], [y for *_, y in rows])
++    """Fit the model on the training rows and return its parameters."""
++    names = list(_terms(0.0, 0.0, 0.0).keys())
++    selected = ['1']
++    cur = _cv_err(rows, selected)
++    improved = True
++    while improved and len(selected) < MAX_TERMS:
++        improved = False
++        best_n = None
++        best_e = cur
++        for n in names:
++            if n in selected:
++                continue
++            e = _cv_err(rows, selected + [n])
++            if e < best_e * IMPROVE:
++                best_e = e
++                best_n = n
++        if best_n is not None:
++            selected.append(best_n)
++            cur = best_e
++            improved = True
++    for _ in range(8):
++        changed = False
++        for n in list(selected):
++            if n == '1':
++                continue
++            cand = [x for x in selected if x != n]
++            e = _cv_err(rows, cand)
++            if e < cur * BACK_IMPROVE:
++                selected = cand
++                cur = e
++                changed = True
++                break
++        if changed:
++            continue
++        best_n = None
++        best_e = cur
++        if len(selected) < MAX_TERMS:
++            for n in names:
++                if n in selected:
++                    continue
++                e = _cv_err(rows, selected + [n])
++                if e < best_e * IMPROVE:
++                    best_e = e
++                    best_n = n
++        if best_n is not None:
++            selected.append(best_n)
++            cur = best_e
++            changed = True
++        if not changed:
++            break
++    cols = _cols(rows, selected)
++    co = least_squares(cols, [y for *_, y in rows], ridge=RIDGE)
++    return {'terms': selected, 'coefs': [float(v) for v in co]}
+ 
+ 
+ def predict(params, x1, x2, x3):
+     """Return the predicted y (a finite float) for one input."""
+-    return sum(c * b for c, b in zip(params, basis(x1, x2, x3)))
++    t = _terms(x1, x2, x3)
++    p = sum(c * t[n] for c, n in zip(params['coefs'], params['terms']))
++    if p != p or p in (float('inf'), float('-inf')):
++        return 0.0
++    return float(p)
+ # OMEGA-BLOCK-END
 ```
 
 ### All models
@@ -167,6 +300,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| inkling-2-mini:26b-a5b | 19.0 GB | 0.9988 | ×3.19 | 22 | 4 |
 | qwen3.5:122b | 81.4 GB | 0.99879 | ×3.19 | 43 | 9 |
 | gemma4:31b | 20.4 GB | 0.99879 | ×3.19 | 33 | 9 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.99879 | ×3.19 | 17 | 3 |
@@ -181,9 +315,11 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | qwen3.5:latest | 6.6 GB | 0.97353 | ×3.11 | 36 | 6 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.84672 | ×2.71 | 35 | 3 |
 | glm-4.7-flash:latest | 19.0 GB | 0.49732 | ×1.59 | 81 | 18 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 0.49664 | ×1.59 | 34 | 2 |
 | granite4.2:30b | 17.7 GB | 0.48915 | ×1.56 | 20 | 4 |
 | gemma4:e2b | 4.6 GB | 0.4043 | ×1.29 | 41 | 6 |
 | gemma4:e4b-it-qat | 6.1 GB | 0.38365 | ×1.23 | 14 | 2 |
+| nemotron-3-nano:4b | 2.9 GB | 0.38235 | ×1.22 | 69 | 6 |
 | llama4:scout | 67.4 GB | 0.38215 | ×1.22 | 16 | 5 |
 | qwen2.5-coder:7b | 4.7 GB | 0.38087 | ×1.22 | 18 | 5 |
 | devstral-small-2:24b | 15.2 GB | 0.38007 | ×1.21 | 19 | 3 |

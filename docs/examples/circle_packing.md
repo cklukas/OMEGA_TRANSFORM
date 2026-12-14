@@ -356,3 +356,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | devstral-small-2:24b | 15.2 GB | 1 | 1.4901 | ×1.00 | - | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 1.4901 | ×1.00 | - | 0 |
 | gemma4:e2b | 4.6 GB | 1 | 1.4901 | ×1.00 | - | 0 |
+| nemotron-3-nano:4b | 2.9 GB | 1 | 1.4901 | ×1.00 | - | 0 |

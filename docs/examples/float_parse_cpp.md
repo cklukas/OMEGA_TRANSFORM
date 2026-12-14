@@ -180,6 +180,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/float
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 349.3590 | ×1.10 | 28 | 2 |
 | gemma4:e4b-it-qat | 6.1 GB | 347.1880 | ×1.08 | 69 | 6 |
 | qwen2.5-coder:7b | 4.7 GB | 321.4750 | ×1.00 | - | 0 |
+| nemotron-3-nano:4b | 2.9 GB | 316.5990 | ×1.06 | 25 | 3 |
 | qwen3.5:latest | 6.6 GB | 309.0210 | ×1.00 | - | 0 |
 | qwen3-coder-next:latest | 51.7 GB | 192.0520 | ×1.18 | 26 | 4 |
 | qwen4:35b-a3b | 37.0 GB | 188.9480 | ×1.15 | 35 | 4 |

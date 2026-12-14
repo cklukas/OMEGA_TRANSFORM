@@ -258,7 +258,8 @@
    "repo": "microsoft/phi-4",
    "found_by": "Hugging Face search",
    "released": "2024-12-11",
-   "source": "huggingface"
+   "source": "huggingface",
+   "params_b": 14.7
   },
   "poolside/laguna-s-2.1:free": {
    "released": "2026-07-21",

@@ -4,7 +4,7 @@
 
 # log_compressor
 
-33 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+34 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -44,6 +44,7 @@
 | qwen2.5-coder:7b | 4.7 GB | 1 | **11.2861** | ×1.00 | 28 | 0% | - | 18k | no progress |
 | qwen3-coder:30b | 18.6 GB | 1 | **11.2861** | ×1.00 | 27 | 37% | - | 66k | no progress |
 | frob/sarvam:30b | 19.6 GB | 1 | **11.2861** | ×1.00 | 31 | 0% | - | 555k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | 1 | **11.2861** | ×1.00 | 33 | 0% | - | 51k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 (1 failed) | | | | | | | failed: all 8 model requests failed: inkling-2-mini:26b-a5b: answer … |
 
 ```mermaid
@@ -60,7 +61,7 @@ xychart-beta horizontal
     error [, , , , , , , , , 2.409, , , , , ]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,7 +77,7 @@ xychart-beta horizontal
     error [, , , , , , , , , 14.81, , , , , ]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -116,6 +117,7 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | qwen3-coder:30b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | frob/sarvam:30b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| nemotron-3-nano:4b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 
 ## What the answers did
 
@@ -155,6 +157,7 @@ Mean per completed run.
 | qwen2.5-coder:7b | 10 | 0 | 18 | 0 | 0 | 0 | 0 |
 | qwen3-coder:30b | 3 | 5 | 9 | 0 | 10 | 0 | 0 |
 | frob/sarvam:30b | 0 | 20 | 7 | 4 | 0 | 0 | 0 |
+| nemotron-3-nano:4b | 0 | 15 | 14 | 4 | 0 | 0 | 0 |
 
 ## Best idea per model
 
@@ -190,3 +193,4 @@ Mean per completed run.
 - **qwen2.5-coder:7b**: initial program
 - **qwen3-coder:30b**: initial program
 - **frob/sarvam:30b**: initial program
+- **nemotron-3-nano:4b**: initial program

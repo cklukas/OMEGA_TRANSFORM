@@ -535,3 +535,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3-coder:30b | 18.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 (1 failed) | | | | failed: all 8 model requests failed: inkling-2-mini:26b-a5b: answer … |
 | frob/sarvam:30b | 19.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |
+| nemotron-3-nano:4b | 2.9 GB | 1 | 11.2861 | ×1.00 | - | 0 |

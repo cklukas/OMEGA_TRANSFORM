@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-22 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+26 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -15,10 +15,12 @@
 | gemma4:31b | 20.4 GB | **1.20547** | ×1.21 | 101 | 88% | 96 | 158k | answer budget |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **1.1997** | ×1.20 | 105 | 71% | 105 | 468k | answer budget |
 | qwen3.5:122b | 81.4 GB | **1.19596** | ×1.20 | 116 | 71% | 101 | 234k | answer budget |
+| inkling-2-mini:26b-a5b | 19.0 GB | **1.18613** | ×1.19 | 57 | 75% | 56 | 176k | time cap (not comparable) |
 | flint-1.1:40b-a2b | 24.2 GB | **1.18549** | ×1.19 | 105 | 47% | 105 | 978k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **1.17696** | ×1.18 | 76 | 46% | 76 | 445k | no progress |
 | gpt-oss:120b | 65.4 GB | **1.17391** | ×1.17 | 110 | 70% | 94 | 109k | answer budget |
 | devstral-2:123b | 74.9 GB | **1.16702** | ×1.17 | 36 | 81% | 36 | 40k | no progress |
+| gemma4:12b-it-qat | 7.2 GB | **1.1576** | ×1.16 | 48 | 69% | 48 | 236k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **1.14888** | ×1.15 | 52 | 65% | 26 | 98k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **1.14317** | ×1.14 | 52 | 60% | 18 | 78k | no progress |
 | devstral-small-2:24b | 15.2 GB | **1.09733** | ×1.10 | 25 | 64% | 1 | 18k | no progress |
@@ -34,6 +36,8 @@
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **1** | ×1.00 | 27 | 4% | - | 35k | no progress |
 | qwen3-coder:30b | 18.6 GB | **1** | ×1.00 | 29 | 34% | - | 29k | no progress |
 | gemma4:e2b | 4.6 GB | **1** | ×1.00 | 37 | 19% | - | 61k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | **1** | ×1.00 | 32 | 22% | - | 43k | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **1** | ×1.00 | 32 | 16% | - | 349k | no progress |
 
 ```mermaid
 ---
@@ -43,12 +47,12 @@ config:
 ---
 xychart-beta horizontal
     title "tsp_heuristic: best score"
-    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b", "granite4.2:30b", "qwen3:30b-a3b-instruct-2507", "llm-jp-4.1-32b-a3b-thinking", "frognano-4b-2609", "llama4:scout"]
+    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gemma4:12b-it-qat", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b", "granite4.2:30b", "qwen3:30b-a3b-instruct-2507", "llm-jp-4.1-32b-a3b-thinking"]
     y-axis "score" 0 --> 1.326
-    bar [1.205, 1.2, 1.196, 1.185, 1.177, 1.174, 1.167, 1.149, 1.143, 1.097, 1.092, 1.091, 1.067, 1.057, 1.026]
+    bar [1.205, 1.2, 1.196, 1.186, 1.185, 1.177, 1.174, 1.167, 1.158, 1.149, 1.143, 1.097, 1.092, 1.091, 1.067]
 ```
 
-The best 15 of 22 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ```mermaid
 ---
@@ -58,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "tsp_heuristic: valid answers (%)"
-    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b", "granite4.2:30b", "qwen3:30b-a3b-instruct-2507", "llm-jp-4.1-32b-a3b-thinking", "frognano-4b-2609", "llama4:scout"]
+    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gemma4:12b-it-qat", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b", "granite4.2:30b", "qwen3:30b-a3b-instruct-2507", "llm-jp-4.1-32b-a3b-thinking"]
     y-axis "% of answers" 0 --> 96.93
-    bar [88.12, 71.43, 70.69, 46.67, 46.05, 70, 80.56, 65.38, 59.62, 64, 49.09, 51.72, 10.26, 45.95, 18.75]
+    bar [88.12, 71.43, 70.69, 75.44, 46.67, 46.05, 70, 80.56, 68.75, 65.38, 59.62, 64, 49.09, 51.72, 10.26]
 ```
 
-The best 15 of 22 models; all are in the table above.
+The best 15 of 26 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -74,10 +78,12 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 1.15535 | 1.18581 | 1.2037 | 1.20547 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1.10872 | 1.12792 | 1.17413 | 1.19458 |
 | qwen3.5:122b | 1.16322 | 1.18103 | 1.18693 | 1.19334 |
+| inkling-2-mini:26b-a5b | 1.14773 | 1.18236 | 1.18613 | 1.18613 |
 | flint-1.1:40b-a2b | 1.15552 | 1.17683 | 1.18281 | 1.18505 |
 | gemma4:26b-a4b-it-qat | 1.16642 | 1.17427 | 1.17427 | 1.17696 |
 | gpt-oss:120b | 1.1471 | 1.15214 | 1.16316 | 1.17391 |
 | devstral-2:123b | 1.16142 | 1.16702 | 1.16702 | 1.16702 |
+| gemma4:12b-it-qat | 1.15302 | 1.1576 | 1.1576 | 1.1576 |
 | qwen3-coder-next:latest | 1.13145 | 1.14888 | 1.14888 | 1.14888 |
 | gemma4:e4b-it-qat | 1.14317 | 1.14317 | 1.14317 | 1.14317 |
 | devstral-small-2:24b | 1.09733 | 1.09733 | 1.09733 | 1.09733 |
@@ -93,6 +99,8 @@ The best score after this many model requests (fix-ups included).
 | llm-jp-4-8b-omega:q4_k_m | 1 | 1 | 1 | 1 |
 | qwen3-coder:30b | 1 | 1 | 1 | 1 |
 | gemma4:e2b | 1 | 1 | 1 | 1 |
+| nemotron-3-nano:4b | 1 | 1 | 1 | 1 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1 | 1 | 1 | 1 |
 
 ## What the answers did
 
@@ -101,10 +109,12 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 8 | 2 | 1 | 1 | 89 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 7 | 12 | 6 | 2 | 75 | 0 | 3 |
 | qwen3.5:122b | 6 | 6 | 16 | 6 | 82 | 0 | 0 |
+| inkling-2-mini:26b-a5b | 6 | 4 | 1 | 3 | 43 | 0 | 0 |
 | flint-1.1:40b-a2b | 7 | 15 | 5 | 27 | 49 | 0 | 2 |
 | gemma4:26b-a4b-it-qat | 2 | 29 | 6 | 4 | 35 | 0 | 0 |
 | gpt-oss:120b | 6 | 11 | 14 | 2 | 77 | 0 | 0 |
 | devstral-2:123b | 1 | 0 | 6 | 0 | 29 | 0 | 0 |
+| gemma4:12b-it-qat | 0 | 8 | 7 | 0 | 33 | 0 | 0 |
 | qwen3-coder-next:latest | 1 | 3 | 14 | 0 | 34 | 0 | 0 |
 | gemma4:e4b-it-qat | 3 | 5 | 13 | 0 | 31 | 0 | 0 |
 | devstral-small-2:24b | 2 | 0 | 7 | 0 | 16 | 0 | 0 |
@@ -120,16 +130,20 @@ The best score after this many model requests (fix-ups included).
 | llm-jp-4-8b-omega:q4_k_m | 0 | 10 | 13 | 1 | 1 | 1 | 1 |
 | qwen3-coder:30b | 5 | 0 | 10 | 0 | 10 | 0 | 4 |
 | gemma4:e2b | 0 | 1 | 25 | 0 | 7 | 0 | 4 |
+| nemotron-3-nano:4b | 1 | 14 | 9 | 0 | 7 | 0 | 1 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 11 | 5 | 11 | 5 | 0 | 0 |
 
 ## Best idea per model
 
 - **gemma4:31b**: tuned CANDIDATE_SIZE=32 on top of: Replace the slow `pop()` and `insert()` in `optimize_3opt_insertion` with slice assignments and use a faster position update to increase search …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned K_NEIGHBORS=17, DOUBLE_BRIDGE_PROB=0.08, CELL_BLOCK_K=3, ILS_TIME_RATIO=0.96 on top of: Increase K_NEIGHBORS to 17, use the grid sizing formula from the best leaderboard …
 - **qwen3.5:122b**: tuned OR_OPT_MAX_SEG_LEN=8, PERTURB_THRESHOLD=9, SAFETY_MARGIN=0.9 on top of: Switch to Nearest Neighbor construction (proven superior to Greedy Edge Matching per lessons), tune …
+- **inkling-2-mini:26b-a5b**: tuned TIME_MARGIN=0.12, INIT_SWEEPS=6, MAX_INNER_SWEEPS=3, SEG_MAX=5 on top of: Shave the safety margin slightly and sweep the timing-sensitive knobs (TIME_MARGIN, INIT_SWEEPS …
 - **flint-1.1:40b-a2b**: Expose the deadline, grid resolution, and minimum tour length parameters as sweepable constants to find better values.
 - **gemma4:26b-a4b-it-qat**: Increase `NUM_NEIGHBORS` for a more thorough 2-opt and optimize the 2-opt inner loop for speed.
 - **gpt-oss:120b**: tuned K_NEIGH=21, TIME_FRACTION=0.85, DB_TIME_FRACTION=0.1, START_ATTEMPTS=2 on top of: add a lightweight double‑bridge perturbation loop after the main 2‑opt phase to escape …
 - **devstral-2:123b**: tuned OR_OPT_SIZE=1 on top of: Tune the `OR_OPT_SIZE` parameter to a wider range of values (1, 2, 3) to find the optimal segment size for Or-opt moves, as this can help escape …
+- **gemma4:12b-it-qat**: Expand the 2-opt candidate search to include neighbors of the second city in the swap and increase the candidate list size to 60.
 - **qwen3-coder-next:latest**: Fix the `TypeError` by ensuring the tour list remains a list of city indices (not integers) throughout the Lin-Kernighan loop and double-bridge kick, and properly handle the …
 - **gemma4:e4b-it-qat**: Implement a simple "first improvement" strategy in the 2-opt search loop to prioritize finding a good local move quickly, which can be more effective than always searching for the …
 - **devstral-small-2:24b**: Replace the plain nearest-neighbour heuristic with a 2-opt local search on a greedy start tour and use squared distances for faster evaluations.
@@ -145,3 +159,5 @@ The best score after this many model requests (fix-ups included).
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **qwen3-coder:30b**: initial program
 - **gemma4:e2b**: initial program
+- **nemotron-3-nano:4b**: initial program
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program

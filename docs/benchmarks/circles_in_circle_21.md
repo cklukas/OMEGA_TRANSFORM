@@ -4,7 +4,7 @@
 
 # circles_in_circle_21
 
-33 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+34 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -35,6 +35,7 @@
 | llama4:scout | 67.4 GB | 1 | **3.90376** | ×1.22 | 35 | 26% | 7 | 26k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **3.78247** | ×1.19 | 43 | 47% | 14 | 27k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | **3.73835** | ×1.17 | 46 | 28% | 22 | 31k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | 1 | **3.73835** | ×1.17 | 60 | 18% | 26 | 85k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | 1 | **3.57134** | ×1.12 | 64 | 42% | 31 | 244k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **3.57134** | ×1.12 | 56 | 27% | 21 | 547k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **3.57134** | ×1.12 | 43 | 35% | 13 | 47k | no progress |
@@ -60,7 +61,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , , 0.157, ]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,7 +77,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , , 0.4159, ]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -107,6 +108,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 3.78247 | 3.78247 | 3.78247 | 3.78247 |
 | ingu627/exaone4.0:32b | 3.73835 | 3.73835 | 3.73835 | 3.73835 |
+| nemotron-3-nano:4b | 3.64462 | 3.73835 | 3.73835 | 3.73835 |
 | glm-4.7-flash:latest | 3.18905 | 3.57134 | 3.57134 | 3.57134 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 3.57134 | 3.57134 | 3.57134 | 3.57134 |
 | richardyoung/frognano-4b-2609:latest | 3.57134 | 3.57134 | 3.57134 | 3.57134 |
@@ -147,6 +149,7 @@ Mean per completed run.
 | llama4:scout | 0 | 13 | 12 | 1 | 9 | 0 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 2 | 1 | 20 | 0 | 20 | 0 | 0 |
 | ingu627/exaone4.0:32b | 1 | 1 | 16 | 14 | 13 | 0 | 1 |
+| nemotron-3-nano:4b | 6 | 20 | 23 | 0 | 11 | 0 | 0 |
 | glm-4.7-flash:latest | 1 | 8 | 28 | 0 | 27 | 0 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 22 | 8 | 11 | 15 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 6 | 22 | 0 | 15 | 0 | 0 |
@@ -183,6 +186,7 @@ Mean per completed run.
 - **llama4:scout**: tuned INIT_RING=0.4, INNER_RING=0.8 on top of: edit: INIT_RING = 0.35 / INNER_RING = 0.75
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned RING1_RADIUS=0.4232, RING2_RADIUS=0.7834, SCALE_FACTOR=1 on top of: Replace the fixed ring radii (0.35, 0.75) and uniform scaling with named constants to enable automatic …
 - **ingu627/exaone4.0:32b**: Adjust the ring radii and counts to better fill the space near the container wall, increasing the sum of radii by optimizing the configuration.
+- **nemotron-3-nano:4b**: increase the inner ring to 6 circles and the outer ring to 14 circles with the same spacing/ring size, which yields a slightly larger feasible radius and a higher total sum of …
 - **glm-4.7-flash:latest**: Return the per-circle radii calculated in the optimization loop instead of collapsing them to a single minimum radius, allowing larger circles to fill gaps near the wall and …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Compute each circle's radius individually as the minimum of its distance from the origin wall and half the nearest-center separation, instead of using a uniform radius; this gives …
 - **richardyoung/frognano-4b-2609:latest**: Decouple the radius calculation from a uniform global value by computing an individual optimal radius for each circle based on its specific distance to the wall and nearest …

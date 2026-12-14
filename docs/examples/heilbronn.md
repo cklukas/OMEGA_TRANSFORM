@@ -214,6 +214,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 | gpt-oss:120b | 65.4 GB | 0.01331 | ×2.78 | 53 | 4 |
 | glm-4.7-flash:latest | 19.0 GB | 0.01331 | ×2.78 | 25 | 4 |
 | gpt-oss:20b | 13.8 GB | 0.01331 | ×2.78 | 19 | 4 |
+| nemotron-3-nano:4b | 2.9 GB | 0.01331 | ×2.78 | 29 | 2 |
 | llama4:scout | 67.4 GB | 0.01331 | ×2.78 | 4 | 1 |
 | granite4.2:30b | 17.7 GB | 0.01331 | ×2.78 | 10 | 2 |
 | qwen2.5-coder:7b | 4.7 GB | 0.01331 | ×2.78 | 2 | 1 |

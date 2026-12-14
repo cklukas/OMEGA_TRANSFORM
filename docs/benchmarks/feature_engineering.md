@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-31 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+32 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -42,6 +42,7 @@
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **0.771** | ×1.24 | 68 | 88% | 49 | 130k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.76** | ×1.22 | 117 | 25% | 117 | 140k | no progress |
 | llama4:scout | 67.4 GB | 1 | **0.747** | ×1.20 | 37 | 24% | 10 | 17k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | 1 | **0.736** | ×1.18 | 47 | 43% | 13 | 26k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **0.623** | ×1.00 | 27 | 0% | - | 8k | no progress |
 
 ```mermaid
@@ -57,7 +58,7 @@ xychart-beta horizontal
     bar [0.969, 0.965, 0.958, 0.952, 0.948, 0.94, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.911, 0.889]
 ```
 
-The best 15 of 31 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ```mermaid
 ---
@@ -72,7 +73,7 @@ xychart-beta horizontal
     bar [74.77, 83.64, 68.14, 60.5, 78.45, 72.73, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 93.22, 86.11]
 ```
 
-The best 15 of 31 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -110,6 +111,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.6:27b-coding-mtp-q4_K_M | 0.767 | 0.771 | 0.771 | 0.771 |
 | llm-jp-4-8b-omega:q4_k_m | 0.721 | 0.722 | 0.723 | 0.759 |
 | llama4:scout | 0.747 | 0.747 | 0.747 | 0.747 |
+| nemotron-3-nano:4b | 0.736 | 0.736 | 0.736 | 0.736 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.623 | 0.623 | 0.623 | 0.623 |
 
 ## What the answers did
@@ -148,6 +150,7 @@ Mean per completed run.
 | qwen3.6:27b-coding-mtp-q4_K_M | 7 | 0 | 1 | 0 | 60 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 45 | 41 | 2 | 29 |
 | llama4:scout | 0 | 23 | 5 | 0 | 9 |
+| nemotron-3-nano:4b | 3 | 17 | 7 | 0 | 20 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0 | 8 | 17 | 2 | 0 |
 
 ## Best idea per model
@@ -182,4 +185,5 @@ Mean per completed run.
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned RBF_CENTER_1=1, RBF_CENTER_2=1.5, RBF_CENTER_3=2.5, RBF_WIDTH=1 on top of: Replace the current mix of tanh thresholds and RBFs with a set of Gaussian Radial Basis Functions …
 - **llm-jp-4-8b-omega:q4_k_m**: add a polar‑encoded radius `r` together with its squared value `r2`, expose their product with raw x1 (a simple quadrant cue), tune the variance‑driven pruning epsilon from 1e‑9 …
 - **llama4:scout**: edit: THRESHOLD_X3 = 1.0 / SCALE_X3 = 0.1
+- **nemotron-3-nano:4b**: Introduce thresholding of log(x3) to capture a sharp nonlinearity without sparsity
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

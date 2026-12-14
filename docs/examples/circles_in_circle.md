@@ -311,6 +311,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | llama4:scout | 67.4 GB | 1 | 3.90376 | ×1.22 | 7 | 2 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 3.78247 | ×1.19 | 14 | 3 |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | 3.73835 | ×1.17 | 22 | 2 |
+| nemotron-3-nano:4b | 2.9 GB | 1 | 3.73835 | ×1.17 | 26 | 2 |
 | glm-4.7-flash:latest | 19.0 GB | 1 | 3.57134 | ×1.12 | 31 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 3.57134 | ×1.12 | 21 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 3.57134 | ×1.12 | 13 | 2 |

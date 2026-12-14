@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -17,6 +17,7 @@
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **349.3590** | ×1.10 | 60 | 15% | 28 | 161k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **347.1880** | ×1.08 | 104 | 55% | 69 | 135k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **321.4750** | ×1.00 | 27 | 11% | - | 14k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | **316.5990** | ×1.06 | 59 | 7% | 25 | 210k | no progress |
 | qwen3.5:latest | 6.6 GB | **309.0210** | ×1.00 | 33 | 0% | - | 133k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **192.0520** | ×1.18 | 48 | 35% | 26 | 189k | no progress |
 | qwen4:35b-a3b | 37.0 GB | **188.9480** | ×1.15 | 58 | 21% | 35 | 434k | no progress |
@@ -49,12 +50,12 @@ config:
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: best score"
-    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b", "llama4:scout"]
+    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "nemotron-3-nano:4b", "qwen3.5", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b"]
     y-axis "score" 0 --> 2.588e+04
-    bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 309, 192.1, 188.9, 188, 164.6, 164.6, 164.2, 163.9, 163.9, 162.9]
+    bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 316.6, 309, 192.1, 188.9, 188, 164.6, 164.6, 164.2, 163.9, 163.9]
 ```
 
-The best 15 of 26 models; all are in the table above.
+The best 15 of 27 models; all are in the table above.
 
 ```mermaid
 ---
@@ -64,12 +65,12 @@ config:
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: valid answers (%)"
-    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "qwen3.5", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b", "llama4:scout"]
+    x-axis ["flint-1.1:40b-a2b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "nemotron-3-nano:4b", "qwen3.5", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b", "qwen3.5:122b", "qwen3-coder:30b"]
     y-axis "% of answers" 0 --> 84.69
-    bar [43.4, 76.99, 15, 54.81, 11.11, 0, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21, 45, 62.5, 0]
+    bar [43.4, 76.99, 15, 54.81, 11.11, 6.78, 0, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21, 45, 62.5]
 ```
 
-The best 15 of 26 models; all are in the table above.
+The best 15 of 27 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -82,6 +83,7 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 339.0040 | 349.3590 | 349.3590 | 349.3590 |
 | gemma4:e4b-it-qat | 344.6050 | 346.4470 | 347.1880 | 347.1880 |
 | qwen2.5-coder:7b | 321.4750 | 321.4750 | 321.4750 | 321.4750 |
+| nemotron-3-nano:4b | 316.5990 | 316.5990 | 316.5990 | 316.5990 |
 | qwen3.5:latest | 309.0210 | 309.0210 | 309.0210 | 309.0210 |
 | qwen3-coder-next:latest | 191.9550 | 192.0520 | 192.0520 | 192.0520 |
 | qwen4:35b-a3b | 185.2890 | 188.9480 | 188.9480 | 188.9480 |
@@ -113,6 +115,7 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 17 | 3 | 6 | 3 | 21 | 9 | 1 |
 | gemma4:e4b-it-qat | 31 | 0 | 7 | 9 | 0 | 57 | 0 |
 | qwen2.5-coder:7b | 12 | 3 | 0 | 8 | 1 | 3 | 0 |
+| nemotron-3-nano:4b | 20 | 5 | 18 | 2 | 10 | 4 | 0 |
 | qwen3.5:latest | 12 | 0 | 9 | 5 | 6 | 0 | 1 |
 | qwen3-coder-next:latest | 8 | 1 | 4 | 17 | 1 | 17 | 0 |
 | qwen4:35b-a3b | 4 | 2 | 16 | 16 | 8 | 12 | 0 |
@@ -142,6 +145,7 @@ The best score after this many model requests (fix-ups included).
 - **richardyoung/frognano-4b-2609:latest**: Replace the manual loop that skips newlines with a direct pointer increment after `strtod` returns, removing the `while` branch and reducing instruction overhead per number.
 - **gemma4:e4b-it-qat**: Optimize the loop by replacing array indexing with direct pointer arithmetic for the output array, reducing index calculations and potentially aiding compiler vectorization.
 - **qwen2.5-coder:7b**: initial program
+- **nemotron-3-nano:4b**: Replace the static constexpr TEN[2] = {1.0, 10.0} with dynamic lookup using constexpr double TEN[] = {1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0 …
 - **qwen3.5:latest**: initial program
 - **qwen3-coder-next:latest**: Optimize the fast-path exit condition by adding a stricter upper bound on the mantissa for the Clinger fast path to avoid expensive fallbacks on values near the 53-bit boundary …
 - **qwen4:35b-a3b**: Implement Clinger's fast path for numbers with ≤19 digits and |exp|≤22, plus direct integer conversion for small integers, falling back to strtod only for complex cases - this …

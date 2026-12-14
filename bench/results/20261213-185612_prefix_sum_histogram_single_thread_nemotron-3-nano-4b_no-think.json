@@ -1,0 +1,219 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "nemotron-3-nano:4b",
+ "variant": "no-think",
+ "model_size_gb": 2.9,
+ "model_params": "",
+ "started": "2026-12-13T18:56:12",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 40.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 4.55088,
+ "best_score": 5.66893,
+ "improvement": 1.2456777590268253,
+ "llm_calls": 84,
+ "mean_llm_seconds": 27.6,
+ "attempts": 84,
+ "ok": 10,
+ "statuses": {
+  "compile_error": 35,
+  "edit_error": 29,
+  "llm_error": 1,
+  "ok": 10,
+  "invalid": 5,
+  "duplicate": 4
+ },
+ "sweeps": 1,
+ "sweep_variants": 16,
+ "improvements": 3,
+ "minutes_to_best": 20.15,
+ "answers_to_best": 51,
+ "fix_retries": 27,
+ "best_idea": "Replace `std::min` with a ternary comparison to avoid unnecessary `std::min` call and keep the loop fast.",
+ "progress": [
+  [
+   0.0,
+   4.55088,
+   0
+  ],
+  [
+   5.81,
+   4.79415,
+   17
+  ],
+  [
+   8.7,
+   5.33867,
+   25
+  ],
+  [
+   20.15,
+   5.66893,
+   51
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 4.55088,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.57,
+   "score": 4.51901,
+   "model": "nemotron-3-nano:4b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the single accumulator sum with a NEON pairwise reduction for prefix sums and use private sub-histograms with unrolled loop to reduce store dependencies."
+  },
+  {
+   "minutes": 8.7,
+   "score": 5.33867,
+   "model": "nemotron-3-nano:4b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive histogram update with a private accumulator per iteration to avoid write contention."
+  },
+  {
+   "minutes": 16.83,
+   "score": null,
+   "model": "nemotron-3-nano:4b",
+   "mode": "exploit/rewrite/refine",
+   "status": "compile_error",
+   "idea": "unroll the main loop to process 8 elements at a time, reducing branch overhead and improving instruction\u2011level parallelism on a single core."
+  },
+  {
+   "minutes": 20.15,
+   "score": 5.66893,
+   "model": "nemotron-3-nano:4b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Replace `std::min` with a ternary comparison to avoid unnecessary `std::min` call and keep the loop fast."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,25 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n+constexpr int64_t CANARY = 0x5A5A5A5A5A5A5A5AULL;\n+constexpr int SINGLE_HIST_BIN = 256;\n+constexpr int64_t RUN_BYTE_BASE = 0;\n+constexpr int64_t RUN_BYTE_MASK = 255;\n+\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    uint64_t hist_local[256] = {0};\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    size_t i = 0;\n+    while (i < n) {\n+        size_t batch = 8 < n - i ? 8 : n - i;\n+        for (size_t j = 0; j < batch; ++j) {\n+            sum += in[i + j];\n+            uint64_t bin = in[i + j] & RUN_BYTE_MASK;\n+            hist_local[bin]++;\n+            out[i + j] = sum;\n+        }\n+        i += batch;\n     }\n+    for (int b = 0; b < SINGLE_HIST_BIN; ++b) hist[b] = hist_local[b];\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 3.7,
+ "model_gpu_memory_gb": 3.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 15.0,
+ "p90_call_seconds": 63.4,
+ "prompt_tokens_per_s": 995.5,
+ "gen_tokens_per_s": 59.3,
+ "mean_prompt_tokens": 5183,
+ "mean_gen_tokens": 1337,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 110981,
+ "cost_usd": 0,
+ "think_calls": 30,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 3.49,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.81,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 11.86,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 17.34,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 20.15,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 24.52,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 29.55,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 34.0,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

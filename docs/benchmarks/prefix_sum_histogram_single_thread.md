@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-27 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -34,9 +34,11 @@
 | qwen2.5-coder:7b | 4.7 GB | **6.24415** | ×1.26 | 72 | 10% | 47 | 52k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **6.18368** | ×1.16 | 39 | 51% | 19 | 167k | time cap (not comparable) |
 | glm-4.7-flash:latest | 19.0 GB | **5.93839** | ×1.00 | 34 | 0% | - | 192k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | **5.66893** | ×1.25 | 84 | 12% | 51 | 111k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **4.74749** | ×1.00 | 28 | 0% | - | 47k | no progress |
 | devstral-small-2:24b | 15.2 GB | **4.7419** | ×1.19 | 49 | 24% | 20 | 50k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **4.7373** | ×1.17 | 103 | 34% | 80 | 430k | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **4.62134** | ×1.00 | 33 | 0% | - | 359k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **4.0441** | ×1.00 | 27 | 0% | - | 27k | no progress |
 | granite4.2:30b | 17.7 GB | **3.99671** | ×1.10 | 44 | 59% | 13 | 199k | no progress |
 
@@ -53,7 +55,7 @@ xychart-beta horizontal
     bar [22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139, 8.245]
 ```
 
-The best 15 of 27 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ```mermaid
 ---
@@ -68,7 +70,7 @@ xychart-beta horizontal
     bar [85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125, 79.25]
 ```
 
-The best 15 of 27 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -98,9 +100,11 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 5.50206 | 6.24415 | 6.24415 | 6.24415 |
 | inkling-2-mini:26b-a5b | 6.18368 | 6.18368 | 6.18368 | 6.18368 |
 | glm-4.7-flash:latest | 5.93839 | 5.93839 | 5.93839 | 5.93839 |
+| nemotron-3-nano:4b | 5.33867 | 5.33867 | 5.66893 | 5.66893 |
 | llm-jp-4-8b-omega:q4_k_m | 4.74749 | 4.74749 | 4.74749 | 4.74749 |
 | devstral-small-2:24b | 4.7419 | 4.7419 | 4.7419 | 4.7419 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4.04359 | 4.70291 | 4.71907 | 4.7373 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 4.62134 | 4.62134 | 4.62134 | 4.62134 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4.0441 | 4.0441 | 4.0441 | 4.0441 |
 | granite4.2:30b | 3.99671 | 3.99671 | 3.99671 | 3.99671 |
 
@@ -130,9 +134,11 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 20 | 12 | 1 | 30 | 2 | 7 | 0 |
 | inkling-2-mini:26b-a5b | 3 | 5 | 5 | 0 | 6 | 20 | 0 |
 | glm-4.7-flash:latest | 24 | 0 | 2 | 7 | 1 | 0 | 0 |
+| nemotron-3-nano:4b | 35 | 4 | 29 | 5 | 1 | 10 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 22 | 1 | 5 | 0 | 0 | 0 | 0 |
 | devstral-small-2:24b | 18 | 9 | 4 | 4 | 2 | 12 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4 | 0 | 50 | 11 | 3 | 35 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 7 | 0 | 9 | 4 | 13 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 15 | 1 | 9 | 0 | 2 | 0 | 0 |
 | granite4.2:30b | 3 | 2 | 3 | 8 | 2 | 26 | 0 |
 
@@ -160,8 +166,10 @@ The best score after this many model requests (fix-ups included).
 - **qwen2.5-coder:7b**: Define the `UNROLL` constant to a value that allows the compiler to optimize the unrolled loop.
 - **inkling-2-mini:26b-a5b**: Replace the scalar loop with the proven 8-wide NEON pairwise-scan block fused with position-indexed uint32 sub-histograms, sweeping the sub-histogram count and prefetch distance.
 - **glm-4.7-flash:latest**: initial program
+- **nemotron-3-nano:4b**: Replace `std::min` with a ternary comparison to avoid unnecessary `std::min` call and keep the loop fast.
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **devstral-small-2:24b**: Use ARM NEON SIMD to process 8 int64_t values at once for the prefix sum via pairwise addition and rotate, while updating 8 histogram bins per iteration to reduce memory bandwidth …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Histogram counters overflow because they were stored in 16‑bit variables; switch to 32‑bit (or 64‑bit) counters to hold the full count per bin.
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **granite4.2:30b**: tuned NEON_VEC_SIZE=8, PREFETCH_DISTANCE=1024 on top of: Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow …

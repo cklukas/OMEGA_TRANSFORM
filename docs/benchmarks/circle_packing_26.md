@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-33 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+34 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -45,6 +45,7 @@
 | devstral-small-2:24b | 15.2 GB | 1 | **1.4901** | ×1.00 | 26 | 46% | - | 17k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **1.4901** | ×1.00 | 25 | 4% | - | 96k | no progress |
 | gemma4:e2b | 4.6 GB | 1 | **1.4901** | ×1.00 | 34 | 47% | - | 54k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | 1 | **1.4901** | ×1.00 | 30 | 7% | - | 32k | no progress |
 
 ```mermaid
 ---
@@ -59,7 +60,7 @@ xychart-beta horizontal
     bar [2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383, 2.322]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ```mermaid
 ---
@@ -74,7 +75,7 @@ xychart-beta horizontal
     bar [54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1, 57.14]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -115,6 +116,7 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 | gemma4:e2b | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
+| nemotron-3-nano:4b | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 
 ## What the answers did
 
@@ -155,6 +157,7 @@ Mean per completed run.
 | devstral-small-2:24b | 0 | 1 | 13 | 0 | 12 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1 | 14 | 9 | 0 | 1 | 0 |
 | gemma4:e2b | 0 | 5 | 12 | 0 | 16 | 1 |
+| nemotron-3-nano:4b | 0 | 13 | 15 | 0 | 2 | 0 |
 
 ## Best idea per model
 
@@ -191,3 +194,4 @@ Mean per completed run.
 - **devstral-small-2:24b**: initial program
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program
 - **gemma4:e2b**: initial program
+- **nemotron-3-nano:4b**: initial program

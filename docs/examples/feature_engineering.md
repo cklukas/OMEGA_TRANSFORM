@@ -243,4 +243,5 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 0.771 | ×1.24 | 49 | 9 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.76 | ×1.22 | 117 | 8 |
 | llama4:scout | 67.4 GB | 1 | 0.747 | ×1.20 | 10 | 5 |
+| nemotron-3-nano:4b | 2.9 GB | 1 | 0.736 | ×1.18 | 13 | 2 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 0.623 | ×1.00 | - | 0 |

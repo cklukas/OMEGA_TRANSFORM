@@ -428,6 +428,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 12.8204 | ×9.52 | 23 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 7.21204 | ×4.64 | 68 | 5 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1.7404 | ×1.03 | 9 | 2 |
+| nemotron-3-nano:4b | 2.9 GB | 1.72937 | ×1.00 | - | 0 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.71061 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1.70064 | ×1.00 | - | 0 |
 | glm-4.7-flash:latest | 19.0 GB | 1.68965 | ×1.00 | - | 0 |

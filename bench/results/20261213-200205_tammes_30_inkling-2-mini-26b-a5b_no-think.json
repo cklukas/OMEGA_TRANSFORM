@@ -1,0 +1,499 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-13T20:02:05",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 358.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 38.589407955530014,
+ "improvement": 12.054078347437684,
+ "llm_calls": 36,
+ "mean_llm_seconds": 587.8,
+ "attempts": 36,
+ "ok": 31,
+ "statuses": {
+  "ok": 31,
+  "invalid": 3,
+  "edit_error": 1,
+  "llm_error": 1
+ },
+ "sweeps": 16,
+ "sweep_variants": 209,
+ "improvements": 8,
+ "minutes_to_best": 181.77,
+ "answers_to_best": 28,
+ "fix_retries": 2,
+ "best_idea": "tuned REPEL_ITERS=220, POLISH_STEP=0.04, MAXIMIN_STEP=0.02 on top of: Replace the fixed-step polish with a gated line-search max-min ascent (subgradient over the active contact set, Armijo-style accep",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   9.0,
+   37.891230762893485,
+   1
+  ],
+  [
+   19.96,
+   38.39034485120053,
+   3
+  ],
+  [
+   44.28,
+   38.44357909276306,
+   8
+  ],
+  [
+   56.97,
+   38.534421632731124,
+   10
+  ],
+  [
+   61.33,
+   38.567259561407745,
+   11
+  ],
+  [
+   104.59,
+   38.586484096705334,
+   21
+  ],
+  [
+   143.16,
+   38.58844463268134,
+   26
+  ],
+  [
+   181.77,
+   38.589407955530014,
+   28
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 38.84,
+   "score": 38.36989942923218,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the random start with the proven Fibonacci-sphere multi-start + increasing-exponent repulsion + polish + anneal pipeline (with extra stages and restarts) to jump from ~3.2\u00b0 to ~38.4\u00b0."
+  },
+  {
+   "minutes": 181.77,
+   "score": 38.491813262200296,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the fixed-step polish with a gated line-search max-min ascent (subgradient over the active contact set, Armijo-style acceptance, best-config retention) on top of the proven Fibonacci multi-start + increasing-exponent repulsion pipeline, so the final refinement actually climbs the min-angle objective instead of coasting."
+  },
+  {
+   "minutes": 181.77,
+   "score": 38.589407955530014,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned REPEL_ITERS=220, POLISH_STEP=0.04, MAXIMIN_STEP=0.02 on top of: Replace the fixed-step polish with a gated line-search max-min ascent (subgradient over the active contact set, Armijo-style acceptance, best-config retention) on top of the proven Fibonacci multi-start + increasing-exponent repul"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,22 +6,267 @@\n import random\n \n # OMEGA-BLOCK-START\n+_GA = 2.399963229728653\n+\n+REPEL_ITERS = 220\n+POLISH_STEP = 0.04\n+POLISH_MARGIN = 0.2\n+POLISH2_STEP = 0.0045\n+MAXIMIN_STEP = 0.02\n+MAXIMIN_MARGIN = 0.08\n+MAXIMIN_ITERS = 600\n+\n+def _fib(n, phase):\n+    pts = []\n+    for i in range(n):\n+        z = 1.0 - 2.0 * (i + 0.5) / n\n+        r = math.sqrt(max(0.0, 1.0 - z * z))\n+        phi = i * _GA + phase\n+        pts.append([r * math.cos(phi), r * math.sin(phi), z])\n+    return pts\n+\n+def _norm(p):\n+    l = math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2])\n+    if l <= 0.0:\n+        return [0.0, 0.0, 1.0]\n+    return [p[0] / l, p[1] / l, p[2] / l]\n+\n+def _min_angle(pts):\n+    best = 180.0\n+    n = len(pts)\n+    for i in range(n):\n+        pi = pts[i]\n+        for j in range(i + 1, n):\n+            pj = pts[j]\n+            c = pi[0] * pj[0] + pi[1] * pj[1] + pi[2] * pj[2]\n+            if c > 1.0:\n+                c = 1.0\n+            elif c < -1.0:\n+                c = -1.0\n+            a = math.degrees(math.acos(c))\n+            if a < best:\n+                best = a\n+    return best\n+\n+def _pairs(pts):\n+    n = len(pts)\n+    out = []\n+    for i in range(n):\n+        pi = pts[i]\n+        for j in range(i + 1, n):\n+            pj = pts[j]\n+            c = pi[0] * pj[0] + pi[1] * pj[1] + pi[2] * pj[2]\n+            if c > 1.0:\n+                c = 1.0\n+            elif c < -1.0:\n+                c = -1.0\n+            out.append((i, j, math.degrees(math.acos(c))))\n+    return out\n+\n+def _repel(pts, s, iters, step):\n+    n = len(pts)\n+    pts = [p[:] for p in pts]\n+    for _ in range(iters):\n+        disp = [[0.0, 0.0, 0.0] for _ in range(n)]\n+        for i in range(n):\n+            pi = pts[i]\n+            for j in range(i + 1, n):\n+                pj = pts[j]\n+                dot = pi[0] * pj[0] + pi[1] * pj[1] + pi[2] * pj[2]\n+                q = 2.0 - 2.0 * dot\n+                if q < 1e-9:\n+                    q = 1e-9\n+                w = q ** (-(s / 2.0 + 1.0))\n+                dx = w * (pi[0] - pj[0])\n+                dy = w * (pi[1] - pj[1])\n+                dz = w * (pi[2] - pj[2])\n+                d = disp[i]\n+                d[0] += dx; d[1] += dy; d[2] += dz\n+                d = disp[j]\n+                d[0] -= dx; d[1] -= dy; d[2] -= dz\n+        for i in range(n):\n+            v = disp[i]\n+            ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])\n+            if ln == 0.0:\n+                continue\n+            p = pts[i]\n+            v = [v[0] / ln, v[1] / ln, v[2] / ln]\n+            d = v[0] * p[0] + v[1] * p[1] + v[2] * p[2]\n+            v = [v[0] - d * p[0], v[1] - d * p[1], v[2] - d * p[2]]\n+            ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])\n+            if ln == 0.0:\n+                continue\n+            v = [v[0] / ln, v[1] / ln, v[2] / ln]\n+            p[0] += step * v[0]\n+            p[1] += step * v[1]\n+            p[2] += step * v[2]\n+            pts[i] = _norm(p)\n+    return pts\n+\n+def _polish(pts, iters, step, margin):\n+    pts = [p[:] for p in pts]\n+    n = len(pts)\n+    for _ in range(iters):\n+        pairs = []\n+        m = 1e9\n+        for i in range(n):\n+            pi = pts[i]\n+            for j in range(i + 1, n):\n+                pj = pts[j]\n+                dot = pi[0] * pj[0] + pi[1] * pj[1] + pi[2] * pj[2]\n+                if dot > 1.0:\n+                    dot = 1.0\n+                elif dot < -1.0:\n+                    dot = -1.0\n+                a = math.degrees(math.acos(dot))\n+                pairs.append((i, j, a))\n+                if a < m:\n+                    m = a\n+        close = [(i, j) for i, j, a in pairs if a < m + margin]\n+        if not close:\n+            break\n+        for i, j in close:\n+            for idx, src, dst in ((i, pts[i], pts[j]), (j, pts[j], pts[i])):\n+                v = [src[0] - dst[0], src[1] - dst[1], src[2] - dst[2]]\n+                d = v[0] * src[0] + v[1] * src[1] + v[2] * src[2]\n+                v = [v[0] - d * src[0], v[1] - d * src[1], v[2] - d * src[2]]\n+                ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])\n+                if ln == 0.0:\n+                    continue\n+                v = [v[0] / ln, v[1] / ln, v[2] / ln]\n+                src[0] += step * v[0]\n+                src[1] += step * v[1]\n+                src[2] += step * v[2]\n+                pts[idx] = _norm(src)\n+        step *= 0.99\n+    return pts\n+\n+def _anneal(pts, seed, iters=250, rounds=3):\n+    rng = random.Random(seed)\n+    pts = [p[:] for p in pts]\n+    n = len(pts)\n+    cur = _min_angle(pts)\n+    for _ in range(rounds):\n+        step = 0.03\n+        improved = False\n+        for _ in range(iters):\n+            i = rng.randrange(n)\n+            p = pts[i]\n+            v = [rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0)]\n+            d = v[0] * p[0] + v[1] * p[1] + v[2] * p[2]\n+            v = [v[0] - d * p[0], v[1] - d * p[1], v[2] - d * p[2]]\n+            ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])\n+            if ln < 1e-12:\n+                continue\n+            v = [v[0] / ln, v[1] / ln, v[2] / ln]\n+            newp = _norm([p[0] + step * v[0], p[1] + step * v[1], p[2] + step * v[2]])\n+            old = pts[i]\n+            pts[i] = newp\n+            sc = _min_angle(pts)\n+            if sc > cur + 1e-12:\n+                cur = sc\n+                improved = True\n+                step = min(step * 1.05, 0.05)\n+            else:\n+                pts[i] = old\n+                step *= 0.97\n+        if not improved:\n+            break\n+    return pts, cur\n+\n+def _maximin_ls(pts, iters, step0, margin):\n+    pts = [p[:] for p in pts]\n+    n = len(pts)\n+    cur = _min_angle(pts)\n+    best = [p[:] for p in pts]\n+    best_ang = cur\n+    step = step0\n+    for _ in range(iters):\n+        pairs = _pairs(pts)\n+        m = 1e9\n+        for i, j, a in pairs:\n+            if a < m:\n+                m = a\n+        contacts = [(i, j) for i, j, a in pairs if a < m + margin]\n+        if not contacts:\n+            break\n+        disp = [[0.0, 0.0, 0.0] for _ in range(n)]\n+        for i, j in contacts:\n+            pi = pts[i]\n+            pj = pts[j]\n+            v = [pi[0] - pj[0], pi[1] - pj[1], pi[2] - pj[2]]\n+            d = v[0] * pi[0] + v[1] * pi[1] + v[2] * pi[2]\n+            v = [v[0] - d * pi[0], v[1] - d * pi[1], v[2] - d * pi[2]]\n+            ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])\n+            if ln < 1e-12:\n+                continue\n+            v = [v[0] / ln, v[1] / ln, v[2] / ln]\n+            disp[i][0] += v[0]; disp[i][1] += v[1]; disp[i][2] += v[2]\n+            disp[j][0] -= v[0]; disp[j][1] -= v[1]; disp[j][2] -= v[2]\n+        dirs = []\n+        for i in range(n):\n+            v = disp[i]\n+            ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])\n+            if ln < 1e-12:\n+                dirs.append(None)\n+                continue\n+            p = pts[i]\n+            v = [v[0] / ln, v[1] / ln, v[2] / ln]\n+            d = v[0] * p[0] + v[1] * p[1] + v[2] * p[2]\n+            v = [v[0] - d * p[0], v[1] - d * p[1], v[2] - d * p[2]]\n+            ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])\n+            if ln < 1e-12:\n+                dirs.append(None)\n+                continue\n+            dirs.append([v[0] / ln, v[1] / ln, v[2] / ln])\n+        accepted = False\n+        for s in [step, step * 0.5, step * 0.25, step * 0.1]:\n+            newpts = []\n+            for i in range(n):\n+                d = dirs[i]\n+                if d is None:\n+                    newpts.append(pts[i][:])\n+                    continue\n+                p = pts[i]\n+                newpts.append(_norm([p[0] + s * d[0], p[1] + s * d[1], p[2] + s * d[2]]))\n+            ang = _min_angle(newpts)\n+            if ang > cur + 1e-9:\n+                pts = newpts\n+                cur = ang\n+                accepted = True\n+                if ang > best_ang:\n+                    best_ang = ang\n+                    best = [p[:] for p in pts]\n+                step = min(step * 1.2, step0 * 1.5)\n+                break\n+        if not accepted:\n+            step *= 0.5\n+            if step < 1e-4:\n+                break\n+    return best, best_ang\n+\n def construct(n=30):\n-    \"\"\"Return a list of n points (x, y, z) on the unit sphere.\n-\n-    Vectors need not be normalized (the evaluator normalizes them), but none may be\n-    zero. The score is the minimum angle in degrees between any two points. This\n-    start draws uniformly random points with a fixed seed, so some pairs end up\n-    close together.\n-    \"\"\"\n-    rng = random.Random(1)\n-    points = []\n-    for _ in range(n):\n-        z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n-        s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n-    return points\n+    best = None\n+    best_ang = -1.0\n+    phases = [0.0, 0.9, 1.7, 2.5, 3.3, 4.1, 4.9, 5.6, 0.4, 3.9]\n+    for si, ph in enumerate(phases):\n+        pts = _fib(n, ph)\n+        pts = _repel(pts, 1.0, REPEL_ITERS, 0.05)\n+        pts = _repel(pts, 2.0, REPEL_ITERS, 0.03)\n+        pts = _repel(pts, 4.0, REPEL_ITERS, 0.02)\n+        pts = _repel(pts, 8.0, REPEL_ITERS, 0.015)\n+        pts = _repel(pts, 16.0, REPEL_ITERS, 0.01)\n+        pts = _repel(pts, 32.0, REPEL_ITERS + 50, 0.008)\n+        pts = _repel(pts, 64.0, REPEL_ITERS // 2, 0.006)\n+        pts = _polish(pts, 500, POLISH_STEP, POLISH_MARGIN)\n+        pts = _polish(pts, 400, POLISH2_STEP, 0.03)\n+        pts, _ = _anneal(pts, 100 + si, 250, 3)\n+        ang = _min_angle(pts)\n+        if ang > best_ang:\n+            best_ang = ang\n+            best = [tuple(p) for p in pts]\n+    best, best_ang = _maximin_ls(best, MAXIMIN_ITERS, MAXIMIN_STEP, MAXIMIN_MARGIN)\n+    return [tuple(p) for p in best]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    -0.125169532167901,
+    -0.3377779144120377,
+    0.9328658364161071
+   ],
+   [
+    0.29470972715527666,
+    0.18310281252371302,
+    0.9378803424563117
+   ],
+   [
+    -0.35737894273006776,
+    0.2798194153674709,
+    0.8910563315955652
+   ],
+   [
+    0.2830352886457869,
+    -0.7428344411273834,
+    0.6067025782507968
+   ],
+   [
+    0.20811090852130154,
+    0.7562765924399626,
+    0.6202705582903618
+   ],
+   [
+    -0.7034014545582283,
+    -0.3601112949630936,
+    0.6128182838047285
+   ],
+   [
+    0.7135656335974134,
+    -0.2439255062834009,
+    0.6567529474110554
+   ],
+   [
+    -0.4327908721705203,
+    0.7752877348116575,
+    0.4600228138000219
+   ],
+   [
+    -0.3307587229492138,
+    -0.8589994093253583,
+    0.3907923770644596
+   ],
+   [
+    0.7559664953516301,
+    0.40101608706938163,
+    0.5173980632137465
+   ],
+   [
+    -0.8517970535134705,
+    0.263849993859907,
+    0.4525759166879046
+   ],
+   [
+    0.7427797127197481,
+    -0.6547534581370605,
+    0.1399150007309051
+   ],
+   [
+    0.030190381261242568,
+    0.9990405884642612,
+    0.03172449338103791
+   ],
+   [
+    -0.795943820485251,
+    -0.6053553531906014,
+    -0.004281471105232452
+   ],
+   [
+    0.9946757884939975,
+    -0.04544580434902398,
+    0.09249191667878007
+   ],
+   [
+    -0.7695671372146294,
+    0.6321510789947533,
+    -0.0902852958407328
+   ],
+   [
+    0.1866491114287967,
+    -0.9824247039252403,
+    -0.0019520041610418507
+   ],
+   [
+    0.6454040948112124,
+    0.7634518983248937,
+    -0.024387565377380165
+   ],
+   [
+    -0.9897417210337671,
+    0.011176596048849696,
+    -0.1424303666564038
+   ],
+   [
+    0.8108191621993565,
+    -0.37062862905706123,
+    -0.45299746746931946
+   ],
+   [
+    -0.29226068892277884,
+    0.8073252576706873,
+    -0.5126496055175904
+   ],
+   [
+    -0.3279797706962344,
+    -0.8570680083201657,
+    -0.3973206502664442
+   ],
+   [
+    0.8414646482392371,
+    0.28976501778854225,
+    -0.4560410948912641
+   ],
+   [
+    -0.6917427828177706,
+    0.3005696631014784,
+    -0.6566199814524307
+   ],
+   [
+    0.2836348345164768,
+    -0.7343352817324738,
+    -0.6166870962260353
+   ],
+   [
+    0.35287795527519317,
+    0.7056533012712076,
+    -0.6144351610103748
+   ],
+   [
+    -0.7057319252461396,
+    -0.3586188962731584,
+    -0.6110114049051777
+   ],
+   [
+    0.45513343851680266,
+    -0.02527883718322162,
+    -0.8900643423565152
+   ],
+   [
+    -0.09403785591013805,
+    0.3396110308195282,
+    -0.9358532093237282
+   ],
+   [
+    -0.13037725415511814,
+    -0.3290645110755767,
+    -0.9352637698262257
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 5.1,
+ "model_gpu_memory_gb": 4.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 356.9,
+ "p90_call_seconds": 1338.8,
+ "prompt_tokens_per_s": 206.0,
+ "gen_tokens_per_s": 12.2,
+ "mean_prompt_tokens": 8623,
+ "mean_gen_tokens": 6378,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 223224,
+ "cost_usd": 0,
+ "think_calls": 13,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 110.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 143.16,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 227.64,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 
 # max_cut
 
-28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -37,6 +37,7 @@
 | gemma4:e2b | 4.6 GB | **0.73495** | ×1.43 | 44 | 73% | 10 | 64k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **0.72932** | ×1.42 | 65 | 71% | 42 | 164k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **0.727** | ×1.42 | 66 | 29% | 34 | 376k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | **0.70507** | ×1.38 | 83 | 48% | 48 | 96k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **0.62595** | ×1.22 | 73 | 22% | 72 | 76k | no progress |
 | qwen3-coder:30b | 18.6 GB | **0.61463** | ×1.20 | 38 | 84% | 9 | 46k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.51218** | ×1.00 | 28 | 14% | - | 32k | no progress |
@@ -54,7 +55,7 @@ xychart-beta horizontal
     bar [0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7652, 0.765, 0.7635, 0.762, 0.7599, 0.7546]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ```mermaid
 ---
@@ -69,7 +70,7 @@ xychart-beta horizontal
     bar [88.89, 70.59, 76, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 67.61, 47.17, 67.78, 83.05, 58.11, 68.07]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -102,6 +103,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 0.73495 | 0.73495 | 0.73495 | 0.73495 |
 | glm-4.7-flash:latest | 0.69738 | 0.72932 | 0.72932 | 0.72932 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.70838 | 0.727 | 0.727 | 0.727 |
+| nemotron-3-nano:4b | 0.69385 | 0.70507 | 0.70507 | 0.70507 |
 | llm-jp-4-8b-omega:q4_k_m | 0.61583 | 0.62411 | 0.62595 | 0.62595 |
 | qwen3-coder:30b | 0.61463 | 0.61463 | 0.61463 | 0.61463 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.51218 | 0.51218 | 0.51218 | 0.51218 |
@@ -135,6 +137,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 1 | 6 | 5 | 0 | 32 | 0 |
 | glm-4.7-flash:latest | 1 | 4 | 13 | 0 | 46 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 12 | 8 | 25 | 19 | 2 |
+| nemotron-3-nano:4b | 2 | 28 | 12 | 0 | 40 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 26 | 31 | 0 | 16 | 0 |
 | qwen3-coder:30b | 4 | 1 | 1 | 0 | 32 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 1 | 14 | 9 | 0 | 4 | 0 |
@@ -166,6 +169,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:e2b**: Implement a simple one-flip local search starting from the greedy solution to exploit local structure and potentially improve the cut weight.
 - **glm-4.7-flash:latest**: Replace the periodic shake trigger with a count-down to ensure shaking occurs frequently enough to escape deep local optima within the time limit, rather than only when no …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: edit: # Start with an alternating assignment seeded by parity for node 0 (can be improved later) / side[0] = 0
+- **nemotron-3-nano:4b**: Use greedy placement followed by a single pass flipping any node that currently contributes positively to the cut, improving the solution without extra loops.
 - **llm-jp-4-8b-omega:q4_k_m**: tuned ORDERING=random on top of: expose the greedy ordering (currently unsorted) as a tunable constant `ORDERING` that can be chosen between *degree* or *random*, allowing the …
 - **qwen3-coder:30b**: Introduce a tabu search mechanism with tenure and aspiration criteria to escape local optima more effectively than simple greedy construction followed by basic local search, which …
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

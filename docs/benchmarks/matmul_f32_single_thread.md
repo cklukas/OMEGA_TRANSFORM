@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -32,6 +32,7 @@
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **12.8204** | ×9.52 | 55 | 5% | 23 | 569k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **7.21204** | ×4.64 | 68 | 24% | 68 | 36k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **1.7404** | ×1.03 | 32 | 69% | 9 | 181k | time cap (not comparable) |
+| nemotron-3-nano:4b | 2.9 GB | **1.72937** | ×1.00 | 33 | 3% | - | 51k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.71061** | ×1.00 | 34 | 0% | - | 70k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **1.70064** | ×1.00 | 28 | 0% | - | 42k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **1.68965** | ×1.00 | 34 | 0% | - | 187k | no progress |
@@ -54,7 +55,7 @@ xychart-beta horizontal
     bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 28.24, 27.72, 26.09, 25.61, 23.59]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ```mermaid
 ---
@@ -69,7 +70,7 @@ xychart-beta horizontal
     bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 51.04, 52.63, 47.54, 20, 44.9]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -97,6 +98,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 12.8204 | 12.8204 | 12.8204 | 12.8204 |
 | qwen2.5-coder:7b | 6.53271 | 6.90394 | 7.21204 | 7.21204 |
 | inkling-2-mini:26b-a5b | 1.7404 | 1.7404 | 1.7404 | 1.7404 |
+| nemotron-3-nano:4b | 1.72937 | 1.72937 | 1.72937 | 1.72937 |
 | richardyoung/frognano-4b-2609:latest | 1.71061 | 1.71061 | 1.71061 | 1.71061 |
 | llm-jp-4-8b-omega:q4_k_m | 1.70064 | 1.70064 | 1.70064 | 1.70064 |
 | glm-4.7-flash:latest | 1.68965 | 1.68965 | 1.68965 | 1.68965 |
@@ -130,6 +132,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2 | 0 | 18 | 6 | 26 | 3 |
 | qwen2.5-coder:7b | 11 | 7 | 2 | 31 | 1 | 16 |
 | inkling-2-mini:26b-a5b | 6 | 1 | 1 | 0 | 2 | 22 |
+| nemotron-3-nano:4b | 20 | 0 | 12 | 0 | 0 | 1 |
 | richardyoung/frognano-4b-2609:latest | 17 | 0 | 3 | 4 | 10 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 22 | 0 | 5 | 0 | 1 | 0 |
 | glm-4.7-flash:latest | 29 | 0 | 3 | 2 | 0 | 0 |
@@ -161,6 +164,7 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Clear the input array `C` of floating-point zeros before accumulation so that any pre-existing values (e.g., garbage set by the caller) do not bias the result; this fixes the …
 - **qwen2.5-coder:7b**: Introduce a loop unroll factor for the k loop to reduce the overhead of loop control and take better advantage of NEON vector instructions.
 - **inkling-2-mini:26b-a5b**: Sweep the register-tile dimensions (MR x NR) around the current 4x16 kernel to find the best NEON register-blocking shape for this machine.
+- **nemotron-3-nano:4b**: initial program
 - **richardyoung/frognano-4b-2609:latest**: initial program
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **glm-4.7-flash:latest**: initial program

@@ -22,6 +22,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | Microsoft | richardyoung/frognano-4b-2609:latest | – |
 | Mistral AI | devstral-2:123b, devstral-small-2:24b | – |
 | NII (LLM-jp) | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M, llm-jp-4-8b-omega:q4_k_m | – |
+| NVIDIA | nemotron-3-nano:4b | – |
 | OpenAI | gpt-oss:120b, gpt-oss:20b | – |
 | Recursive | flint-1.1:40b-a2b | – |
 | Ricursive Intelligence | ripple-preview:latest | – |
@@ -43,6 +44,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 - **Microsoft** (founded 1975, Redmond, USA): Publishes small open models under the MIT license: the Phi family since 2023 and, in 2026, FrogNano, a 4B coding agent built on Qwen3.5-4B and trained with reinforcement learning on software-engineering tasks.
 - **Mistral AI** (founded 2023, Paris, France): Europe's largest developer of language models; publishes open-weight general models and the Codestral and Devstral coding models.
 - **NII (LLM-jp)** (founded 2000, Tokyo, Japan): Japan's National Institute of Informatics leads LLM-jp, a consortium of universities and companies that has trained fully open Japanese-English models from scratch since 2023 (LLM-jp-4 in 2026, Apache 2.0).
+- **NVIDIA** (founded 1993, Santa Clara, USA): The leading maker of AI accelerators. Its Nemotron models are open-weight, often with their training data published, and partly built on other open models.
 - **OpenAI** (founded 2015, San Francisco, USA): Best known for ChatGPT and its proprietary GPT models; gpt-oss (August 2025, Apache 2.0) were its first open-weight language models since GPT-2 in 2019.
 - **Recursive** (founded 2025, San Francisco, USA): Recursive Superintelligence, an AI lab led by Richard Socher that came out of stealth in May 2026 and works on AI that automates AI research; its first model, Flint (October 2026), is a 40B mixture-of-experts coding model with about 2.5B active parameters that runs on laptops.
 - **Ricursive Intelligence** (founded 2025, Palo Alto, USA): AI lab founded by two former Google researchers that applies AI to chip design; Ripple-65B Preview (November 2026, Apache 2.0) is a dense open-weight model for agentic coding.
@@ -63,11 +65,14 @@ The developer's best single model, the mean share over all its models, and the m
 | OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 64% | 78% |
 | Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **67%** | 67% | 67% |
 | Mistral AI | 2 | devstral-2:123b | 2025-11-28 | **66%** | 53% | 67% |
+| Thinking Machines Lab | 1 | inkling-2-mini:26b-a5b | 2026-11-17 | **60%** | 60% | 60% |
 | IBM | 1 | granite4.2:30b | 2026-08-07 | **50%** | 50% | 50% |
 | Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 48% | 48% |
 | Meta | 1 | llama4:scout | 2025-04-02 | **43%** | 43% | 43% |
 | Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **38%** | 38% | 38% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
+| Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2026-10-23 | **28%** | 28% | 28% |
+| NVIDIA | 1 | nemotron-3-nano:4b | 2026-03-07 | **23%** | 23% | 23% |
 | Swiss AI Initiative | 1 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 2025-08-13 | **7%** | 7% | 7% |
 
 ### Progress over time
@@ -89,16 +94,19 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 65% |
 | Google | 15B and up | 2026-03-11 | gemma4:31b | 30.7B | 83% |
 | IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 50% |
+| Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.73B | 28% |
 | Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 43% |
 | Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 48% |
 | Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 66% |
 | Mistral AI | 15B and up | 2025-11-28 | devstral-small-2:24b | 24B | 41% |
 | NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m | 8.6B | 11% |
 | NII (LLM-jp) | 15B and up | 2026-09-16 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 32.1B | 31% |
+| NVIDIA | under 15B | 2026-03-07 | nemotron-3-nano:4b | 4B | 23% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 77% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 51% |
 | Recursive | 15B and up | 2026-12-02 | flint-1.1:40b-a2b | 39.8B | 67% |
 | Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 8.1B | 7% |
+| Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 60% |
 | Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest | 29.9B | 38% |
 
 ```mermaid

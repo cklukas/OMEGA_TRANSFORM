@@ -1,0 +1,242 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 1.1,
+ "model_params": "1.73B",
+ "started": "2026-12-13T23:48:53",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 121.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 23.63005784726928,
+ "best_score": 130.15405333793035,
+ "improvement": 5.507987080656728,
+ "llm_calls": 114,
+ "mean_llm_seconds": 63.3,
+ "attempts": 114,
+ "ok": 12,
+ "statuses": {
+  "llm_error": 67,
+  "edit_error": 18,
+  "ok": 12,
+  "compile_error": 13,
+  "duplicate": 2,
+  "invalid": 2
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 6,
+ "minutes_to_best": 105.21,
+ "answers_to_best": 97,
+ "fix_retries": 14,
+ "best_idea": "Add an O(n) scan for the array being strictly decreasing (reverse\u2011sorted). When detected, reverse the whole array in place instead of invoking `std::sort`, eliminating its cost for already reversed in",
+ "progress": [
+  [
+   0.0,
+   23.63005784726928,
+   0
+  ],
+  [
+   15.55,
+   126.10970306057702,
+   16
+  ],
+  [
+   39.39,
+   126.572764832027,
+   36
+  ],
+  [
+   65.78,
+   128.02788802630275,
+   57
+  ],
+  [
+   72.13,
+   128.87925795052533,
+   68
+  ],
+  [
+   76.8,
+   129.28593509458028,
+   75
+  ],
+  [
+   105.21,
+   130.15405333793035,
+   97
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 23.63005784726928,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 15.55,
+   "score": 126.10970306057702,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the slow recursive merge sort (O(n log\u00b2 n) and extra memory) with a single call to the standard library's highly optimized introsort for reliable, cache\u2011friendly sorting and zero per\u2011call heap allocation; this matches `std::sort` exactly so element\u2011wise comparison against the reference passes while using minimal CPU time on one core."
+  },
+  {
+   "minutes": 39.39,
+   "score": 126.572764832027,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Keep the highly optimized `std::sort` (introsort) for correctness while including `<arm_neon.h>` so on Apple Silicon the compiler can optionally auto\u2011vectorize any SIMD passes; this avoids extra heap allocations and minimizes CPU time."
+  },
+  {
+   "minutes": 65.78,
+   "score": 128.02788802630275,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "best/rewrite/refine",
+   "status": "ok",
+   "idea": "Add an O(n) scan of adjacent elements to detect whether `a` is already non\u2011decreasing; if so, skip the sort entirely (saving time). Also include `<arm_neon.h>` so the compiler can auto\u2011vectorize future SIMD passes on Apple Silicon."
+  },
+  {
+   "minutes": 105.21,
+   "score": 130.15405333793035,
+   "model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add an O(n) scan for the array being strictly decreasing (reverse\u2011sorted). When detected, reverse the whole array in place instead of invoking `std::sort`, eliminating its cost for already reversed inputs."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,22 +19,29 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n-// 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n-}\n+#include <arm_neon.h>\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    if (n == 0) return;\n+    // quick forward check\n+    bool sorted = true;\n+    for (size_t i = 1; i < n && sorted; ++i) {\n+        if (a[i] < a[i - 1]) { sorted = false; }\n+    }\n+    if (sorted) return;\n+\n+    // reverse\u2011order detection: the array is strictly decreasing?\n+    bool reverse_sorted = true;\n+    for (size_t i = 1; i < n && reverse_sorted; ++i) {\n+        if (a[i] > a[i - 1]) { reverse_sorted = false; }\n+    }\n+    if (reverse_sorted) {\n+        for (size_t i = 0; i < n / 2; ++i) {\n+            std::swap(a[i], a[n - 1 - i]);\n+        }\n+        return;\n+    }\n+\n+    std::sort(a, a + n);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 1.5,
+ "model_gpu_memory_gb": 1.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 59.0,
+ "p90_call_seconds": 170.9,
+ "prompt_tokens_per_s": 2551.2,
+ "gen_tokens_per_s": 114.9,
+ "mean_prompt_tokens": 5354,
+ "mean_gen_tokens": 8930,
+ "stopped_calls": 67,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 419720,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 12.36,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 15.55,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 30.98,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 39.39,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 52.63,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 65.78,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 87.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 101.78,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 105.21,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 117.39,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

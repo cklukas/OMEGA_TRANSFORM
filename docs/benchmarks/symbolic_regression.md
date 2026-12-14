@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-23 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+26 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| inkling-2-mini:26b-a5b | 19.0 GB | **0.9988** | ×3.19 | 29 | 79% | 22 | 195k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.99879** | ×3.19 | 63 | 95% | 43 | 56k | no progress |
 | gemma4:31b | 20.4 GB | **0.99879** | ×3.19 | 37 | 95% | 33 | 99k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.99879** | ×3.19 | 32 | 81% | 17 | 269k | no progress |
@@ -26,9 +27,11 @@
 | qwen3.5:latest | 6.6 GB | **0.97353** | ×3.11 | 66 | 91% | 36 | 78k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.84672** | ×2.71 | 41 | 73% | 35 | 70k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **0.49732** | ×1.59 | 84 | 71% | 81 | 167k | no progress |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **0.49664** | ×1.59 | 69 | 30% | 34 | 544k | no progress |
 | granite4.2:30b | 17.7 GB | **0.48915** | ×1.56 | 49 | 65% | 20 | 166k | no progress |
 | gemma4:e2b | 4.6 GB | **0.4043** | ×1.29 | 44 | 64% | 41 | 34k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **0.38365** | ×1.23 | 48 | 79% | 14 | 42k | no progress |
+| nemotron-3-nano:4b | 2.9 GB | **0.38235** | ×1.22 | 80 | 42% | 69 | 46k | no progress |
 | llama4:scout | 67.4 GB | **0.38215** | ×1.22 | 29 | 52% | 16 | 14k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **0.38087** | ×1.22 | 30 | 60% | 18 | 24k | no progress |
 | devstral-small-2:24b | 15.2 GB | **0.38007** | ×1.21 | 29 | 90% | 19 | 10k | no progress |
@@ -44,12 +47,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "glm-4.7-flash", "granite4.2:30b"]
+    x-axis ["inkling-2-mini:26b-a5b", "qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "glm-4.7-flash"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4973, 0.4892]
+    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4973]
 ```
 
-The best 15 of 22 models; all are in the table above.
+The best 15 of 25 models; all are in the table above.
 
 ```mermaid
 ---
@@ -59,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "glm-4.7-flash", "granite4.2:30b"]
+    x-axis ["inkling-2-mini:26b-a5b", "qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "glm-4.7-flash"]
     y-axis "% of answers" 0 --> 104.8
-    bar [95.24, 94.59, 81.25, 41.46, 93.75, 94.83, 74.19, 72.97, 76.47, 80.49, 94.87, 90.91, 73.17, 71.43, 65.31]
+    bar [79.31, 95.24, 94.59, 81.25, 41.46, 93.75, 94.83, 74.19, 72.97, 76.47, 80.49, 94.87, 90.91, 73.17, 71.43]
 ```
 
-The best 15 of 22 models; all are in the table above.
+The best 15 of 25 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -72,6 +75,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| inkling-2-mini:26b-a5b | 0.9988 | 0.9988 | 0.9988 | 0.9988 |
 | qwen3.5:122b | 0.96484 | 0.99879 | 0.99879 | 0.99879 |
 | gemma4:31b | 0.99833 | 0.99879 | 0.99879 | 0.99879 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
@@ -86,9 +90,11 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 0.73429 | 0.97353 | 0.97353 | 0.97353 |
 | richardyoung/frognano-4b-2609:latest | 0.84623 | 0.84672 | 0.84672 | 0.84672 |
 | glm-4.7-flash:latest | 0.38268 | 0.38541 | 0.4973 | 0.49732 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.37945 | 0.49664 | 0.49664 | 0.49664 |
 | granite4.2:30b | 0.48915 | 0.48915 | 0.48915 | 0.48915 |
 | gemma4:e2b | 0.40401 | 0.4043 | 0.4043 | 0.4043 |
 | gemma4:e4b-it-qat | 0.38365 | 0.38365 | 0.38365 | 0.38365 |
+| nemotron-3-nano:4b | 0.38153 | 0.38235 | 0.38235 | 0.38235 |
 | llama4:scout | 0.38215 | 0.38215 | 0.38215 | 0.38215 |
 | qwen2.5-coder:7b | 0.38087 | 0.38087 | 0.38087 | 0.38087 |
 | devstral-small-2:24b | 0.38007 | 0.38007 | 0.38007 | 0.38007 |
@@ -99,6 +105,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
+| inkling-2-mini:26b-a5b | 1 | 2 | 2 | 1 | 23 | 0 |
 | qwen3.5:122b | 0 | 2 | 1 | 0 | 60 | 0 |
 | gemma4:31b | 2 | 0 | 0 | 0 | 35 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 2 | 2 | 0 | 26 | 1 |
@@ -113,9 +120,11 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 0 | 0 | 5 | 1 | 60 | 0 |
 | richardyoung/frognano-4b-2609:latest | 5 | 2 | 3 | 1 | 30 | 0 |
 | glm-4.7-flash:latest | 3 | 13 | 8 | 0 | 60 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 27 | 5 | 16 | 21 | 0 |
 | granite4.2:30b | 6 | 5 | 3 | 3 | 32 | 0 |
 | gemma4:e2b | 6 | 5 | 5 | 0 | 28 | 0 |
 | gemma4:e4b-it-qat | 6 | 3 | 1 | 0 | 38 | 0 |
+| nemotron-3-nano:4b | 2 | 32 | 12 | 0 | 34 | 0 |
 | llama4:scout | 0 | 11 | 3 | 0 | 15 | 0 |
 | qwen2.5-coder:7b | 3 | 0 | 9 | 0 | 18 | 0 |
 | devstral-small-2:24b | 2 | 0 | 1 | 0 | 26 | 0 |
@@ -124,6 +133,7 @@ The best score after this many model requests (fix-ups included).
 
 ## Best idea per model
 
+- **inkling-2-mini:26b-a5b**: tuned FOLDS=10, IMPROVE=0.995 on top of: Expand the candidate basis with more structured interaction/harmonic terms (x1^2x3, x1x2x3, sin(x1*x3), sin/cos(x3^2), exp(-x3) …
 - **qwen3.5:122b**: tuned C_LINEAR_X1=0 on top of: Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the …
 - **gemma4:31b**: tuned RIDGE_VAL=0.05, THRESHOLD=0.2 on top of: Implement a "Sparsity-Promoting Ridge" regression with a significantly expanded basis pool, including square root and power terms …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned MAX_TERMS=15, RSS_THRESHOLD=2, PRUNE_RSS_THRESHOLD=0.5 on top of: The current program's backward elimination with a 0.5 RSS threshold is too aggressive, removing terms that …
@@ -138,9 +148,11 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:latest**: Replace unbounded polynomial terms in x1 with bounded hyperbolic tangent terms (tanh(x1*k)) specifically since extrapolation failures occur only when |x1| > 3, keeping x2 and x3 …
 - **richardyoung/frognano-4b-2609:latest**: Remove the pure cubic monomials that cause numerical instability and divergence at extrapolation, instead add the symmetric cubic interaction x1*x2*x3 which captures the asymmetry …
 - **glm-4.7-flash:latest**: Add bounded non-linear terms (tanh) to the basis to constrain polynomial growth and stabilize extrapolation, preventing predictions from diverging at the edges of the input domain.
+- **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: edit: N_BINOMIAL_ORDER = 5 # sweep degree up to 5 monomials (cubic+quartic) / START_X1 = -3.0 # training start x1; extrapolation st
 - **granite4.2:30b**: Introduce ridge regularization strength as a tunable parameter inside the cross-validation loop and expose it as a named constant to reduce overfitting and improve extrapolation …
 - **gemma4:e2b**: Add $x_3^2$ and the interaction term $x_1*x_3$ to the basis functions to capture higher-order polynomial and cross-input dependencies.
 - **gemma4:e4b-it-qat**: Replace the trigonometric basis functions with polynomial terms and interaction terms, as the previous iteration over-relied on them and the extrapolation errors suggest a …
+- **nemotron-3-nano:4b**: tuned bias=0.2 on top of: replace the hard‑coded intercept 1.0 with a tunable bias constant to let the model optimise its offset for extrapolation.
 - **llama4:scout**: tuned POW_1=4, POW_2=1, COEF_1=2, RIDGE=1e-05 on top of: I will expose the powers and coefficients used in the polynomial basis functions as named constants to allow the engine to …
 - **qwen2.5-coder:7b**: Reduce the degree of the polynomial basis functions to see if fewer terms can still capture the essential nonlinearity while reducing overfitting.
 - **devstral-small-2:24b**: Add a logarithmic term in x3 (log(1+x3)) to better capture nonlinear growth behavior in the nonnegative input x3, which should improve extrapolation performance as the current …
