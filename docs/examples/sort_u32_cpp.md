@@ -387,6 +387,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | qwen3-coder-next:latest | 51.7 GB | 382.5064 | ×12.37 | 1 | 1 |
 | qwen3.5:latest | 6.6 GB | 369.4945 | ×16.14 | 152 | 12 |
 | llama4:scout | 67.4 GB | 360.2140 | ×11.65 | 23 | 5 |
+| qwen4:35b-a3b | 37.0 GB | 340.9011 | ×15.40 | 22 | 6 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 297.2823 | ×12.83 | 139 | 8 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 279.3239 | ×11.88 | 54 | 10 |
 | flint-1.1:40b-a2b | 24.2 GB | 261.1430 | ×10.97 | 52 | 4 |

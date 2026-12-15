@@ -302,6 +302,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 |---|--:|--:|--:|--:|--:|
 | inkling-2-mini:26b-a5b | 19.0 GB | 0.9988 | ×3.19 | 22 | 4 |
 | qwen3.5:122b | 81.4 GB | 0.99879 | ×3.19 | 43 | 9 |
+| qwen4:35b-a3b | 37.0 GB | 0.99879 | ×3.19 | 49 | 4 |
 | gemma4:31b | 20.4 GB | 0.99879 | ×3.19 | 33 | 9 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.99879 | ×3.19 | 17 | 3 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.99879 | ×3.19 | 10 | 3 |

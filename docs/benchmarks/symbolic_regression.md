@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-27 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -14,6 +14,7 @@
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | inkling-2-mini:26b-a5b | 19.0 GB | **0.9988** | ×3.19 | 29 | 79% | 22 | 195k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.99879** | ×3.19 | 63 | 95% | 43 | 56k | no progress |
+| qwen4:35b-a3b | 37.0 GB | **0.99879** | ×3.19 | 54 | 72% | 49 | 220k | no progress |
 | gemma4:31b | 20.4 GB | **0.99879** | ×3.19 | 37 | 95% | 33 | 99k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.99879** | ×3.19 | 32 | 81% | 17 | 269k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **0.99879** | ×3.19 | 41 | 41% | 10 | 546k | time cap (not comparable) |
@@ -48,12 +49,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["inkling-2-mini:26b-a5b", "qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "glm-4.7-flash"]
+    x-axis ["inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467, 0.4973]
+    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9763, 0.9735, 0.8467]
 ```
 
-The best 15 of 26 models; all are in the table above.
+The best 15 of 27 models; all are in the table above.
 
 ```mermaid
 ---
@@ -63,12 +64,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["inkling-2-mini:26b-a5b", "qwen3.5:122b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609", "glm-4.7-flash"]
+    x-axis ["inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "qwen3.5", "frognano-4b-2609"]
     y-axis "% of answers" 0 --> 104.8
-    bar [79.31, 95.24, 94.59, 81.25, 41.46, 93.75, 94.83, 74.19, 72.97, 76.47, 80.49, 94.87, 90.91, 73.17, 71.43]
+    bar [79.31, 95.24, 72.22, 94.59, 81.25, 41.46, 93.75, 94.83, 74.19, 72.97, 76.47, 80.49, 94.87, 90.91, 73.17]
 ```
 
-The best 15 of 26 models; all are in the table above.
+The best 15 of 27 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -78,6 +79,7 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|
 | inkling-2-mini:26b-a5b | 0.9988 | 0.9988 | 0.9988 | 0.9988 |
 | qwen3.5:122b | 0.96484 | 0.99879 | 0.99879 | 0.99879 |
+| qwen4:35b-a3b | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | gemma4:31b | 0.99833 | 0.99879 | 0.99879 | 0.99879 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | flint-1.1:40b-a2b | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
@@ -109,6 +111,7 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|--:|--:|
 | inkling-2-mini:26b-a5b | 1 | 2 | 2 | 1 | 23 | 0 |
 | qwen3.5:122b | 0 | 2 | 1 | 0 | 60 | 0 |
+| qwen4:35b-a3b | 5 | 8 | 0 | 1 | 39 | 1 |
 | gemma4:31b | 2 | 0 | 0 | 0 | 35 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 2 | 2 | 0 | 26 | 1 |
 | flint-1.1:40b-a2b | 3 | 11 | 3 | 7 | 17 | 0 |
@@ -138,6 +141,7 @@ The best score after this many model requests (fix-ups included).
 
 - **inkling-2-mini:26b-a5b**: tuned FOLDS=10, IMPROVE=0.995 on top of: Expand the candidate basis with more structured interaction/harmonic terms (x1^2x3, x1x2x3, sin(x1*x3), sin/cos(x3^2), exp(-x3) …
 - **qwen3.5:122b**: tuned C_LINEAR_X1=0 on top of: Expose the linear coefficient for x1 as a named constant `C_LINEAR_X1` and sweep it to find the optimal weight for the linear trend, allowing the …
+- **qwen4:35b-a3b**: The current model's in-range test R² (0.9983) is actually lower than its extrapolation R² (0.9993), suggesting slight overfitting within the training distribution; adding a small …
 - **gemma4:31b**: tuned RIDGE_VAL=0.05, THRESHOLD=0.2 on top of: Implement a "Sparsity-Promoting Ridge" regression with a significantly expanded basis pool, including square root and power terms …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned MAX_TERMS=15, RSS_THRESHOLD=2, PRUNE_RSS_THRESHOLD=0.5 on top of: The current program's backward elimination with a 0.5 RSS threshold is too aggressive, removing terms that …
 - **flint-1.1:40b-a2b**: tuned PRUNE_TOL=0.0001, RIDGE=0.001, CV_FOLDS=4 on top of: Implement an enriched basis (powers, pairwise products, sin/cos of inputs and products, interactions) and select the …

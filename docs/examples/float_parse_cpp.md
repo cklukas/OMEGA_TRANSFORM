@@ -199,6 +199,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/float
 | inkling-2-mini:26b-a5b | 19.0 GB | | | | failed: all 6 model requests failed: inkling-2-mini:26b-a5b: no … |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 75.8046 | ×1.00 | - | 0 |
 | granite4.2:30b | 17.7 GB | 75.6718 | ×1.15 | 117 | 12 |
+| frob/sarvam:30b | 19.6 GB | 66.9113 | ×1.00 | - | 0 |
 | gemma4:12b-it-qat | 7.2 GB | 65.6907 | ×1.02 | 31 | 3 |
 | devstral-small-2:24b | 15.2 GB | 65.5133 | ×1.00 | - | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 65.2287 | ×1.00 | - | 0 |

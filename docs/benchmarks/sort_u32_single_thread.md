@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -24,6 +24,7 @@
 | qwen3-coder-next:latest | 51.7 GB | **382.5064** | ×12.37 | 30 | 53% | 1 | 46k | no progress |
 | qwen3.5:latest | 6.6 GB | **369.4945** | ×16.14 | 160 | 21% | 152 | 326k | answer budget |
 | llama4:scout | 67.4 GB | **360.2140** | ×11.65 | 49 | 31% | 23 | 44k | no progress |
+| qwen4:35b-a3b | 37.0 GB | **340.9011** | ×15.40 | 47 | 62% | 22 | 263k | time cap (not comparable) |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **297.2823** | ×12.83 | 146 | 27% | 139 | 223k | answer budget |
 | inkling-2-mini:26b-a5b | 19.0 GB | **279.3239** | ×11.88 | 57 | 56% | 54 | 109k | time cap (not comparable) |
 | flint-1.1:40b-a2b | 24.2 GB | **261.1430** | ×10.97 | 55 | 40% | 52 | 486k | time cap (not comparable) |
@@ -49,12 +50,12 @@ config:
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: best score"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:12b-it-qat", "gemma4:e4b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:12b-it-qat", "gemma4:e4b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder-next", "qwen3.5", "llama4:scout", "qwen4:35b-a3b", "frognano-4b-2609", "inkling-2-mini:26b-a5b"]
     y-axis "score" 0 --> 1070
-    bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 448.3, 418.9, 383, 382.5, 369.5, 360.2, 297.3, 279.3, 261.1]
+    bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 448.3, 418.9, 383, 382.5, 369.5, 360.2, 340.9, 297.3, 279.3]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ```mermaid
 ---
@@ -64,12 +65,12 @@ config:
 ---
 xychart-beta horizontal
     title "sort_u32_single_thread: valid answers (%)"
-    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:12b-it-qat", "gemma4:e4b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder-next", "qwen3.5", "llama4:scout", "frognano-4b-2609", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b"]
+    x-axis ["qwen3.5:122b", "gpt-oss:120b", "gemma4:31b", "qwen3:30b-a3b-instruct-2507", "devstral-2:123b", "qwen3-coder:30b", "gemma4:12b-it-qat", "gemma4:e4b-it-qat", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder-next", "qwen3.5", "llama4:scout", "qwen4:35b-a3b", "frognano-4b-2609", "inkling-2-mini:26b-a5b"]
     y-axis "% of answers" 0 --> 88
-    bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 76.42, 51.89, 48.15, 53.33, 21.25, 30.61, 27.4, 56.14, 40]
+    bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 76.42, 51.89, 48.15, 53.33, 21.25, 30.61, 61.7, 27.4, 56.14]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -89,6 +90,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 382.5064 | 382.5064 | 382.5064 | 382.5064 |
 | qwen3.5:latest | 165.4206 | 184.7745 | 186.4281 | 251.3949 |
 | llama4:scout | 360.2140 | 360.2140 | 360.2140 | 360.2140 |
+| qwen4:35b-a3b | 340.9011 | 340.9011 | 340.9011 | 340.9011 |
 | richardyoung/frognano-4b-2609:latest | 23.1687 | 30.5758 | 160.1844 | 251.3695 |
 | inkling-2-mini:26b-a5b | 256.6481 | 270.2082 | 279.3239 | 279.3239 |
 | flint-1.1:40b-a2b | 252.5105 | 253.1152 | 261.1430 | 261.1430 |
@@ -122,6 +124,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 3 | 2 | 0 | 6 | 1 | 16 | 0 | 2 |
 | qwen3.5:latest | 64 | 1 | 17 | 32 | 12 | 34 | 0 | 0 |
 | llama4:scout | 22 | 0 | 12 | 0 | 0 | 15 | 0 | 0 |
+| qwen4:35b-a3b | 2 | 0 | 6 | 9 | 1 | 29 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 36 | 3 | 11 | 39 | 17 | 40 | 0 | 0 |
 | inkling-2-mini:26b-a5b | 1 | 10 | 1 | 1 | 12 | 32 | 0 | 0 |
 | flint-1.1:40b-a2b | 0 | 4 | 10 | 2 | 17 | 22 | 0 | 0 |
@@ -153,6 +156,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3-coder-next:latest**: Replace merge sort with a cache-efficient, branchless radix sort using 8-bit LSD passes with early-exit when histograms show all keys share the same digit, plus a …
 - **qwen3.5:latest**: Replace the scalar histogram accumulation loop with a manually unrolled NEON-lite version processing 4 elements at a time using bitwise masking to reduce loop overhead while …
 - **llama4:scout**: Expose `RADIX_BITS` for sweeping to find the optimal value for radix sort performance.
+- **qwen4:35b-a3b**: Replace the full O(n) sortedness scan with a partial check (first/last N elements) and use a tuned 4-pass 8-bit radix sort with histogram-based digit skipping, which was the …
 - **richardyoung/frognano-4b-2609:latest**: Add all-equal, reverse-sorted, and insertion sort for n<64 optimizations that leaderboard #1 has but current #be3025 lacks, which should dramatically improve the duplicate-heavy …
 - **inkling-2-mini:26b-a5b**: tuned COUNT_MAX=262143, SMALL_N=512 on top of: Fuse the sorted/reverse scan and the min/max scan into a single O(n) pass and adopt the best-known constants (COUNT_MAX=131071 …
 - **flint-1.1:40b-a2b**: tuned SMALL_N=64, DIGIT_BITS=8 on top of: Replace the fixed 4-pass 8-bit LSD radix (4 scatter passes) with an LSD radix using 11-bit digits (3 passes), and drop the sorted/reverse …
