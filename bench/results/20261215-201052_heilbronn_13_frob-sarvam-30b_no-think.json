@@ -1,0 +1,274 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "frob/sarvam:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.6,
+ "model_params": "32.2B",
+ "started": "2026-12-15T20:10:52",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 259.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.013307809774235076,
+ "improvement": 2.7777777777777835,
+ "llm_calls": 36,
+ "mean_llm_seconds": 415.1,
+ "attempts": 36,
+ "ok": 12,
+ "statuses": {
+  "edit_error": 23,
+  "ok": 12,
+  "invalid": 1
+ },
+ "sweeps": 3,
+ "sweep_variants": 48,
+ "improvements": 4,
+ "minutes_to_best": 211.14,
+ "answers_to_best": 30,
+ "fix_retries": 1,
+ "best_idea": "tuned INITIAL_STEP=0.02, COOLING_RATE=0.9995, NUM_ITERATIONS=100000 on top of: We use a simulated annealing approach with random point perturbation and a greedy acceptance, starting from a regular 13-",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   24.6,
+   0.013307809774235053,
+   4
+  ],
+  [
+   205.06,
+   0.013307809774235065,
+   29
+  ],
+  [
+   211.14,
+   0.013307809774235069,
+   30
+  ],
+  [
+   211.14,
+   0.013307809774235076,
+   30
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 211.14,
+   "score": 0.013307809774235069,
+   "model": "frob/sarvam:30b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "We use a simulated annealing approach with random point perturbation and a greedy acceptance, starting from a regular 13-gon on a circle of radius 0.5, which provides a good baseline and allows the optimizer to adjust positions to improve the minimum triangle area."
+  },
+  {
+   "minutes": 211.14,
+   "score": 0.013307809774235076,
+   "model": "frob/sarvam:30b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned INITIAL_STEP=0.02, COOLING_RATE=0.9995, NUM_ITERATIONS=100000 on top of: We use a simulated annealing approach with random point perturbation and a greedy acceptance, starting from a regular 13-gon on a circle of radius 0.5, which provides a good baseline and allows the optimizer to adjust pos"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,88 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+import math\n+\n+# Fixed random seed for reproducibility\n+random.seed(1234)\n+\n+# Constants\n+INITIAL_STEP = 0.02\n+COOLING_RATE = 0.9995\n+NUM_ITERATIONS = 100000\n+\n+def clamp_point(p):\n+    \"\"\"Clamp a point to the unit square [0,1]^2.\"\"\"\n+    return (max(0.0, min(1.0, p[0])), max(0.0, min(1.0, p[1])))\n+\n+def min_triangle_info(points):\n+    \"\"\"Compute the smallest triangle area and the indices of the triangle.\n+    Returns: (min_area, (i, j, k))\n+    \"\"\"\n+    n = len(points)\n+    min_area = float('inf')\n+    min_indices = None\n+    for i in range(n):\n+        x1, y1 = points[i]\n+        for j in range(i+1, n):\n+            x2, y2 = points[j]\n+            for k in range(j+1, n):\n+                x3, y3 = points[k]\n+                area = abs((x2-x1)*(y3-y1) - (x3-x1)*(y2-y1)) / 2.0\n+                if area < min_area:\n+                    min_area = area\n+                    min_indices = (i, j, k)\n+    return min_area, min_indices\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n+    \"\"\"Return a list of n points in the unit square that maximize the minimal triangle area.\n+    Uses simulated annealing with a random point perturbation.\n+    \"\"\"\n+    # Initial configuration: regular 13-gon on a circle of radius 0.5\n+    radius = 0.5\n+    points = [(0.5 + radius * math.cos(2 * math.pi * k / n),\n+               0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    # Compute the initial min area\n+    min_area, min_tri = min_triangle_info(points)\n+\n+    # Simulated annealing\n+    step = INITIAL_STEP\n+    for it in range(NUM_ITERATIONS):\n+        # Select a random point to move\n+        idx_to_move = random.choice(range(n))\n+        old_p = points[idx_to_move]\n+\n+        # Random perturbation in both x and y directions\n+        dx = (random.random() * 2 - 1) * step\n+        dy = (random.random() * 2 - 1) * step\n+        new_p = (old_p[0] + dx, old_p[1] + dy)\n+        new_p = clamp_point(new_p)\n+\n+        # Update the point\n+        points[idx_to_move] = new_p\n+\n+        # Compute the new min area\n+        new_min_area, _ = min_triangle_info(points)\n+\n+        # Accept if better\n+        if new_min_area > min_area:\n+            min_area = new_min_area\n+            min_tri = _\n+        else:\n+            # Reject: revert the move\n+            points[idx_to_move] = old_p\n+\n+        # Update step\n+        step *= COOLING_RATE\n+\n+    # Final clamp to ensure inside the square\n+    points = [clamp_point(p) for p in points]\n+    return points\n+\n+def run():\n+    return construct(13)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    1.0,
+    0.5
+   ],
+   [
+    0.9427280128266049,
+    0.7323615860218843
+   ],
+   [
+    0.784032373365578,
+    0.9114919329468281
+   ],
+   [
+    0.5602683401276615,
+    0.9963544370490269
+   ],
+   [
+    0.32269755647873205,
+    0.9675081213427075
+   ],
+   [
+    0.12574462591444951,
+    0.8315613291203977
+   ],
+   [
+    0.014529091286973994,
+    0.6196578321437789
+   ],
+   [
+    0.014529091286973939,
+    0.38034216785622127
+   ],
+   [
+    0.12574462591444935,
+    0.16843867087960251
+   ],
+   [
+    0.32269755647873205,
+    0.03249187865729264
+   ],
+   [
+    0.5602683401276617,
+    0.003645562950972829
+   ],
+   [
+    0.7840323733655774,
+    0.08850806705317155
+   ],
+   [
+    0.9427280128266048,
+    0.267638413978116
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 21.2,
+ "model_gpu_memory_gb": 18.7,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 546.7,
+ "p90_call_seconds": 581.6,
+ "prompt_tokens_per_s": 1339.0,
+ "gen_tokens_per_s": 44.7,
+ "mean_prompt_tokens": 3582,
+ "mean_gen_tokens": 18346,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 660438,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 133.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 185.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 211.14,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

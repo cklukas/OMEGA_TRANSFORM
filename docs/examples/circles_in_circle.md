@@ -322,3 +322,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | gemma4:e2b | 4.6 GB | 1 | 3.18905 | ×1.00 | - | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 3.18905 | ×1.00 | - | 0 |

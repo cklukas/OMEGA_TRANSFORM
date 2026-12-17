@@ -402,5 +402,6 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 95.9350 | ×5.88 | 12 | 3 |
 | gemma4:e2b | 4.6 GB | 95.5011 | ×4.55 | 59 | 5 |
 | devstral-small-2:24b | 15.2 GB | 28.8534 | ×1.79 | 30 | 3 |
+| frob/sarvam:30b | 19.6 GB | 24.8343 | ×1.11 | 6 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 22.3512 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 16.2190 | ×1.00 | - | 0 |

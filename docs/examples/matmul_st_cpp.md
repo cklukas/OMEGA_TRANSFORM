@@ -435,5 +435,6 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | gemma4:e2b | 4.6 GB | 1.66796 | ×1.00 | - | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1.65523 | ×1.00 | 33 | 1 |
 | qwen3-coder:30b | 18.6 GB | 1.64466 | ×1.00 | - | 0 |
+| frob/sarvam:30b | 19.6 GB | 1.56733 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1.3886 | ×1.00 | - | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1.36756 | ×1.00 | - | 0 |

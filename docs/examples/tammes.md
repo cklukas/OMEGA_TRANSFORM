@@ -270,6 +270,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | glm-4.7-flash:latest | 19.0 GB | 36.9424 | ×11.54 | 50 | 8 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 33.1719 | ×10.36 | 11 | 4 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 31.0498 | ×9.70 | 8 | 1 |
+| frob/sarvam:30b | 19.6 GB | 26.5263 | ×8.29 | 16 | 3 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 23.7239 | ×7.41 | 35 | 3 |
 | qwen2.5-coder:7b | 4.7 GB | 21.4033 | ×6.69 | 1 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 21.0395 | ×6.57 | 41 | 4 |

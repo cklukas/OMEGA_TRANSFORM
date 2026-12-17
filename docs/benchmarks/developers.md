@@ -30,6 +30,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | Science Tokyo (Swallow) | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | – |
 | Swiss AI Initiative | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | – |
 | Thinking Machines Lab | inkling-2-mini:26b-a5b | – |
+| Yandex | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | – |
 | Z.ai | glm-4.7-flash:latest | – |
 
 **About the developers** (as of October 2026; many of these companies and their open models are only a few years old):
@@ -52,6 +53,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 - **Science Tokyo (Swallow)** (founded 2024, Tokyo, Japan): The Swallow team of the Institute of Science Tokyo (formed in 2024 from Tokyo Tech and Tokyo Medical and Dental University) trains open models for Japanese on top of other open models; Qwen3-Swallow (February 2026) builds on Alibaba's Qwen3.
 - **Swiss AI Initiative** (founded 2023, Lausanne and Zurich, Switzerland): A joint effort of EPFL, ETH Zurich and the national supercomputing centre CSCS; its Apertus models (2025) are fully open, with training data and recipes, under Apache 2.0.
 - **Thinking Machines Lab** (founded 2025, San Francisco, USA): AI lab founded by former OpenAI CTO Mira Murati; Inkling 2 Mini (November 2026) is one of its open-weight models.
+- **Yandex** (founded 1997, Moscow, Russia): Russia's largest search engine; published YandexGPT 5 Lite (8B) as open weights in 2025, while its flagship models (now Alice AI) remain proprietary.
 - **Z.ai** (founded 2019, Beijing, China): Founded as Zhipu AI, a spin-off of Tsinghua University; develops the GLM family, whose recent models are among the strongest open-weight coding models.
 
 ## Ranking by developer
@@ -71,6 +73,7 @@ The developer's best single model, the mean share over all its models, and the m
 | Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 48% | 48% |
 | Meta | 1 | llama4:scout | 2025-04-02 | **43%** | 43% | 43% |
 | Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **38%** | 38% | 38% |
+| Sarvam AI | 1 | frob/sarvam:30b | 2026-03-03 | **32%** | 32% | 32% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
 | Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2026-10-23 | **28%** | 28% | 28% |
 | NVIDIA | 1 | nemotron-3-nano:4b | 2026-03-07 | **23%** | 23% | 23% |
@@ -107,6 +110,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 77% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 51% |
 | Recursive | 15B and up | 2026-12-02 | flint-1.1:40b-a2b | 39.8B | 67% |
+| Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b | 32.2B | 32% |
 | Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 49% |
 | Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 8.1B | 7% |
 | Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 60% |

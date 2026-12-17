@@ -350,6 +350,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen2.5-coder:7b | 4.7 GB | 1 | 1.59634 | ×1.07 | 2 | 1 |
 | devstral-2:123b | 74.9 GB | 2 | 1.57316 ± 0.11747 | ×1.06 ± 0.08 | 43 | 3 |
 | qwen3-coder:30b | 18.6 GB | 1 | 1.56441 | ×1.05 | 35 | 5 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 1.56 | ×1.05 | 29 | 5 |
 | llama4:scout | 67.4 GB | 1 | 1.4901 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 1.4901 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 1.4901 | ×1.00 | - | 0 |

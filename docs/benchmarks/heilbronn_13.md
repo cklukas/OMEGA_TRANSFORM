@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -23,6 +23,7 @@
 | gemma4:e4b-it-qat | 6.1 GB | **0.0196** | ×4.09 | 71 | 62% | 36 | 83k | no progress |
 | devstral-2:123b | 74.9 GB | **0.01781** | ×3.72 | 40 | 75% | 17 | 31k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.01331** | ×2.78 | 64 | 84% | 53 | 44k | no progress |
+| frob/sarvam:30b | 19.6 GB | **0.01331** | ×2.78 | 36 | 33% | 30 | 660k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **0.01331** | ×2.78 | 40 | 62% | 25 | 125k | no progress |
 | gpt-oss:20b | 13.8 GB | **0.01331** | ×2.78 | 45 | 71% | 19 | 45k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **0.01331** | ×2.78 | 54 | 39% | 29 | 57k | no progress |
@@ -50,12 +51,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "glm-4.7-flash", "gpt-oss:20b", "nemotron-3-nano:4b", "llama4:scout"]
+    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b", "nemotron-3-nano:4b"]
     y-axis "score" 0 --> 0.02875
     bar [0.02614, 0.02591, 0.02572, 0.02413, 0.02359, 0.02272, 0.02101, 0.01969, 0.0196, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ```mermaid
 ---
@@ -65,12 +66,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "glm-4.7-flash", "gpt-oss:20b", "nemotron-3-nano:4b", "llama4:scout"]
+    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b", "nemotron-3-nano:4b"]
     y-axis "% of answers" 0 --> 103.1
-    bar [69.23, 93.75, 72.55, 64.29, 82.89, 85.37, 75, 59.15, 61.97, 75, 84.38, 62.5, 71.11, 38.89, 54.84]
+    bar [69.23, 93.75, 72.55, 64.29, 82.89, 85.37, 75, 59.15, 61.97, 75, 84.38, 33.33, 62.5, 71.11, 38.89]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -89,6 +90,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e4b-it-qat | 0.01183 | 0.0196 | 0.0196 | 0.0196 |
 | devstral-2:123b | 0.01781 | 0.01781 | 0.01781 | 0.01781 |
 | gpt-oss:120b | 0.01078 | 0.01331 | 0.01331 | 0.01331 |
+| frob/sarvam:30b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | glm-4.7-flash:latest | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | gpt-oss:20b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | nemotron-3-nano:4b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
@@ -122,6 +124,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e4b-it-qat | 2 | 9 | 16 | 0 | 44 | 0 | 0 |
 | devstral-2:123b | 4 | 0 | 5 | 1 | 30 | 0 | 0 |
 | gpt-oss:120b | 2 | 3 | 5 | 0 | 54 | 0 | 0 |
+| frob/sarvam:30b | 0 | 23 | 1 | 0 | 12 | 0 | 0 |
 | glm-4.7-flash:latest | 2 | 3 | 10 | 0 | 25 | 0 | 0 |
 | gpt-oss:20b | 4 | 3 | 6 | 0 | 32 | 0 | 0 |
 | nemotron-3-nano:4b | 5 | 16 | 11 | 1 | 21 | 0 | 0 |
@@ -153,6 +156,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:e4b-it-qat**: Implement a proper Simulated Annealing schedule using temperature decay instead of a fixed step size decay and a small random acceptance probability, leveraging the concept of …
 - **devstral-2:123b**: Use a simulated annealing approach with a soft-min objective to maximize the smallest triangle area, starting from a symmetric grid layout for better coverage.
 - **gpt-oss:120b**: tuned RADIUS=0.5, EPS=1e-05 on top of: Reduce the circle radius slightly (below 0.5) and add a tiny tangential jitter to each point, breaking exact edge collinearity and …
+- **frob/sarvam:30b**: tuned INITIAL_STEP=0.02, COOLING_RATE=0.9995, NUM_ITERATIONS=100000 on top of: We use a simulated annealing approach with random point perturbation and a greedy acceptance …
 - **glm-4.7-flash:latest**: tuned ROTATION_OFFSET=0.4, SIN_FACTOR=1 on top of: Introduce a named constant `SIN_FACTOR` to control the vertical scaling of the initial configuration, allowing the algorithm to …
 - **gpt-oss:20b**: tuned RADIUS=0.5, ROTATION=0.05 on top of: Expose the circle radius and an optional rotation offset as named constants so the evaluator can sweep them for better spread of points …
 - **nemotron-3-nano:4b**: increase the angular step to reduce collinearity of boundary points and improve triangle area distribution.

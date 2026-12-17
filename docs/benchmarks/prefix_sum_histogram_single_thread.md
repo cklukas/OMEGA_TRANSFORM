@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -41,6 +41,7 @@
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **4.62134** | ×1.00 | 33 | 0% | - | 359k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **4.0441** | ×1.00 | 27 | 0% | - | 27k | no progress |
 | granite4.2:30b | 17.7 GB | **3.99671** | ×1.10 | 44 | 59% | 13 | 199k | no progress |
+| frob/sarvam:30b | 19.6 GB | **3.70612** | ×1.00 | 31 | 0% | - | 666k | no progress |
 
 ```mermaid
 ---
@@ -55,7 +56,7 @@ xychart-beta horizontal
     bar [22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139, 8.245]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ```mermaid
 ---
@@ -70,7 +71,7 @@ xychart-beta horizontal
     bar [85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125, 79.25]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -107,6 +108,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 4.62134 | 4.62134 | 4.62134 | 4.62134 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4.0441 | 4.0441 | 4.0441 | 4.0441 |
 | granite4.2:30b | 3.99671 | 3.99671 | 3.99671 | 3.99671 |
+| frob/sarvam:30b | 3.70612 | 3.70612 | 3.70612 | 3.70612 |
 
 ## What the answers did
 
@@ -141,6 +143,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 7 | 0 | 9 | 4 | 13 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 15 | 1 | 9 | 0 | 2 | 0 | 0 |
 | granite4.2:30b | 3 | 2 | 3 | 8 | 2 | 26 | 0 |
+| frob/sarvam:30b | 1 | 0 | 26 | 1 | 3 | 0 | 0 |
 
 ## Best idea per model
 
@@ -173,3 +176,4 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **granite4.2:30b**: tuned NEON_VEC_SIZE=8, PREFETCH_DISTANCE=1024 on top of: Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow …
+- **frob/sarvam:30b**: initial program

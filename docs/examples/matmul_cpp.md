@@ -245,6 +245,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 12.2553 | ×18.47 | 37 | 2 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1.65527 | ×1.00 | - | 0 |
 | nemotron-3-nano:4b | 2.9 GB | 1.65358 | ×1.02 | 74 | 2 |
+| frob/sarvam:30b | 19.6 GB | 1.29493 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1.03166 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 0.6861 | ×1.00 | - | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 0.67068 | ×1.00 | - | 0 |

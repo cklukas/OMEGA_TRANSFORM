@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -35,6 +35,7 @@
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **12.2553** | ×18.47 | 37 | 11% | 37 | 374k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.65527** | ×1.00 | 33 | 3% | - | 55k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **1.65358** | ×1.02 | 74 | 12% | 74 | 120k | no progress |
+| frob/sarvam:30b | 19.6 GB | **1.29493** | ×1.00 | 31 | 0% | - | 707k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **1.03166** | ×1.00 | 28 | 0% | - | 34k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.6861** | ×1.00 | 27 | 4% | - | 13k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.67068** | ×1.00 | 27 | 0% | - | 217k | no progress |
@@ -55,7 +56,7 @@ xychart-beta horizontal
     bar [1395, 1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 212, 154.8, 141.7, 78.06, 76.92, 74.94, 69.19]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ```mermaid
 ---
@@ -70,7 +71,7 @@ xychart-beta horizontal
     bar [54.24, 69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 45.71, 26, 51.33, 26.67, 55.91, 79.05]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -101,6 +102,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.66353 | 12.2553 | 12.2553 | 12.2553 |
 | richardyoung/frognano-4b-2609:latest | 1.65527 | 1.65527 | 1.65527 | 1.65527 |
 | nemotron-3-nano:4b | 1.62566 | 1.64022 | 1.65358 | 1.65358 |
+| frob/sarvam:30b | 1.29493 | 1.29493 | 1.29493 | 1.29493 |
 | llm-jp-4-8b-omega:q4_k_m | 1.03166 | 1.03166 | 1.03166 | 1.03166 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.6861 | 0.6861 | 0.6861 | 0.6861 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.67068 | 0.67068 | 0.67068 | 0.67068 |
@@ -135,6 +137,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 5 | 1 | 7 | 7 | 13 | 4 | 0 |
 | richardyoung/frognano-4b-2609:latest | 14 | 0 | 2 | 8 | 8 | 1 | 0 |
 | nemotron-3-nano:4b | 27 | 1 | 27 | 10 | 0 | 9 | 0 |
+| frob/sarvam:30b | 2 | 0 | 28 | 0 | 1 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 21 | 0 | 7 | 0 | 0 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 16 | 3 | 6 | 0 | 1 | 1 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 7 | 0 | 20 | 0 | 0 | 0 | 0 |
@@ -167,6 +170,7 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Initialize the output array `C` with zeros before accumulating contributions so that any caller‑provided garbage does not pollute the result (and keep the i‑k‑j loop order for …
 - **richardyoung/frognano-4b-2609:latest**: initial program
 - **nemotron-3-nano:4b**: tuned TILE=12 on top of: Replace the naive O(n²) triple loop with an 8×8 tiled kernel using NEON `vfmaq_f32` for vectorized accumulation, reducing memory traffic and enabling …
+- **frob/sarvam:30b**: initial program
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program

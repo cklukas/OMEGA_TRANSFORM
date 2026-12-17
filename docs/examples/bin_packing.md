@@ -311,3 +311,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen2.5-coder:7b | 4.7 GB | 1 | 0.92325 | ×1.16 | 22 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.79426 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 0.79426 | ×1.00 | - | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 0.79426 | ×1.00 | - | 0 |

@@ -212,6 +212,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 | gemma4:e4b-it-qat | 6.1 GB | 0.0196 | ×4.09 | 36 | 4 |
 | devstral-2:123b | 74.9 GB | 0.01781 | ×3.72 | 17 | 1 |
 | gpt-oss:120b | 65.4 GB | 0.01331 | ×2.78 | 53 | 4 |
+| frob/sarvam:30b | 19.6 GB | 0.01331 | ×2.78 | 30 | 4 |
 | glm-4.7-flash:latest | 19.0 GB | 0.01331 | ×2.78 | 25 | 4 |
 | gpt-oss:20b | 13.8 GB | 0.01331 | ×2.78 | 19 | 4 |
 | nemotron-3-nano:4b | 2.9 GB | 0.01331 | ×2.78 | 29 | 2 |

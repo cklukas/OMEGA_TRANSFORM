@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -40,6 +40,7 @@
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.37945** | ×1.21 | 40 | 40% | 12 | 25k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.37942** | ×1.21 | 33 | 6% | 6 | 70k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
+| frob/sarvam:30b | 19.6 GB | | | | | | | failed: HTTPError: HTTP Error 500: Internal Server Error |
 
 ```mermaid
 ---

@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-34 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+35 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -39,6 +39,7 @@
 | qwen2.5-coder:7b | 4.7 GB | 1 | **1.59634** | ×1.07 | 23 | 48% | 2 | 14k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **1.57316** ± 0.11747 | ×1.06 ± 0.08 | 32 | 64% | 43 | 20k | no progress 2 |
 | qwen3-coder:30b | 18.6 GB | 1 | **1.56441** | ×1.05 | 39 | 44% | 35 | 31k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **1.56** | ×1.05 | 54 | 54% | 29 | 38k | no progress |
 | llama4:scout | 67.4 GB | 1 | **1.4901** | ×1.00 | 28 | 32% | - | 16k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **1.4901** | ×1.00 | 28 | 4% | - | 31k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **1.4901** | ×1.00 | 26 | 8% | - | 11k | no progress |
@@ -60,7 +61,7 @@ xychart-beta horizontal
     bar [2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383, 2.322]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ```mermaid
 ---
@@ -75,7 +76,7 @@ xychart-beta horizontal
     bar [54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1, 57.14]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -110,6 +111,7 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 1.59634 | 1.59634 | 1.59634 | 1.59634 |
 | devstral-2:123b | 1.56887 | 1.57316 | 1.57316 | 1.57316 |
 | qwen3-coder:30b | 1.56405 | 1.56441 | 1.56441 | 1.56441 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 1.5218 | 1.56 | 1.56 | 1.56 |
 | llama4:scout | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 | llm-jp-4-8b-omega:q4_k_m | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
@@ -151,6 +153,7 @@ Mean per completed run.
 | qwen2.5-coder:7b | 2 | 1 | 9 | 0 | 11 | 0 |
 | devstral-2:123b | 2.5 | 0.5 | 8 | 0 | 20.5 | 0.5 |
 | qwen3-coder:30b | 10 | 1 | 10 | 0 | 17 | 1 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 6 | 0 | 19 | 0 | 29 | 0 |
 | llama4:scout | 0 | 13 | 6 | 0 | 9 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 11 | 15 | 0 | 1 | 1 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 2 | 8 | 13 | 1 | 2 | 0 |
@@ -188,6 +191,7 @@ Mean per completed run.
 - **qwen2.5-coder:7b**: Optimize the initial center placement to better utilize the space, using a hexagonal-like layout.
 - **devstral-2:123b**: Introduce a grid aspect ratio parameter to better fit the hexagonal grid into the unit square, improving packing density by adjusting the column/row ratio.
 - **qwen3-coder:30b**: tuned GRID_SCALE=1.025, HEX_OFFSET=0.337 on top of: Adjust the hexagonal offset and grid scale to better balance boundary placement and reduce overlap conflicts, which should …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: Modify the initial layout by placing larger circles in corners and smaller ones in between, optimizing radii to maximize the sum while ensuring no overlaps.
 - **llama4:scout**: initial program
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

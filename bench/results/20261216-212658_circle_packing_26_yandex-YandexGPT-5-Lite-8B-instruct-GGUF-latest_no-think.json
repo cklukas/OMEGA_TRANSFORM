@@ -1,0 +1,443 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+ "variant": "no-think",
+ "model_size_gb": 4.9,
+ "model_params": "8.0B",
+ "started": "2026-12-16T21:26:58",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 31.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M1 Max",
+  "model": "Mac13,1",
+  "cores": "10",
+  "memory_gb": 32,
+  "python": "3.13.1",
+  "host": "Mac Studio (M1 Max, 32 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 1.56,
+ "improvement": 1.0469082110278276,
+ "llm_calls": 54,
+ "mean_llm_seconds": 34.2,
+ "attempts": 54,
+ "ok": 29,
+ "statuses": {
+  "invalid": 19,
+  "ok": 29,
+  "duplicate": 6
+ },
+ "sweeps": 12,
+ "sweep_variants": 76,
+ "improvements": 5,
+ "minutes_to_best": 13.2,
+ "answers_to_best": 29,
+ "fix_retries": 12,
+ "best_idea": "Modify the initial layout by placing larger circles in corners and smaller ones in between, optimizing radii to maximize the sum while ensuring no overlaps.",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   0.75,
+   1.5065104315252205,
+   2
+  ],
+  [
+   2.37,
+   1.5170306974096344,
+   7
+  ],
+  [
+   7.61,
+   1.521796758444148,
+   20
+  ],
+  [
+   12.6,
+   1.5282985798163886,
+   28
+  ],
+  [
+   13.2,
+   1.56,
+   29
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.08,
+   "score": 0.65,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Modify the initial layout by reducing the initial radii slightly and then optimizing the positions and radii through a loop to increase the sum of radii while maintaining non-overlapping constraints."
+  },
+  {
+   "minutes": 1.72,
+   "score": null,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "increase the initial radii slightly and adjust the optimization loop to increase the sum of radii while maintaining non-overlapping constraints."
+  },
+  {
+   "minutes": 4.14,
+   "score": 1.04,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Reduce the initial radii and adjust the optimization loop to ensure that circles stay within the square while increasing the sum of radii."
+  },
+  {
+   "minutes": 13.2,
+   "score": 1.56,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Modify the initial layout by placing larger circles in corners and smaller ones in between, optimizing radii to maximize the sum while ensuring no overlaps."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -11,11 +11,26 @@\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n     cols = math.ceil(math.sqrt(n))\n     rows = math.ceil(n / cols)\n+    corners = [(0, 0), (0, 1), (1, 0), (1, 1)]\n     centers = []\n     for k in range(n):\n         i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n+        if (i, j) in corners:\n+            centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+        else:\n+            centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    radii = [0.05 + 0.02 * (1 - (k / (n - 1))) for k in range(n)]  # Larger initial radii for corner circles\n+    for _ in range(100):  # Optimization loop\n+        for a in range(len(centers)):\n+            for b in range(a + 1, len(centers)):\n+                d = math.dist(centers[a], centers[b])\n+                if radii[a] + radii[b] > d:\n+                    s = d / (radii[a] + radii[b])\n+                    radii[a] *= s\n+                    radii[b] *= s\n+        for x, y in centers:\n+            if x < 0 or x > 1 or y < 0 or y > 1:\n+                radii = [r * 0.99 for r in radii]  # Reduce radii if a circle goes out of bounds\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.07
+   ],
+   [
+    0.25,
+    0.1,
+    0.0692
+   ],
+   [
+    0.416667,
+    0.1,
+    0.0684
+   ],
+   [
+    0.583333,
+    0.1,
+    0.0676
+   ],
+   [
+    0.75,
+    0.1,
+    0.0668
+   ],
+   [
+    0.916667,
+    0.1,
+    0.066
+   ],
+   [
+    0.083333,
+    0.3,
+    0.0652
+   ],
+   [
+    0.25,
+    0.3,
+    0.0644
+   ],
+   [
+    0.416667,
+    0.3,
+    0.0636
+   ],
+   [
+    0.583333,
+    0.3,
+    0.0628
+   ],
+   [
+    0.75,
+    0.3,
+    0.062
+   ],
+   [
+    0.916667,
+    0.3,
+    0.0612
+   ],
+   [
+    0.083333,
+    0.5,
+    0.0604
+   ],
+   [
+    0.25,
+    0.5,
+    0.0596
+   ],
+   [
+    0.416667,
+    0.5,
+    0.0588
+   ],
+   [
+    0.583333,
+    0.5,
+    0.058
+   ],
+   [
+    0.75,
+    0.5,
+    0.0572
+   ],
+   [
+    0.916667,
+    0.5,
+    0.0564
+   ],
+   [
+    0.083333,
+    0.7,
+    0.0556
+   ],
+   [
+    0.25,
+    0.7,
+    0.0548
+   ],
+   [
+    0.416667,
+    0.7,
+    0.054
+   ],
+   [
+    0.583333,
+    0.7,
+    0.0532
+   ],
+   [
+    0.75,
+    0.7,
+    0.0524
+   ],
+   [
+    0.916667,
+    0.7,
+    0.0516
+   ],
+   [
+    0.083333,
+    0.9,
+    0.0508
+   ],
+   [
+    0.25,
+    0.9,
+    0.05
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 8.8,
+ "model_gpu_memory_gb": 8.8,
+ "context_length": 32768,
+ "load_seconds": 3.4,
+ "median_call_seconds": 33.2,
+ "p90_call_seconds": 58.2,
+ "prompt_tokens_per_s": 335.1,
+ "gen_tokens_per_s": 29.4,
+ "mean_prompt_tokens": 3282,
+ "mean_gen_tokens": 698,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 37667,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 20.69,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 26.16,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

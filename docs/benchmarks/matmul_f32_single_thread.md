@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -39,6 +39,7 @@
 | gemma4:e2b | 4.6 GB | **1.66796** | ×1.00 | 33 | 0% | - | 60k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **1.65523** | ×1.00 | 33 | 6% | 33 | 148k | no progress |
 | qwen3-coder:30b | 18.6 GB | **1.64466** | ×1.00 | 28 | 0% | - | 24k | no progress |
+| frob/sarvam:30b | 19.6 GB | **1.56733** | ×1.00 | 32 | 0% | - | 689k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **1.3886** | ×1.00 | 27 | 0% | - | 13k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **1.36756** | ×1.00 | 26 | 0% | - | 192k | no progress |
 
@@ -55,7 +56,7 @@ xychart-beta horizontal
     bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 28.24, 27.72, 26.09, 25.61, 23.59]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ```mermaid
 ---
@@ -70,7 +71,7 @@ xychart-beta horizontal
     bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 51.04, 52.63, 47.54, 20, 44.9]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -105,6 +106,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 1.66796 | 1.66796 | 1.66796 | 1.66796 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1.64985 | 1.65523 | 1.65523 | 1.65523 |
 | qwen3-coder:30b | 1.64466 | 1.64466 | 1.64466 | 1.64466 |
+| frob/sarvam:30b | 1.56733 | 1.56733 | 1.56733 | 1.56733 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 1.3886 | 1.3886 | 1.3886 | 1.3886 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1.36756 | 1.36756 | 1.36756 | 1.36756 |
 
@@ -139,6 +141,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 24 | 0 | 4 | 5 | 0 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 16 | 0 | 7 | 2 | 6 | 2 |
 | qwen3-coder:30b | 8 | 4 | 4 | 10 | 2 | 0 |
+| frob/sarvam:30b | 6 | 0 | 23 | 3 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 15 | 3 | 9 | 0 | 0 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4 | 0 | 18 | 3 | 1 | 0 |
 
@@ -171,5 +174,6 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:e2b**: initial program
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Switch to the classic i‑k‑j ordering and keep the inner j loop vectorised with a 4‑wide NEON fma, so that each B row is streamed consecutively and the cache‑friendly C tile is …
 - **qwen3-coder:30b**: initial program
+- **frob/sarvam:30b**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program

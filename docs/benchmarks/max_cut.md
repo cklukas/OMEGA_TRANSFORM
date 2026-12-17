@@ -4,7 +4,7 @@
 
 # max_cut
 
-29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -36,6 +36,7 @@
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **0.73506** | ×1.44 | 79 | 70% | 55 | 48k | no progress |
 | gemma4:e2b | 4.6 GB | **0.73495** | ×1.43 | 44 | 73% | 10 | 64k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **0.72932** | ×1.42 | 65 | 71% | 42 | 164k | no progress |
+| frob/sarvam:30b | 19.6 GB | **0.72705** | ×1.42 | 41 | 12% | 22 | 789k | time cap (not comparable) |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **0.727** | ×1.42 | 66 | 29% | 34 | 376k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **0.70507** | ×1.38 | 83 | 48% | 48 | 96k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **0.62595** | ×1.22 | 73 | 22% | 72 | 76k | no progress |
@@ -55,7 +56,7 @@ xychart-beta horizontal
     bar [0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7652, 0.765, 0.7635, 0.762, 0.7599, 0.7546]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ```mermaid
 ---
@@ -70,7 +71,7 @@ xychart-beta horizontal
     bar [88.89, 70.59, 76, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 67.61, 47.17, 67.78, 83.05, 58.11, 68.07]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 30 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -102,6 +103,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0.72238 | 0.73274 | 0.73506 | 0.73506 |
 | gemma4:e2b | 0.73495 | 0.73495 | 0.73495 | 0.73495 |
 | glm-4.7-flash:latest | 0.69738 | 0.72932 | 0.72932 | 0.72932 |
+| frob/sarvam:30b | 0.72705 | 0.72705 | 0.72705 | 0.72705 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.70838 | 0.727 | 0.727 | 0.727 |
 | nemotron-3-nano:4b | 0.69385 | 0.70507 | 0.70507 | 0.70507 |
 | llm-jp-4-8b-omega:q4_k_m | 0.61583 | 0.62411 | 0.62595 | 0.62595 |
@@ -136,6 +138,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 10 | 8 | 5 | 0 | 55 | 1 |
 | gemma4:e2b | 1 | 6 | 5 | 0 | 32 | 0 |
 | glm-4.7-flash:latest | 1 | 4 | 13 | 0 | 46 | 1 |
+| frob/sarvam:30b | 0 | 30 | 0 | 3 | 5 | 3 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 12 | 8 | 25 | 19 | 2 |
 | nemotron-3-nano:4b | 2 | 28 | 12 | 0 | 40 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 26 | 31 | 0 | 16 | 0 |
@@ -168,6 +171,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned TIME_LIMIT=2 on top of: Replace the fixed `TIME_LIMIT = 1.8` with a dynamic allocation that reserves more time for larger graphs based on node count, improving balance …
 - **gemma4:e2b**: Implement a simple one-flip local search starting from the greedy solution to exploit local structure and potentially improve the cut weight.
 - **glm-4.7-flash:latest**: Replace the periodic shake trigger with a count-down to ensure shaking occurs frequently enough to escape deep local optima within the time limit, rather than only when no …
+- **frob/sarvam:30b**: tuned LOCAL_SEARCH_MAX_ITER=120, RESTART_PERCENT=5, TIME_LIMIT=1.5 on top of: Replace the current trivial split with a greedy construction based on node degree, followed by …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: edit: # Start with an alternating assignment seeded by parity for node 0 (can be improved later) / side[0] = 0
 - **nemotron-3-nano:4b**: Use greedy placement followed by a single pass flipping any node that currently contributes positively to the cut, improving the solution without extra loops.
 - **llm-jp-4-8b-omega:q4_k_m**: tuned ORDERING=random on top of: expose the greedy ordering (currently unsorted) as a tunable constant `ORDERING` that can be chosen between *degree* or *random*, allowing the …

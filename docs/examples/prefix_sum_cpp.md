@@ -195,3 +195,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 4.62134 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 4.0441 | ×1.00 | - | 0 |
 | granite4.2:30b | 17.7 GB | 3.99671 | ×1.10 | 13 | 4 |
+| frob/sarvam:30b | 19.6 GB | 3.70612 | ×1.00 | - | 0 |

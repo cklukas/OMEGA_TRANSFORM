@@ -207,6 +207,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 0.73506 | ×1.44 | 55 | 4 |
 | gemma4:e2b | 4.6 GB | 0.73495 | ×1.43 | 10 | 2 |
 | glm-4.7-flash:latest | 19.0 GB | 0.72932 | ×1.42 | 42 | 5 |
+| frob/sarvam:30b | 19.6 GB | 0.72705 | ×1.42 | 22 | 7 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 0.727 | ×1.42 | 34 | 4 |
 | nemotron-3-nano:4b | 2.9 GB | 0.70507 | ×1.38 | 48 | 2 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 0.62595 | ×1.22 | 72 | 5 |

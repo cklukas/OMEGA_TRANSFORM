@@ -328,3 +328,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 0.37945 | ×1.21 | 12 | 2 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 0.37942 | ×1.21 | 6 | 2 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
+| frob/sarvam:30b | 19.6 GB | | | | failed: HTTPError: HTTP Error 500: Internal Server Error |

@@ -4,7 +4,7 @@
 
 # tammes_30
 
-28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -34,6 +34,7 @@
 | glm-4.7-flash:latest | 19.0 GB | **36.9424** | ×11.54 | 51 | 84% | 50 | 152k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **33.1719** | ×10.36 | 29 | 69% | 11 | 17k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **31.0498** | ×9.70 | 35 | 17% | 8 | 217k | no progress |
+| frob/sarvam:30b | 19.6 GB | **26.5263** | ×8.29 | 36 | 11% | 16 | 788k | time cap (not comparable) |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **23.7239** | ×7.41 | 64 | 28% | 35 | 74k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **21.4033** | ×6.69 | 29 | 48% | 1 | 21k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **21.0395** | ×6.57 | 46 | 54% | 41 | 53k | no progress |
@@ -54,7 +55,7 @@ xychart-beta horizontal
     bar [38.6, 38.6, 38.59, 38.59, 38.59, 38.58, 38.58, 38.57, 38.5, 38.37, 38.27, 38.24, 38.13, 38.1, 38.04]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ```mermaid
 ---
@@ -69,7 +70,7 @@ xychart-beta horizontal
     bar [67.57, 59.26, 83.64, 67.31, 86.11, 68.12, 87.5, 82.86, 84.85, 76.77, 88.14, 63.03, 47.69, 54.13, 87.25]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -99,6 +100,7 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 36.9080 | 36.9424 | 36.9424 | 36.9424 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 33.1719 | 33.1719 | 33.1719 | 33.1719 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 31.0498 | 31.0498 | 31.0498 | 31.0498 |
+| frob/sarvam:30b | 26.5263 | 26.5263 | 26.5263 | 26.5263 |
 | llm-jp-4-8b-omega:q4_k_m | 19.1559 | 23.7239 | 23.7239 | 23.7239 |
 | qwen2.5-coder:7b | 21.4033 | 21.4033 | 21.4033 | 21.4033 |
 | richardyoung/frognano-4b-2609:latest | 21.0395 | 21.0395 | 21.0395 | 21.0395 |
@@ -132,6 +134,7 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 0 | 1 | 7 | 0 | 43 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 2 | 2 | 4 | 1 | 20 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 22 | 7 | 0 | 6 | 0 |
+| frob/sarvam:30b | 0 | 30 | 0 | 2 | 4 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 17 | 28 | 1 | 18 | 0 |
 | qwen2.5-coder:7b | 4 | 1 | 10 | 0 | 14 | 0 |
 | richardyoung/frognano-4b-2609:latest | 3 | 5 | 9 | 3 | 25 | 1 |
@@ -163,6 +166,7 @@ The best score after this many model requests (fix-ups included).
 - **glm-4.7-flash:latest**: tuned STEP_SIZE=0.1 on top of: Tune the repulsive force step size to balance stability and convergence; the current 0.05 may be suboptimal for escaping local minima or may cause …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned golden_angle=2.41 on top of: Replace the fixed golden_angle with a swept parameter to find a more optimal angular spacing that improves minimum angle by escaping suboptimal …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: replace the random start with a golden‑spiral seed and refine the configuration using simulated‑annealing swaps that rotate individual points; this stochastic global search …
+- **frob/sarvam:30b**: tuned MAX_ITER=500, INITIAL_STEP=0.5, PUSH_FACTOR=0.1 on top of: Use a Fibonacci sphere as initial points and then perform a repulsion optimization with decreasing step size and a …
 - **llm-jp-4-8b-omega:q4_k_m**: Replace the broken `random.Random` call (which creates an unused object) with a proper deterministic golden‑spiral generator that uses only integer indices, and correct the …
 - **qwen2.5-coder:7b**: Implement a Fibonacci (golden-spiral) sphere as a starting point and then use a repulsion energy minimization approach to improve the configuration.
 - **richardyoung/frognano-4b-2609:latest**: Fix the unpacking bug in _swap_to_improve where it expects 3 return values but _min_angle only returns 1, changing unpacking to single variable assignment

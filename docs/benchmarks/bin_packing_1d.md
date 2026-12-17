@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-35 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -47,6 +47,7 @@
 | qwen2.5-coder:7b | 4.7 GB | 1 | **0.92325** | ×1.16 | 50 | 8% | 22 | 30k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.79426** | ×1.00 | 28 | 0% | - | 42k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **0.79426** | ×1.00 | 28 | 11% | - | 18k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **0.79426** | ×1.00 | 28 | 0% | - | 13k | no progress |
 
 ```mermaid
 ---
@@ -62,7 +63,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , 0.005901, , , ]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -78,7 +79,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , 8.128, , , ]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -121,6 +122,7 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 0.92325 | 0.92325 | 0.92325 | 0.92325 |
 | llm-jp-4-8b-omega:q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 
 ## What the answers did
 
@@ -163,6 +165,7 @@ Mean per completed run.
 | qwen2.5-coder:7b | 8 | 2 | 36 | 0 | 4 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 9 | 16 | 3 | 0 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 3 | 8 | 10 | 4 | 3 | 0 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 6 | 1 | 21 | 0 | 0 | 0 | 0 |
 
 ## Best idea per model
 
@@ -201,3 +204,4 @@ Mean per completed run.
 - **qwen2.5-coder:7b**: Implement a hybrid approach that combines First-Fit Decreasing (FFD) with a local search heuristic to improve the packing. This should help in reducing the number of bins used by …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
