@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-28 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -40,6 +40,7 @@
 | gemma4:e2b | 4.6 GB | **1** | ×1.00 | 37 | 19% | - | 61k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **1** | ×1.00 | 32 | 22% | - | 43k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **1** | ×1.00 | 32 | 16% | - | 349k | no progress |
+| frob/sarvam:30b | 19.6 GB | **1** | ×1.00 | 32 | 9% | - | 703k | no progress |
 
 ```mermaid
 ---
@@ -54,7 +55,7 @@ xychart-beta horizontal
     bar [1.205, 1.2, 1.196, 1.194, 1.186, 1.185, 1.177, 1.174, 1.167, 1.158, 1.149, 1.143, 1.097, 1.092, 1.091]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ```mermaid
 ---
@@ -69,7 +70,7 @@ xychart-beta horizontal
     bar [88.12, 71.43, 70.69, 62.16, 75.44, 46.67, 46.05, 70, 80.56, 68.75, 65.38, 59.62, 64, 49.09, 51.72]
 ```
 
-The best 15 of 28 models; all are in the table above.
+The best 15 of 29 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -105,6 +106,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 1 | 1 | 1 | 1 |
 | nemotron-3-nano:4b | 1 | 1 | 1 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1 | 1 | 1 | 1 |
+| frob/sarvam:30b | 1 | 1 | 1 | 1 |
 
 ## What the answers did
 
@@ -138,6 +140,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 0 | 1 | 25 | 0 | 7 | 0 | 4 |
 | nemotron-3-nano:4b | 1 | 14 | 9 | 0 | 7 | 0 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 11 | 5 | 11 | 5 | 0 | 0 |
+| frob/sarvam:30b | 0 | 26 | 2 | 1 | 3 | 0 | 0 |
 
 ## Best idea per model
 
@@ -169,3 +172,4 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:e2b**: initial program
 - **nemotron-3-nano:4b**: initial program
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program
+- **frob/sarvam:30b**: initial program

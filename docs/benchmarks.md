@@ -51,9 +51,9 @@ Per example, each run's gain over the starting program is divided by the best me
 | 20 | devstral-small-2:24b | 15.2 GB | 2025-11-28 | **41%** | ×2.48 | 0 of 15 | 15 |
 | 21 | qwen3-coder:30b | 18.6 GB | 2025-07-31 | **40%** | ×1.81 | 0 of 15 | 15 |
 | 22 | glm-4.7-flash:latest | 19.0 GB | 2026-01-19 | **38%** | ×1.65 | 0 of 15 | 15 |
-| 23 | frob/sarvam:30b | 19.6 GB | 2026-03-03 | **32%** | ×1.39 | 0 of 14 | 14 (1 failed) |
-| 24 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 2026-09-16 | **31%** | ×1.70 | 0 of 15 | 15 |
-| 25 | gemma4:e2b | 4.6 GB | 2026-03-02 | **31%** | ×1.60 | 0 of 15 | 15 |
+| 23 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 2026-09-16 | **31%** | ×1.70 | 0 of 15 | 15 |
+| 24 | gemma4:e2b | 4.6 GB | 2026-03-02 | **31%** | ×1.60 | 0 of 15 | 15 |
+| 25 | frob/sarvam:30b | 19.6 GB | 2026-03-03 | **30%** | ×1.36 | 0 of 15 | 15 (1 failed) |
 | 26 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 2026-10-23 | **28%** | ×2.05 | 0 of 15 | 15 |
 | 27 | qwen2.5-coder:7b | 4.7 GB | 2024-09-17 | **28%** | ×1.98 | 0 of 15 | 15 |
 | 28 | nemotron-3-nano:4b | 2.9 GB | 2026-03-07 | **23%** | ×1.42 | 0 of 15 | 15 |
@@ -63,7 +63,7 @@ Per example, each run's gain over the starting program is divided by the best me
 | – | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 2026-08-05 | **88%** | ×1.62 | 0 of 4 | 4 |
 | – | underdog-saluki-27b:iq2-mix | 7.9 GB | 2026-10-08 | **84%** | ×1.20 | 0 of 1 | 1 |
 | – | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 2026-04-21 | **81%** | ×1.58 | 0 of 5 | 5 |
-| – | ingu627/exaone4.0:32b | 19.3 GB | 2025-07-11 | **59%** | ×1.36 | 0 of 5 | 5 |
+| – | ingu627/exaone4.0:32b | 19.3 GB | 2025-07-11 | **49%** | ×1.29 | 0 of 6 | 6 |
 | – | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 2025-03-28 | **2%** | ×1.02 | 0 of 3 | 3 |
 
 ```mermaid
@@ -103,7 +103,7 @@ xychart-beta
     y-axis "score (%), better upwards" 0 --> 110
     line {step: post, marker: none, color: "#7b6cff"} [(1.1, 28.5), (3.5, 48.3), (6.1, 55.7), (7.2, 72), (20.4, 82.9)]
     scatter "Pareto front (5)" {color: "#7b6cff", bold: true} [(1.1, 28.5, !"LFM3-1.7B"), (3.5, 48.3, !"frognano-4b-2609"), (6.1, 55.7, !"gemma4:e4b-it-qat"), (7.2, 72, !"gemma4:12b-it-qat"), (20.4, 82.9, !"gemma4:31b")]
-    scatter "other models (25)" {color: "#9aa0b8"} [(37, 81.2, "qwen4:35b-a3b"), (54.2, 77.4, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (13.8, 51.2, "gpt-oss:20b"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (19, 37.8, "glm-4.7-flash"), (19.6, 32.5, "sarvam:30b"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (5.1, 7.3, "apertus:8b-instruct-2509")]
+    scatter "other models (25)" {color: "#9aa0b8"} [(37, 81.2, "qwen4:35b-a3b"), (54.2, 77.4, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (13.8, 51.2, "gpt-oss:20b"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (19.6, 30.3, "sarvam:30b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (5.1, 7.3, "apertus:8b-instruct-2509")]
 ```
 
 ### Score per example
@@ -149,9 +149,9 @@ heatmap-beta
     row "20" "devstral-small-2:24b" [0.8394, 0, 0.8149, 0.8324, 0, 0.3989, 0.414, 0.049, 0.2152, 0.9436, 0.0946, 0.0259, 0.098, 0.9762, 0.4737] [0.4117]
     row "21" "qwen3-coder:30b" [0.9254, 0.0657, 0.7201, 0.6185, 0, 0.1745, 0, 0, 0, 0.4009, 0.4502, 0.7131, 0.9992, 0.9908, 0] [0.4039]
     row "22" "glm-4.7-flash" [0.8394, 0.8232, 0.3852, 0.7081, 0, 0.3989, 0.3298, 0, 0, 0.8499, 0, 0.1181, 0.2689, 0.9533, 0.0018] [0.3784]
-    row "23" "sarvam:30b" [0.8394, 0.5059, 0.7672, 0.5289, 0, 0.3989, 0, 0, 0, 0.841, 0, 0.0037, failed, 0.659, ] [0.3246]
-    row "24" "llm-jp-4.1-32b-a3b-thinking" [0.8394, 0, 0, 0.737, 0.0065, 0.3989, 0.3298, 0, 0, 0.9383, 0.0862, 0.1605, 0.097, 0.7868, 0.3262] [0.3138]
-    row "25" "gemma4:e2b" [0.8394, 0, 0, 0.5983, 0, 0.3989, 0.613, 0, 0, 0.8719, 0.0291, 0.1165, 0.1333, 0.9861, 0] [0.3058]
+    row "23" "llm-jp-4.1-32b-a3b-thinking" [0.8394, 0, 0, 0.737, 0.0065, 0.3989, 0.3298, 0, 0, 0.9383, 0.0862, 0.1605, 0.097, 0.7868, 0.3262] [0.3138]
+    row "24" "gemma4:e2b" [0.8394, 0, 0, 0.5983, 0, 0.3989, 0.613, 0, 0, 0.8719, 0.0291, 0.1165, 0.1333, 0.9861, 0] [0.3058]
+    row "25" "sarvam:30b" [0.8394, 0.5059, 0.7672, 0.5289, 0, 0.3989, 0, 0, 0, 0.841, 0, 0.0037, failed, 0.659, 0] [0.3029]
     row "26" "LFM3-1.7B" [0.8394, 0.4491, 0.3852, 0.5636, 0, 0.1279, 0.1877, 0.0071, 0.1659, 0.8408, 0, 0.1482, 0.2679, 0.2922, 0] [0.285]
     row "27" "qwen2.5-coder:7b" [0.6896, 0.0939, 0, 0.8988, 0, 0.3989, 0, 0.0028, 0.0708, 0.9489, 0.1296, 0.2789, 0.0992, 0.5142, 0.0288] [0.277]
     row "28" "nemotron-3-nano:4b" [0.8394, 0, 0.5534, 0.3266, 0.0002, 0.3989, 0, 0, 0, 0.7549, 0.1235, 0.1611, 0.1013, 0.2061, 0] [0.231]
@@ -162,7 +162,7 @@ heatmap-beta
     row "" "qwen3.8:27b-mtp" [0.9504, 0.8953, 0.9674, , , , 0.6882, , , , , , , , ] [0.8753]
     row "" "underdog-saluki-27b:iq2-mix" [0.8394, , , , , , , , , , , , , , ] [0.8394]
     row "" "qwen3.6:27b-coding-mtp" [0.9034, 0.7896, 0.9995, 0.4277, , , 0.93, , , , , , , , ] [0.81]
-    row "" "exaone4.0:32b" [0.8394, 0.1802, 0.5534, 0.9509, , , 0.4018, , , , , , , , ] [0.5851]
+    row "" "exaone4.0:32b" [0.8394, 0.1802, 0.5534, 0.9509, 0, , 0.4018, , , , , , , , ] [0.4876]
     row "" "YandexGPT-5-Lite-8B-instruct" [0, 0.0618, 0, , , , , , , , , , , , ] [0.0206]
 ```
 
@@ -177,7 +177,7 @@ heatmap-beta
 | [circle_packing_26](benchmarks/circle_packing_26.md) | 35 models in 36 runs: scores, answers and progress |
 | [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 35 models in 36 runs: scores, answers and progress |
 | [feature_engineering](benchmarks/feature_engineering.md) | 32 models in 33 runs: scores, answers and progress |
-| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 30 models: scores, answers and progress |
+| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 31 models: scores, answers and progress |
 | [heilbronn_13](benchmarks/heilbronn_13.md) | 30 models: scores, answers and progress |
 | [log_compressor](benchmarks/log_compressor.md) | 34 models in 35 runs: scores, answers and progress |
 | [matmul_f32](benchmarks/matmul_f32.md) | 30 models: scores, answers and progress |
@@ -187,4 +187,4 @@ heatmap-beta
 | [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 30 models: scores, answers and progress |
 | [symbolic_regression](benchmarks/symbolic_regression.md) | 29 models: scores, answers and progress |
 | [tammes_30](benchmarks/tammes_30.md) | 29 models: scores, answers and progress |
-| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 28 models: scores, answers and progress |
+| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 29 models: scores, answers and progress |

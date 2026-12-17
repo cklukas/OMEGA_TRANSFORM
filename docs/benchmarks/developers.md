@@ -73,8 +73,8 @@ The developer's best single model, the mean share over all its models, and the m
 | Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 48% | 48% |
 | Meta | 1 | llama4:scout | 2025-04-02 | **43%** | 43% | 43% |
 | Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **38%** | 38% | 38% |
-| Sarvam AI | 1 | frob/sarvam:30b | 2026-03-03 | **32%** | 32% | 32% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
+| Sarvam AI | 1 | frob/sarvam:30b | 2026-03-03 | **30%** | 30% | 30% |
 | Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2026-10-23 | **28%** | 28% | 28% |
 | NVIDIA | 1 | nemotron-3-nano:4b | 2026-03-07 | **23%** | 23% | 23% |
 | Swiss AI Initiative | 1 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 2025-08-13 | **7%** | 7% | 7% |
@@ -110,7 +110,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 77% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 51% |
 | Recursive | 15B and up | 2026-12-02 | flint-1.1:40b-a2b | 39.8B | 67% |
-| Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b | 32.2B | 32% |
+| Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b | 32.2B | 30% |
 | Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 49% |
 | Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 8.1B | 7% |
 | Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 60% |

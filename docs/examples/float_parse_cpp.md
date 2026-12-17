@@ -202,6 +202,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/float
 | frob/sarvam:30b | 19.6 GB | 66.9113 | ×1.00 | - | 0 |
 | gemma4:12b-it-qat | 7.2 GB | 65.6907 | ×1.02 | 31 | 3 |
 | devstral-small-2:24b | 15.2 GB | 65.5133 | ×1.00 | - | 0 |
+| ingu627/exaone4.0:32b | 19.3 GB | 65.3963 | ×1.00 | - | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 65.2287 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 65.1953 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
