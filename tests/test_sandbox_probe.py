@@ -31,7 +31,7 @@ class SandboxProbeTest(unittest.TestCase):
                 mock.patch.object(E.shutil, "which", lambda name: f"/usr/bin/{name}"), \
                 mock.patch.object(E, "_bwrap_probe", probe_results(net_ok, unshare_ok)), \
                 mock.patch.object(E, "_only_loopback", lambda: only_loopback), \
-                mock.patch.object(E.os, "geteuid", lambda: 0 if root else 1000), \
+                mock.patch.object(E.os, "geteuid", lambda: 0 if root else 1000, create=True), \
                 mock.patch.object(E, "_uid_probe", lambda: subprocess.CompletedProcess(
                     [], 0 if uid_ok else 126, "", "" if uid_ok else "uidsandbox: refused")), \
                 mock.patch.object(E, "WINDOWS", False):
