@@ -249,10 +249,14 @@ Google's command line tool and sign in once (it opens your browser):
   loudly when it cannot confirm it. A stopped runtime keeps nothing: its disk,
   the models and Ollama are deleted with it, and nothing is written to Google
   Drive.
-- The sandbox: bubblewrap cannot set up its own network namespace on Colab
-  (configuring loopback fails with "Failed RTM_NEWADDR"), so it runs inside one
-  made by `unshare -n`: the jobs have no network all the same, and
-  `omega sandbox` says so. A host where no sandbox works at all is blocked
+- The sandbox: since mid-December 2026 Colab allows no namespaces at all
+  (bubblewrap and `unshare` fail with "Operation not permitted"; until then
+  bubblewrap ran inside a network namespace made by `unshare -n`). The jobs
+  run as root there, so each job gets users of its own instead
+  (`omega_transform/uidsandbox.py`): the job directory is the only place of
+  the jobs they may change, only the evaluator's user may read the problem
+  directory, and a seccomp filter allows no network sockets. `omega sandbox`
+  says which way is used. A host where no sandbox works at all is blocked
   after its first job, not its models.
 - Colab often has no runtime of a kind free (HTTP 503). The dispatcher then asks
   again after a minute (each request itself tries three times within about a

@@ -31,6 +31,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from dataclasses import dataclass, field
@@ -305,6 +306,7 @@ CANDIDATE_PROFILE = SANDBOX_PROFILE + """(deny file-read* (subpath "{problem_dir
 """
 CANDIDATE_RUNNER = str(Path(__file__).with_name("candidate_runner.py"))
 WINSANDBOX = str(Path(__file__).with_name("winsandbox.py"))
+UIDSANDBOX = str(Path(__file__).with_name("uidsandbox.py"))
 PACKAGE_PARENT = str(Path(__file__).resolve().parent.parent)
 
 
@@ -340,9 +342,36 @@ def _bwrap_probe(net: bool, unshare: bool = False) -> subprocess.CompletedProces
         return subprocess.CompletedProcess(args, 124, "", "timed out after 20 s")
 
 
+# Run by the user sandbox as a check: it must not be root, have no network, and may
+# write in its job directory.
+_UID_CHECK = """import os, socket, sys
+if os.getuid() == 0: sys.exit("still root")
+try:
+    socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sys.exit("network sockets are allowed")
+except PermissionError:
+    pass
+open("check", "w").write("ok")
+"""
+
+
+def _uid_probe() -> subprocess.CompletedProcess:
+    """One try of the user sandbox (uidsandbox.py), in a directory of its own."""
+    d = tempfile.mkdtemp(prefix="omega-sandbox-check-")
+    args = [sys.executable, "-I", UIDSANDBOX, d, "--", sys.executable, "-I", "-c", _UID_CHECK]
+    try:
+        return subprocess.run(args, cwd=d, capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(args, 124, "", "timed out after 30 s")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def sandbox_backend() -> str | None:
     """The sandbox this machine offers: "sandbox-exec" (macOS), "bwrap" (Linux
-    bubblewrap, if it can create its namespaces here), "appcontainer" (Windows) or None."""
+    bubblewrap, if it can create its namespaces here), "uid" (Linux as root where no
+    namespaces are allowed, as on Google Colab since December 2026: uidsandbox.py),
+    "appcontainer" (Windows) or None."""
     if not _backend:
         found = None
         if sys.platform == "darwin" and shutil.which("sandbox-exec"):
@@ -374,6 +403,14 @@ def sandbox_backend() -> str | None:
             found = "bwrap" if ok else None
         elif sys.platform.startswith("linux"):
             _problem.append("bubblewrap (bwrap) is not installed")
+        if sys.platform.startswith("linux") and found is None and os.geteuid() == 0:
+            # No namespaces here, but root may hand each job users of its own.
+            u = _uid_probe()
+            if u.returncode == 0:
+                found = "uid"
+            else:
+                _problem.append(f"the user sandbox failed too: "
+                                f"{(u.stderr or u.stdout).strip()[-300:]}")
         elif WINDOWS:
             try:
                 from .winsandbox import create_profiles, user32_free_ctypes
@@ -397,6 +434,9 @@ def sandbox_available() -> bool:
 def sandbox_status() -> str:
     """One line for humans: which sandbox jobs run in, or why there is none."""
     backend = sandbox_backend()
+    if backend == "uid":
+        return ("sandbox: uid (users of its own per job, no network by a seccomp filter; "
+                "this machine allows no namespaces)")
     if backend and _net_by_unshare:
         return f"sandbox: {backend} (network namespace made by unshare -n)"
     if backend and _net_by_environment:
@@ -412,7 +452,7 @@ def sandbox_problem() -> str:
     """Why no sandbox is available (empty if one is)."""
     if sandbox_available():
         return ""
-    return _problem[0] if _problem else "unavailable"
+    return "; ".join(_problem) if _problem else "unavailable"
 
 
 def sandbox_prefix(workdir: Path, hide: Path | None = None,
@@ -438,6 +478,13 @@ def sandbox_prefix(workdir: Path, hide: Path | None = None,
         if hide is not None:
             args += ["--tmpfs", str(hide)]
         return args + ["--bind", str(workdir), str(workdir)]  # cwd is kept
+    if backend == "uid":
+        args = [sys.executable, "-I", UIDSANDBOX]
+        if hide is not None:
+            args += ["--candidate", "--problem", str(hide)]
+        elif problem_dir is not None:
+            args += ["--problem", str(problem_dir)]
+        return args + [str(workdir), "--"]
     if backend == "appcontainer":
         # Candidate code runs in a container that has no access to the problem
         # directory at all; the evaluator's container is granted read access.
@@ -504,7 +551,8 @@ class Evaluator:
         if self.sandboxed and not sandbox_available():
             raise RuntimeError(
                 f"no sandbox for the jobs: {sandbox_problem()}. The engine runs LLM-written "
-                "code only sandboxed (macOS sandbox-exec, Linux bwrap with user namespaces, "
+                "code only sandboxed (macOS sandbox-exec, Linux bwrap with user namespaces or "
+                "separate users when running as root, "
                 "Windows AppContainers); set evaluator.sandbox = false to run it unconfined "
                 "anyway")
 

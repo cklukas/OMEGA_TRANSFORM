@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Which Linux sandbox the evaluator picks (evaluator.sandbox_backend), with the
 probes simulated: bwrap with its own network namespace, bwrap inside one made by
-`unshare -n` (Google Colab, where bwrap cannot configure loopback), or none."""
+`unshare -n` (Google Colab until 2026-12, where bwrap cannot configure loopback),
+users of their own (uidsandbox.py: root without namespaces, Google Colab since
+2026-12), or none."""
 import subprocess
 import unittest
 from pathlib import Path
@@ -20,7 +22,7 @@ def probe_results(net_ok: bool, unshare_ok: bool, plain_ok: bool = True):
 
 
 class SandboxProbeTest(unittest.TestCase):
-    def pick(self, net_ok, unshare_ok, only_loopback=False):
+    def pick(self, net_ok, unshare_ok, only_loopback=False, root=False, uid_ok=False):
         for cache in (E._backend, E._problem, E._net_by_environment, E._net_by_unshare):
             cache.clear()
         self.addCleanup(lambda: [c.clear() for c in (E._backend, E._problem,
@@ -29,6 +31,9 @@ class SandboxProbeTest(unittest.TestCase):
                 mock.patch.object(E.shutil, "which", lambda name: f"/usr/bin/{name}"), \
                 mock.patch.object(E, "_bwrap_probe", probe_results(net_ok, unshare_ok)), \
                 mock.patch.object(E, "_only_loopback", lambda: only_loopback), \
+                mock.patch.object(E.os, "geteuid", lambda: 0 if root else 1000), \
+                mock.patch.object(E, "_uid_probe", lambda: subprocess.CompletedProcess(
+                    [], 0 if uid_ok else 126, "", "" if uid_ok else "uidsandbox: refused")), \
                 mock.patch.object(E, "WINDOWS", False):
             backend = E.sandbox_backend()
             return backend, E.sandbox_status(), E.sandbox_prefix(Path("/w"), hide=Path("/p"))
@@ -53,6 +58,23 @@ class SandboxProbeTest(unittest.TestCase):
         self.assertIsNone(backend)
         self.assertEqual(prefix, [])
         self.assertIn("Failed RTM_NEWADDR", status)
+
+    def test_root_without_namespaces_uses_users_of_its_own(self):
+        backend, status, prefix = self.pick(net_ok=False, unshare_ok=False, root=True,
+                                            uid_ok=True)
+        self.assertEqual(backend, "uid")
+        self.assertIn("seccomp", status)
+        self.assertEqual(prefix[1:3], ["-I", E.UIDSANDBOX])
+        self.assertEqual(prefix[3:], ["--candidate", "--problem", str(Path("/p")),
+                                      str(Path("/w")), "--"])
+        self.assertEqual(E.sandbox_prefix(Path("/w"), problem_dir=Path("/p"))[3:],
+                         ["--problem", str(Path("/p")), str(Path("/w")), "--"])
+
+    def test_root_whose_user_sandbox_fails_has_none(self):
+        backend, status, prefix = self.pick(net_ok=False, unshare_ok=False, root=True)
+        self.assertIsNone(backend)
+        self.assertIn("Failed RTM_NEWADDR", status)
+        self.assertIn("user sandbox failed too", status)
 
     def test_a_hanging_try_does_not_end_the_search(self):
         # uconsole CI runner (2026-12): bwrap with its own network namespace hung
