@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-36 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+37 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -44,6 +44,7 @@
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | **0.95128** | ×1.20 | 34 | 26% | 1 | 28k | no progress |
 | underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | **0.95128** | ×1.20 | 24 | 42% | 1 | 189k | time cap (not comparable) |
 | nemotron-3-nano:4b | 2.9 GB | 1 | **0.95128** | ×1.20 | 52 | 15% | 17 | 57k | no progress |
+| phi4:14b | 9.1 GB | 1 | **0.95128** | ×1.20 | 29 | 52% | 1 | 17k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **0.92325** | ×1.16 | 50 | 8% | 22 | 30k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.79426** | ×1.00 | 28 | 0% | - | 42k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **0.79426** | ×1.00 | 28 | 11% | - | 18k | no progress |
@@ -63,7 +64,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , 0.005901, , , ]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ```mermaid
 ---
@@ -79,7 +80,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , 8.128, , , ]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -119,6 +120,7 @@ The best score after this many model requests (fix-ups included).
 | ingu627/exaone4.0:32b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | underdog-saluki-27b:iq2-mix | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | nemotron-3-nano:4b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| phi4:14b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | qwen2.5-coder:7b | 0.92325 | 0.92325 | 0.92325 | 0.92325 |
 | llm-jp-4-8b-omega:q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
@@ -162,6 +164,7 @@ Mean per completed run.
 | ingu627/exaone4.0:32b | 2 | 2 | 6 | 14 | 9 | 0 | 1 |
 | underdog-saluki-27b:iq2-mix | 0 | 9 | 1 | 4 | 10 | 0 | 0 |
 | nemotron-3-nano:4b | 5 | 24 | 13 | 2 | 8 | 0 | 0 |
+| phi4:14b | 0 | 1 | 10 | 1 | 15 | 1 | 1 |
 | qwen2.5-coder:7b | 8 | 2 | 36 | 0 | 4 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 9 | 16 | 3 | 0 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 3 | 8 | 10 | 4 | 3 | 0 | 0 |
@@ -201,6 +204,7 @@ Mean per completed run.
 - **ingu627/exaone4.0:32b**: Use a first-fit decreasing (FFD) algorithm with local search optimization to improve the initial packing, which should reduce the number of bins used by better utilizing space in …
 - **underdog-saluki-27b:iq2-mix**: Build a strong initial packing with First-Fit-Decreasing, then aggressively improve it with randomized 1-1 and 1-2 swap local search that accepts moves reducing bin count or …
 - **nemotron-3-nano:4b**: Implement best-fit decreasing to place larger items in bins with the most space, reducing bin count and improving the ratio.
+- **phi4:14b**: Implement a First Fit Decreasing (FFD) algorithm by sorting the items in decreasing order and using a first-fit strategy to place them in bins, which should reduce the number of …
 - **qwen2.5-coder:7b**: Implement a hybrid approach that combines First-Fit Decreasing (FFD) with a local search heuristic to improve the packing. This should help in reducing the number of bins used by …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

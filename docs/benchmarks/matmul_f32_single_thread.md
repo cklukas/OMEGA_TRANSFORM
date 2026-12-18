@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+33 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -29,6 +29,7 @@
 | gpt-oss:20b | 13.8 GB | **23.5910** | ×14.24 | 49 | 45% | 15 | 51k | no progress |
 | granite4.2:30b | 17.7 GB | **18.3396** | ×13.38 | 59 | 56% | 29 | 132k | no progress |
 | devstral-small-2:24b | 15.2 GB | **16.2296** | ×12.05 | 45 | 24% | 19 | 23k | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **14.1264** | ×10.24 | 48 | 79% | 22 | 150k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **12.8204** | ×9.52 | 55 | 5% | 23 | 569k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **7.21204** | ×4.64 | 68 | 24% | 68 | 36k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **1.7404** | ×1.03 | 32 | 69% | 9 | 181k | time cap (not comparable) |
@@ -40,8 +41,10 @@
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **1.65523** | ×1.00 | 33 | 6% | 33 | 148k | no progress |
 | qwen3-coder:30b | 18.6 GB | **1.64466** | ×1.00 | 28 | 0% | - | 24k | no progress |
 | frob/sarvam:30b | 19.6 GB | **1.56733** | ×1.00 | 32 | 0% | - | 689k | no progress |
+| phi4:14b | 9.1 GB | **1.54534** | ×1.00 | 28 | 25% | - | 16k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **1.3886** | ×1.00 | 27 | 0% | - | 13k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **1.36756** | ×1.00 | 26 | 0% | - | 192k | no progress |
+| ingu627/exaone4.0:32b | 19.3 GB | **1.30649** | ×1.00 | 31 | 0% | - | 31k | no progress |
 
 ```mermaid
 ---
@@ -56,7 +59,7 @@ xychart-beta horizontal
     bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 28.24, 27.72, 26.09, 25.61, 23.59]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ```mermaid
 ---
@@ -71,7 +74,7 @@ xychart-beta horizontal
     bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 51.04, 52.63, 47.54, 20, 44.9]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -96,6 +99,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:20b | 23.5910 | 23.5910 | 23.5910 | 23.5910 |
 | granite4.2:30b | 18.0601 | 18.3396 | 18.3396 | 18.3396 |
 | devstral-small-2:24b | 16.2296 | 16.2296 | 16.2296 | 16.2296 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 14.1264 | 14.1264 | 14.1264 | 14.1264 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 12.8204 | 12.8204 | 12.8204 | 12.8204 |
 | qwen2.5-coder:7b | 6.53271 | 6.90394 | 7.21204 | 7.21204 |
 | inkling-2-mini:26b-a5b | 1.7404 | 1.7404 | 1.7404 | 1.7404 |
@@ -107,8 +111,10 @@ The best score after this many model requests (fix-ups included).
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1.64985 | 1.65523 | 1.65523 | 1.65523 |
 | qwen3-coder:30b | 1.64466 | 1.64466 | 1.64466 | 1.64466 |
 | frob/sarvam:30b | 1.56733 | 1.56733 | 1.56733 | 1.56733 |
+| phi4:14b | 1.54534 | 1.54534 | 1.54534 | 1.54534 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 1.3886 | 1.3886 | 1.3886 | 1.3886 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1.36756 | 1.36756 | 1.36756 | 1.36756 |
+| ingu627/exaone4.0:32b | 1.30649 | 1.30649 | 1.30649 | 1.30649 |
 
 ## What the answers did
 
@@ -131,6 +137,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:20b | 12 | 1 | 6 | 7 | 1 | 22 |
 | granite4.2:30b | 6 | 9 | 2 | 8 | 1 | 33 |
 | devstral-small-2:24b | 16 | 7 | 3 | 6 | 2 | 11 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 9 | 0 | 0 | 1 | 0 | 38 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2 | 0 | 18 | 6 | 26 | 3 |
 | qwen2.5-coder:7b | 11 | 7 | 2 | 31 | 1 | 16 |
 | inkling-2-mini:26b-a5b | 6 | 1 | 1 | 0 | 2 | 22 |
@@ -142,8 +149,10 @@ The best score after this many model requests (fix-ups included).
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 16 | 0 | 7 | 2 | 6 | 2 |
 | qwen3-coder:30b | 8 | 4 | 4 | 10 | 2 | 0 |
 | frob/sarvam:30b | 6 | 0 | 23 | 3 | 0 | 0 |
+| phi4:14b | 11 | 2 | 0 | 8 | 0 | 7 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 15 | 3 | 9 | 0 | 0 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4 | 0 | 18 | 3 | 1 | 0 |
+| ingu627/exaone4.0:32b | 9 | 1 | 1 | 7 | 13 | 0 |
 
 ## Best idea per model
 
@@ -164,6 +173,7 @@ The best score after this many model requests (fix-ups included).
 - **gpt-oss:20b**: tuned BLOCK=32 on top of: Introduce a block size constant to enable cache blocking; the optimal block size is uncertain, so expose it for sweeping.
 - **granite4.2:30b**: Introduce a lightweight micro-kernel for the innermost j-loop that uses NEON vectorization to compute four columns at once, improving memory coalescing and reducing loop overhead …
 - **devstral-small-2:24b**: tuned BLOCK_SIZE=256 on top of: Introduce cache blocking with a 64x64 tile size to reduce memory traffic and improve cache locality, which should significantly boost performance …
+- **qwen3.6:27b-coding-mtp-q4_K_M**: Implement a register-blocked 4x8 micro-kernel that accumulates 4 rows of C and 8 columns of B in NEON vectors across the K-dimension, reducing memory traffic and increasing …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Clear the input array `C` of floating-point zeros before accumulation so that any pre-existing values (e.g., garbage set by the caller) do not bias the result; this fixes the …
 - **qwen2.5-coder:7b**: Introduce a loop unroll factor for the k loop to reduce the overhead of loop control and take better advantage of NEON vector instructions.
 - **inkling-2-mini:26b-a5b**: Sweep the register-tile dimensions (MR x NR) around the current 4x16 kernel to find the best NEON register-blocking shape for this machine.
@@ -175,5 +185,7 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Switch to the classic i‑k‑j ordering and keep the inner j loop vectorised with a 4‑wide NEON fma, so that each B row is streamed consecutively and the cache‑friendly C tile is …
 - **qwen3-coder:30b**: initial program
 - **frob/sarvam:30b**: initial program
+- **phi4:14b**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program
+- **ingu627/exaone4.0:32b**: initial program

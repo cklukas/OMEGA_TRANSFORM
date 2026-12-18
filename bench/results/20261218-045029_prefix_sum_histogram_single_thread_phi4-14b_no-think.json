@@ -1,0 +1,166 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "phi4:14b",
+ "variant": "no-think",
+ "model_size_gb": 9.1,
+ "model_params": "14.7B",
+ "started": "2026-12-18T04:50:29",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 27.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 5.64753,
+ "best_score": 5.92047,
+ "improvement": 1.048329092541341,
+ "llm_calls": 43,
+ "mean_llm_seconds": 35.6,
+ "attempts": 43,
+ "ok": 8,
+ "statuses": {
+  "compile_error": 27,
+  "duplicate": 4,
+  "invalid": 2,
+  "ok": 8,
+  "edit_error": 1,
+  "llm_error": 1
+ },
+ "sweeps": 1,
+ "sweep_variants": 9,
+ "improvements": 1,
+ "minutes_to_best": 8.21,
+ "answers_to_best": 14,
+ "fix_retries": 15,
+ "best_idea": "Unroll the main loop by a factor of 4 to reduce loop overhead and improve cache locality.",
+ "progress": [
+  [
+   0.0,
+   5.64753,
+   0
+  ],
+  [
+   8.21,
+   5.92047,
+   14
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 5.64753,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 6.44,
+   "score": 5.26134,
+   "model": "phi4:14b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Introduce sub-histograms to reduce store-to-load dependencies, which can improve cache locality and performance, especially for hot bins."
+  },
+  {
+   "minutes": 8.21,
+   "score": 5.92047,
+   "model": "phi4:14b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Unroll the main loop by a factor of 4 to reduce loop overhead and improve cache locality."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -28,12 +28,26 @@\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    constexpr int kNumSubHistograms = 4;\n+    constexpr size_t kUnrollFactor = 4;\n+    uint64_t sub_hists[kNumSubHistograms][256] = {0};\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    for (size_t i = 0; i < n; i += kUnrollFactor) {\n+        for (size_t u = 0; u < kUnrollFactor && i + u < n; ++u) {\n+            int64_t value = in[i + u];\n+            sum += value;\n+            out[i + u] = sum;\n+            int bin = value & 255;\n+            sub_hists[(i + u) % kNumSubHistograms][bin]++;\n+        }\n+    }\n+\n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = 0;\n+        for (int j = 0; j < kNumSubHistograms; ++j) {\n+            hist[b] += sub_hists[j][b];\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 13.3,
+ "model_gpu_memory_gb": 13.3,
+ "context_length": 16384,
+ "load_seconds": 0.0,
+ "median_call_seconds": 34.2,
+ "p90_call_seconds": 45.1,
+ "prompt_tokens_per_s": 1253.3,
+ "gen_tokens_per_s": 25.4,
+ "mean_prompt_tokens": 4545,
+ "mean_gen_tokens": 745,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 31272,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 16.31,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 20.44,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

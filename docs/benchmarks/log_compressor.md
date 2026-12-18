@@ -4,7 +4,7 @@
 
 # log_compressor
 
-34 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+35 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -40,6 +40,7 @@
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **19.6617** | ×1.74 | 47 | 9% | 20 | 552k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **17.6320** | ×1.56 | 54 | 37% | 19 | 64k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **17.6320** | ×1.56 | 46 | 7% | 18 | 67k | no progress |
+| phi4:14b | 9.1 GB | 1 | **17.6320** | ×1.56 | 33 | 24% | 4 | 31k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **16.0520** | ×1.42 | 48 | 38% | 15 | 303k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **11.2861** | ×1.00 | 28 | 0% | - | 18k | no progress |
 | qwen3-coder:30b | 18.6 GB | 1 | **11.2861** | ×1.00 | 27 | 37% | - | 66k | no progress |
@@ -61,7 +62,7 @@ xychart-beta horizontal
     error [, , , , , , , , , 2.409, , , , , ]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ```mermaid
 ---
@@ -77,7 +78,7 @@ xychart-beta horizontal
     error [, , , , , , , , , 14.81, , , , , ]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -113,6 +114,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 19.6617 | 19.6617 | 19.6617 | 19.6617 |
 | richardyoung/frognano-4b-2609:latest | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | llm-jp-4-8b-omega:q4_k_m | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
+| phi4:14b | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 16.0520 | 16.0520 | 16.0520 | 16.0520 |
 | qwen2.5-coder:7b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | qwen3-coder:30b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
@@ -153,6 +155,7 @@ Mean per completed run.
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1 | 32 | 8 | 2 | 4 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 17 | 9 | 20 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 20 | 23 | 0 | 3 | 0 | 0 |
+| phi4:14b | 1 | 1 | 23 | 0 | 8 | 0 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 9 | 5 | 16 | 18 | 0 | 0 |
 | qwen2.5-coder:7b | 10 | 0 | 18 | 0 | 0 | 0 | 0 |
 | qwen3-coder:30b | 3 | 5 | 9 | 0 | 10 | 0 | 0 |
@@ -189,6 +192,7 @@ Mean per completed run.
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Parse the log into separate columns, build per‑column dictionaries for repeated strings, encode each column as a sequence of varint indices and compress the resulting byte streams …
 - **richardyoung/frognano-4b-2609:latest**: Switch from zlib to raw LZMA with proper filters and preset tuning, add robust round-trip verification with fallback for any input, and fix the missing lzma import that caused all …
 - **llm-jp-4-8b-omega:q4_k_m**: Define `COMPRESSION_LEVEL` locally (e.g., set to 9) so that the function can use it without raising NameError. This restores basic zlib compression while preserving the intended …
+- **phi4:14b**: Increase the compression ratio by switching to a more aggressive zlib compression level while ensuring decompression reliability.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Switch from plain zlib compression to raw LZMA2 (FORMAT_RAW, preset = 9) with a fallback to zlib when lzma fails or on empty input; this removes the container header overhead and …
 - **qwen2.5-coder:7b**: initial program
 - **qwen3-coder:30b**: initial program

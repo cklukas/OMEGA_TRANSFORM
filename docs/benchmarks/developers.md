@@ -19,7 +19,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | LG | ingu627/exaone4.0:32b | – |
 | Liquid AI | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | – |
 | Meta | llama4:scout | – |
-| Microsoft | richardyoung/frognano-4b-2609:latest | – |
+| Microsoft | phi4:14b, richardyoung/frognano-4b-2609:latest | – |
 | Mistral AI | devstral-2:123b, devstral-small-2:24b | – |
 | NII (LLM-jp) | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M, llm-jp-4-8b-omega:q4_k_m | – |
 | NVIDIA | nemotron-3-nano:4b | – |
@@ -63,14 +63,14 @@ The developer's best single model, the mean share over all its models, and the m
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
 | Google | 5 | gemma4:31b | 2026-03-11 | **83%** | 61% | 87% |
-| Alibaba (Qwen) | 8 | qwen4:35b-a3b | 2026-12-03 | **81%** | 58% | 92% |
-| OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 64% | 78% |
+| Alibaba (Qwen) | 9 | qwen4:35b-a3b | 2026-12-03 | **81%** | 59% | 92% |
+| OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 68% | 78% |
 | Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **67%** | 67% | 67% |
 | Mistral AI | 2 | devstral-2:123b | 2025-11-28 | **66%** | 53% | 67% |
 | Thinking Machines Lab | 1 | inkling-2-mini:26b-a5b | 2026-11-17 | **60%** | 60% | 60% |
 | IBM | 1 | granite4.2:30b | 2026-08-07 | **50%** | 50% | 50% |
 | Science Tokyo (Swallow) | 1 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | **49%** | 49% | 49% |
-| Microsoft | 1 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 48% | 48% |
+| Microsoft | 2 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 44% | 54% |
 | Meta | 1 | llama4:scout | 2025-04-02 | **43%** | 43% | 43% |
 | Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **38%** | 38% | 38% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
@@ -91,6 +91,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Alibaba (Qwen) | 15B and up | 2025-07-31 | qwen3-coder:30b | 30.5B | 40% |
 | Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 62% |
 | Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:122b | 125.1B | 74% |
+| Alibaba (Qwen) | 15B and up | 2026-04-21 | qwen3.6:27b-coding-mtp-q4_K_M | 27.3B | 65% |
 | Alibaba (Qwen) | 15B and up | 2026-12-03 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 56.4B | 77% |
 | Alibaba (Qwen) | 15B and up | 2026-12-03 | qwen4:35b-a3b | 56.4B | 81% |
 | Google | under 15B | 2026-03-02 | gemma4:e2b | 5.1B | 31% |
@@ -101,6 +102,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 50% |
 | Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.73B | 28% |
 | Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 43% |
+| Microsoft | under 15B | 2024-12-11 | phi4:14b | 14.7B | 40% |
 | Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 48% |
 | Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 66% |
 | Mistral AI | 15B and up | 2025-11-28 | devstral-small-2:24b | 24B | 41% |
@@ -108,7 +110,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | NII (LLM-jp) | 15B and up | 2026-09-16 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 32.1B | 31% |
 | NVIDIA | under 15B | 2026-03-07 | nemotron-3-nano:4b | 4B | 23% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 77% |
-| OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 51% |
+| OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 59% |
 | Recursive | 15B and up | 2026-12-02 | flint-1.1:40b-a2b | 39.8B | 67% |
 | Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b | 32.2B | 30% |
 | Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 49% |
@@ -119,7 +121,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 ```mermaid
 xychart-beta
     title "Alibaba (Qwen), 15B and up: share by release date"
-    x-axis ["qwen3:30b-a3b-instruct-2507 (2025-07)", "qwen3-coder:30b (2025-07)", "qwen3-coder-next (2026-01)", "qwen3.5:122b (2026-02)", "Qwen4-35B-A3B (2026-12)", "qwen4:35b-a3b (2026-12)"]
+    x-axis ["qwen3:30b-a3b-instruct-2507 (2025-07)", "qwen3-coder:30b (2025-07)", "qwen3-coder-next (2026-01)", "qwen3.5:122b (2026-02)", "qwen3.6:27b-coding-mtp (2026-04)", "Qwen4-35B-A3B (2026-12)", "qwen4:35b-a3b (2026-12)"]
     y-axis "% of the best gain" 0 --> 100
-    line [52.65, 40.39, 62.4, 74.23, 77.35, 81.17]
+    line [52.65, 40.39, 62.4, 74.23, 65.37, 77.35, 81.17]
 ```

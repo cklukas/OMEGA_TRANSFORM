@@ -249,6 +249,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
 | qwen4:35b-a3b | 37.0 GB | 38.5971 | ×12.06 | 14 | 8 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 38.5971 | ×12.06 | 33 | 6 |
 | granite4.2:30b | 17.7 GB | 38.5970 | ×12.06 | 51 | 9 |
 | gemma4:31b | 20.4 GB | 38.5942 | ×12.06 | 50 | 18 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 38.5905 | ×12.05 | 31 | 8 |
@@ -257,6 +258,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | gemma4:12b-it-qat | 7.2 GB | 38.5780 | ×12.05 | 66 | 11 |
 | gpt-oss:120b | 65.4 GB | 38.5728 | ×12.05 | 90 | 20 |
 | devstral-2:123b | 74.9 GB | 38.5011 | ×12.03 | 65 | 11 |
+| gpt-oss:20b | 13.8 GB | 38.4931 | ×12.02 | 97 | 12 |
 | qwen3-coder-next:latest | 51.7 GB | 38.3701 | ×11.99 | 99 | 14 |
 | qwen3-coder:30b | 18.6 GB | 38.2701 | ×11.95 | 43 | 7 |
 | qwen3.5:latest | 6.6 GB | 38.2393 | ×11.94 | 99 | 11 |
@@ -268,6 +270,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | flint-1.1:40b-a2b | 24.2 GB | 37.0975 | ×11.59 | 37 | 11 |
 | gemma4:e4b-it-qat | 6.1 GB | 36.9424 | ×11.54 | 45 | 7 |
 | glm-4.7-flash:latest | 19.0 GB | 36.9424 | ×11.54 | 50 | 8 |
+| phi4:14b | 9.1 GB | 36.6075 | ×11.43 | 32 | 6 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 33.1719 | ×10.36 | 11 | 4 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 31.0498 | ×9.70 | 8 | 1 |
 | frob/sarvam:30b | 19.6 GB | 26.5263 | ×8.29 | 16 | 3 |

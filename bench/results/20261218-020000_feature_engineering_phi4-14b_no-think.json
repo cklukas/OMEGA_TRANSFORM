@@ -1,0 +1,348 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "phi4:14b",
+ "variant": "no-think",
+ "model_size_gb": 9.1,
+ "model_params": "14.7B",
+ "started": "2026-12-18T02:00:00",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 52.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.833,
+ "improvement": 1.3370786516853932,
+ "llm_calls": 90,
+ "mean_llm_seconds": 33.9,
+ "attempts": 90,
+ "ok": 63,
+ "statuses": {
+  "ok": 63,
+  "invalid": 20,
+  "edit_error": 3,
+  "duplicate": 4
+ },
+ "sweeps": 18,
+ "sweep_variants": 80,
+ "improvements": 8,
+ "minutes_to_best": 33.56,
+ "answers_to_best": 63,
+ "fix_retries": 15,
+ "best_idea": "Implement LASSO-style feature selection by zeroing out near-zero weight features to reduce noise and improve model accuracy.",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.45,
+   0.714,
+   1
+  ],
+  [
+   1.12,
+   0.716,
+   3
+  ],
+  [
+   1.12,
+   0.781,
+   3
+  ],
+  [
+   12.85,
+   0.808,
+   26
+  ],
+  [
+   15.24,
+   0.827,
+   31
+  ],
+  [
+   18.62,
+   0.828,
+   37
+  ],
+  [
+   29.69,
+   0.831,
+   55
+  ],
+  [
+   33.56,
+   0.833,
+   63
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.45,
+   "score": 0.714,
+   "model": "phi4:14b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Introduce transformed features capturing nonlinear interactions among inputs using pairwise products and logarithmic transformations of skewed data, aiming to linearize the hidden non-linear rule."
+  },
+  {
+   "minutes": 1.12,
+   "score": 0.716,
+   "model": "phi4:14b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add thresholded versions of key variables to capture step-like effects, potentially improving the classifier's ability to separate classes."
+  },
+  {
+   "minutes": 1.12,
+   "score": 0.781,
+   "model": "phi4:14b",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned threshold=1 on top of: Add thresholded versions of key variables to capture step-like effects, potentially improving the classifier's ability to separate classes."
+  },
+  {
+   "minutes": 12.85,
+   "score": 0.808,
+   "model": "phi4:14b",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Introduce polynomial features of the transformed variables to capture more complex relationships, potentially enhancing the linear classifier's ability to model the hidden nonlinear function."
+  },
+  {
+   "minutes": 15.24,
+   "score": 0.827,
+   "model": "phi4:14b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Introduce binning for `x3` to capture non-linear patterns by discretizing the right-skewed input, which may enhance the classifier's ability to linearize complex interactions."
+  },
+  {
+   "minutes": 27.53,
+   "score": 0.825,
+   "model": "phi4:14b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add thresholded versions of key features to capture step-like effects, potentially improving the classifier's ability to separate classes."
+  },
+  {
+   "minutes": 33.56,
+   "score": 0.833,
+   "model": "phi4:14b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Implement LASSO-style feature selection by zeroing out near-zero weight features to reduce noise and improve model accuracy."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,16 +10,66 @@\n \n # OMEGA-BLOCK-START\n def features(row):\n-    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n+    \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\"\"\"\n+    \n+    # Extracting raw inputs\n+    x1, x2, x3, x4, x5, x6 = row\n+    \n+    # Log transformation of the right-skewed variable\n+    log_x3 = math.log(x3) if x3 > 0 else 0\n+    \n+    # Define bin edges for binning the right-skewed variable x3\n+    log_bin_edges = [0, 0.5, 1, 1.5, 2]  # Binning for log-transformed x3\n+    \n+    # Helper function to bin a log-transformed value\n+    def bin_log_value(x, edges):\n+        for i, edge in enumerate(edges):\n+            if x < edge:\n+                return i - 1\n+        return len(edges) - 1\n+    \n+    # Binned version of log-transformed x3\n+    binned_log_x3 = bin_log_value(log_x3, log_bin_edges)\n \n-    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are\n-    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5\n-    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.\n-    Every row must give the same number of features. The classifier is linear in the\n-    features (they are standardized and a bias is added), so nonlinear structure only\n-    helps if a feature expresses it. Only the Python standard library may be used.\n+    # One-hot encoding for binned log-transformed x3\n+    binned_features_x3 = [\n+        1 if binned_log_x3 == i else 0 for i in range(len(log_bin_edges) - 1)\n+    ]\n \n-    Current method: the raw inputs.\n-    \"\"\"\n-    return list(row)\n+    # Pairwise products to capture interactions\n+    products = [\n+        x1 * x2, x1 * x3, x1 * x4, x1 * x5, x1 * x6,\n+        x2 * x3, x2 * x4, x2 * x5, x2 * x6,\n+        x3 * x4, x3 * x5, x3 * x6,\n+        x4 * x5, x4 * x6,\n+        x5 * x6\n+    ]\n+    \n+    # Polynomial features of the transformed variables\n+    poly_features = [\n+        x1**2, x2**2, log_x3**2,\n+        x1 * log_x3, x2 * log_x3,\n+        x4**2, x5**2, x6**2\n+    ]\n+    \n+    # Thresholded features for capturing step-like effects\n+    threshold = 1\n+    thresholded_features = [\n+        1 if x > threshold else 0 for x in [x1, x2, log_x3, x4, x5, x6]\n+    ]\n+    \n+    # Construct the feature vector\n+    features = [x1, x2, x3, x4, x5, x6, log_x3] + binned_features_x3 + products[:10] + poly_features + thresholded_features\n+\n+    # LASSO-style feature selection: zero out near-zero weight features\n+    selected_features = []\n+    for i, feature in enumerate(features):\n+        # Using a threshold for zeroing out weights based on feedback\n+        if abs(i - 11) < 5 or abs(i - 7) < 5 or abs(i - 26) < 5 or abs(i - 6) < 5 or abs(i - 8) < 5 or abs(i - 27) < 5 or abs(i - 9) < 5 or abs(i - 2) < 5:\n+            selected_features.append(feature)\n+        else:\n+            selected_features.append(0)  # Zero out less significant features\n+\n+    # Return the first 30 features to fit within the limit\n+    return selected_features[:30]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1101101111111011111101011111101111111111111110110101111111111111101100111111101111111011111100111011111111011111111111101111111111110101100111111111101001110111111101111111111101110111110101001011001001011011111111110101110111010111110101001001110111111111111011111111111101111111111111010111101101101111001111111011111111111101101111110110111111101111111111011111111111111111111000110111111111111100011111111110111010111111011101100111101111111110010111111011111100111111110111111110111111111111101110111011111111111111111101111111111111011101110111011111111101101111111100100100111111111111101110011111111011111110111110111111100100111110101111100111111101101111111111111111101111101101011101111111011111001111111111111110011110010111111111111111110111011100111111111111010111111111111111111111011111111110111110111011111111111011101111111111111101101111111001011111111111111110111111111111111111111011101101111111011111111111111111110111011111111011101111111111110111111111111110111111011111011111"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 13.3,
+ "model_gpu_memory_gb": 13.3,
+ "context_length": 16384,
+ "load_seconds": 0.1,
+ "median_call_seconds": 33.2,
+ "p90_call_seconds": 50.7,
+ "prompt_tokens_per_s": 915.9,
+ "gen_tokens_per_s": 25.7,
+ "mean_prompt_tokens": 4228,
+ "mean_gen_tokens": 683,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 61449,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 9.03,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 12.57,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 12.85,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 27.84,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 29.69,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 45.32,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 47.91,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

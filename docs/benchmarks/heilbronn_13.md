@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+33 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -15,6 +15,7 @@
 | qwen4:35b-a3b | 37.0 GB | **0.02614** | ×5.46 | 91 | 69% | 72 | 441k | no progress |
 | gemma4:31b | 20.4 GB | **0.02591** | ×5.41 | 96 | 94% | 68 | 149k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.02572** | ×5.37 | 51 | 73% | 25 | 233k | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **0.0243** | ×5.07 | 109 | 73% | 107 | 352k | answer budget |
 | gemma4:12b-it-qat | 7.2 GB | **0.02413** | ×5.04 | 84 | 64% | 56 | 355k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.02359** | ×4.92 | 76 | 83% | 50 | 100k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **0.02272** | ×4.74 | 41 | 85% | 41 | 212k | time cap (not comparable) |
@@ -36,6 +37,8 @@
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.01331** | ×2.78 | 31 | 13% | 4 | 150k | no progress |
 | devstral-small-2:24b | 15.2 GB | **0.01331** | ×2.78 | 31 | 45% | 5 | 13k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **0.01331** | ×2.78 | 37 | 62% | 3 | 109k | no progress |
+| ingu627/exaone4.0:32b | 19.3 GB | **0.01331** | ×2.78 | 56 | 55% | 22 | 61k | no progress |
+| phi4:14b | 9.1 GB | **0.00942** | ×1.97 | 54 | 69% | 26 | 31k | no progress |
 | qwen3-coder:30b | 18.6 GB | **0.00852** | ×1.78 | 32 | 38% | 4 | 20k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **0.00752** | ×1.57 | 95 | 49% | 60 | 589k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.00568** | ×1.19 | 55 | 35% | 22 | 104k | no progress |
@@ -51,12 +54,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b", "nemotron-3-nano:4b"]
+    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b"]
     y-axis "score" 0 --> 0.02875
-    bar [0.02614, 0.02591, 0.02572, 0.02413, 0.02359, 0.02272, 0.02101, 0.01969, 0.0196, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331, 0.01331]
+    bar [0.02614, 0.02591, 0.02572, 0.0243, 0.02413, 0.02359, 0.02272, 0.02101, 0.01969, 0.0196, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ```mermaid
 ---
@@ -66,12 +69,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b", "nemotron-3-nano:4b"]
+    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b"]
     y-axis "% of answers" 0 --> 103.1
-    bar [69.23, 93.75, 72.55, 64.29, 82.89, 85.37, 75, 59.15, 61.97, 75, 84.38, 33.33, 62.5, 71.11, 38.89]
+    bar [69.23, 93.75, 72.55, 73.39, 64.29, 82.89, 85.37, 75, 59.15, 61.97, 75, 84.38, 33.33, 62.5, 71.11]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -82,6 +85,7 @@ The best score after this many model requests (fix-ups included).
 | qwen4:35b-a3b | 0.01501 | 0.02493 | 0.02614 | 0.02614 |
 | gemma4:31b | 0.02052 | 0.02351 | 0.02591 | 0.02591 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.02572 | 0.02572 | 0.02572 | 0.02572 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 0.02254 | 0.02264 | 0.02303 | 0.02422 |
 | gemma4:12b-it-qat | 0.01965 | 0.02052 | 0.02413 | 0.02413 |
 | qwen3.5:122b | 0.02077 | 0.02359 | 0.02359 | 0.02359 |
 | inkling-2-mini:26b-a5b | 0.02117 | 0.02272 | 0.02272 | 0.02272 |
@@ -103,6 +107,8 @@ The best score after this many model requests (fix-ups included).
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | devstral-small-2:24b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| ingu627/exaone4.0:32b | 0.01331 | 0.01331 | 0.01331 | 0.01331 |
+| phi4:14b | 0.00852 | 0.00942 | 0.00942 | 0.00942 |
 | qwen3-coder:30b | 0.00852 | 0.00852 | 0.00852 | 0.00852 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.00507 | 0.00694 | 0.00752 | 0.00752 |
 | richardyoung/frognano-4b-2609:latest | 0.00568 | 0.00568 | 0.00568 | 0.00568 |
@@ -116,6 +122,7 @@ The best score after this many model requests (fix-ups included).
 | qwen4:35b-a3b | 2 | 13 | 9 | 1 | 63 | 0 | 3 |
 | gemma4:31b | 1 | 2 | 1 | 2 | 90 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 4 | 1 | 37 | 1 | 1 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 4 | 4 | 10 | 3 | 80 | 0 | 8 |
 | gemma4:12b-it-qat | 1 | 12 | 16 | 0 | 54 | 0 | 1 |
 | qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 0 | 1 |
 | inkling-2-mini:26b-a5b | 0 | 3 | 2 | 1 | 35 | 0 | 0 |
@@ -137,6 +144,8 @@ The best score after this many model requests (fix-ups included).
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 22 | 4 | 1 | 4 | 0 | 0 |
 | devstral-small-2:24b | 7 | 3 | 7 | 0 | 14 | 0 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 4 | 1 | 6 | 3 | 23 | 0 | 0 |
+| ingu627/exaone4.0:32b | 5 | 2 | 8 | 10 | 31 | 0 | 0 |
+| phi4:14b | 3 | 1 | 12 | 0 | 37 | 0 | 1 |
 | qwen3-coder:30b | 0 | 10 | 10 | 0 | 12 | 0 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2 | 16 | 16 | 14 | 47 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 15 | 18 | 2 | 19 | 0 | 1 |
@@ -148,6 +157,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen4:35b-a3b**: Replace the current greedy hill-climbing with simulated annealing using the proven T_START=1.5, T_END=1e-7 cooling schedule (leaderboard best 0.02614), add point-symmetric …
 - **gemma4:31b**: tuned BETA=120, TEMP=0.001909, ITER=14755 on top of: Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts …
+- **qwen3.6:27b-coding-mtp-q4_K_M**: tuned MAX_STEPS=1022, NUM_RESTARTS=13, BETA_END=3663, INITIAL_STEP=0.05777 on top of: Replace the two-phase optimizer with a unified adaptive-beta hill-climbing loop that smoothly …
 - **gemma4:12b-it-qat**: tuned STARTS=16, ITERATIONS=5000, INITIAL_STEP=0.15 on top of: Pre-calculate triangle indices to significantly increase iteration speed, allowing for more restarts or iterations …
 - **qwen3.5:122b**: tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice …
 - **inkling-2-mini:26b-a5b**: tuned GRAD_LR=0.06, GRAD_BETA1=800, JITTER=0.05 on top of: Adopt the leaderboard-best gradient-polish constants (LR 0.09, beta-end 800, zero jitter) into the current pipeline, and …
@@ -169,6 +179,8 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: tuned R=0.5, MODE=circle on top of: expose the circle radius and the layout mode as tunable constants and sweep them; switching to a “perimeter” layout spreads points toward the …
 - **devstral-small-2:24b**: tuned radius=0.5 on top of: Spread the initial points more evenly over the unit square and adjust the radius to better utilize the space and improve the smallest triangle area
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: increase the radius from 0.3 to 0.5 so that the points lie near the square’s edges, which raises the smallest triangle area.
+- **ingu627/exaone4.0:32b**: tuned RADIUS=0.5 on top of: Adjust the radius and center offsets to utilize more of the unit square's area, improving the minimum triangle area by spreading points more …
+- **phi4:14b**: Implement a genetic algorithm to explore the space of point configurations by evolving a population of candidate solutions, leveraging crossover and mutation to potentially …
 - **qwen3-coder:30b**: Replace the regular polygon initialization with a more spread-out configuration that better utilizes the unit square and avoids near-collinear triples, using a symmetric layout …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Place four corners at the square's vertices and distribute the remaining nine points on three concentric circles (radii 0.2, 0.35, 0.45) with three points per circle; this spreads …
 - **richardyoung/frognano-4b-2609:latest**: Replace the missing `random` module with a custom LCG-based random number generator using only `math` and built-ins to satisfy the "no outside import" constraint and fix the …

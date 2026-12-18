@@ -1,0 +1,453 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "phi4:14b",
+ "variant": "no-think",
+ "model_size_gb": 9.1,
+ "model_params": "14.7B",
+ "started": "2026-12-18T00:28:15",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 52.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.3283676632675823,
+ "improvement": 1.562555913440069,
+ "llm_calls": 75,
+ "mean_llm_seconds": 40.5,
+ "attempts": 75,
+ "ok": 36,
+ "statuses": {
+  "ok": 36,
+  "invalid": 32,
+  "llm_error": 1,
+  "duplicate": 3,
+  "timeout": 3
+ },
+ "sweeps": 6,
+ "sweep_variants": 49,
+ "improvements": 6,
+ "minutes_to_best": 29.52,
+ "answers_to_best": 47,
+ "fix_retries": 18,
+ "best_idea": "tuned POPULATION_SIZE=100, MUTATION_RATE=0.05, GENERATIONS=50, LOCAL_SEARCH_ITERATIONS=15 on top of: Implement a hybrid genetic algorithm with local search refinement to enhance circle placement and s",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   12.69,
+   1.5428806581954744,
+   25
+  ],
+  [
+   14.42,
+   1.5950880387377055,
+   27
+  ],
+  [
+   19.25,
+   1.988763359434322,
+   33
+  ],
+  [
+   19.25,
+   2.170697275669472,
+   33
+  ],
+  [
+   29.52,
+   2.2288086480100455,
+   47
+  ],
+  [
+   29.52,
+   2.3283676632675823,
+   47
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 29.52,
+   "score": 2.2288086480100455,
+   "model": "phi4:14b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a hybrid genetic algorithm with local search refinement to enhance circle placement and size optimization, potentially improving the exploration of feasible configurations and convergence to higher scores."
+  },
+  {
+   "minutes": 29.52,
+   "score": 2.3283676632675823,
+   "model": "phi4:14b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned POPULATION_SIZE=100, MUTATION_RATE=0.05, GENERATIONS=50, LOCAL_SEARCH_ITERATIONS=15 on top of: Implement a hybrid genetic algorithm with local search refinement to enhance circle placement and size optimization, potentially improving the exploration of feasible configurations and convergence t"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,17 +7,74 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n+# Genetic Algorithm Constants\n+POPULATION_SIZE = 100\n+MUTATION_RATE = 0.05\n+GENERATIONS = 50\n+LOCAL_SEARCH_ITERATIONS = 15\n+\n def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps using a hybrid genetic algorithm with local search.\"\"\"\n+    population = initialize_population(n, POPULATION_SIZE)\n+    for generation in range(GENERATIONS):\n+        population = sorted(population, key=lambda circles: sum(r for _, _, r in circles), reverse=True)\n+        next_generation = population[:2]  # Keep the best two circles\n+        while len(next_generation) < POPULATION_SIZE:\n+            parent1, parent2 = random.sample(population[:10], 2)  # Select from the top 10\n+            offspring = crossover(parent1, parent2)\n+            offspring = mutate(offspring, n, MUTATION_RATE)\n+            offspring = local_search(offspring, n, LOCAL_SEARCH_ITERATIONS)\n+            next_generation.append(offspring)\n+        population = next_generation\n+    best_solution = max(population, key=lambda circles: sum(r for _, _, r in circles))\n+    return best_solution\n+\n+def initialize_population(n, size):\n+    \"\"\"Initialize a population of circle arrangements.\"\"\"\n+    return [generate_random_packing(n) for _ in range(size)]\n+\n+def generate_random_packing(n):\n+    \"\"\"Generate a random packing of n circles.\"\"\"\n+    centers = [(random.uniform(0, 1), random.uniform(0, 1)) for _ in range(n)]\n     radii = max_radii(centers)\n     return [(x, y, r) for (x, y), r in zip(centers, radii)]\n \n+def crossover(parent1, parent2):\n+    \"\"\"Crossover two circle arrangements to produce offspring.\"\"\"\n+    midpoint = len(parent1) // 2\n+    child1 = parent1[:midpoint] + parent2[midpoint:]\n+    child2 = parent2[:midpoint] + parent1[midpoint:]\n+    return child1 if random.random() > 0.5 else child2\n+\n+def mutate(packing, n, rate):\n+    \"\"\"Mutate a circle arrangement by randomly changing circle positions and radii.\"\"\"\n+    for i in range(len(packing)):\n+        if random.random() < rate:\n+            x = random.uniform(0, 1)\n+            y = random.uniform(0, 1)\n+            packing[i] = (x, y, packing[i][2])\n+    centers = [(x, y) for x, y, _ in packing]\n+    radii = max_radii(centers)\n+    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+\n+def local_search(packing, n, iterations):\n+    \"\"\"Refine a circle arrangement using local search.\"\"\"\n+    for _ in range(iterations):\n+        index = random.randint(0, n - 1)\n+        x, y, r = packing[index]\n+        new_x = min(1, max(0, x + (random.random() - 0.5) * 0.05))\n+        new_y = min(1, max(0, y + (random.random() - 0.5) * 0.05))\n+        new_r = max(0, min(1 - new_x, 1 - new_y, r + (random.random() - 0.5) * 0.02))\n+        centers = [(cx, cy) for cx, cy, _ in packing]\n+        centers[index] = (new_x, new_y)\n+        radii = max_radii(centers)\n+        new_packing = [(cx, cy, radii[i]) for i, (cx, cy) in enumerate(centers)]\n+        if sum(r for _, _, r in new_packing) > sum(r for _, _, r in packing):\n+            packing = new_packing\n+    return packing\n \n def max_radii(centers):\n     \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.469687,
+    0.343532,
+    0.013035
+   ],
+   [
+    0.726271,
+    0.076377,
+    0.066641
+   ],
+   [
+    0.893245,
+    0.122666,
+    0.106228
+   ],
+   [
+    0.925729,
+    0.928465,
+    0.053611
+   ],
+   [
+    0.296983,
+    0.670469,
+    0.125953
+   ],
+   [
+    0.06753,
+    0.934317,
+    0.065253
+   ],
+   [
+    0.700347,
+    0.739253,
+    0.081012
+   ],
+   [
+    0.79666,
+    0.56841,
+    0.090256
+   ],
+   [
+    0.07057,
+    0.263147,
+    0.06142
+   ],
+   [
+    0.587202,
+    0.573934,
+    0.116684
+   ],
+   [
+    0.868664,
+    0.358956,
+    0.128741
+   ],
+   [
+    0.033992,
+    0.548257,
+    0.030411
+   ],
+   [
+    0.086953,
+    0.634809,
+    0.070348
+   ],
+   [
+    0.066701,
+    0.075107,
+    0.066701
+   ],
+   [
+    0.488161,
+    0.073645,
+    0.073645
+   ],
+   [
+    0.936304,
+    0.631983,
+    0.060426
+   ],
+   [
+    0.082077,
+    0.788248,
+    0.081539
+   ],
+   [
+    0.878912,
+    0.779573,
+    0.097805
+   ],
+   [
+    0.735095,
+    0.908412,
+    0.091588
+   ],
+   [
+    0.154333,
+    0.442792,
+    0.129604
+   ],
+   [
+    0.396107,
+    0.453844,
+    0.109013
+   ],
+   [
+    0.610432,
+    0.259456,
+    0.147998
+   ],
+   [
+    0.273594,
+    0.172028,
+    0.161113
+   ],
+   [
+    0.50109,
+    0.853495,
+    0.146505
+   ],
+   [
+    0.246712,
+    0.898418,
+    0.101582
+   ],
+   [
+    0.948639,
+    0.520985,
+    0.051255
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 13.3,
+ "model_gpu_memory_gb": 13.3,
+ "context_length": 16384,
+ "load_seconds": 0.1,
+ "median_call_seconds": 38.9,
+ "p90_call_seconds": 55.1,
+ "prompt_tokens_per_s": 839.8,
+ "gen_tokens_per_s": 25.2,
+ "mean_prompt_tokens": 3641,
+ "mean_gen_tokens": 834,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 61693,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 6.22,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 9.55,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 12.69,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 41.53,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 45.63,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

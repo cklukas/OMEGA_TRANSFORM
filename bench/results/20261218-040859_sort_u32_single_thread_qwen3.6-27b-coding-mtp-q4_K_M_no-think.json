@@ -1,0 +1,298 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-18T04:08:59",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 67.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 16.264365024328637,
+ "best_score": 229.29274665024033,
+ "improvement": 14.097860341135888,
+ "llm_calls": 117,
+ "mean_llm_seconds": 33.9,
+ "attempts": 117,
+ "ok": 86,
+ "statuses": {
+  "ok": 86,
+  "invalid": 13,
+  "edit_error": 6,
+  "compile_error": 7,
+  "duplicate": 3,
+  "llm_error": 1,
+  "runtime_error": 1
+ },
+ "sweeps": 23,
+ "sweep_variants": 286,
+ "improvements": 11,
+ "minutes_to_best": 67.43,
+ "answers_to_best": 117,
+ "fix_retries": 17,
+ "best_idea": "Combine all histogram counting passes into a single traversal of the data before scattering, reducing memory reads from 8 to 5 per radix sort call and drastically improving bandwidth-bound performance",
+ "progress": [
+  [
+   0.0,
+   16.264365024328637,
+   0
+  ],
+  [
+   0.53,
+   155.58738309910146,
+   1
+  ],
+  [
+   3.39,
+   159.71210848592565,
+   10
+  ],
+  [
+   9.16,
+   160.5292538137893,
+   25
+  ],
+  [
+   10.23,
+   167.4350548449184,
+   26
+  ],
+  [
+   11.17,
+   169.43378032529654,
+   29
+  ],
+  [
+   12.17,
+   187.0338266005647,
+   31
+  ],
+  [
+   15.28,
+   195.51274339050948,
+   39
+  ],
+  [
+   20.26,
+   202.85053640074085,
+   52
+  ],
+  [
+   23.41,
+   205.48430271707772,
+   61
+  ],
+  [
+   47.73,
+   206.35767982600353,
+   92
+  ],
+  [
+   67.43,
+   229.29274665024033,
+   117
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 16.264365024328637,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.53,
+   "score": 155.58738309910146,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace merge sort with a hybrid LSD radix sort (4 passes of 8 bits) + insertion sort for small arrays + run detection for already-sorted/reverse-sorted inputs; radix sort is cache-friendly and branchless, ideal for ARM NEON and uniform/duplicate-heavy data."
+  },
+  {
+   "minutes": 16.53,
+   "score": 174.20740188393074,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the fragile, slow manual NEON counting loop with a tight scalar loop that auto-vectorizes efficiently, and add a min/max scan to dynamically reduce radix passes for low-entropy data (like dups1000), which significantly boosts throughput on those distributions."
+  },
+  {
+   "minutes": 20.26,
+   "score": 202.85053640074085,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current program performs a min/max scan inside the radix sort function, which adds overhead for large random inputs where all 4 passes are needed anyway. Moving the min/max scan to the main function and using it to dispatch to a specialized Counting Sort for small ranges (like `dups1000`) avoids unnecessary radix passes entirely for those cases, while falling back to the optimized radix sort f"
+  },
+  {
+   "minutes": 22.26,
+   "score": 198.70198960436883,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Optimize the counting sort path for low-entropy data by pre-allocating a fixed-size buffer for the count array (up to 65536) to avoid heap allocation overhead, and use a hybrid approach for larger ranges within the counting sort limit to balance memory usage and speed."
+  },
+  {
+   "minutes": 22.26,
+   "score": 200.49695534747366,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned COUNTING_SORT_MAX_RANGE=10000, INS_THRESHOLD=64 on top of: Optimize the counting sort path for low-entropy data by pre-allocating a fixed-size buffer for the count array (up to 65536) to avoid heap allocation overhead, and use a hybrid approach for larger ranges within the counting sort limit"
+  },
+  {
+   "minutes": 23.41,
+   "score": 201.68535726668142,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the generic LSD Radix Sort with a hybrid approach that uses a specialized Counting Sort for the low-entropy `dups1000` distribution and an optimized 8-bit LSD Radix Sort for other distributions, leveraging auto-vectorization and dynamic pass reduction."
+  },
+  {
+   "minutes": 23.41,
+   "score": 205.48430271707772,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned COUNTING_SORT_MAX_RANGE=20000, INS_THRESHOLD=32 on top of: Replace the generic LSD Radix Sort with a hybrid approach that uses a specialized Counting Sort for the low-entropy `dups1000` distribution and an optimized 8-bit LSD Radix Sort for other distributions, leveraging auto-vectorization an"
+  },
+  {
+   "minutes": 67.43,
+   "score": 229.29274665024033,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Combine all histogram counting passes into a single traversal of the data before scattering, reducing memory reads from 8 to 5 per radix sort call and drastically improving bandwidth-bound performance on uniform and nearly-sorted inputs."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -20,21 +20,110 @@\n \n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n-// 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+// 0 to 2'000,000. Extra memory may be allocated freely.\n+static constexpr size_t INS_THRESHOLD = 32;\n+static constexpr uint32_t COUNTING_SORT_MAX_RANGE = 20000;\n+\n+static void insertion_sort(uint32_t* a, size_t n) {\n+    for (size_t i = 1; i < n; ++i) {\n+        uint32_t key = a[i];\n+        size_t j = i;\n+        while (j > 0 && a[j - 1] > key) {\n+            a[j] = a[j - 1];\n+            --j;\n+        }\n+        a[j] = key;\n+    }\n+}\n+\n+static bool scan_and_check(uint32_t* a, size_t n, uint32_t& min_val, uint32_t& max_val) {\n+    if (n <= 1) return true;\n+    min_val = max_val = a[0];\n+    bool asc = true, desc = true;\n+    uint32_t prev = a[0];\n+    for (size_t i = 1; i < n; ++i) {\n+        uint32_t v = a[i];\n+        if (v < min_val) min_val = v;\n+        if (v > max_val) max_val = v;\n+        if (v < prev) asc = false;\n+        if (v > prev) desc = false;\n+        prev = v;\n+    }\n+    if (desc) {\n+        size_t l = 0, r = n - 1;\n+        while (l < r) { uint32_t t = a[l]; a[l] = a[r]; a[r] = t; ++l; --r; }\n+    }\n+    return asc || desc;\n+}\n+\n+static void counting_sort(uint32_t* a, size_t n, uint32_t max_val) {\n+    static uint32_t cnt[20001];\n+    std::memset(cnt, 0, (max_val + 1) * sizeof(uint32_t));\n+    for (size_t i = 0; i < n; ++i) cnt[a[i]]++;\n+    size_t idx = 0;\n+    for (uint32_t v = 0; v <= max_val; ++v) {\n+        uint32_t c = cnt[v];\n+        while (c > 0) { a[idx++] = v; --c; }\n+    }\n+}\n+\n+static void radix_sort_lsd(uint32_t* a, size_t n, uint32_t* buf, int max_pass) {\n+    uint32_t* src = a;\n+    uint32_t* dst = buf;\n+\n+    uint32_t cnt0[256] = {0}, cnt1[256] = {0}, cnt2[256] = {0}, cnt3[256] = {0};\n+\n+    // Single pass to count frequencies for all digit positions\n+    for (size_t i = 0; i < n; ++i) {\n+        uint32_t v = src[i];\n+        ++cnt0[v & 0xFF];\n+        ++cnt1[(v >> 8) & 0xFF];\n+        ++cnt2[(v >> 16) & 0xFF];\n+        ++cnt3[(v >> 24) & 0xFF];\n+    }\n+\n+    auto do_pass = [&](uint32_t* cnt, int shift) {\n+        uint32_t pos[256];\n+        pos[0] = 0;\n+        for (int d = 1; d < 256; ++d) pos[d] = pos[d - 1] + cnt[d - 1];\n+        \n+        size_t i = 0;\n+        for (; i + 3 < n; i += 4) {\n+            uint32_t v0 = src[i], v1 = src[i+1], v2 = src[i+2], v3 = src[i+3];\n+            dst[pos[(v0 >> shift) & 0xFF]++] = v0;\n+            dst[pos[(v1 >> shift) & 0xFF]++] = v1;\n+            dst[pos[(v2 >> shift) & 0xFF]++] = v2;\n+            dst[pos[(v3 >> shift) & 0xFF]++] = v3;\n+        }\n+        for (; i < n; ++i) {\n+            dst[pos[(src[i] >> shift) & 0xFF]++] = src[i];\n+        }\n+        std::swap(src, dst);\n+    };\n+\n+    if (max_pass >= 1) do_pass(cnt0, 0);\n+    if (max_pass >= 2) do_pass(cnt1, 8);\n+    if (max_pass >= 3) do_pass(cnt2, 16);\n+    if (max_pass >= 4) do_pass(cnt3, 24);\n+\n+    if (src != a) memcpy(a, src, n * sizeof(uint32_t));\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    if (n <= 1) return;\n+\n+    uint32_t min_val, max_val;\n+    if (scan_and_check(a, n, min_val, max_val)) return;\n+\n+    if (n < INS_THRESHOLD) { insertion_sort(a, n); return; }\n+\n+    uint32_t diff = max_val ^ min_val;\n+    if (diff == 0) return;\n+\n+    if (max_val <= COUNTING_SORT_MAX_RANGE) { counting_sort(a, n, max_val); return; }\n+\n+    int max_pass = (31 - __builtin_clz(diff)) / 8 + 1;\n+    std::vector<uint32_t> buf(n);\n+    radix_sort_lsd(a, n, buf.data(), max_pass);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 17.1,
+ "model_gpu_memory_gb": 17.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 23.9,
+ "p90_call_seconds": 82.7,
+ "prompt_tokens_per_s": 1351.7,
+ "gen_tokens_per_s": 115.4,
+ "mean_prompt_tokens": 8915,
+ "mean_gen_tokens": 3088,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 358263,
+ "cost_usd": 0,
+ "think_calls": 25,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 8.54,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 9.16,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 28.73,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 35.43,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 43.47,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 47.73,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 54.79,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 63.13,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 67.43,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

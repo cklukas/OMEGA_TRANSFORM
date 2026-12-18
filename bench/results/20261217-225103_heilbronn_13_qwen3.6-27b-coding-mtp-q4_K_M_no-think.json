@@ -1,0 +1,358 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-17T22:51:04",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 102.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.024296955070403435,
+ "improvement": 5.071573986043941,
+ "llm_calls": 109,
+ "mean_llm_seconds": 34.0,
+ "attempts": 109,
+ "ok": 80,
+ "statuses": {
+  "ok": 80,
+  "invalid": 10,
+  "edit_error": 4,
+  "timeout": 8,
+  "duplicate": 4,
+  "llm_error": 3
+ },
+ "sweeps": 34,
+ "sweep_variants": 541,
+ "improvements": 10,
+ "minutes_to_best": 100.1,
+ "answers_to_best": 107,
+ "fix_retries": 9,
+ "best_idea": "tuned MAX_STEPS=1022, NUM_RESTARTS=13, BETA_END=3663, INITIAL_STEP=0.05777 on top of: Replace the two-phase optimizer with a unified adaptive-beta hill-climbing loop that smoothly transitions from glo",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   2.26,
+   0.017982478919730115,
+   7
+  ],
+  [
+   13.46,
+   0.02112521223122868,
+   18
+  ],
+  [
+   16.3,
+   0.02254148799754399,
+   22
+  ],
+  [
+   32.97,
+   0.02263669580065138,
+   43
+  ],
+  [
+   64.48,
+   0.022749493888458337,
+   69
+  ],
+  [
+   67.33,
+   0.023027285647268803,
+   75
+  ],
+  [
+   69.36,
+   0.02309654085279836,
+   79
+  ],
+  [
+   72.75,
+   0.023570406036578763,
+   84
+  ],
+  [
+   81.39,
+   0.024217422043264436,
+   90
+  ],
+  [
+   100.1,
+   0.024296955070403435,
+   107
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.56,
+   "score": 0.0007741355583696374,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the initial regular polygon layout with a simulated annealing optimization that starts from a boundary-symmetric seed and uses a soft-min objective to maximize the minimum triangle area, which directly addresses the low score of 0.00479."
+  },
+  {
+   "minutes": 1.81,
+   "score": 0.00264574403649798,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The current soft-min objective is too smooth and allows some triangles to become very small while others are large; switching to a penalty-based objective that heavily penalizes triangles below a target threshold, combined with moving multiple points simultaneously and using a more aggressive initial seed, will force a more balanced distribution of triangle areas."
+  },
+  {
+   "minutes": 18.14,
+   "score": 0.02254148799754399,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch to a two-phase optimizer using a soft-min surrogate for global spreading followed by direct min-area maximization, which has proven superior (score 0.02254) in the leaderboard compared to the current penalty-based approach (score 0.00265)."
+  },
+  {
+   "minutes": 40.83,
+   "score": 0.02009839279288271,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Precompute triangle indices and inline area calculations to drastically reduce Python loop overhead, then tune step counts and candidate moves to fit comfortably within the 60s limit while preserving exploration quality."
+  },
+  {
+   "minutes": 100.1,
+   "score": 0.0215985893671284,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the two-phase optimizer with a unified adaptive-beta hill-climbing loop that smoothly transitions from global spreading to local polishing, inlines area calculations to avoid function call overhead, and uses a perturbed grid seed to improve exploration quality and reduce runtime."
+  },
+  {
+   "minutes": 100.1,
+   "score": 0.024296955070403435,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned MAX_STEPS=1022, NUM_RESTARTS=13, BETA_END=3663, INITIAL_STEP=0.05777 on top of: Replace the two-phase optimizer with a unified adaptive-beta hill-climbing loop that smoothly transitions from global spreading to local polishing, inlines area calculations to avoid function call overhead, and use"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,109 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+import math\n+\n+SEED = 42\n+NUM_RESTARTS = 13\n+MAX_STEPS = 1022\n+INITIAL_STEP = 0.05776651839486724\n+BETA_START = 5.0\n+BETA_END = 3662.6463153426507\n+PERTURB_TRIES = 4\n+\n+def make_seed(n):\n+    \"\"\"Generate a seed layout based on a perturbed grid.\"\"\"\n+    pts = [(i/3.0, j/3.0) for i in range(4) for j in range(4)]\n+    random.shuffle(pts)\n+    pts = pts[:n]\n+    for i in range(n):\n+        x, y = pts[i]\n+        x += (random.random() - 0.5) * 0.15\n+        y += (random.random() - 0.5) * 0.15\n+        pts[i] = (max(0.0, min(1.0, x)), max(0.0, min(1.0, y)))\n+    return pts\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    \"\"\"Optimize point placement to maximize minimum triangle area.\"\"\"\n+    tris = [(i, j, k) for i in range(n) for j in range(i+1, n) for k in range(j+1, n)]\n+    best_pts = None\n+    best_score = -1.0\n+    random.seed(SEED)\n+    log = math.log\n+    exp = math.exp\n+    \n+    for _ in range(NUM_RESTARTS):\n+        pts = make_seed(n)\n+        step = INITIAL_STEP\n+        cur_beta = BETA_START\n+        \n+        for s in range(MAX_STEPS):\n+            # Adaptive beta schedule\n+            cur_beta = BETA_START + (BETA_END - BETA_START) * (s / MAX_STEPS)\n+            improved = False\n+            \n+            # Inline loop over points\n+            for i in range(n):\n+                # Compute current soft-min objective\n+                s_exp = 1e-300\n+                for ti, tj, tk in tris:\n+                    pi, pj, pk = pts[ti], pts[tj], pts[tk]\n+                    # Inline area calculation: 0.5 * |cross product|\n+                    a = 0.5 * abs((pj[0]-pi[0])*(pk[1]-pi[1]) - (pj[1]-pi[1])*(pk[0]-pi[0]))\n+                    v = -cur_beta * a\n+                    if v < -700: v = -700 # Clamp to avoid underflow issues in exp\n+                    s_exp += exp(v)\n+                best_obj = -log(s_exp) / cur_beta\n+                \n+                best_move = None\n+                # Try several perturbations\n+                for _ in range(PERTURB_TRIES):\n+                    dx = (random.random() - 0.5) * step\n+                    dy = (random.random() - 0.5) * step\n+                    ox, oy = pts[i]\n+                    nx = max(0.0, min(1.0, ox + dx))\n+                    ny = max(0.0, min(1.0, oy + dy))\n+                    pts[i] = (nx, ny)\n+                    \n+                    # Recompute objective with new point\n+                    s_exp = 1e-300\n+                    for ti, tj, tk in tris:\n+                        pi, pj, pk = pts[ti], pts[tj], pts[tk]\n+                        a = 0.5 * abs((pj[0]-pi[0])*(pk[1]-pi[1]) - (pj[1]-pi[1])*(pk[0]-pi[0]))\n+                        v = -cur_beta * a\n+                        if v < -700: v = -700\n+                        s_exp += exp(v)\n+                    obj = -log(s_exp) / cur_beta\n+                    \n+                    if obj > best_obj:\n+                        best_obj = obj\n+                        best_move = (nx, ny)\n+                    else:\n+                        pts[i] = (ox, oy)\n+                        \n+                if best_move:\n+                    pts[i] = best_move\n+                    improved = True\n+                    \n+            step *= 0.9985\n+            \n+            # Early exit if no improvement and beta is high\n+            if not improved and cur_beta > BETA_END * 0.85:\n+                break\n+                \n+        # Final scoring: actual minimum area\n+        min_a = 1.0\n+        for ti, tj, tk in tris:\n+            pi, pj, pk = pts[ti], pts[tj], pts[tk]\n+            a = 0.5 * abs((pj[0]-pi[0])*(pk[1]-pi[1]) - (pj[1]-pi[1])*(pk[0]-pi[0]))\n+            if a < min_a: min_a = a\n+            \n+        if min_a > best_score:\n+            best_score = min_a\n+            best_pts = [p for p in pts]\n+            \n+    return best_pts if best_pts else []\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    1.0,
+    0.6077455708893552
+   ],
+   [
+    0.5445519169219185,
+    0.14087452067078568
+   ],
+   [
+    0.9694892028699725,
+    0.18309168989978097
+   ],
+   [
+    0.0,
+    0.5692111553453533
+   ],
+   [
+    0.8392926603963349,
+    0.0
+   ],
+   [
+    0.6818612128988689,
+    1.0
+   ],
+   [
+    0.056011649782604825,
+    0.2079686034170642
+   ],
+   [
+    0.28132793384385024,
+    1.0
+   ],
+   [
+    0.9044688828002883,
+    0.8786769722219965
+   ],
+   [
+    0.2996563725775455,
+    0.0
+   ],
+   [
+    0.239675494719455,
+    0.5247816027608165
+   ],
+   [
+    0.6851182656446054,
+    0.6465733886154498
+   ],
+   [
+    0.08843453037007588,
+    0.8783179900792768
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 17.1,
+ "model_gpu_memory_gb": 17.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 28.7,
+ "p90_call_seconds": 83.3,
+ "prompt_tokens_per_s": 1353.6,
+ "gen_tokens_per_s": 119.1,
+ "mean_prompt_tokens": 7944,
+ "mean_gen_tokens": 3318,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 351733,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 4,
+ "escalations": [
+  {
+   "minutes": 23.56,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 32.97,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 45.78,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 57.01,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 64.48,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 97.1,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 100.1,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

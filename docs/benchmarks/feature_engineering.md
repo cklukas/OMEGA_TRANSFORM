@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-32 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+34 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -28,12 +28,14 @@
 | devstral-small-2:24b | 15.2 GB | 1 | **0.911** | ×1.46 | 59 | 93% | 32 | 33k | no progress |
 | granite4.2:30b | 17.7 GB | 1 | **0.889** | ×1.43 | 108 | 86% | 107 | 267k | answer budget |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **0.887** | ×1.42 | 78 | 53% | 45 | 202k | no progress |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | **0.885** | ×1.42 | 76 | 88% | 53 | 98k | time cap (not comparable) |
 | qwen3.5:122b | 81.4 GB | 1 | **0.879** | ×1.41 | 44 | 75% | 20 | 83k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **0.878** | ×1.41 | 68 | 15% | 40 | 226k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | 1 | **0.868** | ×1.39 | 90 | 79% | 60 | 161k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **0.848** ± 0.02687 | ×1.36 ± 0.04 | 75.5 | 82% | 50.5 | 43k | no progress 2 |
 | qwen3-coder:30b | 18.6 GB | 1 | **0.837** | ×1.34 | 50 | 72% | 24 | 46k | no progress |
 | gemma4:31b | 20.4 GB | 1 | **0.835** | ×1.34 | 66 | 82% | 36 | 117k | no progress |
+| phi4:14b | 9.1 GB | 1 | **0.833** | ×1.34 | 90 | 70% | 63 | 61k | no progress |
 | gemma4:e2b | 4.6 GB | 1 | **0.83** | ×1.33 | 73 | 70% | 39 | 52k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **0.824** | ×1.32 | 82 | 65% | 50 | 38k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **0.818** | ×1.31 | 69 | 35% | 36 | 355k | no progress |
@@ -58,7 +60,7 @@ xychart-beta horizontal
     bar [0.969, 0.965, 0.958, 0.952, 0.948, 0.94, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.911, 0.889]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,7 +75,7 @@ xychart-beta horizontal
     bar [74.77, 83.64, 68.14, 60.5, 78.45, 72.73, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 93.22, 86.11]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -97,12 +99,14 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 0.892 | 0.911 | 0.911 | 0.911 |
 | granite4.2:30b | 0.843 | 0.852 | 0.886 | 0.886 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.77 | 0.887 | 0.887 | 0.887 |
+| qwen3.8:27b-mtp-q4_K_M | 0.834 | 0.883 | 0.885 | 0.885 |
 | qwen3.5:122b | 0.879 | 0.879 | 0.879 | 0.879 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.823 | 0.878 | 0.878 | 0.878 |
 | glm-4.7-flash:latest | 0.855 | 0.867 | 0.868 | 0.868 |
 | devstral-2:123b | 0.806 | 0.833 | 0.848 | 0.848 |
 | qwen3-coder:30b | 0.837 | 0.837 | 0.837 | 0.837 |
 | gemma4:31b | 0.83 | 0.835 | 0.835 | 0.835 |
+| phi4:14b | 0.781 | 0.828 | 0.833 | 0.833 |
 | gemma4:e2b | 0.809 | 0.83 | 0.83 | 0.83 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0.82 | 0.824 | 0.824 | 0.824 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.793 | 0.818 | 0.818 | 0.818 |
@@ -118,40 +122,42 @@ The best score after this many model requests (fix-ups included).
 
 Mean per completed run.
 
-| Model | duplicate | edit error | invalid | llm error | ok |
-|---|--:|--:|--:|--:|--:|
-| qwen4:35b-a3b | 8 | 5 | 13 | 2 | 83 |
-| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 10 | 1 | 92 |
-| gpt-oss:120b | 5 | 15 | 15 | 1 | 77 |
-| ingu627/exaone4.0:32b | 4 | 16 | 22 | 5 | 72 |
-| gemma4:12b-it-qat | 0 | 2 | 21 | 2 | 91 |
-| inkling-2-mini:26b-a5b | 7 | 3 | 7 | 1 | 48 |
-| qwen3-coder-next:latest | 2 | 0 | 8 | 0 | 50 |
-| gemma4:26b-a4b-it-qat | 2 | 16 | 13 | 1 | 80 |
-| richardyoung/frognano-4b-2609:latest | 3 | 13 | 25 | 6 | 74 |
-| qwen3.5:latest | 0 | 4 | 9 | 0 | 45 |
-| qwen2.5-coder:7b | 2 | 1 | 9 | 0 | 31 |
-| flint-1.1:40b-a2b | 5 | 4 | 4 | 21 | 38 |
-| gpt-oss:20b | 7 | 6 | 11 | 0 | 68 |
-| devstral-small-2:24b | 0 | 0 | 4 | 0 | 55 |
-| granite4.2:30b | 7 | 0 | 8 | 0 | 93 |
-| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2 | 7 | 23 | 5 | 41 |
-| qwen3.5:122b | 1 | 2 | 7 | 1 | 33 |
-| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 43 | 13 | 2 | 10 |
-| glm-4.7-flash:latest | 6 | 9 | 3 | 1 | 71 |
-| devstral-2:123b | 8 | 0 | 5.5 | 0 | 62 |
-| qwen3-coder:30b | 6 | 0 | 8 | 0 | 36 |
-| gemma4:31b | 4 | 1 | 7 | 0 | 54 |
-| gemma4:e2b | 4 | 12 | 6 | 0 | 51 |
-| qwen3:30b-a3b-instruct-2507-q4_K_M | 4 | 5 | 20 | 0 | 53 |
-| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 15 | 8 | 22 | 24 |
-| frob/sarvam:30b | 3 | 60 | 2 | 2 | 18 |
-| gemma4:e4b-it-qat | 3 | 2 | 2 | 0 | 53 |
-| qwen3.6:27b-coding-mtp-q4_K_M | 7 | 0 | 1 | 0 | 60 |
-| llm-jp-4-8b-omega:q4_k_m | 0 | 45 | 41 | 2 | 29 |
-| llama4:scout | 0 | 23 | 5 | 0 | 9 |
-| nemotron-3-nano:4b | 3 | 17 | 7 | 0 | 20 |
-| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0 | 8 | 17 | 2 | 0 |
+| Model | duplicate | edit error | invalid | llm error | ok | timeout |
+|---|--:|--:|--:|--:|--:|--:|
+| qwen4:35b-a3b | 8 | 5 | 13 | 2 | 83 | 0 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 10 | 1 | 92 | 0 |
+| gpt-oss:120b | 5 | 15 | 15 | 1 | 77 | 0 |
+| ingu627/exaone4.0:32b | 4 | 16 | 22 | 5 | 72 | 0 |
+| gemma4:12b-it-qat | 0 | 2 | 21 | 2 | 91 | 0 |
+| inkling-2-mini:26b-a5b | 7 | 3 | 7 | 1 | 48 | 0 |
+| qwen3-coder-next:latest | 2 | 0 | 8 | 0 | 50 | 0 |
+| gemma4:26b-a4b-it-qat | 2 | 16 | 13 | 1 | 80 | 0 |
+| richardyoung/frognano-4b-2609:latest | 3 | 13 | 25 | 6 | 74 | 0 |
+| qwen3.5:latest | 0 | 4 | 9 | 0 | 45 | 0 |
+| qwen2.5-coder:7b | 2 | 1 | 9 | 0 | 31 | 0 |
+| flint-1.1:40b-a2b | 5 | 4 | 4 | 21 | 38 | 0 |
+| gpt-oss:20b | 7 | 6 | 11 | 0 | 68 | 0 |
+| devstral-small-2:24b | 0 | 0 | 4 | 0 | 55 | 0 |
+| granite4.2:30b | 7 | 0 | 8 | 0 | 93 | 0 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2 | 7 | 23 | 5 | 41 | 0 |
+| qwen3.8:27b-mtp-q4_K_M | 2 | 3 | 3 | 0 | 67 | 1 |
+| qwen3.5:122b | 1 | 2 | 7 | 1 | 33 | 0 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 43 | 13 | 2 | 10 | 0 |
+| glm-4.7-flash:latest | 6 | 9 | 3 | 1 | 71 | 0 |
+| devstral-2:123b | 8 | 0 | 5.5 | 0 | 62 | 0 |
+| qwen3-coder:30b | 6 | 0 | 8 | 0 | 36 | 0 |
+| gemma4:31b | 4 | 1 | 7 | 0 | 54 | 0 |
+| phi4:14b | 4 | 3 | 20 | 0 | 63 | 0 |
+| gemma4:e2b | 4 | 12 | 6 | 0 | 51 | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 4 | 5 | 20 | 0 | 53 | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 15 | 8 | 22 | 24 | 0 |
+| frob/sarvam:30b | 3 | 60 | 2 | 2 | 18 | 0 |
+| gemma4:e4b-it-qat | 3 | 2 | 2 | 0 | 53 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 7 | 0 | 1 | 0 | 60 | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 0 | 45 | 41 | 2 | 29 | 0 |
+| llama4:scout | 0 | 23 | 5 | 0 | 9 | 0 |
+| nemotron-3-nano:4b | 3 | 17 | 7 | 0 | 20 | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0 | 8 | 17 | 2 | 0 | 0 |
 
 ## Best idea per model
 
@@ -171,12 +177,14 @@ Mean per completed run.
 - **devstral-small-2:24b**: tuned X4_THRESH1=-1.5, X4_THRESH2=2, X4_THRESH3=2, X5_THRESH1=-1.5 on top of: Add a cross-feature interaction between the most informative logistic features for x3 and x5 to …
 - **granite4.2:30b**: Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: tuned PRODUCT_THRESHOLD=2.6, PRODUCT_S=1.482, PRODUCT2_THRESHOLD=1.515, PRODUCT2_S=0.5868 on top of: add logistic and step features for the product x₁·x₃, a logistic for x₂·x₃ …
+- **qwen3.8:27b-mtp-q4_K_M**: Replace the near-zero-weight logx3 raw feature with a trilinear interaction `(x1 > T_X1) * (x4 > T_X4) * (x6 > 0)` and add a joint `(x1 > T_X1) * (x5 > T_X5)` indicator to capture …
 - **qwen3.5:122b**: tuned T1=-1, T2=0, T3=2.5 on top of: Add interaction features (products of step indicators) between the key variables identified by the largest weights (x1, x2, x6, and x3 log) to …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Add sign‑bit features for each raw input and their pairwise sign products (sign(xᵢ)*sign(xⱼ)), which let a linear model directly capture quadrant relationships that often encode …
 - **glm-4.7-flash:latest**: Introduce a high-order interaction term `x1 * x2 * x6` to capture synergistic effects where the product of the two standard-normal variables `x1` and `x2` only becomes significant …
 - **devstral-2:123b**: Add a new feature combining the thresholded radial feature with a soft threshold for x3 to capture both ring-like patterns in x4/x5 and step-like behavior in x3, as the …
 - **qwen3-coder:30b**: Reduce the total number of features from 31 to 30 by removing one indicator feature that is less likely to contribute significantly to classification accuracy.
 - **gemma4:31b**: tuned SIG_T=0, SIG_S=0.005703, TRIG_SCALE=0.5 on top of: Expose and sweep the trigonometric scale and sigmoid parameters to optimize the capture of periodicities and step-like …
+- **phi4:14b**: Implement LASSO-style feature selection by zeroing out near-zero weight features to reduce noise and improve model accuracy.
 - **gemma4:e2b**: Replace the fixed threshold of 0.5 for $x_3$ with a sweep over candidate thresholds to find the optimal separation boundary, as suggested by the leaderboard.
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned log_x3_min=-2.571, log_x3_max=-0.1054, bin_count=4 on top of: Replace fixed binning of x3 with adaptive log-space binning using a smaller number of bins (5) and optimized …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Introduce a full squared distance feature (x1²+x4²+x5²+x6²) and replace the hard sign with a smooth sigmoid on x3, adding an extra quadratic difference term for uniform …

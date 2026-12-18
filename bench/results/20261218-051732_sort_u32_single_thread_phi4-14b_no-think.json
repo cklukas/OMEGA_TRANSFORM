@@ -1,0 +1,258 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "phi4:14b",
+ "variant": "no-think",
+ "model_size_gb": 9.1,
+ "model_params": "14.7B",
+ "started": "2026-12-18T05:17:32",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 94.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 22.258133367775827,
+ "best_score": 115.73776144295616,
+ "improvement": 5.199796385914162,
+ "llm_calls": 110,
+ "mean_llm_seconds": 49.9,
+ "attempts": 110,
+ "ok": 58,
+ "statuses": {
+  "ok": 58,
+  "compile_error": 32,
+  "edit_error": 3,
+  "duplicate": 11,
+  "invalid": 6
+ },
+ "sweeps": 17,
+ "sweep_variants": 76,
+ "improvements": 7,
+ "minutes_to_best": 69.28,
+ "answers_to_best": 83,
+ "fix_retries": 23,
+ "best_idea": "Expose the number of passes in the radix sort (currently fixed at 4) as a named constant to explore whether fewer or more passes might improve performance, leveraging ARM NEON vectorization more effec",
+ "progress": [
+  [
+   0.0,
+   22.258133367775827,
+   0
+  ],
+  [
+   1.39,
+   94.56908968254758,
+   1
+  ],
+  [
+   11.72,
+   101.665486123569,
+   18
+  ],
+  [
+   16.33,
+   101.75697250815655,
+   23
+  ],
+  [
+   23.97,
+   105.98861142973175,
+   33
+  ],
+  [
+   44.3,
+   107.29835775151302,
+   55
+  ],
+  [
+   57.89,
+   115.33253210745158,
+   69
+  ],
+  [
+   69.28,
+   115.73776144295616,
+   83
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 22.258133367775827,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.39,
+   "score": 94.56908968254758,
+   "model": "phi4:14b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace merge sort with a 3-pass LSD radix sort using ARM NEON intrinsics to leverage hardware acceleration for counting and sorting, which should significantly reduce CPU time for large arrays."
+  },
+  {
+   "minutes": 16.57,
+   "score": 99.21271517356192,
+   "model": "phi4:14b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a 4-pass LSD radix sort with ARM NEON intrinsics for counting and sorting, and integrate an insertion sort fallback for small subarrays to optimize performance across different input sizes."
+  },
+  {
+   "minutes": 16.57,
+   "score": 99.93446783877837,
+   "model": "phi4:14b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned INSERTION_SORT_THRESHOLD=32 on top of: Implement a 4-pass LSD radix sort with ARM NEON intrinsics for counting and sorting, and integrate an insertion sort fallback for small subarrays to optimize performance across different input sizes."
+  },
+  {
+   "minutes": 28.91,
+   "score": 105.9477748250948,
+   "model": "phi4:14b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "edit: constexpr size_t INSERTION_SORT_THRESHOLD = 16; // Adjusted threshold for exploration"
+  },
+  {
+   "minutes": 44.3,
+   "score": 102.75796034861781,
+   "model": "phi4:14b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a hybrid 4-pass LSD radix sort with ARM NEON vectorization for 8-bit passes, incorporating adaptive thresholds for inserting sort and dynamically skipping passes when all keys share the same digit, to optimize for varied input distributions."
+  },
+  {
+   "minutes": 44.3,
+   "score": 107.29835775151302,
+   "model": "phi4:14b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned INSERTION_SORT_THRESHOLD=16 on top of: Implement a hybrid 4-pass LSD radix sort with ARM NEON vectorization for 8-bit passes, incorporating adaptive thresholds for inserting sort and dynamically skipping passes when all keys share the same digit, to optimize for varied input distributions."
+  },
+  {
+   "minutes": 69.28,
+   "score": 115.73776144295616,
+   "model": "phi4:14b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the number of passes in the radix sort (currently fixed at 4) as a named constant to explore whether fewer or more passes might improve performance, leveraging ARM NEON vectorization more effectively."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,101 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+\n+static void insertion_sort(uint32_t* a, size_t lo, size_t hi) {\n+    for (size_t i = lo + 1; i < hi; ++i) {\n+        uint32_t key = a[i];\n+        size_t j = i;\n+        while (j > lo && a[j - 1] > key) {\n+            a[j] = a[j - 1];\n+            --j;\n+        }\n+        a[j] = key;\n+    }\n }\n \n+static bool skip_pass(const uint32_t* a, size_t n, size_t shift, size_t mask) {\n+    uint32_t first_digit = (a[0] >> shift) & mask;\n+    for (size_t i = 1; i < n; ++i) {\n+        if ((a[i] >> shift) & mask != first_digit) {\n+            return false;\n+        }\n+    }\n+    return true;\n+}\n+\n+static void count_sort(uint32_t* a, uint32_t* aux, size_t n, size_t shift, size_t mask) {\n+    std::vector<size_t> count(mask + 1, 0);\n+\n+    for (size_t i = 0; i < n; ++i) {\n+        uint32_t digit = (a[i] >> shift) & mask;\n+        count[digit]++;\n+    }\n+\n+    for (size_t r = 1; r <= mask; ++r) {\n+        count[r] += count[r - 1];\n+    }\n+\n+    for (int i = n - 1; i >= 0; --i) {\n+        uint32_t digit = (a[i] >> shift) & mask;\n+        aux[--count[digit]] = a[i];\n+    }\n+\n+    for (size_t i = 0; i < n; ++i) {\n+        a[i] = aux[i];\n+    }\n+}\n+\n+#if defined(__ARM_NEON)\n+static void neon_count_sort(uint32_t* a, uint32_t* aux, size_t n, size_t shift, size_t mask) {\n+    std::vector<size_t> count(mask + 1, 0);\n+\n+    uint32x4_t zero = vdupq_n_u32(0);\n+    uint32x4_t digit_mask = vdupq_n_u32(mask);\n+\n+    for (size_t i = 0; i < n; i += 4) {\n+        uint32x4_t v = vld1q_u32(a + i);\n+        uint32x4_t digits = vshrq_n_u32(v, shift) & digit_mask;\n+        for (int j = 0; j < 4; ++j) {\n+            uint32_t digit = vgetq_lane_u32(digits, j);\n+            count[digit]++;\n+        }\n+    }\n+\n+    for (size_t r = 1; r <= mask; ++r) {\n+        count[r] += count[r - 1];\n+    }\n+\n+    for (int i = n - 1; i >= 0; --i) {\n+        uint32_t digit = (a[i] >> shift) & mask;\n+        aux[--count[digit]] = a[i];\n+    }\n+\n+    for (size_t i = 0; i < n; ++i) {\n+        a[i] = aux[i];\n+    }\n+}\n+#endif\n+\n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n-    std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    constexpr size_t INSERTION_SORT_THRESHOLD = 16;\n+    constexpr size_t NUM_PASSES = 4; // Exposed number of passes for tuning\n+    if (n == 0) return;\n+    if (n <= INSERTION_SORT_THRESHOLD) {\n+        insertion_sort(a, 0, n);\n+        return;\n+    }\n+\n+    std::vector<uint32_t> aux(n);\n+    for (int shift = 0; shift < 32; shift += 8) {\n+        size_t mask = (1 << 8) - 1;\n+        if (!skip_pass(a, n, shift, mask)) {\n+#if defined(__ARM_NEON)\n+            neon_count_sort(a, aux.data(), n, shift, mask);\n+#else\n+            count_sort(a, aux.data(), n, shift, mask);\n+#endif\n+        }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 13.3,
+ "model_gpu_memory_gb": 13.3,
+ "context_length": 16384,
+ "load_seconds": 0.0,
+ "median_call_seconds": 50.1,
+ "p90_call_seconds": 72.2,
+ "prompt_tokens_per_s": 1028.3,
+ "gen_tokens_per_s": 25.4,
+ "mean_prompt_tokens": 6505,
+ "mean_gen_tokens": 1030,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 113311,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 21.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 23.97,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 38.8,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 42.57,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 44.3,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 83.15,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 87.52,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

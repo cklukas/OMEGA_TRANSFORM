@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -29,11 +29,13 @@
 | gemma4:26b-a4b-it-qat | 15.6 GB | **8.24456** | ×1.40 | 106 | 79% | 87 | 267k | answer budget |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **7.21197** | ×1.78 | 107 | 56% | 107 | 600k | answer budget |
 | flint-1.1:40b-a2b | 24.2 GB | **6.90124** | ×1.09 | 63 | 35% | 57 | 404k | time cap (not comparable) |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **6.88146** | ×1.86 | 123 | 63% | 103 | 387k | answer budget |
 | gpt-oss:20b | 13.8 GB | **6.67849** | ×1.13 | 76 | 64% | 43 | 103k | no progress |
 | gemma4:e2b | 4.6 GB | **6.41756** | ×1.06 | 64 | 5% | 30 | 120k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **6.24415** | ×1.26 | 72 | 10% | 47 | 52k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **6.18368** | ×1.16 | 39 | 51% | 19 | 167k | time cap (not comparable) |
 | glm-4.7-flash:latest | 19.0 GB | **5.93839** | ×1.00 | 34 | 0% | - | 192k | no progress |
+| phi4:14b | 9.1 GB | **5.92047** | ×1.05 | 43 | 19% | 14 | 31k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **5.66893** | ×1.25 | 84 | 12% | 51 | 111k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **4.74749** | ×1.00 | 28 | 0% | - | 47k | no progress |
 | devstral-small-2:24b | 15.2 GB | **4.7419** | ×1.19 | 49 | 24% | 20 | 50k | no progress |
@@ -56,7 +58,7 @@ xychart-beta horizontal
     bar [22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139, 8.245]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ```mermaid
 ---
@@ -71,7 +73,7 @@ xychart-beta horizontal
     bar [85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125, 79.25]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -96,11 +98,13 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 6.56626 | 6.56626 | 8.08491 | 8.24456 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4.74334 | 6.8141 | 6.92385 | 7.09177 |
 | flint-1.1:40b-a2b | 6.58772 | 6.83994 | 6.90124 | 6.90124 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 4.60791 | 6.53283 | 6.81843 | 6.84301 |
 | gpt-oss:20b | 6.54097 | 6.67849 | 6.67849 | 6.67849 |
 | gemma4:e2b | 6.36626 | 6.41756 | 6.41756 | 6.41756 |
 | qwen2.5-coder:7b | 5.50206 | 6.24415 | 6.24415 | 6.24415 |
 | inkling-2-mini:26b-a5b | 6.18368 | 6.18368 | 6.18368 | 6.18368 |
 | glm-4.7-flash:latest | 5.93839 | 5.93839 | 5.93839 | 5.93839 |
+| phi4:14b | 5.92047 | 5.92047 | 5.92047 | 5.92047 |
 | nemotron-3-nano:4b | 5.33867 | 5.33867 | 5.66893 | 5.66893 |
 | llm-jp-4-8b-omega:q4_k_m | 4.74749 | 4.74749 | 4.74749 | 4.74749 |
 | devstral-small-2:24b | 4.7419 | 4.7419 | 4.7419 | 4.7419 |
@@ -131,11 +135,13 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 0 | 1 | 5 | 7 | 9 | 84 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4 | 13 | 22 | 5 | 3 | 60 | 0 |
 | flint-1.1:40b-a2b | 1 | 1 | 7 | 3 | 29 | 22 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 13 | 14 | 0 | 16 | 2 | 78 | 0 |
 | gpt-oss:20b | 9 | 9 | 5 | 4 | 0 | 49 | 0 |
 | gemma4:e2b | 47 | 1 | 12 | 1 | 0 | 3 | 0 |
 | qwen2.5-coder:7b | 20 | 12 | 1 | 30 | 2 | 7 | 0 |
 | inkling-2-mini:26b-a5b | 3 | 5 | 5 | 0 | 6 | 20 | 0 |
 | glm-4.7-flash:latest | 24 | 0 | 2 | 7 | 1 | 0 | 0 |
+| phi4:14b | 27 | 4 | 1 | 2 | 1 | 8 | 0 |
 | nemotron-3-nano:4b | 35 | 4 | 29 | 5 | 1 | 10 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 22 | 1 | 5 | 0 | 0 | 0 | 0 |
 | devstral-small-2:24b | 18 | 9 | 4 | 4 | 2 | 12 | 0 |
@@ -164,11 +170,13 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:26b-a4b-it-qat**: Implement an 8-way unroll with a block-based prefix sum to break the serial dependency chain of the `sum` variable, and use 16 sub-histograms to mitigate hot-bin RMW stalls.
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned PF1_IN=176.9, PF1_OUT=224.1, PF2_IN=446.7, PF2_OUT=282.3 on top of: Fine-tune prefetch distances around the current best (PF1_IN=176, PF1_OUT=224, PF2_IN=440, PF2_OUT=270) …
 - **flint-1.1:40b-a2b**: use blocks of 8 with per-block dual running sums (s0 for even offsets, s1 for odd offsets) so the cross-block dependency is only over block totals, and route histogram counting …
+- **qwen3.6:27b-coding-mtp-q4_K_M**: Increase the inner loop unroll factor from 4 to 8 and precompute sub-histogram bank indices for each element in the unrolled chunk to eliminate redundant address arithmetic and …
 - **gpt-oss:20b**: tuned SUBS=8, PREFETCH_DIST=163 on top of: Replace the 2‑D sub‑histogram array with a single 1‑D array indexed by `(low_byte<<3)+k` to reduce address calculation overhead, zero it …
 - **gemma4:e2b**: Replace the block-based histogram accumulation with a direct, vectorized extraction and update strategy inside a loop, leveraging ARM NEON to efficiently count low-byte …
 - **qwen2.5-coder:7b**: Define the `UNROLL` constant to a value that allows the compiler to optimize the unrolled loop.
 - **inkling-2-mini:26b-a5b**: Replace the scalar loop with the proven 8-wide NEON pairwise-scan block fused with position-indexed uint32 sub-histograms, sweeping the sub-histogram count and prefetch distance.
 - **glm-4.7-flash:latest**: initial program
+- **phi4:14b**: Unroll the main loop by a factor of 4 to reduce loop overhead and improve cache locality.
 - **nemotron-3-nano:4b**: Replace `std::min` with a ternary comparison to avoid unnecessary `std::min` call and keep the loop fast.
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **devstral-small-2:24b**: Use ARM NEON SIMD to process 8 int64_t values at once for the prefix sum via pairwise addition and rotate, while updating 8 histogram bins per iteration to reduce memory bandwidth …

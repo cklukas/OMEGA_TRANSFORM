@@ -4,7 +4,7 @@
 
 # tammes_30
 
-29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,6 +13,7 @@
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | qwen4:35b-a3b | 37.0 GB | **38.5971** | ×12.06 | 37 | 68% | 14 | 332k | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **38.5971** | ×12.06 | 57 | 77% | 33 | 206k | no progress |
 | granite4.2:30b | 17.7 GB | **38.5970** | ×12.06 | 54 | 59% | 51 | 184k | no progress |
 | gemma4:31b | 20.4 GB | **38.5942** | ×12.06 | 55 | 84% | 50 | 104k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **38.5905** | ×12.05 | 52 | 67% | 31 | 235k | no progress |
@@ -21,6 +22,7 @@
 | gemma4:12b-it-qat | 7.2 GB | **38.5780** | ×12.05 | 72 | 88% | 66 | 199k | no progress |
 | gpt-oss:120b | 65.4 GB | **38.5728** | ×12.05 | 105 | 83% | 90 | 88k | answer budget |
 | devstral-2:123b | 74.9 GB | **38.5011** | ×12.03 | 66 | 85% | 65 | 72k | no progress |
+| gpt-oss:20b | 13.8 GB | **38.4931** | ×12.02 | 98 | 69% | 97 | 105k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **38.3701** | ×11.99 | 99 | 77% | 99 | 145k | no progress |
 | qwen3-coder:30b | 18.6 GB | **38.2701** | ×11.95 | 59 | 88% | 43 | 65k | no progress |
 | qwen3.5:latest | 6.6 GB | **38.2393** | ×11.94 | 119 | 63% | 99 | 146k | answer budget |
@@ -32,6 +34,7 @@
 | flint-1.1:40b-a2b | 24.2 GB | **37.0975** | ×11.59 | 46 | 57% | 37 | 415k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **36.9424** | ×11.54 | 48 | 62% | 45 | 59k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **36.9424** | ×11.54 | 51 | 84% | 50 | 152k | no progress |
+| phi4:14b | 9.1 GB | **36.6075** | ×11.43 | 59 | 58% | 32 | 47k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **33.1719** | ×10.36 | 29 | 69% | 11 | 17k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **31.0498** | ×9.70 | 35 | 17% | 8 | 217k | no progress |
 | frob/sarvam:30b | 19.6 GB | **26.5263** | ×8.29 | 36 | 11% | 16 | 788k | time cap (not comparable) |
@@ -50,12 +53,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: best score"
-    x-axis ["qwen4:35b-a3b", "granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e2b", "qwen3.5:122b"]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "Qwen3-Swallow-30B-A3B-RL-v0.2"]
     y-axis "score" 0 --> 42.46
-    bar [38.6, 38.6, 38.59, 38.59, 38.59, 38.58, 38.58, 38.57, 38.5, 38.37, 38.27, 38.24, 38.13, 38.1, 38.04]
+    bar [38.6, 38.6, 38.6, 38.59, 38.59, 38.59, 38.58, 38.58, 38.57, 38.5, 38.49, 38.37, 38.27, 38.24, 38.13]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ```mermaid
 ---
@@ -65,12 +68,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:e2b", "qwen3.5:122b"]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "qwen3-coder-next", "qwen3-coder:30b", "qwen3.5", "Qwen3-Swallow-30B-A3B-RL-v0.2"]
     y-axis "% of answers" 0 --> 96.95
-    bar [67.57, 59.26, 83.64, 67.31, 86.11, 68.12, 87.5, 82.86, 84.85, 76.77, 88.14, 63.03, 47.69, 54.13, 87.25]
+    bar [67.57, 77.19, 59.26, 83.64, 67.31, 86.11, 68.12, 87.5, 82.86, 84.85, 69.39, 76.77, 88.14, 63.03, 47.69]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -79,6 +82,7 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | qwen4:35b-a3b | 38.5971 | 38.5971 | 38.5971 | 38.5971 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 37.1565 | 38.5971 | 38.5971 | 38.5971 |
 | granite4.2:30b | 38.5502 | 38.5970 | 38.5970 | 38.5970 |
 | gemma4:31b | 38.4558 | 38.5942 | 38.5942 | 38.5942 |
 | gemma4:26b-a4b-it-qat | 38.5797 | 38.5905 | 38.5905 | 38.5905 |
@@ -87,6 +91,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:12b-it-qat | 21.4033 | 38.5670 | 38.5780 | 38.5780 |
 | gpt-oss:120b | 38.0217 | 38.1821 | 38.4079 | 38.5728 |
 | devstral-2:123b | 37.6442 | 38.4546 | 38.5011 | 38.5011 |
+| gpt-oss:20b | 34.8628 | 36.8441 | 38.4439 | 38.4931 |
 | qwen3-coder-next:latest | 38.0541 | 38.0954 | 38.3141 | 38.3701 |
 | qwen3-coder:30b | 37.0998 | 38.2701 | 38.2701 | 38.2701 |
 | qwen3.5:latest | 32.7402 | 34.2411 | 36.8139 | 38.2393 |
@@ -98,6 +103,7 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 37.0799 | 37.0975 | 37.0975 | 37.0975 |
 | gemma4:e4b-it-qat | 36.9424 | 36.9424 | 36.9424 | 36.9424 |
 | glm-4.7-flash:latest | 36.9080 | 36.9424 | 36.9424 | 36.9424 |
+| phi4:14b | 35.7529 | 36.6075 | 36.6075 | 36.6075 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 33.1719 | 33.1719 | 33.1719 | 33.1719 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 31.0498 | 31.0498 | 31.0498 | 31.0498 |
 | frob/sarvam:30b | 26.5263 | 26.5263 | 26.5263 | 26.5263 |
@@ -113,6 +119,7 @@ The best score after this many model requests (fix-ups included).
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
 | qwen4:35b-a3b | 1 | 9 | 1 | 0 | 25 | 1 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 4 | 4 | 5 | 0 | 44 | 0 |
 | granite4.2:30b | 8 | 1 | 11 | 2 | 32 | 0 |
 | gemma4:31b | 2 | 1 | 4 | 2 | 46 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 12 | 5 | 0 | 35 | 0 |
@@ -121,6 +128,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:12b-it-qat | 0 | 0 | 9 | 0 | 63 | 0 |
 | gpt-oss:120b | 9 | 2 | 5 | 2 | 87 | 0 |
 | devstral-2:123b | 4 | 3 | 2 | 1 | 56 | 0 |
+| gpt-oss:20b | 5 | 6 | 17 | 2 | 68 | 0 |
 | qwen3-coder-next:latest | 8 | 3 | 11 | 1 | 76 | 0 |
 | qwen3-coder:30b | 3 | 1 | 3 | 0 | 52 | 0 |
 | qwen3.5:latest | 3 | 11 | 29 | 1 | 75 | 0 |
@@ -132,6 +140,7 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 2 | 4 | 4 | 10 | 26 | 0 |
 | gemma4:e4b-it-qat | 4 | 2 | 11 | 1 | 30 | 0 |
 | glm-4.7-flash:latest | 0 | 1 | 7 | 0 | 43 | 0 |
+| phi4:14b | 5 | 4 | 16 | 0 | 34 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 2 | 2 | 4 | 1 | 20 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 22 | 7 | 0 | 6 | 0 |
 | frob/sarvam:30b | 0 | 30 | 0 | 2 | 4 | 0 |
@@ -145,6 +154,7 @@ The best score after this many model requests (fix-ups included).
 ## Best idea per model
 
 - **qwen4:35b-a3b**: tuned NUM_RESTARTS=8, POLISH_ITERS=10000, POLISH_STEP=0.005, RESTART_PERTURB=0.1 on top of: Add multi-restart strategy with perturbed Fibonacci spheres, higher repulsion exponents …
+- **qwen3.6:27b-coding-mtp-q4_K_M**: Replace simple gradient ascent with a max-min focused "Lloyd-like" iteration that moves each point away from its nearest neighbor along the tangent plane, which directly optimizes …
 - **granite4.2:30b**: Replace the pure Fibonacci spiral initial configuration with a hybrid icosahedron (first 12 points) plus Fibonacci spiral (remaining points) to leverage the high symmetry of the …
 - **gemma4:31b**: edit: def normalize(p): / mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)
 - **gemma4:26b-a4b-it-qat**: tuned NUM_RESTARTS=5, ITER_Local=800, JITTER_MAG_START=0.02 on top of: Increase the number of restarts and implement a "shaking" jitter that is more aggressive in early restarts …
@@ -153,6 +163,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:12b-it-qat**: Implement a Jacobi-style multi-pair push-apart mechanism that accumulates movements for all points before updating them, which improves stability and avoids the "ping-ponging" …
 - **gpt-oss:120b**: tuned ANNEAL_STEPS=20000, ANNEAL_STEP=0.02, INIT_TEMP=5e-05, COOLING_RATE=0.9999 on top of: add a deterministic simulated‑annealing phase that randomly perturbs points on the …
 - **devstral-2:123b**: tuned initial_learning_rate=0.01, final_learning_rate=0.003, start_exponent=5.5, end_exponent=2 on top of: Implement a multi-stage cooling schedule for the repulsion optimization …
+- **gpt-oss:20b**: tuned NOISE=5e-05, ITER=1000, POLISH_ITER=50, POLISH_STEP=0.01 on top of: Reduce symmetry‑breaking noise to 5e‑05, increase main push iterations to 800 and polish iterations to 60 …
 - **qwen3-coder-next:latest**: Replace the fixed-step-size max-min polish with an adaptive step-size scheme that starts with a larger move (0.005) and decays linearly to 0.001 over 529 iterations, as …
 - **qwen3-coder:30b**: tuned INITIAL_STEP_SIZE=0.01, FINAL_STEP_SIZE=0.001 on top of: Replace the fixed STEP_SIZE=0.005 in gradient descent with an adaptive step size that starts large (0.02) for quick …
 - **qwen3.5:latest**: Increase `POLISH_ITERS` from 30 to 500 and adjust decay/step constants to match the high-scoring leaderboard configuration, allowing sufficient time for the symmetric max-min …
@@ -164,6 +175,7 @@ The best score after this many model requests (fix-ups included).
 - **flint-1.1:40b-a2b**: Reimplement the Tammes search with the best-known tuned constants (DESC_ITERS=861, ETA0=0.02053, EPS0=0.001661, POLISH_ITERS=106) and add multiple random seeds alongside the …
 - **gemma4:e4b-it-qat**: Implement a geometric decay schedule for the learning rate to allow the optimizer to take large steps initially and fine-tune the position with smaller steps towards convergence.
 - **glm-4.7-flash:latest**: tuned STEP_SIZE=0.1 on top of: Tune the repulsive force step size to balance stability and convergence; the current 0.05 may be suboptimal for escaping local minima or may cause …
+- **phi4:14b**: tuned TEMP_INITIAL=1.249, COOLING_RATE=0.9173 on top of: Implement simulated annealing to further optimize the point configuration after the gradient descent step, allowing the …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned golden_angle=2.41 on top of: Replace the fixed golden_angle with a swept parameter to find a more optimal angular spacing that improves minimum angle by escaping suboptimal …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: replace the random start with a golden‑spiral seed and refine the configuration using simulated‑annealing swaps that rotate individual points; this stochastic global search …
 - **frob/sarvam:30b**: tuned MAX_ITER=500, INITIAL_STEP=0.5, PUSH_FACTOR=0.1 on top of: Use a Fibonacci sphere as initial points and then perform a repulsion optimization with decreasing step size and a …

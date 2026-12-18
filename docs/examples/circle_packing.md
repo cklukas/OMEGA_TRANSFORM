@@ -337,6 +337,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | flint-1.1:40b-a2b | 24.2 GB | 1 | 2.40398 | ×1.61 | 43 | 4 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 2.38356 | ×1.60 | 37 | 2 |
 | qwen3.5:122b | 81.4 GB | 1 | 2.38315 | ×1.60 | 80 | 10 |
+| phi4:14b | 9.1 GB | 1 | 2.32837 | ×1.56 | 47 | 6 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 2.32242 | ×1.56 | 7 | 3 |
 | gpt-oss:20b | 13.8 GB | 1 | 2.27116 | ×1.52 | 108 | 12 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 2.22967 | ×1.50 | 77 | 5 |

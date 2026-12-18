@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-29 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -21,13 +21,16 @@
 | gemma4:26b-a4b-it-qat | 15.6 GB | **1.17696** | ×1.18 | 76 | 46% | 76 | 445k | no progress |
 | gpt-oss:120b | 65.4 GB | **1.17391** | ×1.17 | 110 | 70% | 94 | 109k | answer budget |
 | devstral-2:123b | 74.9 GB | **1.16702** | ×1.17 | 36 | 81% | 36 | 40k | no progress |
+| gpt-oss:20b | 13.8 GB | **1.1608** | ×1.16 | 116 | 66% | 100 | 139k | answer budget |
 | gemma4:12b-it-qat | 7.2 GB | **1.1576** | ×1.16 | 48 | 69% | 48 | 236k | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **1.15232** | ×1.15 | 92 | 64% | 91 | 327k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **1.14888** | ×1.15 | 52 | 65% | 26 | 98k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **1.14317** | ×1.14 | 52 | 60% | 18 | 78k | no progress |
 | devstral-small-2:24b | 15.2 GB | **1.09733** | ×1.10 | 25 | 64% | 1 | 18k | no progress |
 | granite4.2:30b | 17.7 GB | **1.0915** | ×1.09 | 55 | 49% | 24 | 189k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **1.0906** | ×1.09 | 87 | 52% | 86 | 81k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **1.06703** | ×1.07 | 39 | 10% | 12 | 229k | no progress |
+| phi4:14b | 9.1 GB | **1.05923** | ×1.06 | 46 | 37% | 19 | 29k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.05687** | ×1.06 | 74 | 46% | 39 | 126k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **1.05147** | ×1.05 | 35 | 31% | 27 | 98k | no progress |
 | llama4:scout | 67.4 GB | **1.02581** | ×1.03 | 48 | 19% | 47 | 35k | no progress |
@@ -50,12 +53,12 @@ config:
 ---
 xychart-beta horizontal
     title "tsp_heuristic: best score"
-    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gemma4:12b-it-qat", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b", "granite4.2:30b", "qwen3:30b-a3b-instruct-2507"]
+    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "gemma4:12b-it-qat", "qwen3.6:27b-coding-mtp", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b"]
     y-axis "score" 0 --> 1.326
-    bar [1.205, 1.2, 1.196, 1.194, 1.186, 1.185, 1.177, 1.174, 1.167, 1.158, 1.149, 1.143, 1.097, 1.092, 1.091]
+    bar [1.205, 1.2, 1.196, 1.194, 1.186, 1.185, 1.177, 1.174, 1.167, 1.161, 1.158, 1.152, 1.149, 1.143, 1.097]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ```mermaid
 ---
@@ -65,12 +68,12 @@ config:
 ---
 xychart-beta horizontal
     title "tsp_heuristic: valid answers (%)"
-    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gemma4:12b-it-qat", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b", "granite4.2:30b", "qwen3:30b-a3b-instruct-2507"]
+    x-axis ["gemma4:31b", "Qwen4-35B-A3B", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "gemma4:12b-it-qat", "qwen3.6:27b-coding-mtp", "qwen3-coder-next", "gemma4:e4b-it-qat", "devstral-small-2:24b"]
     y-axis "% of answers" 0 --> 96.93
-    bar [88.12, 71.43, 70.69, 62.16, 75.44, 46.67, 46.05, 70, 80.56, 68.75, 65.38, 59.62, 64, 49.09, 51.72]
+    bar [88.12, 71.43, 70.69, 62.16, 75.44, 46.67, 46.05, 70, 80.56, 66.38, 68.75, 64.13, 65.38, 59.62, 64]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -87,13 +90,16 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 1.16642 | 1.17427 | 1.17427 | 1.17696 |
 | gpt-oss:120b | 1.1471 | 1.15214 | 1.16316 | 1.17391 |
 | devstral-2:123b | 1.16142 | 1.16702 | 1.16702 | 1.16702 |
+| gpt-oss:20b | 1.05065 | 1.10042 | 1.1196 | 1.1608 |
 | gemma4:12b-it-qat | 1.15302 | 1.1576 | 1.1576 | 1.1576 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 1.1211 | 1.13027 | 1.15035 | 1.15232 |
 | qwen3-coder-next:latest | 1.13145 | 1.14888 | 1.14888 | 1.14888 |
 | gemma4:e4b-it-qat | 1.14317 | 1.14317 | 1.14317 | 1.14317 |
 | devstral-small-2:24b | 1.09733 | 1.09733 | 1.09733 | 1.09733 |
 | granite4.2:30b | 1.0915 | 1.0915 | 1.0915 | 1.0915 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 1.01971 | 1.08675 | 1.09 | 1.0906 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1.06703 | 1.06703 | 1.06703 | 1.06703 |
+| phi4:14b | 1.05923 | 1.05923 | 1.05923 | 1.05923 |
 | richardyoung/frognano-4b-2609:latest | 1 | 1.05687 | 1.05687 | 1.05687 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1.05079 | 1.05147 | 1.05147 | 1.05147 |
 | llama4:scout | 1.01599 | 1.02581 | 1.02581 | 1.02581 |
@@ -121,13 +127,16 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 2 | 29 | 6 | 4 | 35 | 0 | 0 |
 | gpt-oss:120b | 6 | 11 | 14 | 2 | 77 | 0 | 0 |
 | devstral-2:123b | 1 | 0 | 6 | 0 | 29 | 0 | 0 |
+| gpt-oss:20b | 4 | 13 | 20 | 2 | 77 | 0 | 0 |
 | gemma4:12b-it-qat | 0 | 8 | 7 | 0 | 33 | 0 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 7 | 2 | 21 | 2 | 59 | 0 | 1 |
 | qwen3-coder-next:latest | 1 | 3 | 14 | 0 | 34 | 0 | 0 |
 | gemma4:e4b-it-qat | 3 | 5 | 13 | 0 | 31 | 0 | 0 |
 | devstral-small-2:24b | 2 | 0 | 7 | 0 | 16 | 0 | 0 |
 | granite4.2:30b | 3 | 14 | 6 | 5 | 27 | 0 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 4 | 18 | 17 | 2 | 45 | 0 | 1 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 34 | 1 | 0 | 4 | 0 | 0 |
+| phi4:14b | 2 | 1 | 25 | 0 | 17 | 0 | 1 |
 | richardyoung/frognano-4b-2609:latest | 0 | 7 | 26 | 6 | 34 | 0 | 1 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1 | 5 | 9 | 5 | 11 | 0 | 4 |
 | llama4:scout | 0 | 22 | 16 | 0 | 9 | 0 | 1 |
@@ -153,13 +162,16 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:26b-a4b-it-qat**: Increase `NUM_NEIGHBORS` for a more thorough 2-opt and optimize the 2-opt inner loop for speed.
 - **gpt-oss:120b**: tuned K_NEIGH=21, TIME_FRACTION=0.85, DB_TIME_FRACTION=0.1, START_ATTEMPTS=2 on top of: add a lightweight double‑bridge perturbation loop after the main 2‑opt phase to escape …
 - **devstral-2:123b**: tuned OR_OPT_SIZE=1 on top of: Tune the `OR_OPT_SIZE` parameter to a wider range of values (1, 2, 3) to find the optimal segment size for Or-opt moves, as this can help escape …
+- **gpt-oss:20b**: tuned SEEDS=10, K_NEIGHBORS=24, MAX_RESTARTS=3 on top of: Increase the number of nearest‑neighbour candidates and restart attempts to allow more thorough 2‑opt exploration, while …
 - **gemma4:12b-it-qat**: Expand the 2-opt candidate search to include neighbors of the second city in the swap and increase the candidate list size to 60.
+- **qwen3.6:27b-coding-mtp-q4_K_M**: tuned TIME_MARGIN=0.95, ILS_MAX_KICKS=80 on top of: Remove expensive O(N) tour length calculations inside the ILS loop, inline the 2-opt inner loop to eliminate function call …
 - **qwen3-coder-next:latest**: Fix the `TypeError` by ensuring the tour list remains a list of city indices (not integers) throughout the Lin-Kernighan loop and double-bridge kick, and properly handle the …
 - **gemma4:e4b-it-qat**: Implement a simple "first improvement" strategy in the 2-opt search loop to prioritize finding a good local move quickly, which can be more effective than always searching for the …
 - **devstral-small-2:24b**: Replace the plain nearest-neighbour heuristic with a 2-opt local search on a greedy start tour and use squared distances for faster evaluations.
 - **granite4.2:30b**: tuned CELL_SIZE=0.12, NEIGHBOR_RADIUS=2, MARGIN_TIME=0.1 on top of: Replace the plain nearest-neighbor construction starting at city 0 with a smarter initial tour by choosing the …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: Replace the fixed CANDIDATES=16 with a dynamic candidate list size that scales with the number of cities to improve local search quality on larger instances without increasing …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: add a fast, time‑guarded 2‑opt post‑process that repeatedly reverses improving edge pairs; this simple refinement turns the pure nearest‑neighbour tour into a substantially …
+- **phi4:14b**: Integrate a 2-opt local search to improve the initial greedy edge-matching tour by iteratively swapping city pairs to reduce total distance.
 - **richardyoung/frognano-4b-2609:latest**: Switch from full precomputed distance matrix to a hybrid approach: initialize with a simple linear scan (fast enough for small n, negligible for large n due to vectorization in …
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Add a definition for the missing constant `TIME_FACTOR` (set to 0.95) before it is first used, which removes the `NameError` and lets the early‑stop logic work.
 - **llama4:scout**: tuned num_start_cities=20 on top of: edit: import math / import random

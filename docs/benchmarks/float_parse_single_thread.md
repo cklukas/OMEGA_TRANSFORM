@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-31 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+33 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -35,12 +35,14 @@
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **79.3752** | ×1.21 | 41 | 20% | 10 | 445k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **75.8046** | ×1.00 | 34 | 44% | - | 284k | no progress |
 | granite4.2:30b | 17.7 GB | **75.6718** | ×1.15 | 127 | 41% | 117 | 388k | answer budget |
+| phi4:14b | 9.1 GB | **75.5970** | ×1.00 | 28 | 39% | - | 23k | no progress |
 | frob/sarvam:30b | 19.6 GB | **66.9113** | ×1.00 | 31 | 10% | - | 653k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **65.6907** | ×1.02 | 66 | 52% | 31 | 385k | no progress |
 | devstral-small-2:24b | 15.2 GB | **65.5133** | ×1.00 | 28 | 14% | - | 18k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | **65.3963** | ×1.00 | 32 | 3% | - | 14k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **65.2287** | ×1.00 | 32 | 12% | - | 302k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **65.1953** | ×1.00 | 27 | 0% | - | 21k | no progress |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **64.9860** | ×1.00 | 33 | 15% | - | 204k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | | | | | | | failed: all 6 model requests failed: inkling-2-mini:26b-a5b: no … |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
 
@@ -57,7 +59,7 @@ xychart-beta horizontal
     bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 316.6, 309, 192.1, 188.9, 188, 164.6, 164.6, 164.2, 163.9, 163.9]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 31 models; all are in the table above.
 
 ```mermaid
 ---
@@ -72,7 +74,7 @@ xychart-beta horizontal
     bar [43.4, 76.99, 15, 54.81, 11.11, 6.78, 0, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21, 45, 62.5]
 ```
 
-The best 15 of 29 models; all are in the table above.
+The best 15 of 31 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -103,12 +105,14 @@ The best score after this many model requests (fix-ups included).
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 79.3752 | 79.3752 | 79.3752 | 79.3752 |
 | gemma4:26b-a4b-it-qat | 75.8046 | 75.8046 | 75.8046 | 75.8046 |
 | granite4.2:30b | 69.6348 | 72.7285 | 74.3414 | 75.4572 |
+| phi4:14b | 75.5970 | 75.5970 | 75.5970 | 75.5970 |
 | frob/sarvam:30b | 66.9113 | 66.9113 | 66.9113 | 66.9113 |
 | gemma4:12b-it-qat | 64.7873 | 65.6907 | 65.6907 | 65.6907 |
 | devstral-small-2:24b | 65.5133 | 65.5133 | 65.5133 | 65.5133 |
 | ingu627/exaone4.0:32b | 65.3963 | 65.3963 | 65.3963 | 65.3963 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 65.2287 | 65.2287 | 65.2287 | 65.2287 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 65.1953 | 65.1953 | 65.1953 | 65.1953 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 64.9860 | 64.9860 | 64.9860 | 64.9860 |
 
 ## What the answers did
 
@@ -137,12 +141,14 @@ The best score after this many model requests (fix-ups included).
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2 | 1 | 18 | 8 | 4 | 8 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 0 | 9 | 5 | 4 | 15 | 0 |
 | granite4.2:30b | 15 | 18 | 5 | 26 | 11 | 52 | 0 |
+| phi4:14b | 11 | 2 | 1 | 3 | 0 | 11 | 0 |
 | frob/sarvam:30b | 2 | 0 | 25 | 0 | 1 | 3 | 0 |
 | gemma4:12b-it-qat | 1 | 0 | 4 | 18 | 9 | 34 | 0 |
 | devstral-small-2:24b | 2 | 1 | 0 | 15 | 6 | 4 | 0 |
 | ingu627/exaone4.0:32b | 7 | 0 | 2 | 6 | 16 | 1 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 6 | 0 | 6 | 1 | 15 | 4 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 12 | 1 | 7 | 2 | 5 | 0 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 3 | 1 | 1 | 21 | 2 | 5 | 0 |
 
 ## Best idea per model
 
@@ -169,9 +175,11 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Extend the fast path to handle scientific notation with small exponents (within Clinger's table range) by parsing the exponent inline instead of falling back to strtod, and …
 - **gemma4:26b-a4b-it-qat**: initial program
 - **granite4.2:30b**: Remove the redundant newline-skipping loop in the integer and decimal fast paths by directly advancing to the next number (q+1) since the grammar guarantees exactly one newline …
+- **phi4:14b**: initial program
 - **frob/sarvam:30b**: initial program
 - **gemma4:12b-it-qat**: Implement a fast path for integers that fit within the range of a 64-bit signed integer to bypass the heavy `std::strtod` logic for common cases, while carefully preserving the …
 - **devstral-small-2:24b**: initial program
 - **ingu627/exaone4.0:32b**: initial program
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
+- **qwen3.6:27b-coding-mtp-q4_K_M**: initial program

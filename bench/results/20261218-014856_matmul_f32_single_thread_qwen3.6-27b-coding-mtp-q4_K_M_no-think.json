@@ -1,0 +1,182 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-18T01:48:56",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 26.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.38013,
+ "best_score": 14.1264,
+ "improvement": 10.235557519943773,
+ "llm_calls": 48,
+ "mean_llm_seconds": 31.9,
+ "attempts": 48,
+ "ok": 38,
+ "statuses": {
+  "ok": 38,
+  "compile_error": 9,
+  "invalid": 1
+ },
+ "sweeps": 13,
+ "sweep_variants": 187,
+ "improvements": 5,
+ "minutes_to_best": 4.23,
+ "answers_to_best": 22,
+ "fix_retries": 8,
+ "best_idea": "Implement a register-blocked 4x8 micro-kernel that accumulates 4 rows of C and 8 columns of B in NEON vectors across the K-dimension, reducing memory traffic and increasing arithmetic intensity.",
+ "progress": [
+  [
+   0.0,
+   1.38013,
+   0
+  ],
+  [
+   1.23,
+   12.3347,
+   6
+  ],
+  [
+   1.41,
+   13.1598,
+   8
+  ],
+  [
+   2.0,
+   13.2622,
+   11
+  ],
+  [
+   2.53,
+   14.0778,
+   13
+  ],
+  [
+   4.23,
+   14.1264,
+   22
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.38013,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.53,
+   "score": 12.4535,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a blocked i-k-j matmul with NEON vectorization, keeping tiles of C in registers for the k-loop to maximize L1 cache reuse and SIMD throughput."
+  },
+  {
+   "minutes": 2.53,
+   "score": 14.0778,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned MB=128, NB=64, KB=32 on top of: Implement a blocked i-k-j matmul with NEON vectorization, keeping tiles of C in registers for the k-loop to maximize L1 cache reuse and SIMD throughput."
+  },
+  {
+   "minutes": 4.23,
+   "score": 14.1264,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "best/diff/bold",
+   "status": "ok",
+   "idea": "Implement a register-blocked 4x8 micro-kernel that accumulates 4 rows of C and 8 columns of B in NEON vectors across the K-dimension, reducing memory traffic and increasing arithmetic intensity."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,12 +23,89 @@\n // OMEGA-BLOCK-START\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n+// Uses register-blocked 4x8 micro-kernel with NEON SIMD.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+#if defined(__ARM_NEON)\n+    constexpr int MB = 64;  // Block size for i\n+    constexpr int NB = 64;  // Block size for j\n+    constexpr int KB = 32;  // Block size for k\n+    constexpr int MR = 4;   // Micro-kernel rows\n+    constexpr int NR = 8;   // Micro-kernel cols\n+    constexpr int VL = 4;   // NEON vector length\n+\n+    // Initialize C to zero\n+    std::memset(C, 0, (size_t)n * n * sizeof(float));\n+\n+    for (int ii = 0; ii < n; ii += MB) {\n+        int im = std::min(ii + MB, n);\n+        for (int jj = 0; jj < n; jj += NB) {\n+            int jm = std::min(jj + NB, n);\n+            for (int kk = 0; kk < n; kk += KB) {\n+                int km = std::min(kk + KB, n);\n+\n+                // Process tile [ii:im][jj:jm] using k-panel [kk:km]\n+                // Process rows in groups of MR\n+                for (int ii_m = ii; ii_m < im; ii_m += MR) {\n+                    int im_m = std::min(ii_m + MR, im);\n+                    int mr = im_m - ii_m;\n+                    \n+                    // Process cols in groups of NR\n+                    for (int jj_m = jj; jj_m < jm; jj_m += NR) {\n+                        int jm_m = std::min(jj_m + NR, jm);\n+                        int nr = jm_m - jj_m;\n+                        \n+                        // Load C tile into registers\n+                        float32x4_t c[MR][NR/4];\n+                        for (int i = 0; i < mr; ++i) {\n+                            float* c_ptr = C + (ii_m + i) * n + jj_m;\n+                            for (int j = 0; j < nr; j += VL) {\n+                                c[i][j/VL] = vld1q_f32(c_ptr + j);\n+                            }\n+                            // Zero out remaining columns if nr is not multiple of VL\n+                            for (int j = nr - (nr % VL); j < nr; ++j) {\n+                                c[i][j/VL] = vld1q_f32(c_ptr + j - (nr % VL));\n+                            }\n+                        }\n+\n+                        // K-loop with micro-kernel\n+                        for (int k = kk; k < km; ++k) {\n+                            const float* a_ptr = A + ii_m * n + k;\n+                            const float* b_ptr = B + k * n + jj_m;\n+                            \n+                            for (int i = 0; i < mr; ++i) {\n+                                float a_val = a_ptr[i * n];\n+                                for (int j = 0; j < nr; j += VL) {\n+                                    float32x4_t b_vec = vld1q_f32(b_ptr + j);\n+                                    c[i][j/VL] = vfmaq_n_f32(c[i][j/VL], b_vec, a_val);\n+                                }\n+                            }\n+                        }\n+\n+                        // Store C tile back\n+                        for (int i = 0; i < mr; ++i) {\n+                            float* c_ptr = C + (ii_m + i) * n + jj_m;\n+                            for (int j = 0; j < nr; j += VL) {\n+                                vst1q_f32(c_ptr + j, c[i][j/VL]);\n+                            }\n+                        }\n+                    }\n+                }\n+            }\n         }\n+    }\n+#else\n+    // Fallback scalar\n+    std::memset(C, 0, (size_t)n * n * sizeof(float));\n+    for (int i = 0; i < n; ++i) {\n+        for (int k = 0; k < n; ++k) {\n+            float a = A[i * n + k];\n+            const float* B_row = B + k * n;\n+            float* C_row = C + i * n;\n+            for (int j = 0; j < n; ++j) {\n+                C_row[j] += a * B_row[j];\n+            }\n+        }\n+    }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.1,
+ "model_gpu_memory_gb": 17.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 17.9,
+ "p90_call_seconds": 87.8,
+ "prompt_tokens_per_s": 1658.2,
+ "gen_tokens_per_s": 113.4,
+ "mean_prompt_tokens": 6474,
+ "mean_gen_tokens": 3123,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 149922,
+ "cost_usd": 0,
+ "think_calls": 12,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 8.48,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 13.48,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 19.06,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

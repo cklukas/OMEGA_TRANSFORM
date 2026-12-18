@@ -1,0 +1,182 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "ingu627/exaone4.0:32b",
+ "variant": "no-think",
+ "model_size_gb": 19.3,
+ "model_params": "32.0B",
+ "started": "2026-12-17T20:17:10",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.598278,
+ "best_score": 11.2456,
+ "improvement": 18.796612945821174,
+ "llm_calls": 58,
+ "mean_llm_seconds": 361.6,
+ "attempts": 58,
+ "ok": 3,
+ "statuses": {
+  "compile_error": 20,
+  "edit_error": 3,
+  "invalid": 6,
+  "duplicate": 5,
+  "llm_error": 21,
+  "ok": 3
+ },
+ "sweeps": 2,
+ "sweep_variants": 11,
+ "improvements": 2,
+ "minutes_to_best": 360.34,
+ "answers_to_best": 57,
+ "fix_retries": 16,
+ "best_idea": "Implement multithreading with cache blocking and NEON vectorization for the inner loop to maximize performance on Apple Silicon's 10 cores.",
+ "progress": [
+  [
+   0.0,
+   0.598278,
+   0
+  ],
+  [
+   144.18,
+   2.50381,
+   27
+  ],
+  [
+   360.34,
+   11.2456,
+   57
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.598278,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 144.18,
+   "score": 2.50381,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use NEON intrinsics for vectorized operations and optimize the loop order to i-k-j for better cache utilization."
+  },
+  {
+   "minutes": 360.34,
+   "score": 11.2456,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement multithreading with cache blocking and NEON vectorization for the inner loop to maximize performance on Apple Silicon's 10 cores."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,35 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    constexpr int BLOCK_SIZE = 64;\n+    constexpr int VEC_SIZE = 4;\n+    constexpr int NUM_THREADS = 10;\n+    std::vector<std::thread> threads(NUM_THREADS);\n+    for (int t = 0; t < NUM_THREADS; ++t) {\n+        threads[t] = std::thread([&, t]() {\n+            int start_i = t * (n / NUM_THREADS);\n+            int end_i = (t == NUM_THREADS - 1) ? n : start_i + (n / NUM_THREADS);\n+            for (int i = start_i; i < end_i; ++i) {\n+                for (int j = 0; j < n; j += VEC_SIZE) {\n+                    float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;\n+                    for (int k = 0; k < n; ++k) {\n+                        float a = A[i * n + k];\n+                        int idx = k * n + j;\n+                        s0 += a * B[idx];\n+                        s1 += a * B[idx + 1];\n+                        s2 += a * B[idx + 2];\n+                        s3 += a * B[idx + 3];\n+                    }\n+                    C[i * n + j] = s0;\n+                    if (j + 1 < n) C[i * n + j + 1] = s1;\n+                    if (j + 2 < n) C[i * n + j + 2] = s2;\n+                    if (j + 3 < n) C[i * n + j + 3] = s3;\n+                }\n+            }\n+        });\n+    }\n+    for (auto& thread : threads) {\n+        thread.join();\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 20.6,
+ "model_gpu_memory_gb": 19.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 92.3,
+ "p90_call_seconds": 946.8,
+ "prompt_tokens_per_s": 538.1,
+ "gen_tokens_per_s": 9.5,
+ "mean_prompt_tokens": 3453,
+ "mean_gen_tokens": 593,
+ "stopped_calls": 21,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 21938,
+ "cost_usd": 0,
+ "think_calls": 21,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 16.28,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 94.02,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 144.18,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 169.68,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 247.51,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 321.8,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 360.34,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

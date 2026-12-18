@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-35 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -26,6 +26,7 @@
 | flint-1.1:40b-a2b | 24.2 GB | 1 | **2.40398** | ×1.61 | 51 | 18% | 43 | 379k | time cap (not comparable) |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **2.38356** | ×1.60 | 37 | 73% | 37 | 128k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **2.38315** | ×1.60 | 117 | 64% | 80 | 216k | no progress |
+| phi4:14b | 9.1 GB | 1 | **2.32837** | ×1.56 | 75 | 48% | 47 | 62k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **2.32242** | ×1.56 | 35 | 57% | 7 | 22k | no progress |
 | gpt-oss:20b | 13.8 GB | 1 | **2.27116** | ×1.52 | 121 | 50% | 108 | 108k | answer budget |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **2.22967** | ×1.50 | 109 | 52% | 77 | 137k | no progress |
@@ -56,12 +57,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: best score (mean ± sd)"
-    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "qwen3:30b-a3b-instruct-2507"]
+    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "phi4:14b"]
     y-axis "score" 0 --> 2.884
-    bar [2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383, 2.322]
+    bar [2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383, 2.328]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -71,12 +72,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: valid answers (%)"
-    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "qwen3:30b-a3b-instruct-2507"]
+    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "phi4:14b"]
     y-axis "% of answers" 0 --> 91.67
-    bar [54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1, 57.14]
+    bar [54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1, 48]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -98,6 +99,7 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 2.2 | 2.40398 | 2.40398 | 2.40398 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 2.30274 | 2.38356 | 2.38356 | 2.38356 |
 | qwen3.5:122b | 2.01689 | 2.26263 | 2.31152 | 2.38315 |
+| phi4:14b | 1.54288 | 2.32837 | 2.32837 | 2.32837 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 2.32242 | 2.32242 | 2.32242 | 2.32242 |
 | gpt-oss:20b | 1.82386 | 2.07826 | 2.10056 | 2.17089 |
 | gemma4:e4b-it-qat | 1.59634 | 1.62233 | 2.19345 | 2.22967 |
@@ -140,6 +142,7 @@ Mean per completed run.
 | flint-1.1:40b-a2b | 0 | 10 | 6 | 24 | 9 | 2 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 0 | 1 | 8 | 0 | 27 | 1 |
 | qwen3.5:122b | 7 | 13 | 21 | 0 | 75 | 1 |
+| phi4:14b | 3 | 0 | 32 | 1 | 36 | 3 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 3 | 2 | 10 | 0 | 20 | 0 |
 | gpt-oss:20b | 8 | 24 | 23 | 1 | 60 | 5 |
 | gemma4:e4b-it-qat | 6 | 15 | 31 | 0 | 57 | 0 |
@@ -178,6 +181,7 @@ Mean per completed run.
 - **flint-1.1:40b-a2b**: Replace the flawed radius collapse with a correct fixed-point radius computation for fixed centers, try many hexagonal center layouts, and add a light local search that moves one …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Replace the slow simulated annealing with a fast, vectorized physical simulation that expands circles until constrained, then resolves overlaps with repulsive forces, finally …
 - **qwen3.5:122b**: tuned INIT_PERTURB=0.03, ANNEAL_TEMP=0.15, ANNEAL_DECAY=0.9995, PERTURB_MAGNITUDE=0.1 on top of: Replace the single-run simulated annealing with a multi-start strategy that runs …
+- **phi4:14b**: tuned POPULATION_SIZE=100, MUTATION_RATE=0.05, GENERATIONS=50, LOCAL_SEARCH_ITERATIONS=15 on top of: Implement a hybrid genetic algorithm with local search refinement to enhance …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned lr=7.565e-05, max_iter=1631 on top of: Replace the fixed hexagonal layout with a dynamic optimization of circle centers and radii using a projected gradient descent method …
 - **gpt-oss:20b**: tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle’s center and radius …
 - **gemma4:e4b-it-qat**: tuned STAG_FACTOR=0.45 on top of: Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration …

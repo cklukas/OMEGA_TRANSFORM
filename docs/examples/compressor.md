@@ -530,6 +530,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 19.6617 | ×1.74 | 20 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 17.6320 | ×1.56 | 19 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 17.6320 | ×1.56 | 18 | 1 |
+| phi4:14b | 9.1 GB | 1 | 17.6320 | ×1.56 | 4 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 16.0520 | ×1.42 | 15 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | qwen3-coder:30b | 18.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |

@@ -4,7 +4,7 @@
 
 # circles_in_circle_21
 
-35 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -47,6 +47,7 @@
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **3.18905** | ×1.00 | 27 | 4% | - | 147k | no progress |
 | gemma4:e2b | 4.6 GB | 1 | **3.18905** | ×1.00 | 34 | 41% | - | 55k | no progress |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **3.18905** | ×1.00 | 28 | 14% | - | 20k | no progress |
+| phi4:14b | 9.1 GB | 1 | **3.18905** | ×1.00 | 28 | 29% | - | 18k | no progress |
 
 ```mermaid
 ---
@@ -62,7 +63,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , , 0.157, ]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -78,7 +79,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , , 0.4159, ]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -121,6 +122,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | gemma4:e2b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| phi4:14b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 
 ## What the answers did
 
@@ -163,6 +165,7 @@ Mean per completed run.
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 15 | 10 | 1 | 1 | 0 | 0 |
 | gemma4:e2b | 0 | 1 | 19 | 0 | 14 | 0 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 3 | 0 | 19 | 0 | 4 | 1 | 1 |
+| phi4:14b | 0 | 3 | 16 | 0 | 8 | 0 | 1 |
 
 ## Best idea per model
 
@@ -201,3 +204,4 @@ Mean per completed run.
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program
 - **gemma4:e2b**: initial program
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
+- **phi4:14b**: initial program

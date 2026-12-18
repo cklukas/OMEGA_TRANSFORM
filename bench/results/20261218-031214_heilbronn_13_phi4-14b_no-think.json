@@ -1,0 +1,275 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "phi4:14b",
+ "variant": "no-think",
+ "model_size_gb": 9.1,
+ "model_params": "14.7B",
+ "started": "2026-12-18T03:12:14",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 26.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.009422982728995728,
+ "improvement": 1.966886547752198,
+ "llm_calls": 54,
+ "mean_llm_seconds": 28.3,
+ "attempts": 54,
+ "ok": 37,
+ "statuses": {
+  "ok": 37,
+  "invalid": 12,
+  "duplicate": 3,
+  "timeout": 1,
+  "edit_error": 1
+ },
+ "sweeps": 4,
+ "sweep_variants": 53,
+ "improvements": 2,
+ "minutes_to_best": 10.77,
+ "answers_to_best": 26,
+ "fix_retries": 8,
+ "best_idea": "Implement a genetic algorithm to explore the space of point configurations by evolving a population of candidate solutions, leveraging crossover and mutation to potentially discover better configurati",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   0.83,
+   0.008516998255510434,
+   3
+  ],
+  [
+   10.77,
+   0.009422982728995728,
+   26
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.7,
+   "score": 0.004634102000584832,
+   "model": "phi4:14b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a simulated annealing algorithm to optimize point placement by iteratively perturbing points, accepting moves that increase the minimum triangle area, and gradually reducing the perturbation step size."
+  },
+  {
+   "minutes": 10.77,
+   "score": 0.009422982728995728,
+   "model": "phi4:14b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a genetic algorithm to explore the space of point configurations by evolving a population of candidate solutions, leveraging crossover and mutation to potentially discover better configurations that maximize the minimum triangle area."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,62 @@\n import math\n \n # OMEGA-BLOCK-START\n-def construct(n=13):\n+import random\n+\n+def construct(n=13, population_size=50, generations=100, mutation_rate=0.1):\n     \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n+    Use a genetic algorithm to optimize the placement of points to maximize the\n+    smallest triangle area among all triangles formed by any three points.\n     \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    def random_points():\n+        return [(random.random(), random.random()) for _ in range(n)]\n+\n+    def clamp(point):\n+        return (max(0, min(1, point[0])), max(0, min(1, point[1])))\n+\n+    def triangle_area(p1, p2, p3):\n+        return abs(p1[0] * (p2[1] - p3[1]) + p2[0] * (p3[1] - p1[1]) + p3[0] * (p1[1] - p2[1])) / 2\n+\n+    def min_triangle_area(points):\n+        min_area = float('inf')\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                for k in range(j + 1, n):\n+                    area = triangle_area(points[i], points[j], points[k])\n+                    if area < min_area:\n+                        min_area = area\n+        return min_area\n+\n+    def crossover(parent1, parent2):\n+        crossover_point = random.randint(1, n-1)\n+        return parent1[:crossover_point] + parent2[crossover_point:]\n+\n+    def mutate(points):\n+        for i in range(n):\n+            if random.random() < mutation_rate:\n+                dx, dy = random.uniform(-0.1, 0.1), random.uniform(-0.1, 0.1)\n+                points[i] = clamp((points[i][0] + dx, points[i][1] + dy))\n+        return points\n+\n+    population = [random_points() for _ in range(population_size)]\n+    for _ in range(generations):\n+        population.sort(key=min_triangle_area, reverse=True)\n+        next_generation = population[:population_size//2]\n+\n+        while len(next_generation) < population_size:\n+            parent1, parent2 = random.sample(next_generation[:population_size//4], 2)\n+            child = crossover(parent1, parent2)\n+            child = mutate(child)\n+            next_generation.append(child)\n+\n+        population = next_generation\n+\n+    best_points = max(population, key=min_triangle_area)\n+    return best_points\n+\n+def run():\n+    return construct(13)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8057341731013445,
+    0.19601976063293247
+   ],
+   [
+    0.11785865233446065,
+    0.0573452454866866
+   ],
+   [
+    0.9434363792691376,
+    0.406617117185319
+   ],
+   [
+    0.9245822148153767,
+    1.0
+   ],
+   [
+    0.6015726465639689,
+    0.06939200471353536
+   ],
+   [
+    1.0,
+    0.833788942412828
+   ],
+   [
+    0.03833751076397385,
+    0.8668131694867309
+   ],
+   [
+    0.01012084098880213,
+    0.3009134664721659
+   ],
+   [
+    0.6539623631366899,
+    0.45846863328767695
+   ],
+   [
+    0.4317656276130093,
+    0.9873044040890584
+   ],
+   [
+    0.1853441945265616,
+    0.7002113423489397
+   ],
+   [
+    0.37470411991721486,
+    0.31217485511532017
+   ],
+   [
+    0.7752871699604201,
+    0.861103029504345
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 13.3,
+ "model_gpu_memory_gb": 13.3,
+ "context_length": 16384,
+ "load_seconds": 0.0,
+ "median_call_seconds": 29.0,
+ "p90_call_seconds": 42.1,
+ "prompt_tokens_per_s": 929.2,
+ "gen_tokens_per_s": 25.7,
+ "mean_prompt_tokens": 3143,
+ "mean_gen_tokens": 575,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 31074,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 7.31,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 10.34,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 10.77,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 17.32,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 21.39,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

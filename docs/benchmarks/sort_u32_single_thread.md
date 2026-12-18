@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-30 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -28,6 +28,7 @@
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **297.2823** | ×12.83 | 146 | 27% | 139 | 223k | answer budget |
 | inkling-2-mini:26b-a5b | 19.0 GB | **279.3239** | ×11.88 | 57 | 56% | 54 | 109k | time cap (not comparable) |
 | flint-1.1:40b-a2b | 24.2 GB | **261.1430** | ×10.97 | 55 | 40% | 52 | 486k | time cap (not comparable) |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **229.2927** | ×14.10 | 117 | 74% | 117 | 358k | answer budget |
 | qwen2.5-coder:7b | 4.7 GB | **223.5132** | ×9.48 | 55 | 25% | 29 | 31k | no progress |
 | granite4.2:30b | 17.7 GB | **212.9291** | ×13.16 | 107 | 68% | 95 | 238k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **192.5707** | ×8.64 | 106 | 58% | 76 | 438k | answer budget |
@@ -35,6 +36,7 @@
 | gpt-oss:20b | 13.8 GB | **164.0954** | ×8.22 | 77 | 62% | 46 | 84k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **130.1541** | ×5.51 | 114 | 11% | 97 | 420k | answer budget |
 | nemotron-3-nano:4b | 2.9 GB | **126.2436** | ×5.90 | 83 | 8% | 50 | 148k | no progress |
+| phi4:14b | 9.1 GB | **115.7378** | ×5.20 | 110 | 53% | 83 | 113k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **101.2719** | ×4.59 | 141 | 29% | 132 | 391k | answer budget |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **95.9350** | ×5.88 | 39 | 28% | 12 | 230k | no progress |
 | gemma4:e2b | 4.6 GB | **95.5011** | ×4.55 | 94 | 37% | 59 | 120k | no progress |
@@ -56,7 +58,7 @@ xychart-beta horizontal
     bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 448.3, 418.9, 383, 382.5, 369.5, 360.2, 340.9, 297.3, 279.3]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ```mermaid
 ---
@@ -71,7 +73,7 @@ xychart-beta horizontal
     bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 76.42, 51.89, 48.15, 53.33, 21.25, 30.61, 61.7, 27.4, 56.14]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 32 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -95,6 +97,7 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 23.1687 | 30.5758 | 160.1844 | 251.3695 |
 | inkling-2-mini:26b-a5b | 256.6481 | 270.2082 | 279.3239 | 279.3239 |
 | flint-1.1:40b-a2b | 252.5105 | 253.1152 | 261.1430 | 261.1430 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 160.5293 | 195.5127 | 205.4843 | 206.3577 |
 | qwen2.5-coder:7b | 218.7801 | 223.5132 | 223.5132 | 223.5132 |
 | granite4.2:30b | 93.6997 | 150.2885 | 166.0553 | 212.9291 |
 | gemma4:26b-a4b-it-qat | 165.1406 | 184.5476 | 186.8523 | 192.5707 |
@@ -102,6 +105,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:20b | 146.3857 | 164.0954 | 164.0954 | 164.0954 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 126.1097 | 126.5728 | 129.2859 | 130.1541 |
 | nemotron-3-nano:4b | 21.3974 | 126.2436 | 126.2436 | 126.2436 |
+| phi4:14b | 101.7570 | 105.9886 | 115.3325 | 115.7378 |
 | glm-4.7-flash:latest | 94.2047 | 96.8737 | 98.3598 | 99.7898 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 95.9350 | 95.9350 | 95.9350 | 95.9350 |
 | gemma4:e2b | 90.2623 | 91.8724 | 95.5011 | 95.5011 |
@@ -130,6 +134,7 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 36 | 3 | 11 | 39 | 17 | 40 | 0 | 0 |
 | inkling-2-mini:26b-a5b | 1 | 10 | 1 | 1 | 12 | 32 | 0 | 0 |
 | flint-1.1:40b-a2b | 0 | 4 | 10 | 2 | 17 | 22 | 0 | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 7 | 3 | 6 | 13 | 1 | 86 | 1 | 0 |
 | qwen2.5-coder:7b | 13 | 7 | 2 | 13 | 1 | 14 | 5 | 0 |
 | granite4.2:30b | 6 | 11 | 3 | 4 | 10 | 73 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 4 | 0 | 25 | 5 | 11 | 61 | 0 | 0 |
@@ -137,6 +142,7 @@ The best score after this many model requests (fix-ups included).
 | gpt-oss:20b | 11 | 7 | 8 | 3 | 0 | 48 | 0 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 13 | 2 | 18 | 2 | 67 | 12 | 0 | 0 |
 | nemotron-3-nano:4b | 36 | 0 | 37 | 2 | 1 | 7 | 0 | 0 |
+| phi4:14b | 32 | 11 | 3 | 6 | 0 | 58 | 0 | 0 |
 | glm-4.7-flash:latest | 41 | 6 | 20 | 29 | 3 | 41 | 0 | 1 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4 | 1 | 18 | 3 | 2 | 11 | 0 | 0 |
 | gemma4:e2b | 32 | 6 | 10 | 11 | 0 | 35 | 0 | 0 |
@@ -163,6 +169,7 @@ The best score after this many model requests (fix-ups included).
 - **richardyoung/frognano-4b-2609:latest**: Add all-equal, reverse-sorted, and insertion sort for n<64 optimizations that leaderboard #1 has but current #be3025 lacks, which should dramatically improve the duplicate-heavy …
 - **inkling-2-mini:26b-a5b**: tuned COUNT_MAX=262143, SMALL_N=512 on top of: Fuse the sorted/reverse scan and the min/max scan into a single O(n) pass and adopt the best-known constants (COUNT_MAX=131071 …
 - **flint-1.1:40b-a2b**: tuned SMALL_N=64, DIGIT_BITS=8 on top of: Replace the fixed 4-pass 8-bit LSD radix (4 scatter passes) with an LSD radix using 11-bit digits (3 passes), and drop the sorted/reverse …
+- **qwen3.6:27b-coding-mtp-q4_K_M**: Combine all histogram counting passes into a single traversal of the data before scattering, reducing memory reads from 8 to 5 per radix sort call and drastically improving …
 - **qwen2.5-coder:7b**: Tune the radix sort bit width for better performance on the specific hardware. Radix sort performance can be highly dependent on the number of bits processed per pass.
 - **granite4.2:30b**: Add a fast path for arrays with a small value range (max‑min ≤ 4096) using counting sort, which avoids multiple radix passes and is extremely fast for duplicate‑heavy …
 - **gemma4:26b-a4b-it-qat**: Implement a 3-pass LSD radix sort (11, 11, 10 bits) with an early-exit check for identical elements to reduce memory sweeps and handle duplicate-heavy distributions much faster.
@@ -170,6 +177,7 @@ The best score after this many model requests (fix-ups included).
 - **gpt-oss:20b**: Switch from 4‑pass 8‑bit LSD radix to 3‑pass 11‑bit radix (2048 buckets) to reduce pass overhead while keeping skip logic, which should improve throughput on all distributions.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Add an O(n) scan for the array being strictly decreasing (reverse‑sorted). When detected, reverse the whole array in place instead of invoking `std::sort`, eliminating its cost …
 - **nemotron-3-nano:4b**: Replace the O(n log n) recursive merge‑sort with the tuned `std::sort` for large inputs to exploit its average‑case linearithmic speed and avoid manual pointer juggling.
+- **phi4:14b**: Expose the number of passes in the radix sort (currently fixed at 4) as a named constant to explore whether fewer or more passes might improve performance, leveraging ARM NEON …
 - **glm-4.7-flash:latest**: Replace the heap-allocated vector b(n) with a large static buffer to eliminate allocation overhead and enable direct-write on the last pass, then switch to the optimized 4-pass …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: tuned PASS_BITS=8, LOAD_VECTOR_SZ=8 on top of: Replace the O(n log n) merge‑sort with a NEON‑accelerated 8‑bit LSD radix sort (two buffers) – linear work per pass eliminates the …
 - **gemma4:e2b**: The current implementation uses a heap allocation (`new`/`delete[]`) inside the function, which introduces overhead. I will replace this with a stack-allocated scratch buffer of …

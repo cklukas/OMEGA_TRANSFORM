@@ -1,0 +1,300 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.8,
+ "model_params": "27.3B",
+ "started": "2026-12-18T00:33:21",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 75.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.67174,
+ "best_score": 99.3746,
+ "improvement": 147.9361062315777,
+ "llm_calls": 136,
+ "mean_llm_seconds": 28.1,
+ "attempts": 136,
+ "ok": 71,
+ "statuses": {
+  "compile_error": 38,
+  "edit_error": 5,
+  "invalid": 17,
+  "ok": 71,
+  "duplicate": 5
+ },
+ "sweeps": 16,
+ "sweep_variants": 230,
+ "improvements": 12,
+ "minutes_to_best": 63.59,
+ "answers_to_best": 111,
+ "fix_retries": 36,
+ "best_idea": "tuned NB=1024 on top of: The current implementation uses `std::memset` to zero out C, which is a sequential O(N^2) operation that does not benefit from the 12 threads. Replacing it with a parallelized",
+ "progress": [
+  [
+   0.0,
+   0.67174,
+   0
+  ],
+  [
+   3.34,
+   9.53553,
+   8
+  ],
+  [
+   5.77,
+   53.507,
+   14
+  ],
+  [
+   7.89,
+   57.6143,
+   23
+  ],
+  [
+   40.01,
+   76.2756,
+   56
+  ],
+  [
+   43.49,
+   76.5636,
+   61
+  ],
+  [
+   45.05,
+   89.4208,
+   64
+  ],
+  [
+   50.4,
+   89.4677,
+   73
+  ],
+  [
+   54.49,
+   94.7725,
+   80
+  ],
+  [
+   58.74,
+   97.2688,
+   96
+  ],
+  [
+   61.47,
+   97.9942,
+   105
+  ],
+  [
+   63.38,
+   98.1526,
+   111
+  ],
+  [
+   63.59,
+   99.3746,
+   111
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.67174,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.94,
+   "score": null,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "compile_error",
+   "idea": "Implement a multi-threaded, cache-blocked matrix multiplication using i-k-j loop order with NEON SIMD vectorization for the inner loop, which exploits spatial locality, parallelism across 10 cores, and ARM NEON FMA instructions to achieve high GFLOPS on Apple Silicon."
+  },
+  {
+   "minutes": 7.89,
+   "score": 57.6143,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "The previous program failed to compile because it used NEON intrinsics without the proper float ABI and included `<arm_neon.h>` unconditionally. To fix this, I will remove the manual NEON intrinsics and rely on the compiler's auto-vectorization capabilities by using standard loop structures with appropriate pragmas or just clean loops, while fixing the compilation error by removing the direct NEON"
+  },
+  {
+   "minutes": 40.01,
+   "score": 57.5941,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "Tune cache blocking parameters and add NEON intrinsics for the inner loop to maximize throughput on Apple Silicon, exposing block sizes and micro-kernel dimensions for sweep optimization."
+  },
+  {
+   "minutes": 40.01,
+   "score": 76.2756,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned BLOCK_M=64, BLOCK_N=256, BLOCK_K=32, MK=16 on top of: Tune cache blocking parameters and add NEON intrinsics for the inner loop to maximize throughput on Apple Silicon, exposing block sizes and micro-kernel dimensions for sweep optimization."
+  },
+  {
+   "minutes": 52.02,
+   "score": 76.4767,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the broken register-tiled NEON kernel (which overwrites C every K-step) with a correct micro-kernel that accumulates in NEON registers over the K-dimension and writes back only once, while also tuning block sizes for L1/L2 cache hierarchy on Apple Silicon."
+  },
+  {
+   "minutes": 52.02,
+   "score": 80.3415,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_M=64, BLOCK_N=512, BLOCK_K=32 on top of: Replace the broken register-tiled NEON kernel (which overwrites C every K-step) with a correct micro-kernel that accumulates in NEON registers over the K-dimension and writes back only once, while also tuning block sizes for L1/L2 cache hierarchy"
+  },
+  {
+   "minutes": 54.97,
+   "score": 89.398,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Remove the fragile NEON micro-kernel and complex tail-handling logic, increase thread count to 12, and tune cache blocking to MB=64, KB=128, NB=256 to rely on compiler auto-vectorization and match the empirically best configuration."
+  },
+  {
+   "minutes": 58.74,
+   "score": 97.2688,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The current implementation suffers from thread creation overhead and lacks explicit vectorization hints for the inner loop, which limits performance on Apple Silicon. I will replace `std::thread` with a static thread pool pattern (or simpler: just reduce overhead by using a barrier-less loop if possible, but std::thread is required by the harness link? No, I can use static threads or just optimize"
+  },
+  {
+   "minutes": 63.38,
+   "score": 98.1526,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The current implementation uses `std::memset` to zero out C, which is a sequential O(N^2) operation that does not benefit from the 12 threads. Replacing it with a parallelized zeroing step using the same thread pool structure will reduce the overhead of the initialization phase, especially for large n=1024, thereby increasing the effective GFLOPS score. Additionally, I will refine the loop structu"
+  },
+  {
+   "minutes": 63.59,
+   "score": 99.3746,
+   "model": "qwen3.6:27b-coding-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned NB=1024 on top of: The current implementation uses `std::memset` to zero out C, which is a sequential O(N^2) operation that does not benefit from the 12 threads. Replacing it with a parallelized zeroing step using the same thread pool structure will reduce the overhead of the initialization ph"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,57 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+#include <algorithm>\n+#include <thread>\n+#include <vector>\n+#include <cstring>\n+\n+constexpr int MB = 64;\n+constexpr int KB = 128;\n+constexpr int NB = 1024;\n+constexpr int NUM_THREADS = 12;\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    std::vector<std::thread> threads;\n+    threads.reserve(NUM_THREADS);\n+\n+    int chunk_size = (n + NUM_THREADS - 1) / NUM_THREADS;\n+    for (int t = 0; t < NUM_THREADS; ++t) {\n+        int i_start = t * chunk_size;\n+        int i_end = std::min(i_start + chunk_size, n);\n+        if (i_start >= i_end) break;\n+\n+        threads.emplace_back([n, A, B, C, i_start, i_end]() {\n+            // Zero out the assigned portion of C in parallel\n+            for (int i = i_start; i < i_end; ++i) {\n+                std::memset(C + i * n, 0, (size_t)n * sizeof(float));\n+            }\n+\n+            for (int ii = i_start; ii < i_end; ii += MB) {\n+                int i_e = std::min(ii + MB, i_end);\n+                for (int kk = 0; kk < n; kk += KB) {\n+                    int k_e = std::min(kk + KB, n);\n+                    for (int jj = 0; jj < n; jj += NB) {\n+                        int j_e = std::min(jj + NB, n);\n+                        for (int i = ii; i < i_e; ++i) {\n+                            const float* __restrict__ a_row = A + i * n;\n+                            float* __restrict__ c_row = C + i * n;\n+                            for (int k = kk; k < k_e; ++k) {\n+                                const float a_ik = a_row[k];\n+                                const float* __restrict__ b_row = B + k * n + jj;\n+                                float* __restrict__ c_ptr = c_row + jj;\n+                                #pragma clang loop vectorize(enable)\n+                                for (int j = 0; j < j_e - jj; ++j) {\n+                                    c_ptr[j] += a_ik * b_row[j];\n+                                }\n+                            }\n+                        }\n+                    }\n+                }\n+            }\n+        });\n+    }\n+\n+    for (auto& th : threads) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 17.1,
+ "model_gpu_memory_gb": 17.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 19.2,
+ "p90_call_seconds": 56.3,
+ "prompt_tokens_per_s": 1379.1,
+ "gen_tokens_per_s": 116.7,
+ "mean_prompt_tokens": 6031,
+ "mean_gen_tokens": 2717,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 369532,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 16.06,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 25.95,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 36.09,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 40.01,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 53.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 54.49,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 67.94,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 73.79,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}
