@@ -285,6 +285,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3-coder:30b | 18.6 GB | 1 | 0.96736 | ×1.22 | 1 | 1 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 0.96324 | ×1.21 | 31 | 4 |
 | qwen3.5:122b | 81.4 GB | 1 | 0.96236 | ×1.21 | 68 | 4 |
+| qwen3.5:27b | 17.5 GB | 1 | 0.96165 | ×1.21 | 25 | 3 |
 | llama4:scout | 67.4 GB | 1 | 0.95635 | ×1.20 | 46 | 4 |
 | gemma4:12b-it-qat | 7.2 GB | 1 | 0.95611 | ×1.20 | 56 | 3 |
 | devstral-2:123b | 74.9 GB | 2 | 0.95545 ± 0.0059 | ×1.20 ± 0.01 | 21 | 2.5 |
@@ -309,7 +310,9 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | 0.95128 | ×1.20 | 1 | 1 |
 | nemotron-3-nano:4b | 2.9 GB | 1 | 0.95128 | ×1.20 | 17 | 1 |
 | phi4:14b | 9.1 GB | 1 | 0.95128 | ×1.20 | 1 | 1 |
+| mimo-v2.6:9b | 6.6 GB | 1 | 0.95128 | ×1.20 | 5 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 0.92325 | ×1.16 | 22 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.79426 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 0.79426 | ×1.00 | - | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 0.79426 | ×1.00 | - | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | 0.79426 | ×1.00 | - | 0 |

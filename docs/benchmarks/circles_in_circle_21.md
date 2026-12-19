@@ -4,7 +4,7 @@
 
 # circles_in_circle_21
 
-36 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+39 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -34,6 +34,7 @@
 | qwen3-coder:30b | 18.6 GB | 1 | **3.90376** | ×1.22 | 44 | 45% | 15 | 31k | no progress |
 | llama4:scout | 67.4 GB | 1 | **3.90376** | ×1.22 | 35 | 26% | 7 | 26k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **3.78247** | ×1.19 | 43 | 47% | 14 | 27k | no progress |
+| qwen3.5:27b | 17.5 GB | 1 | **3.7793** | ×1.19 | 121 | 64% | 115 | 206k | answer budget |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | **3.73835** | ×1.17 | 46 | 28% | 22 | 31k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | 1 | **3.73835** | ×1.17 | 60 | 18% | 26 | 85k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | 1 | **3.57134** | ×1.12 | 64 | 42% | 31 | 244k | no progress |
@@ -48,6 +49,8 @@
 | gemma4:e2b | 4.6 GB | 1 | **3.18905** | ×1.00 | 34 | 41% | - | 55k | no progress |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **3.18905** | ×1.00 | 28 | 14% | - | 20k | no progress |
 | phi4:14b | 9.1 GB | 1 | **3.18905** | ×1.00 | 28 | 29% | - | 18k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | **3.18905** | ×1.00 | 27 | 0% | - | 14k | no progress |
+| mimo-v2.6:9b | 6.6 GB | 1 | **3.18905** | ×1.00 | 32 | 0% | - | 356k | no progress |
 
 ```mermaid
 ---
@@ -63,7 +66,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , , 0.157, ]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 39 models; all are in the table above.
 
 ```mermaid
 ---
@@ -79,7 +82,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , , 0.4159, ]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 39 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -109,6 +112,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder:30b | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
 | llama4:scout | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 3.78247 | 3.78247 | 3.78247 | 3.78247 |
+| qwen3.5:27b | 3.52873 | 3.69675 | 3.73424 | 3.74743 |
 | ingu627/exaone4.0:32b | 3.73835 | 3.73835 | 3.73835 | 3.73835 |
 | nemotron-3-nano:4b | 3.64462 | 3.73835 | 3.73835 | 3.73835 |
 | glm-4.7-flash:latest | 3.18905 | 3.57134 | 3.57134 | 3.57134 |
@@ -123,6 +127,8 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | phi4:14b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| mimo-v2.6:9b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 
 ## What the answers did
 
@@ -152,6 +158,7 @@ Mean per completed run.
 | qwen3-coder:30b | 12 | 5 | 7 | 0 | 20 | 0 | 0 |
 | llama4:scout | 0 | 13 | 12 | 1 | 9 | 0 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 2 | 1 | 20 | 0 | 20 | 0 | 0 |
+| qwen3.5:27b | 2 | 16 | 25 | 0 | 78 | 0 | 0 |
 | ingu627/exaone4.0:32b | 1 | 1 | 16 | 14 | 13 | 0 | 1 |
 | nemotron-3-nano:4b | 6 | 20 | 23 | 0 | 11 | 0 | 0 |
 | glm-4.7-flash:latest | 1 | 8 | 28 | 0 | 27 | 0 | 0 |
@@ -166,6 +173,8 @@ Mean per completed run.
 | gemma4:e2b | 0 | 1 | 19 | 0 | 14 | 0 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 3 | 0 | 19 | 0 | 4 | 1 | 1 |
 | phi4:14b | 0 | 3 | 16 | 0 | 8 | 0 | 1 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0 | 18 | 9 | 0 | 0 | 0 | 0 |
+| mimo-v2.6:9b | 0 | 14 | 18 | 0 | 0 | 0 | 0 |
 
 ## Best idea per model
 
@@ -191,6 +200,7 @@ Mean per completed run.
 - **qwen3-coder:30b**: tuned INNER_RING_RADIUS=0.4, OUTER_RING_RADIUS=0.8 on top of: Replace the fixed ring radii (0.35 and 0.75) with swept parameters to allow the optimization algorithm to find better …
 - **llama4:scout**: tuned INIT_RING=0.4, INNER_RING=0.8 on top of: edit: INIT_RING = 0.35 / INNER_RING = 0.75
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned RING1_RADIUS=0.4232, RING2_RADIUS=0.7834, SCALE_FACTOR=1 on top of: Replace the fixed ring radii (0.35, 0.75) and uniform scaling with named constants to enable automatic …
+- **qwen3.5:27b**: Increase SAMPLE_COUNT from 10 to a higher value (swept) during the relaxation phase to allow more thorough exploration of possible moves per circle, which may help escape local …
 - **ingu627/exaone4.0:32b**: Adjust the ring radii and counts to better fill the space near the container wall, increasing the sum of radii by optimizing the configuration.
 - **nemotron-3-nano:4b**: increase the inner ring to 6 circles and the outer ring to 14 circles with the same spacing/ring size, which yields a slightly larger feasible radius and a higher total sum of …
 - **glm-4.7-flash:latest**: Return the per-circle radii calculated in the optimization loop instead of collapsing them to a single minimum radius, allowing larger circles to fill gaps near the wall and …
@@ -205,3 +215,5 @@ Mean per completed run.
 - **gemma4:e2b**: initial program
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
 - **phi4:14b**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
+- **mimo-v2.6:9b**: initial program

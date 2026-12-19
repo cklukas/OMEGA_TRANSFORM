@@ -524,6 +524,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | devstral-small-2:24b | 15.2 GB | 1 | 21.7995 | ×1.93 | 76 | 5 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 21.4903 | ×1.90 | 33 | 3 |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | 21.4903 | ×1.90 | 3 | 2 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | 21.4570 | ×1.90 | 16 | 1 |
 | qwen3.5:122b | 81.4 GB | 1 | 19.7124 | ×1.75 | 10 | 1 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 19.7124 | ×1.75 | 11 | 2 |
 | glm-4.7-flash:latest | 19.0 GB | 1 | 19.6626 | ×1.74 | 24 | 1 |
@@ -531,9 +532,11 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 17.6320 | ×1.56 | 19 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 17.6320 | ×1.56 | 18 | 1 |
 | phi4:14b | 9.1 GB | 1 | 17.6320 | ×1.56 | 4 | 1 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 17.6320 | ×1.56 | 2 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 16.0520 | ×1.42 | 15 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | qwen3-coder:30b | 18.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 (1 failed) | | | | failed: all 8 model requests failed: inkling-2-mini:26b-a5b: answer … |
 | frob/sarvam:30b | 19.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | nemotron-3-nano:4b | 2.9 GB | 1 | 11.2861 | ×1.00 | - | 0 |
+| mimo-v2.6:9b | 6.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |

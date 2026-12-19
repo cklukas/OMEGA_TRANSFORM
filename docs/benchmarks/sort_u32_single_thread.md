@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+35 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -34,6 +34,7 @@
 | gemma4:26b-a4b-it-qat | 15.6 GB | **192.5707** | ×8.64 | 106 | 58% | 76 | 438k | answer budget |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **172.1294** | ×10.57 | 59 | 49% | 29 | 454k | no progress |
 | gpt-oss:20b | 13.8 GB | **164.0954** | ×8.22 | 77 | 62% | 46 | 84k | no progress |
+| ingu627/exaone4.0:32b | 19.3 GB | **159.5021** | ×9.81 | 89 | 39% | 68 | 151k | time cap (not comparable) |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **130.1541** | ×5.51 | 114 | 11% | 97 | 420k | answer budget |
 | nemotron-3-nano:4b | 2.9 GB | **126.2436** | ×5.90 | 83 | 8% | 50 | 148k | no progress |
 | phi4:14b | 9.1 GB | **115.7378** | ×5.20 | 110 | 53% | 83 | 113k | no progress |
@@ -43,6 +44,8 @@
 | devstral-small-2:24b | 15.2 GB | **28.8534** | ×1.79 | 59 | 37% | 30 | 34k | no progress |
 | frob/sarvam:30b | 19.6 GB | **24.8343** | ×1.11 | 34 | 3% | 6 | 805k | time cap (not comparable) |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **22.3512** | ×1.00 | 28 | 0% | - | 42k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **21.7728** | ×1.00 | 28 | 0% | - | 24k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **21.6154** | ×1.00 | 27 | 0% | - | 17k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **16.2190** | ×1.00 | 26 | 0% | - | 22k | no progress |
 
 ```mermaid
@@ -58,7 +61,7 @@ xychart-beta horizontal
     bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 448.3, 418.9, 383, 382.5, 369.5, 360.2, 340.9, 297.3, 279.3]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,7 +76,7 @@ xychart-beta horizontal
     bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 76.42, 51.89, 48.15, 53.33, 21.25, 30.61, 61.7, 27.4, 56.14]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -103,6 +106,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 165.1406 | 184.5476 | 186.8523 | 192.5707 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 170.2408 | 172.1294 | 172.1294 | 172.1294 |
 | gpt-oss:20b | 146.3857 | 164.0954 | 164.0954 | 164.0954 |
+| ingu627/exaone4.0:32b | 85.4980 | 154.1204 | 159.5021 | 159.5021 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 126.1097 | 126.5728 | 129.2859 | 130.1541 |
 | nemotron-3-nano:4b | 21.3974 | 126.2436 | 126.2436 | 126.2436 |
 | phi4:14b | 101.7570 | 105.9886 | 115.3325 | 115.7378 |
@@ -112,6 +116,8 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 23.5695 | 28.8534 | 28.8534 | 28.8534 |
 | frob/sarvam:30b | 24.8343 | 24.8343 | 24.8343 | 24.8343 |
 | llm-jp-4-8b-omega:q4_k_m | 22.3512 | 22.3512 | 22.3512 | 22.3512 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 21.7728 | 21.7728 | 21.7728 | 21.7728 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 21.6154 | 21.6154 | 21.6154 | 21.6154 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 16.2190 | 16.2190 | 16.2190 | 16.2190 |
 
 ## What the answers did
@@ -140,6 +146,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:26b-a4b-it-qat | 4 | 0 | 25 | 5 | 11 | 61 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 18 | 4 | 1 | 29 | 0 | 0 |
 | gpt-oss:20b | 11 | 7 | 8 | 3 | 0 | 48 | 0 | 0 |
+| ingu627/exaone4.0:32b | 21 | 7 | 11 | 12 | 3 | 35 | 0 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 13 | 2 | 18 | 2 | 67 | 12 | 0 | 0 |
 | nemotron-3-nano:4b | 36 | 0 | 37 | 2 | 1 | 7 | 0 | 0 |
 | phi4:14b | 32 | 11 | 3 | 6 | 0 | 58 | 0 | 0 |
@@ -149,6 +156,8 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 7 | 8 | 3 | 15 | 3 | 22 | 0 | 1 |
 | frob/sarvam:30b | 0 | 0 | 32 | 0 | 1 | 1 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 15 | 0 | 10 | 2 | 1 | 0 | 0 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 16 | 1 | 7 | 4 | 0 | 0 | 0 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 9 | 0 | 18 | 0 | 0 | 0 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 12 | 1 | 7 | 0 | 6 | 0 | 0 | 0 |
 
 ## Best idea per model
@@ -175,6 +184,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:26b-a4b-it-qat**: Implement a 3-pass LSD radix sort (11, 11, 10 bits) with an early-exit check for identical elements to reduce memory sweeps and handle duplicate-heavy distributions much faster.
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned RADIX_BITS=8, INSERTION_THRESHOLD=4096 on top of: Switch to a 4-pass 8-bit LSD radix sort with 256-bucket histograms (better cache utilization, smaller prefix sum) while …
 - **gpt-oss:20b**: Switch from 4‑pass 8‑bit LSD radix to 3‑pass 11‑bit radix (2048 buckets) to reduce pass overhead while keeping skip logic, which should improve throughput on all distributions.
+- **ingu627/exaone4.0:32b**: Optimize the NEON counting pass by processing 32 elements per iteration (256-bit registers) and using wider registers for faster histogramming to reduce loop iterations and …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Add an O(n) scan for the array being strictly decreasing (reverse‑sorted). When detected, reverse the whole array in place instead of invoking `std::sort`, eliminating its cost …
 - **nemotron-3-nano:4b**: Replace the O(n log n) recursive merge‑sort with the tuned `std::sort` for large inputs to exploit its average‑case linearithmic speed and avoid manual pointer juggling.
 - **phi4:14b**: Expose the number of passes in the radix sort (currently fixed at 4) as a named constant to explore whether fewer or more passes might improve performance, leveraging ARM NEON …
@@ -184,4 +194,6 @@ The best score after this many model requests (fix-ups included).
 - **devstral-small-2:24b**: Add a reverse-sorted check to skip unnecessary sorting on reverse-sorted inputs, improving performance on the reverse distribution.
 - **frob/sarvam:30b**: Use insertion sort for small subarrays to reduce recursion overhead, which is especially beneficial for nearly sorted and reverse-sorted inputs where the recursion would otherwise …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

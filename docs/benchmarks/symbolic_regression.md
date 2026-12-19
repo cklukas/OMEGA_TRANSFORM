@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+35 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -29,6 +29,7 @@
 | phi4:14b | 9.1 GB | **0.98699** | ×3.15 | 55 | 55% | 26 | 28k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.97633** | ×3.12 | 78 | 95% | 59 | 68k | no progress |
 | qwen3.5:latest | 6.6 GB | **0.97353** | ×3.11 | 66 | 91% | 36 | 78k | no progress |
+| ingu627/exaone4.0:32b | 19.3 GB | **0.96792** | ×3.09 | 45 | 56% | 16 | 37k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.84672** | ×2.71 | 41 | 73% | 35 | 70k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | **0.49732** | ×1.59 | 84 | 71% | 81 | 167k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **0.49664** | ×1.59 | 69 | 30% | 34 | 544k | no progress |
@@ -41,7 +42,9 @@
 | devstral-small-2:24b | 15.2 GB | **0.38007** | ×1.21 | 29 | 90% | 19 | 10k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **0.37971** | ×1.21 | 42 | 40% | 24 | 90k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.37945** | ×1.21 | 40 | 40% | 12 | 25k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **0.37945** | ×1.21 | 50 | 32% | 24 | 42k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.37942** | ×1.21 | 33 | 6% | 6 | 70k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **0.37825** | ×1.21 | 56 | 46% | 29 | 25k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
 | frob/sarvam:30b | 19.6 GB | | | | | | | failed: HTTPError: HTTP Error 500: Internal Server Error |
 
@@ -58,7 +61,7 @@ xychart-beta horizontal
     bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9986, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.987]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,7 +76,7 @@ xychart-beta horizontal
     bar [85.19, 79.31, 95.24, 72.22, 94.59, 81.25, 41.46, 93.75, 88.24, 94.83, 74.19, 72.97, 76.47, 80.49, 54.55]
 ```
 
-The best 15 of 30 models; all are in the table above.
+The best 15 of 33 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -98,6 +101,7 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 0.37945 | 0.98699 | 0.98699 | 0.98699 |
 | qwen3-coder-next:latest | 0.82724 | 0.96807 | 0.97633 | 0.97633 |
 | qwen3.5:latest | 0.73429 | 0.97353 | 0.97353 | 0.97353 |
+| ingu627/exaone4.0:32b | 0.96792 | 0.96792 | 0.96792 | 0.96792 |
 | richardyoung/frognano-4b-2609:latest | 0.84623 | 0.84672 | 0.84672 | 0.84672 |
 | glm-4.7-flash:latest | 0.38268 | 0.38541 | 0.4973 | 0.49732 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.37945 | 0.49664 | 0.49664 | 0.49664 |
@@ -110,7 +114,9 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 0.38007 | 0.38007 | 0.38007 | 0.38007 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.37971 | 0.37971 | 0.37971 | 0.37971 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.37945 | 0.37945 | 0.37945 | 0.37945 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 0.37945 | 0.37945 | 0.37945 | 0.37945 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.37942 | 0.37942 | 0.37942 | 0.37942 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0.37114 | 0.37825 | 0.37825 | 0.37825 |
 
 ## What the answers did
 
@@ -133,6 +139,7 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 5 | 2 | 18 | 0 | 30 | 0 |
 | qwen3-coder-next:latest | 2 | 1 | 1 | 0 | 74 | 0 |
 | qwen3.5:latest | 0 | 0 | 5 | 1 | 60 | 0 |
+| ingu627/exaone4.0:32b | 1 | 3 | 4 | 12 | 25 | 0 |
 | richardyoung/frognano-4b-2609:latest | 5 | 2 | 3 | 1 | 30 | 0 |
 | glm-4.7-flash:latest | 3 | 13 | 8 | 0 | 60 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 27 | 5 | 16 | 21 | 0 |
@@ -145,7 +152,9 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 2 | 0 | 1 | 0 | 26 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 4 | 14 | 4 | 3 | 17 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 6 | 12 | 5 | 1 | 16 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 2 | 18 | 14 | 0 | 16 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 25 | 6 | 0 | 2 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 6 | 18 | 6 | 0 | 26 | 0 |
 
 ## Best idea per model
 
@@ -166,6 +175,7 @@ The best score after this many model requests (fix-ups included).
 - **phi4:14b**: edit: math.log(x3), / math.exp(x1), math.exp(x2), math.exp(x3),
 - **qwen3-coder-next:latest**: Replace the fixed `ALPHA=0.9, BETA=0.3` with learned `ALPHA=1.0, BETA=0.2` based on the leaderboard leader (#79a099), which achieved 0.97593—0.0076 higher than the current …
 - **qwen3.5:latest**: Replace unbounded polynomial terms in x1 with bounded hyperbolic tangent terms (tanh(x1*k)) specifically since extrapolation failures occur only when |x1| > 3, keeping x2 and x3 …
+- **ingu627/exaone4.0:32b**: Introduce a radial basis function (RBF) term centered around the mean of x1 to capture periodic patterns and interactions better, which should improve both in-range and …
 - **richardyoung/frognano-4b-2609:latest**: Remove the pure cubic monomials that cause numerical instability and divergence at extrapolation, instead add the symmetric cubic interaction x1*x2*x3 which captures the asymmetry …
 - **glm-4.7-flash:latest**: Add bounded non-linear terms (tanh) to the basis to constrain polynomial growth and stabilize extrapolation, preventing predictions from diverging at the edges of the input domain.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: edit: N_BINOMIAL_ORDER = 5 # sweep degree up to 5 monomials (cubic+quartic) / START_X1 = -3.0 # training start x1; extrapolation st
@@ -178,4 +188,6 @@ The best score after this many model requests (fix-ups included).
 - **devstral-small-2:24b**: Add a logarithmic term in x3 (log(1+x3)) to better capture nonlinear growth behavior in the nonnegative input x3, which should improve extrapolation performance as the current …
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: add the cubic term `x3**3` to the basis, providing the missing high‑order growth needed for accurate extrapolation beyond the training range.
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: edit: def least_squares(columns, targets, ridge=1e-9): / """Fixed helper: coefficients c minimizing sum_i (sum_j c_j * columns[j][i] - targe
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: Add the square terms $(x1^2, x2^2, x3^2)$ and pairwise products $(x1*x2, x2*x3, x1*x3)$ to the basis functions to better capture non-linear effects and interaction effects.
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: tuned SIN_SCALE=0.01, INTER_SCALE=20 on top of: Extend the linear basis with squared terms, pairwise interaction terms, and a sinusoidal term (scaled) to let the regression …
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: Replace the current monomial-only basis with a richer set of monomials, pairwise products, and selected trigonometric or exponential terms to better capture nonlinearity and …

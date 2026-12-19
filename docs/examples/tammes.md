@@ -280,3 +280,5 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 13.5439 | ×4.23 | 44 | 4 |
 | nemotron-3-nano:4b | 2.9 GB | 10.4956 | ×3.28 | 65 | 8 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 9.94558 | ×3.11 | 24 | 2 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 6.75384 | ×2.11 | 12 | 4 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 3.84057 | ×1.20 | 4 | 1 |

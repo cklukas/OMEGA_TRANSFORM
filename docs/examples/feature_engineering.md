@@ -230,6 +230,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | granite4.2:30b | 17.7 GB | 1 | 0.889 | ×1.43 | 107 | 18 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 0.887 | ×1.42 | 45 | 5 |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | 0.885 | ×1.42 | 53 | 11 |
+| mimo-v2.6:9b | 6.6 GB | 1 | 0.88 | ×1.41 | 29 | 6 |
 | qwen3.5:122b | 81.4 GB | 1 | 0.879 | ×1.41 | 20 | 10 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 0.878 | ×1.41 | 40 | 3 |
 | glm-4.7-flash:latest | 19.0 GB | 1 | 0.868 | ×1.39 | 60 | 11 |
@@ -241,7 +242,9 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 0.824 | ×1.32 | 50 | 6 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 0.818 | ×1.31 | 36 | 4 |
 | frob/sarvam:30b | 19.6 GB | 1 | 0.806 | ×1.29 | 80 | 7 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | 0.794 | ×1.27 | 28 | 3 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 0.772 | ×1.24 | 60 | 4 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 0.772 | ×1.24 | 33 | 8 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 0.771 | ×1.24 | 49 | 9 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.76 | ×1.22 | 117 | 8 |
 | llama4:scout | 67.4 GB | 1 | 0.747 | ×1.20 | 10 | 5 |

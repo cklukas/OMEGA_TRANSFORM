@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-33 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -42,6 +42,9 @@
 | qwen3-coder:30b | 18.6 GB | **1.64466** | ×1.00 | 28 | 0% | - | 24k | no progress |
 | frob/sarvam:30b | 19.6 GB | **1.56733** | ×1.00 | 32 | 0% | - | 689k | no progress |
 | phi4:14b | 9.1 GB | **1.54534** | ×1.00 | 28 | 25% | - | 16k | no progress |
+| mimo-v2.6:9b | 6.6 GB | **1.54502** | ×1.00 | 32 | 0% | - | 183k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **1.4978** | ×1.00 | 28 | 4% | - | 17k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **1.42538** | ×1.00 | 28 | 4% | - | 13k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **1.3886** | ×1.00 | 27 | 0% | - | 13k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **1.36756** | ×1.00 | 26 | 0% | - | 192k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | **1.30649** | ×1.00 | 31 | 0% | - | 31k | no progress |
@@ -59,7 +62,7 @@ xychart-beta horizontal
     bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 28.24, 27.72, 26.09, 25.61, 23.59]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -74,7 +77,7 @@ xychart-beta horizontal
     bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 51.04, 52.63, 47.54, 20, 44.9]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -112,6 +115,9 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder:30b | 1.64466 | 1.64466 | 1.64466 | 1.64466 |
 | frob/sarvam:30b | 1.56733 | 1.56733 | 1.56733 | 1.56733 |
 | phi4:14b | 1.54534 | 1.54534 | 1.54534 | 1.54534 |
+| mimo-v2.6:9b | 1.54502 | 1.54502 | 1.54502 | 1.54502 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 1.4978 | 1.4978 | 1.4978 | 1.4978 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 1.42538 | 1.42538 | 1.42538 | 1.42538 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 1.3886 | 1.3886 | 1.3886 | 1.3886 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1.36756 | 1.36756 | 1.36756 | 1.36756 |
 | ingu627/exaone4.0:32b | 1.30649 | 1.30649 | 1.30649 | 1.30649 |
@@ -150,6 +156,9 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder:30b | 8 | 4 | 4 | 10 | 2 | 0 |
 | frob/sarvam:30b | 6 | 0 | 23 | 3 | 0 | 0 |
 | phi4:14b | 11 | 2 | 0 | 8 | 0 | 7 |
+| mimo-v2.6:9b | 6 | 1 | 18 | 2 | 5 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 7 | 3 | 5 | 12 | 0 | 1 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 8 | 0 | 19 | 0 | 0 | 1 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 15 | 3 | 9 | 0 | 0 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4 | 0 | 18 | 3 | 1 | 0 |
 | ingu627/exaone4.0:32b | 9 | 1 | 1 | 7 | 13 | 0 |
@@ -186,6 +195,9 @@ The best score after this many model requests (fix-ups included).
 - **qwen3-coder:30b**: initial program
 - **frob/sarvam:30b**: initial program
 - **phi4:14b**: initial program
+- **mimo-v2.6:9b**: initial program
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program
 - **ingu627/exaone4.0:32b**: initial program

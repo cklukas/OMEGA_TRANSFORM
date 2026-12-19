@@ -40,7 +40,7 @@ Per example, each run's gain over the starting program is divided by the best me
 | 9 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 2026-04-21 | **65%** | ×3.47 | 1 of 15 | 15 |
 | 10 | gemma4:26b-a4b-it-qat | 15.6 GB | 2026-03-11 | **65%** | ×3.23 | 0 of 15 | 15 |
 | 11 | qwen3-coder-next:latest | 51.7 GB | 2026-01-30 | **62%** | ×3.79 | 0 of 15 | 15 |
-| 12 | inkling-2-mini:26b-a5b | 19.0 GB | 2026-11-17 | **60%** | ×2.31 | 1 of 15 | 15 (2 failed) |
+| 12 | inkling-2-mini:26b-a5b | 19.0 GB | 2026-11-17 | **60%** | ×2.31 | 0 of 15 | 15 (2 failed) |
 | 13 | gpt-oss:20b | 13.8 GB | 2025-08-04 | **59%** | ×3.45 | 0 of 15 | 15 |
 | 14 | gemma4:e4b-it-qat | 6.1 GB | 2026-03-02 | **56%** | ×3.23 | 0 of 15 | 15 |
 | 15 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 2025-07-28 | **53%** | ×3.19 | 0 of 15 | 15 |
@@ -48,24 +48,27 @@ Per example, each run's gain over the starting program is divided by the best me
 | 17 | granite4.2:30b | 17.7 GB | 2026-08-07 | **50%** | ×3.02 | 0 of 15 | 15 |
 | 18 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 2026-02-03 | **49%** | ×2.54 | 0 of 15 | 15 |
 | 19 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 2026-09-17 | **48%** | ×1.81 | 0 of 15 | 15 |
-| 20 | llama4:scout | 67.4 GB | 2025-04-02 | **43%** | ×3.40 | 0 of 15 | 15 |
-| 21 | devstral-small-2:24b | 15.2 GB | 2025-11-28 | **41%** | ×2.48 | 0 of 15 | 15 |
-| 22 | qwen3-coder:30b | 18.6 GB | 2025-07-31 | **40%** | ×1.81 | 0 of 15 | 15 |
-| 23 | phi4:14b | 9.1 GB | 2024-12-11 | **40%** | ×1.80 | 0 of 15 | 15 |
-| 24 | glm-4.7-flash:latest | 19.0 GB | 2026-01-19 | **38%** | ×1.65 | 0 of 15 | 15 |
-| 25 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 2026-09-16 | **31%** | ×1.70 | 0 of 15 | 15 |
-| 26 | gemma4:e2b | 4.6 GB | 2026-03-02 | **31%** | ×1.60 | 0 of 15 | 15 |
-| 27 | frob/sarvam:30b | 19.6 GB | 2026-03-03 | **30%** | ×1.36 | 0 of 15 | 15 (1 failed) |
-| 28 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 2026-10-23 | **28%** | ×2.05 | 0 of 15 | 15 |
-| 29 | qwen2.5-coder:7b | 4.7 GB | 2024-09-17 | **28%** | ×1.98 | 0 of 15 | 15 |
-| 30 | nemotron-3-nano:4b | 2.9 GB | 2026-03-07 | **23%** | ×1.42 | 0 of 15 | 15 |
-| 31 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 2026-03-16 | **11%** | ×1.21 | 0 of 15 | 15 (3 failed) |
-| 32 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 2025-08-13 | **7%** | ×1.22 | 0 of 15 | 15 |
+| 20 | ingu627/exaone4.0:32b | 19.3 GB | 2025-07-11 | **44%** | ×2.10 | 0 of 13 | 13 |
+| 21 | llama4:scout | 67.4 GB | 2025-04-02 | **43%** | ×3.40 | 0 of 15 | 15 |
+| 22 | devstral-small-2:24b | 15.2 GB | 2025-11-28 | **41%** | ×2.48 | 0 of 15 | 15 |
+| 23 | qwen3-coder:30b | 18.6 GB | 2025-07-31 | **40%** | ×1.81 | 0 of 15 | 15 |
+| 24 | phi4:14b | 9.1 GB | 2024-12-11 | **40%** | ×1.80 | 0 of 15 | 15 |
+| 25 | glm-4.7-flash:latest | 19.0 GB | 2026-01-19 | **38%** | ×1.65 | 0 of 15 | 15 |
+| 26 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 2026-09-16 | **31%** | ×1.70 | 0 of 15 | 15 |
+| 27 | gemma4:e2b | 4.6 GB | 2026-03-02 | **31%** | ×1.60 | 0 of 15 | 15 |
+| 28 | frob/sarvam:30b | 19.6 GB | 2026-03-03 | **30%** | ×1.36 | 0 of 15 | 15 (1 failed) |
+| 29 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 2026-10-23 | **28%** | ×2.05 | 0 of 15 | 15 |
+| 30 | qwen2.5-coder:7b | 4.7 GB | 2024-09-17 | **28%** | ×1.98 | 0 of 15 | 15 |
+| 31 | nemotron-3-nano:4b | 2.9 GB | 2026-03-07 | **23%** | ×1.42 | 0 of 15 | 15 |
+| 32 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 2026-03-16 | **11%** | ×1.21 | 0 of 15 | 15 (3 failed) |
+| 33 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 2025-03-28 | **11%** | ×1.21 | 0 of 15 | 15 |
+| 34 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 2026-08-16 | **9%** | ×1.16 | 0 of 15 | 15 |
+| 35 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 2025-08-13 | **7%** | ×1.22 | 0 of 15 | 15 |
 | – | ripple-preview:latest | 38.8 GB | 2026-11-04 | **96%** | ×1.73 | 1 of 4 | 4 |
 | – | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 2026-08-05 | **85%** | ×1.57 | 0 of 5 | 5 |
 | – | underdog-saluki-27b:iq2-mix | 7.9 GB | 2026-10-08 | **84%** | ×1.20 | 0 of 1 | 1 |
-| – | ingu627/exaone4.0:32b | 19.3 GB | 2025-07-11 | **37%** | ×1.84 | 0 of 9 | 9 |
-| – | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 2025-03-28 | **2%** | ×1.02 | 0 of 3 | 3 |
+| – | qwen3.5:27b | 17.5 GB | 2026-02-24 | **83%** | ×1.36 | 1 of 3 | 3 |
+| – | mimo-v2.6:9b | 6.6 GB | 2026-09-21 | **22%** | ×1.09 | 0 of 11 | 11 |
 
 ```mermaid
 ---
@@ -76,12 +79,12 @@ config:
 xychart-beta horizontal
     title "Score of each model (%) ± standard error"
     x-axis ["gemma4:31b", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gpt-oss:120b", "qwen3.5:122b", "gemma4:12b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "qwen3.6:27b-coding-mtp", "gemma4:26b-a4b-it-qat", "qwen3-coder-next", "inkling-2-mini:26b-a5b", "gpt-oss:20b", "gemma4:e4b-it-qat", "qwen3:30b-a3b-instruct-2507"]
-    y-axis "% of the best result" 0 --> 91.16
-    bar [82.87, 81.17, 77.35, 77.24, 74.23, 72, 66.6, 65.68, 65.37, 65.2, 62.4, 60.34, 59.49, 55.71, 52.65]
-    error [, , , , , , , 2.4, , , , , , , ]
+    y-axis "% of the best result" 0 --> 91.12
+    bar [82.83, 81.13, 77.32, 77.21, 74.2, 71.97, 66.57, 65.68, 65.34, 65.16, 62.38, 60.3, 59.46, 55.69, 52.62]
+    error [, , , , , , , 2.397, , , , , , , ]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ### Score against model size
 
@@ -102,9 +105,9 @@ xychart-beta
     title "Score against model size"
     x-axis "model size, GB (log scale), smaller to the left" 0.846 --> 106
     y-axis "score (%), better upwards" 0 --> 110
-    line {step: post, marker: none, color: "#7b6cff"} [(1.1, 28.5), (3.5, 48.3), (6.1, 55.7), (7.2, 72), (20.4, 82.9)]
-    scatter "Pareto front (5)" {color: "#7b6cff", bold: true} [(1.1, 28.5, !"LFM3-1.7B"), (3.5, 48.3, !"frognano-4b-2609"), (6.1, 55.7, !"gemma4:e4b-it-qat"), (7.2, 72, !"gemma4:12b-it-qat"), (20.4, 82.9, !"gemma4:31b")]
-    scatter "other models (27)" {color: "#9aa0b8"} [(37, 81.2, "qwen4:35b-a3b"), (54.2, 77.4, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (17.8, 65.4, "qwen3.6:27b-coding-mtp"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (13.8, 59.5, "gpt-oss:20b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (9.1, 40.2, "phi4:14b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (19.6, 30.3, "sarvam:30b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (5.1, 7.3, "apertus:8b-instruct-2509")]
+    line {step: post, marker: none, color: "#7b6cff"} [(1.1, 28.5), (3.5, 48.2), (6.1, 55.7), (7.2, 72), (20.4, 82.8)]
+    scatter "Pareto front (5)" {color: "#7b6cff", bold: true} [(1.1, 28.5, !"LFM3-1.7B"), (3.5, 48.2, !"frognano-4b-2609"), (6.1, 55.7, !"gemma4:e4b-it-qat"), (7.2, 72, !"gemma4:12b-it-qat"), (20.4, 82.8, !"gemma4:31b")]
+    scatter "other models (30)" {color: "#9aa0b8"} [(37, 81.1, "qwen4:35b-a3b"), (54.2, 77.3, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (17.8, 65.3, "qwen3.6:27b-coding-mtp"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (13.8, 59.5, "gpt-oss:20b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 44.3, "exaone4.0:32b"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (9.1, 40.1, "phi4:14b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (19.6, 30.3, "sarvam:30b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (4.9, 10.8, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9.4, "apertus-v1.5-8b-text"), (5.1, 7.3, "apertus:8b-instruct-2509")]
 ```
 
 ### Score per example
@@ -128,44 +131,47 @@ heatmap-beta
     subtitle "Rows in ranking order, unranked models below the dashed line; the last column is the overall share the ranking uses."
     columns ["bin_packing_1d", "circle_packing_26", "circles_in_circle_21", "feature_engineering", "float_parse_single_thread", "heilbronn_13", "log_compressor", "matmul_f32", "matmul_f32_single_thread", "max_cut", "prefix_sum_histogram_single_thread", "sort_u32_single_thread", "symbolic_regression", "tammes_30", "tsp_heuristic"]
     summary "overall"
-    row "1" "gemma4:31b" [1, 0.9206, 0.8716, 0.6127, 0, 0.9891, 0.95, 0.7512, 0.7694, 1, 0.7143, 0.8517, 1, 0.9999, 1] [0.8287]
-    row "2" "qwen4:35b-a3b" [0.8394, 0.9359, 1, 1, 0.0005, 1, 0.9459, 1, 0.616, 1, 0.4176, 0.4733, 1, 1, 0.9465] [0.8117]
-    row "3" "Qwen4-35B-A3B" [0.8527, 0.9257, 0.9974, 0.9884, 0.0007, 0.9805, 0.9817, 0.1974, 1, 0.9985, 0.3937, 0.3146, 1, 0.9996, 0.9719] [0.7735]
-    row "4" "gpt-oss:120b" [0.8488, 0.8901, 0.947, 0.9682, 0.0054, 0.3989, 0.6181, 0.7692, 0.7213, 0.9991, 0.6915, 0.8845, 0.9985, 0.9993, 0.8464] [0.7724]
-    row "5" "qwen3.5:122b" [0.8987, 0.7892, 0.9208, 0.7399, 0, 0.8805, 0.3318, 0.4977, 0.4462, 0.9779, 0.7136, 1, 1, 0.9843, 0.9537] [0.7423]
-    row "6" "gemma4:12b-it-qat" [0.8652, 0.8438, 0.8626, 0.9393, 0.0001, 0.9058, 0.6857, 0.0467, 0.2955, 0.9991, 1, 0.5896, 0.9999, 0.9995, 0.767] [0.72]
-    row "7=" "flint-1.1:40b-a2b" [0.9369, 0.8076, 0, 0.8844, 1, 0.6979, 0.9743, 0.0076, 0.4467, 0.9991, 0.0473, 0.3277, 1, 0.9576, 0.9028] [0.666]
-    row "7=" "devstral-2:123b" [0.8617, 0.0734, 0.8204, 0.6503, 0, 0.6096, 0.6801, 0.4211, 0.5012, 0.9982, 0.7094, 0.7171, 0.9994, 0.9973, 0.8129] [0.6568]
-    row "9" "qwen3.6:27b-coding-mtp" [0.9034, 0.7896, 0.9995, 0.4277, 0, 0.9137, 0.93, 0.0596, 0.1799, 1, 0.4307, 0.4305, 1, 1, 0.7413] [0.6537]
-    row "10" "gemma4:26b-a4b-it-qat" [0.9729, 0.8871, 0.9292, 0.9075, 0, 0.7599, 0.6587, 0.0271, 0.3255, 0.9991, 0.202, 0.2512, 0.9984, 0.9998, 0.8612] [0.652]
-    row "11" "qwen3-coder-next" [0.8394, 0.5864, 0.7716, 0.9133, 0.0006, 0, 0.613, 0.3582, 0.6079, 0.9168, 0.6939, 0.3737, 0.9672, 0.9936, 0.7246] [0.624]
-    row "12" "inkling-2-mini:26b-a5b" [0.951, 1, 0.9961, 0.9162, failed, 0.8398, failed, 0.0054, 0.0005, 1, 0.0788, 0.3575, 1, 0.9998, 0.9059] [0.6034]
-    row "13" "gpt-oss:20b" [0.8488, 0.6902, 0.8687, 0.8815, 0, 0.3989, 0.6984, 0.2142, 0.2579, 0.9837, 0.0647, 0.2373, 0.9998, 0.9971, 0.7826] [0.5949]
-    row "14" "gemma4:e4b-it-qat" [0.8394, 0.6536, 0.7201, 0.4306, 0.0003, 0.6937, 0.613, 0.0364, 0.2692, 0.9397, 0.863, 0.5446, 0.1032, 0.9533, 0.6968] [0.5571]
-    row "15" "qwen3:30b-a3b-instruct-2507" [0.8394, 0.7355, 0.5979, 0.5809, 0, 0.3989, 0.3318, 0.0324, 0.4722, 0.8723, 0, 0.7492, 0.9988, 0.8467, 0.4409] [0.5265]
-    row "16" "qwen3.5" [0.8394, 0.5017, 0, 0.9017, 0, 0.0369, 0.613, 0.0392, 0.2791, 0.9286, 0.9716, 0.4978, 0.9631, 0.9899, 0] [0.5041]
-    row "17" "granite4.2:30b" [0.8432, 0.5979, 0.8731, 0.7688, 0.0005, 0.3989, 0.613, 0.0458, 0.2411, 0.902, 0.0501, 0.3998, 0.257, 1, 0.4453] [0.4958]
-    row "18" "Qwen3-Swallow-30B-A3B-RL-v0.2" [0.8394, 0.4461, 0.7803, 0.763, 0, 0.3989, 0.613, 0.0293, 0.0001, 0.9695, 0.6823, 0.5005, 0.0975, 0.9867, 0.2505] [0.4905]
-    row "19" "frognano-4b-2609" [0.8394, 0.8925, 0.3852, 0.9017, 0.0004, 0.0416, 0.2499, 0, 0, 0.9902, 0.9931, 0.3889, 0.7783, 0.504, 0.2768] [0.4828]
-    row "20" "llama4:scout" [0.8665, 0, 0.7201, 0.3584, 0, 0.3989, 0.613, 0.5225, 0.4543, 0.9897, 0.0004, 0.35, 0.101, 0.9668, 0.1256] [0.4312]
-    row "21" "devstral-small-2:24b" [0.8394, 0, 0.8149, 0.8324, 0, 0.3989, 0.414, 0.049, 0.2152, 0.9436, 0.0946, 0.0259, 0.098, 0.9762, 0.4737] [0.4117]
-    row "22" "qwen3-coder:30b" [0.9254, 0.0657, 0.7201, 0.6185, 0, 0.1745, 0, 0, 0, 0.4009, 0.4502, 0.7131, 0.9992, 0.9908, 0] [0.4039]
-    row "23" "phi4:14b" [0.8394, 0.7408, 0, 0.6069, 0, 0.217, 0.2499, 0.0008, 0, 0.9913, 0.0243, 0.1381, 0.9828, 0.9438, 0.2883] [0.4016]
-    row "24" "glm-4.7-flash" [0.8394, 0.8232, 0.3852, 0.7081, 0, 0.3989, 0.3298, 0, 0, 0.8499, 0, 0.1181, 0.2689, 0.9533, 0.0018] [0.3784]
-    row "25" "llm-jp-4.1-32b-a3b-thinking" [0.8394, 0, 0, 0.737, 0.0065, 0.3989, 0.3298, 0, 0, 0.9383, 0.0862, 0.1605, 0.097, 0.7868, 0.3262] [0.3138]
-    row "26" "gemma4:e2b" [0.8394, 0, 0, 0.5983, 0, 0.3989, 0.613, 0, 0, 0.8719, 0.0291, 0.1165, 0.1333, 0.9861, 0] [0.3058]
-    row "27" "sarvam:30b" [0.8394, 0.5059, 0.7672, 0.5289, 0, 0.3989, 0, 0, 0, 0.841, 0, 0.0037, failed, 0.659, 0] [0.3029]
-    row "28" "LFM3-1.7B" [0.8394, 0.4491, 0.3852, 0.5636, 0, 0.1279, 0.1877, 0.0071, 0.1659, 0.8408, 0, 0.1482, 0.2679, 0.2922, 0] [0.285]
-    row "29" "qwen2.5-coder:7b" [0.6896, 0.0939, 0, 0.8988, 0, 0.3989, 0, 0.0028, 0.0708, 0.9489, 0.1296, 0.2789, 0.0992, 0.5142, 0.0288] [0.277]
-    row "30" "nemotron-3-nano:4b" [0.8394, 0, 0.5534, 0.3266, 0.0002, 0.3989, 0, 0, 0, 0.7549, 0.1235, 0.1611, 0.1013, 0.2061, 0] [0.231]
-    row "31" "llm-jp-4-8b-omega" [0, 0, 0, 0.396, failed, failed, 0.2499, 0, 0, 0.4453, 0, 0, failed, 0.5798, 0] [0.1114]
-    row "32" "apertus:8b-instruct-2509" [0, 0, 0, 0, 0, 0.3989, 0.4018, 0, 0, 0, 0, 0, 0.0971, 0.1905, 0] [0.0726]
+    row "1" "gemma4:31b" [1, 0.915, 0.8716, 0.6127, 0, 0.9891, 0.95, 0.7512, 0.7694, 1, 0.7143, 0.8517, 1, 0.9999, 1] [0.8283]
+    row "2" "qwen4:35b-a3b" [0.8394, 0.9302, 1, 1, 0.0005, 1, 0.9459, 1, 0.616, 1, 0.4176, 0.4733, 1, 1, 0.9465] [0.8113]
+    row "3" "Qwen4-35B-A3B" [0.8527, 0.9201, 0.9974, 0.9884, 0.0007, 0.9805, 0.9817, 0.1974, 1, 0.9985, 0.3937, 0.3146, 1, 0.9996, 0.9719] [0.7732]
+    row "4" "gpt-oss:120b" [0.8488, 0.8847, 0.947, 0.9682, 0.0054, 0.3989, 0.6181, 0.7692, 0.7213, 0.9991, 0.6915, 0.8845, 0.9985, 0.9993, 0.8464] [0.7721]
+    row "5" "qwen3.5:122b" [0.8987, 0.7844, 0.9208, 0.7399, 0, 0.8805, 0.3318, 0.4977, 0.4462, 0.9779, 0.7136, 1, 1, 0.9843, 0.9537] [0.742]
+    row "6" "gemma4:12b-it-qat" [0.8652, 0.8387, 0.8626, 0.9393, 0.0001, 0.9058, 0.6857, 0.0467, 0.2955, 0.9991, 1, 0.5896, 0.9999, 0.9995, 0.767] [0.7197]
+    row "7=" "flint-1.1:40b-a2b" [0.9369, 0.8027, 0, 0.8844, 1, 0.6979, 0.9743, 0.0076, 0.4467, 0.9991, 0.0473, 0.3277, 1, 0.9576, 0.9028] [0.6657]
+    row "7=" "devstral-2:123b" [0.8617, 0.073, 0.8204, 0.6503, 0, 0.6096, 0.6801, 0.4211, 0.5012, 0.9982, 0.7094, 0.7171, 0.9994, 0.9973, 0.8129] [0.6568]
+    row "9" "qwen3.6:27b-coding-mtp" [0.9034, 0.7848, 0.9995, 0.4277, 0, 0.9137, 0.93, 0.0596, 0.1799, 1, 0.4307, 0.4305, 1, 1, 0.7413] [0.6534]
+    row "10" "gemma4:26b-a4b-it-qat" [0.9729, 0.8817, 0.9292, 0.9075, 0, 0.7599, 0.6587, 0.0271, 0.3255, 0.9991, 0.202, 0.2512, 0.9984, 0.9998, 0.8612] [0.6516]
+    row "11" "qwen3-coder-next" [0.8394, 0.5828, 0.7716, 0.9133, 0.0006, 0, 0.613, 0.3582, 0.6079, 0.9168, 0.6939, 0.3737, 0.9672, 0.9936, 0.7246] [0.6238]
+    row "12" "inkling-2-mini:26b-a5b" [0.951, 0.9939, 0.9961, 0.9162, failed, 0.8398, failed, 0.0054, 0.0005, 1, 0.0788, 0.3575, 1, 0.9998, 0.9059] [0.603]
+    row "13" "gpt-oss:20b" [0.8488, 0.686, 0.8687, 0.8815, 0, 0.3989, 0.6984, 0.2142, 0.2579, 0.9837, 0.0647, 0.2373, 0.9998, 0.9971, 0.7826] [0.5946]
+    row "14" "gemma4:e4b-it-qat" [0.8394, 0.6496, 0.7201, 0.4306, 0.0003, 0.6937, 0.613, 0.0364, 0.2692, 0.9397, 0.863, 0.5446, 0.1032, 0.9533, 0.6968] [0.5569]
+    row "15" "qwen3:30b-a3b-instruct-2507" [0.8394, 0.7311, 0.5979, 0.5809, 0, 0.3989, 0.3318, 0.0324, 0.4722, 0.8723, 0, 0.7492, 0.9988, 0.8467, 0.4409] [0.5262]
+    row "16" "qwen3.5" [0.8394, 0.4986, 0, 0.9017, 0, 0.0369, 0.613, 0.0392, 0.2791, 0.9286, 0.9716, 0.4978, 0.9631, 0.9899, 0] [0.5039]
+    row "17" "granite4.2:30b" [0.8432, 0.5943, 0.8731, 0.7688, 0.0005, 0.3989, 0.613, 0.0458, 0.2411, 0.902, 0.0501, 0.3998, 0.257, 1, 0.4453] [0.4955]
+    row "18" "Qwen3-Swallow-30B-A3B-RL-v0.2" [0.8394, 0.4434, 0.7803, 0.763, 0, 0.3989, 0.613, 0.0293, 0.0001, 0.9695, 0.6823, 0.5005, 0.0975, 0.9867, 0.2505] [0.4903]
+    row "19" "frognano-4b-2609" [0.8394, 0.8871, 0.3852, 0.9017, 0.0004, 0.0416, 0.2499, 0, 0, 0.9902, 0.9931, 0.3889, 0.7783, 0.504, 0.2768] [0.4824]
+    row "20" "exaone4.0:32b" [0.8394, 0.1791, 0.5534, 0.9509, 0, 0.3989, 0.4018, 0.0072, 0, 0.9895, 0.1891, 0.2897, 0.955, , ] [0.4426]
+    row "21" "llama4:scout" [0.8665, 0, 0.7201, 0.3584, 0, 0.3989, 0.613, 0.5225, 0.4543, 0.9897, 0.0004, 0.35, 0.101, 0.9668, 0.1256] [0.4312]
+    row "22" "devstral-small-2:24b" [0.8394, 0, 0.8149, 0.8324, 0, 0.3989, 0.414, 0.049, 0.2152, 0.9436, 0.0946, 0.0259, 0.098, 0.9762, 0.4737] [0.4117]
+    row "23" "qwen3-coder:30b" [0.9254, 0.0653, 0.7201, 0.6185, 0, 0.1745, 0, 0, 0, 0.4009, 0.4502, 0.7131, 0.9992, 0.9908, 0] [0.4039]
+    row "24" "phi4:14b" [0.8394, 0.7363, 0, 0.6069, 0, 0.217, 0.2499, 0.0008, 0, 0.9913, 0.0243, 0.1381, 0.9828, 0.9438, 0.2883] [0.4013]
+    row "25" "glm-4.7-flash" [0.8394, 0.8182, 0.3852, 0.7081, 0, 0.3989, 0.3298, 0, 0, 0.8499, 0, 0.1181, 0.2689, 0.9533, 0.0018] [0.3781]
+    row "26" "llm-jp-4.1-32b-a3b-thinking" [0.8394, 0, 0, 0.737, 0.0065, 0.3989, 0.3298, 0, 0, 0.9383, 0.0862, 0.1605, 0.097, 0.7868, 0.3262] [0.3138]
+    row "27" "gemma4:e2b" [0.8394, 0, 0, 0.5983, 0, 0.3989, 0.613, 0, 0, 0.8719, 0.0291, 0.1165, 0.1333, 0.9861, 0] [0.3058]
+    row "28" "sarvam:30b" [0.8394, 0.5028, 0.7672, 0.5289, 0, 0.3989, 0, 0, 0, 0.841, 0, 0.0037, failed, 0.659, 0] [0.3027]
+    row "29" "LFM3-1.7B" [0.8394, 0.4464, 0.3852, 0.5636, 0, 0.1279, 0.1877, 0.0071, 0.1659, 0.8408, 0, 0.1482, 0.2679, 0.2922, 0] [0.2848]
+    row "30" "qwen2.5-coder:7b" [0.6896, 0.0933, 0, 0.8988, 0, 0.3989, 0, 0.0028, 0.0708, 0.9489, 0.1296, 0.2789, 0.0992, 0.5142, 0.0288] [0.2769]
+    row "31" "nemotron-3-nano:4b" [0.8394, 0, 0.5534, 0.3266, 0.0002, 0.3989, 0, 0, 0, 0.7549, 0.1235, 0.1611, 0.1013, 0.2061, 0] [0.231]
+    row "32" "llm-jp-4-8b-omega" [0, 0, 0, 0.396, failed, failed, 0.2499, 0, 0, 0.4453, 0, 0, failed, 0.5798, 0] [0.1114]
+    row "33" "YandexGPT-5-Lite-8B-instruct" [0, 0.0614, 0, 0.4306, 0, 0.3989, 0.2499, 0, 0, 0.2787, 0, 0, 0.0971, 0.1004, 0] [0.1078]
+    row "34" "apertus-v1.5-8b-text" [0, 0, 0, 0.4942, 0, 0.3989, 0.4005, 0, 0, 0, 0, 0, 0.0954, 0.0181, 0] [0.0938]
+    row "35" "apertus:8b-instruct-2509" [0, 0, 0, 0, 0, 0.3989, 0.4018, 0, 0, 0, 0, 0, 0.0971, 0.1905, 0] [0.0726]
     separator
-    row "" "ripple-preview" [0.9369, 0.9728, 0.9378, , , , 1, , , , , , , , ] [0.9619]
-    row "" "qwen3.8:27b-mtp" [0.9504, 0.8953, 0.9674, 0.7572, , , 0.6882, , , , , , , , ] [0.8517]
+    row "" "ripple-preview" [0.9369, 0.9669, 0.9378, , , , 1, , , , , , , , ] [0.9604]
+    row "" "qwen3.8:27b-mtp" [0.9504, 0.8899, 0.9674, 0.7572, , , 0.6882, , , , , , , , ] [0.8506]
     row "" "underdog-saluki-27b:iq2-mix" [0.8394, , , , , , , , , , , , , , ] [0.8394]
-    row "" "exaone4.0:32b" [0.8394, 0.1802, 0.5534, 0.9509, 0, 0.3989, 0.4018, 0.0072, 0, , , , , , ] [0.3702]
-    row "" "YandexGPT-5-Lite-8B-instruct" [0, 0.0618, 0, , , , , , , , , , , , ] [0.0206]
+    row "" "qwen3.5:27b" [0.8949, 1, 0.5947, , , , , , , , , , , , ] [0.8299]
+    row "" "mimo-v2.6:9b" [0.8394, 0.0993, 0, 0.7428, 0, 0, 0, 0, 0, 0.7619, 0, , , , ] [0.2221]
 ```
 
 ## More pages
@@ -175,18 +181,18 @@ heatmap-beta
 | [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
 | [Models by country](benchmarks/countries.md) | the best model of each country |
 | [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
-| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 37 models in 38 runs: scores, answers and progress |
-| [circle_packing_26](benchmarks/circle_packing_26.md) | 36 models in 37 runs: scores, answers and progress |
-| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 36 models in 37 runs: scores, answers and progress |
-| [feature_engineering](benchmarks/feature_engineering.md) | 34 models in 35 runs: scores, answers and progress |
-| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 33 models: scores, answers and progress |
-| [heilbronn_13](benchmarks/heilbronn_13.md) | 33 models: scores, answers and progress |
-| [log_compressor](benchmarks/log_compressor.md) | 35 models in 36 runs: scores, answers and progress |
-| [matmul_f32](benchmarks/matmul_f32.md) | 33 models: scores, answers and progress |
-| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 33 models: scores, answers and progress |
-| [max_cut](benchmarks/max_cut.md) | 32 models: scores, answers and progress |
-| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 32 models: scores, answers and progress |
-| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 32 models: scores, answers and progress |
-| [symbolic_regression](benchmarks/symbolic_regression.md) | 32 models: scores, answers and progress |
-| [tammes_30](benchmarks/tammes_30.md) | 32 models: scores, answers and progress |
-| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 32 models: scores, answers and progress |
+| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 40 models in 41 runs: scores, answers and progress |
+| [circle_packing_26](benchmarks/circle_packing_26.md) | 39 models in 40 runs: scores, answers and progress |
+| [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 39 models in 40 runs: scores, answers and progress |
+| [feature_engineering](benchmarks/feature_engineering.md) | 37 models in 38 runs: scores, answers and progress |
+| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 36 models: scores, answers and progress |
+| [heilbronn_13](benchmarks/heilbronn_13.md) | 36 models: scores, answers and progress |
+| [log_compressor](benchmarks/log_compressor.md) | 38 models in 39 runs: scores, answers and progress |
+| [matmul_f32](benchmarks/matmul_f32.md) | 36 models: scores, answers and progress |
+| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 36 models: scores, answers and progress |
+| [max_cut](benchmarks/max_cut.md) | 36 models: scores, answers and progress |
+| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 36 models: scores, answers and progress |
+| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 35 models: scores, answers and progress |
+| [symbolic_regression](benchmarks/symbolic_regression.md) | 35 models: scores, answers and progress |
+| [tammes_30](benchmarks/tammes_30.md) | 34 models: scores, answers and progress |
+| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 34 models: scores, answers and progress |

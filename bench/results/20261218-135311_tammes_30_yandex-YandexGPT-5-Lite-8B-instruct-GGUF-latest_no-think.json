@@ -1,0 +1,481 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+ "variant": "no-think",
+ "model_size_gb": 4.9,
+ "model_params": "8.0B",
+ "started": "2026-12-18T13:53:11",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 16.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 6.753838886380801,
+ "improvement": 2.1096800234982327,
+ "llm_calls": 41,
+ "mean_llm_seconds": 22.4,
+ "attempts": 41,
+ "ok": 20,
+ "statuses": {
+  "ok": 20,
+  "invalid": 10,
+  "duplicate": 10,
+  "edit_error": 1
+ },
+ "sweeps": 9,
+ "sweep_variants": 27,
+ "improvements": 4,
+ "minutes_to_best": 3.22,
+ "answers_to_best": 12,
+ "fix_retries": 7,
+ "best_idea": "tuned GOLDEN_RATIO=0.6 on top of: Adjust the golden ratio parameter to potentially improve the uniformity and the minimum angle between points.",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.24,
+   6.614249733119961,
+   1
+  ],
+  [
+   1.64,
+   6.614249733119962,
+   6
+  ],
+  [
+   1.89,
+   6.728886143936433,
+   7
+  ],
+  [
+   3.22,
+   6.753838886380801,
+   12
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.89,
+   "score": 1.3082905776396982,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use a Fibonacci-like spiral to distribute the points more uniformly, followed by an iterative minimization of the repulsion energy to maximize the minimum angle."
+  },
+  {
+   "minutes": 1.89,
+   "score": 6.728886143936433,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned golden_ratio=0.61 on top of: Use a Fibonacci-like spiral to distribute the points more uniformly, followed by an iterative minimization of the repulsion energy to maximize the minimum angle."
+  },
+  {
+   "minutes": 3.22,
+   "score": 6.728886143936433,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Adjust the golden ratio parameter to potentially improve the uniformity and the minimum angle between points."
+  },
+  {
+   "minutes": 3.22,
+   "score": 6.753838886380801,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned GOLDEN_RATIO=0.6 on top of: Adjust the golden ratio parameter to potentially improve the uniformity and the minimum angle between points."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,21 +6,25 @@\n import random\n \n # OMEGA-BLOCK-START\n+GOLDEN_RATIO = 0.6\n+\n def construct(n=30):\n     \"\"\"Return a list of n points (x, y, z) on the unit sphere.\n \n     Vectors need not be normalized (the evaluator normalizes them), but none may be\n     zero. The score is the minimum angle in degrees between any two points. This\n-    start draws uniformly random points with a fixed seed, so some pairs end up\n-    close together.\n+    start draws points using a Fibonacci-like spiral to achieve a more uniform distribution.\n     \"\"\"\n     rng = random.Random(1)\n+    phi = 0.0\n+    increment = 2 * math.pi / (n - 1)\n     points = []\n     for _ in range(n):\n         z = rng.uniform(-1.0, 1.0)\n-        phi = rng.uniform(0.0, 2 * math.pi)\n+        phi_step = phi + _ * increment\n         s = math.sqrt(1.0 - z * z)\n-        points.append((s * math.cos(phi), s * math.sin(phi), z))\n+        points.append((s * math.cos(phi_step), s * math.sin(phi_step), z))\n+        phi += increment * GOLDEN_RATIO\n     return points\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.6820864872331199,
+    0.0,
+    -0.7312715117751976
+   ],
+   [
+    0.6763586483173042,
+    0.24433209489894805,
+    0.6948674738744655
+   ],
+   [
+    0.6533950699600307,
+    0.5429241973672705,
+    0.5275492379532281
+   ],
+   [
+    0.44134125007745323,
+    0.7518332078134928,
+    -0.48986194852115666
+   ],
+   [
+    0.18311545872744134,
+    0.9830490196605691,
+    -0.009129825816118098
+   ],
+   [
+    -0.160954418760105,
+    0.9817785213259124,
+    -0.10101787042252375
+   ],
+   [
+    -0.46449623798725453,
+    0.8320586081400699,
+    0.3031859454455259
+   ],
+   [
+    -0.6164885707164397,
+    0.5352542836935712,
+    0.5774467022710263
+   ],
+   [
+    -0.5441479440569449,
+    0.21000684264523145,
+    -0.8122808264515302
+   ],
+   [
+    -0.3318491789933622,
+    0.007191021401294946,
+    -0.9433050469559874
+   ],
+   [
+    -0.7021893735556989,
+    -0.2365951470849976,
+    0.6715302078397394
+   ],
+   [
+    -0.7756862767469573,
+    -0.6166277089412282,
+    -0.13446586418989329
+   ],
+   [
+    -0.44680570951454923,
+    -0.7247077282109119,
+    0.524560164915884
+   ],
+   [
+    -0.018738788105088323,
+    -0.08975148679506388,
+    -0.9957878932977786
+   ],
+   [
+    0.13952515539177504,
+    -0.9841760496578188,
+    -0.10922561189039715
+   ],
+   [
+    0.4199197566242458,
+    -0.7920526840295501,
+    0.4430800646815652
+   ],
+   [
+    0.6222609649876661,
+    -0.56436828490983,
+    -0.5424755574590947
+   ],
+   [
+    0.4207447746101636,
+    -0.17294468873587215,
+    0.8905413911078446
+   ],
+   [
+    0.5956148309863496,
+    -0.025825534097564707,
+    0.8028549152229673
+   ],
+   [
+    0.3286852740558566,
+    0.10287339065603006,
+    -0.9388200339328929
+   ],
+   [
+    0.25072947831943343,
+    0.19059959419871259,
+    -0.9491082780130784
+   ],
+   [
+    0.5412578042742914,
+    0.8367676007713758,
+    0.08282494558699316
+   ],
+   [
+    0.10783237793332673,
+    0.46579419231349073,
+    0.8782983255570211
+   ],
+   [
+    -0.11547786926748323,
+    0.9644766089110131,
+    -0.23759152462357516
+   ],
+   [
+    -0.3700406282283787,
+    0.7360749463427074,
+    -0.5668012057387732
+   ],
+   [
+    -0.7171338815739888,
+    0.6793052956534152,
+    -0.15576684883456537
+   ],
+   [
+    -0.3077852214291147,
+    0.13437982883389973,
+    -0.9419184248502641
+   ],
+   [
+    -0.8290151538668377,
+    0.05396072804943115,
+    -0.55661666745393
+   ],
+   [
+    -0.9531546783403643,
+    -0.2757976705264403,
+    -0.12422481269885588
+   ],
+   [
+    -0.8089886178938314,
+    -0.5877646355721422,
+    -0.008375517236298702
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.2,
+ "model_gpu_memory_gb": 10.2,
+ "context_length": 32768,
+ "load_seconds": 0.0,
+ "median_call_seconds": 23.2,
+ "p90_call_seconds": 29.5,
+ "prompt_tokens_per_s": 1715.8,
+ "gen_tokens_per_s": 40.7,
+ "mean_prompt_tokens": 3672,
+ "mean_gen_tokens": 727,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 29787,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 9.27,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 11.87,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

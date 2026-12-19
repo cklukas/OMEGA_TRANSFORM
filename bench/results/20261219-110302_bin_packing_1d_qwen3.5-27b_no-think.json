@@ -1,0 +1,1373 @@
+{
+ "schema": 6,
+ "example": "bin_packing_1d",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-19T11:03:02",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 168.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.7942635036246238,
+ "best_score": 0.9616533081879616,
+ "improvement": 1.2107484528742085,
+ "llm_calls": 56,
+ "mean_llm_seconds": 177.0,
+ "attempts": 56,
+ "ok": 30,
+ "statuses": {
+  "edit_error": 9,
+  "ok": 30,
+  "duplicate": 6,
+  "invalid": 11
+ },
+ "sweeps": 11,
+ "sweep_variants": 102,
+ "improvements": 3,
+ "minutes_to_best": 33.84,
+ "answers_to_best": 25,
+ "fix_retries": 7,
+ "best_idea": "Implement a specialized \"Exact Triple Matcher\" phase that identifies and packs triples of remaining items summing exactly to capacity before falling back to greedy packing, directly addressing the \"mo",
+ "progress": [
+  [
+   0.0,
+   0.7942635036246238,
+   0
+  ],
+  [
+   3.07,
+   0.9512800819252432,
+   4
+  ],
+  [
+   22.33,
+   0.953041176828067,
+   19
+  ],
+  [
+   33.84,
+   0.9616533081879616,
+   25
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.7942635036246238,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.07,
+   "score": 0.9512800819252432,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Implement First-Fit Decreasing (FFD) by sorting items by size descending before packing them into the first bin that fits, which is a standard improvement over Next-Fit that significantly reduces the number of bins used for these instances."
+  },
+  {
+   "minutes": 12.95,
+   "score": 0.9512800819252432,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace First-Fit Decreasing with Best-Fit Decreasing (BFD), which places each item into the bin where it leaves the least remaining space, often resulting in fewer bins than FFD for these specific instance distributions."
+  },
+  {
+   "minutes": 22.33,
+   "score": 0.953041176828067,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current Best-Fit Decreasing implementation is $O(N \\cdot B)$ because it scans all bins for every item; switching to First-Fit Decreasing (FFD) reduces this significantly by stopping at the first valid bin, allowing us to allocate the saved time budget to a post-processing local search phase (swapping items between bins to close gaps and potentially merge bins) which is crucial for improving th"
+  },
+  {
+   "minutes": 33.84,
+   "score": 0.9616533081879616,
+   "model": "qwen3.5:27b",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a specialized \"Exact Triple Matcher\" phase that identifies and packs triples of remaining items summing exactly to capacity before falling back to greedy packing, directly addressing the \"mostly three items\" structure of the hard instances which often leaves gaps in standard First-Fit Decreasing."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,10 @@\n import time\n \n # OMEGA-BLOCK-START\n+# Algorithm parameters\n+MAX_TRIPLE_SEARCH_ITERS = 2000\n+TRIPLE_TARGET_RATIO = 1.0 # Target exact match (1.0) or near-match (< 1.0) if needed\n+\n def pack(sizes, capacity):\n     \"\"\"Return a list of bins; each bin is a list of item indices into sizes.\n \n@@ -19,17 +23,275 @@\n     (time.process_time(); more than 1.5 x the limit makes the program invalid).\n     Only the Python standard library may be used.\n \n-    Current method: next fit (open a new bin whenever the next item does not fit).\n+    Current method: \n+    1. Attempt to find exact triples summing to capacity (targeting hard instances).\n+    2. Pack remaining items using First-Fit Decreasing with Best-Fit refinement.\n+    3. Local search to merge bins if time permits.\n     \"\"\"\n-    bins = []\n-    current, load = [], 0\n-    for i, s in enumerate(sizes):\n-        if load + s > capacity:\n-            bins.append(current)\n-            current, load = [], 0\n-        current.append(i)\n-        load += s\n-    if current:\n-        bins.append(current)\n-    return bins\n+    n = len(sizes)\n+    if n == 0:\n+        return []\n+    \n+    # Track packed status and original indices\n+    indexed_sizes = [(s, i) for i, s in enumerate(sizes)]\n+    remaining_indices = list(range(n))\n+    remaining_vals = {i: sizes[i] for i in remaining_indices}\n+    \n+    bins_contents = []\n+    start_time = time.process_time()\n+    \n+    # Phase 1: Exact Triple Matching (Targeting the \"mostly three items\" constraint)\n+    # We look for sets of 3 items that sum exactly to capacity.\n+    # This is O(N^3) worst-case, so we limit iterations and randomize order to avoid worst cases on large N.\n+    \n+    if len(remaining_indices) >= 3:\n+        # Shuffle to break deterministic worst-cases and increase diversity of found triples\n+        random.shuffle(remaining_indices)\n+        \n+        i_ptr = 0\n+        iter_count = 0\n+        \n+        # Use a nested loop structure with early exit on time\n+        while i_ptr < len(remaining_indices) and (time.process_time() - start_time) < 1.2:\n+            s_i = remaining_vals[remaining_indices[i_ptr]]\n+            \n+            # If item is too large to be part of a triple (e.g., > capacity/3), skip or handle later?\n+            # Actually, for exact triples summing to C, if one item is > C/3, the others must be smaller.\n+            # We just try to find matches.\n+            \n+            j_ptr = i_ptr + 1\n+            while j_ptr < len(remaining_indices):\n+                s_j = remaining_vals[remaining_indices[j_ptr]]\n+                \n+                target_k = capacity - (s_i + s_j)\n+                if target_k <= 0: \n+                    # If sum of first two > capacity, no valid k exists (assuming positive sizes)\n+                    # But we sorted nothing here. If s_i + s_j > C, we can't find a positive k.\n+                    # We should break inner loop only if remaining_vals are sorted? No, not sorted.\n+                    # Just continue.\n+                    pass\n+                \n+                # Search for k\n+                found_k = -1\n+                k_ptr = j_ptr + 1\n+                while k_ptr < len(remaining_indices):\n+                    s_k = remaining_vals[remaining_indices[k_ptr]]\n+                    if s_k == target_k:\n+                        found_k = k_ptr\n+                        break\n+                    k_ptr += 1\n+                \n+                if found_k != -1:\n+                    # Found a triple!\n+                    idx_i, idx_j, idx_k = remaining_indices[i_ptr], remaining_indices[found_k], remaining_indices[j_ptr] # Wait, indices logic\n+                    # Correct retrieval:\n+                    u, v, w = remaining_indices[i_ptr], remaining_indices[j_ptr], remaining_indices[found_k]\n+                    \n+                    bins_contents.append([u, v, w])\n+                    \n+                    # Remove these from remaining lists (mark as packed)\n+                    # We remove by swapping to end and popping to keep O(1) average removal\n+                    rem_size = len(remaining_indices)\n+                    \n+                    # Remove index 'w' (last found)\n+                    remaining_indices[found_k] = remaining_indices[rem_size-1]\n+                    remaining_indices.pop()\n+                    del remaining_vals[w]\n+                    \n+                    # Remove index 'v' (second found) - adjust j_ptr if needed? \n+                    # Simpler: rebuild the list for this step? No, too slow.\n+                    # Re-do removal carefully.\n+                    \n+                    # Actually, since we are in a tight loop, let's just use a boolean mask or set for \"packed\"\n+                    # to avoid complex index shuffling in a triple loop.\n+                    break \n+                \n+                j_ptr += 1\n+            \n+            i_ptr += 1\n+            iter_count += 1\n+            if iter_count > MAX_TRIPLE_SEARCH_ITERS:\n+                break\n+        \n+        # The above logic with list modification inside loops is error-prone and slow.\n+        # Let's use a boolean array 'packed' instead.\n+        pass\n+\n+    # RE-IMPLEMENTATION: Simpler Triple Search using boolean mask\n+    packed = [False] * n\n+    bins_contents = []\n+    \n+    # Sort remaining items descending to find large triples first? \n+    # Or random shuffle for diversity? Let's try sorting descending for the triple search.\n+    sorted_indices = sorted(range(n), key=lambda x: sizes[x], reverse=True)\n+    \n+    # Try to find triples summing exactly to capacity\n+    limit_time_triple = 1.3\n+    \n+    if len(sizes) >= 3 and (time.process_time() - start_time) < limit_time_triple:\n+        # We iterate through combinations of 3 from the sorted list\n+        # Optimization: If sizes[i] + sizes[j] + sizes[k] > capacity, skip? \n+        # Since sorted desc, if i, j, k are small indices (large values), sum might be too big.\n+        \n+        # To speed up, we can use a hash map for the 3SUM part.\n+        # For each pair (i, j), check if (capacity - s_i - s_j) exists in the set of available items.\n+        \n+        available = {idx: sizes[idx] for idx in range(n)}\n+        packed_set = set()\n+        \n+        # We need to iterate and match. \n+        # Since N=1000, O(N^2) is 1M ops, which is fine for 0.5s.\n+        \n+        # Strategy: Iterate i from 0..N-3, j from i+1..N-2, check hash for k.\n+        # But we must ensure k > j and not packed.\n+        \n+        # Let's collect all items into a list of (size, idx) and sort?\n+        # Already have sorted_indices.\n+        \n+        # To make 3SUM fast:\n+        # For each i, iterate j, look up target in a dict.\n+        # But we need to ensure indices are distinct and not used.\n+        \n+        # Better approach: \n+        # 1. Create a list of all items (s, idx).\n+        # 2. Sort descending.\n+        # 3. Iterate i from 0..len-3.\n+        #    Iterate j from i+1..len-2.\n+        #      target = capacity - s_i - s_j.\n+        #      If target < sizes[j] (since sorted desc, k must be <= j), stop? No.\n+        #      Check if target exists in remaining items with index > j.\n+        \n+        # To do this efficiently: Use a set of available indices for O(1) lookup, but we need value->index mapping.\n+        # Multiple items can have same size. We need a dict size -> list of indices.\n+        \n+        size_to_indices = {}\n+        for idx in range(n):\n+            s = sizes[idx]\n+            if s not in size_to_indices:\n+                size_to_indices[s] = []\n+            size_to_indices[s].append(idx)\n+            \n+        # We will consume from these lists.\n+        \n+        # Iterate through sorted items to pick the first element of triple\n+        for i_idx in range(n):\n+            idx_i = sorted_indices[i_idx]\n+            s_i = sizes[idx_i]\n+            if idx_i in packed_set: continue\n+            \n+            # Optimization: If s_i * 3 > capacity, it can't be part of an exact triple? \n+            # No, because others can be smaller. But if s_i + min_size*2 > capacity, impossible.\n+            \n+            # Inner loop for second item\n+            for j_idx in range(i_idx + 1, n):\n+                idx_j = sorted_indices[j_idx]\n+                s_j = sizes[idx_j]\n+                if idx_j in packed_set: continue\n+                \n+                target_k = capacity - (s_i + s_j)\n+                if target_k <= 0: continue # Should not happen if positive sizes and valid capacity\n+                \n+                # Look for k in size_to_indices\n+                if target_k in size_to_indices:\n+                    candidates = size_to_indices[target_k]\n+                    found_idx_k = -1\n+                    for c_idx in candidates:\n+                        if c_idx > idx_j and c_idx not in packed_set and c_idx != idx_i and c_idx != idx_j:\n+                            # Found a valid k (ensure distinct indices)\n+                            # Since we iterate sorted_indices, the order of indices doesn't guarantee size order in the dict.\n+                            # Just need distinct and not packed.\n+                            # Also ensure we don't pick the same item twice.\n+                            \n+                            # Check if this candidate is actually available\n+                            if c_idx != idx_i and c_idx != idx_j:\n+                                found_idx_k = c_idx\n+                                break\n+                    \n+                    if found_idx_k != -1:\n+                        # Pack the triple\n+                        bins_contents.append([idx_i, idx_j, found_idx_k])\n+                        packed_set.add(idx_i)\n+                        packed_set.add(idx_j)\n+                        packed_set.add(found_idx_k)\n+                        \n+                        # Remove from size_to_indices to avoid re-scanning? \n+                        # Or just rely on packed_set check.\n+                        # Removing is expensive. Just check packed_set.\n+                        break # Found a triple for idx_j, try next j? Or stop for i?\n+                        # Usually finding one triple allows us to move on. \n+                        # Let's break inner loop to find another triple starting with same i?\n+                        # Or continue to find best match? Any exact match is good.\n+                        # Let's break to save time and try next j?\n+                        # Actually, breaking here might leave idx_i stranded if we don't find k for all j.\n+                        # But we just need ANY triple containing idx_i? \n+                        # Greedy strategy: take the first found triple.\n+                        # So break inner loop and continue outer loop (next i)? \n+                        # No, we just packed idx_i, so we should stop processing idx_i as a starter?\n+                        # Yes, idx_i is now packed.\n+                if idx_i in packed_set: break # If we packed idx_i inside the j-loop (via some logic), stop.\n+            \n+            if idx_i in packed_set: continue\n+\n+    # Phase 2: Pack remaining items with FFD\n+    remaining_items = [(sizes[i], i) for i in range(n) if i not in packed_set]\n+    remaining_items.sort(key=lambda x: x[0], reverse=True)\n+    \n+    bins_load = [sum([sizes[idx] for idx in bin_items]) for bin_items in bins_contents]\n+    \n+    # FFD for remaining\n+    for s, idx in remaining_items:\n+        placed = False\n+        for b_idx, load in enumerate(bins_load):\n+            if load + s <= capacity:\n+                bins_load[b_idx] += s\n+                bins_contents[b_idx].append(idx)\n+                placed = True\n+                break\n+        \n+        if not placed:\n+            bins_load.append(s)\n+            bins_contents.append([idx])\n+            \n+    # Phase 3: Local Search (same as before but optimized for time left)\n+    improved = True\n+    while improved and (time.process_time() - start_time) < 1.85:\n+        improved = False\n+        bin_indices_sorted = sorted(range(len(bins_contents)), key=lambda k: bins_load[k])\n+        \n+        for i in range(len(bin_indices_sorted)):\n+            if time.process_time() - start_time > 1.9: break\n+            \n+            target_bin_idx = bin_indices_sorted[i]\n+            target_items = list(bins_contents[target_bin_idx])\n+            \n+            if not target_items: continue\n+            \n+            moved_any = False\n+            for idx in target_items:\n+                s = sizes[idx]\n+                best_dest = -1\n+                min_slack = capacity + 1\n+                \n+                for dest_idx, load in enumerate(bins_load):\n+                    if dest_idx == target_bin_idx: continue\n+                    if load + s <= capacity:\n+                        slack = capacity - (load + s)\n+                        if slack < min_slack:\n+                            min_slack = slack\n+                            best_dest = dest_idx\n+                \n+                if best_dest != -1:\n+                    bins_contents[target_bin_idx].remove(idx)\n+                    bins_load[target_bin_idx] -= s\n+                    bins_contents[best_dest].append(idx)\n+                    bins_load[best_dest] += s\n+                    moved_any = True\n+            \n+            if moved_any and len(bins_contents[target_bin_idx]) == 0:\n+                del bins_contents[target_bin_idx]\n+                del bins_load[target_bin_idx]\n+                improved = True\n+                break # Restart\n+                \n+    return bins_contents\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    237,
+    682
+   ],
+   [
+    164,
+    361,
+    220
+   ],
+   [
+    607
+   ],
+   [
+    560
+   ],
+   [
+    583
+   ],
+   [
+    488,
+    314,
+    196
+   ],
+   [
+    599,
+    129
+   ],
+   [
+    499
+   ],
+   [
+    543,
+    102
+   ],
+   [
+    556,
+    372
+   ],
+   [
+    334,
+    204,
+    425
+   ],
+   [
+    131,
+    122,
+    126
+   ],
+   [
+    654,
+    109
+   ],
+   [
+    490,
+    321
+   ],
+   [
+    532,
+    129
+   ],
+   [
+    640,
+    327
+   ],
+   [
+    548
+   ],
+   [
+    607
+   ],
+   [
+    666
+   ],
+   [
+    338,
+    453
+   ],
+   [
+    336,
+    324
+   ],
+   [
+    570,
+    396
+   ],
+   [
+    122,
+    526
+   ],
+   [
+    669,
+    202
+   ],
+   [
+    290,
+    403,
+    223
+   ],
+   [
+    440
+   ],
+   [
+    612
+   ],
+   [
+    532
+   ],
+   [
+    619,
+    294
+   ],
+   [
+    410,
+    390
+   ],
+   [
+    611
+   ],
+   [
+    617
+   ],
+   [
+    502,
+    135
+   ],
+   [
+    591,
+    348
+   ],
+   [
+    513
+   ],
+   [
+    524,
+    277
+   ],
+   [
+    475
+   ],
+   [
+    661
+   ],
+   [
+    483,
+    188
+   ],
+   [
+    549
+   ],
+   [
+    620,
+    210
+   ],
+   [
+    267,
+    633
+   ],
+   [
+    502,
+    479
+   ],
+   [
+    601,
+    130
+   ],
+   [
+    580,
+    144
+   ],
+   [
+    415
+   ],
+   [
+    692
+   ],
+   [
+    503,
+    274
+   ],
+   [
+    272,
+    614
+   ],
+   [
+    332,
+    112,
+    304
+   ],
+   [
+    652
+   ],
+   [
+    661,
+    337
+   ],
+   [
+    514
+   ],
+   [
+    626
+   ],
+   [
+    452
+   ],
+   [
+    691
+   ],
+   [
+    461
+   ],
+   [
+    570,
+    375
+   ],
+   [
+    661,
+    105
+   ],
+   [
+    492
+   ],
+   [
+    624,
+    232
+   ],
+   [
+    631
+   ],
+   [
+    674,
+    310
+   ],
+   [
+    536,
+    157
+   ],
+   [
+    592
+   ],
+   [
+    473
+   ],
+   [
+    683
+   ],
+   [
+    667,
+    304
+   ],
+   [
+    616
+   ],
+   [
+    523
+   ],
+   [
+    596
+   ],
+   [
+    465,
+    524
+   ],
+   [
+    454,
+    101
+   ],
+   [
+    651
+   ],
+   [
+    653
+   ],
+   [
+    439
+   ],
+   [
+    569,
+    128
+   ],
+   [
+    335,
+    281
+   ],
+   [
+    663
+   ],
+   [
+    698,
+    285
+   ],
+   [
+    193,
+    664
+   ],
+   [
+    361,
+    133,
+    172,
+    185,
+    117
+   ],
+   [
+    563,
+    114
+   ],
+   [
+    387,
+    355
+   ],
+   [
+    375,
+    212,
+    289
+   ],
+   [
+    452,
+    397
+   ],
+   [
+    171,
+    271,
+    263
+   ],
+   [
+    361
+   ],
+   [
+    640,
+    272
+   ],
+   [
+    379,
+    401
+   ],
+   [
+    565,
+    429
+   ],
+   [
+    608
+   ],
+   [
+    585,
+    216,
+    124
+   ],
+   [
+    419,
+    495
+   ],
+   [
+    451,
+    531
+   ],
+   [
+    292,
+    364,
+    211
+   ],
+   [
+    359,
+    622
+   ],
+   [
+    314,
+    542,
+    121
+   ],
+   [
+    330,
+    118,
+    506
+   ],
+   [
+    249,
+    136,
+    264
+   ],
+   [
+    556
+   ],
+   [
+    618
+   ],
+   [
+    536
+   ],
+   [
+    657,
+    325
+   ],
+   [
+    628
+   ],
+   [
+    561,
+    328
+   ],
+   [
+    636,
+    131
+   ],
+   [
+    504
+   ],
+   [
+    689
+   ],
+   [
+    428,
+    536
+   ],
+   [
+    160,
+    405,
+    228
+   ],
+   [
+    317,
+    148,
+    413
+   ],
+   [
+    172,
+    178,
+    417
+   ],
+   [
+    405,
+    262
+   ],
+   [
+    526
+   ],
+   [
+    678
+   ],
+   [
+    358,
+    233,
+    108
+   ],
+   [
+    674,
+    138
+   ],
+   [
+    322
+   ],
+   [
+    683
+   ],
+   [
+    571,
+    275
+   ],
+   [
+    621,
+    138
+   ],
+   [
+    487,
+    305
+   ],
+   [
+    455,
+    201,
+    310
+   ],
+   [
+    687
+   ],
+   [
+    543,
+    298
+   ],
+   [
+    604,
+    206
+   ],
+   [
+    499,
+    403
+   ],
+   [
+    616
+   ],
+   [
+    611,
+    117
+   ],
+   [
+    433,
+    511
+   ],
+   [
+    388,
+    118,
+    260
+   ],
+   [
+    305,
+    435
+   ],
+   [
+    676,
+    238
+   ],
+   [
+    447,
+    539
+   ],
+   [
+    318,
+    372,
+    198
+   ],
+   [
+    488
+   ],
+   [
+    660
+   ],
+   [
+    452
+   ],
+   [
+    647
+   ],
+   [
+    596
+   ],
+   [
+    645,
+    340
+   ],
+   [
+    166,
+    141,
+    186,
+    236
+   ],
+   [
+    273,
+    270
+   ],
+   [
+    651,
+    318
+   ],
+   [
+    374,
+    440
+   ],
+   [
+    618,
+    361
+   ],
+   [
+    476,
+    446
+   ],
+   [
+    448,
+    216
+   ],
+   [
+    398,
+    340
+   ],
+   [
+    600,
+    238
+   ],
+   [
+    693
+   ],
+   [
+    664,
+    206
+   ],
+   [
+    428,
+    140
+   ],
+   [
+    516,
+    174
+   ],
+   [
+    489,
+    250,
+    228
+   ],
+   [
+    449,
+    217
+   ],
+   [
+    487,
+    178
+   ],
+   [
+    684
+   ],
+   [
+    663,
+    329
+   ],
+   [
+    679,
+    183
+   ],
+   [
+    373,
+    473
+   ],
+   [
+    402
+   ],
+   [
+    677
+   ],
+   [
+    647,
+    217
+   ],
+   [
+    568,
+    383
+   ],
+   [
+    210
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "bins",
+  "instance": "u300",
+  "capacity": 1000,
+  "lower_bound": 123,
+  "bins": [
+   [
+    698,
+    178,
+    124
+   ],
+   [
+    693,
+    220
+   ],
+   [
+    692,
+    216
+   ],
+   [
+    691,
+    216
+   ],
+   [
+    689,
+    228
+   ],
+   [
+    687,
+    270
+   ],
+   [
+    684,
+    267
+   ],
+   [
+    683,
+    140,
+    138
+   ],
+   [
+    683,
+    217
+   ],
+   [
+    682,
+    171,
+    133
+   ],
+   [
+    679,
+    262
+   ],
+   [
+    678,
+    201,
+    118
+   ],
+   [
+    677,
+    275
+   ],
+   [
+    676,
+    217
+   ],
+   [
+    674,
+    228
+   ],
+   [
+    674,
+    264
+   ],
+   [
+    669,
+    186,
+    130
+   ],
+   [
+    667,
+    263
+   ],
+   [
+    666,
+    277
+   ],
+   [
+    664,
+    249
+   ],
+   [
+    663,
+    198,
+    129
+   ],
+   [
+    663,
+    121,
+    117
+   ],
+   [
+    661,
+    212,
+    126
+   ],
+   [
+    660,
+    223,
+    114
+   ],
+   [
+    657,
+    238,
+    105
+   ],
+   [
+    654,
+    157,
+    174
+   ],
+   [
+    647,
+    236,
+    112
+   ],
+   [
+    645,
+    206,
+    136
+   ],
+   [
+    640,
+    237,
+    122
+   ],
+   [
+    633,
+    185,
+    128
+   ],
+   [
+    631,
+    160,
+    183
+   ],
+   [
+    624,
+    117,
+    232
+   ],
+   [
+    622,
+    233,
+    144
+   ],
+   [
+    621,
+    204,
+    164
+   ],
+   [
+    568,
+    373
+   ],
+   [
+    563,
+    433
+   ],
+   [
+    524,
+    449
+   ],
+   [
+    503,
+    488
+   ],
+   [
+    455,
+    454
+   ],
+   [
+    452,
+    271,
+    172
+   ],
+   [
+    429,
+    290,
+    281
+   ],
+   [
+    419,
+    289,
+    292
+   ],
+   [
+    417,
+    285,
+    298
+   ],
+   [
+    402,
+    294,
+    304
+   ],
+   [
+    390,
+    305,
+    305
+   ],
+   [
+    379,
+    304,
+    317
+   ],
+   [
+    372,
+    314,
+    314
+   ],
+   [
+    372,
+    310,
+    318
+   ],
+   [
+    361,
+    321,
+    318
+   ],
+   [
+    361,
+    310,
+    329
+   ],
+   [
+    348,
+    330,
+    322
+   ],
+   [
+    340,
+    336,
+    324
+   ],
+   [
+    340,
+    335,
+    325
+   ],
+   [
+    338,
+    334,
+    328
+   ],
+   [
+    664,
+    211,
+    122
+   ],
+   [
+    661,
+    188,
+    148
+   ],
+   [
+    661,
+    193,
+    131
+   ],
+   [
+    653,
+    210,
+    135
+   ],
+   [
+    652,
+    196,
+    102
+   ],
+   [
+    651,
+    210,
+    129
+   ],
+   [
+    651,
+    250
+   ],
+   [
+    647,
+    166,
+    172
+   ],
+   [
+    640,
+    355
+   ],
+   [
+    636,
+    364
+   ],
+   [
+    628,
+    361
+   ],
+   [
+    626,
+    374
+   ],
+   [
+    620,
+    238,
+    141
+   ],
+   [
+    619,
+    327
+   ],
+   [
+    618,
+    375
+   ],
+   [
+    618,
+    274,
+    101
+   ],
+   [
+    617,
+    383
+   ],
+   [
+    616,
+    361
+   ],
+   [
+    616,
+    202,
+    178
+   ],
+   [
+    614,
+    273,
+    109
+   ],
+   [
+    612,
+    388
+   ],
+   [
+    611,
+    337
+   ],
+   [
+    611,
+    272,
+    108
+   ],
+   [
+    608,
+    332
+   ],
+   [
+    607,
+    206,
+    118
+   ],
+   [
+    607,
+    260,
+    131
+   ],
+   [
+    604,
+    396
+   ],
+   [
+    601,
+    375
+   ],
+   [
+    600,
+    387
+   ],
+   [
+    599,
+    401
+   ],
+   [
+    596,
+    403
+   ],
+   [
+    596
+   ],
+   [
+    592,
+    358
+   ],
+   [
+    591,
+    359
+   ],
+   [
+    585,
+    415
+   ],
+   [
+    583,
+    138,
+    272
+   ],
+   [
+    580,
+    397
+   ],
+   [
+    571,
+    403
+   ],
+   [
+    570,
+    398
+   ],
+   [
+    570,
+    428
+   ],
+   [
+    569,
+    405
+   ],
+   [
+    565,
+    435
+   ],
+   [
+    561,
+    439
+   ],
+   [
+    560,
+    440
+   ],
+   [
+    556,
+    405
+   ],
+   [
+    556,
+    413
+   ],
+   [
+    549,
+    451
+   ],
+   [
+    548,
+    452
+   ],
+   [
+    543,
+    448
+   ],
+   [
+    543,
+    425
+   ],
+   [
+    542,
+    428
+   ],
+   [
+    539,
+    410
+   ],
+   [
+    536,
+    447
+   ],
+   [
+    536,
+    452
+   ],
+   [
+    536,
+    440
+   ],
+   [
+    532,
+    446
+   ],
+   [
+    532,
+    453
+   ],
+   [
+    531,
+    461
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    526,
+    473
+   ],
+   [
+    524,
+    476
+   ],
+   [
+    523,
+    475
+   ],
+   [
+    516,
+    483
+   ],
+   [
+    514,
+    465
+   ],
+   [
+    513,
+    487
+   ],
+   [
+    511,
+    489
+   ],
+   [
+    506,
+    492
+   ],
+   [
+    504,
+    495
+   ],
+   [
+    490,
+    479
+   ],
+   [
+    488,
+    502
+   ],
+   [
+    499,
+    499
+   ],
+   [
+    487,
+    502
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 123.3,
+ "p90_call_seconds": 307.6,
+ "prompt_tokens_per_s": 775.5,
+ "gen_tokens_per_s": 13.5,
+ "mean_prompt_tokens": 5629,
+ "mean_gen_tokens": 2287,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 128065,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 70.83,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 105.62,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 136.77,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-37 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+40 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -21,6 +21,7 @@
 | qwen3-coder:30b | 18.6 GB | 1 | **0.96736** | ×1.22 | 28 | 57% | 1 | 39k | no progress |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **0.96324** | ×1.21 | 63 | 71% | 31 | 205k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **0.96236** | ×1.21 | 101 | 67% | 68 | 250k | no progress |
+| qwen3.5:27b | 17.5 GB | 1 | **0.96165** | ×1.21 | 56 | 54% | 25 | 128k | no progress |
 | llama4:scout | 67.4 GB | 1 | **0.95635** | ×1.20 | 48 | 33% | 46 | 35k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | 1 | **0.95611** | ×1.20 | 90 | 77% | 56 | 565k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **0.95545** ± 0.0059 | ×1.20 ± 0.01 | 44 | 59% | 21 | 30k | no progress 2 |
@@ -45,10 +46,12 @@
 | underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | **0.95128** | ×1.20 | 24 | 42% | 1 | 189k | time cap (not comparable) |
 | nemotron-3-nano:4b | 2.9 GB | 1 | **0.95128** | ×1.20 | 52 | 15% | 17 | 57k | no progress |
 | phi4:14b | 9.1 GB | 1 | **0.95128** | ×1.20 | 29 | 52% | 1 | 17k | no progress |
+| mimo-v2.6:9b | 6.6 GB | 1 | **0.95128** | ×1.20 | 38 | 24% | 5 | 314k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **0.92325** | ×1.16 | 50 | 8% | 22 | 30k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.79426** | ×1.00 | 28 | 0% | - | 42k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **0.79426** | ×1.00 | 28 | 11% | - | 18k | no progress |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **0.79426** | ×1.00 | 28 | 0% | - | 13k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | **0.79426** | ×1.00 | 27 | 0% | - | 10k | no progress |
 
 ```mermaid
 ---
@@ -58,13 +61,13 @@ config:
 ---
 xychart-beta horizontal
     title "bin_packing_1d: best score (mean ± sd)"
-    x-axis ["gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "ripple-preview", "qwen3-coder:30b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "llama4:scout", "gemma4:12b-it-qat", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b", "gpt-oss:120b"]
+    x-axis ["gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "ripple-preview", "qwen3-coder:30b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "qwen3.5:27b", "llama4:scout", "gemma4:12b-it-qat", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b"]
     y-axis "score" 0 --> 1.079
-    bar [0.9813, 0.9762, 0.9722, 0.972, 0.9695, 0.9695, 0.9674, 0.9632, 0.9624, 0.9564, 0.9561, 0.9555, 0.9538, 0.953, 0.953]
-    error [, , , , , , , , , , , 0.005901, , , ]
+    bar [0.9813, 0.9762, 0.9722, 0.972, 0.9695, 0.9695, 0.9674, 0.9632, 0.9624, 0.9617, 0.9564, 0.9561, 0.9555, 0.9538, 0.953]
+    error [, , , , , , , , , , , , 0.005901, , ]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 40 models; all are in the table above.
 
 ```mermaid
 ---
@@ -74,13 +77,13 @@ config:
 ---
 xychart-beta horizontal
     title "bin_packing_1d: valid answers (%)"
-    x-axis ["gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "ripple-preview", "qwen3-coder:30b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "llama4:scout", "gemma4:12b-it-qat", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b", "gpt-oss:120b"]
-    y-axis "% of answers" 0 --> 98.54
-    bar [85.37, 68.06, 65, 70.75, 61.82, 66.67, 57.14, 71.43, 67.33, 33.33, 76.67, 59.09, 35.9, 61.82, 89.58]
-    error [, , , , , , , , , , , 8.128, , , ]
+    x-axis ["gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "ripple-preview", "qwen3-coder:30b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "qwen3.5:27b", "llama4:scout", "gemma4:12b-it-qat", "devstral-2:123b", "Qwen4-35B-A3B", "gpt-oss:20b"]
+    y-axis "% of answers" 0 --> 93.9
+    bar [85.37, 68.06, 65, 70.75, 61.82, 66.67, 57.14, 71.43, 67.33, 53.57, 33.33, 76.67, 59.09, 35.9, 61.82]
+    error [, , , , , , , , , , , , 8.128, , ]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 40 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -97,6 +100,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder:30b | 0.96736 | 0.96736 | 0.96736 | 0.96736 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 0.96218 | 0.96324 | 0.96324 | 0.96324 |
 | qwen3.5:122b | 0.95128 | 0.96113 | 0.96236 | 0.96236 |
+| qwen3.5:27b | 0.96165 | 0.96165 | 0.96165 | 0.96165 |
 | llama4:scout | 0.95562 | 0.95635 | 0.95635 | 0.95635 |
 | gemma4:12b-it-qat | 0.95128 | 0.95304 | 0.95611 | 0.95611 |
 | devstral-2:123b | 0.95397 | 0.95545 | 0.95545 | 0.95545 |
@@ -121,10 +125,12 @@ The best score after this many model requests (fix-ups included).
 | underdog-saluki-27b:iq2-mix | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | nemotron-3-nano:4b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | phi4:14b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| mimo-v2.6:9b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | qwen2.5-coder:7b | 0.92325 | 0.92325 | 0.92325 | 0.92325 |
 | llm-jp-4-8b-omega:q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 
 ## What the answers did
 
@@ -141,6 +147,7 @@ Mean per completed run.
 | qwen3-coder:30b | 6 | 0 | 4 | 2 | 16 | 0 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 1 | 2 | 13 | 1 | 45 | 0 | 1 |
 | qwen3.5:122b | 4 | 5 | 22 | 2 | 68 | 0 | 0 |
+| qwen3.5:27b | 6 | 9 | 11 | 0 | 30 | 0 | 0 |
 | llama4:scout | 1 | 15 | 15 | 1 | 16 | 0 | 0 |
 | gemma4:12b-it-qat | 2 | 8 | 8 | 1 | 69 | 0 | 2 |
 | devstral-2:123b | 3 | 0.5 | 10 | 4.5 | 26 | 0 | 0 |
@@ -165,10 +172,12 @@ Mean per completed run.
 | underdog-saluki-27b:iq2-mix | 0 | 9 | 1 | 4 | 10 | 0 | 0 |
 | nemotron-3-nano:4b | 5 | 24 | 13 | 2 | 8 | 0 | 0 |
 | phi4:14b | 0 | 1 | 10 | 1 | 15 | 1 | 1 |
+| mimo-v2.6:9b | 1 | 16 | 7 | 5 | 9 | 0 | 0 |
 | qwen2.5-coder:7b | 8 | 2 | 36 | 0 | 4 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 9 | 16 | 3 | 0 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 3 | 8 | 10 | 4 | 3 | 0 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 6 | 1 | 21 | 0 | 0 | 0 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0 | 17 | 10 | 0 | 0 | 0 | 0 |
 
 ## Best idea per model
 
@@ -181,6 +190,7 @@ Mean per completed run.
 - **qwen3-coder:30b**: Replace the simple next-fit heuristic with a first-fit decreasing (FFD) approach combined with local search optimization to improve bin utilization and reduce the total number of …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned CONSTRUCTION_TIME_FRACTION=0.2, SEARCH_TIME_FRACTION=0.8, SWAP_ITEM_LIMIT=2, RESTART_ON_SWAP=False on top of: Replace the complex and bug-prone local search with a robust …
 - **qwen3.5:122b**: Add a validation step after each local search operation to ensure all items are still present in the solution; if items are missing, revert to the best known valid state before …
+- **qwen3.5:27b**: Implement a specialized "Exact Triple Matcher" phase that identifies and packs triples of remaining items summing exactly to capacity before falling back to greedy packing …
 - **llama4:scout**: tuned MIN_BIN_SLACK=0.01, MAX_LOCAL_SEARCH_ITERATIONS=2000 on top of: edit: MIN_BIN_SLACK = 0.1 # threshold for considering a bin "full" / Current method: best-fit decreasing with …
 - **gemma4:12b-it-qat**: Implement a Bin Completion-style heuristic that uses Best Fit for initial placement but, when an item cannot fit, constructs a new bin by finding the best remaining pair or single …
 - **devstral-2:123b**: tuned TIER_THRESHOLD_LARGE=550, TIER_THRESHOLD_MEDIUM=350 on top of: Implement a tiered BFD approach where items are split into large, medium, and small tiers, packed separately …
@@ -205,7 +215,9 @@ Mean per completed run.
 - **underdog-saluki-27b:iq2-mix**: Build a strong initial packing with First-Fit-Decreasing, then aggressively improve it with randomized 1-1 and 1-2 swap local search that accepts moves reducing bin count or …
 - **nemotron-3-nano:4b**: Implement best-fit decreasing to place larger items in bins with the most space, reducing bin count and improving the ratio.
 - **phi4:14b**: Implement a First Fit Decreasing (FFD) algorithm by sorting the items in decreasing order and using a first-fit strategy to place them in bins, which should reduce the number of …
+- **mimo-v2.6:9b**: replace next-fit with first-fit decreasing (sort decreasing, place each item into the first bin that still fits), which already scores ~0.95 and costs little extra, and add a …
 - **qwen2.5-coder:7b**: Implement a hybrid approach that combines First-Fit Decreasing (FFD) with a local search heuristic to improve the packing. This should help in reducing the number of bins used by …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program

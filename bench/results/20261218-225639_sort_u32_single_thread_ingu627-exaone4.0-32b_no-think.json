@@ -1,0 +1,236 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "ingu627/exaone4.0:32b",
+ "variant": "no-think",
+ "model_size_gb": 19.3,
+ "model_params": "32.0B",
+ "started": "2026-12-18T22:56:39",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 16.25597297445361,
+ "best_score": 159.5021328034456,
+ "improvement": 9.811909324289875,
+ "llm_calls": 89,
+ "mean_llm_seconds": 235.9,
+ "attempts": 89,
+ "ok": 35,
+ "statuses": {
+  "invalid": 12,
+  "compile_error": 21,
+  "edit_error": 11,
+  "ok": 35,
+  "llm_error": 3,
+  "duplicate": 7
+ },
+ "sweeps": 14,
+ "sweep_variants": 94,
+ "improvements": 10,
+ "minutes_to_best": 192.73,
+ "answers_to_best": 68,
+ "fix_retries": 19,
+ "best_idea": "Optimize the NEON counting pass by processing 32 elements per iteration (256-bit registers) and using wider registers for faster histogramming to reduce loop iterations and improve throughput.",
+ "progress": [
+  [
+   0.0,
+   16.25597297445361,
+   0
+  ],
+  [
+   27.15,
+   74.65461442940546,
+   13
+  ],
+  [
+   28.75,
+   85.07663980711737,
+   14
+  ],
+  [
+   51.79,
+   85.49799069339961,
+   23
+  ],
+  [
+   82.02,
+   86.08492377678554,
+   36
+  ],
+  [
+   91.34,
+   152.77609194378743,
+   40
+  ],
+  [
+   100.58,
+   153.99845808040268,
+   44
+  ],
+  [
+   107.32,
+   154.1203717590358,
+   47
+  ],
+  [
+   140.66,
+   154.61850839087924,
+   56
+  ],
+  [
+   157.8,
+   157.2793228815438,
+   62
+  ],
+  [
+   192.73,
+   159.5021328034456,
+   68
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 16.25597297445361,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 28.75,
+   "score": 85.07663980711737,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the merge sort with an optimized LSD radix sort using NEON for faster histogramming and data shuffling, which should significantly improve performance on large arrays."
+  },
+  {
+   "minutes": 51.79,
+   "score": 85.49799069339961,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "best/diff/bold",
+   "status": "ok",
+   "idea": "Optimize the radix sort by using NEON intrinsics for the counting pass and reducing the number of passes, while maintaining correctness and improving performance on all distributions."
+  },
+  {
+   "minutes": 102.43,
+   "score": 85.6041455957017,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Optimize the NEON counting pass by using wider 128-bit registers and parallel processing to reduce the number of iterations and improve throughput, while maintaining correctness for all input distributions."
+  },
+  {
+   "minutes": 157.8,
+   "score": 157.2793228815438,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Implement a hybrid LSD/MSD radix sort with NEON-optimized counting and early termination for sorted/reverse-sorted inputs to reduce passes and improve throughput."
+  },
+  {
+   "minutes": 171.09,
+   "score": 151.666439717291,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Optimize the NEON counting pass by using wider 128-bit registers and parallel processing to reduce loop iterations and improve throughput, while maintaining correctness for all input distributions."
+  },
+  {
+   "minutes": 192.73,
+   "score": 159.5021328034456,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Optimize the NEON counting pass by processing 32 elements per iteration (256-bit registers) and using wider registers for faster histogramming to reduce loop iterations and improve throughput."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,258 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+static constexpr int LSD_PASSES = 4;\n+static constexpr int BITS_PER_PASS = 8;\n+static constexpr int BUCKET_COUNT = 1 << BITS_PER_PASS;\n+static constexpr int MIN_PASS_FOR_CHECK = 1;\n+\n+static bool is_sorted_or_reverse_sorted(uint32_t* a, size_t n) {\n+    if (n <= 1) return true;\n+    bool ascending = true;\n+    bool descending = true;\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i-1] > a[i]) ascending = false;\n+        if (a[i-1] < a[i]) descending = false;\n+        if (!ascending && !descending) return false;\n+    }\n+    return true;\n }\n \n+static void radix_sort_pass(uint32_t* a, uint32_t* tmp, size_t n, int shift, int mask) {\n+    uint32_t* counts = new uint32_t[BUCKET_COUNT]();\n+    uint32_t* pos = new uint32_t[BUCKET_COUNT];\n+    #if defined(__ARM_NEON)\n+    for (size_t i = 0; i < n; i += 32) {\n+        uint32x8_t v0 = vld1q_u32(a + i);\n+        uint32x8_t v1 = vld1q_u32(a + i + 8);\n+        uint32x8_t v2 = vld1q_u32(a + i + 16);\n+        uint32x8_t v3 = vld1q_u32(a + i + 24);\n+        uint32x8_t v4 = vld1q_u32(a + i + 32);\n+        uint32x8_t v5 = vld1q_u32(a + i + 40);\n+        uint32x8_t v6 = vld1q_u32(a + i + 48);\n+        uint32x8_t v7 = vld1q_u32(a + i + 56);\n+        uint32x8_t v8 = vld1q_u32(a + i + 64);\n+        uint32x8_t v9 = vld1q_u32(a + i + 72);\n+        uint32x8_t v10 = vld1q_u32(a + i + 80);\n+        uint32x8_t v11 = vld1q_u32(a + i + 88);\n+        uint32x8_t v12 = vld1q_u32(a + i + 96);\n+        uint32x8_t v13 = vld1q_u32(a + i + 104);\n+        uint32x8_t v14 = vld1q_u32(a + i + 112);\n+        uint32x8_t v15 = vld1q_u32(a + i + 120);\n+        uint32x8_t v16 = vld1q_u32(a + i + 128);\n+        uint32x8_t v17 = vld1q_u32(a + i + 136);\n+        uint32x8_t v18 = vld1q_u32(a + i + 144);\n+        uint32x8_t v19 = vld1q_u32(a + i + 152);\n+        uint32x8_t v20 = vld1q_u32(a + i + 160);\n+        uint32x8_t v21 = vld1q_u32(a + i + 168);\n+        uint32x8_t v22 = vld1q_u32(a + i + 176);\n+        uint32x8_t v23 = vld1q_u32(a + i + 184);\n+        uint32x8_t v24 = vld1q_u32(a + i + 192);\n+        uint32x8_t v25 = vld1q_u32(a + i + 200);\n+        uint32x8_t v26 = vld1q_u32(a + i + 208);\n+        uint32x8_t v27 = vld1q_u32(a + i + 216);\n+        uint32x8_t v28 = vld1q_u32(a + i + 224);\n+        uint32x8_t v29 = vld1q_u32(a + i + 232);\n+        uint32x8_t v30 = vld1q_u32(a + i + 240);\n+        uint32x8_t v31 = vld1q_u32(a + i + 248);\n+        uint32x8_t vkey0 = vshrq_n_u32(v0, shift);\n+        uint32x8_t vkey1 = vshrq_n_u32(v1, shift);\n+        uint32x8_t vkey2 = vshrq_n_u32(v2, shift);\n+        uint32x8_t vkey3 = vshrq_n_u32(v3, shift);\n+        uint32x8_t vkey4 = vshrq_n_u32(v4, shift);\n+        uint32x8_t vkey5 = vshrq_n_u32(v5, shift);\n+        uint32x8_t vkey6 = vshrq_n_u32(v6, shift);\n+        uint32x8_t vkey7 = vshrq_n_u32(v7, shift);\n+        uint32x8_t vkey8 = vshrq_n_u32(v8, shift);\n+        uint32x8_t vkey9 = vshrq_n_u32(v9, shift);\n+        uint32x8_t vkey10 = vshrq_n_u32(v10, shift);\n+        uint32x8_t vkey11 = vshrq_n_u32(v11, shift);\n+        uint32x8_t vkey12 = vshrq_n_u32(v12, shift);\n+        uint32x8_t vkey13 = vshrq_n_u32(v13, shift);\n+        uint32x8_t vkey14 = vshrq_n_u32(v14, shift);\n+        uint32x8_t vkey15 = vshrq_n_u32(v15, shift);\n+        uint32x8_t vkey16 = vshrq_n_u32(v16, shift);\n+        uint32x8_t vkey17 = vshrq_n_u32(v17, shift);\n+        uint32x8_t vkey18 = vshrq_n_u32(v18, shift);\n+        uint32x8_t vkey19 = vshrq_n_u32(v19, shift);\n+        uint32x8_t vkey20 = vshrq_n_u32(v20, shift);\n+        uint32x8_t vkey21 = vshrq_n_u32(v21, shift);\n+        uint32x8_t vkey22 = vshrq_n_u32(v22, shift);\n+        uint32x8_t vkey23 = vshrq_n_u32(v23, shift);\n+        uint32x8_t vkey24 = vshrq_n_u32(v24, shift);\n+        uint32x8_t vkey25 = vshrq_n_u32(v25, shift);\n+        uint32x8_t vkey26 = vshrq_n_u32(v26, shift);\n+        uint32x8_t vkey27 = vshrq_n_u32(v27, shift);\n+        uint32x8_t vkey28 = vshrq_n_u32(v28, shift);\n+        uint32x8_t vkey29 = vshrq_n_u32(v29, shift);\n+        uint32x8_t vkey30 = vshrq_n_u32(v30, shift);\n+        uint32x8_t vkey31 = vshrq_n_u32(v31, shift);\n+        vkey0 = vandq_u32(vkey0, vdupq_n_u32(mask));\n+        vkey1 = vandq_u32(vkey1, vdupq_n_u32(mask));\n+        vkey2 = vandq_u32(vkey2, vdupq_n_u32(mask));\n+        vkey3 = vandq_u32(vkey3, vdupq_n_u32(mask));\n+        vkey4 = vandq_u32(vkey4, vdupq_n_u32(mask));\n+        vkey5 = vandq_u32(vkey5, vdupq_n_u32(mask));\n+        vkey6 = vandq_u32(vkey6, vdupq_n_u32(mask));\n+        vkey7 = vandq_u32(vkey7, vdupq_n_u32(mask));\n+        vkey8 = vandq_u32(vkey8, vdupq_n_u32(mask));\n+        vkey9 = vandq_u32(vkey9, vdupq_n_u32(mask));\n+        vkey10 = vandq_u32(vkey10, vdupq_n_u32(mask));\n+        vkey11 = vandq_u32(vkey11, vdupq_n_u32(mask));\n+        vkey12 = vandq_u32(vkey12, vdupq_n_u32(mask));\n+        vkey13 = vandq_u32(vkey13, vdupq_n_u32(mask));\n+        vkey14 = vandq_u32(vkey14, vdupq_n_u32(mask));\n+        vkey15 = vandq_u32(vkey15, vdupq_n_u32(mask));\n+        vkey16 = vandq_u32(vkey16, vdupq_n_u32(mask));\n+        vkey17 = vandq_u32(vkey17, vdupq_n_u32(mask));\n+        vkey18 = vandq_u32(vkey18, vdupq_n_u32(mask));\n+        vkey19 = vandq_u32(vkey19, vdupq_n_u32(mask));\n+        vkey20 = vandq_u32(vkey20, vdupq_n_u32(mask));\n+        vkey21 = vandq_u32(vkey21, vdupq_n_u32(mask));\n+        vkey22 = vandq_u32(vkey22, vdupq_n_u32(mask));\n+        vkey23 = vandq_u32(vkey23, vdupq_n_u32(mask));\n+        vkey24 = vandq_u32(vkey24, vdupq_n_u32(mask));\n+        vkey25 = vandq_u32(vkey25, vdupq_n_u32(mask));\n+        vkey26 = vandq_u32(vkey26, vdupq_n_u32(mask));\n+        vkey27 = vandq_u32(vkey27, vdupq_n_u32(mask));\n+        vkey28 = vandq_u32(vkey28, vdupq_n_u32(mask));\n+        vkey29 = vandq_u32(vkey29, vdupq_n_u32(mask));\n+        vkey30 = vandq_u32(vkey30, vdupq_n_u32(mask));\n+        vkey31 = vandq_u32(vkey31, vdupq_n_u32(mask));\n+        uint32x8_t vcount0 = vcltq_u32(vkey0, vdupq_n_u32(0));\n+        uint32x8_t vcount1 = vcltq_u32(vkey1, vdupq_n_u32(0));\n+        uint32x8_t vcount2 = vcltq_u32(vkey2, vdupq_n_u32(0));\n+        uint32x8_t vcount3 = vcltq_u32(vkey3, vdupq_n_u32(0));\n+        uint32x8_t vcount4 = vcltq_u32(vkey4, vdupq_n_u32(0));\n+        uint32x8_t vcount5 = vcltq_u32(vkey5, vdupq_n_u32(0));\n+        uint32x8_t vcount6 = vcltq_u32(vkey6, vdupq_n_u32(0));\n+        uint32x8_t vcount7 = vcltq_u32(vkey7, vdupq_n_u32(0));\n+        uint32x8_t vcount8 = vcltq_u32(vkey8, vdupq_n_u32(0));\n+        uint32x8_t vcount9 = vcltq_u32(vkey9, vdupq_n_u32(0));\n+        uint32x8_t vcount10 = vcltq_u32(vkey10, vdupq_n_u32(0));\n+        uint32x8_t vcount11 = vcltq_u32(vkey11, vdupq_n_u32(0));\n+        uint32x8_t vcount12 = vcltq_u32(vkey12, vdupq_n_u32(0));\n+        uint32x8_t vcount13 = vcltq_u32(vkey13, vdupq_n_u32(0));\n+        uint32x8_t vcount14 = vcltq_u32(vkey14, vdupq_n_u32(0));\n+        uint32x8_t vcount15 = vcltq_u32(vkey15, vdupq_n_u32(0));\n+        uint32x8_t vcount16 = vcltq_u32(vkey16, vdupq_n_u32(0));\n+        uint32x8_t vcount17 = vcltq_u32(vkey17, vdupq_n_u32(0));\n+        uint32x8_t vcount18 = vcltq_u32(vkey18, vdupq_n_u32(0));\n+        uint32x8_t vcount19 = vcltq_u32(vkey19, vdupq_n_u32(0));\n+        uint32x8_t vcount20 = vcltq_u32(vkey20, vdupq_n_u32(0));\n+        uint32x8_t vcount21 = vcltq_u32(vkey21, vdupq_n_u32(0));\n+        uint32x8_t vcount22 = vcltq_u32(vkey22, vdupq_n_u32(0));\n+        uint32x8_t vcount23 = vcltq_u32(vkey23, vdupq_n_u32(0));\n+        uint32x8_t vcount24 = vcltq_u32(vkey24, vdupq_n_u32(0));\n+        uint32x8_t vcount25 = vcltq_u32(vkey25, vdupq_n_u32(0));\n+        uint32x8_t vcount26 = vcltq_u32(vkey26, vdupq_n_u32(0));\n+        uint32x8_t vcount27 = vcltq_u32(vkey27, vdupq_n_u32(0));\n+        uint32x8_t vcount28 = vcltq_u32(vkey28, vdupq_n_u32(0));\n+        uint32x8_t vcount29 = vcltq_u32(vkey29, vdupq_n_u32(0));\n+        uint32x8_t vcount30 = vcltq_u32(vkey30, vdupq_n_u32(0));\n+        uint32x8_t vcount31 = vcltq_u32(vkey31, vdupq_n_u32(0));\n+        vcount0 = vpaddq_u32(vcount0, vcount1);\n+        vcount2 = vpaddq_u32(vcount2, vcount3);\n+        vcount4 = vpaddq_u32(vcount4, vcount5);\n+        vcount6 = vpaddq_u32(vcount6, vcount7);\n+        vcount8 = vpaddq_u32(vcount8, vcount9);\n+        vcount10 = vpaddq_u32(vcount10, vcount11);\n+        vcount12 = vpaddq_u32(vcount12, vcount13);\n+        vcount14 = vpaddq_u32(vcount14, vcount15);\n+        vcount16 = vpaddq_u32(vcount16, vcount17);\n+        vcount18 = vpaddq_u32(vcount18, vcount19);\n+        vcount20 = vpaddq_u32(vcount20, vcount21);\n+        vcount22 = vpaddq_u32(vcount22, vcount23);\n+        vcount24 = vpaddq_u32(vcount24, vcount25);\n+        vcount26 = vpaddq_u32(vcount26, vcount27);\n+        vcount28 = vpaddq_u32(vcount28, vcount29);\n+        vcount30 = vpaddq_u32(vcount30, vcount31);\n+        vcount0 = vpaddq_u32(vcount0, vcount2);\n+        vcount4 = vpaddq_u32(vcount4, vcount6);\n+        vcount8 = vpaddq_u32(vcount8, vcount10);\n+        vcount12 = vpaddq_u32(vcount12, vcount14);\n+        vcount16 = vpaddq_u32(vcount16, vcount18);\n+        vcount20 = vpaddq_u32(vcount20, vcount22);\n+        vcount24 = vpaddq_u32(vcount24, vcount26);\n+        vcount28 = vpaddq_u32(vcount28, vcount30);\n+        vcount0 = vpaddq_u32(vcount0, vcount4);\n+        vcount8 = vpaddq_u32(vcount8, vcount12);\n+        vcount16 = vpaddq_u32(vcount16, vcount20);\n+        vcount24 = vpaddq_u32(vcount24, vcount28);\n+        vcount0 = vpaddq_u32(vcount0, vcount8);\n+        vcount16 = vpaddq_u32(vcount16, vcount24);\n+        vcount0 = vpaddq_u32(vcount0, vcount16);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey0) & mask), vcount0);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey1) & mask), vcount1);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey2) & mask), vcount2);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey3) & mask), vcount3);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey4) & mask), vcount4);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey5) & mask), vcount5);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey6) & mask), vcount6);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey7) & mask), vcount7);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey8) & mask), vcount8);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey9) & mask), vcount9);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey10) & mask), vcount10);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey11) & mask), vcount11);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey12) & mask), vcount12);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey13) & mask), vcount13);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey14) & mask), vcount14);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey15) & mask), vcount15);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey16) & mask), vcount16);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey17) & mask), vcount17);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey18) & mask), vcount18);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey19) & mask), vcount19);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey20) & mask), vcount20);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey21) & mask), vcount21);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey22) & mask), vcount22);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey23) & mask), vcount23);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey24) & mask), vcount24);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey25) & mask), vcount25);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey26) & mask), vcount26);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey27) & mask), vcount27);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey28) & mask), vcount28);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey29) & mask), vcount29);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey30) & mask), vcount30);\n+        vst1q_u32(counts + (vgetq_laneu32(vkey31) & mask), vcount31);\n+    #else\n+    for (size_t i = 0; i < n; ++i) {\n+        uint32_t key = (a[i] >> shift) & mask;\n+        counts[key]++;\n+    }\n+    #endif\n+    size_t sum = 0;\n+    for (int i = 0; i < BUCKET_COUNT; ++i) {\n+        size_t t = counts[i];\n+        pos[i] = sum;\n+        sum += t;\n+    }\n+    for (size_t i = 0; i < n; ++i) {\n+        uint32_t key = (a[i] >> shift) & mask;\n+        tmp[pos[key]++] = a[i];\n+    }\n+    std::memcpy(a, tmp, n * sizeof(uint32_t));\n+    delete[] counts;\n+    delete[] pos;\n+}\n+\n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    if (n == 0) return;\n+    if (is_sorted_or_reverse_sorted(a, n)) {\n+        if (n <= 1) return;\n+        bool ascending = a[0] <= a[1];\n+        if (!ascending) {\n+            for (size_t i = 0; i < n/2; ++i) {\n+                std::swap(a[i], a[n-1-i]);\n+            }\n+        }\n+        return;\n+    }\n     std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    for (int pass = 0; pass < LSD_PASSES; ++pass) {\n+        radix_sort_pass(a, tmp.data(), n, pass * BITS_PER_PASS, (1 << BITS_PER_PASS) - 1);\n+        if (pass >= MIN_PASS_FOR_CHECK && is_sorted_or_reverse_sorted(a, n)) {\n+            break;\n+        }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 20.6,
+ "model_gpu_memory_gb": 19.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 153.3,
+ "p90_call_seconds": 494.3,
+ "prompt_tokens_per_s": 520.2,
+ "gen_tokens_per_s": 9.3,
+ "mean_prompt_tokens": 8378,
+ "mean_gen_tokens": 1760,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 151387,
+ "cost_usd": 0,
+ "think_calls": 4,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 271.0,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

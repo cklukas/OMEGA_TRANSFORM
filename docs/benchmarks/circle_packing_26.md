@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-36 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+39 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| qwen3.5:27b | 17.5 GB | 1 | **2.62859** | ×1.76 | 115 | 54% | 108 | 155k | answer budget |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | **2.62167** | ×1.76 | 46 | 54% | 43 | 176k | time cap (not comparable) |
 | ripple-preview:latest | 38.8 GB | 1 | **2.59089** | ×1.74 | 21 | 43% | 16 | 413k | time cap (not comparable) |
 | qwen4:35b-a3b | 37.0 GB | 1 | **2.54912** | ×1.71 | 109 | 70% | 107 | 242k | answer budget |
@@ -37,6 +38,7 @@
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **1.9983** | ×1.34 | 107 | 34% | 74 | 1.0M | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **1.99485** | ×1.34 | 65 | 37% | 36 | 169k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | **1.69396** | ×1.14 | 70 | 50% | 67 | 67k | no progress |
+| mimo-v2.6:9b | 6.6 GB | 1 | **1.60315** | ×1.08 | 41 | 15% | 8 | 349k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **1.59634** | ×1.07 | 23 | 48% | 2 | 14k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **1.57316** ± 0.11747 | ×1.06 ± 0.08 | 32 | 64% | 43 | 20k | no progress 2 |
 | qwen3-coder:30b | 18.6 GB | 1 | **1.56441** | ×1.05 | 39 | 44% | 35 | 31k | no progress |
@@ -48,6 +50,7 @@
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **1.4901** | ×1.00 | 25 | 4% | - | 96k | no progress |
 | gemma4:e2b | 4.6 GB | 1 | **1.4901** | ×1.00 | 34 | 47% | - | 54k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | 1 | **1.4901** | ×1.00 | 30 | 7% | - | 32k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | **1.4901** | ×1.00 | 26 | 0% | - | 13k | no progress |
 
 ```mermaid
 ---
@@ -57,12 +60,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: best score (mean ± sd)"
-    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "phi4:14b"]
-    y-axis "score" 0 --> 2.884
-    bar [2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383, 2.328]
+    x-axis ["qwen3.5:27b", "inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b"]
+    y-axis "score" 0 --> 2.891
+    bar [2.629, 2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 39 models; all are in the table above.
 
 ```mermaid
 ---
@@ -72,12 +75,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: valid answers (%)"
-    x-axis ["inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b", "phi4:14b"]
+    x-axis ["qwen3.5:27b", "inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b"]
     y-axis "% of answers" 0 --> 91.67
-    bar [54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1, 48]
+    bar [53.91, 54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 39 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -85,6 +88,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| qwen3.5:27b | 1.55517 | 2.51677 | 2.54528 | 2.62135 |
 | inkling-2-mini:26b-a5b | 2.56706 | 2.62167 | 2.62167 | 2.62167 |
 | ripple-preview:latest | 2.59089 | 2.59089 | 2.59089 | 2.59089 |
 | qwen4:35b-a3b | 2.3188 | 2.46782 | 2.50914 | 2.54058 |
@@ -110,6 +114,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.4901 | 1.60406 | 1.9983 | 1.9983 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1.4901 | 1.99485 | 1.99485 | 1.99485 |
 | ingu627/exaone4.0:32b | 1.60107 | 1.69251 | 1.69396 | 1.69396 |
+| mimo-v2.6:9b | 1.60315 | 1.60315 | 1.60315 | 1.60315 |
 | qwen2.5-coder:7b | 1.59634 | 1.59634 | 1.59634 | 1.59634 |
 | devstral-2:123b | 1.56887 | 1.57316 | 1.57316 | 1.57316 |
 | qwen3-coder:30b | 1.56405 | 1.56441 | 1.56441 | 1.56441 |
@@ -121,6 +126,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 | gemma4:e2b | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 | nemotron-3-nano:4b | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 1.4901 | 1.4901 | 1.4901 | 1.4901 |
 
 ## What the answers did
 
@@ -128,6 +134,7 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
+| qwen3.5:27b | 2 | 21 | 20 | 0 | 62 | 10 |
 | inkling-2-mini:26b-a5b | 3 | 7 | 5 | 6 | 25 | 0 |
 | ripple-preview:latest | 2 | 9 | 1 | 0 | 9 | 0 |
 | qwen4:35b-a3b | 1 | 9 | 11 | 2 | 76 | 10 |
@@ -153,6 +160,7 @@ Mean per completed run.
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1 | 32 | 10 | 28 | 36 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1 | 10 | 16 | 14 | 24 | 0 |
 | ingu627/exaone4.0:32b | 1 | 3 | 15 | 16 | 35 | 0 |
+| mimo-v2.6:9b | 0 | 19 | 14 | 2 | 6 | 0 |
 | qwen2.5-coder:7b | 2 | 1 | 9 | 0 | 11 | 0 |
 | devstral-2:123b | 2.5 | 0.5 | 8 | 0 | 20.5 | 0.5 |
 | qwen3-coder:30b | 10 | 1 | 10 | 0 | 17 | 1 |
@@ -164,9 +172,11 @@ Mean per completed run.
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 1 | 14 | 9 | 0 | 1 | 0 |
 | gemma4:e2b | 0 | 5 | 12 | 0 | 16 | 1 |
 | nemotron-3-nano:4b | 0 | 13 | 15 | 0 | 2 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0 | 16 | 10 | 0 | 0 | 0 |
 
 ## Best idea per model
 
+- **qwen3.5:27b**: tuned INITIAL_SPACING=0.15, STEPS_PER_TEMP=100 on top of: The current `evaluate_packing` function uses a simple "shrink larger" strategy which has shown good results, but the …
 - **inkling-2-mini:26b-a5b**: Add an exact max-radius propagation pass (grow each circle to the largest radius allowed by its neighbors and walls, iterate) after the polish step — this is a different …
 - **ripple-preview:latest**: tuned LAMBDA=50, STEPS=20000, LR=0.02, DECAY=0.999 on top of: Add a learning rate decay to the Adam optimizer to allow finer convergence near the end of optimization, and sweep …
 - **qwen4:35b-a3b**: tuned SA_MOVES_PER_ITER=7, SA_INITIAL_TEMP=0.04, PHASE2_INITIAL_TEMP=0.02, SA_ITERATIONS=10000 on top of: Implement a two-phase SA approach where phase 1 uses higher temperature …
@@ -192,6 +202,7 @@ Mean per completed run.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: edit: N = 26 / COLS = 5 # optimal grid columns for n=26 (empirically chosen)
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Expose the hill‑climbing step size, the number of iterations, and the lattice column count as sweepable constants, letting the automated search tune these parameters for a denser …
 - **ingu627/exaone4.0:32b**: tuned HEX_OFFSET=0.68, PERTURBATION=0.002 on top of: Optimize hexagonal packing parameters and perturbation to increase radius sum by aligning with best-known configuration …
+- **mimo-v2.6:9b**: Replace the naive sequential shrink with a projected-gradient relaxation: start from a hexagonal lattice, then greedily grow each radius to its wall limit, iterate overlap …
 - **qwen2.5-coder:7b**: Optimize the initial center placement to better utilize the space, using a hexagonal-like layout.
 - **devstral-2:123b**: Introduce a grid aspect ratio parameter to better fit the hexagonal grid into the unit square, improving packing density by adjusting the column/row ratio.
 - **qwen3-coder:30b**: tuned GRID_SCALE=1.025, HEX_OFFSET=0.337 on top of: Adjust the hexagonal offset and grid scale to better balance boundary placement and reduce overlap conflicts, which should …
@@ -203,3 +214,4 @@ Mean per completed run.
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program
 - **gemma4:e2b**: initial program
 - **nemotron-3-nano:4b**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program

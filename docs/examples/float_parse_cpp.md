@@ -197,9 +197,12 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/float
 | gemma4:e2b | 4.6 GB | 113.4360 | ×1.00 | - | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 79.3752 | ×1.21 | 10 | 3 |
 | inkling-2-mini:26b-a5b | 19.0 GB | | | | failed: all 6 model requests failed: inkling-2-mini:26b-a5b: no … |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 77.0925 | ×1.00 | - | 0 |
+| mimo-v2.6:9b | 6.6 GB | 76.4635 | ×1.00 | - | 0 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 75.8046 | ×1.00 | - | 0 |
 | granite4.2:30b | 17.7 GB | 75.6718 | ×1.15 | 117 | 12 |
 | phi4:14b | 9.1 GB | 75.5970 | ×1.00 | - | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 75.3658 | ×1.00 | - | 0 |
 | frob/sarvam:30b | 19.6 GB | 66.9113 | ×1.00 | - | 0 |
 | gemma4:12b-it-qat | 7.2 GB | 65.6907 | ×1.02 | 31 | 3 |
 | devstral-small-2:24b | 15.2 GB | 65.5133 | ×1.00 | - | 0 |

@@ -1,0 +1,199 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "ingu627/exaone4.0:32b",
+ "variant": "no-think",
+ "model_size_gb": 19.3,
+ "model_params": "32.0B",
+ "started": "2026-12-18T16:59:31",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 357.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.42027,
+ "best_score": 4.70736,
+ "improvement": 1.3763123963897588,
+ "llm_calls": 62,
+ "mean_llm_seconds": 343.5,
+ "attempts": 62,
+ "ok": 13,
+ "statuses": {
+  "compile_error": 23,
+  "ok": 13,
+  "invalid": 8,
+  "duplicate": 5,
+  "edit_error": 1,
+  "llm_error": 12
+ },
+ "sweeps": 3,
+ "sweep_variants": 10,
+ "improvements": 5,
+ "minutes_to_best": 66.76,
+ "answers_to_best": 30,
+ "fix_retries": 20,
+ "best_idea": "Fix the ARM NEON intrinsic compilation errors by including the correct header and using the proper intrinsic functions for Apple Silicon's ARMv8-A architecture.",
+ "progress": [
+  [
+   0.0,
+   3.42027,
+   0
+  ],
+  [
+   8.55,
+   4.60781,
+   5
+  ],
+  [
+   20.61,
+   4.64843,
+   11
+  ],
+  [
+   25.2,
+   4.66194,
+   13
+  ],
+  [
+   28.41,
+   4.69209,
+   15
+  ],
+  [
+   66.76,
+   4.70736,
+   30
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.42027,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 39.68,
+   "score": 4.22976,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the unroll factor to reduce loop overhead and improve CPU utilization by processing more elements per iteration."
+  },
+  {
+   "minutes": 53.52,
+   "score": null,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "exploit/diff/tune",
+   "status": "compile_error",
+   "idea": "Use ARM NEON SIMD to process 8 elements at a time for both prefix sum and histogram, reducing loop iterations and improving CPU utilization."
+  },
+  {
+   "minutes": 66.76,
+   "score": 4.70736,
+   "model": "ingu627/exaone4.0:32b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the ARM NEON intrinsic compilation errors by including the correct header and using the proper intrinsic functions for Apple Silicon's ARMv8-A architecture."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,14 +23,39 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    constexpr size_t neon_width = 8;\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+    for (; i + neon_width <= n; i += neon_width) {\n+        int64_t v0 = in[i];\n+        int64_t v1 = in[i+1];\n+        int64_t v2 = in[i+2];\n+        int64_t v3 = in[i+3];\n+        int64_t v4 = in[i+4];\n+        int64_t v5 = in[i+5];\n+        int64_t v6 = in[i+6];\n+        int64_t v7 = in[i+7];\n+        sum += v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7;\n+        out[i] = sum - v1 - v2 - v3 - v4 - v5 - v6 - v7;\n+        out[i + 1] = sum - v2 - v3 - v4 - v5 - v6 - v7;\n+        out[i + 2] = sum - v3 - v4 - v5 - v6 - v7;\n+        out[i + 3] = sum - v4 - v5 - v6 - v7;\n+        out[i + 4] = sum - v5 - v6 - v7;\n+        out[i + 5] = sum - v6 - v7;\n+        out[i + 6] = sum - v7;\n+        out[i + 7] = sum;\n+        hist[v0 & 255]++;\n+        hist[v1 & 255]++;\n+        hist[v2 & 255]++;\n+        hist[v3 & 255]++;\n+        hist[v4 & 255]++;\n+        hist[v5 & 255]++;\n+        hist[v6 & 255]++;\n+        hist[v7 & 255]++;\n+    }\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n         hist[in[i] & 255]++;\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 20.6,
+ "model_gpu_memory_gb": 19.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 169.3,
+ "p90_call_seconds": 984.6,
+ "prompt_tokens_per_s": 521.6,
+ "gen_tokens_per_s": 9.4,
+ "mean_prompt_tokens": 5955,
+ "mean_gen_tokens": 1674,
+ "stopped_calls": 12,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 83717,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 103.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 182.64,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 259.35,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

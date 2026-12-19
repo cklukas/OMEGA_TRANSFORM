@@ -12,7 +12,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 
 | Developer | Local models (Ollama) | Cloud models (OpenRouter) |
 |---|---|---|
-| Alibaba (Qwen) | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K, qwen2.5-coder:7b, qwen3-coder-next:latest, qwen3-coder:30b, qwen3.5:122b, qwen3.5:latest, qwen3.6:27b-coding-mtp-q4_K_M, qwen3.8:27b-mtp-q4_K_M, qwen3:30b-a3b-instruct-2507-q4_K_M, qwen4:35b-a3b | – |
+| Alibaba (Qwen) | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K, qwen2.5-coder:7b, qwen3-coder-next:latest, qwen3-coder:30b, qwen3.5:122b, qwen3.5:27b, qwen3.5:latest, qwen3.6:27b-coding-mtp-q4_K_M, qwen3.8:27b-mtp-q4_K_M, qwen3:30b-a3b-instruct-2507-q4_K_M, qwen4:35b-a3b | – |
 | Conway | underdog-saluki-27b:iq2-mix | – |
 | Google | gemma4:12b-it-qat, gemma4:26b-a4b-it-qat, gemma4:31b, gemma4:e2b, gemma4:e4b-it-qat | – |
 | IBM | granite4.2:30b | – |
@@ -28,8 +28,9 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | Ricursive Intelligence | ripple-preview:latest | – |
 | Sarvam AI | frob/sarvam:30b | – |
 | Science Tokyo (Swallow) | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | – |
-| Swiss AI Initiative | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | – |
+| Swiss AI Initiative | MichelRosselli/apertus:8b-instruct-2509-q4_k_m, hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | – |
 | Thinking Machines Lab | inkling-2-mini:26b-a5b | – |
+| Xiaomi | mimo-v2.6:9b | – |
 | Yandex | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | – |
 | Z.ai | glm-4.7-flash:latest | – |
 
@@ -53,6 +54,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 - **Science Tokyo (Swallow)** (founded 2024, Tokyo, Japan): The Swallow team of the Institute of Science Tokyo (formed in 2024 from Tokyo Tech and Tokyo Medical and Dental University) trains open models for Japanese on top of other open models; Qwen3-Swallow (February 2026) builds on Alibaba's Qwen3.
 - **Swiss AI Initiative** (founded 2023, Lausanne and Zurich, Switzerland): A joint effort of EPFL, ETH Zurich and the national supercomputing centre CSCS; its Apertus models (2025) are fully open, with training data and recipes, under Apache 2.0.
 - **Thinking Machines Lab** (founded 2025, San Francisco, USA): AI lab founded by former OpenAI CTO Mira Murati; Inkling 2 Mini (November 2026) is one of its open-weight models.
+- **Xiaomi** (founded 2010, Beijing, China): Consumer electronics maker (phones, home devices, cars); its MiMo team publishes open-weight reasoning models, among them the MiMo-V2.6 family (September 2026) with a 9B model distilled onto Alibaba's Qwen.
 - **Yandex** (founded 1997, Moscow, Russia): Russia's largest search engine; published YandexGPT 5 Lite (8B) as open weights in 2025, while its flagship models (now Alice AI) remain proprietary.
 - **Z.ai** (founded 2019, Beijing, China): Founded as Zhipu AI, a spin-off of Tsinghua University; develops the GLM family, whose recent models are among the strongest open-weight coding models.
 
@@ -71,13 +73,15 @@ The developer's best single model, the mean share over all its models, and the m
 | IBM | 1 | granite4.2:30b | 2026-08-07 | **50%** | 50% | 50% |
 | Science Tokyo (Swallow) | 1 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | **49%** | 49% | 49% |
 | Microsoft | 2 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 44% | 54% |
+| LG | 1 | ingu627/exaone4.0:32b | 2025-07-11 | **44%** | 44% | 44% |
 | Meta | 1 | llama4:scout | 2025-04-02 | **43%** | 43% | 43% |
 | Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **38%** | 38% | 38% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
 | Sarvam AI | 1 | frob/sarvam:30b | 2026-03-03 | **30%** | 30% | 30% |
 | Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2026-10-23 | **28%** | 28% | 28% |
 | NVIDIA | 1 | nemotron-3-nano:4b | 2026-03-07 | **23%** | 23% | 23% |
-| Swiss AI Initiative | 1 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 2025-08-13 | **7%** | 7% | 7% |
+| Yandex | 1 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 2025-03-28 | **11%** | 11% | 11% |
+| Swiss AI Initiative | 2 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 2026-08-16 | **9%** | 8% | 11% |
 
 ### Progress over time
 
@@ -100,6 +104,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 65% |
 | Google | 15B and up | 2026-03-11 | gemma4:31b | 30.7B | 83% |
 | IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 50% |
+| LG | 15B and up | 2025-07-11 | ingu627/exaone4.0:32b | 32B | 44% |
 | Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.73B | 28% |
 | Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 43% |
 | Microsoft | under 15B | 2024-12-11 | phi4:14b | 14.7B | 40% |
@@ -115,7 +120,9 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b | 32.2B | 30% |
 | Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 49% |
 | Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 8.1B | 7% |
+| Swiss AI Initiative | under 15B | 2026-08-16 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 8.05B | 9% |
 | Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 60% |
+| Yandex | under 15B | 2025-03-28 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 8B | 11% |
 | Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest | 29.9B | 38% |
 
 ```mermaid
@@ -123,5 +130,5 @@ xychart-beta
     title "Alibaba (Qwen), 15B and up: share by release date"
     x-axis ["qwen3:30b-a3b-instruct-2507 (2025-07)", "qwen3-coder:30b (2025-07)", "qwen3-coder-next (2026-01)", "qwen3.5:122b (2026-02)", "qwen3.6:27b-coding-mtp (2026-04)", "Qwen4-35B-A3B (2026-12)", "qwen4:35b-a3b (2026-12)"]
     y-axis "% of the best gain" 0 --> 100
-    line [52.65, 40.39, 62.4, 74.23, 65.37, 77.35, 81.17]
+    line [52.62, 40.39, 62.38, 74.2, 65.34, 77.32, 81.13]
 ```

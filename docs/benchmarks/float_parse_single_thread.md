@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-33 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -33,9 +33,12 @@
 | glm-4.7-flash:latest | 19.0 GB | **115.6550** | ×1.00 | 34 | 3% | - | 174k | no progress |
 | gemma4:e2b | 4.6 GB | **113.4360** | ×1.00 | 32 | 22% | - | 57k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **79.3752** | ×1.21 | 41 | 20% | 10 | 445k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **77.0925** | ×1.00 | 30 | 20% | - | 26k | no progress |
+| mimo-v2.6:9b | 6.6 GB | **76.4635** | ×1.00 | 31 | 0% | - | 409k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **75.8046** | ×1.00 | 34 | 44% | - | 284k | no progress |
 | granite4.2:30b | 17.7 GB | **75.6718** | ×1.15 | 127 | 41% | 117 | 388k | answer budget |
 | phi4:14b | 9.1 GB | **75.5970** | ×1.00 | 28 | 39% | - | 23k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **75.3658** | ×1.00 | 28 | 0% | - | 65k | no progress |
 | frob/sarvam:30b | 19.6 GB | **66.9113** | ×1.00 | 31 | 10% | - | 653k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **65.6907** | ×1.02 | 66 | 52% | 31 | 385k | no progress |
 | devstral-small-2:24b | 15.2 GB | **65.5133** | ×1.00 | 28 | 14% | - | 18k | no progress |
@@ -59,7 +62,7 @@ xychart-beta horizontal
     bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 316.6, 309, 192.1, 188.9, 188, 164.6, 164.6, 164.2, 163.9, 163.9]
 ```
 
-The best 15 of 31 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ```mermaid
 ---
@@ -74,7 +77,7 @@ xychart-beta horizontal
     bar [43.4, 76.99, 15, 54.81, 11.11, 6.78, 0, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21, 45, 62.5]
 ```
 
-The best 15 of 31 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -103,9 +106,12 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 115.6550 | 115.6550 | 115.6550 | 115.6550 |
 | gemma4:e2b | 113.4360 | 113.4360 | 113.4360 | 113.4360 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 79.3752 | 79.3752 | 79.3752 | 79.3752 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 77.0925 | 77.0925 | 77.0925 | 77.0925 |
+| mimo-v2.6:9b | 76.4635 | 76.4635 | 76.4635 | 76.4635 |
 | gemma4:26b-a4b-it-qat | 75.8046 | 75.8046 | 75.8046 | 75.8046 |
 | granite4.2:30b | 69.6348 | 72.7285 | 74.3414 | 75.4572 |
 | phi4:14b | 75.5970 | 75.5970 | 75.5970 | 75.5970 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 75.3658 | 75.3658 | 75.3658 | 75.3658 |
 | frob/sarvam:30b | 66.9113 | 66.9113 | 66.9113 | 66.9113 |
 | gemma4:12b-it-qat | 64.7873 | 65.6907 | 65.6907 | 65.6907 |
 | devstral-small-2:24b | 65.5133 | 65.5133 | 65.5133 | 65.5133 |
@@ -139,9 +145,12 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 16 | 0 | 2 | 13 | 2 | 1 | 0 |
 | gemma4:e2b | 16 | 0 | 6 | 2 | 0 | 7 | 1 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2 | 1 | 18 | 8 | 4 | 8 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 11 | 1 | 5 | 4 | 0 | 6 | 3 |
+| mimo-v2.6:9b | 3 | 2 | 17 | 0 | 9 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 0 | 9 | 5 | 4 | 15 | 0 |
 | granite4.2:30b | 15 | 18 | 5 | 26 | 11 | 52 | 0 |
 | phi4:14b | 11 | 2 | 1 | 3 | 0 | 11 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 7 | 0 | 18 | 0 | 3 | 0 | 0 |
 | frob/sarvam:30b | 2 | 0 | 25 | 0 | 1 | 3 | 0 |
 | gemma4:12b-it-qat | 1 | 0 | 4 | 18 | 9 | 34 | 0 |
 | devstral-small-2:24b | 2 | 1 | 0 | 15 | 6 | 4 | 0 |
@@ -173,9 +182,12 @@ The best score after this many model requests (fix-ups included).
 - **glm-4.7-flash:latest**: initial program
 - **gemma4:e2b**: initial program
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Extend the fast path to handle scientific notation with small exponents (within Clinger's table range) by parsing the exponent inline instead of falling back to strtod, and …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
+- **mimo-v2.6:9b**: initial program
 - **gemma4:26b-a4b-it-qat**: initial program
 - **granite4.2:30b**: Remove the redundant newline-skipping loop in the integer and decimal fast paths by directly advancing to the next number (q+1) since the grammar guarantees exactly one newline …
 - **phi4:14b**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
 - **frob/sarvam:30b**: initial program
 - **gemma4:12b-it-qat**: Implement a fast path for integers that fit within the range of a 64-bit signed integer to bypass the heavy `std::strtod` logic for common cases, while carefully preserving the …
 - **devstral-small-2:24b**: initial program

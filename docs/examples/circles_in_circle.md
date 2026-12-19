@@ -310,6 +310,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3-coder:30b | 18.6 GB | 1 | 3.90376 | ×1.22 | 15 | 3 |
 | llama4:scout | 67.4 GB | 1 | 3.90376 | ×1.22 | 7 | 2 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 3.78247 | ×1.19 | 14 | 3 |
+| qwen3.5:27b | 17.5 GB | 1 | 3.7793 | ×1.19 | 115 | 17 |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | 3.73835 | ×1.17 | 22 | 2 |
 | nemotron-3-nano:4b | 2.9 GB | 1 | 3.73835 | ×1.17 | 26 | 2 |
 | glm-4.7-flash:latest | 19.0 GB | 1 | 3.57134 | ×1.12 | 31 | 1 |
@@ -324,3 +325,5 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | gemma4:e2b | 4.6 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | phi4:14b | 9.1 GB | 1 | 3.18905 | ×1.00 | - | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | 3.18905 | ×1.00 | - | 0 |
+| mimo-v2.6:9b | 6.6 GB | 1 | 3.18905 | ×1.00 | - | 0 |

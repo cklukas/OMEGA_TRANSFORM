@@ -274,3 +274,5 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 | nemotron-3-nano:4b | 2.9 GB | 1 | ×1.00 | - | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | ×1.00 | - | 0 |
 | frob/sarvam:30b | 19.6 GB | 1 | ×1.00 | - | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | ×1.00 | - | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | ×1.00 | - | 0 |

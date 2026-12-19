@@ -73,9 +73,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **inkling-2-mini:26b-a5b**, run locally with Ollama on 2026-12-11: a score of **2.62167** (×1.76 the starting program's 1.4901), reached after 43 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **qwen3.5:27b**, run locally with Ollama on 2026-12-19: a score of **2.62859** (×1.76 the starting program's 1.4901), reached after 108 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by inkling-2-mini:26b-a5b produces (right):
+What the starting program produces (left) and what the best program by qwen3.5:27b produces (right):
 
 ![circle_packing: the starting program's solution and the best one](../assets/examples/circle_packing.svg)
 
@@ -86,11 +86,17 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 1.4901 | start | initial program |
-| 1 | 2.06873 | edit | Replace the fixed grid with a joint (center, radius) penalty-gradient optimizer (pure Python, restarts) that maximizes sum of radii under overlap/wall penalties, then compute exact feasible radii at the end. |
-| 2 | 2.52078 | rewrite | Replace the weak fixed-grid/simple-gradient optimizer with the proven multi-restart Adam joint (center, radius) penalty optimizer with annealed weights and a tighter feasible-radius pass, keeping the current structure. |
-| 3 | 2.56162 | parameter sweep | tuned LR=0.03, ITERS=600, RESTARTS=8, W_PAIR=30 on top of: Replace the weak fixed-grid/simple-gradient optimizer with the proven multi-restart Adam joint (center, radius) penalty optimizer with annealed weights and a tighter feasible-radius pass, keeping the … |
-| 4 | 2.61825 | edit | Adopt the proven polish-pass recipe (low-LR Adam re-optimization after the feasible-radius shrink, inside each restart) with the sweep-winning constants (LR=0.04, ITERS=700, RESTARTS=8, POLISH_ITERS=150) to close the gap toward 2.635. |
-| 5 | 2.62167 | edit | Add an exact max-radius propagation pass (grow each circle to the largest radius allowed by its neighbors and walls, iterate) after the polish step — this is a different, deterministic feasibility-preserving radius optimizer that should push sum-of-radii past … |
+| 1 | 1.54403 | edit | Replace the naive uniform grid initialization with a hexagonal lattice pattern, which is geometrically denser and allows circles to sit closer to each other before the shrinking phase corrects overlaps. |
+| 2 | 1.96146 | edit | Replace the greedy hexagonal grid generation with a physics-based relaxation (Simulated Annealing/Gradient Descent) that explicitly optimizes center positions to maximize the sum of radii while strictly enforcing non-overlap and boundary constraints, moving … |
+| 3 | 2.44043 | edit | Expose the Simulated Annealing hyperparameters (initial temperature, cooling rate, steps per temperature, and perturbation scale) as named constants to enable a systematic sweep that can discover a configuration superior to the current hardcoded values … |
+| 4 | 2.50578 | parameter sweep | tuned INITIAL_TEMP=0.2, COOLING_RATE=0.995, STEPS_PER_TEMP=80, PERTURB_SCALE=3 on top of: Expose the Simulated Annealing hyperparameters (initial temperature, cooling rate, steps per temperature, and perturbation scale) as named constants to enable a … |
+| 5 | 2.48838 | edit | The current random uniform initialization is geometrically poor compared to a hexagonal lattice, which provides a denser starting configuration with better local density properties; switching the initial seed to a hexagonal pattern allows the optimizer to … |
+| 6 | 2.50742 | edit | The current hexagonal lattice initialization uses a hardcoded spacing of `0.18` which forces the number of rows/columns rigidly; exposing this as `INITIAL_SPACING` allows the sweep to find the optimal density that fits exactly 26 circles in the most efficient … |
+| 7 | invalid | edit | The current `evaluate_packing` function uses a simple Jacobi-style update that shrinks radii proportionally when overlaps occur; switching to a faster "shrink larger circle first" strategy often yields better local optima in dense packings by preserving the … |
+| 8 | 2.5688 | fix-up | Fix the `UnboundLocalError` in `evaluate_packing` by initializing both `new_ra` and `new_rb` variables before the conditional logic that assigns them, ensuring valid execution of the shrinking strategy. |
+| 9 | 2.61458 | rewrite | The current program uses `COOLING_RATE=0.995` and `STEPS_PER_TEMP=80`, but the Leaderboard entry #70de20 (score 2.621) achieved significantly better results with `COOLING_RATE=0.998`. Increasing the cooling rate allows for a slower, more thorough exploration … |
+| 10 | 2.61428 | rewrite | The current `evaluate_packing` function uses a simple "shrink larger" strategy which has shown good results, but the `INITIAL_SPACING` for the hexagonal lattice initialization is hardcoded to `0.18`. Based on previous lessons, spacing around `0.14` to `0.16` … |
+| 11 | 2.62859 | parameter sweep | tuned INITIAL_SPACING=0.15, STEPS_PER_TEMP=100 on top of: The current `evaluate_packing` function uses a simple "shrink larger" strategy which has shown good results, but the `INITIAL_SPACING` for the hexagonal lattice initialization is hardcoded to `0.18`. … |
 
 ### The best program
 
@@ -99,58 +105,164 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -7,28 +7,199 @@
+@@ -7,29 +7,156 @@
  import math
  
  # OMEGA-BLOCK-START
-+import math
 +import random
++import math
 +
-+W_PAIR = 40.0
-+W_WALL = 90.0
-+LR = 0.04
-+ITERS = 700
-+RESTARTS = 8
-+POLISH_ITERS = 150
-+POLISH_LR = 0.02
-+GROW_PASSES = 40
-+
++# Hyperparameters for Simulated Annealing and Initialization
++INITIAL_TEMP = 0.2
++COOLING_RATE = 0.998
++STEPS_PER_TEMP = 100
++PERTURB_SCALE = 3.0
++INITIAL_SPACING = 0.15
 +
  def construct_packing(n=26):
      """Return a list of n circles (x, y, r) inside the unit square without overlaps."""
 -    cols = math.ceil(math.sqrt(n))
-+    best_sum = -1.0
-+    best_centers = None
-+    best_radii = None
-+    for r_idx in range(RESTARTS):
-+        centers, radii = _initial_layout(n, r_idx)
-+        centers, radii = _optimize(centers, radii, ITERS, LR, W_PAIR, W_WALL)
-+        radii = _feasible_radii(centers, radii)
-+        centers, radii = _optimize(centers, radii, POLISH_ITERS, POLISH_LR, W_PAIR, W_WALL)
-+        radii = _feasible_radii(centers, radii)
-+        radii = _grow_radii(centers, radii, GROW_PASSES)
-+        s = float(sum(radii))
-+        if s > best_sum:
-+            best_sum = s
-+            best_centers = centers
-+            best_radii = radii
-+    return [(float(c[0]), float(c[1]), float(r)) for c, r in zip(best_centers, best_radii)]
-+
-+
-+def _initial_layout(n, restart):
-+    rng = random.Random(1234 + 97 * restart)
-+    cols = 6
-     rows = math.ceil(n / cols)
+-    rows = math.ceil(n / cols)
++    # Initial centers: Hexagonal lattice for better density and spacing
      centers = []
-     for k in range(n):
+-    for k in range(n):
 -        i, j = k % cols, k // cols
 -        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))
 -    radii = max_radii(centers)
 -    return [(x, y, r) for (x, y), r in zip(centers, radii)]
--
--
--def max_radii(centers):
--    """Largest radii for fixed centers: limit by walls, then shrink overlapping pairs."""
++    step = INITIAL_SPACING
++    y_step = step * (math.sqrt(3) / 2.0)
++    
++    row = 0
++    while len(centers) < n:
++        # Staggered rows for hexagonal packing
++        offset = step / 2.0 if row % 2 == 1 else 0.0
++        
++        col = 0
++        while True:
++            x = offset + col * step
++            y = row * y_step
++            
++            # Ensure center is strictly inside with margin for radius calculation
++            margin = 1e-4
++            if x < margin or x > 1 - margin or y < margin or y > 1 - margin:
++                # If we are beyond bounds, stop this row generation
++                if col > 0 and (x > 1 - margin or y > 1 - margin): 
++                    break
++            
++            # Check bounds strictly for inclusion
++            if 0.0 + margin <= x <= 1.0 - margin and 0.0 + margin <= y <= 1.0 - margin:
++                centers.append([x, y])
++            
++            col += 1
++            if x > 1.0: break
++        
++        row += 1
++    
++    # If we generated more than needed, take the first n (which are well distributed)
++    if len(centers) > n:
++        centers = centers[:n]
+ 
++    # Optimization: Simulated Annealing to relax centers
++    best_centers = [c[:] for c in centers]
++    best_score = -1.0
++    
++    T = INITIAL_TEMP
++    cooling_rate = COOLING_RATE
++    steps_per_temp = STEPS_PER_TEMP
++    
++    while True:
++        # Evaluate current state
++        radii, score = evaluate_packing(centers)
++        
++        if score > best_score:
++            best_score = score
++            best_centers = [c[:] for c in centers]
++        
++        # Move to next temperature step
++        T *= cooling_rate
++        if T < 1e-6:
++            break
++            
++        for _ in range(steps_per_temp):
++            # Pick random circle and perturb it
++            idx = random.randint(0, n - 1)
++            dx = random.gauss(0, T * PERTURB_SCALE)
++            dy = random.gauss(0, T * PERTURB_SCALE)
++            
++            new_x = max(1e-4, min(1 - 1e-4, centers[idx][0] + dx))
++            new_y = max(1e-4, min(1 - 1e-4, centers[idx][1] + dy))
++            
++            old_x, old_y = centers[idx][0], centers[idx][1]
++            centers[idx][0] = new_x
++            centers[idx][1] = new_y
++            
++            new_radii, new_score = evaluate_packing(centers)
++            
++            # Accept if better or with probability based on energy difference (score gap)
++            delta = new_score - score
++            if delta > 0 or random.random() < math.exp(delta / T):
++                score = new_score # Keep new state
++            else:
++                # Revert move
++                centers[idx][0] = old_x
++                centers[idx][1] = old_y
++                # Keep old score
++    
++    final_radii, _ = evaluate_packing(best_centers)
++    return [(x, y, r) for (x, y), r in zip(best_centers, final_radii)]
+ 
++def evaluate_packing(centers):
++    """Compute radii constrained by walls and overlaps, returning sum of radii."""
++    n = len(centers)
++    # Initial radii limited by walls
++    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]
++    
++    # Iterative shrinking to resolve overlaps.
++    # Strategy: Shrink the larger of the two overlapping circles to the limit,
++    # preserving the smaller one which is likely more constrained by neighbors.
++    # This often yields better global sums than proportional shrinking.
++    for _ in range(100):
++        changed = False
++        for a in range(n):
++            for b in range(a + 1, n):
++                dx = centers[a][0] - centers[b][0]
++                dy = centers[a][1] - centers[b][1]
++                d = math.sqrt(dx*dx + dy*dy)
++                
++                sum_r = radii[a] + radii[b]
++                if sum_r > d:
++                    overlap = sum_r - d
++                    # Shrink the larger circle to resolve the overlap
++                    if radii[a] >= radii[b]:
++                        new_ra = radii[a] - overlap
++                        new_rb = radii[b]
++                    else:
++                        new_ra = radii[a]
++                        new_rb = radii[b] - overlap
++                    
++                    # Ensure we don't shrink below zero (though overlap logic should prevent this)
++                    if new_ra < 1e-9: new_ra = 1e-9
++                    if new_rb < 1e-9: new_rb = 1e-9
++                    
++                    if radii[a] >= radii[b]:
++                        if new_ra < radii[a] - 1e-9:
++                            radii[a] = new_ra
++                            changed = True
++                    else:
++                        if new_rb < radii[b] - 1e-9:
++                            radii[b] = new_rb
++                            changed = True
++        
++        # If no significant changes, break early
++        if not changed:
++            break
++            
++    return radii, sum(radii)
++
++# Helper for random initialization if needed elsewhere (unused in this path but safe to include)
+ def max_radii(centers):
+     """Largest radii for fixed centers: limit by walls, then shrink overlapping pairs."""
 -    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]
 -    for a in range(len(centers)):
 -        for b in range(a + 1, len(centers)):
@@ -159,161 +271,9 @@ What changed compared with the starting program:
 -                s = d / (radii[a] + radii[b])
 -                radii[a] *= s
 -                radii[b] *= s
-+        row = k // cols
-+        col = k % cols
-+        x = (col + 0.5 + (0.5 if row % 2 == 1 else 0.0)) / (cols + 0.5)
-+        y = (row + 0.5) / rows
-+        x = min(0.95, max(0.05, x + rng.gauss(0.0, 0.02)))
-+        y = min(0.95, max(0.05, y + rng.gauss(0.0, 0.02)))
-+        centers.append((x, y))
-+    radii = [0.035 + 0.008 * (restart % 3) for _ in range(n)]
-+    return centers, radii
-+
-+
-+def _optimize(centers, radii, iters, lr, w_pair, w_wall):
-+    n = len(radii)
-+    mx = [0.0] * n
-+    my = [0.0] * n
-+    mr = [0.0] * n
-+    vx = [0.0] * n
-+    vy = [0.0] * n
-+    vr = [0.0] * n
-+    beta1, beta2, eps = 0.9, 0.999, 1e-8
-+    for it in range(1, iters + 1):
-+        gx = [0.0] * n
-+        gy = [0.0] * n
-+        gr = [0.0] * n
-+        for i in range(n):
-+            xi, yi = centers[i]
-+            ri = radii[i]
-+            for j in range(i + 1, n):
-+                xj, yj = centers[j]
-+                rj = radii[j]
-+                dx = xi - xj
-+                dy = yi - yj
-+                d2 = dx * dx + dy * dy
-+                d = math.sqrt(d2) if d2 > 0.0 else 1e-12
-+                viol = ri + rj - d
-+                if viol > 0.0:
-+                    p = 2.0 * w_pair * viol
-+                    gr[i] += p
-+                    gr[j] += p
-+                    inv = p / d
-+                    gx[i] += inv * (xj - xi)
-+                    gx[j] += inv * (xi - xj)
-+                    gy[i] += inv * (yj - yi)
-+                    gy[j] += inv * (yi - yj)
-+        for i in range(n):
-+            x, y = centers[i]
-+            r = radii[i]
-+            left = r - x
-+            right = r - (1.0 - x)
-+            bottom = r - y
-+            top = r - (1.0 - y)
-+            s = 0.0
-+            cnt = 0
-+            d_x = 0.0
-+            d_y = 0.0
-+            if left > 0.0:
-+                s += left
-+                cnt += 1
-+                d_x -= 1.0
-+            if right > 0.0:
-+                s += right
-+                cnt += 1
-+                d_x += 1.0
-+            if bottom > 0.0:
-+                s += bottom
-+                cnt += 1
-+                d_y -= 1.0
-+            if top > 0.0:
-+                s += top
-+                cnt += 1
-+                d_y += 1.0
-+            if s > 0.0:
-+                p = 2.0 * w_wall * s
-+                gr[i] += p * cnt
-+                gx[i] += p * d_x
-+                gy[i] += p * d_y
-+            gr[i] -= 1.0
-+        b1 = 1.0 - beta1 ** it
-+        b2 = 1.0 - beta2 ** it
-+        for i in range(n):
-+            mx[i] = beta1 * mx[i] + (1 - beta1) * gx[i]
-+            my[i] = beta1 * my[i] + (1 - beta1) * gy[i]
-+            mr[i] = beta1 * mr[i] + (1 - beta1) * gr[i]
-+            vx[i] = beta2 * vx[i] + (1 - beta2) * gx[i] * gx[i]
-+            vy[i] = beta2 * vy[i] + (1 - beta2) * gy[i] * gy[i]
-+            vr[i] = beta2 * vr[i] + (1 - beta2) * gr[i] * gr[i]
-+            mc = mx[i] / b1
-+            my_h = my[i] / b1
-+            vc = vx[i] / b2
-+            vy_h = vy[i] / b2
-+            mr_h = mr[i] / b1
-+            vr_h = vr[i] / b2
-+            cx, cy = centers[i]
-+            new_x = cx - lr * mc / (math.sqrt(vc) + eps)
-+            new_y = cy - lr * my_h / (math.sqrt(vy_h) + eps)
-+            new_x = min(0.985, max(0.015, new_x))
-+            new_y = min(0.985, max(0.015, new_y))
-+            new_r = radii[i] - lr * mr_h / (math.sqrt(vr_h) + eps)
-+            new_r = min(0.45, max(0.005, new_r))
-+            centers[i] = (new_x, new_y)
-+            radii[i] = new_r
-+    return centers, radii
-+
-+
-+def _grow_radii(centers, radii, passes):
-+    n = len(radii)
-+    radii = list(radii)
-+    for _ in range(passes):
-+        changed = False
-+        for i in range(n):
-+            x, y = centers[i]
-+            rmax = min(x, y, 1.0 - x, 1.0 - y)
-+            for j in range(n):
-+                if j == i:
-+                    continue
-+                dx = centers[j][0] - x
-+                dy = centers[j][1] - y
-+                d = math.hypot(dx, dy)
-+                lim = d - radii[j]
-+                if lim < rmax:
-+                    rmax = lim
-+            if rmax < 0.0:
-+                rmax = 0.0
-+            if rmax > radii[i] + 1e-15:
-+                radii[i] = rmax
-+                changed = True
-+        if not changed:
-+            break
-+    return radii
-+
-+
-+def _feasible_radii(centers, radii):
-+    n = len(radii)
-+    radii = [min(r, centers[i][0], centers[i][1], 1.0 - centers[i][0], 1.0 - centers[i][1]) for i, r in enumerate(radii)]
-+    radii = [max(r, 0.0) for r in radii]
-+    for _ in range(500):
-+        changed = False
-+        for a in range(n):
-+            ax, ay = centers[a]
-+            ra = radii[a]
-+            for b in range(a + 1, n):
-+                bx, by = centers[b]
-+                rb = radii[b]
-+                d = math.hypot(ax - bx, ay - by)
-+                s = ra + rb
-+                if s > d and s > 0.0:
-+                    scale = d / s
-+                    ra *= scale
-+                    rb *= scale
-+                    radii[a] = ra
-+                    radii[b] = rb
-+                    changed = True
-+        if not changed:
-+            break
++    radii, score = evaluate_packing(centers)
      return radii
++
  # OMEGA-BLOCK-END
 ```
 
@@ -323,6 +283,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
+| qwen3.5:27b | 17.5 GB | 1 | 2.62859 | ×1.76 | 108 | 14 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | 2.62167 | ×1.76 | 43 | 11 |
 | ripple-preview:latest | 38.8 GB | 1 | 2.59089 | ×1.74 | 16 | 3 |
 | qwen4:35b-a3b | 37.0 GB | 1 | 2.54912 | ×1.71 | 107 | 18 |
@@ -348,6 +309,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 1.9983 | ×1.34 | 74 | 3 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 1.99485 | ×1.34 | 36 | 2 |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | 1.69396 | ×1.14 | 67 | 4 |
+| mimo-v2.6:9b | 6.6 GB | 1 | 1.60315 | ×1.08 | 8 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 1.59634 | ×1.07 | 2 | 1 |
 | devstral-2:123b | 74.9 GB | 2 | 1.57316 ± 0.11747 | ×1.06 ± 0.08 | 43 | 3 |
 | qwen3-coder:30b | 18.6 GB | 1 | 1.56441 | ×1.05 | 35 | 5 |
@@ -359,3 +321,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 1.4901 | ×1.00 | - | 0 |
 | gemma4:e2b | 4.6 GB | 1 | 1.4901 | ×1.00 | - | 0 |
 | nemotron-3-nano:4b | 2.9 GB | 1 | 1.4901 | ×1.00 | - | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | 1.4901 | ×1.00 | - | 0 |

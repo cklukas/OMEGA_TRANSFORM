@@ -4,7 +4,7 @@
 
 # max_cut
 
-32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -25,6 +25,7 @@
 | phi4:14b | 9.1 GB | **0.76547** | ×1.49 | 63 | 78% | 37 | 54k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.76518** | ×1.49 | 71 | 68% | 69 | 120k | no progress |
 | llama4:scout | 67.4 GB | **0.76505** | ×1.49 | 106 | 47% | 91 | 78k | answer budget |
+| ingu627/exaone4.0:32b | 19.3 GB | **0.765** | ×1.49 | 86 | 36% | 58 | 59k | time cap (not comparable) |
 | gpt-oss:20b | 13.8 GB | **0.76353** | ×1.49 | 90 | 68% | 63 | 100k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.76204** | ×1.49 | 59 | 83% | 32 | 89k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **0.7599** | ×1.48 | 74 | 58% | 53 | 224k | no progress |
@@ -40,10 +41,13 @@
 | glm-4.7-flash:latest | 19.0 GB | **0.72932** | ×1.42 | 65 | 71% | 42 | 164k | no progress |
 | frob/sarvam:30b | 19.6 GB | **0.72705** | ×1.42 | 41 | 12% | 22 | 789k | time cap (not comparable) |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **0.727** | ×1.42 | 66 | 29% | 34 | 376k | no progress |
+| mimo-v2.6:9b | 6.6 GB | **0.70685** | ×1.38 | 51 | 18% | 18 | 258k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **0.70507** | ×1.38 | 83 | 48% | 48 | 96k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **0.62595** | ×1.22 | 73 | 22% | 72 | 76k | no progress |
 | qwen3-coder:30b | 18.6 GB | **0.61463** | ×1.20 | 38 | 84% | 9 | 46k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **0.58338** | ×1.14 | 34 | 71% | 9 | 26k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.51218** | ×1.00 | 28 | 14% | - | 32k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **0.51218** | ×1.00 | 27 | 22% | - | 10k | no progress |
 
 ```mermaid
 ---
@@ -53,12 +57,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: best score"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609", "llama4:scout", "gpt-oss:20b", "qwen3.5:122b"]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609", "llama4:scout", "exaone4.0:32b", "gpt-oss:20b"]
     y-axis "score" 0 --> 0.8445
-    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7655, 0.7652, 0.765, 0.7635, 0.762]
+    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7655, 0.7652, 0.765, 0.765, 0.7635]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -68,12 +72,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: valid answers (%)"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609", "llama4:scout", "gpt-oss:20b", "qwen3.5:122b"]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609", "llama4:scout", "exaone4.0:32b", "gpt-oss:20b"]
     y-axis "% of answers" 0 --> 97.78
-    bar [88.89, 70.59, 76, 82.67, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 77.78, 67.61, 47.17, 67.78, 83.05]
+    bar [88.89, 70.59, 76, 82.67, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 77.78, 67.61, 47.17, 36.05, 67.78]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -94,6 +98,7 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 0.728 | 0.76547 | 0.76547 | 0.76547 |
 | richardyoung/frognano-4b-2609:latest | 0.75737 | 0.7648 | 0.76518 | 0.76518 |
 | llama4:scout | 0.7271 | 0.738 | 0.74781 | 0.76505 |
+| ingu627/exaone4.0:32b | 0.73771 | 0.76423 | 0.765 | 0.765 |
 | gpt-oss:20b | 0.67248 | 0.75298 | 0.76353 | 0.76353 |
 | qwen3.5:122b | 0.75713 | 0.76204 | 0.76204 | 0.76204 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.74051 | 0.75971 | 0.7599 | 0.7599 |
@@ -109,10 +114,13 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 0.69738 | 0.72932 | 0.72932 | 0.72932 |
 | frob/sarvam:30b | 0.72705 | 0.72705 | 0.72705 | 0.72705 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.70838 | 0.727 | 0.727 | 0.727 |
+| mimo-v2.6:9b | 0.70685 | 0.70685 | 0.70685 | 0.70685 |
 | nemotron-3-nano:4b | 0.69385 | 0.70507 | 0.70507 | 0.70507 |
 | llm-jp-4-8b-omega:q4_k_m | 0.61583 | 0.62411 | 0.62595 | 0.62595 |
 | qwen3-coder:30b | 0.61463 | 0.61463 | 0.61463 | 0.61463 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 0.58338 | 0.58338 | 0.58338 | 0.58338 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.51218 | 0.51218 | 0.51218 | 0.51218 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0.51218 | 0.51218 | 0.51218 | 0.51218 |
 
 ## What the answers did
 
@@ -131,6 +139,7 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 4 | 1 | 8 | 0 | 49 | 1 |
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 10 | 5 | 48 | 0 |
 | llama4:scout | 2 | 48 | 6 | 0 | 50 | 0 |
+| ingu627/exaone4.0:32b | 13 | 12 | 12 | 18 | 31 | 0 |
 | gpt-oss:20b | 1 | 12 | 14 | 2 | 61 | 0 |
 | qwen3.5:122b | 4 | 1 | 5 | 0 | 49 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 4 | 11 | 5 | 11 | 43 | 0 |
@@ -146,10 +155,13 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 1 | 4 | 13 | 0 | 46 | 1 |
 | frob/sarvam:30b | 0 | 30 | 0 | 3 | 5 | 3 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 12 | 8 | 25 | 19 | 2 |
+| mimo-v2.6:9b | 5 | 11 | 18 | 2 | 9 | 6 |
 | nemotron-3-nano:4b | 2 | 28 | 12 | 0 | 40 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 26 | 31 | 0 | 16 | 0 |
 | qwen3-coder:30b | 4 | 1 | 1 | 0 | 32 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4 | 1 | 3 | 0 | 24 | 2 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 1 | 14 | 9 | 0 | 4 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 1 | 16 | 4 | 0 | 6 | 0 |
 
 ## Best idea per model
 
@@ -166,6 +178,7 @@ The best score after this many model requests (fix-ups included).
 - **phi4:14b**: tuned perturbation_fraction=0.15 on top of: Implement a hybrid approach combining greedy construction, local search, and adaptive perturbation to balance exploration and …
 - **richardyoung/frognano-4b-2609:latest**: tuned base_tenure=50 on top of: Fix the gain update to directly negate neighbor gains (faster than re-computing via get_gain), and make tenure graph-size adaptive with sweep to …
 - **llama4:scout**: tuned CROSSOVER_RATE=0.7, MUTATION_RATE=0.1, MAX_FLIPS_FRACTION=0.2 on top of: edit: CROSSOVER_RATE = 0.7 # Increased crossover rate / MUTATION_RATE = 0.05 # Decreased mutation …
+- **ingu627/exaone4.0:32b**: Replace the one-flip local search with simulated annealing to better explore the solution space and escape local optima while balancing exploration and exploitation.
 - **gpt-oss:20b**: tuned MAX_ITER_FACTOR=10, PERTURB_FRACTION=0.01019 on top of: Increase local‑search intensity and shaking size by making MAX_ITER_FACTOR and PERTURB_FRACTION named constants that …
 - **qwen3.5:122b**: tuned MIN_TENURE_FACTOR=0.1, MAX_TENURE_FACTOR=0.1, STAGNATION_LIMIT_FACTOR=1.5, PERTURB_FRACTION_MIN=0.03 on top of: Expose the tabu tenure factors and perturbation fraction as …
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: add a short‑term tabu list that temporarily forbids flipping a node for a few iterations, allowing the greedy improvement to escape local dead‑ends and produce a larger cut.
@@ -181,7 +194,10 @@ The best score after this many model requests (fix-ups included).
 - **glm-4.7-flash:latest**: Replace the periodic shake trigger with a count-down to ensure shaking occurs frequently enough to escape deep local optima within the time limit, rather than only when no …
 - **frob/sarvam:30b**: tuned LOCAL_SEARCH_MAX_ITER=120, RESTART_PERCENT=5, TIME_LIMIT=1.5 on top of: Replace the current trivial split with a greedy construction based on node degree, followed by …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: edit: # Start with an alternating assignment seeded by parity for node 0 (can be improved later) / side[0] = 0
+- **mimo-v2.6:9b**: replace the parity starter with greedy node placement (each node joins the side cutting more weight to already-placed neighbours) followed by a one-flip local search with …
 - **nemotron-3-nano:4b**: Use greedy placement followed by a single pass flipping any node that currently contributes positively to the cut, improving the solution without extra loops.
 - **llm-jp-4-8b-omega:q4_k_m**: tuned ORDERING=random on top of: expose the greedy ordering (currently unsorted) as a tunable constant `ORDERING` that can be chosen between *degree* or *random*, allowing the …
 - **qwen3-coder:30b**: Introduce a tabu search mechanism with tenure and aspiration criteria to escape local optima more effectively than simple greedy construction followed by basic local search, which …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: tuned iterations=14 on top of: Reduce the number of local search iterations to ensure the time limit is not exceeded, and include regular checks on the time limit to stop early if …
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program

@@ -1,0 +1,154 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+ "variant": "no-think",
+ "model_size_gb": 4.9,
+ "model_params": "8.0B",
+ "started": "2026-12-18T12:18:03",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 25.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.23426,
+ "best_score": 1.37332,
+ "improvement": 1.1126666990747494,
+ "llm_calls": 55,
+ "mean_llm_seconds": 19.2,
+ "attempts": 55,
+ "ok": 11,
+ "statuses": {
+  "invalid": 10,
+  "compile_error": 10,
+  "llm_error": 1,
+  "edit_error": 3,
+  "ok": 11,
+  "duplicate": 20
+ },
+ "sweeps": 6,
+ "sweep_variants": 17,
+ "improvements": 1,
+ "minutes_to_best": 8.89,
+ "answers_to_best": 19,
+ "fix_retries": 12,
+ "best_idea": "apply cache blocking to improve cache utilization and reduce memory access times.",
+ "progress": [
+  [
+   0.0,
+   1.23426,
+   0
+  ],
+  [
+   8.89,
+   1.37332,
+   19
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.23426,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 8.89,
+   "score": 1.37332,
+   "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "apply cache blocking to improve cache utilization and reduce memory access times."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,20 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    constexpr int tile_size = 32;\n+\n+    for (int i = 0; i < n; i += tile_size) {\n+        for (int j = 0; j < n; j += tile_size) {\n+            for (int ii = i; ii < std::min(i + tile_size, n); ++ii) {\n+                for (int jj = j; jj < std::min(j + tile_size, n); ++jj) {\n+                    float s = 0.0f;\n+                    for (int k = 0; k < n; ++k) {\n+                        s += A[ii * n + k] * B[k * n + jj];\n+                    }\n+                    C[ii * n + jj] = s;\n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.2,
+ "model_gpu_memory_gb": 10.2,
+ "context_length": 32768,
+ "load_seconds": 0.1,
+ "median_call_seconds": 18.2,
+ "p90_call_seconds": 29.8,
+ "prompt_tokens_per_s": 1906.7,
+ "gen_tokens_per_s": 42.0,
+ "mean_prompt_tokens": 3723,
+ "mean_gen_tokens": 620,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 33465,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 5.66,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.89,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 15.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 17.79,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

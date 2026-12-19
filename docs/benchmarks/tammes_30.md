@@ -4,7 +4,7 @@
 
 # tammes_30
 
-32 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+34 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -44,6 +44,8 @@
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **13.5439** | ×4.23 | 74 | 31% | 44 | 518k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **10.4956** | ×3.28 | 76 | 33% | 65 | 46k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **9.94558** | ×3.11 | 50 | 18% | 24 | 23k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **6.75384** | ×2.11 | 41 | 49% | 12 | 30k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **3.84057** | ×1.20 | 33 | 24% | 4 | 13k | no progress |
 
 ```mermaid
 ---
@@ -58,7 +60,7 @@ xychart-beta horizontal
     bar [38.6, 38.6, 38.6, 38.59, 38.59, 38.59, 38.58, 38.58, 38.57, 38.5, 38.49, 38.37, 38.27, 38.24, 38.13]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,7 +75,7 @@ xychart-beta horizontal
     bar [67.57, 77.19, 59.26, 83.64, 67.31, 86.11, 68.12, 87.5, 82.86, 84.85, 69.39, 76.77, 88.14, 63.03, 47.69]
 ```
 
-The best 15 of 32 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -113,6 +115,8 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 12.9770 | 13.5439 | 13.5439 | 13.5439 |
 | nemotron-3-nano:4b | 9.94768 | 10.4931 | 10.4956 | 10.4956 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 9.94558 | 9.94558 | 9.94558 | 9.94558 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 6.75384 | 6.75384 | 6.75384 | 6.75384 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 3.84057 | 3.84057 | 3.84057 | 3.84057 |
 
 ## What the answers did
 
@@ -150,6 +154,8 @@ The best score after this many model requests (fix-ups included).
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 27 | 8 | 16 | 23 | 0 |
 | nemotron-3-nano:4b | 5 | 20 | 25 | 1 | 25 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 6 | 13 | 20 | 2 | 9 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 10 | 1 | 10 | 0 | 20 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0 | 20 | 5 | 0 | 8 | 0 |
 
 ## Best idea per model
 
@@ -185,3 +191,5 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Use a deterministic Fibonacci golden‑spiral start (FIB_SEED=3, GOLDEN) and apply a focused repulsion push with strength REPULSION_STEP/REPULSION_S after generating points …
 - **nemotron-3-nano:4b**: Replace the logarithmic Fibonacci scaling with a fixed golden‑ratio constant to produce a more uniform angular distribution.
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: Use a Fibonacci spiral layout to distribute points and then refine the spacing using a repulsion energy based on the chord distance.
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: tuned GOLDEN_RATIO=0.6 on top of: Adjust the golden ratio parameter to potentially improve the uniformity and the minimum angle between points.
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: replace the fixed seed and uniform distribution with a deterministic Fibonacci lattice on the sphere to provide a more uniform initial configuration, raising the minimum angular …

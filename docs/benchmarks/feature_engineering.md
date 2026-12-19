@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-34 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+37 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -29,6 +29,7 @@
 | granite4.2:30b | 17.7 GB | 1 | **0.889** | ×1.43 | 108 | 86% | 107 | 267k | answer budget |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **0.887** | ×1.42 | 78 | 53% | 45 | 202k | no progress |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | **0.885** | ×1.42 | 76 | 88% | 53 | 98k | time cap (not comparable) |
+| mimo-v2.6:9b | 6.6 GB | 1 | **0.88** | ×1.41 | 60 | 35% | 29 | 356k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **0.879** | ×1.41 | 44 | 75% | 20 | 83k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **0.878** | ×1.41 | 68 | 15% | 40 | 226k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | 1 | **0.868** | ×1.39 | 90 | 79% | 60 | 161k | no progress |
@@ -40,7 +41,9 @@
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **0.824** | ×1.32 | 82 | 65% | 50 | 38k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **0.818** | ×1.31 | 69 | 35% | 36 | 355k | no progress |
 | frob/sarvam:30b | 19.6 GB | 1 | **0.806** | ×1.29 | 85 | 21% | 80 | 1.7M | time cap (not comparable) |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | **0.794** | ×1.27 | 56 | 50% | 28 | 22k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **0.772** | ×1.24 | 60 | 88% | 60 | 49k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **0.772** | ×1.24 | 58 | 67% | 33 | 33k | no progress |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **0.771** | ×1.24 | 68 | 88% | 49 | 130k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.76** | ×1.22 | 117 | 25% | 117 | 140k | no progress |
 | llama4:scout | 67.4 GB | 1 | **0.747** | ×1.20 | 37 | 24% | 10 | 17k | no progress |
@@ -60,7 +63,7 @@ xychart-beta horizontal
     bar [0.969, 0.965, 0.958, 0.952, 0.948, 0.94, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.911, 0.889]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ```mermaid
 ---
@@ -75,7 +78,7 @@ xychart-beta horizontal
     bar [74.77, 83.64, 68.14, 60.5, 78.45, 72.73, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 93.22, 86.11]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -100,6 +103,7 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 0.843 | 0.852 | 0.886 | 0.886 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.77 | 0.887 | 0.887 | 0.887 |
 | qwen3.8:27b-mtp-q4_K_M | 0.834 | 0.883 | 0.885 | 0.885 |
+| mimo-v2.6:9b | 0.864 | 0.88 | 0.88 | 0.88 |
 | qwen3.5:122b | 0.879 | 0.879 | 0.879 | 0.879 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.823 | 0.878 | 0.878 | 0.878 |
 | glm-4.7-flash:latest | 0.855 | 0.867 | 0.868 | 0.868 |
@@ -111,7 +115,9 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0.82 | 0.824 | 0.824 | 0.824 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.793 | 0.818 | 0.818 | 0.818 |
 | frob/sarvam:30b | 0.796 | 0.8 | 0.805 | 0.806 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0.773 | 0.794 | 0.794 | 0.794 |
 | gemma4:e4b-it-qat | 0.769 | 0.769 | 0.772 | 0.772 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 0.769 | 0.772 | 0.772 | 0.772 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 0.767 | 0.771 | 0.771 | 0.771 |
 | llm-jp-4-8b-omega:q4_k_m | 0.721 | 0.722 | 0.723 | 0.759 |
 | llama4:scout | 0.747 | 0.747 | 0.747 | 0.747 |
@@ -141,6 +147,7 @@ Mean per completed run.
 | granite4.2:30b | 7 | 0 | 8 | 0 | 93 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2 | 7 | 23 | 5 | 41 | 0 |
 | qwen3.8:27b-mtp-q4_K_M | 2 | 3 | 3 | 0 | 67 | 1 |
+| mimo-v2.6:9b | 3 | 22 | 12 | 2 | 21 | 0 |
 | qwen3.5:122b | 1 | 2 | 7 | 1 | 33 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 43 | 13 | 2 | 10 | 0 |
 | glm-4.7-flash:latest | 6 | 9 | 3 | 1 | 71 | 0 |
@@ -152,7 +159,9 @@ Mean per completed run.
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 4 | 5 | 20 | 0 | 53 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 15 | 8 | 22 | 24 | 0 |
 | frob/sarvam:30b | 3 | 60 | 2 | 2 | 18 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 4 | 19 | 5 | 0 | 28 | 0 |
 | gemma4:e4b-it-qat | 3 | 2 | 2 | 0 | 53 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 10 | 0 | 9 | 0 | 39 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 7 | 0 | 1 | 0 | 60 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 45 | 41 | 2 | 29 | 0 |
 | llama4:scout | 0 | 23 | 5 | 0 | 9 | 0 |
@@ -178,6 +187,7 @@ Mean per completed run.
 - **granite4.2:30b**: Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: tuned PRODUCT_THRESHOLD=2.6, PRODUCT_S=1.482, PRODUCT2_THRESHOLD=1.515, PRODUCT2_S=0.5868 on top of: add logistic and step features for the product x₁·x₃, a logistic for x₂·x₃ …
 - **qwen3.8:27b-mtp-q4_K_M**: Replace the near-zero-weight logx3 raw feature with a trilinear interaction `(x1 > T_X1) * (x4 > T_X4) * (x6 > 0)` and add a joint `(x1 > T_X1) * (x5 > T_X5)` indicator to capture …
+- **mimo-v2.6:9b**: tuned S=0.25, MAX_FEATS=29 on top of: Expose the sweepable soft-threshold widths and feature-count cap as named constants and sweep them, since the smoothstep scale/widths and how …
 - **qwen3.5:122b**: tuned T1=-1, T2=0, T3=2.5 on top of: Add interaction features (products of step indicators) between the key variables identified by the largest weights (x1, x2, x6, and x3 log) to …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Add sign‑bit features for each raw input and their pairwise sign products (sign(xᵢ)*sign(xⱼ)), which let a linear model directly capture quadrant relationships that often encode …
 - **glm-4.7-flash:latest**: Introduce a high-order interaction term `x1 * x2 * x6` to capture synergistic effects where the product of the two standard-normal variables `x1` and `x2` only becomes significant …
@@ -189,7 +199,9 @@ Mean per completed run.
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned log_x3_min=-2.571, log_x3_max=-0.1054, bin_count=4 on top of: Replace fixed binning of x3 with adaptive log-space binning using a smaller number of bins (5) and optimized …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Introduce a full squared distance feature (x1²+x4²+x5²+x6²) and replace the hard sign with a smooth sigmoid on x3, adding an extra quadratic difference term for uniform …
 - **frob/sarvam:30b**: Define the missing scaling constants for the product and interaction terms, and set X1_X2_SCALE to 2.0 to fix the NameError and enable the Box-Cox transformation.
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: Introduce interaction and squared terms that expose the log-normal nonlinearity of x3 while keeping all features finite and computable in ≤5 CPU seconds.
 - **gemma4:e4b-it-qat**: Fix the NameError by replacing undefined variables `x1_sq`, `x2_sq`, and `x6_sq` with their computed values (`x1*x1`, `x2*x2`, `x6*x6`) to correctly implement the planned …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: tuned threshold_x3x4=0.3 on top of: introduce a thresholded feature for the interaction between $x_3$ and $x_4$ to capture potential nonlinear interactions between the skewed and …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned RBF_CENTER_1=1, RBF_CENTER_2=1.5, RBF_CENTER_3=2.5, RBF_WIDTH=1 on top of: Replace the current mix of tanh thresholds and RBFs with a set of Gaussian Radial Basis Functions …
 - **llm-jp-4-8b-omega:q4_k_m**: add a polar‑encoded radius `r` together with its squared value `r2`, expose their product with raw x1 (a simple quadrant cue), tune the variance‑driven pruning epsilon from 1e‑9 …
 - **llama4:scout**: edit: THRESHOLD_X3 = 1.0 / SCALE_X3 = 0.1

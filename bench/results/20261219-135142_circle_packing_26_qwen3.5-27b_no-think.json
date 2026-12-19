@@ -1,0 +1,555 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-19T13:51:42",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 214.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.628591662777499,
+ "improvement": 1.764034740513496,
+ "llm_calls": 115,
+ "mean_llm_seconds": 107.8,
+ "attempts": 115,
+ "ok": 62,
+ "statuses": {
+  "ok": 62,
+  "invalid": 20,
+  "edit_error": 21,
+  "timeout": 10,
+  "duplicate": 2
+ },
+ "sweeps": 33,
+ "sweep_variants": 314,
+ "improvements": 14,
+ "minutes_to_best": 205.54,
+ "answers_to_best": 108,
+ "fix_retries": 15,
+ "best_idea": "tuned INITIAL_SPACING=0.15, STEPS_PER_TEMP=100 on top of: The current `evaluate_packing` function uses a simple \"shrink larger\" strategy which has shown good results, but the `INITIAL_SPACING` for the",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   6.9,
+   1.5440328374953034,
+   5
+  ],
+  [
+   28.77,
+   1.5551737818380487,
+   22
+  ],
+  [
+   37.66,
+   1.9614616590462726,
+   27
+  ],
+  [
+   52.66,
+   1.9654531253294831,
+   38
+  ],
+  [
+   52.66,
+   2.4314416749594256,
+   38
+  ],
+  [
+   58.36,
+   2.5167697906430795,
+   41
+  ],
+  [
+   77.83,
+   2.526315651704794,
+   52
+  ],
+  [
+   86.91,
+   2.5340115843385846,
+   56
+  ],
+  [
+   100.5,
+   2.5452849162982396,
+   64
+  ],
+  [
+   121.58,
+   2.568801646448625,
+   76
+  ],
+  [
+   163.41,
+   2.595907843804744,
+   95
+  ],
+  [
+   163.41,
+   2.6213514066396177,
+   95
+  ],
+  [
+   199.59,
+   2.625596318429554,
+   104
+  ],
+  [
+   205.54,
+   2.628591662777499,
+   108
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 6.9,
+   "score": 1.5440328374953034,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive uniform grid initialization with a hexagonal lattice pattern, which is geometrically denser and allows circles to sit closer to each other before the shrinking phase corrects overlaps."
+  },
+  {
+   "minutes": 37.66,
+   "score": 1.9614616590462726,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the greedy hexagonal grid generation with a physics-based relaxation (Simulated Annealing/Gradient Descent) that explicitly optimizes center positions to maximize the sum of radii while strictly enforcing non-overlap and boundary constraints, moving from a local lattice optimum to a potentially superior irregular global configuration."
+  },
+  {
+   "minutes": 68.51,
+   "score": 2.440425545333261,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the Simulated Annealing hyperparameters (initial temperature, cooling rate, steps per temperature, and perturbation scale) as named constants to enable a systematic sweep that can discover a configuration superior to the current hardcoded values, potentially improving the score from ~1.96 towards 2.5+."
+  },
+  {
+   "minutes": 68.51,
+   "score": 2.505779792122779,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned INITIAL_TEMP=0.2, COOLING_RATE=0.995, STEPS_PER_TEMP=80, PERTURB_SCALE=3 on top of: Expose the Simulated Annealing hyperparameters (initial temperature, cooling rate, steps per temperature, and perturbation scale) as named constants to enable a systematic sweep that can discover a configuratio"
+  },
+  {
+   "minutes": 71.74,
+   "score": 2.488384468394319,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The current random uniform initialization is geometrically poor compared to a hexagonal lattice, which provides a denser starting configuration with better local density properties; switching the initial seed to a hexagonal pattern allows the optimizer to start closer to the global basin of attraction rather than wasting steps escaping a sparse grid."
+  },
+  {
+   "minutes": 82.47,
+   "score": 2.5074191139511575,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current hexagonal lattice initialization uses a hardcoded spacing of `0.18` which forces the number of rows/columns rigidly; exposing this as `INITIAL_SPACING` allows the sweep to find the optimal density that fits exactly 26 circles in the most efficient configuration before relaxation starts, likely yielding a tighter initial packing than the arbitrary guess."
+  },
+  {
+   "minutes": 109.39,
+   "score": null,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "The current `evaluate_packing` function uses a simple Jacobi-style update that shrinks radii proportionally when overlaps occur; switching to a faster \"shrink larger circle first\" strategy often yields better local optima in dense packings by preserving the size of smaller, more constrained circles. Additionally, increasing the number of relaxation passes from 50 to 100 ensures the system fully co"
+  },
+  {
+   "minutes": 121.58,
+   "score": 2.568801646448625,
+   "model": "qwen3.5:27b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the `UnboundLocalError` in `evaluate_packing` by initializing both `new_ra` and `new_rb` variables before the conditional logic that assigns them, ensuring valid execution of the shrinking strategy."
+  },
+  {
+   "minutes": 191.19,
+   "score": 2.6145767525145263,
+   "model": "qwen3.5:27b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "The current program uses `COOLING_RATE=0.995` and `STEPS_PER_TEMP=80`, but the Leaderboard entry #70de20 (score 2.621) achieved significantly better results with `COOLING_RATE=0.998`. Increasing the cooling rate allows for a slower, more thorough exploration of the solution space at each temperature level, helping escape local optima in this rugged packing landscape. I will update `COOLING_RATE` t"
+  },
+  {
+   "minutes": 205.54,
+   "score": 2.614279622254461,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "The current `evaluate_packing` function uses a simple \"shrink larger\" strategy which has shown good results, but the `INITIAL_SPACING` for the hexagonal lattice initialization is hardcoded to `0.18`. Based on previous lessons, spacing around `0.14` to `0.16` yielded better scores (e.g., `0.16` -> 2.52 in a different branch, but `0.14` was noted as optimal in \"Lessons Learned\" for a similar setup)."
+  },
+  {
+   "minutes": 205.54,
+   "score": 2.628591662777499,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned INITIAL_SPACING=0.15, STEPS_PER_TEMP=100 on top of: The current `evaluate_packing` function uses a simple \"shrink larger\" strategy which has shown good results, but the `INITIAL_SPACING` for the hexagonal lattice initialization is hardcoded to `0.18`. Based on previous lessons, spacing around"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,156 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+import math\n+\n+# Hyperparameters for Simulated Annealing and Initialization\n+INITIAL_TEMP = 0.2\n+COOLING_RATE = 0.998\n+STEPS_PER_TEMP = 100\n+PERTURB_SCALE = 3.0\n+INITIAL_SPACING = 0.15\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    # Initial centers: Hexagonal lattice for better density and spacing\n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    step = INITIAL_SPACING\n+    y_step = step * (math.sqrt(3) / 2.0)\n+    \n+    row = 0\n+    while len(centers) < n:\n+        # Staggered rows for hexagonal packing\n+        offset = step / 2.0 if row % 2 == 1 else 0.0\n+        \n+        col = 0\n+        while True:\n+            x = offset + col * step\n+            y = row * y_step\n+            \n+            # Ensure center is strictly inside with margin for radius calculation\n+            margin = 1e-4\n+            if x < margin or x > 1 - margin or y < margin or y > 1 - margin:\n+                # If we are beyond bounds, stop this row generation\n+                if col > 0 and (x > 1 - margin or y > 1 - margin): \n+                    break\n+            \n+            # Check bounds strictly for inclusion\n+            if 0.0 + margin <= x <= 1.0 - margin and 0.0 + margin <= y <= 1.0 - margin:\n+                centers.append([x, y])\n+            \n+            col += 1\n+            if x > 1.0: break\n+        \n+        row += 1\n+    \n+    # If we generated more than needed, take the first n (which are well distributed)\n+    if len(centers) > n:\n+        centers = centers[:n]\n \n+    # Optimization: Simulated Annealing to relax centers\n+    best_centers = [c[:] for c in centers]\n+    best_score = -1.0\n+    \n+    T = INITIAL_TEMP\n+    cooling_rate = COOLING_RATE\n+    steps_per_temp = STEPS_PER_TEMP\n+    \n+    while True:\n+        # Evaluate current state\n+        radii, score = evaluate_packing(centers)\n+        \n+        if score > best_score:\n+            best_score = score\n+            best_centers = [c[:] for c in centers]\n+        \n+        # Move to next temperature step\n+        T *= cooling_rate\n+        if T < 1e-6:\n+            break\n+            \n+        for _ in range(steps_per_temp):\n+            # Pick random circle and perturb it\n+            idx = random.randint(0, n - 1)\n+            dx = random.gauss(0, T * PERTURB_SCALE)\n+            dy = random.gauss(0, T * PERTURB_SCALE)\n+            \n+            new_x = max(1e-4, min(1 - 1e-4, centers[idx][0] + dx))\n+            new_y = max(1e-4, min(1 - 1e-4, centers[idx][1] + dy))\n+            \n+            old_x, old_y = centers[idx][0], centers[idx][1]\n+            centers[idx][0] = new_x\n+            centers[idx][1] = new_y\n+            \n+            new_radii, new_score = evaluate_packing(centers)\n+            \n+            # Accept if better or with probability based on energy difference (score gap)\n+            delta = new_score - score\n+            if delta > 0 or random.random() < math.exp(delta / T):\n+                score = new_score # Keep new state\n+            else:\n+                # Revert move\n+                centers[idx][0] = old_x\n+                centers[idx][1] = old_y\n+                # Keep old score\n+    \n+    final_radii, _ = evaluate_packing(best_centers)\n+    return [(x, y, r) for (x, y), r in zip(best_centers, final_radii)]\n \n+def evaluate_packing(centers):\n+    \"\"\"Compute radii constrained by walls and overlaps, returning sum of radii.\"\"\"\n+    n = len(centers)\n+    # Initial radii limited by walls\n+    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n+    \n+    # Iterative shrinking to resolve overlaps.\n+    # Strategy: Shrink the larger of the two overlapping circles to the limit,\n+    # preserving the smaller one which is likely more constrained by neighbors.\n+    # This often yields better global sums than proportional shrinking.\n+    for _ in range(100):\n+        changed = False\n+        for a in range(n):\n+            for b in range(a + 1, n):\n+                dx = centers[a][0] - centers[b][0]\n+                dy = centers[a][1] - centers[b][1]\n+                d = math.sqrt(dx*dx + dy*dy)\n+                \n+                sum_r = radii[a] + radii[b]\n+                if sum_r > d:\n+                    overlap = sum_r - d\n+                    # Shrink the larger circle to resolve the overlap\n+                    if radii[a] >= radii[b]:\n+                        new_ra = radii[a] - overlap\n+                        new_rb = radii[b]\n+                    else:\n+                        new_ra = radii[a]\n+                        new_rb = radii[b] - overlap\n+                    \n+                    # Ensure we don't shrink below zero (though overlap logic should prevent this)\n+                    if new_ra < 1e-9: new_ra = 1e-9\n+                    if new_rb < 1e-9: new_rb = 1e-9\n+                    \n+                    if radii[a] >= radii[b]:\n+                        if new_ra < radii[a] - 1e-9:\n+                            radii[a] = new_ra\n+                            changed = True\n+                    else:\n+                        if new_rb < radii[b] - 1e-9:\n+                            radii[b] = new_rb\n+                            changed = True\n+        \n+        # If no significant changes, break early\n+        if not changed:\n+            break\n+            \n+    return radii, sum(radii)\n+\n+# Helper for random initialization if needed elsewhere (unused in this path but safe to include)\n def max_radii(centers):\n     \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    radii, score = evaluate_packing(centers)\n     return radii\n+\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.111656,
+    0.644391,
+    0.111655
+   ],
+   [
+    0.868762,
+    0.709359,
+    0.130992
+   ],
+   [
+    0.920863,
+    0.079134,
+    0.079134
+   ],
+   [
+    0.062869,
+    0.285484,
+    0.062869
+   ],
+   [
+    0.734479,
+    0.898795,
+    0.101205
+   ],
+   [
+    0.899125,
+    0.2578,
+    0.100849
+   ],
+   [
+    0.712858,
+    0.345568,
+    0.105051
+   ],
+   [
+    0.312661,
+    0.925762,
+    0.074238
+   ],
+   [
+    0.917375,
+    0.917372,
+    0.082625
+   ],
+   [
+    0.094137,
+    0.439346,
+    0.094137
+   ],
+   [
+    0.541088,
+    0.070637,
+    0.070637
+   ],
+   [
+    0.692561,
+    0.55373,
+    0.104098
+   ],
+   [
+    0.309687,
+    0.742307,
+    0.10924
+   ],
+   [
+    0.659831,
+    0.734311,
+    0.079424
+   ],
+   [
+    0.725605,
+    0.120439,
+    0.120439
+   ],
+   [
+    0.221202,
+    0.297965,
+    0.095952
+   ],
+   [
+    0.35428,
+    0.123486,
+    0.123486
+   ],
+   [
+    0.543246,
+    0.237382,
+    0.096122
+   ],
+   [
+    0.499638,
+    0.639168,
+    0.106893
+   ],
+   [
+    0.115271,
+    0.115247,
+    0.115247
+   ],
+   [
+    0.889583,
+    0.46885,
+    0.110417
+   ],
+   [
+    0.50688,
+    0.872974,
+    0.127025
+   ],
+   [
+    0.526904,
+    0.433446,
+    0.10062
+   ],
+   [
+    0.122213,
+    0.877902,
+    0.122094
+   ],
+   [
+    0.391877,
+    0.31948,
+    0.076074
+   ],
+   [
+    0.306733,
+    0.505017,
+    0.128068
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 80.2,
+ "p90_call_seconds": 185.3,
+ "prompt_tokens_per_s": 776.3,
+ "gen_tokens_per_s": 13.6,
+ "mean_prompt_tokens": 6380,
+ "mean_gen_tokens": 1345,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 154719,
+ "cost_usd": 0,
+ "think_calls": 7,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 146.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 160.71,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 163.41,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

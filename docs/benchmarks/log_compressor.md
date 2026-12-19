@@ -4,7 +4,7 @@
 
 # log_compressor
 
-35 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+38 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -34,6 +34,7 @@
 | devstral-small-2:24b | 15.2 GB | 1 | **21.7995** | ×1.93 | 77 | 32% | 76 | 53k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **21.4903** | ×1.90 | 33 | 30% | 33 | 21k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | **21.4903** | ×1.90 | 35 | 17% | 3 | 25k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | **21.4570** | ×1.90 | 44 | 5% | 16 | 14k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **19.7124** | ×1.75 | 44 | 27% | 10 | 126k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **19.7124** | ×1.75 | 44 | 16% | 11 | 30k | no progress |
 | glm-4.7-flash:latest | 19.0 GB | 1 | **19.6626** | ×1.74 | 58 | 24% | 24 | 255k | no progress |
@@ -41,11 +42,13 @@
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **17.6320** | ×1.56 | 54 | 37% | 19 | 64k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **17.6320** | ×1.56 | 46 | 7% | 18 | 67k | no progress |
 | phi4:14b | 9.1 GB | 1 | **17.6320** | ×1.56 | 33 | 24% | 4 | 31k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **17.6320** | ×1.56 | 30 | 30% | 2 | 22k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **16.0520** | ×1.42 | 48 | 38% | 15 | 303k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **11.2861** | ×1.00 | 28 | 0% | - | 18k | no progress |
 | qwen3-coder:30b | 18.6 GB | 1 | **11.2861** | ×1.00 | 27 | 37% | - | 66k | no progress |
 | frob/sarvam:30b | 19.6 GB | 1 | **11.2861** | ×1.00 | 31 | 0% | - | 555k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | 1 | **11.2861** | ×1.00 | 33 | 0% | - | 51k | no progress |
+| mimo-v2.6:9b | 6.6 GB | 1 | **11.2861** | ×1.00 | 32 | 6% | - | 405k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 (1 failed) | | | | | | | failed: all 8 model requests failed: inkling-2-mini:26b-a5b: answer … |
 
 ```mermaid
@@ -62,7 +65,7 @@ xychart-beta horizontal
     error [, , , , , , , , , 2.409, , , , , ]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ```mermaid
 ---
@@ -78,7 +81,7 @@ xychart-beta horizontal
     error [, , , , , , , , , 14.81, , , , , ]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -108,6 +111,7 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 21.4903 | 21.5508 | 21.5518 | 21.7995 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 21.4570 | 21.4903 | 21.4903 | 21.4903 |
 | ingu627/exaone4.0:32b | 21.4903 | 21.4903 | 21.4903 | 21.4903 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 21.4570 | 21.4570 | 21.4570 | 21.4570 |
 | qwen3.5:122b | 19.7124 | 19.7124 | 19.7124 | 19.7124 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 19.7124 | 19.7124 | 19.7124 | 19.7124 |
 | glm-4.7-flash:latest | 19.6626 | 19.6626 | 19.6626 | 19.6626 |
@@ -115,11 +119,13 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | llm-jp-4-8b-omega:q4_k_m | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | phi4:14b | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 17.6320 | 17.6320 | 17.6320 | 17.6320 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 16.0520 | 16.0520 | 16.0520 | 16.0520 |
 | qwen2.5-coder:7b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | qwen3-coder:30b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | frob/sarvam:30b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 | nemotron-3-nano:4b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
+| mimo-v2.6:9b | 11.2861 | 11.2861 | 11.2861 | 11.2861 |
 
 ## What the answers did
 
@@ -149,6 +155,7 @@ Mean per completed run.
 | devstral-small-2:24b | 10 | 15 | 27 | 0 | 25 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4 | 7 | 9 | 3 | 10 | 0 | 0 |
 | ingu627/exaone4.0:32b | 2 | 4 | 7 | 16 | 6 | 0 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 1 | 28 | 13 | 0 | 2 | 0 | 0 |
 | qwen3.5:122b | 0 | 3 | 24 | 5 | 12 | 0 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 8 | 9 | 18 | 2 | 7 | 0 | 0 |
 | glm-4.7-flash:latest | 1 | 14 | 29 | 0 | 14 | 0 | 0 |
@@ -156,11 +163,13 @@ Mean per completed run.
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 17 | 9 | 20 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 20 | 23 | 0 | 3 | 0 | 0 |
 | phi4:14b | 1 | 1 | 23 | 0 | 8 | 0 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4 | 0 | 17 | 0 | 9 | 0 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 9 | 5 | 16 | 18 | 0 | 0 |
 | qwen2.5-coder:7b | 10 | 0 | 18 | 0 | 0 | 0 | 0 |
 | qwen3-coder:30b | 3 | 5 | 9 | 0 | 10 | 0 | 0 |
 | frob/sarvam:30b | 0 | 20 | 7 | 4 | 0 | 0 | 0 |
 | nemotron-3-nano:4b | 0 | 15 | 14 | 4 | 0 | 0 | 0 |
+| mimo-v2.6:9b | 0 | 18 | 9 | 3 | 2 | 0 | 0 |
 
 ## Best idea per model
 
@@ -186,6 +195,7 @@ Mean per completed run.
 - **devstral-small-2:24b**: tuned LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Expose LZMA2 filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration …
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: Experiment with more aggressive LZMA presets to achieve higher compression ratio.
 - **ingu627/exaone4.0:32b**: Replace zlib level 1 compression with LZMA at maximum preset to achieve better compression ratio while maintaining the same CPU constraints.
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: Replace the single zlib level-1 compression with LZMA2 using FORMAT_RAW and preset 9 (correct constant PRESET_EXTREME) to eliminate container overhead and achieve higher …
 - **qwen3.5:122b**: Implement a field-aware columnar compression scheme that parses Apache logs into separate lists of IPs, timestamps, methods, paths, status codes, sizes, referers, and user agents …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: Replace plain zlib with lzma compression at a high preset level and introduce a configurable fallback mode to handle arbitrary input safely, which should improve compression ratio …
 - **glm-4.7-flash:latest**: Implement a columnar parser that extracts log fields, delta-encodes timestamps, indexes distinct strings, and compresses each column separately with LZMA, falling back to raw LZMA …
@@ -193,8 +203,10 @@ Mean per completed run.
 - **richardyoung/frognano-4b-2609:latest**: Switch from zlib to raw LZMA with proper filters and preset tuning, add robust round-trip verification with fallback for any input, and fix the missing lzma import that caused all …
 - **llm-jp-4-8b-omega:q4_k_m**: Define `COMPRESSION_LEVEL` locally (e.g., set to 9) so that the function can use it without raising NameError. This restores basic zlib compression while preserving the intended …
 - **phi4:14b**: Increase the compression ratio by switching to a more aggressive zlib compression level while ensuring decompression reliability.
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: Use a higher compression level in zlib to improve the compression ratio.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Switch from plain zlib compression to raw LZMA2 (FORMAT_RAW, preset = 9) with a fallback to zlib when lzma fails or on empty input; this removes the container header overhead and …
 - **qwen2.5-coder:7b**: initial program
 - **qwen3-coder:30b**: initial program
 - **frob/sarvam:30b**: initial program
 - **nemotron-3-nano:4b**: initial program
+- **mimo-v2.6:9b**: initial program

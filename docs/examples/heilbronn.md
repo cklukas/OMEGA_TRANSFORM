@@ -227,10 +227,13 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 | devstral-small-2:24b | 15.2 GB | 0.01331 | ×2.78 | 5 | 2 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 0.01331 | ×2.78 | 3 | 1 |
 | ingu627/exaone4.0:32b | 19.3 GB | 0.01331 | ×2.78 | 22 | 2 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 0.01331 | ×2.78 | 2 | 2 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 0.01331 | ×2.78 | 16 | 4 |
 | phi4:14b | 9.1 GB | 0.00942 | ×1.97 | 26 | 2 |
 | qwen3-coder:30b | 18.6 GB | 0.00852 | ×1.78 | 4 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 0.00752 | ×1.57 | 60 | 3 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.00568 | ×1.19 | 22 | 1 |
 | qwen3.5:latest | 6.6 GB | 0.00558 | ×1.16 | 8 | 1 |
 | qwen3-coder-next:latest | 51.7 GB | 0.00479 | ×1.00 | - | 0 |
+| mimo-v2.6:9b | 6.6 GB | 0.00479 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

@@ -211,6 +211,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | phi4:14b | 9.1 GB | 0.98699 | ×3.15 | 26 | 2 |
 | qwen3-coder-next:latest | 51.7 GB | 0.97633 | ×3.12 | 59 | 11 |
 | qwen3.5:latest | 6.6 GB | 0.97353 | ×3.11 | 36 | 6 |
+| ingu627/exaone4.0:32b | 19.3 GB | 0.96792 | ×3.09 | 16 | 6 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 0.84672 | ×2.71 | 35 | 3 |
 | glm-4.7-flash:latest | 19.0 GB | 0.49732 | ×1.59 | 81 | 18 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 0.49664 | ×1.59 | 34 | 2 |
@@ -223,6 +224,8 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | devstral-small-2:24b | 15.2 GB | 0.38007 | ×1.21 | 19 | 3 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 0.37971 | ×1.21 | 24 | 4 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 0.37945 | ×1.21 | 12 | 2 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 0.37945 | ×1.21 | 24 | 3 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 0.37942 | ×1.21 | 6 | 2 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 0.37825 | ×1.21 | 29 | 4 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
 | frob/sarvam:30b | 19.6 GB | | | | failed: HTTPError: HTTP Error 500: Internal Server Error |

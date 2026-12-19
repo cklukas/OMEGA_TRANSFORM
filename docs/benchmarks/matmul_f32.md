@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-33 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -38,7 +38,10 @@
 | phi4:14b | 9.1 GB | **3.58756** | ×2.86 | 33 | 12% | 30 | 13k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.65527** | ×1.00 | 33 | 3% | - | 55k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **1.65358** | ×1.02 | 74 | 12% | 74 | 120k | no progress |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **1.37332** | ×1.11 | 55 | 20% | 19 | 33k | no progress |
 | frob/sarvam:30b | 19.6 GB | **1.29493** | ×1.00 | 31 | 0% | - | 707k | no progress |
+| mimo-v2.6:9b | 6.6 GB | **1.26086** | ×1.00 | 31 | 0% | - | 315k | no progress |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **1.18796** | ×1.00 | 28 | 4% | - | 15k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **1.03166** | ×1.00 | 28 | 0% | - | 34k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **0.6861** | ×1.00 | 27 | 4% | - | 13k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.67068** | ×1.00 | 27 | 0% | - | 217k | no progress |
@@ -59,7 +62,7 @@ xychart-beta horizontal
     bar [1395, 1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 212, 154.8, 141.7, 99.37, 78.06, 76.92, 74.94]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -74,7 +77,7 @@ xychart-beta horizontal
     bar [54.24, 69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 45.71, 26, 52.21, 51.33, 26.67, 55.91]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -108,7 +111,10 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 1.25365 | 3.58756 | 3.58756 | 3.58756 |
 | richardyoung/frognano-4b-2609:latest | 1.65527 | 1.65527 | 1.65527 | 1.65527 |
 | nemotron-3-nano:4b | 1.62566 | 1.64022 | 1.65358 | 1.65358 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 1.37332 | 1.37332 | 1.37332 | 1.37332 |
 | frob/sarvam:30b | 1.29493 | 1.29493 | 1.29493 | 1.29493 |
+| mimo-v2.6:9b | 1.26086 | 1.26086 | 1.26086 | 1.26086 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 1.18796 | 1.18796 | 1.18796 | 1.18796 |
 | llm-jp-4-8b-omega:q4_k_m | 1.03166 | 1.03166 | 1.03166 | 1.03166 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.6861 | 0.6861 | 0.6861 | 0.6861 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.67068 | 0.67068 | 0.67068 | 0.67068 |
@@ -146,7 +152,10 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 6 | 2 | 2 | 19 | 0 | 4 | 0 |
 | richardyoung/frognano-4b-2609:latest | 14 | 0 | 2 | 8 | 8 | 1 | 0 |
 | nemotron-3-nano:4b | 27 | 1 | 27 | 10 | 0 | 9 | 0 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 10 | 20 | 3 | 10 | 1 | 11 | 0 |
 | frob/sarvam:30b | 2 | 0 | 28 | 0 | 1 | 0 | 0 |
+| mimo-v2.6:9b | 5 | 1 | 16 | 0 | 9 | 0 | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 10 | 0 | 17 | 0 | 0 | 1 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 21 | 0 | 7 | 0 | 0 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 16 | 3 | 6 | 0 | 1 | 1 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 7 | 0 | 20 | 0 | 0 | 0 | 0 |
@@ -182,7 +191,10 @@ The best score after this many model requests (fix-ups included).
 - **phi4:14b**: Implement cache blocking to improve data locality and reduce cache misses, leveraging the multi-core architecture and SIMD capabilities with NEON intrinsics for efficient matrix …
 - **richardyoung/frognano-4b-2609:latest**: initial program
 - **nemotron-3-nano:4b**: tuned TILE=12 on top of: Replace the naive O(n²) triple loop with an 8×8 tiled kernel using NEON `vfmaq_f32` for vectorized accumulation, reducing memory traffic and enabling …
+- **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: apply cache blocking to improve cache utilization and reduce memory access times.
 - **frob/sarvam:30b**: initial program
+- **mimo-v2.6:9b**: initial program
+- **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: initial program
