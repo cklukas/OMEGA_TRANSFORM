@@ -40,9 +40,9 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 #: The Ollama release installed on Colab hosts, checked against its sha256 before use.
-OLLAMA_VERSION = "v0.40.21"
+OLLAMA_VERSION = "v0.40.25"
 OLLAMA_ASSET = "ollama-linux-amd64.tar.zst"
-OLLAMA_SHA256 = "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b"
+OLLAMA_SHA256 = "48dae470e2cf4a5d42d36dcf8a9364facef4bd277bf2a7a5e7518a9991d4ef99"
 
 BACKENDS = ("local", "ssh", "windows", "colab")
 #: The scheduled task a Windows host runs a job as.
