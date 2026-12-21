@@ -51,6 +51,8 @@ class FakeWorld:
     def kill_job(self, host, job):
         self.killed.append(job)
         self.jobs[job] = "done"
+        if isinstance(self.probes.get(host.name), dict):
+            self.probes[host.name]["benchmarks"] = 0
 
     def sync(self, host, job, dest, keep, log=print):
         keep.mkdir(parents=True, exist_ok=True)
@@ -469,6 +471,85 @@ gpu_gb = 96
         self.assertEqual(self.state["jobs"][job]["state"], "ended")
         # the Mac still answers its probe: the model is started there again
         self.assertNotEqual(self.job_of("small"), job)
+
+    def test_a_sleeping_host_that_comes_back_resumes_its_given_up_job(self):
+        from omega_transform import spending
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(60.0, {"mid": 15.0})
+        self.state["models"] = ["mid"]
+        self.dispatcher().tick()
+        job = self.job_of("mid")
+        w.probes["win"] = RuntimeError("ssh: connect timed out")
+        with mock.patch.object(H, "job_state", side_effect=H.HostError("unreachable")):
+            self.now += 3 * 3600
+            self.dispatcher().tick()
+        self.assertEqual(self.state["jobs"][job]["state"], "ended")
+        self.assertEqual(self.state["failures"]["win"]["mid"], 1)
+        # win wakes up with its detached job still running (2 bench processes)
+        w.probes["win"] = free_probe(60.0, {"mid": 15.0}, benchmarks=2)
+        self.state["hosts"]["win"]["busy"] = "another benchmark runs there"
+        self.now += 600
+        d = grid.Dispatcher(self.state, H.load_hosts(), log=self.lines.append,
+                            now=lambda: self.now, policy=spending.Policy(speed_up=True))
+        d.tick()
+        self.assertEqual(self.job_of("mid"), job)
+        self.assertNotIn("ended", self.state["jobs"][job])
+        self.assertNotIn("how", self.state["jobs"][job])
+        self.assertNotIn("busy", self.state["hosts"]["win"])
+        self.assertNotIn("mid", self.state["failures"].get("win", {}))
+        self.assertEqual(len(w.started), 1)  # neither restarted on win nor duplicated on colab
+        self.assertEqual(w.ups, [])
+
+    def test_a_given_up_job_whose_work_finished_elsewhere_is_ended_on_wake(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(60.0, {"small": 2.0, "mid": 15.0})
+        self.state["models"] = ["mid"]
+        self.dispatcher().tick()
+        job = self.job_of("mid")
+        w.probes["win"] = RuntimeError("ssh: connect timed out")
+        with mock.patch.object(H, "job_state", side_effect=H.HostError("unreachable")):
+            self.now += 3 * 3600
+            self.dispatcher().tick()
+            self.now += 7 * 3600
+            self.dispatcher().tick()
+            # mid moved to l4 and finished while win slept
+            l4_job = self.job_of("mid")
+            self.assertNotEqual(l4_job, job)
+            w.finish(l4_job, "mid", ["x", "y"], self.state)
+            self.now += 600
+            self.dispatcher().tick()
+        # win wakes up still running its old mid job: it is killed so small can start
+        self.state["models"].append("small")
+        w.probes["win"] = free_probe(60.0, {"small": 2.0, "mid": 15.0}, benchmarks=2)
+        self.now += 600
+        self.dispatcher().tick()
+        self.assertEqual(w.killed, [job])
+        self.assertTrue(self.state["jobs"][job]["reconciled"])
+        self.assertNotIn("mid", self.state["failures"].get("win", {}))
+        self.assertEqual(w.started[-1], ("win", ["small"]))
+
+    def test_a_given_up_job_that_finished_while_unreachable_is_collected(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(60.0, {"mid": 15.0})
+        self.state["models"] = ["mid"]
+        self.dispatcher().tick()
+        job = self.job_of("mid")
+        w.probes["win"] = RuntimeError("ssh: connect timed out")
+        with mock.patch.object(H, "job_state", side_effect=H.HostError("unreachable")):
+            self.now += 3 * 3600
+            self.dispatcher().tick()
+        w.finish(job, "mid", ["x", "y"], self.state)
+        w.probes["win"] = free_probe(60.0, {"mid": 15.0})
+        self.now += 600
+        d = self.dispatcher()
+        d.tick()
+        self.assertEqual(self.state["jobs"][job]["how"], "done")
+        self.assertTrue(self.state["jobs"][job]["reconciled"])
+        self.assertNotIn("mid", self.state["failures"].get("win", {}))
+        self.assertTrue(d.finished())
 
     def test_stop(self):
         w = self.world

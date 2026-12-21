@@ -604,7 +604,126 @@ class Dispatcher:
             except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
                 self.log(f"{host.name}: unloading {why} failed: {e}")
 
+    def _undo_failure(self, host_name: str, models: list[str]) -> None:
+        """Undo the failure count added when a host was unreachable (not a model fault)."""
+        failures = self.state.get("failures", {}).get(host_name, {})
+        bad = self.state.get("unsuitable", {}).get(host_name, {})
+        for m in models:
+            if failures.get(m, 0) > 0:
+                failures[m] -= 1
+                if failures[m] <= 0:
+                    failures.pop(m, None)
+            if "given up (" in bad.get(m, ""):
+                bad.pop(m, None)
+
+    def reconcile_given_up(self, given_up: list[tuple[str, dict]]) -> None:
+        """Check jobs previously given up while their host was unreachable (for instance,
+        asleep): once the host answers again, collect any finished runs and either resume
+        the job if its work is still needed, or end the leftover remote process so the
+        host is not blocked by its own old benchmark."""
+        for job, info in given_up:
+            host = self.hosts.get(info["host"])
+            if host is None:
+                info["reconciled"] = True
+                continue
+            superseded = any(k != job and v["host"] == host.name
+                             and v["started"] >= info["started"]
+                             for k, v in self.state["jobs"].items())
+            if superseded:
+                if self.hstate(host.name).get("down_since"):
+                    continue
+                try:
+                    H.sync(host, job, Path(self.state["results"]), keep_dir(job), log=self.log)
+                except (H.HostError, OSError, subprocess.TimeoutExpired):
+                    continue
+                info["reconciled"] = True
+                continue
+            try:
+                st = H.job_state(host, job)
+            except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
+                st, why = "unreachable", str(e)
+            else:
+                why = ""
+            if st == "unreachable":
+                if "429" not in why and "Already-active SSH" not in why:
+                    self.mark_up(host.name, False, why or st)
+                continue
+            if st == "gone":
+                info["reconciled"] = True
+                self.release(host)
+                continue
+            self.mark_up(host.name, True)
+            hs = self.hstate(host.name)
+            self.collect(job, info)
+            if st in ("done", "lost"):
+                try:
+                    exit_code = int((keep_dir(job) / "DONE").read_text().strip() or 1)
+                except (OSError, ValueError):
+                    exit_code = None
+                if st == "done" and exit_code == NO_SANDBOX:
+                    self._undo_failure(host.name, info["models"])
+                    hs["broken"] = (
+                        f"no sandbox (see {keep_dir(job)}/remote-bench.log); clear it with "
+                        f"`omega grid clear --host {host.name}` once fixed")
+                    self.log(f"{host.name}: job {job} found no sandbox there: no more jobs "
+                             "for this host until it is cleared")
+                elif st == "done" and exit_code == 0:
+                    done = done_runs(self.state)
+                    names = self.state["example_names"]
+                    made_progress = any(
+                        sum((m, names[e]) in done for e in info["examples"])
+                        > info.get("done_before", {}).get(m, 0)
+                        or all((m, names[e]) in done for e in info["examples"])
+                        for m in info["models"]
+                    )
+                    if made_progress or info.get("stopping"):
+                        self._undo_failure(host.name, info["models"])
+                    info["how"], info["ended"] = "done", self.now()
+                info["reconciled"] = True
+                hs.pop("busy", None)
+                self.release(host)
+                continue
+            # st == "running": the job survived while the host was unreachable.
+            self._undo_failure(host.name, info["models"])
+            busy = {m for _, v in self.running() for m in v["models"]}
+            left = missing_examples(self.state, done_runs(self.state))
+            can_resume = (
+                not hs.get("broken")
+                and hs.get("paused") != "now"
+                and len(self.running(host.name)) < host.slots
+                and not (set(info["models"]) & busy)
+                and any(m in left for m in info["models"])
+            )
+            if can_resume:
+                info["state"], info["last_seen"] = "running", self.now()
+                for k in ("ended", "how", "reconciled"):
+                    info.pop(k, None)
+                hs.pop("busy", None)
+                self.log(f"{host.name}: job {job} still runs after coming back: "
+                         f"resumed ({', '.join(info['models'])})")
+                if hs.get("paused"):
+                    self.pause_jobs()
+                elif self.state.get("stopping"):
+                    self.stop_all()
+                elif not self.hung(host, job, info):
+                    self.keep_within_limits(host, job, info)
+            else:
+                try:
+                    H.kill_job(host, job)
+                except (H.HostError, OSError, subprocess.TimeoutExpired) as e:
+                    self.log(f"{host.name}: ending leftover job {job} failed: {e}")
+                    continue
+                self.collect(job, info)
+                info["reconciled"] = True
+                hs.pop("busy", None)
+                self.log(f"{host.name}: ended leftover job {job} after coming back")
+                self.release(host)
+
     def watch_jobs(self) -> None:
+        given_up = [(j, v) for j, v in self.state["jobs"].items()
+                    if v["state"] == "ended"
+                    and str(v.get("how", "")).startswith("given up")
+                    and not v.get("reconciled")]
         for job, info in self.running():
             host = self.hosts.get(info["host"])
             if host is None:
@@ -641,6 +760,7 @@ class Dispatcher:
                 if (self.now() - info["last_seen"]) / 3600 > GRACE_HOURS:
                     self.finish(job, info, f"given up ({host.name} unreachable for "
                                            f"{GRACE_HOURS:g} h)")
+        self.reconcile_given_up(given_up)
 
     def hung(self, host: H.Host, job: str, info: dict) -> bool:
         """End a job that has shown no activity (no file in its folder changed) for

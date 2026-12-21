@@ -83,7 +83,9 @@ What the dispatcher does every few minutes (`--every-minutes`, default 5):
    files are copied into `bench/results` as they appear; logs and the hosts'
    model checks go to `~/.local/state/omega/grid-files/`. A host that stops
    answering keeps its job for two hours (a reboot does not lose work); after
-   that the job's models wait again.
+   that the job's models wait again, and if the host comes back with that job
+   still running, the job is resumed (or ended if another host took its models
+   meanwhile).
 3. **Free hosts first.** Each free host with a free slot is probed
    (`omega probe` runs there): its load, free memory and GPU memory, installed
    models and other benchmarks. A host that answers again after being away is a
