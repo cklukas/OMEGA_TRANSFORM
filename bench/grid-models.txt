@@ -51,3 +51,4 @@ mimo-v2.6:9b
 flint-1.1:40b-a2b
 ripple-preview:latest
 phi4:14b
+muse-glimmer-1.5:30b
