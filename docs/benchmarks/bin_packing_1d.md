@@ -4,7 +4,7 @@
 
 # bin_packing_1d
 
-40 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -47,6 +47,7 @@
 | nemotron-3-nano:4b | 2.9 GB | 1 | **0.95128** | ×1.20 | 52 | 15% | 17 | 57k | no progress |
 | phi4:14b | 9.1 GB | 1 | **0.95128** | ×1.20 | 29 | 52% | 1 | 17k | no progress |
 | mimo-v2.6:9b | 6.6 GB | 1 | **0.95128** | ×1.20 | 38 | 24% | 5 | 314k | no progress |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | **0.95128** | ×1.20 | 36 | 33% | 2 | 379k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **0.92325** | ×1.16 | 50 | 8% | 22 | 30k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **0.79426** | ×1.00 | 28 | 0% | - | 42k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **0.79426** | ×1.00 | 28 | 11% | - | 18k | no progress |
@@ -67,7 +68,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , 0.005901, , ]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -83,7 +84,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , , 8.128, , ]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -126,6 +127,7 @@ The best score after this many model requests (fix-ups included).
 | nemotron-3-nano:4b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | phi4:14b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | mimo-v2.6:9b | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
+| ternary-bonsai-2.5:27b-q2_0 | 0.95128 | 0.95128 | 0.95128 | 0.95128 |
 | qwen2.5-coder:7b | 0.92325 | 0.92325 | 0.92325 | 0.92325 |
 | llm-jp-4-8b-omega:q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 0.79426 | 0.79426 | 0.79426 | 0.79426 |
@@ -173,6 +175,7 @@ Mean per completed run.
 | nemotron-3-nano:4b | 5 | 24 | 13 | 2 | 8 | 0 | 0 |
 | phi4:14b | 0 | 1 | 10 | 1 | 15 | 1 | 1 |
 | mimo-v2.6:9b | 1 | 16 | 7 | 5 | 9 | 0 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 | 3 | 14 | 7 | 0 | 12 | 0 | 0 |
 | qwen2.5-coder:7b | 8 | 2 | 36 | 0 | 4 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 9 | 16 | 3 | 0 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 3 | 8 | 10 | 4 | 3 | 0 | 0 |
@@ -216,6 +219,7 @@ Mean per completed run.
 - **nemotron-3-nano:4b**: Implement best-fit decreasing to place larger items in bins with the most space, reducing bin count and improving the ratio.
 - **phi4:14b**: Implement a First Fit Decreasing (FFD) algorithm by sorting the items in decreasing order and using a first-fit strategy to place them in bins, which should reduce the number of …
 - **mimo-v2.6:9b**: replace next-fit with first-fit decreasing (sort decreasing, place each item into the first bin that still fits), which already scores ~0.95 and costs little extra, and add a …
+- **ternary-bonsai-2.5:27b-q2_0**: Replace the next-fit baseline with a First Fit Decreasing (FFD) heuristic, which sorts items by decreasing size and assigns each to the first bin where it fits, a well-known much …
 - **qwen2.5-coder:7b**: Implement a hybrid approach that combines First-Fit Decreasing (FFD) with a local search heuristic to improve the packing. This should help in reducing the number of bins used by …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program

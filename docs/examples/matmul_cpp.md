@@ -233,6 +233,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | gpt-oss:20b | 13.8 GB | 212.0240 | ×528.81 | 126 | 10 |
 | gemma4:e4b-it-qat | 6.1 GB | 154.7690 | ×90.78 | 60 | 5 |
 | qwen3.5:latest | 6.6 GB | 141.6800 | ×97.55 | 138 | 6 |
+| qwen3.5:27b | 17.5 GB | 100.3220 | ×148.09 | 119 | 7 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 99.3746 | ×147.94 | 111 | 12 |
 | gemma4:12b-it-qat | 7.2 GB | 78.0565 | ×116.14 | 67 | 5 |
 | devstral-small-2:24b | 15.2 GB | 76.9195 | ×121.81 | 43 | 2 |

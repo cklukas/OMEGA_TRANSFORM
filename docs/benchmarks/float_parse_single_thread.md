@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -40,6 +40,7 @@
 | phi4:14b | 9.1 GB | **75.5970** | ×1.00 | 28 | 39% | - | 23k | no progress |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **75.3658** | ×1.00 | 28 | 0% | - | 65k | no progress |
 | frob/sarvam:30b | 19.6 GB | **66.9113** | ×1.00 | 31 | 10% | - | 653k | no progress |
+| qwen3.5:27b | 17.5 GB | **66.6620** | ×1.02 | 65 | 38% | 61 | 145k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **65.6907** | ×1.02 | 66 | 52% | 31 | 385k | no progress |
 | devstral-small-2:24b | 15.2 GB | **65.5133** | ×1.00 | 28 | 14% | - | 18k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | **65.3963** | ×1.00 | 32 | 3% | - | 14k | no progress |
@@ -62,7 +63,7 @@ xychart-beta horizontal
     bar [2.353e+04, 419.6, 349.4, 347.2, 321.5, 316.6, 309, 192.1, 188.9, 188, 164.6, 164.6, 164.2, 163.9, 163.9]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ```mermaid
 ---
@@ -77,7 +78,7 @@ xychart-beta horizontal
     bar [43.4, 76.99, 15, 54.81, 11.11, 6.78, 0, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21, 45, 62.5]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -113,6 +114,7 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 75.5970 | 75.5970 | 75.5970 | 75.5970 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 75.3658 | 75.3658 | 75.3658 | 75.3658 |
 | frob/sarvam:30b | 66.9113 | 66.9113 | 66.9113 | 66.9113 |
+| qwen3.5:27b | 66.0435 | 66.5703 | 66.6620 | 66.6620 |
 | gemma4:12b-it-qat | 64.7873 | 65.6907 | 65.6907 | 65.6907 |
 | devstral-small-2:24b | 65.5133 | 65.5133 | 65.5133 | 65.5133 |
 | ingu627/exaone4.0:32b | 65.3963 | 65.3963 | 65.3963 | 65.3963 |
@@ -152,6 +154,7 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 11 | 2 | 1 | 3 | 0 | 11 | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 7 | 0 | 18 | 0 | 3 | 0 | 0 |
 | frob/sarvam:30b | 2 | 0 | 25 | 0 | 1 | 3 | 0 |
+| qwen3.5:27b | 8 | 0 | 15 | 15 | 2 | 25 | 0 |
 | gemma4:12b-it-qat | 1 | 0 | 4 | 18 | 9 | 34 | 0 |
 | devstral-small-2:24b | 2 | 1 | 0 | 15 | 6 | 4 | 0 |
 | ingu627/exaone4.0:32b | 7 | 0 | 2 | 6 | 16 | 1 | 0 |
@@ -189,6 +192,7 @@ The best score after this many model requests (fix-ups included).
 - **phi4:14b**: initial program
 - **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
 - **frob/sarvam:30b**: initial program
+- **qwen3.5:27b**: tuned FAST_PATH_DIGITS=18 on top of: Remove the redundant while-loop that skips newlines after std::strtod by directly advancing past the single guaranteed '\n', reducing CPU …
 - **gemma4:12b-it-qat**: Implement a fast path for integers that fit within the range of a 64-bit signed integer to bypass the heavy `std::strtod` logic for common cases, while carefully preserving the …
 - **devstral-small-2:24b**: initial program
 - **ingu627/exaone4.0:32b**: initial program

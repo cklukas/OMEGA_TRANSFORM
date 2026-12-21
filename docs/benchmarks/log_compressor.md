@@ -4,7 +4,7 @@
 
 # log_compressor
 
-38 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+39 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -23,6 +23,7 @@
 | gemma4:12b-it-qat | 7.2 GB | 1 | **28.7019** | ×2.54 | 127 | 41% | 114 | 422k | answer budget |
 | devstral-2:123b | 74.9 GB | 2 | **28.5578** ± 2.40905 | ×2.53 ± 0.21 | 76.5 | 28% | 62 | 87k | no progress 2 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | **28.0153** | ×2.48 | 72 | 43% | 38 | 497k | no progress |
+| qwen3.5:27b | 17.5 GB | 1 | **27.1567** | ×2.41 | 121 | 43% | 101 | 257k | time cap (not comparable) |
 | gpt-oss:120b | 65.4 GB | 1 | **26.9850** | ×2.39 | 98 | 65% | 63 | 95k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **26.8544** | ×2.38 | 87 | 25% | 52 | 95k | no progress |
 | llama4:scout | 67.4 GB | 1 | **26.8544** | ×2.38 | 45 | 44% | 16 | 36k | no progress |
@@ -59,13 +60,13 @@ config:
 ---
 xychart-beta horizontal
     title "log_compressor: best score (mean ± sd)"
-    x-axis ["ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b"]
+    x-axis ["ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.5:27b", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout"]
     y-axis "score" 0 --> 40.35
-    bar [36.68, 36.22, 36.03, 35.41, 35.31, 34.91, 29.02, 28.77, 28.7, 28.56, 28.02, 26.98, 26.85, 26.85, 26.85]
+    bar [36.68, 36.22, 36.03, 35.41, 35.31, 34.91, 29.02, 28.77, 28.7, 28.56, 28.02, 27.16, 26.98, 26.85, 26.85]
     error [, , , , , , , , , 2.409, , , , , ]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 38 models; all are in the table above.
 
 ```mermaid
 ---
@@ -75,13 +76,13 @@ config:
 ---
 xychart-beta horizontal
     title "log_compressor: valid answers (%)"
-    x-axis ["ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout", "granite4.2:30b"]
+    x-axis ["ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.5:27b", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout"]
     y-axis "% of answers" 0 --> 82.5
-    bar [75, 66.35, 44.44, 60.83, 55.14, 58.72, 57.39, 64.86, 40.94, 28.1, 43.06, 65.31, 25.29, 44.44, 48.39]
+    bar [75, 66.35, 44.44, 60.83, 55.14, 58.72, 57.39, 64.86, 40.94, 28.1, 43.06, 42.98, 65.31, 25.29, 44.44]
     error [, , , , , , , , , 14.81, , , , , ]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 38 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -100,6 +101,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:12b-it-qat | 21.4570 | 26.8544 | 27.8519 | 28.5946 |
 | devstral-2:123b | 26.5009 | 27.4102 | 28.0591 | 28.0591 |
 | gemma4:26b-a4b-it-qat | 26.8528 | 28.0153 | 28.0153 | 28.0153 |
+| qwen3.5:27b | 21.4903 | 26.8544 | 26.9670 | 27.0920 |
 | gpt-oss:120b | 21.5518 | 26.9539 | 26.9850 | 26.9850 |
 | gemma4:e4b-it-qat | 21.4570 | 21.4570 | 26.8544 | 26.8544 |
 | llama4:scout | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
@@ -144,6 +146,7 @@ Mean per completed run.
 | gemma4:12b-it-qat | 4 | 17 | 38 | 16 | 52 | 0 | 0 |
 | devstral-2:123b | 5.5 | 9 | 39.5 | 0 | 21.5 | 0.5 | 0.5 |
 | gemma4:26b-a4b-it-qat | 0 | 16 | 18 | 7 | 31 | 0 | 0 |
+| qwen3.5:27b | 16 | 21 | 28 | 4 | 52 | 0 | 0 |
 | gpt-oss:120b | 0 | 16 | 16 | 2 | 64 | 0 | 0 |
 | gemma4:e4b-it-qat | 16 | 13 | 35 | 1 | 22 | 0 | 0 |
 | llama4:scout | 0 | 12 | 12 | 1 | 20 | 0 | 0 |
@@ -184,6 +187,7 @@ Mean per completed run.
 - **gemma4:12b-it-qat**: Improve dictionary construction by only including strings that appear frequently enough to justify the overhead of a 3-byte token, and use a 3-byte token to reduce collision risks.
 - **devstral-2:123b**: Improve compression by storing sizes as binary integers (varints) when they are numeric, and only store as strings when they are "-", to reduce overhead and improve LZMA …
 - **gemma4:26b-a4b-it-qat**: Implement a columnar compression scheme that parses the Apache log into fields, compressing each column separately using `bz2`, which exploits the repetitive structure of IPs …
+- **qwen3.5:27b**: tuned MARKER_BASE=89 on top of: Add a safety check that validates the preprocessed data decompresses correctly before committing to it, preventing corruption when random bytes …
 - **gpt-oss:120b**: Extend the ASCII token map with high‑value single‑byte tokens for month abbreviations and common path prefixes, increasing redundancy before BZ2 compression and thus improving the …
 - **gemma4:e4b-it-qat**: Switch the underlying compression algorithm from LZMA to BZ2, as the evaluation metrics showed BZ2 achieving a significantly higher ratio (26.854) compared to LZMA (21.490) on …
 - **llama4:scout**: Replace `lzma.PRESET_EXTREME` compression with `bz2` compression to potentially improve the compression ratio.

@@ -311,6 +311,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | nemotron-3-nano:4b | 2.9 GB | 1 | 0.95128 | ×1.20 | 17 | 1 |
 | phi4:14b | 9.1 GB | 1 | 0.95128 | ×1.20 | 1 | 1 |
 | mimo-v2.6:9b | 6.6 GB | 1 | 0.95128 | ×1.20 | 5 | 1 |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 0.95128 | ×1.20 | 2 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 0.92325 | ×1.16 | 22 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 0.79426 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 0.79426 | ×1.00 | - | 0 |

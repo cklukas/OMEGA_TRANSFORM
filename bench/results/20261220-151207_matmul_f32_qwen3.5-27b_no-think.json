@@ -1,0 +1,236 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-20T15:12:07",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 293.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.677444,
+ "best_score": 100.322,
+ "improvement": 148.08899333376633,
+ "llm_calls": 121,
+ "mean_llm_seconds": 140.8,
+ "attempts": 121,
+ "ok": 69,
+ "statuses": {
+  "edit_error": 23,
+  "compile_error": 19,
+  "ok": 69,
+  "invalid": 8,
+  "duplicate": 1,
+  "llm_error": 1
+ },
+ "sweeps": 12,
+ "sweep_variants": 61,
+ "improvements": 7,
+ "minutes_to_best": 293.0,
+ "answers_to_best": 119,
+ "fix_retries": 21,
+ "best_idea": "The current implementation performs a load-modify-store on `C` inside the inner loop for every `K` iteration, creating high memory traffic; I will restructure it to use register blocking by unrolling ",
+ "progress": [
+  [
+   0.0,
+   0.677444,
+   0
+  ],
+  [
+   8.97,
+   87.6274,
+   6
+  ],
+  [
+   135.37,
+   88.6459,
+   41
+  ],
+  [
+   172.06,
+   92.0154,
+   57
+  ],
+  [
+   225.16,
+   95.3118,
+   79
+  ],
+  [
+   251.28,
+   96.9248,
+   96
+  ],
+  [
+   279.07,
+   98.9633,
+   111
+  ],
+  [
+   293.0,
+   100.322,
+   119
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.677444,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 8.97,
+   "score": 87.6274,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Reorder loops to i-k-j to stream row k of B once per element A[i,k], enabling L1 cache reuse, and introduce multithreading over row blocks to utilize all 10 cores on Apple Silicon."
+  },
+  {
+   "minutes": 12.28,
+   "score": null,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/tune",
+   "status": "invalid",
+   "idea": "Expose `block_size` as a named constant controlled by a sweep to find the optimal row-block partitioning strategy that balances thread load distribution against cache efficiency on Apple Silicon's 10 cores."
+  },
+  {
+   "minutes": 25.38,
+   "score": 83.6951,
+   "model": "qwen3.5:27b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "The previous failure was caused by `std::fill` initializing C to zero followed by parallel accumulation without synchronization, which likely raced or produced non-deterministic results due to the fixed block size strategy not covering all rows; switching to a per-thread initialization of assigned rows ensures correctness and allows the i-k-j loop order to function as intended with proper caching."
+  },
+  {
+   "minutes": 141.79,
+   "score": 88.32,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the scalar inner j-loop with properly implemented ARM NEON intrinsics that process 4 floats per iteration using vmlaq_n_f32 for multiply-accumulate, with explicit tail handling for non-multiples of 4 to ensure correctness on all n values."
+  },
+  {
+   "minutes": 293.0,
+   "score": 100.322,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current implementation performs a load-modify-store on `C` inside the inner loop for every `K` iteration, creating high memory traffic; I will restructure it to use register blocking by unrolling the K-loop (processing 4 Ks at once) and accumulating into NEON registers before storing to `C`, which significantly increases arithmetic intensity and reduces memory pressure."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,119 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+#include <algorithm>\n+#include <thread>\n+#include <vector>\n+#include <cstdlib>\n+#if defined(__ARM_NEON)\n+#include <arm_neon.h>\n+#endif\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    if (n == 0) return;\n+\n+    // Initialize entire C to zero before threading to ensure correctness\n+    std::fill(C, C + (size_t)n * n, 0.0f);\n+\n+    int num_threads = std::thread::hardware_concurrency();\n+    if (num_threads <= 0) num_threads = 1;\n+    if (num_threads > n) num_threads = n;\n+\n+    // Tunable: Unroll factor for K-loop register blocking\n+    constexpr int K_UNROLL = 4;\n+\n+    std::vector<std::thread> threads(num_threads);\n+\n+    auto thread_worker = [&](int tid) {\n+        int rows_per_thread = (n + num_threads - 1) / num_threads;\n+        int start_i = tid * rows_per_thread;\n+        int end_i = std::min(start_i + rows_per_thread, n);\n+\n+        for (int i = start_i; i < end_i; ++i) {\n+            const float* a_row = A + i * n;\n+            float* c_row = C + i * n;\n+\n+            // Unrolled K-loop processing 4 columns of A/B at once\n+            int k = 0;\n+\n+            // Main loop: unrolled K (Register Blocking)\n+            while (k + K_UNROLL <= n) {\n+                float a0 = a_row[k];\n+                float a1 = a_row[k+1];\n+                float a2 = a_row[k+2];\n+                float a3 = a_row[k+3];\n+\n+                const float* b0 = B + k * n;\n+                const float* b1 = B + (k+1) * n;\n+                const float* b2 = B + (k+2) * n;\n+                const float* b3 = B + (k+3) * n;\n+\n+#if defined(__ARM_NEON)\n+                int j = 0;\n+                // Vectorized accumulation: Load C once, accumulate 4 products, Store once\n+                for (; j <= n - 4; j += 4) {\n+                    float32x4_t vc = vld1q_f32(c_row + j);\n+\n+                    float32x4_t vb0 = vld1q_f32(b0 + j);\n+                    float32x4_t vb1 = vld1q_f32(b1 + j);\n+                    float32x4_t vb2 = vld1q_f32(b2 + j);\n+                    float32x4_t vb3 = vld1q_f32(b3 + j);\n+\n+                    vc = vfmaq_n_f32(vc, vb0, a0);\n+                    vc = vfmaq_n_f32(vc, vb1, a1);\n+                    vc = vfmaq_n_f32(vc, vb2, a2);\n+                    vc = vfmaq_n_f32(vc, vb3, a3);\n+\n+                    vst1q_f32(c_row + j, vc);\n+                }\n+#else\n+                int j = 0;\n+                for (; j < n; ++j) {\n+                    c_row[j] += a0*b0[j] + a1*b1[j] + a2*b2[j] + a3*b3[j];\n+                }\n+#endif\n+\n+                // Scalar tail for J loop if n % 4 != 0\n+#if defined(__ARM_NEON)\n+                for (; j < n; ++j) {\n+                    c_row[j] += a0*b0[j] + a1*b1[j] + a2*b2[j] + a3*b3[j];\n+                }\n+#endif\n+\n+                k += K_UNROLL;\n+            }\n+\n+            // Tail loop for remaining Ks (scalar fallback or simple vector)\n+            while (k < n) {\n+                float ak = a_row[k];\n+                const float* bk = B + k * n;\n+\n+#if defined(__ARM_NEON)\n+                int j = 0;\n+                for (; j <= n - 4; j += 4) {\n+                    float32x4_t vc = vld1q_f32(c_row + j);\n+                    float32x4_t vbk = vld1q_f32(bk + j);\n+                    vc = vfmaq_n_f32(vc, vbk, ak);\n+                    vst1q_f32(c_row + j, vc);\n+                }\n+#else\n+                int j = 0;\n+#endif\n+\n+                for (; j < n; ++j) {\n+                    c_row[j] += ak * bk[j];\n+                }\n+                k++;\n+            }\n         }\n+    };\n+\n+    for (int t = 0; t < num_threads; ++t) {\n+        threads[t] = std::thread(thread_worker, t);\n+    }\n+\n+    for (auto& t : threads) {\n+        if (t.joinable()) t.join();\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 97.0,
+ "p90_call_seconds": 206.0,
+ "prompt_tokens_per_s": 788.6,
+ "gen_tokens_per_s": 13.6,
+ "mean_prompt_tokens": 5524,
+ "mean_gen_tokens": 1791,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 214915,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 31.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 70.59,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 122.68,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 135.37,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 195.85,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 225.16,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 248.59,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 251.28,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

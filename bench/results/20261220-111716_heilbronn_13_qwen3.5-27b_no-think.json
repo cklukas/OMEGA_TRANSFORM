@@ -1,0 +1,378 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-20T11:17:16",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 234.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.021765360023144675,
+ "improvement": 4.543146800510934,
+ "llm_calls": 115,
+ "mean_llm_seconds": 118.9,
+ "attempts": 115,
+ "ok": 78,
+ "statuses": {
+  "ok": 78,
+  "invalid": 17,
+  "edit_error": 17,
+  "duplicate": 3
+ },
+ "sweeps": 43,
+ "sweep_variants": 471,
+ "improvements": 11,
+ "minutes_to_best": 176.8,
+ "answers_to_best": 93,
+ "fix_retries": 15,
+ "best_idea": "tuned R1=0.1, R2=0.5, R3=0.8, NUM_ITERATIONS=18942 on top of: Replace the concentric ring initialization with an explicit three-ring layout (R1=0.18, R2=0.5, R3=0.8) and increase iterations to 22000 b",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   19.1,
+   0.009389990576700246,
+   15
+  ],
+  [
+   53.79,
+   0.010172217001871946,
+   32
+  ],
+  [
+   53.79,
+   0.011463703652670493,
+   32
+  ],
+  [
+   57.25,
+   0.012264477487935023,
+   33
+  ],
+  [
+   57.25,
+   0.013307809774235053,
+   33
+  ],
+  [
+   69.32,
+   0.020141673966869132,
+   41
+  ],
+  [
+   90.17,
+   0.020590352920440702,
+   54
+  ],
+  [
+   118.18,
+   0.020833436038585493,
+   69
+  ],
+  [
+   124.91,
+   0.02120738599025561,
+   71
+  ],
+  [
+   127.4,
+   0.021487326386927564,
+   74
+  ],
+  [
+   176.8,
+   0.021765360023144675,
+   93
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.05,
+   "score": 0.0,
+   "model": "qwen3.5:27b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the small central circle with a symmetric grid-like configuration including corners and boundary points, which is known to produce better Heilbronn scores by utilizing the full square area and avoiding collinearity through slight perturbations."
+  },
+  {
+   "minutes": 69.32,
+   "score": 0.012596094439279632,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current configuration places points exactly on edges (midpoints) and corners, creating collinear triples with zero area; I will replace this degenerate grid with a Simulated Annealing optimizer initialized by a symmetric layout (4 corners + concentric circles for interior points) that inherently avoids collinearity and spreads points to maximize the minimum triangle area."
+  },
+  {
+   "minutes": 69.32,
+   "score": 0.020141673966869132,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned INITIAL_RADIUS=0.5, RADIUS_SPREAD=0.15 on top of: The current configuration places points exactly on edges (midpoints) and corners, creating collinear triples with zero area; I will replace this degenerate grid with a Simulated Annealing optimizer initialized by a symmetric layout (4 corners +"
+  },
+  {
+   "minutes": 176.8,
+   "score": 0.021487326386927564,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the concentric ring initialization with an explicit three-ring layout (R1=0.18, R2=0.5, R3=0.8) and increase iterations to 22000 based on leaderboard evidence that this configuration achieves score 0.02149 versus current 0.02014."
+  },
+  {
+   "minutes": 176.8,
+   "score": 0.021765360023144675,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned R1=0.1, R2=0.5, R3=0.8, NUM_ITERATIONS=18942 on top of: Replace the concentric ring initialization with an explicit three-ring layout (R1=0.18, R2=0.5, R3=0.8) and increase iterations to 22000 based on leaderboard evidence that this configuration achieves score 0.02149 versus current 0.02014."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -8,14 +8,93 @@\n def construct(n=13):\n     \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n \n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n+    Uses Simulated Annealing initialized with 4 corners and interior points on\n+    concentric circles to maximize the minimum triangle area while avoiding collinearity.\n     \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    import random\n+    \n+    # Parameters for initialization and optimization\n+    NUM_ITERATIONS = 18942\n+    R1 = 0.1          # Inner ring radius\n+    R2 = 0.5          # Middle ring radius  \n+    R3 = 0.8          # Outer ring radius\n+    STEP_SIZE_BASE = 0.16\n+    \n+    random.seed(42)\n+    \n+    def triangle_area(p1, p2, p3):\n+        return abs(p1[0]*(p2[1]-p3[1]) + p2[0]*(p3[1]-p1[1]) + p3[0]*(p1[1]-p2[1])) / 2.0\n+\n+    def min_triangle_area(points):\n+        n_pts = len(points)\n+        mn = float('inf')\n+        for i in range(n_pts):\n+            for j in range(i+1, n_pts):\n+                for k in range(j+1, n_pts):\n+                    area = triangle_area(points[i], points[j], points[k])\n+                    if area < mn:\n+                        mn = area\n+        return mn\n+\n+    # Initialize points: 4 corners + 9 interior points on 3 concentric rings\n+    # Layout optimized to balance distances between center, rings, and corners\n+    points = [\n+        (0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)\n+    ]\n+    \n+    # Add 9 interior points: 3 rings of 3 points each\n+    inner_points = []\n+    angles_base = [0, 2*math.pi/3, 4*math.pi/3]\n+    \n+    radii = [R1, R2, R3]\n+    phase_offsets = [0.0, math.pi/6, 2*math.pi/6] # Staggered phases to break symmetry\n+    \n+    for r_idx, radius in enumerate(radii):\n+        offset = phase_offsets[r_idx]\n+        for a_idx, angle_base in enumerate(angles_base):\n+            angle = angle_base + offset\n+            x = 0.5 + radius * math.cos(angle)\n+            y = 0.5 + radius * math.sin(angle)\n+            inner_points.append((x, y))\n+    \n+    points.extend(inner_points)\n+    \n+    best_points = [p for p in points]\n+    best_area = min_triangle_area(best_points)\n+    \n+    step_size = STEP_SIZE_BASE\n+    \n+    for iteration in range(NUM_ITERATIONS):\n+        # Decay step size\n+        current_step = step_size * (1.0 - iteration / NUM_ITERATIONS)\n+        \n+        # Pick a random interior point to move (keep corners fixed or move them slightly)\n+        # To allow boundary utilization, we can move any point but clamp it\n+        idx = random.randint(0, n-1)\n+        p = points[idx]\n+        \n+        # Generate candidate move\n+        dx = random.uniform(-current_step, current_step)\n+        dy = random.uniform(-current_step, current_step)\n+        \n+        new_x = max(0.0, min(1.0, p[0] + dx))\n+        new_y = max(0.0, min(1.0, p[1] + dy))\n+        \n+        candidates = points[:]\n+        candidates[idx] = (new_x, new_y)\n+        \n+        new_area = min_triangle_area(candidates)\n+        \n+        # Accept if better, or with some probability (Simulated Annealing)\n+        if new_area > best_area:\n+            best_points = [p for p in candidates]\n+            best_area = new_area\n+        \n+        # Simple hill-climbing with restart capability via noise\n+        if new_area >= best_area * 0.995:\n+            points = candidates\n+            \n+    return best_points\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.07982307740671336,
+    0.08345598484300672
+   ],
+   [
+    0.9436871596857225,
+    0.2502099460489942
+   ],
+   [
+    0.0,
+    0.9530154114433214
+   ],
+   [
+    0.9159916363352697,
+    0.9329377699342523
+   ],
+   [
+    0.7206238903737541,
+    0.29430430081604586
+   ],
+   [
+    0.08006110768279942,
+    0.630777455521927
+   ],
+   [
+    0.362216809781936,
+    0.5614068264004388
+   ],
+   [
+    0.9860462357503058,
+    0.8015659226150039
+   ],
+   [
+    0.24657939600889334,
+    0.8653450265871857
+   ],
+   [
+    0.4045257679583625,
+    0.0
+   ],
+   [
+    0.5219891540938189,
+    0.991886550447302
+   ],
+   [
+    0.0,
+    0.23964857521107927
+   ],
+   [
+    0.7188282760533632,
+    0.055433951496182785
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 93.9,
+ "p90_call_seconds": 192.2,
+ "prompt_tokens_per_s": 778.3,
+ "gen_tokens_per_s": 13.6,
+ "mean_prompt_tokens": 6703,
+ "mean_gen_tokens": 1490,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 171360,
+ "cost_usd": 0,
+ "think_calls": 18,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 18.56,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 19.1,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 37.47,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 53.79,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 109.46,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 118.18,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 159.44,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 176.8,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 176.8,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 196.86,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 207.55,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 233.88,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

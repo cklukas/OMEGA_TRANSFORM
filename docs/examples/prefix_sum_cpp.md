@@ -198,6 +198,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 | devstral-small-2:24b | 15.2 GB | 4.7419 | ×1.19 | 20 | 1 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 4.7373 | ×1.17 | 80 | 7 |
 | ingu627/exaone4.0:32b | 19.3 GB | 4.70736 | ×1.38 | 30 | 5 |
+| qwen3.5:27b | 17.5 GB | 4.62445 | ×1.25 | 51 | 4 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 4.62134 | ×1.00 | - | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 4.0441 | ×1.00 | - | 0 |
 | granite4.2:30b | 17.7 GB | 3.99671 | ×1.10 | 13 | 4 |

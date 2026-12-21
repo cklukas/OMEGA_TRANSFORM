@@ -216,6 +216,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen4:35b-a3b | 37.0 GB | 1 | 0.969 | ×1.56 | 93 | 19 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 0.965 | ×1.55 | 102 | 28 |
 | gpt-oss:120b | 65.4 GB | 1 | 0.958 | ×1.54 | 102 | 20 |
+| qwen3.5:27b | 17.5 GB | 1 | 0.953 | ×1.53 | 82 | 14 |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | 0.952 | ×1.53 | 103 | 15 |
 | gemma4:12b-it-qat | 7.2 GB | 1 | 0.948 | ×1.52 | 116 | 9 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | 0.94 | ×1.51 | 52 | 8 |

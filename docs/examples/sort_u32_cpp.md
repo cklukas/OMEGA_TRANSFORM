@@ -404,6 +404,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | glm-4.7-flash:latest | 19.0 GB | 101.2719 | ×4.59 | 132 | 10 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 95.9350 | ×5.88 | 12 | 3 |
 | gemma4:e2b | 4.6 GB | 95.5011 | ×4.55 | 59 | 5 |
+| mimo-v2.6:9b | 6.6 GB | 39.1251 | ×1.79 | 23 | 2 |
 | devstral-small-2:24b | 15.2 GB | 28.8534 | ×1.79 | 30 | 3 |
 | frob/sarvam:30b | 19.6 GB | 24.8343 | ×1.11 | 6 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 22.3512 | ×1.00 | - | 0 |

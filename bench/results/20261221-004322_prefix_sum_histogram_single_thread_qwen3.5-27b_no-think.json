@@ -1,0 +1,256 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-21T00:43:22",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 356.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.69317,
+ "best_score": 4.62445,
+ "improvement": 1.2521627761516532,
+ "llm_calls": 84,
+ "mean_llm_seconds": 251.9,
+ "attempts": 84,
+ "ok": 62,
+ "statuses": {
+  "ok": 62,
+  "edit_error": 8,
+  "llm_error": 3,
+  "compile_error": 6,
+  "invalid": 2,
+  "duplicate": 3
+ },
+ "sweeps": 30,
+ "sweep_variants": 146,
+ "improvements": 4,
+ "minutes_to_best": 217.95,
+ "answers_to_best": 51,
+ "fix_retries": 6,
+ "best_idea": "Switch from a single local histogram per block to 8 global uint32_t sub-histograms indexed by element position modulo 8, which breaks store-to-load dependencies on hot bins (especially bin 0) while st",
+ "progress": [
+  [
+   0.0,
+   3.69317,
+   0
+  ],
+  [
+   1.46,
+   4.41338,
+   1
+  ],
+  [
+   6.31,
+   4.46495,
+   4
+  ],
+  [
+   82.95,
+   4.5539,
+   21
+  ],
+  [
+   217.95,
+   4.62445,
+   51
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.69317,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.46,
+   "score": 4.41338,
+   "model": "qwen3.5:27b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Use four private uint32_t sub-histograms indexed by `i & 3` to break the store-to-load dependency chain on hot bins (especially bin 0), accumulating them into the final `hist` array only after processing all input, while keeping the prefix sum serial but unrolled for better instruction-level parallelism."
+  },
+  {
+   "minutes": 6.31,
+   "score": 4.46495,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Switch from 4 sub-histograms to a larger number (e.g., 8) of private uint32_t sub-histograms to further reduce store-to-load dependencies on hot bins like bin 0, while using an unrolled loop with explicit prefetching to overlap memory latency and keep the pipeline full."
+  },
+  {
+   "minutes": 14.62,
+   "score": 4.35484,
+   "model": "qwen3.5:27b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace scalar unrolling with NEON vectorization using `uint8x16_t` lookups and `vaddvq_u32` to process 16 histogram bins per instruction, while using private sub-histograms to break the dependency chain on hot bins."
+  },
+  {
+   "minutes": 14.62,
+   "score": 4.37121,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=16384 on top of: Replace scalar unrolling with NEON vectorization using `uint8x16_t` lookups and `vaddvq_u32` to process 16 histogram bins per instruction, while using private sub-histograms to break the dependency chain on hot bins."
+  },
+  {
+   "minutes": 27.43,
+   "score": 4.45767,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the block size from 16384 to a larger value (e.g., 65536) to reduce the frequency of the global histogram merge loop and improve cache utilization by keeping more working set data in L2/L3 while still avoiding excessive pressure on hot bins within a single block."
+  },
+  {
+   "minutes": 27.43,
+   "score": 4.45967,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned BLOCK_SIZE=65536 on top of: Increase the block size from 16384 to a larger value (e.g., 65536) to reduce the frequency of the global histogram merge loop and improve cache utilization by keeping more working set data in L2/L3 while still avoiding excessive pressure on hot bins within a single"
+  },
+  {
+   "minutes": 217.95,
+   "score": 4.62445,
+   "model": "qwen3.5:27b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Switch from a single local histogram per block to 8 global uint32_t sub-histograms indexed by element position modulo 8, which breaks store-to-load dependencies on hot bins (especially bin 0) while staying within L1 cache and avoiding excessive merge overhead."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,16 +24,65 @@\n \n // OMEGA-BLOCK-START\n // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n+// hist[b] = number of i < n with (in[i] & 256) == b for b < 256. Neither out nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    // Use NUM_SUB sub-histograms to break R-M-W dependencies on hot bins (e.g., bin 0).\n+    // Each element i writes to sub_hist[i & (NUM_SUB-1)], spreading hot updates.\n+    constexpr int NUM_SUB = 8;\n+    uint32_t sub_hist[NUM_SUB][256] = {0};\n+\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n+    size_t i = 0;\n+    \n+    // Unroll loop by 8 to amortize branch overhead and allow more parallelism.\n+    // Each of the 8 unrolled iterations writes to a different sub-histogram.\n+    for (; i + 7 < n; i += 8) {\n+        // Prefetch input data for the next iteration (approx 64-128 bytes ahead)\n+        __builtin_prefetch(in + i + 16, 0, 3);\n+        \n+        int64_t v0 = in[i];\n+        int64_t v1 = in[i+1];\n+        int64_t v2 = in[i+2];\n+        int64_t v3 = in[i+3];\n+        int64_t v4 = in[i+4];\n+        int64_t v5 = in[i+5];\n+        int64_t v6 = in[i+6];\n+        int64_t v7 = in[i+7];\n+        \n+        sum += v0; out[i]   = sum;\n+        sum += v1; out[i+1] = sum;\n+        sum += v2; out[i+2] = sum;\n+        sum += v3; out[i+3] = sum;\n+        sum += v4; out[i+4] = sum;\n+        sum += v5; out[i+5] = sum;\n+        sum += v6; out[i+6] = sum;\n+        sum += v7; out[i+7] = sum;\n+\n+        // Update sub-histograms based on index modulo NUM_SUB.\n+        // Each unrolled element goes to its own sub-histogram: i%8, (i+1)%8, etc.\n+        sub_hist[0][v0 & 255]++;\n+        sub_hist[1][v1 & 255]++;\n+        sub_hist[2][v2 & 255]++;\n+        sub_hist[3][v3 & 255]++;\n+        sub_hist[4][v4 & 255]++;\n+        sub_hist[5][v5 & 255]++;\n+        sub_hist[6][v6 & 255]++;\n+        sub_hist[7][v7 & 255]++;\n+    }\n+    \n+    // Handle remaining elements.\n+    for (; i < n; ++i) {\n         sum += in[i];\n         out[i] = sum;\n-        hist[in[i] & 255]++;\n+        sub_hist[i & (NUM_SUB - 1)][in[i] & 255]++;\n+    }\n+\n+    // Merge sub-histograms into the final result.\n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = (uint64_t)sub_hist[0][b] + sub_hist[1][b] + sub_hist[2][b] + sub_hist[3][b] +\n+                  sub_hist[4][b] + sub_hist[5][b] + sub_hist[6][b] + sub_hist[7][b];\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 171.1,
+ "p90_call_seconds": 443.0,
+ "prompt_tokens_per_s": 785.8,
+ "gen_tokens_per_s": 13.4,
+ "mean_prompt_tokens": 8870,
+ "mean_gen_tokens": 3153,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 255420,
+ "cost_usd": 0,
+ "think_calls": 37,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 35.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 82.95,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 128.21,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 148.89,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 196.78,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 217.95,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 271.39,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 292.0,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 337.08,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -300,6 +300,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3.5:122b | 81.4 GB | 1 | 2.38315 | ×1.60 | 80 | 10 |
 | phi4:14b | 9.1 GB | 1 | 2.32837 | ×1.56 | 47 | 6 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 2.32242 | ×1.56 | 7 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 2.31399 | ×1.55 | 86 | 7 |
 | gpt-oss:20b | 13.8 GB | 1 | 2.27116 | ×1.52 | 108 | 12 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 2.22967 | ×1.50 | 77 | 5 |
 | granite4.2:30b | 17.7 GB | 1 | 2.16667 | ×1.45 | 46 | 5 |

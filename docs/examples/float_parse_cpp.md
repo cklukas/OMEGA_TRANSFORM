@@ -204,6 +204,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/float
 | phi4:14b | 9.1 GB | 75.5970 | ×1.00 | - | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 75.3658 | ×1.00 | - | 0 |
 | frob/sarvam:30b | 19.6 GB | 66.9113 | ×1.00 | - | 0 |
+| qwen3.5:27b | 17.5 GB | 66.6620 | ×1.02 | 61 | 6 |
 | gemma4:12b-it-qat | 7.2 GB | 65.6907 | ×1.02 | 31 | 3 |
 | devstral-small-2:24b | 15.2 GB | 65.5133 | ×1.00 | - | 0 |
 | ingu627/exaone4.0:32b | 19.3 GB | 65.3963 | ×1.00 | - | 0 |

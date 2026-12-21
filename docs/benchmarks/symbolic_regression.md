@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-35 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -26,6 +26,7 @@
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **0.99801** | ×3.19 | 37 | 73% | 18 | 18k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.99781** | ×3.19 | 34 | 76% | 22 | 19k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.99772** | ×3.19 | 41 | 80% | 6 | 268k | no progress |
+| mimo-v2.6:9b | 6.6 GB | **0.99185** | ×3.17 | 63 | 24% | 30 | 361k | no progress |
 | phi4:14b | 9.1 GB | **0.98699** | ×3.15 | 55 | 55% | 26 | 28k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.97633** | ×3.12 | 78 | 95% | 59 | 68k | no progress |
 | qwen3.5:latest | 6.6 GB | **0.97353** | ×3.11 | 66 | 91% | 36 | 78k | no progress |
@@ -56,12 +57,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "phi4:14b"]
+    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "mimo-v2.6:9b"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9986, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.987]
+    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9986, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9918]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ```mermaid
 ---
@@ -71,12 +72,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "phi4:14b"]
+    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "mimo-v2.6:9b"]
     y-axis "% of answers" 0 --> 104.8
-    bar [85.19, 79.31, 95.24, 72.22, 94.59, 81.25, 41.46, 93.75, 88.24, 94.83, 74.19, 72.97, 76.47, 80.49, 54.55]
+    bar [85.19, 79.31, 95.24, 72.22, 94.59, 81.25, 41.46, 93.75, 88.24, 94.83, 74.19, 72.97, 76.47, 80.49, 23.81]
 ```
 
-The best 15 of 33 models; all are in the table above.
+The best 15 of 34 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -98,6 +99,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0.99801 | 0.99801 | 0.99801 | 0.99801 |
 | gpt-oss:120b | 0.99781 | 0.99781 | 0.99781 | 0.99781 |
 | gemma4:26b-a4b-it-qat | 0.99772 | 0.99772 | 0.99772 | 0.99772 |
+| mimo-v2.6:9b | 0.49902 | 0.99185 | 0.99185 | 0.99185 |
 | phi4:14b | 0.37945 | 0.98699 | 0.98699 | 0.98699 |
 | qwen3-coder-next:latest | 0.82724 | 0.96807 | 0.97633 | 0.97633 |
 | qwen3.5:latest | 0.73429 | 0.97353 | 0.97353 | 0.97353 |
@@ -136,6 +138,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0 | 3 | 7 | 0 | 27 | 0 |
 | gpt-oss:120b | 2 | 2 | 3 | 1 | 26 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 5 | 2 | 0 | 33 | 0 |
+| mimo-v2.6:9b | 1 | 24 | 18 | 5 | 15 | 0 |
 | phi4:14b | 5 | 2 | 18 | 0 | 30 | 0 |
 | qwen3-coder-next:latest | 2 | 1 | 1 | 0 | 74 | 0 |
 | qwen3.5:latest | 0 | 0 | 5 | 1 | 60 | 0 |
@@ -172,6 +175,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned x3_sin_coeff=8.229 on top of: Expose the coefficient of the x3*sin(x3) term as a learnable parameter to better capture the amplitude of the oscillatory behavior at high x3 …
 - **gpt-oss:120b**: tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability …
 - **gemma4:26b-a4b-it-qat**: The feedback shows huge errors where $y$ is positive but $y_{pred}$ is large negative, and $y$ grows with $x_1, x_2$ magnitude. This suggests a product like $x_1 \cdot x_2$ is …
+- **mimo-v2.6:9b**: Use a bounded, smooth basis (Fourier harmonics of each input plus low-degree interaction terms and centred Gaussian bumps) with least-squares fitting, so the model stays finite …
 - **phi4:14b**: edit: math.log(x3), / math.exp(x1), math.exp(x2), math.exp(x3),
 - **qwen3-coder-next:latest**: Replace the fixed `ALPHA=0.9, BETA=0.3` with learned `ALPHA=1.0, BETA=0.2` based on the leaderboard leader (#79a099), which achieved 0.97593—0.0076 higher than the current …
 - **qwen3.5:latest**: Replace unbounded polynomial terms in x1 with bounded hyperbolic tangent terms (tanh(x1*k)) specifically since extrapolation failures occur only when |x1| > 3, keeping x2 and x3 …

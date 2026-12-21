@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -44,6 +44,7 @@
 | devstral-small-2:24b | 15.2 GB | **4.7419** | ×1.19 | 49 | 24% | 20 | 50k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **4.7373** | ×1.17 | 103 | 34% | 80 | 430k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | **4.70736** | ×1.38 | 62 | 21% | 30 | 84k | no progress |
+| qwen3.5:27b | 17.5 GB | **4.62445** | ×1.25 | 84 | 74% | 51 | 255k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **4.62134** | ×1.00 | 33 | 0% | - | 359k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **4.0441** | ×1.00 | 27 | 0% | - | 27k | no progress |
 | granite4.2:30b | 17.7 GB | **3.99671** | ×1.10 | 44 | 59% | 13 | 199k | no progress |
@@ -62,7 +63,7 @@ xychart-beta horizontal
     bar [22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139, 8.245]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ```mermaid
 ---
@@ -77,7 +78,7 @@ xychart-beta horizontal
     bar [85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125, 79.25]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -117,6 +118,7 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 4.7419 | 4.7419 | 4.7419 | 4.7419 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4.04359 | 4.70291 | 4.71907 | 4.7373 |
 | ingu627/exaone4.0:32b | 4.69209 | 4.70736 | 4.70736 | 4.70736 |
+| qwen3.5:27b | 4.5539 | 4.5539 | 4.62445 | 4.62445 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 4.62134 | 4.62134 | 4.62134 | 4.62134 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4.0441 | 4.0441 | 4.0441 | 4.0441 |
 | granite4.2:30b | 3.99671 | 3.99671 | 3.99671 | 3.99671 |
@@ -158,6 +160,7 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 18 | 9 | 4 | 4 | 2 | 12 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4 | 0 | 50 | 11 | 3 | 35 | 0 |
 | ingu627/exaone4.0:32b | 23 | 5 | 1 | 8 | 12 | 13 | 0 |
+| qwen3.5:27b | 6 | 3 | 8 | 2 | 3 | 62 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 7 | 0 | 9 | 4 | 13 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 15 | 1 | 9 | 0 | 2 | 0 | 0 |
 | granite4.2:30b | 3 | 2 | 3 | 8 | 2 | 26 | 0 |
@@ -197,6 +200,7 @@ The best score after this many model requests (fix-ups included).
 - **devstral-small-2:24b**: Use ARM NEON SIMD to process 8 int64_t values at once for the prefix sum via pairwise addition and rotate, while updating 8 histogram bins per iteration to reduce memory bandwidth …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Histogram counters overflow because they were stored in 16‑bit variables; switch to 32‑bit (or 64‑bit) counters to hold the full count per bin.
 - **ingu627/exaone4.0:32b**: Fix the ARM NEON intrinsic compilation errors by including the correct header and using the proper intrinsic functions for Apple Silicon's ARMv8-A architecture.
+- **qwen3.5:27b**: Switch from a single local histogram per block to 8 global uint32_t sub-histograms indexed by element position modulo 8, which breaks store-to-load dependencies on hot bins …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **granite4.2:30b**: tuned NEON_VEC_SIZE=8, PREFETCH_DISTANCE=1024 on top of: Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow …

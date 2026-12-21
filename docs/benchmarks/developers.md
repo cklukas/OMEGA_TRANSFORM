@@ -24,6 +24,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 | NII (LLM-jp) | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M, llm-jp-4-8b-omega:q4_k_m | – |
 | NVIDIA | nemotron-3-nano:4b | – |
 | OpenAI | gpt-oss:120b, gpt-oss:20b | – |
+| PrismML | ternary-bonsai-2.5:27b-q2_0 | – |
 | Recursive | flint-1.1:40b-a2b | – |
 | Ricursive Intelligence | ripple-preview:latest | – |
 | Sarvam AI | frob/sarvam:30b | – |
@@ -48,6 +49,7 @@ Every benchmarked model and the company that develops it, which the comparisons 
 - **NII (LLM-jp)** (founded 2000, Tokyo, Japan): Japan's National Institute of Informatics leads LLM-jp, a consortium of universities and companies that has trained fully open Japanese-English models from scratch since 2023 (LLM-jp-4 in 2026, Apache 2.0).
 - **NVIDIA** (founded 1993, Santa Clara, USA): The leading maker of AI accelerators. Its Nemotron models are open-weight, often with their training data published, and partly built on other open models.
 - **OpenAI** (founded 2015, San Francisco, USA): Best known for ChatGPT and its proprietary GPT models; gpt-oss (August 2025, Apache 2.0) were its first open-weight language models since GPT-2 in 2019.
+- **PrismML** (founded 2025, Pasadena, USA): A Caltech spin-off that builds very low-bit models; its Bonsai family (Apache 2.0, since March 2026) stores weights in 1 bit or as ternary values. Ternary Bonsai 2.5 27B (November 2026) is a ternary build of Alibaba's Qwen3.8-27B for agentic work, about 7.7 GB as a Q2_0 file.
 - **Recursive** (founded 2025, San Francisco, USA): Recursive Superintelligence, an AI lab led by Richard Socher that came out of stealth in May 2026 and works on AI that automates AI research; its first model, Flint (October 2026), is a 40B mixture-of-experts coding model with about 2.5B active parameters that runs on laptops.
 - **Ricursive Intelligence** (founded 2025, Palo Alto, USA): AI lab founded by two former Google researchers that applies AI to chip design; Ripple-65B Preview (November 2026, Apache 2.0) is a dense open-weight model for agentic coding.
 - **Sarvam AI** (founded 2023, Bengaluru, India): Builds models for India's languages; released the Sarvam 30B and 105B mixture-of-experts models (March 2026, Apache 2.0), trained in India under the national IndiaAI mission.
@@ -80,6 +82,7 @@ The developer's best single model, the mean share over all its models, and the m
 | Sarvam AI | 1 | frob/sarvam:30b | 2026-03-03 | **30%** | 30% | 30% |
 | Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2026-10-23 | **28%** | 28% | 28% |
 | NVIDIA | 1 | nemotron-3-nano:4b | 2026-03-07 | **23%** | 23% | 23% |
+| Xiaomi | 1 | mimo-v2.6:9b | 2026-09-21 | **23%** | 23% | 23% |
 | Yandex | 1 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 2025-03-28 | **11%** | 11% | 11% |
 | Swiss AI Initiative | 2 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 2026-08-16 | **9%** | 8% | 11% |
 
@@ -122,6 +125,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 8.1B | 7% |
 | Swiss AI Initiative | under 15B | 2026-08-16 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 8.05B | 9% |
 | Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 60% |
+| Xiaomi | under 15B | 2026-09-21 | mimo-v2.6:9b | 9.4B | 23% |
 | Yandex | under 15B | 2025-03-28 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 8B | 11% |
 | Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest | 29.9B | 38% |
 

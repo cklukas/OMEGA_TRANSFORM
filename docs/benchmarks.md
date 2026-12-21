@@ -60,15 +60,16 @@ Per example, each run's gain over the starting program is divided by the best me
 | 29 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 2026-10-23 | **28%** | ×2.05 | 0 of 15 | 15 |
 | 30 | qwen2.5-coder:7b | 4.7 GB | 2024-09-17 | **28%** | ×1.98 | 0 of 15 | 15 |
 | 31 | nemotron-3-nano:4b | 2.9 GB | 2026-03-07 | **23%** | ×1.42 | 0 of 15 | 15 |
-| 32 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 2026-03-16 | **11%** | ×1.21 | 0 of 15 | 15 (3 failed) |
-| 33 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 2025-03-28 | **11%** | ×1.21 | 0 of 15 | 15 |
-| 34 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 2026-08-16 | **9%** | ×1.16 | 0 of 15 | 15 |
-| 35 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 2025-08-13 | **7%** | ×1.22 | 0 of 15 | 15 |
+| 32 | mimo-v2.6:9b | 6.6 GB | 2026-09-21 | **23%** | ×1.19 | 0 of 15 | 15 |
+| 33 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 2026-03-16 | **11%** | ×1.21 | 0 of 15 | 15 (3 failed) |
+| 34 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 2025-03-28 | **11%** | ×1.21 | 0 of 15 | 15 |
+| 35 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 2026-08-16 | **9%** | ×1.16 | 0 of 15 | 15 |
+| 36 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 2025-08-13 | **7%** | ×1.22 | 0 of 15 | 15 |
 | – | ripple-preview:latest | 38.8 GB | 2026-11-04 | **96%** | ×1.73 | 1 of 4 | 4 |
 | – | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 2026-08-05 | **85%** | ×1.57 | 0 of 5 | 5 |
 | – | underdog-saluki-27b:iq2-mix | 7.9 GB | 2026-10-08 | **84%** | ×1.20 | 0 of 1 | 1 |
-| – | qwen3.5:27b | 17.5 GB | 2026-02-24 | **83%** | ×1.36 | 1 of 3 | 3 |
-| – | mimo-v2.6:9b | 6.6 GB | 2026-09-21 | **22%** | ×1.09 | 0 of 11 | 11 |
+| – | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 2026-11-24 | **78%** | ×1.36 | 0 of 2 | 2 |
+| – | qwen3.5:27b | 17.5 GB | 2026-02-24 | **57%** | ×2.97 | 1 of 11 | 11 |
 
 ```mermaid
 ---
@@ -84,7 +85,7 @@ xychart-beta horizontal
     error [, , , , , , , 2.397, , , , , , , ]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ### Score against model size
 
@@ -107,7 +108,7 @@ xychart-beta
     y-axis "score (%), better upwards" 0 --> 110
     line {step: post, marker: none, color: "#7b6cff"} [(1.1, 28.5), (3.5, 48.2), (6.1, 55.7), (7.2, 72), (20.4, 82.8)]
     scatter "Pareto front (5)" {color: "#7b6cff", bold: true} [(1.1, 28.5, !"LFM3-1.7B"), (3.5, 48.2, !"frognano-4b-2609"), (6.1, 55.7, !"gemma4:e4b-it-qat"), (7.2, 72, !"gemma4:12b-it-qat"), (20.4, 82.8, !"gemma4:31b")]
-    scatter "other models (30)" {color: "#9aa0b8"} [(37, 81.1, "qwen4:35b-a3b"), (54.2, 77.3, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (17.8, 65.3, "qwen3.6:27b-coding-mtp"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (13.8, 59.5, "gpt-oss:20b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 44.3, "exaone4.0:32b"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (9.1, 40.1, "phi4:14b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (19.6, 30.3, "sarvam:30b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (4.9, 10.8, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9.4, "apertus-v1.5-8b-text"), (5.1, 7.3, "apertus:8b-instruct-2509")]
+    scatter "other models (31)" {color: "#9aa0b8"} [(37, 81.1, "qwen4:35b-a3b"), (54.2, 77.3, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (17.8, 65.3, "qwen3.6:27b-coding-mtp"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (13.8, 59.5, "gpt-oss:20b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 44.3, "exaone4.0:32b"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (9.1, 40.1, "phi4:14b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (19.6, 30.3, "sarvam:30b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (6.6, 23.1, "mimo-v2.6:9b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (4.9, 10.8, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9.4, "apertus-v1.5-8b-text"), (5.1, 7.3, "apertus:8b-instruct-2509")]
 ```
 
 ### Score per example
@@ -162,16 +163,17 @@ heatmap-beta
     row "29" "LFM3-1.7B" [0.8394, 0.4464, 0.3852, 0.5636, 0, 0.1279, 0.1877, 0.0071, 0.1659, 0.8408, 0, 0.1482, 0.2679, 0.2922, 0] [0.2848]
     row "30" "qwen2.5-coder:7b" [0.6896, 0.0933, 0, 0.8988, 0, 0.3989, 0, 0.0028, 0.0708, 0.9489, 0.1296, 0.2789, 0.0992, 0.5142, 0.0288] [0.2769]
     row "31" "nemotron-3-nano:4b" [0.8394, 0, 0.5534, 0.3266, 0.0002, 0.3989, 0, 0, 0, 0.7549, 0.1235, 0.1611, 0.1013, 0.2061, 0] [0.231]
-    row "32" "llm-jp-4-8b-omega" [0, 0, 0, 0.396, failed, failed, 0.2499, 0, 0, 0.4453, 0, 0, failed, 0.5798, 0] [0.1114]
-    row "33" "YandexGPT-5-Lite-8B-instruct" [0, 0.0614, 0, 0.4306, 0, 0.3989, 0.2499, 0, 0, 0.2787, 0, 0, 0.0971, 0.1004, 0] [0.1078]
-    row "34" "apertus-v1.5-8b-text" [0, 0, 0, 0.4942, 0, 0.3989, 0.4005, 0, 0, 0, 0, 0, 0.0954, 0.0181, 0] [0.0938]
-    row "35" "apertus:8b-instruct-2509" [0, 0, 0, 0, 0, 0.3989, 0.4018, 0, 0, 0, 0, 0, 0.0971, 0.1905, 0] [0.0726]
+    row "32" "mimo-v2.6:9b" [0.8394, 0.0993, 0, 0.7428, 0, 0, 0, 0, 0, 0.7619, 0, 0.026, 0.9899, 0, 0] [0.2306]
+    row "33" "llm-jp-4-8b-omega" [0, 0, 0, 0.396, failed, failed, 0.2499, 0, 0, 0.4453, 0, 0, failed, 0.5798, 0] [0.1114]
+    row "34" "YandexGPT-5-Lite-8B-instruct" [0, 0.0614, 0, 0.4306, 0, 0.3989, 0.2499, 0, 0, 0.2787, 0, 0, 0.0971, 0.1004, 0] [0.1078]
+    row "35" "apertus-v1.5-8b-text" [0, 0, 0, 0.4942, 0, 0.3989, 0.4005, 0, 0, 0, 0, 0, 0.0954, 0.0181, 0] [0.0938]
+    row "36" "apertus:8b-instruct-2509" [0, 0, 0, 0, 0, 0.3989, 0.4018, 0, 0, 0, 0, 0, 0.0971, 0.1905, 0] [0.0726]
     separator
     row "" "ripple-preview" [0.9369, 0.9669, 0.9378, , , , 1, , , , , , , , ] [0.9604]
     row "" "qwen3.8:27b-mtp" [0.9504, 0.8899, 0.9674, 0.7572, , , 0.6882, , , , , , , , ] [0.8506]
     row "" "underdog-saluki-27b:iq2-mix" [0.8394, , , , , , , , , , , , , , ] [0.8394]
-    row "" "qwen3.5:27b" [0.8949, 1, 0.5947, , , , , , , , , , , , ] [0.8299]
-    row "" "mimo-v2.6:9b" [0.8394, 0.0993, 0, 0.7428, 0, 0, 0, 0, 0, 0.7619, 0, , , , ] [0.2221]
+    row "" "ternary-bonsai-2.5:27b" [0.8394, 0.7237, , , , , , , , , , , , , ] [0.7815]
+    row "" "qwen3.5:27b" [0.8949, 1, 0.5947, 0.9538, 0.0001, 0.7951, 0.6249, 0.0597, 0.2361, 1, 0.1267, , , , ] [0.5714]
 ```
 
 ## More pages
@@ -181,18 +183,18 @@ heatmap-beta
 | [Models by developer](benchmarks/developers.md) | who develops each model, the ranking grouped by developer, and each developer's progress over time |
 | [Models by country](benchmarks/countries.md) | the best model of each country |
 | [Model check](benchmarks/model-check.md) | which installed models were usable before the benchmark |
-| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 40 models in 41 runs: scores, answers and progress |
-| [circle_packing_26](benchmarks/circle_packing_26.md) | 39 models in 40 runs: scores, answers and progress |
+| [bin_packing_1d](benchmarks/bin_packing_1d.md) | 41 models in 42 runs: scores, answers and progress |
+| [circle_packing_26](benchmarks/circle_packing_26.md) | 40 models in 41 runs: scores, answers and progress |
 | [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 39 models in 40 runs: scores, answers and progress |
-| [feature_engineering](benchmarks/feature_engineering.md) | 37 models in 38 runs: scores, answers and progress |
-| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 36 models: scores, answers and progress |
-| [heilbronn_13](benchmarks/heilbronn_13.md) | 36 models: scores, answers and progress |
-| [log_compressor](benchmarks/log_compressor.md) | 38 models in 39 runs: scores, answers and progress |
-| [matmul_f32](benchmarks/matmul_f32.md) | 36 models: scores, answers and progress |
-| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 36 models: scores, answers and progress |
-| [max_cut](benchmarks/max_cut.md) | 36 models: scores, answers and progress |
-| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 36 models: scores, answers and progress |
-| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 35 models: scores, answers and progress |
-| [symbolic_regression](benchmarks/symbolic_regression.md) | 35 models: scores, answers and progress |
-| [tammes_30](benchmarks/tammes_30.md) | 34 models: scores, answers and progress |
-| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 34 models: scores, answers and progress |
+| [feature_engineering](benchmarks/feature_engineering.md) | 38 models in 39 runs: scores, answers and progress |
+| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 37 models: scores, answers and progress |
+| [heilbronn_13](benchmarks/heilbronn_13.md) | 37 models: scores, answers and progress |
+| [log_compressor](benchmarks/log_compressor.md) | 39 models in 40 runs: scores, answers and progress |
+| [matmul_f32](benchmarks/matmul_f32.md) | 37 models: scores, answers and progress |
+| [matmul_f32_single_thread](benchmarks/matmul_f32_single_thread.md) | 37 models: scores, answers and progress |
+| [max_cut](benchmarks/max_cut.md) | 37 models: scores, answers and progress |
+| [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 37 models: scores, answers and progress |
+| [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 36 models: scores, answers and progress |
+| [symbolic_regression](benchmarks/symbolic_regression.md) | 36 models: scores, answers and progress |
+| [tammes_30](benchmarks/tammes_30.md) | 35 models: scores, answers and progress |
+| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 35 models: scores, answers and progress |

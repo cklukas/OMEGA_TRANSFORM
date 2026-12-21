@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -19,6 +19,7 @@
 | gemma4:12b-it-qat | 7.2 GB | **0.02413** | ×5.04 | 84 | 64% | 56 | 355k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.02359** | ×4.92 | 76 | 83% | 50 | 100k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **0.02272** | ×4.74 | 41 | 85% | 41 | 212k | time cap (not comparable) |
+| qwen3.5:27b | 17.5 GB | **0.02177** | ×4.54 | 115 | 68% | 93 | 171k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.02101** | ×4.39 | 40 | 75% | 9 | 226k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **0.01969** | ×4.11 | 71 | 59% | 58 | 527k | time cap (not comparable) |
 | gemma4:e4b-it-qat | 6.1 GB | **0.0196** | ×4.09 | 71 | 62% | 36 | 83k | no progress |
@@ -57,12 +58,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b"]
+    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "qwen3.5:27b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash"]
     y-axis "score" 0 --> 0.02875
-    bar [0.02614, 0.02591, 0.02572, 0.0243, 0.02413, 0.02359, 0.02272, 0.02101, 0.01969, 0.0196, 0.01781, 0.01331, 0.01331, 0.01331, 0.01331]
+    bar [0.02614, 0.02591, 0.02572, 0.0243, 0.02413, 0.02359, 0.02272, 0.02177, 0.02101, 0.01969, 0.0196, 0.01781, 0.01331, 0.01331, 0.01331]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -72,12 +73,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash", "gpt-oss:20b"]
+    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "qwen3.5:27b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash"]
     y-axis "% of answers" 0 --> 103.1
-    bar [69.23, 93.75, 72.55, 73.39, 64.29, 82.89, 85.37, 75, 59.15, 61.97, 75, 84.38, 33.33, 62.5, 71.11]
+    bar [69.23, 93.75, 72.55, 73.39, 64.29, 82.89, 85.37, 67.83, 75, 59.15, 61.97, 75, 84.38, 33.33, 62.5]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -92,6 +93,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:12b-it-qat | 0.01965 | 0.02052 | 0.02413 | 0.02413 |
 | qwen3.5:122b | 0.02077 | 0.02359 | 0.02359 | 0.02359 |
 | inkling-2-mini:26b-a5b | 0.02117 | 0.02272 | 0.02272 | 0.02272 |
+| qwen3.5:27b | 0.00939 | 0.02014 | 0.02149 | 0.02177 |
 | gemma4:26b-a4b-it-qat | 0.02101 | 0.02101 | 0.02101 | 0.02101 |
 | flint-1.1:40b-a2b | 0.01331 | 0.0195 | 0.01969 | 0.01969 |
 | gemma4:e4b-it-qat | 0.01183 | 0.0196 | 0.0196 | 0.0196 |
@@ -132,6 +134,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:12b-it-qat | 1 | 12 | 16 | 0 | 54 | 0 | 1 |
 | qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 0 | 1 |
 | inkling-2-mini:26b-a5b | 0 | 3 | 2 | 1 | 35 | 0 | 0 |
+| qwen3.5:27b | 3 | 17 | 17 | 0 | 78 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 7 | 2 | 0 | 30 | 0 | 0 |
 | flint-1.1:40b-a2b | 4 | 11 | 3 | 11 | 42 | 0 | 0 |
 | gemma4:e4b-it-qat | 2 | 9 | 16 | 0 | 44 | 0 | 0 |
@@ -170,6 +173,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:12b-it-qat**: tuned STARTS=16, ITERATIONS=5000, INITIAL_STEP=0.15 on top of: Pre-calculate triangle indices to significantly increase iteration speed, allowing for more restarts or iterations …
 - **qwen3.5:122b**: tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice …
 - **inkling-2-mini:26b-a5b**: tuned GRAD_LR=0.06, GRAD_BETA1=800, JITTER=0.05 on top of: Adopt the leaderboard-best gradient-polish constants (LR 0.09, beta-end 800, zero jitter) into the current pipeline, and …
+- **qwen3.5:27b**: tuned R1=0.1, R2=0.5, R3=0.8, NUM_ITERATIONS=18942 on top of: Replace the concentric ring initialization with an explicit three-ring layout (R1=0.18, R2=0.5, R3=0.8) and increase …
 - **gemma4:26b-a4b-it-qat**: tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to …
 - **flint-1.1:40b-a2b**: Add a finer polish pass (step 0.002) and increase the swap rounds from 6 to 12, because the feedback shows the minimum (0.019504) barely below the next smallest (0.01952), so …
 - **gemma4:e4b-it-qat**: Implement a proper Simulated Annealing schedule using temperature decay instead of a fixed step size decay and a small random acceptance probability, leveraging the concept of …

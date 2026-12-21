@@ -513,6 +513,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | gemma4:12b-it-qat | 7.2 GB | 1 | 28.7019 | ×2.54 | 114 | 10 |
 | devstral-2:123b | 74.9 GB | 2 | 28.5578 ± 2.40905 | ×2.53 ± 0.21 | 62 | 5 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 28.0153 | ×2.48 | 38 | 3 |
+| qwen3.5:27b | 17.5 GB | 1 | 27.1567 | ×2.41 | 101 | 7 |
 | gpt-oss:120b | 65.4 GB | 1 | 26.9850 | ×2.39 | 63 | 6 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 26.8544 | ×2.38 | 52 | 3 |
 | llama4:scout | 67.4 GB | 1 | 26.8544 | ×2.38 | 16 | 3 |

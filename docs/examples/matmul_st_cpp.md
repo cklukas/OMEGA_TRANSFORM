@@ -424,6 +424,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/matmu
 | qwen3.5:latest | 6.6 GB | 25.6119 | ×15.33 | 40 | 4 |
 | gpt-oss:20b | 13.8 GB | 23.5910 | ×14.24 | 15 | 3 |
 | granite4.2:30b | 17.7 GB | 18.3396 | ×13.38 | 29 | 11 |
+| qwen3.5:27b | 17.5 GB | 17.5058 | ×13.12 | 23 | 7 |
 | devstral-small-2:24b | 15.2 GB | 16.2296 | ×12.05 | 19 | 4 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 14.1264 | ×10.24 | 22 | 5 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 12.8204 | ×9.52 | 23 | 1 |

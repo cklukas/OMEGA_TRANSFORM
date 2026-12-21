@@ -208,6 +208,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 | gemma4:12b-it-qat | 7.2 GB | 0.02413 | ×5.04 | 56 | 8 |
 | qwen3.5:122b | 81.4 GB | 0.02359 | ×4.92 | 50 | 9 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 0.02272 | ×4.74 | 41 | 8 |
+| qwen3.5:27b | 17.5 GB | 0.02177 | ×4.54 | 93 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.02101 | ×4.39 | 9 | 3 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.01969 | ×4.11 | 58 | 8 |
 | gemma4:e4b-it-qat | 6.1 GB | 0.0196 | ×4.09 | 36 | 4 |

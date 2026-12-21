@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-34 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+35 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -46,6 +46,7 @@
 | frob/sarvam:30b | 19.6 GB | **1** | ×1.00 | 32 | 9% | - | 703k | no progress |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **1** | ×1.00 | 28 | 29% | - | 18k | no progress |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **1** | ×1.00 | 27 | 15% | - | 11k | no progress |
+| mimo-v2.6:9b | 6.6 GB | **1** | ×1.00 | 32 | 12% | - | 388k | no progress |
 
 ```mermaid
 ---
@@ -60,7 +61,7 @@ xychart-beta horizontal
     bar [1.205, 1.2, 1.196, 1.194, 1.186, 1.185, 1.177, 1.174, 1.167, 1.161, 1.158, 1.152, 1.149, 1.143, 1.097]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ```mermaid
 ---
@@ -75,7 +76,7 @@ xychart-beta horizontal
     bar [88.12, 71.43, 70.69, 62.16, 75.44, 46.67, 46.05, 70, 80.56, 66.38, 68.75, 64.13, 65.38, 59.62, 64]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 35 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -117,6 +118,7 @@ The best score after this many model requests (fix-ups included).
 | frob/sarvam:30b | 1 | 1 | 1 | 1 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 1 | 1 | 1 | 1 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 1 | 1 | 1 | 1 |
+| mimo-v2.6:9b | 1 | 1 | 1 | 1 |
 
 ## What the answers did
 
@@ -156,6 +158,7 @@ The best score after this many model requests (fix-ups included).
 | frob/sarvam:30b | 0 | 26 | 2 | 1 | 3 | 0 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 2 | 1 | 16 | 0 | 8 | 0 | 1 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0 | 16 | 7 | 0 | 4 | 0 | 0 |
+| mimo-v2.6:9b | 0 | 18 | 5 | 5 | 4 | 0 | 0 |
 
 ## Best idea per model
 
@@ -193,3 +196,4 @@ The best score after this many model requests (fix-ups included).
 - **frob/sarvam:30b**: initial program
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
 - **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
+- **mimo-v2.6:9b**: initial program

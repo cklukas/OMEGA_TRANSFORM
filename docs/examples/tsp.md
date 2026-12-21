@@ -276,3 +276,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 | frob/sarvam:30b | 19.6 GB | 1 | ×1.00 | - | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | ×1.00 | - | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | ×1.00 | - | 0 |
+| mimo-v2.6:9b | 6.6 GB | 1 | ×1.00 | - | 0 |

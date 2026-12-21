@@ -1,0 +1,305 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-19T22:09:41",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 27.156674415759205,
+ "improvement": 2.4062155879114155,
+ "llm_calls": 121,
+ "mean_llm_seconds": 175.2,
+ "attempts": 121,
+ "ok": 52,
+ "statuses": {
+  "invalid": 28,
+  "edit_error": 21,
+  "duplicate": 16,
+  "ok": 52,
+  "llm_error": 4
+ },
+ "sweeps": 17,
+ "sweep_variants": 193,
+ "improvements": 7,
+ "minutes_to_best": 315.37,
+ "answers_to_best": 101,
+ "fix_retries": 23,
+ "best_idea": "tuned MARKER_BASE=89 on top of: Add a safety check that validates the preprocessed data decompresses correctly before committing to it, preventing corruption when random bytes accidentally match log p",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   16.07,
+   21.490269171185126,
+   19
+  ],
+  [
+   53.98,
+   26.854385964912282,
+   33
+  ],
+  [
+   196.91,
+   26.96695219002491,
+   62
+  ],
+  [
+   254.48,
+   26.97678517168034,
+   84
+  ],
+  [
+   269.76,
+   27.088728870446086,
+   85
+  ],
+  [
+   269.76,
+   27.092035398230088,
+   85
+  ],
+  [
+   315.37,
+   27.156674415759205,
+   101
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 16.07,
+   "score": 21.490269171185126,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Switch from zlib level 1 to lzma with preset=9 | PRESET_EXTREME which achieves a reference ratio of 21.49 (vs current 11.28), nearly doubling the score by importing lzma inside the OMEGA-BLOCK region."
+  },
+  {
+   "minutes": 53.98,
+   "score": 26.854385964912282,
+   "model": "qwen3.5:27b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Switch from `lzma` to `bz2` with the highest compression level (9) because the evaluator's reference metrics show `bz2_ratio=26.8544` is significantly higher than `lzma_ratio=21.4903`, indicating `bz2` achieves better compression on this specific log dataset within the time limits."
+  },
+  {
+   "minutes": 205.51,
+   "score": 26.96695219002491,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Preprocess the data by replacing the highly repetitive literal strings \"HTTP/1.1\" and \"- - [\" with single-byte markers (0x00 and 0x01) to increase redundancy for `bz2`'s block-sorting algorithm, while using a header byte to ensure lossless round-tripping on non-log inputs."
+  },
+  {
+   "minutes": 226.53,
+   "score": 26.958763512692823,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a third preprocessing substitution for the double-quote character `\"` (appearing 4 times per line) using marker byte `\\x02`, as shown in leaderboard entry #94aed7, to further reduce entropy before bz2 compression without compromising robustness on non-log inputs."
+  },
+  {
+   "minutes": 269.76,
+   "score": 27.088728870446086,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the quote substitution (which degraded performance) with a timezone pattern substitution (` +0000]`) that saves more raw bytes per line, while tuning marker byte values to the leaderboard-optimal range (around 6) to maximize `bz2` efficiency."
+  },
+  {
+   "minutes": 269.76,
+   "score": 27.092035398230088,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned MARKER_BASE=11 on top of: Replace the quote substitution (which degraded performance) with a timezone pattern substitution (` +0000]`) that saves more raw bytes per line, while tuning marker byte values to the leaderboard-optimal range (around 6) to maximize `bz2` efficiency."
+  },
+  {
+   "minutes": 315.37,
+   "score": 27.092035398230088,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a safety check that validates the preprocessed data decompresses correctly before committing to it, preventing corruption when random bytes accidentally match log patterns; also increase MARKER_BASE range in sweep since values 13-255 may work better with bz2's block-sorting on this specific dataset."
+  },
+  {
+   "minutes": 315.37,
+   "score": 27.156674415759205,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned MARKER_BASE=89 on top of: Add a safety check that validates the preprocessed data decompresses correctly before committing to it, preventing corruption when random bytes accidentally match log patterns; also increase MARKER_BASE range in sweep since values 13-255 may work better with bz2's blo"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,66 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import bz2\n+\n+# Optimal marker base found in previous sweeps for log data\n+MARKER_BASE = 89\n+\n+_HTTP11 = b'HTTP/1.1'\n+_DASHES_BRACKET = b'- - ['\n+_TIMEZONE = b' +0000]'\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n+    \"\"\"Compress bytes losslessly, applying log-specific preprocessing if detected.\"\"\"\n+    if not data:\n+        return b''\n+    \n+    # Detect Apache combined log format signature\n+    is_log = (_HTTP11 in data) and (_DASHES_BRACKET in data)\n+    \n+    processed_data = data\n+    applied_preprocess = False\n+    \n+    if is_log:\n+        m1 = bytes([MARKER_BASE])\n+        m2 = bytes([MARKER_BASE + 1])\n+        m3 = bytes([MARKER_BASE + 2])\n+        # Replace frequent high-entropy literals with single-byte markers\n+        processed_data = (data.replace(_HTTP11, m1)\n+                              .replace(_DASHES_BRACKET, m2)\n+                              .replace(_TIMEZONE, m3))\n+        \n+        # Safety check: verify roundtrip before committing to preprocessing\n+        restored = (processed_data.replace(m3, _TIMEZONE)\n+                          .replace(m2, _DASHES_BRACKET)\n+                          .replace(m1, _HTTP11))\n+        if restored != data:\n+            is_log = False  # Fall back to raw compression on failure\n+            processed_data = data\n+    \n+    compressed = bz2.compress(processed_data, compresslevel=9)\n+    # Prefix with flag byte: 1 if preprocessed, 0 otherwise (raw fallback)\n+    return bytes([1 if is_log else 0]) + compressed\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    \n+    is_log = (blob[0] == 1)\n+    data = bz2.decompress(blob[1:])\n+    \n+    if is_log:\n+        m1 = bytes([MARKER_BASE])\n+        m2 = bytes([MARKER_BASE + 1])\n+        m3 = bytes([MARKER_BASE + 2])\n+        # Restore original literals in reverse order of substitution\n+        data = (data.replace(m3, _TIMEZONE)\n+                     .replace(m2, _DASHES_BRACKET)\n+                     .replace(m1, _HTTP11))\n+    \n+    return data\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 16346,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 63.7,
+ "p90_call_seconds": 493.3,
+ "prompt_tokens_per_s": 776.4,
+ "gen_tokens_per_s": 13.5,
+ "mean_prompt_tokens": 4917,
+ "mean_gen_tokens": 2193,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 256567,
+ "cost_usd": 0,
+ "think_calls": 32,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 7.68,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 16.07,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 100.58,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 119.34,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 189.4,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 196.9,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 226.53,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 254.48,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 269.76,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 296.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 315.37,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 342.07,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

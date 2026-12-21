@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-35 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -41,6 +41,7 @@
 | glm-4.7-flash:latest | 19.0 GB | **101.2719** | ×4.59 | 141 | 29% | 132 | 391k | answer budget |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **95.9350** | ×5.88 | 39 | 28% | 12 | 230k | no progress |
 | gemma4:e2b | 4.6 GB | **95.5011** | ×4.55 | 94 | 37% | 59 | 120k | no progress |
+| mimo-v2.6:9b | 6.6 GB | **39.1251** | ×1.79 | 55 | 15% | 23 | 396k | no progress |
 | devstral-small-2:24b | 15.2 GB | **28.8534** | ×1.79 | 59 | 37% | 30 | 34k | no progress |
 | frob/sarvam:30b | 19.6 GB | **24.8343** | ×1.11 | 34 | 3% | 6 | 805k | time cap (not comparable) |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | **22.3512** | ×1.00 | 28 | 0% | - | 42k | no progress |
@@ -61,7 +62,7 @@ xychart-beta horizontal
     bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 448.3, 418.9, 383, 382.5, 369.5, 360.2, 340.9, 297.3, 279.3]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,7 +77,7 @@ xychart-beta horizontal
     bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 76.42, 51.89, 48.15, 53.33, 21.25, 30.61, 61.7, 27.4, 56.14]
 ```
 
-The best 15 of 35 models; all are in the table above.
+The best 15 of 36 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -113,6 +114,7 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 94.2047 | 96.8737 | 98.3598 | 99.7898 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 95.9350 | 95.9350 | 95.9350 | 95.9350 |
 | gemma4:e2b | 90.2623 | 91.8724 | 95.5011 | 95.5011 |
+| mimo-v2.6:9b | 39.1251 | 39.1251 | 39.1251 | 39.1251 |
 | devstral-small-2:24b | 23.5695 | 28.8534 | 28.8534 | 28.8534 |
 | frob/sarvam:30b | 24.8343 | 24.8343 | 24.8343 | 24.8343 |
 | llm-jp-4-8b-omega:q4_k_m | 22.3512 | 22.3512 | 22.3512 | 22.3512 |
@@ -153,6 +155,7 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 41 | 6 | 20 | 29 | 3 | 41 | 0 | 1 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 4 | 1 | 18 | 3 | 2 | 11 | 0 | 0 |
 | gemma4:e2b | 32 | 6 | 10 | 11 | 0 | 35 | 0 | 0 |
+| mimo-v2.6:9b | 11 | 2 | 23 | 8 | 3 | 8 | 0 | 0 |
 | devstral-small-2:24b | 7 | 8 | 3 | 15 | 3 | 22 | 0 | 1 |
 | frob/sarvam:30b | 0 | 0 | 32 | 0 | 1 | 1 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 15 | 0 | 10 | 2 | 1 | 0 | 0 | 0 |
@@ -191,6 +194,7 @@ The best score after this many model requests (fix-ups included).
 - **glm-4.7-flash:latest**: Replace the heap-allocated vector b(n) with a large static buffer to eliminate allocation overhead and enable direct-write on the last pass, then switch to the optimized 4-pass …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: tuned PASS_BITS=8, LOAD_VECTOR_SZ=8 on top of: Replace the O(n log n) merge‑sort with a NEON‑accelerated 8‑bit LSD radix sort (two buffers) – linear work per pass eliminates the …
 - **gemma4:e2b**: The current implementation uses a heap allocation (`new`/`delete[]`) inside the function, which introduces overhead. I will replace this with a stack-allocated scratch buffer of …
+- **mimo-v2.6:9b**: raise the radix split point so std::sort handles the tiny (fast) inputs and give the large arrays more width, keeping the fast NEON LSD path on the big cases.
 - **devstral-small-2:24b**: Add a reverse-sorted check to skip unnecessary sorting on reverse-sorted inputs, improving performance on the reverse distribution.
 - **frob/sarvam:30b**: Use insertion sort for small subarrays to reduce recursion overhead, which is especially beneficial for nearly sorted and reverse-sorted inputs where the recursion would otherwise …
 - **llm-jp-4-8b-omega:q4_k_m**: initial program

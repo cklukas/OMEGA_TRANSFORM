@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-37 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+38 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -15,6 +15,7 @@
 | qwen4:35b-a3b | 37.0 GB | 1 | **0.969** | ×1.56 | 111 | 75% | 93 | 212k | answer budget |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **0.965** | ×1.55 | 110 | 84% | 102 | 123k | answer budget |
 | gpt-oss:120b | 65.4 GB | 1 | **0.958** | ×1.54 | 113 | 68% | 102 | 62k | answer budget |
+| qwen3.5:27b | 17.5 GB | 1 | **0.953** | ×1.53 | 100 | 92% | 82 | 96k | answer budget |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | **0.952** | ×1.53 | 119 | 61% | 103 | 138k | answer budget |
 | gemma4:12b-it-qat | 7.2 GB | 1 | **0.948** | ×1.52 | 116 | 78% | 116 | 493k | answer budget |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | **0.94** | ×1.51 | 66 | 73% | 52 | 199k | time cap (not comparable) |
@@ -58,12 +59,12 @@ config:
 ---
 xychart-beta horizontal
     title "feature_engineering: best score (mean ± sd)"
-    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gpt-oss:120b", "exaone4.0:32b", "gemma4:12b-it-qat", "inkling-2-mini:26b-a5b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b", "granite4.2:30b"]
+    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gpt-oss:120b", "qwen3.5:27b", "exaone4.0:32b", "gemma4:12b-it-qat", "inkling-2-mini:26b-a5b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b"]
     y-axis "score" 0 --> 1.066
-    bar [0.969, 0.965, 0.958, 0.952, 0.948, 0.94, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.911, 0.889]
+    bar [0.969, 0.965, 0.958, 0.953, 0.952, 0.948, 0.94, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929, 0.928, 0.911]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 38 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,12 +74,12 @@ config:
 ---
 xychart-beta horizontal
     title "feature_engineering: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gpt-oss:120b", "exaone4.0:32b", "gemma4:12b-it-qat", "inkling-2-mini:26b-a5b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b", "granite4.2:30b"]
+    x-axis ["qwen4:35b-a3b", "Qwen4-35B-A3B", "gpt-oss:120b", "qwen3.5:27b", "exaone4.0:32b", "gemma4:12b-it-qat", "inkling-2-mini:26b-a5b", "qwen3-coder-next", "gemma4:26b-a4b-it-qat", "frognano-4b-2609", "qwen3.5", "qwen2.5-coder:7b", "flint-1.1:40b-a2b", "gpt-oss:20b", "devstral-small-2:24b"]
     y-axis "% of answers" 0 --> 102.5
-    bar [74.77, 83.64, 68.14, 60.5, 78.45, 72.73, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 93.22, 86.11]
+    bar [74.77, 83.64, 68.14, 92, 60.5, 78.45, 72.73, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78, 73.91, 93.22]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 38 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -89,6 +90,7 @@ The best score after this many model requests (fix-ups included).
 | qwen4:35b-a3b | 0.933 | 0.939 | 0.963 | 0.969 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.928 | 0.94 | 0.96 | 0.964 |
 | gpt-oss:120b | 0.803 | 0.851 | 0.87 | 0.881 |
+| qwen3.5:27b | 0.876 | 0.939 | 0.95 | 0.953 |
 | ingu627/exaone4.0:32b | 0.882 | 0.944 | 0.946 | 0.951 |
 | gemma4:12b-it-qat | 0.887 | 0.93 | 0.931 | 0.94 |
 | inkling-2-mini:26b-a5b | 0.934 | 0.939 | 0.94 | 0.94 |
@@ -133,6 +135,7 @@ Mean per completed run.
 | qwen4:35b-a3b | 8 | 5 | 13 | 2 | 83 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 10 | 1 | 92 | 0 |
 | gpt-oss:120b | 5 | 15 | 15 | 1 | 77 | 0 |
+| qwen3.5:27b | 1 | 7 | 0 | 0 | 92 | 0 |
 | ingu627/exaone4.0:32b | 4 | 16 | 22 | 5 | 72 | 0 |
 | gemma4:12b-it-qat | 0 | 2 | 21 | 2 | 91 | 0 |
 | inkling-2-mini:26b-a5b | 7 | 3 | 7 | 1 | 48 | 0 |
@@ -173,6 +176,7 @@ Mean per completed run.
 - **qwen4:35b-a3b**: tuned SHIFT_NEG_X4=-2, SHIFT_NEG_X5=-2, SHIFT_NEG_X1=0.5, SHIFT_NEG_X2=-1 on top of: Add per-feature negative thresholds for x4 and x5 individually, since the feedback shows …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned AND_X3=1.5, AND_RT=2.75 on top of: The three largest weights (f9 = step at x3=1, f19 = radial cut on x4²+x5², f26 = sign(x1·x2)) show the label is essentially the …
 - **gpt-oss:120b**: add a triple interaction term x1·x2·x6 and a sign indicator of x1·x2 to capture higher‑order relationships that the hidden rule may use, while staying within the feature limit.
+- **qwen3.5:27b**: tuned PROD_THRESH=1 on top of: The evaluator feedback shows `f9` (sign of x3_log) has a positive weight (+0.136) while `f13` (interaction with product) also has a positive weight …
 - **ingu627/exaone4.0:32b**: tuned ANGULAR_THRESH=0.6 on top of: Optimize the angular threshold for x1/x6 and x2/x6 interactions and introduce a sinusoidal feature for x1/x2 to capture periodic patterns …
 - **gemma4:12b-it-qat**: Replace the redundant raw x1 with a more expressive x1*x2 interaction and test different coefficients for x4/x5 interactions to capture the asymmetry more precisely.
 - **inkling-2-mini:26b-a5b**: tuned TANH_K=0.6, LX_K=0.5, X3_THRESH=1, X3_THRESH2=4 on top of: Add an x3^2 (skewed-input curvature) feature in place of one of the weaker pairwise products, and sweep the …

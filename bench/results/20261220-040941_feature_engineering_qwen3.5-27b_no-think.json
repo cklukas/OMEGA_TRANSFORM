@@ -1,0 +1,410 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-20T04:09:41",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 136.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.953,
+ "improvement": 1.5296950240770464,
+ "llm_calls": 100,
+ "mean_llm_seconds": 78.7,
+ "attempts": 100,
+ "ok": 92,
+ "statuses": {
+  "ok": 92,
+  "edit_error": 7,
+  "duplicate": 1
+ },
+ "sweeps": 27,
+ "sweep_variants": 178,
+ "improvements": 14,
+ "minutes_to_best": 93.86,
+ "answers_to_best": 82,
+ "fix_retries": 0,
+ "best_idea": "tuned PROD_THRESH=1 on top of: The evaluator feedback shows `f9` (sign of x3_log) has a positive weight (+0.136) while `f13` (interaction with product) also has a positive weight, but the continuous i",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.89,
+   0.726,
+   1
+  ],
+  [
+   2.06,
+   0.749,
+   3
+  ],
+  [
+   3.65,
+   0.825,
+   4
+  ],
+  [
+   9.7,
+   0.832,
+   10
+  ],
+  [
+   13.0,
+   0.87,
+   13
+  ],
+  [
+   15.93,
+   0.873,
+   16
+  ],
+  [
+   22.98,
+   0.876,
+   23
+  ],
+  [
+   34.23,
+   0.878,
+   35
+  ],
+  [
+   39.0,
+   0.935,
+   39
+  ],
+  [
+   41.11,
+   0.939,
+   42
+  ],
+  [
+   48.41,
+   0.94,
+   51
+  ],
+  [
+   68.08,
+   0.95,
+   67
+  ],
+  [
+   93.86,
+   0.952,
+   82
+  ],
+  [
+   93.86,
+   0.953,
+   82
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.89,
+   "score": 0.726,
+   "model": "qwen3.5:27b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "The hidden label likely depends on non-linear interactions; since x3 is lognormal-like, taking its logarithm linearizes it, and including pairwise products of the symmetric inputs (x1, x2, x6) helps a linear classifier detect XOR or quadrant-based boundaries."
+  },
+  {
+   "minutes": 3.65,
+   "score": 0.825,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "The current model uses polynomial interactions which often fail if the true boundary involves thresholding or specific regions; replacing some products with threshold-based indicator features (using tanh for smoothness) on x3_log and individual inputs can help the linear classifier approximate a step-function boundary that might be driving the label."
+  },
+  {
+   "minutes": 6.48,
+   "score": 0.755,
+   "model": "qwen3.5:27b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "The current model relies on smooth `tanh` thresholds, but linear classifiers often perform better with sharp step functions (0 or 1) to define distinct decision regions; replacing the `tanh` features with hard binary indicators for key thresholds (center of distributions and likely decision boundaries) can reduce variance and improve separation."
+  },
+  {
+   "minutes": 13.0,
+   "score": 0.87,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The evaluator feedback shows `x4` and `x5` (uniform inputs) have very low weights despite likely defining sharp decision boundaries; I will replace the single binary sign indicators for `x4` and `x5` with a set of interval-based hard step functions to better approximate a rectangular or multi-region boundary in the uniform space."
+  },
+  {
+   "minutes": 15.93,
+   "score": 0.873,
+   "model": "qwen3.5:27b",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "The current model uses hard thresholds on `x4` and `x5`, but the weights suggest a specific interaction or sign-based logic (like XOR) rather than just magnitude regions; replacing the interval indicators with pairwise products (`x4*x5`) and sign interactions (`sign(x4)*sign(x5)`) allows the linear model to capture quadrant-based decision boundaries directly, which is often more robust for uniform"
+  },
+  {
+   "minutes": 39.88,
+   "score": 0.875,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "The evaluator feedback indicates that `f8` (`x4*x5`) has the largest weight (+0.487), suggesting the hidden rule relies heavily on the product of uniform inputs; adding explicit interaction terms between this dominant feature and other strong predictors like `log(x3)` (f2) and `s1*s2` (f11) allows the linear model to capture conditional dependencies where the effect of one factor depends on the st"
+  },
+  {
+   "minutes": 41.72,
+   "score": 0.933,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The evaluator feedback shows `f2` (x3_log) has a strong positive weight (+0.335), suggesting its magnitude is critical; adding explicit threshold features for `x3_log` (e.g., 1 if > 0, else 0) allows the linear model to capture potential step-like behavior or saturation effects in the log-domain that a single slope cannot express."
+  },
+  {
+   "minutes": 47.11,
+   "score": 0.877,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The evaluator feedback shows `f8` (`x4*x5`) and `f15` (interaction with `x3_log`) have strong positive weights, while `f2` (`x3_log` alone) has a negligible negative weight, suggesting the linear effect of `x3_log` is redundant and it acts primarily as a modulator or threshold; replacing the single threshold feature at 0.0 with two asymmetric thresholds (e.g., at -0.5 and +0.5 on the log scale) pr"
+  },
+  {
+   "minutes": 47.11,
+   "score": 0.932,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned TH_X3_LOW=0, TH_X3_HIGH=0.5 on top of: The evaluator feedback shows `f8` (`x4*x5`) and `f15` (interaction with `x3_log`) have strong positive weights, while `f2` (`x3_log` alone) has a negligible negative weight, suggesting the linear effect of `x3_log` is redundant and it acts primarily as a"
+  },
+  {
+   "minutes": 49.74,
+   "score": 0.929,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "The feedback indicates that `x3_log` has a negligible negative weight while its interaction with `x4*x5` is strong, suggesting `x3_log` acts as a conditional modifier rather than a linear driver; I will replace the redundant raw `x3_log` feature and simple thresholds with explicit product terms between the dominant uniform features (`x4*x5`, `s4*s5`) and `log(x3)` to better capture this conditiona"
+  },
+  {
+   "minutes": 75.52,
+   "score": 0.95,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "The evaluator feedback shows a strong weight on `f7` (the product `x4*x5`) but very low weights on individual uniform terms (`x4`, `x5`) and their squares, while the top-performing inspiration program utilizes a \"radius squared\" feature with a hard threshold. I will replace the underperforming individual square features (`x4^2`, `x5^2`) with the combined radius squared (`x4^2 + x5^2`) and a hard b"
+  },
+  {
+   "minutes": 93.86,
+   "score": 0.952,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "The evaluator feedback shows `f9` (sign of x3_log) has a positive weight (+0.136) while `f13` (interaction with product) also has a positive weight, but the continuous interaction `x3_log * prod_x4x5` likely introduces noise; replacing the continuous log interaction with a binary threshold feature for the product of uniform inputs interacting with the sign of x3 captures the discontinuous logic mo"
+  },
+  {
+   "minutes": 93.86,
+   "score": 0.953,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned PROD_THRESH=1 on top of: The evaluator feedback shows `f9` (sign of x3_log) has a positive weight (+0.136) while `f13` (interaction with product) also has a positive weight, but the continuous interaction `x3_log * prod_x4x5` likely introduces noise; replacing the continuous log interaction wi"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,8 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -19,7 +21,66 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Current method: log transform skewed x3, add raw inputs for normal-like vars, \n+    focus on interactions of x4/x5 (product, signs, radius) and interactions between \n+    x3_log and x1/x2 to capture conditional non-linearities.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    \n+    # Guard for log on positive-only x3\n+    if x3 <= 0:\n+        x3_log = math.log(1e-9 + abs(x3))\n+    else:\n+        x3_log = math.log(x3)\n+        \n+    f = []\n+    \n+    # Raw inputs for normal-like variables (x1, x2, x6).\n+    f.append(x1)\n+    f.append(x2)\n+    f.append(x6)\n+    # Removed raw x4, x5 as they likely act only through interactions\n+    \n+    # Sign interactions for x1, x2 (quadrant logic)\n+    s1 = 1.0 if x1 > 0.0 else -1.0\n+    s2 = 1.0 if x2 > 0.0 else -1.0\n+    f.append(s1)\n+    f.append(s2)\n+    f.append(s1 * s2) \n+    \n+    # Interaction features for uniform inputs x4, x5\n+    # Product term (strong signal)\n+    prod_x4x5 = x4 * x5\n+    f.append(prod_x4x5)\n+    \n+    # Sign interactions\n+    s4 = 1.0 if x4 > 0.0 else -1.0\n+    s5 = 1.0 if x5 > 0.0 else -1.0\n+    sign_prod_45 = s4 * s5\n+    f.append(sign_prod_45) \n+    \n+    # Radius term (x4^2 + x5^2) to capture circular/radial boundaries in the uniform space\n+    radius_sq = x4 * x4 + x5 * x5\n+    f.append(radius_sq)\n+    \n+    # Hard threshold on radius to capture step-like boundary effects\n+    RADIUS_THRESH = 4.0\n+    f.append(1.0 if radius_sq >= RADIUS_THRESH else 0.0)\n+    \n+    # Interactions between log-transformed x3 and normal-like inputs (x1, x2)\n+    f.append(x1 * x3_log)\n+    f.append(x2 * x3_log)\n+    \n+    # Binary threshold on product magnitude to capture non-linear interaction with x3_sign\n+    PROD_THRESH = 1.0\n+    prod_mag_step = 1.0 if abs(prod_x4x5) >= PROD_THRESH else 0.0\n+    \n+    # Add sign indicators for x3_log to capture potential thresholds in the log domain\n+    sgn_x3 = 1.0 if x3_log > 0.0 else -1.0\n+    f.append(sgn_x3)\n+    \n+    # Interaction between x3_sign and product magnitude threshold\n+    f.append(sgn_x3 * prod_mag_step)\n+\n+    return f\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 14,
+  "test_correct": "1111111111111111111111011111111101111111111111111001111111111111111101111111111111111111111111111011101111111111111111111101110111111111111111111111111111111111111111111111111111111111111111111111011111110111111111110111111111011111111011111111111111111111111111111111111111111111111111111111111111111110101111111111111111111111111111110111111111111111111111011111111111111111111110111111111111110111111111111111111011111111111101110111111111111111111111011111111111111111111111111111111111101111111111111011111111111101111111111111111111011111111111111111111111111111111111111111111111111011111111111111111111111111111011111111110110111111101111011101111111111111111111011111111111111111111111111111111111011111111111111111011111010111111111111111111111111111111111111111111111111111111111111111111111101111111110111111111111011111111111111111111111111111111111111111111111111111111111111111111111111110111101111111111111111111111111111111111011111111111111111111111111111011111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 54.6,
+ "p90_call_seconds": 112.4,
+ "prompt_tokens_per_s": 779.6,
+ "gen_tokens_per_s": 13.6,
+ "mean_prompt_tokens": 5993,
+ "mean_gen_tokens": 962,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 96178,
+ "cost_usd": 0,
+ "think_calls": 8,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 64.36,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 68.08,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 106.58,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 120.63,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

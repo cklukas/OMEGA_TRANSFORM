@@ -1,0 +1,201 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-20T20:06:03",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 119.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.33402,
+ "best_score": 17.5058,
+ "improvement": 13.122591865189428,
+ "llm_calls": 55,
+ "mean_llm_seconds": 127.2,
+ "attempts": 55,
+ "ok": 21,
+ "statuses": {
+  "edit_error": 18,
+  "ok": 21,
+  "duplicate": 4,
+  "compile_error": 12
+ },
+ "sweeps": 11,
+ "sweep_variants": 146,
+ "improvements": 7,
+ "minutes_to_best": 33.13,
+ "answers_to_best": 23,
+ "fix_retries": 7,
+ "best_idea": "Expose MB and KB as sweepable parameters to systematically find the optimal cache blocking sizes for this specific hardware configuration, as previous sweeps indicated that larger MB values (up to 256",
+ "progress": [
+  [
+   0.0,
+   1.33402,
+   0
+  ],
+  [
+   6.04,
+   9.27892,
+   5
+  ],
+  [
+   6.04,
+   14.33,
+   5
+  ],
+  [
+   8.89,
+   16.0361,
+   6
+  ],
+  [
+   23.51,
+   16.9524,
+   14
+  ],
+  [
+   25.18,
+   17.3093,
+   18
+  ],
+  [
+   32.63,
+   17.4903,
+   22
+  ],
+  [
+   33.13,
+   17.5058,
+   23
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.33402,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 8.89,
+   "score": 12.5138,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Switch from a naive i-j-k loop to a cache-blocked (tiled) algorithm with i-k-j loop ordering to reuse A rows in L1 cache while streaming B columns, which is essential for performance on Apple Silicon."
+  },
+  {
+   "minutes": 25.18,
+   "score": 16.2146,
+   "model": "qwen3.5:27b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The evaluator feedback explicitly states that `MB=128` and `KB=16` yields the highest score (16.0658), so I will update these constants and expose them to a sweep to confirm or fine-tune further."
+  },
+  {
+   "minutes": 25.18,
+   "score": 17.3093,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned MB=256, KB=16 on top of: The evaluator feedback explicitly states that `MB=128` and `KB=16` yields the highest score (16.0658), so I will update these constants and expose them to a sweep to confirm or fine-tune further."
+  },
+  {
+   "minutes": 33.13,
+   "score": 17.5058,
+   "model": "qwen3.5:27b",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Expose MB and KB as sweepable parameters to systematically find the optimal cache blocking sizes for this specific hardware configuration, as previous sweeps indicated that larger MB values (up to 256) and small KB values (4-16) yield better performance."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,38 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    // Initialize C to 0.0\n+    for (int i = 0; i < n * n; ++i) C[i] = 0.0f;\n+\n+    constexpr int MB = 256; // Block size for M and N dimensions (sweepable)\n+    constexpr int KB = 16; // Block size for K dimension (sweepable)\n+\n+    for (int ii = 0; ii < n; ii += MB) {\n+        for (int kk = 0; kk < n; kk += KB) {\n+            for (int jj = 0; jj < n; jj += MB) {\n+                int row_start = ii;\n+                int row_end = std::min(ii + MB, n);\n+                int col_start = jj;\n+                int col_end = std::min(jj + MB, n);\n+                int k_start = kk;\n+                int k_end = std::min(kk + KB, n);\n+\n+                for (int i = row_start; i < row_end; ++i) {\n+                    const float* A_row_k = A + static_cast<size_t>(i) * n + k_start;\n+                    float* C_row_j = C + static_cast<size_t>(i) * n + col_start;\n+                    \n+                    for (int k = 0; k < k_end - k_start; ++k) {\n+                        float a_val = A_row_k[k];\n+                        const float* B_row = B + static_cast<size_t>(k_start + k) * n + col_start;\n+                        \n+                        // Inner loop: vectorizable dot product update (scalar * vector)\n+                        for (int j = 0; j < col_end - col_start; ++j) {\n+                            C_row_j[j] += a_val * B_row[j];\n+                        }\n+                    }\n+                }\n+            }\n         }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 19.1,
+ "model_gpu_memory_gb": 19.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 92.0,
+ "p90_call_seconds": 222.4,
+ "prompt_tokens_per_s": 785.0,
+ "gen_tokens_per_s": 13.5,
+ "mean_prompt_tokens": 6615,
+ "mean_gen_tokens": 1603,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 88149,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 55.39,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 83.24,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 92.67,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

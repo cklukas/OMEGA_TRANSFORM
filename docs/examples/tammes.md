@@ -282,3 +282,4 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 9.94558 | ×3.11 | 24 | 2 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 6.75384 | ×2.11 | 12 | 4 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 3.84057 | ×1.20 | 4 | 1 |
+| mimo-v2.6:9b | 6.6 GB | 3.20136 | ×1.00 | - | 0 |

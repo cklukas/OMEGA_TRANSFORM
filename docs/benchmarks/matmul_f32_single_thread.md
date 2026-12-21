@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -28,6 +28,7 @@
 | qwen3.5:latest | 6.6 GB | **25.6119** | ×15.33 | 75 | 20% | 40 | 204k | no progress |
 | gpt-oss:20b | 13.8 GB | **23.5910** | ×14.24 | 49 | 45% | 15 | 51k | no progress |
 | granite4.2:30b | 17.7 GB | **18.3396** | ×13.38 | 59 | 56% | 29 | 132k | no progress |
+| qwen3.5:27b | 17.5 GB | **17.5058** | ×13.12 | 55 | 38% | 23 | 88k | no progress |
 | devstral-small-2:24b | 15.2 GB | **16.2296** | ×12.05 | 45 | 24% | 19 | 23k | no progress |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **14.1264** | ×10.24 | 48 | 79% | 22 | 150k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **12.8204** | ×9.52 | 55 | 5% | 23 | 569k | no progress |
@@ -62,7 +63,7 @@ xychart-beta horizontal
     bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 28.24, 27.72, 26.09, 25.61, 23.59]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ```mermaid
 ---
@@ -77,7 +78,7 @@ xychart-beta horizontal
     bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 51.04, 52.63, 47.54, 20, 44.9]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 37 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -101,6 +102,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 25.0496 | 25.6119 | 25.6119 | 25.6119 |
 | gpt-oss:20b | 23.5910 | 23.5910 | 23.5910 | 23.5910 |
 | granite4.2:30b | 18.0601 | 18.3396 | 18.3396 | 18.3396 |
+| qwen3.5:27b | 17.5058 | 17.5058 | 17.5058 | 17.5058 |
 | devstral-small-2:24b | 16.2296 | 16.2296 | 16.2296 | 16.2296 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 14.1264 | 14.1264 | 14.1264 | 14.1264 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 12.8204 | 12.8204 | 12.8204 | 12.8204 |
@@ -142,6 +144,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 32 | 0 | 9 | 13 | 6 | 15 |
 | gpt-oss:20b | 12 | 1 | 6 | 7 | 1 | 22 |
 | granite4.2:30b | 6 | 9 | 2 | 8 | 1 | 33 |
+| qwen3.5:27b | 12 | 4 | 18 | 0 | 0 | 21 |
 | devstral-small-2:24b | 16 | 7 | 3 | 6 | 2 | 11 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 9 | 0 | 0 | 1 | 0 | 38 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2 | 0 | 18 | 6 | 26 | 3 |
@@ -181,6 +184,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:latest**: Reorder loops to i-k-j order so the innermost loop over j streams contiguous rows of B into registers for efficient cache usage and enables compiler auto-vectorization with NEON …
 - **gpt-oss:20b**: tuned BLOCK=32 on top of: Introduce a block size constant to enable cache blocking; the optimal block size is uncertain, so expose it for sweeping.
 - **granite4.2:30b**: Introduce a lightweight micro-kernel for the innermost j-loop that uses NEON vectorization to compute four columns at once, improving memory coalescing and reducing loop overhead …
+- **qwen3.5:27b**: Expose MB and KB as sweepable parameters to systematically find the optimal cache blocking sizes for this specific hardware configuration, as previous sweeps indicated that larger …
 - **devstral-small-2:24b**: tuned BLOCK_SIZE=256 on top of: Introduce cache blocking with a 64x64 tile size to reduce memory traffic and improve cache locality, which should significantly boost performance …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Implement a register-blocked 4x8 micro-kernel that accumulates 4 rows of C and 8 columns of B in NEON vectors across the K-dimension, reducing memory traffic and increasing …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Clear the input array `C` of floating-point zeros before accumulation so that any pre-existing values (e.g., garbage set by the caller) do not bias the result; this fixes the …
