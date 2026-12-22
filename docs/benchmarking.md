@@ -240,8 +240,12 @@ small overlaps from tying the whole table. Without repeated runs the ranges are
 single points, so only equal shares tie.
 
 Below the ranking, a scatter chart plots each local model's score against its
-download size. The models that no smaller model beats (the Pareto front) are
-joined by a line: the best score each size buys.
+download size. The marker shows the size class: a circle under 15B parameters, a
+square from 15B, a diamond for a run with reasoning. A wide pale band joins the
+models that no smaller model beats (the Pareto front): the best score each size
+buys. Each developer with two or more models on its own front also gets that
+front as a thin line in its colour, for up to five developers, those with the
+most models first. The points of all others are grey.
 
 Then a heatmap shows the numbers behind it: one
 row per model in ranking order, one column per example, each cell coloured by
@@ -372,7 +376,7 @@ up, total parameters), so that a newer but smaller model does not read as a
 step back.
 
 Every developer with ranked models from two or more release dates also gets a
-chart: a dot per model, coloured by size class, and for each class a line that
+chart: a dot per model, its colour and shape by size class, and for each class a line that
 follows its best model so far. All these charts share one time axis, so the
 pace of two developers can be compared. A developer whose models all came out
 on one day has no development to draw and is in the table only.
@@ -409,7 +413,8 @@ with the overall ranking, and its sub-pages in `docs/benchmarks/`: the
 comparisons by developer and by country, the model check, and one page per
 example. The overview also plots score against model size for the local models
 (a log scale when the sizes span more than ten times), with the Pareto front
-(no other model both smaller and better) highlighted. That chart is a Mermaid
+(no other model both smaller and better) of all models and of each developer.
+That chart is a Mermaid
 `xychart-beta` block with point series (`scatter`), a ckdocs extension that
 also places the point labels; cloud models have no size and are left out.
 To publish, commit the new files in `bench/results/`. The CI build

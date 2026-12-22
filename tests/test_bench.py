@@ -447,10 +447,10 @@ class BenchTest(unittest.TestCase):
         # one chart per developer, both size classes in it, on a time axis
         self.assertEqual(page.count("xychart-beta"), 1)
         self.assertIn('x-axis "release date (year; .5 = 1 July)" 2025 --> 2026.5', page)
-        self.assertIn('scatter "15B and up (3)" {color: "#7b6cff"} '
+        self.assertIn('scatter "15B and up (3)" {color: "#7b6cff", marker: square} '
                       '[(2025.000, 50, "qwen-a"), (2026.085, 70, "qwen-c"), (2026.162, 90, "qwen-d")]',
                       page)
-        self.assertIn('scatter "under 15B (1)" {color: "#d9822b"} [(2026.000, 30, "qwen-b")]', page)
+        self.assertIn('scatter "under 15B (1)" {color: "#d9822b", marker: circle} [(2026.000, 30, "qwen-b")]', page)
         self.assertEqual(page.count("    line {step: post"), 1)  # one date needs no line
 
     def test_timeline_chart_for_two_release_dates(self):

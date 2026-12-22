@@ -26,7 +26,7 @@ from pathlib import Path
 
 from .figures import ACCENT
 from .prompt import fmt_score
-from .scatter import size_section
+from .scatter import MARKERS, size_section
 
 HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
@@ -823,7 +823,8 @@ def timeline_chart(who: str, classes: dict[str, list[dict]], start: float, end: 
                        + ", ".join(f"({x:.3f}, {y:.4g})" for x, y in best) + "]\n")
         dots = ", ".join(f"({year(e['released']):.3f}, {100 * e['share']:.4g}, {_q(name)})"
                          for name, (s, e) in zip(names, rows) if s == size)
-        out.append(f'    scatter {_q(f"{size} ({len(group)})")} {{color: "{color}"}} [{dots}]\n')
+        out.append(f'    scatter {_q(f"{size} ({len(group)})")} {{color: "{color}", '
+                   f'marker: {MARKERS[size]}}} [{dots}]\n')
     out.append("```\n")
     return "".join(out)
 
@@ -913,7 +914,10 @@ def ranking_section(results: list[dict], releases: dict[str, dict] | None = None
              "follow without a rank. The ranking is also grouped "
              "[by developer](benchmarks/developers.md) and [by country](benchmarks/countries.md)."
              "\n\n", _ranking_table(full, rest, releases)]
-    parts.append(size_section(full + rest, ranked={e["label"] for e in full}))
+    parts.append(size_section(
+        [dict(e, developer=developer(e["model"]),
+              size_class=size_class(((releases or {}).get(e["model"]) or {}).get("params_b")))
+         for e in full + rest], ranked={e["label"] for e in full}))
     parts.append(heatmap_text("All models", full, rest))
     return "".join(parts)
 

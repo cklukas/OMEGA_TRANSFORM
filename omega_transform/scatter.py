@@ -3,15 +3,20 @@
 """Score against model size: one scatter chart on the benchmark overview.
 
 The chart is a Mermaid ``xychart-beta`` with point series (``scatter``), an
-extension that ckdocs renders (ck-git-hosting 3acdfe5 or later); ckdocs places
-the point labels and drops those it cannot place clear of the others.
+extension that ckdocs renders (ck-git-hosting 1.1.5 or later, for the line
+width); ckdocs places the point labels and drops those it finds no room for.
 
 Each point is a local model (and reasoning mode): x is its download size in GB
 (a log scale when the sizes span more than ten times), y its score in the
-overall ranking (100% = the best model on every example). Points on the Pareto
-front, where no other model is both at most as large and at least as good, are
-highlighted, always labelled and joined by a step line: the best score each size
-buys. Cloud models have no size and are left out.
+overall ranking (100% = the best model on every example). The marker shows the
+size class (total parameters), the colour the developer.
+
+A step line is a Pareto front: it joins the models that no other is both at most
+as large and at least as good as, the best score each size buys. A wide pale band
+is the front of all models, whose names are bold and always shown; a thin line in
+the developer's colour is the front of one developer's models, drawn where it has
+two or more. Joining all models of a developer instead would zigzag between its
+strong and weak ones. Cloud models have no size and are left out.
 
 Standard library only and deterministic: the same results give the same text.
 """
@@ -22,9 +27,17 @@ import re
 
 from .figures import ACCENT
 
-W, H = 760, 500                       # the whole chart
+W, H = 760, 540                       # the whole chart
 TOL = 0.005                           # qualities this close count as equal on the front
-OTHER = "#9aa0b8"                     # points that are not on the front
+OTHER = "#8a90a6"                     # developers without a line of their own
+BAND = ACCENT + "40"                  # the front of all models: wide and pale
+# Five hues, as many as stay apart in any pair for colour-blind readers on both a
+# white and a dark page; every point is named too. A developer keeps its colour.
+COLORS = ["#2d96e1", "#a54b1e", "#870fff", "#78a500", "#ff1ea5"]
+DEVELOPER_COLORS = {"Alibaba (Qwen)": "#2d96e1", "Google": "#a54b1e", "OpenAI": "#870fff",
+                    "Mistral AI": "#78a500", "NII (LLM-jp)": "#ff1ea5"}
+MARKERS = {"under 15B": "circle", "15B and up": "square", "size unknown": "triangle"}
+REASONING = "reasoning on"            # a class of its own: diamonds
 
 
 # ------------------------------------------------------------------ names
@@ -89,11 +102,34 @@ def pareto(points: list[tuple[float, float]], tol: float = TOL) -> list[int]:
 
 def size_points(entries: list[dict]) -> list[dict]:
     """One point per ranking entry (``report.overall``) with a size: {label, size,
-    quality, think}."""
+    quality, think, developer, size_class}; the last two as the entry has them."""
     out = [{"label": e["label"], "size": float(e["size_gb"]), "quality": e["share"],
-            "think": e["label"].endswith("(think)")}
+            "think": e["label"].endswith("(think)"), "developer": e.get("developer", ""),
+            "size_class": e.get("size_class", "size unknown")}
            for e in entries if e.get("size_gb") and e.get("provider", "ollama") == "ollama"]
     return sorted(out, key=lambda p: (p["label"], p["size"]))
+
+
+def developer_fronts(points: list[dict]) -> dict[str, list[dict]]:
+    """The Pareto front of each developer that has two or more models on its own
+    front, at most as many as there are colours; most models first."""
+    groups: dict[str, list[dict]] = {}
+    for p in points:
+        if p.get("developer") and p["developer"] != "other":
+            groups.setdefault(p["developer"], []).append(p)
+    fronts = {}
+    for who in sorted(groups, key=lambda w: (-len(groups[w]), w)):
+        front = pareto([(p["size"], p["quality"]) for p in groups[who]])
+        if len(front) > 1 and len(fronts) < len(COLORS):
+            fronts[who] = [groups[who][i] for i in front]
+    return fronts
+
+
+def developer_colors(developers: list[str]) -> dict[str, str]:
+    """A colour for each of at most five developers: its fixed one, else a free one."""
+    fixed = {w: DEVELOPER_COLORS[w] for w in developers if w in DEVELOPER_COLORS}
+    free = [c for c in COLORS if c not in fixed.values()]
+    return {w: fixed[w] if w in fixed else free.pop(0) for w in developers}
 
 
 # ------------------------------------------------------------------ the chart
@@ -126,31 +162,33 @@ def _quote(text: str) -> str:
 
 
 def chart(points: list[dict], title: str) -> str | None:
-    """The Mermaid block for ``points`` ({label, size, quality, think}); None without
-    points."""
+    """The Mermaid block for ``points`` (``size_points``; developer and size_class may
+    be missing); None without points."""
     if not points:
         return None
     pts = sorted(points, key=lambda p: (p["label"], p["size"], p["quality"]))
     log, lo, hi = x_range([p["size"] for p in pts])
-    front = pareto([(p["size"], p["quality"]) for p in pts])
-    on = set(front)
-    names = unique_names([p["label"] for p in pts])
-    others = sorted((i for i in range(len(pts)) if i not in on),
-                    key=lambda i: (-pts[i]["quality"], pts[i]["size"], names[i]))
+    names = {id(p): n for p, n in zip(pts, unique_names([p["label"] for p in pts]))}
+    front = [pts[i] for i in pareto([(p["size"], p["quality"]) for p in pts])]
+    on = {id(p) for p in front}
+    fronts = developer_fronts(pts)
+    colors = developer_colors(list(fronts))
+    pts.sort(key=lambda p: (-p["quality"], p["size"], names[id(p)]))
     ymin = min(0, math.floor(min(100 * p["quality"] for p in pts) / 10) * 10)
+    ymax = 100 if max(p["quality"] for p in pts) < 0.9 else 110  # room for a label on top
     scale = "log scale" if log else "linear scale"
 
-    def xy(i: int) -> str:
-        return f"{_num(pts[i]['size'])}, {_num(round(100 * pts[i]['quality'], 1))}"
+    def xy(p: dict) -> str:
+        return f"{_num(p['size'])}, {_num(round(100 * p['quality'], 1))}"
 
-    def series(name: str, idx: list[int], color: str, think: bool, must: bool) -> str:
-        idx = [i for i in idx if pts[i]["think"] == think]
-        if not idx:
-            return ""
-        marker = ", marker: diamond" if think else ""
-        bold = ", bold: true" if must else ""
-        cells = ", ".join(f"({xy(i)}, {'!' if must else ''}{_quote(names[i])})" for i in idx)
-        return f'    scatter {_quote(f"{name} ({len(idx)})")} {{color: "{color}"{marker}{bold}}} [{cells}]\n'
+    def line(name: str, group: list[dict], width: float, color: str) -> str:
+        return (f'    line {_quote(name)} {{step: post, marker: none, width: {width:g}, '
+                f'color: "{color}"}} [' + ", ".join(f"({xy(p)})" for p in group) + "]\n")
+
+    def dots(name: str, group: list[dict], color: str, marker: str, must: bool) -> str:
+        cells = ", ".join(f"({xy(p)}, {'!' if must else ''}{_quote(names[id(p)])})" for p in group)
+        return (f"    scatter {_quote(name) + ' ' if name else ''}"
+                f'{{color: "{color}", marker: {marker}{", bold: true" if must else ""}}} [{cells}]\n')
 
     out = ["```mermaid\n---\nconfig:\n  xyChart:\n",
            f"    width: {W}\n    height: {H}\n",
@@ -159,14 +197,26 @@ def chart(points: list[dict], title: str) -> str | None:
            f"    title {_quote(title)}\n",
            f'    x-axis "model size, GB ({scale}), smaller to the left" '
            f"{_num(lo)} --> {_num(hi)}\n",
-           f'    y-axis "score (%), better upwards" {ymin} --> 110\n']
+           f'    y-axis "score (%), better upwards" {ymin} --> {ymax}\n']
     if len(front) > 1:
-        out.append(f'    line {{step: post, marker: none, color: "{ACCENT}"}} ['
-                   + ", ".join(f"({xy(i)})" for i in front) + "]\n")
-    out += [series("Pareto front", front, ACCENT, False, True),
-            series("Pareto front, reasoning on", front, ACCENT, True, True),
-            series("other models", others, OTHER, False, False),
-            series("other models, reasoning on", others, OTHER, True, False)]
+        out.append(line(f"best of all ({len(front)})", front, 7, BAND))
+    for who, group in fronts.items():
+        count = sum(p.get("developer") == who for p in pts)
+        out.append(line(f"{who} ({count})", group, 1.6, colors[who]))
+    # One series per colour, marker and weight; the first of a class carries its
+    # name into the legend, grey where it has points of other developers.
+    classes = [*((c, m, [p for p in pts if not p["think"] and p.get("size_class", "size unknown") == c])
+                 for c, m in MARKERS.items()),
+               (REASONING, "diamond", [p for p in pts if p["think"]])]
+    for cls, marker, group in classes:
+        title_due = f"{cls} ({len(group)})"
+        for who in ["", *fronts]:
+            for must in (False, True):
+                some = [p for p in group if (id(p) in on) == must
+                        and (p.get("developer") if p.get("developer") in fronts else "") == who]
+                if some:
+                    out.append(dots(title_due, some, colors.get(who, OTHER), marker, must))
+                    title_due = ""
     out.append("```\n")
     return "".join(out)
 
@@ -179,8 +229,10 @@ def size_section(entries: list[dict], ranked: set[str] | None = None) -> str:
     if len(pts) < 2:
         return ""
     return ("\n### Score against model size\n\n"
-            "Each point is a local model: its download size against its score. The line "
-            "joins the models that no smaller model beats (the Pareto front): the best "
-            "score each size buys. Diamonds ran with reasoning; points without a label are "
-            "in the table above. Cloud models have no size and are left out.\n\n"
+            "Each point is a local model: its download size against its score, with a marker "
+            "for its size class (total parameters). The wide pale band joins the models that no "
+            "smaller model beats (the Pareto front, names in bold): the best score each size "
+            "buys. A coloured line is the same front within one developer's models, where two or "
+            "more of them are on it; grey points are of other developers. All sizes and scores "
+            "are in the table above. Cloud models have no size and are left out.\n\n"
             + chart(pts, "Score against model size"))

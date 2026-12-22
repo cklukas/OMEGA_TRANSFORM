@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from omega_transform.scatter import (chart, pareto, short_name, size_points, size_section,
+from omega_transform.scatter import (COLORS, chart, developer_colors, developer_fronts, pareto, short_name, size_points, size_section,
                                      unique_names, x_range)
 
 
@@ -57,9 +57,10 @@ class ChartTest(unittest.TestCase):
         labels = [x.rstrip(")") for x in labels]
         self.assertEqual(len(labels), 21)
         self.assertEqual(len(labels), len(set(labels)))
-        front = [line for line in text.splitlines() if 'scatter "Pareto front' in line]
-        self.assertTrue(front and all(', !"' in line for line in front))
-        others = [line for line in text.splitlines() if 'scatter "other models' in line]
+        dots = [line for line in text.splitlines() if line.lstrip().startswith("scatter ")]
+        front = [line for line in dots if "bold: true" in line]
+        self.assertTrue(front and all(line.count(', "') == 0 for line in front))
+        others = [line for line in dots if line not in front]
         self.assertTrue(others and not any("!" in line for line in others))
 
     def test_deterministic_and_order_independent(self):
@@ -70,13 +71,13 @@ class ChartTest(unittest.TestCase):
         self.assertTrue(a.endswith("```\n"))
         self.assertIn("    title \"ex: 'quality' & size\"\n", a)
         self.assertIn("\nxychart-beta\n", a)
-        self.assertIn("    line {step: post, marker: none", a)
+        self.assertIn('    line "best of all (5)" {step: post, marker: none, width: 7', a)
         self.assertIn("marker: diamond", a)  # the points that ran with reasoning
 
     def test_empty_and_one_point(self):
         self.assertIsNone(chart([], "t"))
         text = chart([{"label": "m", "size": 12.5, "quality": 1.0, "think": False}], "t")
-        self.assertIn('scatter "Pareto front (1)" {color: "#', text)
+        self.assertIn('scatter "size unknown (1)" {color: "#', text)
         self.assertIn('[(12.5, 100, !"m")]', text)
         self.assertNotIn("    line ", text)  # a front of one point needs no line
 
@@ -85,8 +86,43 @@ class ChartTest(unittest.TestCase):
                       {"label": "b", "size": 10, "quality": 0.9, "think": False},
                       {"label": "c", "size": 15, "quality": 0.5, "think": False},
                       {"label": "d", "size": 20, "quality": 0.4, "think": False}], "t")
-        self.assertIn('scatter "other models (2)"', text)
-        self.assertIn('scatter "Pareto front (2)"', text)
+        self.assertIn('scatter "size unknown (4)"', text)
+        self.assertIn('line "best of all (2)"', text)
+
+    def test_size_classes_have_markers_and_developers_have_fronts(self):
+        def p(label, size, quality, who, cls, think=False):
+            return {"label": label, "size": size, "quality": quality, "think": think,
+                    "developer": who, "size_class": cls}
+        small, big = "under 15B", "15B and up"
+        pts = [p("g1", 4, 0.3, "Google", small), p("g2", 7, 0.7, "Google", small),
+               p("g3", 16, 0.6, "Google", big), p("q1", 5, 0.2, "Alibaba (Qwen)", small),
+               p("q2", 40, 0.8, "Alibaba (Qwen)", big), p("m1", 3, 0.4, "Microsoft", small),
+               p("m2", 9, 0.3, "Microsoft", small), p("x", 20, 0.5, "", big),
+               p("r (think)", 30, 0.1, "Google", big, True)]
+        # g3 is larger and weaker than g2; Microsoft's front is m1 alone, so it has no line
+        fronts = developer_fronts(pts)
+        self.assertEqual({w: [q["label"] for q in g] for w, g in fronts.items()},
+                         {"Google": ["g1", "g2"], "Alibaba (Qwen)": ["q1", "q2"]})
+        text = chart(pts, "t")
+        self.assertIn('line "Google (4)" {step: post, marker: none, width: 1.6, color: "#a54b1e"} '
+                      '[(4, 30), (7, 70)]', text)
+        self.assertIn('line "Alibaba (Qwen) (2)"', text)
+        self.assertNotIn('"Microsoft', text)
+        # each class is explained once in the legend, with all its points counted
+        for name in ("under 15B (5)", "15B and up (3)", "reasoning on (1)"):
+            self.assertEqual(text.count(f'scatter "{name}"'), 1)
+        self.assertNotIn("size unknown", text)
+        self.assertIn('scatter {color: "#a54b1e", marker: square} [(16, 60, "g3")]', text)
+        self.assertIn('marker: diamond} [(30, 10, "r think")]', text)
+
+    def test_a_developer_keeps_its_colour(self):
+        self.assertEqual(developer_colors(["Google"]), {"Google": "#a54b1e"})
+        both = developer_colors(["New lab", "Google"])
+        self.assertEqual(both["Google"], "#a54b1e")
+        self.assertEqual(len(set(developer_colors(list("abcde")).values())), len(COLORS))
+        many = [{"label": f"{w}{i}", "size": 2.0 + i, "quality": 0.1 + i / 10, "think": False,
+                 "developer": w} for w in "abcdefg" for i in range(2)]
+        self.assertEqual(len(developer_fronts(many)), len(COLORS))  # the rest stay grey
 
     def test_log_scale_only_for_wide_ranges(self):
         narrow = chart([{"label": "a", "size": 10, "quality": 1, "think": False},

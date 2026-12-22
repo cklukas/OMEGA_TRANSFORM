@@ -89,14 +89,14 @@ The best 15 of 36 models; all are in the table above.
 
 ### Score against model size
 
-Each point is a local model: its download size against its score. The line joins the models that no smaller model beats (the Pareto front): the best score each size buys. Diamonds ran with reasoning; points without a label are in the table above. Cloud models have no size and are left out.
+Each point is a local model: its download size against its score, with a marker for its size class (total parameters). The wide pale band joins the models that no smaller model beats (the Pareto front, names in bold): the best score each size buys. A coloured line is the same front within one developer's models, where two or more of them are on it; grey points are of other developers. All sizes and scores are in the table above. Cloud models have no size and are left out.
 
 ```mermaid
 ---
 config:
   xyChart:
     width: 760
-    height: 500
+    height: 540
     xAxis:
       scale: log
     showLegend: true
@@ -105,10 +105,26 @@ config:
 xychart-beta
     title "Score against model size"
     x-axis "model size, GB (log scale), smaller to the left" 0.846 --> 106
-    y-axis "score (%), better upwards" 0 --> 110
-    line {step: post, marker: none, color: "#7b6cff"} [(1.1, 28.5), (3.5, 48.2), (6.1, 55.7), (7.2, 72), (20.4, 82.8)]
-    scatter "Pareto front (5)" {color: "#7b6cff", bold: true} [(1.1, 28.5, !"LFM3-1.7B"), (3.5, 48.2, !"frognano-4b-2609"), (6.1, 55.7, !"gemma4:e4b-it-qat"), (7.2, 72, !"gemma4:12b-it-qat"), (20.4, 82.8, !"gemma4:31b")]
-    scatter "other models (31)" {color: "#9aa0b8"} [(37, 81.1, "qwen4:35b-a3b"), (54.2, 77.3, "Qwen4-35B-A3B"), (65.4, 77.2, "gpt-oss:120b"), (81.4, 74.2, "qwen3.5:122b"), (24.2, 66.6, "flint-1.1:40b-a2b"), (74.9, 65.7, "devstral-2:123b"), (17.8, 65.3, "qwen3.6:27b-coding-mtp"), (15.6, 65.2, "gemma4:26b-a4b-it-qat"), (51.7, 62.4, "qwen3-coder-next"), (19, 60.3, "inkling-2-mini:26b-a5b"), (13.8, 59.5, "gpt-oss:20b"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (6.6, 50.4, "qwen3.5"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 44.3, "exaone4.0:32b"), (67.4, 43.1, "llama4:scout"), (15.2, 41.2, "devstral-small-2:24b"), (18.6, 40.4, "qwen3-coder:30b"), (9.1, 40.1, "phi4:14b"), (19, 37.8, "glm-4.7-flash"), (21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…"), (4.6, 30.6, "gemma4:e2b"), (19.6, 30.3, "sarvam:30b"), (4.7, 27.7, "qwen2.5-coder:7b"), (2.9, 23.1, "nemotron-3-nano:4b"), (6.6, 23.1, "mimo-v2.6:9b"), (5.3, 11.1, "llm-jp-4-8b-omega"), (4.9, 10.8, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9.4, "apertus-v1.5-8b-text"), (5.1, 7.3, "apertus:8b-instruct-2509")]
+    y-axis "score (%), better upwards" 0 --> 100
+    line "best of all (5)" {step: post, marker: none, width: 7, color: "#7b6cff40"} [(1.1, 28.5), (3.5, 48.2), (6.1, 55.7), (7.2, 72), (20.4, 82.8)]
+    line "Alibaba (Qwen) (9)" {step: post, marker: none, width: 1.6, color: "#2d96e1"} [(4.7, 27.7), (6.6, 50.4), (17.8, 65.3), (37, 81.1)]
+    line "Google (5)" {step: post, marker: none, width: 1.6, color: "#a54b1e"} [(4.6, 30.6), (6.1, 55.7), (7.2, 72), (20.4, 82.8)]
+    line "Mistral AI (2)" {step: post, marker: none, width: 1.6, color: "#78a500"} [(15.2, 41.2), (74.9, 65.7)]
+    line "NII (LLM-jp) (2)" {step: post, marker: none, width: 1.6, color: "#ff1ea5"} [(5.3, 11.1), (21.5, 31.4)]
+    line "OpenAI (2)" {step: post, marker: none, width: 1.6, color: "#870fff"} [(13.8, 59.5), (65.4, 77.2)]
+    scatter "under 15B (14)" {color: "#8a90a6", marker: circle} [(9.1, 40.1, "phi4:14b"), (2.9, 23.1, "nemotron-3-nano:4b"), (6.6, 23.1, "mimo-v2.6:9b"), (4.9, 10.8, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9.4, "apertus-v1.5-8b-text"), (5.1, 7.3, "apertus:8b-instruct-2509")]
+    scatter {color: "#8a90a6", marker: circle, bold: true} [(3.5, 48.2, !"frognano-4b-2609"), (1.1, 28.5, !"LFM3-1.7B")]
+    scatter {color: "#2d96e1", marker: circle} [(6.6, 50.4, "qwen3.5"), (4.7, 27.7, "qwen2.5-coder:7b")]
+    scatter {color: "#a54b1e", marker: circle} [(4.6, 30.6, "gemma4:e2b")]
+    scatter {color: "#a54b1e", marker: circle, bold: true} [(7.2, 72, !"gemma4:12b-it-qat"), (6.1, 55.7, !"gemma4:e4b-it-qat")]
+    scatter {color: "#ff1ea5", marker: circle} [(5.3, 11.1, "llm-jp-4-8b-omega")]
+    scatter "15B and up (22)" {color: "#8a90a6", marker: square} [(24.2, 66.6, "flint-1.1:40b-a2b"), (19, 60.3, "inkling-2-mini:26b-a5b"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 44.3, "exaone4.0:32b"), (67.4, 43.1, "llama4:scout"), (19, 37.8, "glm-4.7-flash"), (19.6, 30.3, "sarvam:30b")]
+    scatter {color: "#2d96e1", marker: square} [(37, 81.1, "qwen4:35b-a3b"), (54.2, 77.3, "Qwen4-35B-A3B"), (81.4, 74.2, "qwen3.5:122b"), (17.8, 65.3, "qwen3.6:27b-coding-mtp"), (51.7, 62.4, "qwen3-coder-next"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (18.6, 40.4, "qwen3-coder:30b")]
+    scatter {color: "#a54b1e", marker: square} [(15.6, 65.2, "gemma4:26b-a4b-it-qat")]
+    scatter {color: "#a54b1e", marker: square, bold: true} [(20.4, 82.8, !"gemma4:31b")]
+    scatter {color: "#78a500", marker: square} [(74.9, 65.7, "devstral-2:123b"), (15.2, 41.2, "devstral-small-2:24b")]
+    scatter {color: "#ff1ea5", marker: square} [(21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…")]
+    scatter {color: "#870fff", marker: square} [(65.4, 77.2, "gpt-oss:120b"), (13.8, 59.5, "gpt-oss:20b")]
 ```
 
 ### Score per example

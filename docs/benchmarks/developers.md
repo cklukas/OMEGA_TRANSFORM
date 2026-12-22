@@ -142,9 +142,9 @@ xychart-beta
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
     line {step: post, marker: none, color: "#d9822b"} [(2024.710, 27.69), (2026.156, 50.39)]
-    scatter "under 15B (2)" {color: "#d9822b"} [(2024.710, 27.69, "qwen2.5-coder:7b"), (2026.156, 50.39, "qwen3.5")]
+    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2024.710, 27.69, "qwen2.5-coder:7b"), (2026.156, 50.39, "qwen3.5")]
     line {step: post, marker: none, color: "#7b6cff"} [(2025.570, 52.62), (2025.578, 52.62), (2026.079, 62.38), (2026.148, 74.2), (2026.301, 74.2), (2026.921, 81.13)]
-    scatter "15B and up (7)" {color: "#7b6cff"} [(2025.570, 52.62, "qwen3:30b-a3b-instruct-2507"), (2025.578, 40.39, "qwen3-coder:30b"), (2026.079, 62.38, "qwen3-coder-next"), (2026.148, 74.2, "qwen3.5:122b"), (2026.301, 65.34, "qwen3.6:27b-coding-mtp"), (2026.921, 77.32, "Qwen4-35B-A3B"), (2026.921, 81.13, "qwen4:35b-a3b")]
+    scatter "15B and up (7)" {color: "#7b6cff", marker: square} [(2025.570, 52.62, "qwen3:30b-a3b-instruct-2507"), (2025.578, 40.39, "qwen3-coder:30b"), (2026.079, 62.38, "qwen3-coder-next"), (2026.148, 74.2, "qwen3.5:122b"), (2026.301, 65.34, "qwen3.6:27b-coding-mtp"), (2026.921, 77.32, "Qwen4-35B-A3B"), (2026.921, 81.13, "qwen4:35b-a3b")]
 ```
 
 ```mermaid
@@ -160,8 +160,8 @@ xychart-beta
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
     line {step: post, marker: none, color: "#d9822b"} [(2026.164, 55.69), (2026.389, 71.97)]
-    scatter "under 15B (3)" {color: "#d9822b"} [(2026.164, 30.58, "gemma4:e2b"), (2026.164, 55.69, "gemma4:e4b-it-qat"), (2026.389, 71.97, "gemma4:12b-it-qat")]
-    scatter "15B and up (2)" {color: "#7b6cff"} [(2026.189, 65.16, "gemma4:26b-a4b-it-qat"), (2026.189, 82.83, "gemma4:31b")]
+    scatter "under 15B (3)" {color: "#d9822b", marker: circle} [(2026.164, 30.58, "gemma4:e2b"), (2026.164, 55.69, "gemma4:e4b-it-qat"), (2026.389, 71.97, "gemma4:12b-it-qat")]
+    scatter "15B and up (2)" {color: "#7b6cff", marker: square} [(2026.189, 65.16, "gemma4:26b-a4b-it-qat"), (2026.189, 82.83, "gemma4:31b")]
 ```
 
 ```mermaid
@@ -177,7 +177,7 @@ xychart-beta
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
     line {step: post, marker: none, color: "#d9822b"} [(2024.943, 40.13), (2026.710, 48.24)]
-    scatter "under 15B (2)" {color: "#d9822b"} [(2024.943, 40.13, "phi4:14b"), (2026.710, 48.24, "frognano-4b-2609")]
+    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2024.943, 40.13, "phi4:14b"), (2026.710, 48.24, "frognano-4b-2609")]
 ```
 
 ```mermaid
@@ -192,8 +192,8 @@ xychart-beta
     title "NII (LLM-jp): share by release date"
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
-    scatter "under 15B (1)" {color: "#d9822b"} [(2026.203, 11.14, "llm-jp-4-8b-omega")]
-    scatter "15B and up (1)" {color: "#7b6cff"} [(2026.707, 31.38, "llm-jp-4.1-32b-a3b-thinking")]
+    scatter "under 15B (1)" {color: "#d9822b", marker: circle} [(2026.203, 11.14, "llm-jp-4-8b-omega")]
+    scatter "15B and up (1)" {color: "#7b6cff", marker: square} [(2026.707, 31.38, "llm-jp-4.1-32b-a3b-thinking")]
 ```
 
 ```mermaid
@@ -209,5 +209,5 @@ xychart-beta
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
     line {step: post, marker: none, color: "#d9822b"} [(2025.614, 7.256), (2026.622, 9.38)]
-    scatter "under 15B (2)" {color: "#d9822b"} [(2025.614, 7.256, "apertus:8b-instruct-2509"), (2026.622, 9.38, "apertus-v1.5-8b-text")]
+    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2025.614, 7.256, "apertus:8b-instruct-2509"), (2026.622, 9.38, "apertus-v1.5-8b-text")]
 ```
