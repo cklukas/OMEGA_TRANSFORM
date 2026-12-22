@@ -32,7 +32,8 @@ class DocsTest(unittest.TestCase):
             if not rel.endswith(".md"):
                 continue
             with self.subTest(page=rel):
-                self.assertRegex(nav, rf"- (page: )?docs/{rel}\n",
+                # `page:` also names the page of a group with pages below it.
+                self.assertRegex(nav, rf"(- |page: )docs/{rel}\n",
                                  f"add docs/{rel} to the nav in ckdocs.yml")
 
     def test_example_page(self):
