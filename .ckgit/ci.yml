@@ -24,15 +24,15 @@ runs_on: uconsole
 on:
   branches: [main]
 sisters:
-  # Release v1.1.5 (2026-12-22): ckdocs draws its diagrams and charts with ckplots v0.1.2.
+  # Release v1.1.6 (2026-12-22): ckdocs draws its diagrams and charts with ckplots v0.1.2.
   # The GitHub Pages workflow installs the same release (CKDOCS_VERSION in
   # .github/workflows/pages.yml); move both together.
   - name: ck-git-hosting
-    ref: 9d477c3485088e9725b84c7ee67fa4cec6830947
+    ref: 674ab3f5bb21f22a0f5574581ea604b8bbfd990d
   # ckdocs builds on ckplots at the commit ck-git-hosting pins
   # (third_party/ckplots/ckplots.cmake); the sandbox has no network, so it
   # comes in as a sister at ../ckplots, where that build looks for it. Move
-  # this ref together with ck-git-hosting's pin (v1.1.5 pins ckplots v0.1.2).
+  # this ref together with ck-git-hosting's pin (v1.1.6 pins ckplots v0.1.2).
   - name: ckplots
     ref: cc4ef47bf79b2cbf8c956159d500367afb277ba2
 jobs:
