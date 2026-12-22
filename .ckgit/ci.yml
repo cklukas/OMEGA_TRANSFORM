@@ -18,6 +18,9 @@
 # `pages:` ever sees "public". The checkout comes from `git archive` and has no
 # .git, so ckdocs walks the tree rather than listing tracked files.
 version: 1
+# The tests need a working sandbox, which the runners ckgit-linux-x64 and
+# ckgit-linux-arm64 lack (no bubblewrap): a run they take fails within seconds.
+runs_on: uconsole
 on:
   branches: [main]
 sisters:
