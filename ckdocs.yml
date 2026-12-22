@@ -24,8 +24,8 @@ nav:
   - title: Start here
     pages:
       - docs/getting-started.md
-      - docs/examples.md
       - title: Example problems
+        page: docs/examples.md
         pages:
           - docs/examples/circle_packing.md
           - docs/examples/circles_in_circle.md
@@ -55,9 +55,8 @@ nav:
       - docs/remote-hosts.md
       - docs/model-notes.md
       - title: Model benchmarks
+        page: docs/benchmarks.md
         pages:
-          - page: docs/benchmarks.md
-            title: Overview
           - docs/benchmarks/developers.md
           - docs/benchmarks/countries.md
           - docs/benchmarks/model-check.md
