@@ -99,6 +99,8 @@ config:
     height: 540
     xAxis:
       scale: log
+    yAxis:
+      gridStyle: dotted
     showLegend: true
     legendPosition: bottom
 ---

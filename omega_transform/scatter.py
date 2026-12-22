@@ -193,6 +193,7 @@ def chart(points: list[dict], title: str) -> str | None:
     out = ["```mermaid\n---\nconfig:\n  xyChart:\n",
            f"    width: {W}\n    height: {H}\n",
            "    xAxis:\n      scale: log\n" if log else "",
+           "    yAxis:\n      gridStyle: dotted\n",
            "    showLegend: true\n    legendPosition: bottom\n---\nxychart-beta\n",
            f"    title {_quote(title)}\n",
            f'    x-axis "model size, GB ({scale}), smaller to the left" '

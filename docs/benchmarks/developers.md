@@ -134,6 +134,8 @@ Each developer's ranked models by release date (the original publication on Hugg
 config:
   xyChart:
     height: 400
+    yAxis:
+      gridStyle: dotted
     showLegend: true
     legendPosition: bottom
 ---
@@ -152,6 +154,8 @@ xychart-beta
 config:
   xyChart:
     height: 400
+    yAxis:
+      gridStyle: dotted
     showLegend: true
     legendPosition: bottom
 ---
@@ -169,6 +173,8 @@ xychart-beta
 config:
   xyChart:
     height: 400
+    yAxis:
+      gridStyle: dotted
     showLegend: true
     legendPosition: bottom
 ---
@@ -185,6 +191,8 @@ xychart-beta
 config:
   xyChart:
     height: 400
+    yAxis:
+      gridStyle: dotted
     showLegend: true
     legendPosition: bottom
 ---
@@ -201,6 +209,8 @@ xychart-beta
 config:
   xyChart:
     height: 400
+    yAxis:
+      gridStyle: dotted
     showLegend: true
     legendPosition: bottom
 ---

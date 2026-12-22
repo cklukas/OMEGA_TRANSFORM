@@ -805,8 +805,9 @@ CLASS_COLORS = {"under 15B": "#d9822b", "15B and up": ACCENT, "size unknown": "#
 def timeline_chart(who: str, classes: dict[str, list[dict]], start: float, end: float) -> str:
     """One developer's models over time (``timeline`` rows by size class): a labelled dot
     per model and, per size class, a step line through its best share so far."""
-    out = ["```mermaid\n---\nconfig:\n  xyChart:\n    height: 400\n    showLegend: true\n"
-           "    legendPosition: bottom\n---\nxychart-beta\n"
+    out = ["```mermaid\n---\nconfig:\n  xyChart:\n    height: 400\n"
+           "    yAxis:\n      gridStyle: dotted\n"
+           "    showLegend: true\n    legendPosition: bottom\n---\nxychart-beta\n"
            f"    title {_q(who + ': share by release date')}\n"
            f"    x-axis {_q('release date (year; .5 = 1 July)')} {start:g} --> {end:g}\n"
            f"    y-axis {_q('% of the best gain')} 0 --> 100\n"]
