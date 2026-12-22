@@ -36,6 +36,22 @@ class DocsTest(unittest.TestCase):
                 self.assertRegex(nav, rf"(- |page: )docs/{rel}\n",
                                  f"add docs/{rel} to the nav in ckdocs.yml")
 
+    def test_the_front_page_shows_the_chart_of_the_benchmark_page(self):
+        from omega_transform.docgen import CHART_END, CHART_START, start_page
+        from omega_transform.releases import load
+        from omega_transform.report import load_results, render
+        results = load_results(ROOT / "bench" / "results")
+        releases = load(ROOT / "bench" / "model-releases.json")
+        front = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
+        chart = front.split(CHART_START)[1].split(CHART_END)[0].strip()
+        self.assertTrue(chart.startswith("```mermaid\n"))
+        self.assertIn(chart, render(results, None, releases)["benchmarks.md"])
+        # without results the block is empty, and the text around it stays
+        text = f"before\n{CHART_START}\nold\n{CHART_END}\nafter"
+        page = start_page(text, [], [], {})
+        self.assertNotIn("old", page)
+        self.assertTrue(page.startswith("before\n") and page.endswith("\nafter"))
+
     def test_example_page(self):
         from omega_transform.config import load_config
         from omega_transform.docgen import example_page

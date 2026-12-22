@@ -26,7 +26,7 @@ from pathlib import Path
 
 from .figures import ACCENT
 from .prompt import fmt_score
-from .scatter import MARKERS, size_section
+from .scatter import MARKERS, size_chart, size_section
 
 HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
@@ -915,12 +915,24 @@ def ranking_section(results: list[dict], releases: dict[str, dict] | None = None
              "follow without a rank. The ranking is also grouped "
              "[by developer](benchmarks/developers.md) and [by country](benchmarks/countries.md)."
              "\n\n", _ranking_table(full, rest, releases)]
-    parts.append(size_section(
-        [dict(e, developer=developer(e["model"]),
-              size_class=size_class(((releases or {}).get(e["model"]) or {}).get("params_b")))
-         for e in full + rest], ranked={e["label"] for e in full}))
+    parts.append(size_section(_size_entries(full + rest, releases),
+                              ranked={e["label"] for e in full}))
     parts.append(heatmap_text("All models", full, rest))
     return "".join(parts)
+
+
+def _size_entries(ranked: list[dict], releases: dict[str, dict] | None) -> list[dict]:
+    """Ranking entries with the developer and size class the size chart shows."""
+    return [dict(e, developer=developer(e["model"]),
+                 size_class=size_class(((releases or {}).get(e["model"]) or {}).get("params_b")))
+            for e in ranked]
+
+
+def front_page_chart(results: list[dict], releases: dict[str, dict] | None = None) -> str:
+    """The overview's score against size chart on its own, for the front page."""
+    _use_repos(releases)
+    full, _ = overall(results)
+    return size_chart(_size_entries(full, with_result_params(releases, results)))
 
 
 def heatmap_text(title: str, full: list[dict], rest: list[dict]) -> str:
@@ -1028,6 +1040,12 @@ def _placeholder(title: str) -> str:
             "this page fills in as the runs come in.\n")
 
 
+def _use_repos(releases: dict[str, dict] | None) -> None:
+    """Let ``developer`` look models up by the repository their release entry names."""
+    REPOS.clear()
+    REPOS.update({m: e["repo"] for m, e in (releases or {}).items() if e.get("repo")})
+
+
 def with_result_params(releases: dict[str, dict] | None,
                        results: list[dict]) -> dict[str, dict]:
     """The release entries, with the parameter count the results recorded (Ollama's
@@ -1046,8 +1064,7 @@ def missing_metadata(results: list[dict], releases: dict[str, dict] | None) -> l
     (country) the pages lack."""
     from .releases import released
     lines = []
-    REPOS.clear()
-    REPOS.update({m: e["repo"] for m, e in (releases or {}).items() if e.get("repo")})
+    _use_repos(releases)
     for m in sorted({r["model"] for r in results}):
         why = []
         if not released(releases or {}, m):
@@ -1065,8 +1082,7 @@ def render(results: list[dict], check: dict | None = None,
     sub-pages under ``benchmarks/``, keyed by their path relative to the docs directory.
     ``examples`` (benchmark names) get a page each, a placeholder until they have results,
     so the site's navigation can list them all from the start."""
-    REPOS.clear()
-    REPOS.update({m: e["repo"] for m, e in (releases or {}).items() if e.get("repo")})
+    _use_repos(releases)
     releases = with_result_params(releases, results)
     pages = {"benchmarks/model-check.md": model_check_page(check)}
     for ex in examples:

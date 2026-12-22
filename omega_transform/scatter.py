@@ -1,6 +1,7 @@
 # Copyright (c) 2026 by C. Klukas
 # SPDX-License-Identifier: GPL-3.0-only
-"""Score against model size: one scatter chart on the benchmark overview.
+"""Score against model size: one scatter chart on the benchmark overview and the
+front page.
 
 The chart is a Mermaid ``xychart-beta`` with point series (``scatter``), an
 extension that ckdocs renders (ck-git-hosting 1.1.5 or later, for the line
@@ -223,11 +224,17 @@ def chart(points: list[dict], title: str) -> str | None:
 
 
 # ------------------------------------------------------------------ the page
+def size_chart(entries: list[dict]) -> str:
+    """The chart of these models; "" with fewer than two local ones to draw."""
+    pts = size_points(entries)
+    return chart(pts, "Score against model size") if len(pts) > 1 else ""
+
+
 def size_section(entries: list[dict], ranked: set[str] | None = None) -> str:
     """The "Score against size" section of the overview; "" with fewer than two
     local models to draw. ``ranked`` limits the points to the ranked models."""
-    pts = size_points([e for e in entries if ranked is None or e["label"] in ranked])
-    if len(pts) < 2:
+    drawn = size_chart([e for e in entries if ranked is None or e["label"] in ranked])
+    if not drawn:
         return ""
     return ("\n### Score against model size\n\n"
             "Each point is a local model: its download size against its score, with a marker "
@@ -236,4 +243,4 @@ def size_section(entries: list[dict], ranked: set[str] | None = None) -> str:
             "buys. A coloured line is the same front within one developer's models, where two or "
             "more of them are on it; grey points are of other developers. All sizes and scores "
             "are in the table above. Cloud models have no size and are left out.\n\n"
-            + chart(pts, "Score against model size"))
+            + drawn)
