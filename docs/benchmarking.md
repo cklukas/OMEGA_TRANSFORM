@@ -371,6 +371,12 @@ models. Models are compared only within a size class (under 15B and 15B and
 up, total parameters), so that a newer but smaller model does not read as a
 step back.
 
+Every developer with ranked models from two or more release dates also gets a
+chart: a dot per model, coloured by size class, and for each class a line that
+follows its best model so far. All these charts share one time axis, so the
+pace of two developers can be compared. A developer whose models all came out
+on one day has no development to draw and is in the table only.
+
 `omega report` fills these in by itself for every newly benchmarked model and
 keeps them in `bench/model-releases.json` (commit it with the results); with
 `--offline` it uses the file as it is. It finds a local model's repository so:

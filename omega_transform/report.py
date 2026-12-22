@@ -17,12 +17,14 @@ match the committed numbers.
 """
 from __future__ import annotations
 
+import datetime
 import json
 import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .figures import ACCENT
 from .prompt import fmt_score
 from .scatter import size_section
 
@@ -766,8 +768,9 @@ def timeline_section(ranked: list[dict], releases: dict[str, dict], tag: str) ->
              "size class (total parameters, " + ", ".join(n for _, n in SIZE_CLASSES) + "), so "
              "that a newer but smaller model does not read as a step back; mixture-of-experts "
              "models use only part of their parameters per token. Variants of one release "
-             "share its date. A chart is drawn where a developer has three or more release "
-             "dates in one size class.\n\n"
+             "share its date. Every developer with models from two or more release dates gets a "
+             "chart below the table, all on the same time axis: a dot is a model, and the line "
+             "of a size class follows its best model so far.\n\n"
              "| Developer | Size class | Released | Model | Parameters | Share |\n"
              "|---|---|---|---|--:|--:|\n"]
     for (who, size), rows in lines.items():
@@ -775,16 +778,54 @@ def timeline_section(ranked: list[dict], releases: dict[str, dict], tag: str) ->
             params = f"{e['params_b']:g}B" if e.get("params_b") else "?"
             parts.append(f"| {who} | {size} | {e['released']} | {e['label']} | {params} | "
                          f"{e['share']:.0%} |\n")
+    by_dev: dict[str, dict[str, list[dict]]] = defaultdict(dict)
     for (who, size), rows in lines.items():
-        if len({e["released"] for e in rows}) >= 3:
-            labels = [f"{name} ({e['released'][:7]})"
-                      for name, e in zip(chart_labels([{"model": e["model"]} for e in rows]), rows)]
-            vals = ", ".join(f"{100 * e['share']:.4g}" for e in rows)
-            title = f"{who}, " + (f"{tag}, " if tag else "") + f"{size}: share by release date"
-            parts.append(f"\n```mermaid\nxychart-beta\n    title {_q(title)}\n"
-                         f"    x-axis [{', '.join(_q(lbl) for lbl in labels)}]\n"
-                         f"    y-axis {_q('% of the best gain')} 0 --> 100\n    line [{vals}]\n```\n")
+        by_dev[who][size] = rows
+    charted = {who: classes for who, classes in by_dev.items()
+               if len({e["released"] for rows in classes.values() for e in rows}) >= 2}
+    times = [year(e["released"]) for classes in charted.values()
+             for rows in classes.values() for e in rows]
+    for who, classes in charted.items():
+        parts.append("\n" + timeline_chart(who + (f", {tag}" if tag else ""), classes,
+                                           math.floor(2 * min(times)) / 2,
+                                           math.floor(2 * max(times)) / 2 + 0.5))
     return "".join(parts)
+
+
+def year(date: str) -> float:
+    """An ISO date as a decimal year, for a numeric axis: 2026-07-02 is 2026.5."""
+    day = datetime.date.fromisoformat(date)
+    first = datetime.date(day.year, 1, 1)
+    return day.year + (day - first).days / (datetime.date(day.year + 1, 1, 1) - first).days
+
+
+CLASS_COLORS = {"under 15B": "#d9822b", "15B and up": ACCENT, "size unknown": "#9aa0b8"}
+
+
+def timeline_chart(who: str, classes: dict[str, list[dict]], start: float, end: float) -> str:
+    """One developer's models over time (``timeline`` rows by size class): a labelled dot
+    per model and, per size class, a step line through its best share so far."""
+    out = ["```mermaid\n---\nconfig:\n  xyChart:\n    height: 400\n    showLegend: true\n"
+           "    legendPosition: bottom\n---\nxychart-beta\n"
+           f"    title {_q(who + ': share by release date')}\n"
+           f"    x-axis {_q('release date (year; .5 = 1 July)')} {start:g} --> {end:g}\n"
+           f"    y-axis {_q('% of the best gain')} 0 --> 100\n"]
+    rows = [(size, e) for size, group in classes.items() for e in group]
+    names = chart_labels([{"model": e["model"]} for _, e in rows])
+    for size, group in classes.items():
+        best: list[tuple[float, float]] = []
+        for date in sorted({e["released"] for e in group}):
+            top = max(e["share"] for e in group if e["released"] <= date)
+            best.append((year(date), 100 * top))
+        color = CLASS_COLORS[size]
+        if len(best) > 1:
+            out.append(f'    line {{step: post, marker: none, color: "{color}"}} ['
+                       + ", ".join(f"({x:.3f}, {y:.4g})" for x, y in best) + "]\n")
+        dots = ", ".join(f"({year(e['released']):.3f}, {100 * e['share']:.4g}, {_q(name)})"
+                         for name, (s, e) in zip(names, rows) if s == size)
+        out.append(f'    scatter {_q(f"{size} ({len(group)})")} {{color: "{color}"}} [{dots}]\n')
+    out.append("```\n")
+    return "".join(out)
 
 
 SUBPAGES = (

@@ -444,7 +444,34 @@ class BenchTest(unittest.TestCase):
         self.assertEqual([e["label"] for e in lines[("Alibaba (Qwen)", "under 15B")]], ["b (no-think)"])
         page = timeline_section(ranked, releases, "local")
         self.assertIn("| Alibaba (Qwen) | 15B and up | 2025-01-01 | a (think) | 30B | 50% |", page)
-        self.assertEqual(page.count("xychart-beta"), 1)  # only the class with three dates
+        # one chart per developer, both size classes in it, on a time axis
+        self.assertEqual(page.count("xychart-beta"), 1)
+        self.assertIn('x-axis "release date (year; .5 = 1 July)" 2025 --> 2026.5', page)
+        self.assertIn('scatter "15B and up (3)" {color: "#7b6cff"} '
+                      '[(2025.000, 50, "qwen-a"), (2026.085, 70, "qwen-c"), (2026.162, 90, "qwen-d")]',
+                      page)
+        self.assertIn('scatter "under 15B (1)" {color: "#d9822b"} [(2026.000, 30, "qwen-b")]', page)
+        self.assertEqual(page.count("    line {step: post"), 1)  # one date needs no line
+
+    def test_timeline_chart_for_two_release_dates(self):
+        from omega_transform.report import timeline_section, year
+        self.assertEqual([year("2026-01-01"), round(year("2026-07-02"), 2), round(year("2024-12-31"), 3)],
+                         [2026.0, 2026.5, 2024.997])
+        ranked = [{"label": m, "model": m, "share": s} for m, s in (
+            ("gemma-a", 0.6), ("gemma-b", 0.5), ("gemma-c", 0.4), ("phi-a", 0.4), ("phi-b", 0.3))]
+        # Google: two dates, though only one in each size class; Microsoft: two models, one date
+        releases = {"gemma-a": {"released": "2026-03-02", "params_b": 8},
+                    "gemma-b": {"released": "2026-05-23", "params_b": 27},
+                    "gemma-c": {"released": "2026-05-23", "params_b": 30},
+                    "phi-a": {"released": "2024-12-11", "params_b": 14},
+                    "phi-b": {"released": "2024-12-11", "params_b": 4}}
+        page = timeline_section(ranked, releases, "")
+        self.assertEqual(page.count("xychart-beta"), 1)
+        self.assertIn('title "Google: share by release date"', page)
+        # the line follows the best share so far, so a weaker newer model does not lower it
+        releases["gemma-b"]["params_b"] = 8
+        page = timeline_section(ranked, releases, "")
+        self.assertIn("[(2026.164, 60), (2026.389, 60)]", page)
 
     def test_model_check_section(self):
         check = {"checked": "2026-10-09T21:30:00", "models": [
