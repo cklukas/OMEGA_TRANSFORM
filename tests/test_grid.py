@@ -265,6 +265,35 @@ gpu_gb = 96
         self.assertIn("2 failed jobs", self.state["unsuitable"]["mac"]["small"])
         self.assertEqual(len([h for h, _ in w.started if h == "mac"]), grid.FAILURES_ALLOWED)
 
+    def test_a_rented_host_taken_back_is_no_failure_of_its_models(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["big"]
+        self.dispatcher().tick()
+        job = self.job_of("big")
+        w.finish(job, "big", ["x"], self.state)  # one of its two examples is done
+        w.jobs[job] = "gone"
+        self.now += 24 * 3600
+        self.dispatcher().tick()
+        self.assertEqual(self.state["jobs"][job]["how"], grid.HOST_GONE)
+        self.assertNotIn("big", self.state["failures"].get("g4", {}))
+        self.assertNotIn("big", self.state["unsuitable"].get("g4", {}))
+        self.assertNotEqual(self.job_of("big"), job)  # the rest runs there again
+
+    def test_a_rented_host_lost_without_any_result_is_not_retried_without_end(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["big"]
+        for _ in range(grid.FAILURES_ALLOWED):
+            self.dispatcher().tick()
+            w.jobs[self.job_of("big")] = "gone"
+            self.now += 600
+        self.dispatcher().tick()
+        self.assertIn("2 failed jobs", self.state["unsuitable"]["g4"]["big"])
+        self.assertEqual(len([h for h, _ in w.started if h == "g4"]), grid.FAILURES_ALLOWED)
+
     def test_a_job_that_produces_no_runs_is_not_retried_without_end(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {"small": 2.0})

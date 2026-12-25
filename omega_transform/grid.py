@@ -23,6 +23,9 @@ user configuration (omega_transform.hosts) busy:
   and ``max_hours``; the session is stopped as soon as the bundle is done.
 - A model whose check fails on a host (too slow, broken, does not load) is
   marked unsuitable there and goes to the next host.
+- A rented host that the provider takes back (Colab does after 24 hours at the
+  latest) is no failure of its models: what is left of them is queued again. Only a
+  job that brought no result before its host was gone counts as failed.
 - A job that shows no activity for ``hang_minutes`` ([rented] policy, 60 by
   default) is ended: its results are copied, it is killed, its models count a
   failed job, and a rented host is stopped. Each Colab runtime also runs a
@@ -52,6 +55,7 @@ REFUSED_MINUTES = 10.0      # ... or refused while another Colab session of ours
 FAILED_MINUTES = 30.0       # ... and one whose start failed otherwise
 MEASURED_MARGIN_GB = 0.5
 FAILURES_ALLOWED = 2        # failed jobs of a model on a host before it counts as unsuitable
+HOST_GONE = "lost (the rented host is gone)"  # how a job ended whose rented host was taken away
 NO_SANDBOX = 3              # exit code of scripts/remote-bench.* when the host has no sandbox
 
 
@@ -566,12 +570,20 @@ class Dispatcher:
             return
         done = done_runs(self.state)
         names = self.state["example_names"]
+        # The provider takes its machines back (Colab after 24 h at the latest), which
+        # says nothing about the models. Only a job that brought no result at all counts
+        # as failed: one of its models may have brought the machine down each time.
+        taken_back = how == HOST_GONE and any(
+            sum((m, names[e]) in done for e in info["examples"])
+            > info.get("done_before", {}).get(m, 0) for m in info["models"])
         for m in info["models"]:
             v = verdicts.get(m)
             if v is not None and v.get("verdict") != "ok":
                 bad[m] = f"{v.get('verdict')}: {v.get('reason', '')}"[:200]
             elif info.get("paused") or info.get("gave_way"):
                 pass  # ended for a pause of its host or for other models: not its fault
+            elif taken_back:
+                pass  # the provider ended it, not the model
             elif v is None and how == "done":
                 bad[m] = "not available there (not installed, pull failed or no sandbox)"
             elif how != "done" or exit_code != 0:
@@ -754,7 +766,7 @@ class Dispatcher:
                 self.finish(job, info, st)
                 self.release(host)
             elif st == "gone":
-                self.finish(job, info, "lost (the rented host is gone)")
+                self.finish(job, info, HOST_GONE)
                 self.release(host)
             else:
                 self.mark_up(host.name, False, why or st)

@@ -201,6 +201,11 @@ orphan_minutes = 120           # a Colab runtime releases itself after this long
   failed job there (two make a model unsuitable on that host), and a rented
   host is stopped. The longest normal silence (a model load, one request with
   its retries) is well below an hour.
+- **Rented hosts taken back**: Colab ends a runtime after 24 hours at the latest,
+  often in the middle of a job. That is no failure of the job's models: their
+  finished runs are kept and the rest is queued again. Only a job that brought no
+  result at all before its host was gone counts as failed, so a model that brings
+  its host down is not tried without end.
 - **Lost dispatcher** (`orphan_minutes`, 120 by default, Colab): every runtime
   runs a watchdog (`scripts/colab-watchdog.sh`, started when the runtime is
   prepared). The dispatcher touches `HEARTBEAT` on the runtime with every
