@@ -399,12 +399,17 @@ def ensure_key(host: Host) -> None:
 
 # ---------------------------------------------------------------- colab life cycle
 
-_RETRY = ("503", "502", "504", "timed out", "timeout", "unavailable", "try again")
+_RETRY = ("503", "502", "504", "timed out", "timeout", "unavailable", "try again",
+          "allocation refused", "precondition failed")
 _FATAL = ("401", "403", "429", "quota", "compute units", "not eligible", "permission")
 
 
 class Unavailable(HostError):
     """The provider has no machine of this kind free right now; try again later."""
+
+    def __init__(self, message: str, refused: bool = False):
+        super().__init__(message)
+        self.refused = refused
 
 
 def colab_new(host: Host, tries: int = 6, log=print, pause: float = 30.0) -> None:
@@ -436,7 +441,12 @@ def colab_new(host: Host, tries: int = 6, log=print, pause: float = 30.0) -> Non
             raise HostError(f"colab refused the {gpu} runtime: {out[-400:]}")
         if not any(x in low for x in _RETRY):
             raise HostError(f"colab new failed: {out[-400:]}")
+        refused = "allocation refused" in low or "precondition failed" in low
         if attempt == tries:
+            if refused:
+                raise Unavailable(
+                    f"colab refused {gpu} allocation (active session or capacity limit)",
+                    refused=True)
             raise Unavailable(f"no {gpu} runtime available ({tries} attempts)")
         wait = min(120.0, pause * attempt)
         log(f"  not available now; trying again in {wait:.0f} s")

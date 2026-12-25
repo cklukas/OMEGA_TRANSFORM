@@ -48,6 +48,7 @@ from . import hosts as H
 GRACE_HOURS = 2.0           # a host that stops answering keeps its job this long
 DOWN_IGNORED_HOURS = 6.0    # a free host down this long no longer holds models back
 RETRY_MINUTES = 1.0         # a rented host without capacity now is asked again after this
+REFUSED_MINUTES = 10.0      # ... or refused while another Colab session of ours already runs
 FAILED_MINUTES = 30.0       # ... and one whose start failed otherwise
 MEASURED_MARGIN_GB = 0.5
 FAILURES_ALLOWED = 2        # failed jobs of a model on a host before it counts as unsuitable
@@ -829,6 +830,12 @@ class Dispatcher:
                 H.down(host, log=self.log)
             except H.HostError as e:
                 self.log(f"!!! {e}")
+                return
+            if host.backend == "colab":
+                for other, hs in self.state["hosts"].items():
+                    h = self.hosts.get(other)
+                    if h is not None and h.backend == "colab" and hs.pop("refused", None):
+                        hs.pop("unavailable_until", None)
 
     # -- step 2: new jobs
     def plan(self) -> None:
@@ -998,9 +1005,17 @@ class Dispatcher:
             hs = self.hstate(host.name)
             hs["tries"], hs["last_try"] = hs.get("tries", 0) + 1, now
             if isinstance(err, H.Unavailable):
-                hs["unavailable_until"] = now + RETRY_MINUTES * 60
-                self.log(f"{host.name}: {err}; asking again in {RETRY_MINUTES:g} min")
+                colab_busy = (getattr(err, "refused", False) and
+                              any(h.backend == "colab" and self.running(h.name) for h in rented))
+                wait = REFUSED_MINUTES if colab_busy else RETRY_MINUTES
+                hs["unavailable_until"] = now + wait * 60
+                if colab_busy:
+                    hs["refused"] = True
+                else:
+                    hs.pop("refused", None)
+                self.log(f"{host.name}: {err}; asking again in {wait:g} min")
                 continue
+            hs.pop("refused", None)
             if err is not None:
                 self.log(f"{host.name}: starting failed: {err}")
                 hs["unavailable_until"] = now + FAILED_MINUTES * 60

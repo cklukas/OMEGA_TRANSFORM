@@ -455,6 +455,38 @@ gpu_gb = 96
         until = self.state["hosts"]["l4"]["unavailable_until"]
         self.assertAlmostEqual(until - self.now, grid.RETRY_MINUTES * 60)
 
+    def test_refused_colab_allocation_skips_down_and_wakes_when_active_session_ends(self):
+        w = self.world
+        w.probes["mac"] = free_probe(10.0, {})
+        w.probes["win"] = free_probe(10.0, {})
+        self.state["models"] = ["mid", "big"]
+        self.state["sizes"] = {"mid": 15.0, "big": 65.0}
+
+        def up_refuse_g4_while_l4_runs(host, log=print, tries=6):
+            w.ups.append(host.name)
+            if host.name == "g4" and any(v["host"] == "l4" and v["state"] == "running"
+                                         for v in self.state["jobs"].values()):
+                raise H.Unavailable("colab refused G4 allocation", refused=True)
+
+        # Start l4 first, then let big wait for g4 while l4 is active.
+        self.state["models"] = ["mid"]
+        with mock.patch.object(H, "up", up_refuse_g4_while_l4_runs):
+            self.dispatcher().tick()
+            l4_job = self.job_of("mid")
+            w.downs.clear()  # ignore g4's stop from the initial race
+            self.state["models"] = ["mid", "big"]
+            self.now += 60
+            self.dispatcher().tick()
+            self.assertEqual(w.downs, [])  # no spurious `colab stop` for a refused session
+            until = self.state["hosts"]["g4"]["unavailable_until"]
+            self.assertAlmostEqual(until - self.now, grid.REFUSED_MINUTES * 60)
+            # l4 finishes 2 minutes later (before REFUSED_MINUTES): g4 is asked at once.
+            w.finish(l4_job, "mid", ["x", "y"], self.state)
+            self.now += 120
+            self.dispatcher().tick()
+            self.assertEqual(w.downs, ["l4"])
+            self.assertIn(("g4", ["big"]), w.started)
+
     def test_a_host_lost_for_long_gives_its_job_back(self):
         w = self.world
         w.probes["mac"] = free_probe(20.0, {"small": 2.0})

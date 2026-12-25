@@ -227,6 +227,25 @@ class ColabTest(HostTestCase):
             hosts.up(h, log=lambda s: None)
         self.assertIn("stop -s omega-test", self.called())
 
+    def test_allocation_refused_raises_unavailable_without_stopping(self):
+        self.colab.write_text(textwrap.dedent(f"""\
+            #!/bin/sh
+            echo "$@" >> {self.calls}
+            case "$1" in
+              sessions) exit 0;;
+              new) echo "[colab] Creating session 'omega-test'..."
+                   echo "[colab] Allocation refused (precondition failed)." >&2
+                   exit 1;;
+            esac
+            """))
+        self.colab.chmod(self.colab.stat().st_mode | stat.S_IEXEC)
+        h = hosts.load_host("g4")
+        with mock.patch.object(hosts, "ensure_key"), \
+                self.assertRaises(hosts.Unavailable) as ctx:
+            hosts.up(h, tries=1, log=lambda s: None)
+        self.assertTrue(ctx.exception.refused)
+        self.assertFalse(any(c.startswith("stop") for c in self.called()))
+
     def test_up_refuses_once_the_budget_is_spent(self):
         h = hosts.load_host("g4")
         hosts.open_session(h, now=0)
