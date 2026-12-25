@@ -1,0 +1,330 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-24T20:38:35",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 76.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 66.1146,
+ "best_score": 252.035,
+ "improvement": 3.8120929416498024,
+ "llm_calls": 115,
+ "mean_llm_seconds": 39.2,
+ "attempts": 115,
+ "ok": 72,
+ "statuses": {
+  "invalid": 20,
+  "ok": 72,
+  "compile_error": 1,
+  "edit_error": 9,
+  "duplicate": 13
+ },
+ "sweeps": 23,
+ "sweep_variants": 280,
+ "improvements": 19,
+ "minutes_to_best": 76.05,
+ "answers_to_best": 113,
+ "fix_retries": 15,
+ "best_idea": "Port the validated 2-digit pair accumulation, zero-mantissa fast exit, and branchless bit-pattern ulp from the best programs to cut digit-loop work and per-number ldexp cost while preserving exact Cli",
+ "progress": [
+  [
+   0.0,
+   66.1146,
+   0
+  ],
+  [
+   1.48,
+   82.8416,
+   3
+  ],
+  [
+   2.09,
+   82.8937,
+   6
+  ],
+  [
+   3.64,
+   83.2471,
+   11
+  ],
+  [
+   5.83,
+   83.4745,
+   18
+  ],
+  [
+   10.57,
+   83.8586,
+   34
+  ],
+  [
+   57.89,
+   159.307,
+   62
+  ],
+  [
+   63.61,
+   166.026,
+   66
+  ],
+  [
+   63.91,
+   167.393,
+   67
+  ],
+  [
+   63.97,
+   167.943,
+   69
+  ],
+  [
+   64.5,
+   168.461,
+   72
+  ],
+  [
+   66.07,
+   223.164,
+   79
+  ],
+  [
+   67.11,
+   223.169,
+   83
+  ],
+  [
+   68.17,
+   223.423,
+   87
+  ],
+  [
+   70.25,
+   228.493,
+   94
+  ],
+  [
+   70.5,
+   245.144,
+   95
+  ],
+  [
+   73.82,
+   248.591,
+   107
+  ],
+  [
+   75.24,
+   248.655,
+   111
+  ],
+  [
+   75.81,
+   248.673,
+   112
+  ],
+  [
+   76.05,
+   252.035,
+   113
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 66.1146,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.96,
+   "score": 79.2931,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Add a correctly-rounded Clinger fast path (exact power-of-ten multiply/divide for mantissas below 2^53 with exponent within \u00b122) with std::strtod fallback for all other cases, parsing lines directly without locale or whitespace handling."
+  },
+  {
+   "minutes": 2.75,
+   "score": 79.7918,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Remove per-byte bounds checks (the NUL terminator guarantees safe digit tests) and streamline the scan, keeping the exact Clinger fast path and strtod fallback."
+  },
+  {
+   "minutes": 10.57,
+   "score": 83.8586,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the leading-zero/sig tracking with the 19-digit sticky accumulation from the best variant, keeping the exact Clinger path, to cut per-digit branches."
+  },
+  {
+   "minutes": 42.71,
+   "score": null,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "invalid",
+   "idea": "Add a long-double path for non-sticky cases outside Clinger's range, using exact powers of ten up to 1e27 in chunks and a halfway-distance safety check with `strtod` fallback when the result is too close to a rounding boundary."
+  },
+  {
+   "minutes": 57.89,
+   "score": 159.307,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix decimal-exponent tracking so leading zeros are not counted as significant digits and fraction digits dropped after 19 digits do not shift the exponent, which caused values like `5048468727453779894.0e-15` to be off by 10\u00d7."
+  },
+  {
+   "minutes": 63.91,
+   "score": 164.052,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Raise the long-double acceptance threshold toward 0.5 since the 64-bit long-double error is far below one double ulp, accepting more values without strtod fallback."
+  },
+  {
+   "minutes": 64.5,
+   "score": 168.461,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Extend the long-double acceptance check to subnormals (fixed ulp 2^-1074) and raise the halfway threshold to 0.499, avoiding strtod for small values that are safely rounded."
+  },
+  {
+   "minutes": 66.07,
+   "score": 223.164,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Allow sticky (truncated >19-digit) mantissas through the long-double path with a stricter halfway threshold, since truncation error is ~1000x below one double ulp, avoiding costly strtod fallbacks."
+  },
+  {
+   "minutes": 69.66,
+   "score": 223.171,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Expose the long-double exponent limit and thresholds as sweepable constants to extend fast-path coverage beyond \u00b1350 toward the overflow boundary while keeping the halfway safety margins."
+  },
+  {
+   "minutes": 76.05,
+   "score": 252.035,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Port the validated 2-digit pair accumulation, zero-mantissa fast exit, and branchless bit-pattern ulp from the best programs to cut digit-loop work and per-number ldexp cost while preserving exact Clinger/long-double acceptance."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,21 +24,129 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Parses the numbers in buf[0..len) into out[0..) and returns how many there are.\n-// Every number is followed by exactly one '\\n'; buf[len] is '\\0'. Grammar of a\n-// number: optional '-', one or more digits, optionally '.' and one or more digits,\n-// optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n-// spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n-// bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+#include <cstdint>\n+#include <cstdlib>\n+#include <cstring>\n+#include <cmath>\n+\n+constexpr int CLINGER_MAX_EXP = 22;\n+constexpr int MAX_SIG_DIGITS = 19;\n+constexpr int MANTISSA_BITS = 53;\n+constexpr double LD_THRESHOLD = 0.4995;\n+constexpr double LD_STICKY_THRESHOLD = 0.49;\n+constexpr int LD_EXP_LIMIT = 380;\n+\n+static const double POW10[23] = {\n+    1.0, 10.0, 100.0, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9,\n+    1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19,\n+    1e20, 1e21, 1e22\n+};\n+\n+// Powers of ten up to 1e27 are exact in long double (64-bit mantissa on\n+// Apple Silicon): 5^27 fits in 64 bits, so each literal is exact.\n+static const long double POW10L[28] = {\n+    1e0L, 1e1L, 1e2L, 1e3L, 1e4L, 1e5L, 1e6L, 1e7L,\n+    1e8L, 1e9L, 1e10L, 1e11L, 1e12L, 1e13L,\n+    1e14L, 1e15L, 1e16L, 1e17L, 1e18L, 1e19L,\n+    1e20L, 1e21L, 1e22L, 1e23L, 1e24L, 1e25L,\n+    1e26L, 1e27L\n+};\n+\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n-        char* next;\n-        out[count++] = std::strtod(p, &next);\n-        p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        const char* start = p;\n+        bool neg = false;\n+        if (*p == '-') { neg = true; ++p; }\n+        uint64_t mant = 0;\n+        int digits = 0;\n+        int exp10 = 0;\n+        bool sticky = false;\n+        while (*p == '0') ++p;\n+        if ((unsigned)(*p - '0') <= 9u) {\n+            mant = (uint64_t)(*p - '0'); ++p; digits = 1;\n+            while (digits <= 17 && (unsigned)(*p - '0') <= 9u && (unsigned)(p[1] - '0') <= 9u) {\n+                mant = mant * 100 + (uint64_t)((*p - '0') * 10 + (p[1] - '0'));\n+                p += 2; digits += 2;\n+            }\n+            while ((unsigned)(*p - '0') <= 9u) {\n+                int d = *p - '0'; ++p;\n+                if (digits < MAX_SIG_DIGITS) { mant = mant * 10 + (uint64_t)d; ++digits; }\n+                else { if (d) sticky = true; ++exp10; }\n+            }\n+        }\n+        if (*p == '.') {\n+            ++p;\n+            while (*p == '0') {\n+                if (digits == 0) --exp10; else break;\n+                ++p;\n+            }\n+            if ((unsigned)(*p - '0') <= 9u) {\n+                if (digits < MAX_SIG_DIGITS) {\n+                    mant = mant * 10 + (uint64_t)(*p - '0'); ++p; ++digits; --exp10;\n+                } else {\n+                    if (*p != '0') sticky = true;\n+                    ++p;\n+                }\n+                while (digits <= 17 && (unsigned)(*p - '0') <= 9u && (unsigned)(p[1] - '0') <= 9u) {\n+                    mant = mant * 100 + (uint64_t)((*p - '0') * 10 + (p[1] - '0'));\n+                    p += 2; digits += 2; exp10 -= 2;\n+                }\n+                while ((unsigned)(*p - '0') <= 9u) {\n+                    int d = *p - '0'; ++p;\n+                    if (digits < MAX_SIG_DIGITS) { mant = mant * 10 + (uint64_t)d; ++digits; --exp10; }\n+                    else if (d) sticky = true;\n+                }\n+            }\n+        }\n+        if (*p == 'e' || *p == 'E') {\n+            ++p;\n+            bool eneg = false;\n+            if (*p == '+' || *p == '-') { eneg = (*p == '-'); ++p; }\n+            int e = 0;\n+            while (*p >= '0' && *p <= '9') {\n+                e = e * 10 + (*p - '0');\n+                if (e > 400) e = 401;\n+                ++p;\n+            }\n+            exp10 += eneg ? -e : e;\n+        }\n+        if (*p == '\\n') ++p;\n+        if (mant == 0) { out[count++] = neg ? -0.0 : 0.0; continue; }\n+        if (!sticky && exp10 >= -CLINGER_MAX_EXP && exp10 <= CLINGER_MAX_EXP && (mant < (1ULL << MANTISSA_BITS) || (exp10 == 0 && (uint64_t)(double)mant == mant))) {\n+            double v = exp10 >= 0 ? (double)mant * POW10[exp10] : (double)mant / POW10[-exp10];\n+            out[count++] = neg ? -v : v;\n+        } else if (exp10 >= -LD_EXP_LIMIT && exp10 <= LD_EXP_LIMIT) {\n+            // Long-double path: mantissa is exact in long double and every\n+            // POW10L entry is exact, so the only error is one rounding per\n+            // 27-power chunk. Accept the rounded double only when the\n+            // long-double value is safely away from the halfway points.\n+            long double v_ld = (long double)mant;\n+            int e = exp10;\n+            while (e > 0) { int c = e > 27 ? 27 : e; v_ld *= POW10L[c]; e -= c; }\n+            while (e < 0) { int c = -e > 27 ? 27 : -e; v_ld /= POW10L[c]; e += c; }\n+            if (v_ld >= 2.2250738585072014e-308L && v_ld <= 1.7976931348623157e308L) {\n+                double d = (double)v_ld;\n+                uint64_t bits;\n+                std::memcpy(&bits, &d, 8);\n+                int ef = (int)((bits >> 52) & 0x7FFULL);\n+                int k = (ef != 0) ? (ef - 1075) : -1074;\n+                uint64_t ubits = (k >= -1022) ? ((uint64_t)(k + 1023) << 52) : (1ULL << (k + 1074));\n+                double ulp_dbl;\n+                std::memcpy(&ulp_dbl, &ubits, 8);\n+                long double diff = v_ld - (long double)d;\n+                if (diff < 0) diff = -diff;\n+                if (diff <= (long double)ulp_dbl * (long double)(sticky ? LD_STICKY_THRESHOLD : LD_THRESHOLD)) {\n+                    out[count++] = neg ? -d : d;\n+                    continue;\n+                }\n+            }\n+            out[count++] = std::strtod(start, nullptr);\n+        } else {\n+            out[count++] = std::strtod(start, nullptr);\n+        }\n     }\n     return count;\n }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 4.5,
+ "model_gpu_memory_gb": 4.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 16.5,
+ "p90_call_seconds": 38.4,
+ "prompt_tokens_per_s": 1530.6,
+ "gen_tokens_per_s": 89.5,
+ "mean_prompt_tokens": 8828,
+ "mean_gen_tokens": 2969,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 341467,
+ "cost_usd": 0,
+ "think_calls": 12,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 14.82,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 38.88,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 57.89,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

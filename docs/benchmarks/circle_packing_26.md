@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-40 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -13,7 +13,9 @@
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
 | qwen3.5:27b | 17.5 GB | 1 | **2.62859** | ×1.76 | 115 | 54% | 108 | 155k | answer budget |
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | **2.62696** | ×1.76 | 110 | 85% | 109 | 336k | answer budget |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | **2.62167** | ×1.76 | 46 | 54% | 43 | 176k | time cap (not comparable) |
+| muse-glimmer:30b | 18.2 GB | 1 | **2.59814** | ×1.74 | 100 | 89% | 100 | 343k | answer budget |
 | ripple-preview:latest | 38.8 GB | 1 | **2.59089** | ×1.74 | 21 | 43% | 16 | 413k | time cap (not comparable) |
 | qwen4:35b-a3b | 37.0 GB | 1 | **2.54912** | ×1.71 | 109 | 70% | 107 | 242k | answer budget |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **2.53758** | ×1.70 | 110 | 57% | 98 | 312k | answer budget |
@@ -27,6 +29,7 @@
 | flint-1.1:40b-a2b | 24.2 GB | 1 | **2.40398** | ×1.61 | 51 | 18% | 43 | 379k | time cap (not comparable) |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **2.38356** | ×1.60 | 37 | 73% | 37 | 128k | no progress |
 | qwen3.5:122b | 81.4 GB | 1 | **2.38315** | ×1.60 | 117 | 64% | 80 | 216k | no progress |
+| gemma4:latest | 6.6 GB | 1 | **2.33376** | ×1.57 | 121 | 62% | 105 | 125k | answer budget |
 | phi4:14b | 9.1 GB | 1 | **2.32837** | ×1.56 | 75 | 48% | 47 | 62k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | **2.32242** | ×1.56 | 35 | 57% | 7 | 22k | no progress |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | **2.31399** | ×1.55 | 98 | 50% | 86 | 414k | time cap (not comparable) |
@@ -61,12 +64,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: best score (mean ± sd)"
-    x-axis ["qwen3.5:27b", "inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b"]
+    x-axis ["qwen3.5:27b", "muse-glimmer-1.5:30b", "inkling-2-mini:26b-a5b", "muse-glimmer:30b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b"]
     y-axis "score" 0 --> 2.891
-    bar [2.629, 2.622, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404, 2.384, 2.383]
+    bar [2.629, 2.627, 2.622, 2.598, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,12 +79,12 @@ config:
 ---
 xychart-beta horizontal
     title "circle_packing_26: valid answers (%)"
-    x-axis ["qwen3.5:27b", "inkling-2-mini:26b-a5b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b", "qwen3.6:27b-coding-mtp", "qwen3.5:122b"]
-    y-axis "% of answers" 0 --> 91.67
-    bar [53.91, 54.35, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65, 72.97, 64.1]
+    x-axis ["qwen3.5:27b", "muse-glimmer-1.5:30b", "inkling-2-mini:26b-a5b", "muse-glimmer:30b", "ripple-preview", "qwen4:35b-a3b", "Qwen4-35B-A3B", "gemma4:31b", "qwen3.8:27b-mtp", "frognano-4b-2609", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "gemma4:12b-it-qat", "glm-4.7-flash", "flint-1.1:40b-a2b"]
+    y-axis "% of answers" 0 --> 97.9
+    bar [53.91, 84.55, 54.35, 89, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -90,7 +93,9 @@ The best score after this many model requests (fix-ups included).
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
 | qwen3.5:27b | 1.55517 | 2.51677 | 2.54528 | 2.62135 |
+| muse-glimmer-1.5:30b | 2.56784 | 2.60628 | 2.61356 | 2.62005 |
 | inkling-2-mini:26b-a5b | 2.56706 | 2.62167 | 2.62167 | 2.62167 |
+| muse-glimmer:30b | 2.04966 | 2.57047 | 2.58801 | 2.59814 |
 | ripple-preview:latest | 2.59089 | 2.59089 | 2.59089 | 2.59089 |
 | qwen4:35b-a3b | 2.3188 | 2.46782 | 2.50914 | 2.54058 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2.28031 | 2.40415 | 2.45783 | 2.53758 |
@@ -104,6 +109,7 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 2.2 | 2.40398 | 2.40398 | 2.40398 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 2.30274 | 2.38356 | 2.38356 | 2.38356 |
 | qwen3.5:122b | 2.01689 | 2.26263 | 2.31152 | 2.38315 |
+| gemma4:latest | 1.72553 | 1.84606 | 2.19951 | 2.319 |
 | phi4:14b | 1.54288 | 2.32837 | 2.32837 | 2.32837 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 2.32242 | 2.32242 | 2.32242 | 2.32242 |
 | ternary-bonsai-2.5:27b-q2_0 | 1.53243 | 2.24757 | 2.26342 | 2.31399 |
@@ -137,7 +143,9 @@ Mean per completed run.
 | Model | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|
 | qwen3.5:27b | 2 | 21 | 20 | 0 | 62 | 10 |
+| muse-glimmer-1.5:30b | 5 | 0 | 11 | 0 | 93 | 1 |
 | inkling-2-mini:26b-a5b | 3 | 7 | 5 | 6 | 25 | 0 |
+| muse-glimmer:30b | 7 | 0 | 0 | 4 | 89 | 0 |
 | ripple-preview:latest | 2 | 9 | 1 | 0 | 9 | 0 |
 | qwen4:35b-a3b | 1 | 9 | 11 | 2 | 76 | 10 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 11 | 5 | 63 | 24 |
@@ -151,6 +159,7 @@ Mean per completed run.
 | flint-1.1:40b-a2b | 0 | 10 | 6 | 24 | 9 | 2 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 0 | 1 | 8 | 0 | 27 | 1 |
 | qwen3.5:122b | 7 | 13 | 21 | 0 | 75 | 1 |
+| gemma4:latest | 7 | 11 | 27 | 0 | 75 | 1 |
 | phi4:14b | 3 | 0 | 32 | 1 | 36 | 3 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 3 | 2 | 10 | 0 | 20 | 0 |
 | ternary-bonsai-2.5:27b-q2_0 | 3 | 19 | 22 | 5 | 49 | 0 |
@@ -180,7 +189,9 @@ Mean per completed run.
 ## Best idea per model
 
 - **qwen3.5:27b**: tuned INITIAL_SPACING=0.15, STEPS_PER_TEMP=100 on top of: The current `evaluate_packing` function uses a simple "shrink larger" strategy which has shown good results, but the …
+- **muse-glimmer-1.5:30b**: Apply the LP-dual center polish to all top candidates, not just the current best, so a better basin can overtake the incumbent before perturbation.
 - **inkling-2-mini:26b-a5b**: Add an exact max-radius propagation pass (grow each circle to the largest radius allowed by its neighbors and walls, iterate) after the polish step — this is a different …
+- **muse-glimmer:30b**: tuned PAIRWISE_ITER=3, HEX_OFFSET=0.6, JITTER_MAG=0.02, HILL_ITER_MINI=12 on top of: expose the pairwise swap iteration limit as a tunable constant so the sweep can find the best …
 - **ripple-preview:latest**: tuned LAMBDA=50, STEPS=20000, LR=0.02, DECAY=0.999 on top of: Add a learning rate decay to the Adam optimizer to allow finer convergence near the end of optimization, and sweep …
 - **qwen4:35b-a3b**: tuned SA_MOVES_PER_ITER=7, SA_INITIAL_TEMP=0.04, PHASE2_INITIAL_TEMP=0.02, SA_ITERATIONS=10000 on top of: Implement a two-phase SA approach where phase 1 uses higher temperature …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, INIT_TEMP=0.1, STEP_INIT=0.03, COOLING=0.9998 on top of: Replace the naive grid with a fully vectorized NumPy simulated annealing optimizer using incremental …
@@ -194,6 +205,7 @@ Mean per completed run.
 - **flint-1.1:40b-a2b**: Replace the flawed radius collapse with a correct fixed-point radius computation for fixed centers, try many hexagonal center layouts, and add a light local search that moves one …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Replace the slow simulated annealing with a fast, vectorized physical simulation that expands circles until constrained, then resolves overlaps with repulsive forces, finally …
 - **qwen3.5:122b**: tuned INIT_PERTURB=0.03, ANNEAL_TEMP=0.15, ANNEAL_DECAY=0.9995, PERTURB_MAGNITUDE=0.1 on top of: Replace the single-run simulated annealing with a multi-start strategy that runs …
+- **gemma4:latest**: tuned PERTURBATION_SIGMA=0.05, COOLING_RATE=0.9995 on top of: Increase the number of SA steps and slightly adjust the cooling rate and perturbation sigma to allow for deeper …
 - **phi4:14b**: tuned POPULATION_SIZE=100, MUTATION_RATE=0.05, GENERATIONS=50, LOCAL_SEARCH_ITERATIONS=15 on top of: Implement a hybrid genetic algorithm with local search refinement to enhance …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned lr=7.565e-05, max_iter=1631 on top of: Replace the fixed hexagonal layout with a dynamic optimization of circle centers and radii using a projected gradient descent method …
 - **ternary-bonsai-2.5:27b-q2_0**: tuned RING_SPACING=0.2481, PENALTY=65.19, WARMUP_LR=0.02, LAYOUT=ring on top of: Expose the uncertain numeric parameters (ring spacing, penalty strength, warmup learning rate) as …

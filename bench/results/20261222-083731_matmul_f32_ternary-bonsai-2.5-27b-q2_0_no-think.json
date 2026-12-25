@@ -1,0 +1,200 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "ternary-bonsai-2.5:27b-q2_0",
+ "variant": "no-think",
+ "model_size_gb": 7.7,
+ "model_params": "26.9B",
+ "started": "2026-12-22T08:37:31",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 362.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.44996,
+ "best_score": 161.798,
+ "improvement": 111.58790587326548,
+ "llm_calls": 80,
+ "mean_llm_seconds": 255.9,
+ "attempts": 80,
+ "ok": 26,
+ "statuses": {
+  "invalid": 13,
+  "compile_error": 12,
+  "edit_error": 24,
+  "duplicate": 5,
+  "ok": 26
+ },
+ "sweeps": 4,
+ "sweep_variants": 29,
+ "improvements": 5,
+ "minutes_to_best": 360.01,
+ "answers_to_best": 79,
+ "fix_retries": 15,
+ "best_idea": "Replace the row-parallel i-k-j kernel with a 2D cache-blocking (128x128) i-k-j accumulation that keeps a C tile in L1 while streaming B rows, so each core reuses data far more than the row-parallel ke",
+ "progress": [
+  [
+   0.0,
+   1.44996,
+   0
+  ],
+  [
+   13.85,
+   30.6597,
+   14
+  ],
+  [
+   14.21,
+   31.9601,
+   16
+  ],
+  [
+   305.76,
+   117.628,
+   49
+  ],
+  [
+   312.64,
+   138.44,
+   58
+  ],
+  [
+   360.01,
+   161.798,
+   79
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.44996,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 14.21,
+   "score": 31.9601,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the naive i-j-k kernel with an i-k-j order (which streams rows of B and C contiguously) using 4-wide NEON FMA, letting the compiler auto-vectorize the inner loop; this is a safe, minimal change that preserves exact correctness for all n while enabling the compiler to vectorize the inner loop."
+  },
+  {
+   "minutes": 312.64,
+   "score": 138.44,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Distribute the independent output-row loop across std::thread workers (disjoint contiguous row blocks, each worker zeroing its own C rows) so the auto-vectorized i-k-j kernel runs in parallel across all cores, turning the ~32 GFLOPS single-threaded ceiling into a multi-core result."
+  },
+  {
+   "minutes": 360.01,
+   "score": 161.798,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the row-parallel i-k-j kernel with a 2D cache-blocking (128x128) i-k-j accumulation that keeps a C tile in L1 while streaming B rows, so each core reuses data far more than the row-parallel kernel does."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,64 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+// Computes C = A * B. C is NOT zeroed by the caller. Output rows are split into\n+// disjoint contiguous blocks and run on std::thread workers, so no synchronization\n+// is required. The i-k-j inner loop streams B rows and C contiguously and is\n+// auto-vectorized to NEON by the compiler.\n+constexpr int MAX_THREADS = 10;\n+\n+namespace {\n+\n+// Compute output rows [i0, i1) of C = A * B using 2D cache blocking (tile size T).\n+// Each C tile is held in L1 while B rows are streamed and A rows are re-read.\n+// Each C row is zeroed once before its accumulation.\n+static void compute_rows(int n, const float* A, const float* B, float* C, int i0, int i1) {\n+    constexpr int T = 128;\n+    // Zero all C rows in [i0, i1) first.\n+    for (int i = i0; i < i1; ++i) {\n+        float* C_row = C + (size_t)i * n;\n+        for (int j = 0; j < n; ++j) C_row[j] = 0.0f;\n+    }\n+    // 2D blocking: outer loops over C tile rows and B tile columns.\n+    for (int i = i0; i < i1; i += T) {\n+        int i_end = std::min(i + T, i1);\n+        for (int k = 0; k < n; k += T) {\n+            int k_end = std::min(k + T, n);\n+            for (int ii = i; ii < i_end; ++ii) {\n+                const float* A_row = A + (size_t)ii * n;\n+                float* C_row = C + (size_t)ii * n;\n+                for (int kk = k; kk < k_end; ++kk) {\n+                    const float a = A_row[kk];\n+                    const float* B_row = B + (size_t)kk * n;\n+                    for (int j = 0; j < n; ++j) C_row[j] += a * B_row[j];\n+                }\n+            }\n+        }\n+    }\n+}\n+\n+} // namespace\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    if (n <= 0) return;\n+    int nthreads = (int)std::thread::hardware_concurrency();\n+    if (nthreads < 1) nthreads = 1;\n+    if (nthreads > MAX_THREADS) nthreads = MAX_THREADS;\n+    if (nthreads > n) nthreads = n;\n+    if (nthreads == 1) {\n+        compute_rows(n, A, B, C, 0, n);\n+        return;\n+    }\n+    std::vector<std::thread> threads;\n+    threads.reserve(nthreads);\n+    int chunk = n / nthreads;\n+    int rem = n % nthreads;\n+    int start = 0;\n+    for (int t = 0; t < nthreads; ++t) {\n+        int end = start + chunk + (t < rem ? 1 : 0);\n+        threads.emplace_back(compute_rows, n, A, B, C, start, end);\n+        start = end;\n+    }\n+    for (auto& th : threads) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 10.9,
+ "model_gpu_memory_gb": 10.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 45.7,
+ "p90_call_seconds": 1159.0,
+ "prompt_tokens_per_s": 522.2,
+ "gen_tokens_per_s": 21.7,
+ "mean_prompt_tokens": 4753,
+ "mean_gen_tokens": 5299,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 423928,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 28.02,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 125.35,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 251.72,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 305.76,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 327.83,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 360.01,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

@@ -1,0 +1,368 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "qwen3.8:27b-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "27.3B",
+ "started": "2026-12-22T11:20:38",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 212.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.024798855410233196,
+ "improvement": 5.176337101409284,
+ "llm_calls": 105,
+ "mean_llm_seconds": 114.4,
+ "attempts": 105,
+ "ok": 86,
+ "statuses": {
+  "ok": 86,
+  "invalid": 7,
+  "edit_error": 4,
+  "duplicate": 6,
+  "llm_error": 2
+ },
+ "sweeps": 62,
+ "sweep_variants": 797,
+ "improvements": 18,
+ "minutes_to_best": 211.56,
+ "answers_to_best": 105,
+ "fix_retries": 5,
+ "best_idea": "tuned SEED=42, POLISH_DECAY=0.9995 on top of: The search is stuck on the same local optimum found with SEED=42; expose SEED and the polish decay rate as sweepable constants so the engine can explore d",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   2.35,
+   0.010224823659882446,
+   1
+  ],
+  [
+   2.35,
+   0.012913986379552215,
+   1
+  ],
+  [
+   8.24,
+   0.015300769865620168,
+   3
+  ],
+  [
+   24.36,
+   0.016595253597725963,
+   10
+  ],
+  [
+   42.38,
+   0.017477613162901237,
+   18
+  ],
+  [
+   47.19,
+   0.01897924424231663,
+   20
+  ],
+  [
+   51.4,
+   0.020400668936920836,
+   24
+  ],
+  [
+   99.78,
+   0.02235359136051694,
+   46
+  ],
+  [
+   113.59,
+   0.02264698891163368,
+   52
+  ],
+  [
+   133.08,
+   0.022738725691644323,
+   63
+  ],
+  [
+   133.08,
+   0.02285153267557908,
+   63
+  ],
+  [
+   148.74,
+   0.02305660266341163,
+   70
+  ],
+  [
+   148.74,
+   0.023215255621838966,
+   70
+  ],
+  [
+   165.86,
+   0.023598756928378935,
+   77
+  ],
+  [
+   165.86,
+   0.02365031593899905,
+   77
+  ],
+  [
+   176.3,
+   0.023666460674199176,
+   86
+  ],
+  [
+   186.69,
+   0.024748866164377742,
+   89
+  ],
+  [
+   211.56,
+   0.024798855410233196,
+   105
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 205.7,
+   "score": 0.024748866164377742,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the tiny-circle seed with the proven best architecture (2-point simulated annealing + soft-min/hard-min objective + 2-point polish), tuned to the leaderboard-best constants (BETA=80, ALPHA=5, POLISH_STEP0=0.005) that reached 0.02475."
+  },
+  {
+   "minutes": 211.56,
+   "score": 0.024748866164377742,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The search is stuck on the same local optimum found with SEED=42; expose SEED and the polish decay rate as sweepable constants so the engine can explore different stochastic trajectories and refinement schedules that may find a configuration with a higher minimum triangle area."
+  },
+  {
+   "minutes": 211.56,
+   "score": 0.024798855410233196,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned SEED=42, POLISH_DECAY=0.9995 on top of: The search is stuck on the same local optimum found with SEED=42; expose SEED and the polish decay rate as sweepable constants so the engine can explore different stochastic trajectories and refinement schedules that may find a configuration with a highe"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,178 @@\n import math\n \n # OMEGA-BLOCK-START\n+import random\n+\n+N = 13\n+BETA = 80\n+ALPHA = 5\n+ITER = 25000\n+T0 = 0.025\n+TEND = 0.0005\n+RESTARTS = 20\n+SEED = 42\n+POLISH = 10000\n+POLISH_STEP0 = 0.005\n+POLISH_DECAY = 0.9995\n+\n+\n+def _clamp(v):\n+    if v < 0.0:\n+        return 0.0\n+    if v > 1.0:\n+        return 1.0\n+    return v\n+\n+\n+def _obj(pts):\n+    xs = [p[0] for p in pts]\n+    ys = [p[1] for p in pts]\n+    s = 0.0\n+    mn = 1.0\n+    for i in range(N - 2):\n+        xi = xs[i]\n+        yi = ys[i]\n+        for j in range(i + 1, N - 1):\n+            xj = xs[j]\n+            yj = ys[j]\n+            for k in range(j + 1, N):\n+                a = 0.5 * abs((xj - xi) * (ys[k] - yi) - (yj - yi) * (xs[k] - xi))\n+                s += math.exp(-BETA * a)\n+                if a < mn:\n+                    mn = a\n+    return -math.log(s) + ALPHA * mn\n+\n+\n+def _min_a(pts):\n+    xs = [p[0] for p in pts]\n+    ys = [p[1] for p in pts]\n+    mn = 1.0\n+    for i in range(N - 2):\n+        xi = xs[i]\n+        yi = ys[i]\n+        for j in range(i + 1, N - 1):\n+            xj = xs[j]\n+            yj = ys[j]\n+            for k in range(j + 1, N):\n+                a = 0.5 * abs((xj - xi) * (ys[k] - yi) - (yj - yi) * (xs[k] - xi))\n+                if a < mn:\n+                    mn = a\n+    return mn\n+\n+\n+def _seed(rng):\n+    c = rng.random()\n+    if c < 0.4:\n+        pts = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)]\n+        r = rng.uniform(0.24, 0.36)\n+        off = rng.uniform(0.0, 2.0 * math.pi / 9.0)\n+        for k in range(9):\n+            a = 2.0 * math.pi * k / 9.0 + off\n+            pts.append((_clamp(0.5 + r * math.cos(a)), _clamp(0.5 + r * math.sin(a))))\n+    elif c < 0.75:\n+        pts = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0),\n+               (0.5, 0.0), (0.5, 1.0), (0.0, 0.5), (1.0, 0.5)]\n+        r = rng.uniform(0.15, 0.30)\n+        off = rng.uniform(0.0, 2.0 * math.pi / 5.0)\n+        for k in range(5):\n+            a = 2.0 * math.pi * k / 5.0 + off\n+            pts.append((_clamp(0.5 + r * math.cos(a)), _clamp(0.5 + r * math.sin(a))))\n+    else:\n+        pts = [(0.5, 0.5)]\n+        for k in range(6):\n+            x = rng.uniform(0.05, 0.45)\n+            y = rng.uniform(0.05, 0.45)\n+            pts.append((x, y))\n+            pts.append((1.0 - x, 1.0 - y))\n+    return pts\n+\n+\n+def _anneal(pts, rng):\n+    cur = [list(p) for p in pts]\n+    co = _obj(cur)\n+    bo = co\n+    bc = [list(p) for p in cur]\n+    T = T0\n+    acc = 0\n+    W = 400\n+    for it in range(ITER):\n+        i = rng.randrange(N)\n+        j = rng.randrange(N)\n+        while j == i:\n+            j = rng.randrange(N)\n+        di = rng.uniform(-T, T)\n+        ei = rng.uniform(-T, T)\n+        dj = rng.uniform(-T, T)\n+        ej = rng.uniform(-T, T)\n+        ox, oy = cur[i][0], cur[i][1]\n+        px, py = cur[j][0], cur[j][1]\n+        cur[i][0] = _clamp(ox + di)\n+        cur[i][1] = _clamp(oy + ei)\n+        cur[j][0] = _clamp(px + dj)\n+        cur[j][1] = _clamp(py + ej)\n+        no = _obj(cur)\n+        d = no - co\n+        if d > 0.0 or rng.random() < math.exp(d / T):\n+            co = no\n+            acc += 1\n+            if no > bo:\n+                bo = no\n+                bc = [list(p) for p in cur]\n+        else:\n+            cur[i][0], cur[i][1] = ox, oy\n+            cur[j][0], cur[j][1] = px, py\n+        T = T0 + (TEND - T0) * (float(it) / float(ITER))\n+        if (it + 1) % W == 0:\n+            r = acc / W\n+            if r < 0.12:\n+                T = min(T * 1.25, T0)\n+            elif r > 0.85:\n+                T *= 0.8\n+            acc = 0\n+    return [tuple(p) for p in bc]\n+\n+\n+def _polish(pts, rng):\n+    cur = [list(p) for p in pts]\n+    cm = _min_a(cur)\n+    st = POLISH_STEP0\n+    for it in range(POLISH):\n+        i = rng.randrange(N)\n+        j = rng.randrange(N)\n+        while j == i:\n+            j = rng.randrange(N)\n+        di = rng.uniform(-st, st)\n+        ei = rng.uniform(-st, st)\n+        dj = rng.uniform(-st, st)\n+        ej = rng.uniform(-st, st)\n+        ox, oy = cur[i][0], cur[i][1]\n+        px, py = cur[j][0], cur[j][1]\n+        cur[i][0] = _clamp(ox + di)\n+        cur[i][1] = _clamp(oy + ei)\n+        cur[j][0] = _clamp(px + dj)\n+        cur[j][1] = _clamp(py + ej)\n+        nm = _min_a(cur)\n+        if nm > cm:\n+            cm = nm\n+        else:\n+            cur[i][0], cur[i][1] = ox, oy\n+            cur[j][0], cur[j][1] = px, py\n+        st *= POLISH_DECAY\n+    return [tuple(p) for p in cur]\n+\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    rng = random.Random(SEED)\n+    best = _seed(rng)\n+    bo = _obj(best)\n+    for _ in range(RESTARTS):\n+        cand = _anneal(_seed(rng), rng)\n+        o = _obj(cand)\n+        if o > bo:\n+            bo = o\n+            best = cand\n+    best = _polish(best, rng)\n+    return [(_clamp(p[0]), _clamp(p[1])) for p in best]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.0007639395652814288,
+    0.07594273794982392
+   ],
+   [
+    1.0,
+    0.0023693778242255227
+   ],
+   [
+    0.09116545734661209,
+    1.0
+   ],
+   [
+    0.9979435303093361,
+    0.9052344877608471
+   ],
+   [
+    0.33686999115113997,
+    0.001189242578295479
+   ],
+   [
+    0.7441081315517915,
+    0.9900390479055131
+   ],
+   [
+    0.0,
+    0.8943835401007423
+   ],
+   [
+    0.9406801421296234,
+    0.45228450157366584
+   ],
+   [
+    0.6172143068773176,
+    0.5305627723255045
+   ],
+   [
+    0.47972572828845705,
+    0.8498521079958399
+   ],
+   [
+    0.09166812249206271,
+    0.4564731340926691
+   ],
+   [
+    0.3241197874855492,
+    0.3948696974844305
+   ],
+   [
+    0.6472859078794796,
+    0.09430609508550651
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 232.4,
+ "median_call_seconds": 96.6,
+ "p90_call_seconds": 199.4,
+ "prompt_tokens_per_s": 1270.9,
+ "gen_tokens_per_s": 131.0,
+ "mean_prompt_tokens": 9193,
+ "mean_gen_tokens": 1804,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 185839,
+ "cost_usd": 0,
+ "think_calls": 9,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 79.17,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 85.02,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 94.97,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 99.78,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 205.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 211.56,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

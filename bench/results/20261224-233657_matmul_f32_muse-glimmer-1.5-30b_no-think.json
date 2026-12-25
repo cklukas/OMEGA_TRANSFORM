@@ -1,0 +1,252 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-24T23:36:57",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 99.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.606063,
+ "best_score": 100.392,
+ "improvement": 165.64614569772448,
+ "llm_calls": 98,
+ "mean_llm_seconds": 44.4,
+ "attempts": 98,
+ "ok": 77,
+ "statuses": {
+  "compile_error": 4,
+  "edit_error": 7,
+  "ok": 77,
+  "duplicate": 7,
+  "invalid": 2,
+  "llm_error": 1
+ },
+ "sweeps": 46,
+ "sweep_variants": 616,
+ "improvements": 7,
+ "minutes_to_best": 53.38,
+ "answers_to_best": 64,
+ "fix_retries": 6,
+ "best_idea": "tuned KB=96, MAX_THREADS=14, SMALL_N=48 on top of: Process two C rows per k iteration so each NEON B vector is loaded once and FMA'd into both rows, halving B traffic in the k-blocked streaming kernel",
+ "progress": [
+  [
+   0.0,
+   0.606063,
+   0
+  ],
+  [
+   1.2,
+   57.7644,
+   4
+  ],
+  [
+   1.69,
+   85.4226,
+   5
+  ],
+  [
+   15.25,
+   90.8352,
+   27
+  ],
+  [
+   45.05,
+   99.8622,
+   51
+  ],
+  [
+   45.9,
+   99.8751,
+   52
+  ],
+  [
+   50.17,
+   99.9772,
+   61
+  ],
+  [
+   53.38,
+   100.392,
+   64
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.606063,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 1.2,
+   "score": 57.7644,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace scalar ijk with multithreaded ikj NEON micro-kernel (4\u00d78 register blocking, broadcast FMA) plus scalar tails."
+  },
+  {
+   "minutes": 15.25,
+   "score": 75.9262,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the flawed 4\u00d78 kernel (with placeholder loop and repeated C traffic) by the proven simple multithreaded i-k-j NEON FMA streaming loop, exposing thread count and small-n threshold as sweepable constants."
+  },
+  {
+   "minutes": 15.25,
+   "score": 90.8352,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned MAX_THREADS=12, SMALL_N=64 on top of: Replace the flawed 4\u00d78 kernel (with placeholder loop and repeated C traffic) by the proven simple multithreaded i-k-j NEON FMA streaming loop, exposing thread count and small-n threshold as sweepable constants."
+  },
+  {
+   "minutes": 45.05,
+   "score": 78.6295,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Add k-blocking to the streaming i-k-j kernel so a C row and a B panel stay in cache across the block, with block size and thread/small-n thresholds exposed for sweeping."
+  },
+  {
+   "minutes": 45.05,
+   "score": 99.8622,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned KB=64, MAX_THREADS=14, SMALL_N=64 on top of: Add k-blocking to the streaming i-k-j kernel so a C row and a B panel stay in cache across the block, with block size and thread/small-n thresholds exposed for sweeping."
+  },
+  {
+   "minutes": 53.38,
+   "score": 99.614,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Process two C rows per k iteration so each NEON B vector is loaded once and FMA'd into both rows, halving B traffic in the k-blocked streaming kernel."
+  },
+  {
+   "minutes": 53.38,
+   "score": 100.392,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/exploit/diff/bold",
+   "status": "ok",
+   "idea": "tuned KB=96, MAX_THREADS=14, SMALL_N=48 on top of: Process two C rows per k iteration so each NEON B vector is loaded once and FMA'd into both rows, halving B traffic in the k-blocked streaming kernel."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,93 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+#include <algorithm>\n+#if defined(__ARM_NEON) && defined(__ARM_FP)\n+static inline void kernel4x8(const float* A, const float* B, float* C, int n, int i0, int k0, int k1, int j0) {\n+    float32x4_t c00=vld1q_f32(C+(size_t)i0*n+j0), c01=vld1q_f32(C+(size_t)i0*n+j0+4);\n+    float32x4_t c10=vld1q_f32(C+(size_t)(i0+1)*n+j0), c11=vld1q_f32(C+(size_t)(i0+1)*n+j0+4);\n+    float32x4_t c20=vld1q_f32(C+(size_t)(i0+2)*n+j0), c21=vld1q_f32(C+(size_t)(i0+2)*n+j0+4);\n+    float32x4_t c30=vld1q_f32(C+(size_t)(i0+3)*n+j0), c31=vld1q_f32(C+(size_t)(i0+3)*n+j0+4);\n+    for (int k=k0;k<k1;++k) {\n+        const float* Bp = B + (size_t)k*n + j0;\n+        float32x4_t b0=vld1q_f32(Bp), b1=vld1q_f32(Bp+4);\n+        c00=vfmaq_f32(c00, vdupq_n_f32(A[(size_t)i0*n+k]), b0);\n+        c01=vfmaq_f32(c01, vdupq_n_f32(A[(size_t)i0*n+k]), b1);\n+        c10=vfmaq_f32(c10, vdupq_n_f32(A[(size_t)(i0+1)*n+k]), b0);\n+        c11=vfmaq_f32(c11, vdupq_n_f32(A[(size_t)(i0+1)*n+k]), b1);\n+        c20=vfmaq_f32(c20, vdupq_n_f32(A[(size_t)(i0+2)*n+k]), b0);\n+        c21=vfmaq_f32(c21, vdupq_n_f32(A[(size_t)(i0+2)*n+k]), b1);\n+        c30=vfmaq_f32(c30, vdupq_n_f32(A[(size_t)(i0+3)*n+k]), b0);\n+        c31=vfmaq_f32(c31, vdupq_n_f32(A[(size_t)(i0+3)*n+k]), b1);\n+    }\n+    vst1q_f32(C+(size_t)i0*n+j0,c00); vst1q_f32(C+(size_t)i0*n+j0+4,c01);\n+    vst1q_f32(C+(size_t)(i0+1)*n+j0,c10); vst1q_f32(C+(size_t)(i0+1)*n+j0+4,c11);\n+    vst1q_f32(C+(size_t)(i0+2)*n+j0,c20); vst1q_f32(C+(size_t)(i0+2)*n+j0+4,c21);\n+    vst1q_f32(C+(size_t)(i0+3)*n+j0,c30); vst1q_f32(C+(size_t)(i0+3)*n+j0+4,c31);\n+}\n+#endif\n+constexpr int MAX_THREADS = 14;\n+constexpr int SMALL_N = 48;\n+constexpr int KB = 96;\n+static void work_range(int n, const float* A, const float* B, float* C, int i_begin, int i_end) {\n+    for (int i=i_begin;i<i_end;++i) std::fill(C+(size_t)i*n, C+(size_t)(i+1)*n, 0.0f);\n+#if defined(__ARM_NEON) && defined(__ARM_FP)\n+    int j4 = n & ~3;\n+    for (int kb=0; kb<n; kb+=KB) {\n+        int k1 = kb+KB < n ? kb+KB : n;\n+        int i = i_begin;\n+        for (; i+1<i_end; i+=2) {\n+            float* C0 = C+(size_t)i*n;\n+            float* C1 = C+(size_t)(i+1)*n;\n+            const float* A0 = A+(size_t)i*n;\n+            const float* A1 = A+(size_t)(i+1)*n;\n+            for (int k=kb;k<k1;++k) {\n+                float32x4_t a0 = vdupq_n_f32(A0[k]);\n+                float32x4_t a1 = vdupq_n_f32(A1[k]);\n+                const float* Brow = B+(size_t)k*n;\n+                for (int j=0;j<j4;j+=4) {\n+                    float32x4_t bv = vld1q_f32(Brow+j);\n+                    vst1q_f32(C0+j, vfmaq_f32(vld1q_f32(C0+j), bv, a0));\n+                    vst1q_f32(C1+j, vfmaq_f32(vld1q_f32(C1+j), bv, a1));\n+                }\n+                for (int j=j4;j<n;++j) { C0[j] += A0[k]*Brow[j]; C1[j] += A1[k]*Brow[j]; }\n+            }\n+        }\n+        for (; i<i_end; ++i) {\n+            float* Crow = C+(size_t)i*n;\n+            const float* Arow = A+(size_t)i*n;\n+            for (int k=kb;k<k1;++k) {\n+                float32x4_t av = vdupq_n_f32(Arow[k]);\n+                const float* Brow = B+(size_t)k*n;\n+                for (int j=0;j<j4;j+=4) {\n+                    vst1q_f32(Crow+j, vfmaq_f32(vld1q_f32(Crow+j), vld1q_f32(Brow+j), av));\n+                }\n+                for (int j=j4;j<n;++j) Crow[j] += Arow[k]*Brow[j];\n+            }\n+        }\n+    }\n+#else\n+    for (int kb=0; kb<n; kb+=KB) {\n+        int k1 = kb+KB < n ? kb+KB : n;\n+        for (int i=i_begin;i<i_end;++i) for (int k=kb;k<k1;++k) { float a=A[(size_t)i*n+k]; for (int j=0;j<n;++j) C[(size_t)i*n+j]+=a*B[(size_t)k*n+j]; }\n+    }\n+#endif\n+}\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    if (n<=0) return;\n+    unsigned hw = std::thread::hardware_concurrency();\n+    int T = hw ? (int)hw : 1;\n+    if ((int)T > MAX_THREADS) T = MAX_THREADS;\n+    if (n < SMALL_N) T = 1;\n+    if (T > n) T = n;\n+    if (T<=1) { work_range(n,A,B,C,0,n); return; }\n+    std::vector<std::thread> th;\n+    th.reserve(T-1);\n+    for (int t=1;t<T;++t) {\n+        int b=(int)((long long)t*n/T), e=(int)((long long)(t+1)*n/T);\n+        th.emplace_back(work_range,n,A,B,C,b,e);\n+    }\n+    work_range(n,A,B,C,0,(int)((long long)n/T));\n+    for (auto& t: th) t.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.5,
+ "model_gpu_memory_gb": 4.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 19.6,
+ "p90_call_seconds": 137.2,
+ "prompt_tokens_per_s": 1482.9,
+ "gen_tokens_per_s": 114.1,
+ "mean_prompt_tokens": 7746,
+ "mean_gen_tokens": 4475,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 434097,
+ "cost_usd": 0,
+ "think_calls": 28,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 7.74,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 15.25,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 22.08,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 36.64,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 45.05,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 61.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 75.51,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 88.89,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

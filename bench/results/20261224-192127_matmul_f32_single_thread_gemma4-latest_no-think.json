@@ -1,0 +1,166 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "gemma4:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "7.5B",
+ "started": "2026-12-24T19:21:27",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 11.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.33098,
+ "best_score": 13.3423,
+ "improvement": 10.024418097942869,
+ "llm_calls": 45,
+ "mean_llm_seconds": 15.2,
+ "attempts": 45,
+ "ok": 11,
+ "statuses": {
+  "invalid": 4,
+  "ok": 11,
+  "compile_error": 23,
+  "duplicate": 4,
+  "edit_error": 3
+ },
+ "sweeps": 2,
+ "sweep_variants": 32,
+ "improvements": 3,
+ "minutes_to_best": 0.74,
+ "answers_to_best": 11,
+ "fix_retries": 16,
+ "best_idea": "Initialize C elements to zero before the loops to ensure correctness, as the reference implementation relies on C being zeroed, and the loop structure accumulates values.",
+ "progress": [
+  [
+   0.0,
+   1.33098,
+   0
+  ],
+  [
+   0.55,
+   11.8375,
+   7
+  ],
+  [
+   0.62,
+   13.1005,
+   9
+  ],
+  [
+   0.74,
+   13.3423,
+   11
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.33098,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.29,
+   "score": null,
+   "model": "gemma4:latest",
+   "mode": "exploit/diff/refine",
+   "status": "invalid",
+   "idea": "Implement loop interchange from i-j-k to i-k-j to improve data locality by streaming rows of B and C, as suggested by hints and observed in previous failed attempts, while keeping the structure simple for the first optimization step."
+  },
+  {
+   "minutes": 0.74,
+   "score": 13.3423,
+   "model": "gemma4:latest",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Initialize C elements to zero before the loops to ensure correctness, as the reference implementation relies on C being zeroed, and the loop structure accumulates values."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,15 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n+    for (int i = 0; i < n * n; ++i) {\n+        C[i] = 0.0f;\n+    }\n     for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+        for (int k = 0; k < n; ++k) {\n+            float a_ik = A[i * n + k];\n+            for (int j = 0; j < n; ++j) {\n+                C[i * n + j] += a_ik * B[k * n + j];\n+            }\n         }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.9,
+ "model_gpu_memory_gb": 0.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 5.8,
+ "p90_call_seconds": 38.5,
+ "prompt_tokens_per_s": 7782.8,
+ "gen_tokens_per_s": 91.9,
+ "mean_prompt_tokens": 4167,
+ "mean_gen_tokens": 1344,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 60472,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 2.64,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 5.33,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 8.7,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

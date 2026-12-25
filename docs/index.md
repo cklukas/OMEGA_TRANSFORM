@@ -73,25 +73,26 @@ xychart-beta
     title "Score against model size"
     x-axis "model size, GB (log scale), smaller to the left" 0.846 --> 106
     y-axis "score (%), better upwards" 0 --> 100
-    line "best of all (5)" {step: post, marker: none, width: 7, color: "#7b6cff40"} [(1.1, 28.5), (3.5, 48.2), (6.1, 55.7), (7.2, 72), (20.4, 82.8)]
-    line "Alibaba (Qwen) (9)" {step: post, marker: none, width: 1.6, color: "#2d96e1"} [(4.7, 27.7), (6.6, 50.4), (17.8, 65.3), (37, 81.1)]
-    line "Google (5)" {step: post, marker: none, width: 1.6, color: "#a54b1e"} [(4.6, 30.6), (6.1, 55.7), (7.2, 72), (20.4, 82.8)]
-    line "Mistral AI (2)" {step: post, marker: none, width: 1.6, color: "#78a500"} [(15.2, 41.2), (74.9, 65.7)]
-    line "NII (LLM-jp) (2)" {step: post, marker: none, width: 1.6, color: "#ff1ea5"} [(5.3, 11.1), (21.5, 31.4)]
-    line "OpenAI (2)" {step: post, marker: none, width: 1.6, color: "#870fff"} [(13.8, 59.5), (65.4, 77.2)]
-    scatter "under 15B (14)" {color: "#8a90a6", marker: circle} [(9.1, 40.1, "phi4:14b"), (2.9, 23.1, "nemotron-3-nano:4b"), (6.6, 23.1, "mimo-v2.6:9b"), (4.9, 10.8, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9.4, "apertus-v1.5-8b-text"), (5.1, 7.3, "apertus:8b-instruct-2509")]
-    scatter {color: "#8a90a6", marker: circle, bold: true} [(3.5, 48.2, !"frognano-4b-2609"), (1.1, 28.5, !"LFM3-1.7B")]
-    scatter {color: "#2d96e1", marker: circle} [(6.6, 50.4, "qwen3.5"), (4.7, 27.7, "qwen2.5-coder:7b")]
-    scatter {color: "#a54b1e", marker: circle} [(4.6, 30.6, "gemma4:e2b")]
-    scatter {color: "#a54b1e", marker: circle, bold: true} [(7.2, 72, !"gemma4:12b-it-qat"), (6.1, 55.7, !"gemma4:e4b-it-qat")]
-    scatter {color: "#ff1ea5", marker: circle} [(5.3, 11.1, "llm-jp-4-8b-omega")]
-    scatter "15B and up (22)" {color: "#8a90a6", marker: square} [(24.2, 66.6, "flint-1.1:40b-a2b"), (19, 60.3, "inkling-2-mini:26b-a5b"), (17.7, 49.6, "granite4.2:30b"), (18.6, 49, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 44.3, "exaone4.0:32b"), (67.4, 43.1, "llama4:scout"), (19, 37.8, "glm-4.7-flash"), (19.6, 30.3, "sarvam:30b")]
-    scatter {color: "#2d96e1", marker: square} [(37, 81.1, "qwen4:35b-a3b"), (54.2, 77.3, "Qwen4-35B-A3B"), (81.4, 74.2, "qwen3.5:122b"), (17.8, 65.3, "qwen3.6:27b-coding-mtp"), (51.7, 62.4, "qwen3-coder-next"), (18.6, 52.6, "qwen3:30b-a3b-instruct…"), (18.6, 40.4, "qwen3-coder:30b")]
-    scatter {color: "#a54b1e", marker: square} [(15.6, 65.2, "gemma4:26b-a4b-it-qat")]
-    scatter {color: "#a54b1e", marker: square, bold: true} [(20.4, 82.8, !"gemma4:31b")]
-    scatter {color: "#78a500", marker: square} [(74.9, 65.7, "devstral-2:123b"), (15.2, 41.2, "devstral-small-2:24b")]
-    scatter {color: "#ff1ea5", marker: square} [(21.5, 31.4, "llm-jp-4.1-32b-a3b-thin…")]
-    scatter {color: "#870fff", marker: square} [(65.4, 77.2, "gpt-oss:120b"), (13.8, 59.5, "gpt-oss:20b")]
+    line "best of all (6)" {step: post, marker: none, width: 7, color: "#7b6cff40"} [(1.1, 28.3), (3.5, 48), (6.1, 55.1), (7.2, 71.3), (19.2, 75.1), (20.4, 81.9)]
+    line "Alibaba (Qwen) (10)" {step: post, marker: none, width: 1.6, color: "#2d96e1"} [(4.7, 27.6), (6.6, 49.9), (17.5, 57.6), (17.8, 64.5), (37, 80.2)]
+    line "Google (6)" {step: post, marker: none, width: 1.6, color: "#a54b1e"} [(4.6, 30), (6.1, 55.1), (7.2, 71.3), (20.4, 81.9)]
+    line "Mistral AI (2)" {step: post, marker: none, width: 1.6, color: "#78a500"} [(15.2, 40.8), (74.9, 65.1)]
+    line "NII (LLM-jp) (2)" {step: post, marker: none, width: 1.6, color: "#ff1ea5"} [(5.3, 11), (21.5, 31)]
+    line "OpenAI (2)" {step: post, marker: none, width: 1.6, color: "#870fff"} [(13.8, 58.9), (65.4, 76.7)]
+    scatter "under 15B (15)" {color: "#8a90a6", marker: circle} [(9.1, 39.9, "phi4:14b"), (6.6, 23, "mimo-v2.6:9b"), (2.9, 23, "nemotron-3-nano:4b"), (4.9, 10.5, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9, "apertus-v1.5-8b-text"), (5.1, 6.9, "apertus:8b-instruct-2509")]
+    scatter {color: "#8a90a6", marker: circle, bold: true} [(3.5, 48, !"frognano-4b-2609"), (1.1, 28.3, !"LFM3-1.7B")]
+    scatter {color: "#2d96e1", marker: circle} [(6.6, 49.9, "qwen3.5"), (4.7, 27.6, "qwen2.5-coder:7b")]
+    scatter {color: "#a54b1e", marker: circle} [(6.6, 48.1, "gemma4"), (4.6, 30, "gemma4:e2b")]
+    scatter {color: "#a54b1e", marker: circle, bold: true} [(7.2, 71.3, !"gemma4:12b-it-qat"), (6.1, 55.1, !"gemma4:e4b-it-qat")]
+    scatter {color: "#ff1ea5", marker: circle} [(5.3, 11, "llm-jp-4-8b-omega")]
+    scatter "15B and up (25)" {color: "#8a90a6", marker: square} [(24.2, 65.7, "flint-1.1:40b-a2b"), (19, 63, "inkling-2-mini:26b-a5b"), (7.7, 62.2, "ternary-bonsai-2.5:27b"), (17.7, 49, "granite4.2:30b"), (18.6, 48.5, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 48.1, "exaone4.0:32b"), (67.4, 42.6, "llama4:scout"), (19, 37.5, "glm-4.7-flash"), (19.6, 30.2, "sarvam:30b")]
+    scatter {color: "#8a90a6", marker: square, bold: true} [(19.2, 75.1, !"muse-glimmer-1.5:30b")]
+    scatter {color: "#2d96e1", marker: square} [(37, 80.2, "qwen4:35b-a3b"), (54.2, 76.4, "Qwen4-35B-A3B"), (81.4, 73.8, "qwen3.5:122b"), (17.8, 64.5, "qwen3.6:27b-coding-mtp"), (51.7, 61.9, "qwen3-coder-next"), (17.5, 57.6, "qwen3.5:27b"), (18.6, 52.3, "qwen3:30b-a3b-instruct…"), (18.6, 40.3, "qwen3-coder:30b")]
+    scatter {color: "#a54b1e", marker: square} [(15.6, 64.5, "gemma4:26b-a4b-it-qat")]
+    scatter {color: "#a54b1e", marker: square, bold: true} [(20.4, 81.9, !"gemma4:31b")]
+    scatter {color: "#78a500", marker: square} [(74.9, 65.1, "devstral-2:123b"), (15.2, 40.8, "devstral-small-2:24b")]
+    scatter {color: "#ff1ea5", marker: square} [(21.5, 31, "llm-jp-4.1-32b-a3b-thin…")]
+    scatter {color: "#870fff", marker: square} [(65.4, 76.7, "gpt-oss:120b"), (13.8, 58.9, "gpt-oss:20b")]
 ```
 
 <!-- model-chart:end -->
@@ -169,7 +170,7 @@ explains what this means.
 
 <!-- examples-gallery:start (generated by `omega docs`) -->
 
-The benchmark so far: 41 models and reasoning modes in 560 runs on the 15 examples; on 15 of them a model improved on the starting program. Each picture shows what the starting program and the best program found so far produce; click one for the problem, the path to the best result and all models.
+The benchmark so far: 44 models and reasoning modes in 624 runs on the 15 examples; on 15 of them a model improved on the starting program. Each picture shows what the starting program and the best program found so far produce; click one for the problem, the path to the best result and all models.
 
 | | | |
 |---|---|---|

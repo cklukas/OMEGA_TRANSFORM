@@ -1,0 +1,357 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-22T10:23:40",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 97.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.012084345765746,
+ "improvement": 1.2580831373426733,
+ "llm_calls": 30,
+ "mean_llm_seconds": 189.8,
+ "attempts": 30,
+ "ok": 29,
+ "statuses": {
+  "ok": 29,
+  "invalid": 1
+ },
+ "sweeps": 8,
+ "sweep_variants": 109,
+ "improvements": 1,
+ "minutes_to_best": 5.38,
+ "answers_to_best": 1,
+ "fix_retries": 1,
+ "best_idea": "replace the equal-radius concentric rings with a randomized ring layout and compute an individual feasible radius per circle as half the distance to its nearest neighbour and to the container wall, th",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   5.38,
+   4.012084345765746,
+   1
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.38,
+   "score": 4.012084345765746,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "replace the equal-radius concentric rings with a randomized ring layout and compute an individual feasible radius per circle as half the distance to its nearest neighbour and to the container wall, then keep the best layout over many restarts."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -8,20 +8,81 @@\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n     radius 1) without overlaps.\n \n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n+    Uses randomized concentric rings with per-circle radii = min(1-|c|, min_j dist_ij/2)\n+    and keeps the best layout over many restarts.\n     \"\"\"\n-    centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n-    for a in range(n):\n-        for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+    import random, math\n+    random.seed(12345)\n+    best_sum = -1.0\n+    best_circles = None\n+\n+    # ring sizes: 1 centre, 7 inner, rest outer\n+    inner_cnt = 7\n+    outer_cnt = n - 1 - inner_cnt\n+\n+    for _ in range(400):\n+        # random radii for the two rings\n+        r_inner = random.uniform(0.28, 0.48)\n+        r_outer = random.uniform(0.68, 0.88)\n+\n+        offset_inner = random.random() * 2 * math.pi\n+        offset_outer = random.random() * 2 * math.pi\n+\n+        centers = [(0.0, 0.0)]\n+        # inner ring\n+        for k in range(inner_cnt):\n+            ang = 2 * math.pi * k / inner_cnt + offset_inner\n+            centers.append((r_inner * math.cos(ang), r_inner * math.sin(ang)))\n+        # outer ring\n+        for k in range(outer_cnt):\n+            ang = 2 * math.pi * k / outer_cnt + offset_outer\n+            centers.append((r_outer * math.cos(ang), r_outer * math.sin(ang)))\n+\n+        # per-circle feasible radius\n+        radii = []\n+        feasible = True\n+        for i, (x, y) in enumerate(centers):\n+            d_wall = 1.0 - math.hypot(x, y)\n+            if d_wall <= 1e-12:\n+                feasible = False\n+                break\n+            min_dist = float('inf')\n+            xi, yi = x, y\n+            for j, (xj, yj) in enumerate(centers):\n+                if j == i:\n+                    continue\n+                dij = math.hypot(xi - xj, yi - yj)\n+                if dij < min_dist:\n+                    min_dist = dij\n+            # radius limited by half distance to nearest neighbour\n+            r_i = min(d_wall, min_dist * 0.5)\n+            if r_i <= 1e-12:\n+                feasible = False\n+                break\n+            radii.append(r_i)\n+        if not feasible:\n+            continue\n+        s = sum(radii)\n+        if s > best_sum:\n+            best_sum = s\n+            best_circles = [(centers[i][0], centers[i][1], radii[i]) for i in range(n)]\n+\n+    # safety shrink\n+    if best_circles is None:\n+        # fallback to centre ring\n+        centers = [(0.0, 0.0)]\n+        for count, ring in ((7, 0.35), (n - 8, 0.75)):\n+            centers += [(ring * math.cos(2 * math.pi * k / count),\n+                         ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+        r = min(1.0 - math.hypot(x, y) for x, y in centers)\n+        for a in range(n):\n+            for b in range(a + 1, n):\n+                r = min(r, math.dist(centers[a], centers[b]) / 2)\n+        r *= 1 - 1e-12\n+        best_circles = [(x, y, r) for x, y in centers]\n+\n+    # final tiny shrink for numerical safety\n+    return [(x, y, r * (1 - 1e-10)) for x, y, r in best_circles]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.214218
+   ],
+   [
+    -0.383976,
+    0.190052,
+    0.185891
+   ],
+   [
+    -0.387994,
+    -0.181709,
+    0.185891
+   ],
+   [
+    -0.099844,
+    -0.416639,
+    0.185891
+   ],
+   [
+    0.26349,
+    -0.337832,
+    0.185891
+   ],
+   [
+    0.428411,
+    -0.00463,
+    0.185891
+   ],
+   [
+    0.27073,
+    0.332058,
+    0.185891
+   ],
+   [
+    -0.090816,
+    0.4187,
+    0.185891
+   ],
+   [
+    -0.143635,
+    0.794536,
+    0.189765
+   ],
+   [
+    -0.496422,
+    0.636777,
+    0.192585
+   ],
+   [
+    -0.735484,
+    0.333139,
+    0.189758
+   ],
+   [
+    -0.806057,
+    -0.046816,
+    0.192585
+   ],
+   [
+    -0.691971,
+    -0.416047,
+    0.191909
+   ],
+   [
+    -0.419363,
+    -0.689966,
+    0.192585
+   ],
+   [
+    -0.050684,
+    -0.805823,
+    0.192585
+   ],
+   [
+    0.329606,
+    -0.737075,
+    0.192585
+   ],
+   [
+    0.634387,
+    -0.499472,
+    0.192585
+   ],
+   [
+    0.793838,
+    -0.147446,
+    0.192585
+   ],
+   [
+    0.77143,
+    0.238358,
+    0.192585
+   ],
+   [
+    0.572297,
+    0.569557,
+    0.19193
+   ],
+   [
+    0.242057,
+    0.770277,
+    0.192585
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 257.5,
+ "median_call_seconds": 181.1,
+ "p90_call_seconds": 303.7,
+ "prompt_tokens_per_s": 1386.1,
+ "gen_tokens_per_s": 48.0,
+ "mean_prompt_tokens": 4292,
+ "mean_gen_tokens": 4150,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 124503,
+ "cost_usd": 0,
+ "think_calls": 13,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 57.16,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 67.78,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 79.11,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

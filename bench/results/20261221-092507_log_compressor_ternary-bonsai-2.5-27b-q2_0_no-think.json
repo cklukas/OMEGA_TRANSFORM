@@ -1,0 +1,179 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "ternary-bonsai-2.5:27b-q2_0",
+ "variant": "no-think",
+ "model_size_gb": 7.7,
+ "model_params": "26.9B",
+ "started": "2026-12-21T09:25:08",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 305.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 26.854385964912282,
+ "improvement": 2.3794313369630973,
+ "llm_calls": 31,
+ "mean_llm_seconds": 588.2,
+ "attempts": 31,
+ "ok": 1,
+ "statuses": {
+  "invalid": 8,
+  "llm_error": 3,
+  "edit_error": 19,
+  "ok": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 304.72,
+ "answers_to_best": 31,
+ "fix_retries": 8,
+ "best_idea": "Expose the hardcoded zlib level-1 call as ALGO/LEVEL constants that select among the standard-library compressors (zlib, bz2, lzma) and sweep both, since the references show bz2-9 (26.85) beats the cu",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   304.72,
+   26.854385964912282,
+   31
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 304.72,
+   "score": 26.854385964912282,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Expose the hardcoded zlib level-1 call as ALGO/LEVEL constants that select among the standard-library compressors (zlib, bz2, lzma) and sweep both, since the references show bz2-9 (26.85) beats the current zlib-1 (11.29)."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,13 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import bz2\n+import lzma\n+\n+ALGO = \"bz2\"\n+LEVEL = 9\n+\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,13 +26,21 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Current method: stdlib compressor chosen by ALGO at LEVEL.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    if ALGO == \"bz2\":\n+        return bz2.compress(data, LEVEL)\n+    if ALGO == \"lzma\":\n+        return lzma.compress(data, preset=LEVEL)\n+    return zlib.compress(data, LEVEL)\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n+    if ALGO == \"bz2\":\n+        return bz2.decompress(blob)\n+    if ALGO == \"lzma\":\n+        return lzma.decompress(blob)\n     return zlib.decompress(blob)\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 16530,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.9,
+ "model_gpu_memory_gb": 10.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 285.0,
+ "p90_call_seconds": 1150.8,
+ "prompt_tokens_per_s": 508.3,
+ "gen_tokens_per_s": 22.0,
+ "mean_prompt_tokens": 3291,
+ "mean_gen_tokens": 13778,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 385783,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 28.02,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 110.3,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 205.56,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 304.72,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

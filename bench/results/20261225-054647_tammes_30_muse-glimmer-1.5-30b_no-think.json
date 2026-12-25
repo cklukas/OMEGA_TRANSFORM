@@ -1,0 +1,545 @@
+{
+ "schema": 6,
+ "example": "tammes_30",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-25T05:46:47",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 37.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.2013569883368893,
+ "best_score": 38.57650933439473,
+ "improvement": 12.050049236912905,
+ "llm_calls": 58,
+ "mean_llm_seconds": 37.7,
+ "attempts": 58,
+ "ok": 49,
+ "statuses": {
+  "ok": 49,
+  "duplicate": 4,
+  "invalid": 4,
+  "edit_error": 1
+ },
+ "sweeps": 22,
+ "sweep_variants": 340,
+ "improvements": 11,
+ "minutes_to_best": 14.55,
+ "answers_to_best": 45,
+ "fix_retries": 4,
+ "best_idea": "Add multistart block-coordinate repositioning that fully soft-max optimizes each single point and each near-bottleneck pair, with a corrected max-dot tracker for the anneal, so coordinated moves can b",
+ "progress": [
+  [
+   0.0,
+   3.2013569883368893,
+   0
+  ],
+  [
+   0.25,
+   32.740231081838175,
+   1
+  ],
+  [
+   1.04,
+   37.48037523753361,
+   5
+  ],
+  [
+   3.07,
+   37.74808452080102,
+   14
+  ],
+  [
+   3.81,
+   38.231452368526,
+   16
+  ],
+  [
+   3.81,
+   38.303398667694815,
+   16
+  ],
+  [
+   5.15,
+   38.325310640440804,
+   22
+  ],
+  [
+   5.77,
+   38.37303533105212,
+   24
+  ],
+  [
+   6.49,
+   38.539761505464796,
+   28
+  ],
+  [
+   7.66,
+   38.569587936086194,
+   33
+  ],
+  [
+   7.66,
+   38.57068969746503,
+   33
+  ],
+  [
+   14.55,
+   38.57650933439473,
+   45
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.2013569883368893,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.25,
+   "score": 32.740231081838175,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace random start with Fibonacci spiral and run staged inverse-power repulsion gradient descent followed by closest-pair max-min polish to maximize the minimum angle."
+  },
+  {
+   "minutes": 1.04,
+   "score": 37.48037523753361,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace staged repulsion with a soft-max (exponential dot) annealing that directly targets the worst pair, with random tangent kicks and reheating cycles to escape the local optimum."
+  },
+  {
+   "minutes": 4.78,
+   "score": null,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/diff/bold",
+   "status": "invalid",
+   "idea": "Replace gradient anneal with single-point pattern-search coordinate ascent on each point's nearest-neighbor dot, which directly raises the bottleneck without coupled gradient moves."
+  },
+  {
+   "minutes": 5.77,
+   "score": 38.37303533105212,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Define the missing `_CP_PASSES`/`_CP_H0` constants used by the coordinate polish so the program runs and retains its anneal-plus-polish pipeline."
+  },
+  {
+   "minutes": 7.33,
+   "score": 38.37303533105212,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a simultaneous pair-move polish that moves both points of the worst pairs apart along tangent directions and accepts only global-min improvements, escaping single-point coordinate-polish stalls."
+  },
+  {
+   "minutes": 10.46,
+   "score": 38.375966433929854,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Raise soft-max anneal to high beta with more steps and add a finer second coordinate polish, matching the best-known pipeline while keeping ample time budget."
+  },
+  {
+   "minutes": 14.55,
+   "score": 38.57650933439473,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Add multistart block-coordinate repositioning that fully soft-max optimizes each single point and each near-bottleneck pair, with a corrected max-dot tracker for the anneal, so coordinated moves can break the single contact pair that local pattern steps cannot."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -6,22 +6,459 @@\n import random\n \n # OMEGA-BLOCK-START\n+_CP_PASSES = 39\n+_CP_H0 = 0.04\n+_CP2_PASSES = 13\n+_CP2_H0 = 0.016\n+_CP2_H1 = 0.0004\n+_ANN_CYCLES = 8\n+_ANN_STEPS = 495\n+_ANN_BETA = 149.9\n+_ANN_STEP = 0.00776\n+_BLK_SWEEPS = 4\n+_BLK_ITERS = 120\n+_BLK_H0 = 0.012\n+_BLK_PAIRS = 8\n+\n+def _norm(p):\n+    l = math.sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2])\n+    return (p[0]/l, p[1]/l, p[2]/l)\n+\n+def _min_angle(pts):\n+    m = -2.0\n+    for i in range(len(pts)):\n+        xi, yi, zi = pts[i]\n+        for j in range(i+1, len(pts)):\n+            d = xi*pts[j][0]+yi*pts[j][1]+zi*pts[j][2]\n+            if d > m: m = d\n+    return math.degrees(math.acos(max(-1.0, min(1.0, m))))\n+\n+def _fib(n):\n+    ga = math.pi*(3.0-math.sqrt(5.0))\n+    pts=[]\n+    for i in range(n):\n+        z = 1.0-(2.0*i+1.0)/n\n+        r = math.sqrt(max(0.0,1.0-z*z))\n+        a = ga*i\n+        pts.append((r*math.cos(a), r*math.sin(a), z))\n+    return pts\n+\n+def _repulsion(pts, s, iters, step):\n+    # gradient of sum 1/d^s, d=chord; move along -grad projected to tangent\n+    p = [list(q) for q in pts]\n+    n = len(p)\n+    for it in range(iters):\n+        grad = [[0.0,0.0,0.0] for _ in range(n)]\n+        for i in range(n):\n+            xi, yi, zi = p[i]\n+            for j in range(i+1, n):\n+                dx = xi-p[j][0]; dy = yi-p[j][1]; dz = zi-p[j][2]\n+                d2 = dx*dx+dy*dy+dz*dz\n+                if d2 < 1e-12: d2 = 1e-12\n+                d = math.sqrt(d2)\n+                # d/dxi 1/d^s = -s/d^(s+2) * dx  (dx = xi-xj)\n+                c = -s * (d2**(-(s/2.0+1.0)))\n+                gx = c*dx; gy = c*dy; gz = c*dz\n+                grad[i][0]+=gx; grad[i][1]+=gy; grad[i][2]+=gz\n+                grad[j][0]-=gx; grad[j][1]-=gy; grad[j][2]-=gz\n+        # step with tangent projection; decay\n+        st = step * (1.0 - 0.7*it/max(1,iters))\n+        for i in range(n):\n+            xi, yi, zi = p[i]\n+            gx, gy, gz = grad[i]\n+            # project: g - (g.p)p\n+            dot = gx*xi+gy*yi+gz*zi\n+            gx -= dot*xi; gy -= dot*yi; gz -= dot*zi\n+            norm = math.sqrt(gx*gx+gy*gy+gz*gz)\n+            if norm > 0:\n+                # limit displacement angle\n+                dl = min(st, 0.02) * (norm/(norm+1.0))\n+                xi += -dl*gx/norm; yi += -dl*gy/norm; zi += -dl*gz/norm\n+                l = math.sqrt(xi*xi+yi*yi+zi*zi)\n+                p[i] = [xi/l, yi/l, zi/l]\n+    return [tuple(q) for q in p]\n+\n+def _polish(pts, iters, margin_deg=1.0, step=0.01):\n+    p = [list(q) for q in pts]\n+    n = len(p)\n+    for it in range(iters):\n+        # find min dot\n+        md = -2.0; pairs=[]\n+        for i in range(n):\n+            for j in range(i+1, n):\n+                d = p[i][0]*p[j][0]+p[i][1]*p[j][1]+p[i][2]*p[j][2]\n+                if d > md: md = d\n+        thresh = md - math.cos(math.radians(margin_deg)) * 0.0  # placeholder\n+        # include pairs with dot within margin of md (dot larger = closer)\n+        cos_m = math.cos(math.radians(math.degrees(math.acos(max(-1.0,min(1.0,md))))+margin_deg))\n+        # pairs closer than min+margin: dot > cos(min+margin)\n+        for i in range(n):\n+            for j in range(i+1, n):\n+                d = p[i][0]*p[j][0]+p[i][1]*p[j][1]+p[i][2]*p[j][2]\n+                if d > cos_m:\n+                    pairs.append((i,j,d))\n+        if not pairs: break\n+        moves = [[0.0,0.0,0.0] for _ in range(n)]\n+        for i,j,d in pairs:\n+            # push apart along difference, weighted by closeness\n+            w = 1.0 + 10.0*max(0.0, d-md)\n+            dx = p[i][0]-p[j][0]; dy = p[i][1]-p[j][1]; dz = p[i][2]-p[j][2]\n+            moves[i][0]+=w*dx; moves[i][1]+=w*dy; moves[i][2]+=w*dz\n+            moves[j][0]-=w*dx; moves[j][1]-=w*dy; moves[j][2]-=w*dz\n+        st = step * (1.0 - it/max(1,iters))\n+        for i in range(n):\n+            mx,my,mz = moves[i]\n+            xi, yi, zi = p[i]\n+            dot = mx*xi+my*yi+mz*zi\n+            mx-=dot*xi; my-=dot*yi; mz-=dot*zi\n+            norm = math.sqrt(mx*mx+my*my+mz*mz)\n+            if norm>0:\n+                dl = st*min(1.0, norm/(norm+0.1))\n+                xi+=dl*mx/norm; yi+=dl*my/norm; zi+=dl*mz/norm\n+                l=math.sqrt(xi*xi+yi*yi+zi*zi)\n+                p[i]=[xi/l, yi/l, zi/l]\n+    return [tuple(q) for q in p]\n+\n+def _soft_energy(p, beta):\n+    e = 0.0\n+    n = len(p)\n+    for i in range(n):\n+        for j in range(i+1, n):\n+            d = p[i][0]*p[j][0]+p[i][1]*p[j][1]+p[i][2]*p[j][2]\n+            e += math.exp(beta*d)\n+    return e\n+\n+def _anneal(pts, rng, cycles=None):\n+    if cycles is None: cycles = _ANN_CYCLES\n+    p = [list(q) for q in pts]\n+    n = len(p)\n+    best = [tuple(q) for q in p]; best_score = _min_angle(best)\n+    for cyc in range(cycles):\n+        steps = _ANN_STEPS\n+        for it in range(steps):\n+            beta = 8.0 + (_ANN_BETA-8.0)*(it/(steps-1))\n+            step = _ANN_STEP*(1.0-it/steps) + 0.0008\n+            # energy gradient: dE/dpi = sum_j beta*exp(beta*dot)*pj\n+            grad = [[0.0,0.0,0.0] for _ in range(n)]\n+            for i in range(n):\n+                for j in range(i+1, n):\n+                    d = p[i][0]*p[j][0]+p[i][1]*p[j][1]+p[i][2]*p[j][2]\n+                    w = beta*math.exp(beta*d)\n+                    grad[i][0]+=w*p[j][0]; grad[i][1]+=w*p[j][1]; grad[i][2]+=w*p[j][2]\n+                    grad[j][0]+=w*p[i][0]; grad[j][1]+=w*p[i][1]; grad[j][2]+=w*p[i][2]\n+            for i in range(n):\n+                xi, yi, zi = p[i]\n+                gx, gy, gz = grad[i]\n+                dot = gx*xi+gy*yi+gz*zi\n+                gx-=dot*xi; gy-=dot*yi; gz-=dot*zi\n+                norm = math.sqrt(gx*gx+gy*gy+gz*gz)\n+                if norm>0:\n+                    dl = step*min(1.0, norm/(norm+0.5))\n+                    xi+=-dl*gx/norm; yi+=-dl*gy/norm; zi+=-dl*gz/norm\n+                    l=math.sqrt(xi*xi+yi*yi+zi*zi)\n+                    p[i]=[xi/l, yi/l, zi/l]\n+            if it % 20 == 19:\n+                sc = _min_angle([tuple(q) for q in p])\n+                if sc > best_score: best_score, best = sc, [tuple(q) for q in p]\n+        # polish then kick\n+        p = [list(q) for q in _polish([tuple(q) for q in p], 120, margin_deg=1.0, step=0.004)]\n+        sc = _min_angle([tuple(q) for q in p])\n+        if sc > best_score: best_score, best = sc, [tuple(q) for q in p]\n+        if cyc+1 < cycles:\n+            amp = 0.03 + 0.05*max(0.0, 1.0-cyc/max(1,cycles-1))\n+            cur = [list(q) for q in best]\n+            cand = []\n+            for q in cur:\n+                cand.append(_norm((q[0]+rng.uniform(-amp,amp), q[1]+rng.uniform(-amp,amp), q[2]+rng.uniform(-amp,amp))))\n+            # accept kick only if soft energy at moderate beta not much worse\n+            if _soft_energy(cand, 12.0) < _soft_energy(best, 12.0)*1.35:\n+                p = [list(q) for q in cand]\n+            else:\n+                p = [list(q) for q in best]\n+    return best\n+\n+def _point_min_dot(p, i, others):\n+    m = -2.0\n+    xi, yi, zi = p\n+    for q in others:\n+        d = xi*q[0]+yi*q[1]+zi*q[2]\n+        if d > m: m = d\n+    return m\n+\n+def _coord_polish(pts, rng, passes=60, h0=0.06, h1=0.0005):\n+    p = [list(q) for q in pts]\n+    n = len(p)\n+    for ps in range(passes):\n+        h = h0*(h1/h0)**(ps/max(1,passes-1))\n+        improved = False\n+        for i in range(n):\n+            others = [tuple(p[j]) for j in range(n) if j != i]\n+            cur = _point_min_dot(p[i], i, others)\n+            xi, yi, zi = p[i]\n+            # orthonormal tangent basis\n+            ax, ay, az = (1.0, 0.0, 0.0) if abs(xi) < 0.9 else (0.0, 1.0, 0.0)\n+            d = ax*xi+ay*yi+az*zi\n+            ux, uy, uz = ax-d*xi, ay-d*yi, az-d*zi\n+            l = math.sqrt(ux*ux+uy*uy+uz*uz); ux/=l; uy/=l; uz/=l\n+            vx, vy, vz = uy*zi-uz*yi, uz*xi-ux*zi, ux*yi-uy*xi\n+            best = cur; bestq = None\n+            for sgn1, sgn2 in [(1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)]:\n+                dx = (sgn1*ux+sgn2*vx)*h; dy = (sgn1*uy+sgn2*vy)*h; dz = (sgn1*uz+sgn2*vz)*h\n+                if sgn1 and sgn2: dx*=0.7071; dy*=0.7071; dz*=0.7071\n+                q = _norm((xi+dx, yi+dy, zi+dz))\n+                v = _point_min_dot(q, i, others)\n+                if v < best - 1e-12:\n+                    best = v; bestq = q\n+            if bestq is not None:\n+                p[i] = list(bestq); improved = True\n+        if ps > 10 and not improved and h < 0.002:\n+            break\n+    return [tuple(q) for q in p]\n+\n+def _pair_polish(pts, passes=30, h0=0.03, h1=0.0005):\n+    p = [list(q) for q in pts]\n+    n = len(p)\n+    best = [tuple(q) for q in p]; best_md = _min_dot(best) if '_min_dot' in globals() else -2.0\n+    # use max-dot objective directly\n+    def maxdot(q):\n+        m = -2.0\n+        for i in range(n):\n+            for j in range(i+1, n):\n+                d = q[i][0]*q[j][0]+q[i][1]*q[j][1]+q[i][2]*q[j][2]\n+                if d > m: m = d\n+        return m\n+    cur_md = maxdot(p)\n+    for ps in range(passes):\n+        h = h0*(h1/h0)**(ps/max(1,passes-1))\n+        # collect pairs near worst\n+        pairs = []\n+        for i in range(n):\n+            for j in range(i+1, n):\n+                d = p[i][0]*p[j][0]+p[i][1]*p[j][1]+p[i][2]*p[j][2]\n+                if d > cur_md - 0.01: pairs.append((d, i, j))\n+        pairs.sort(reverse=True)\n+        improved = False\n+        for d0, i, j in pairs[:8]:\n+            # tangent direction from j to i projected\n+            for scale in (1.0, 0.5, -1.0):\n+                ni = list(p[i]); nj = list(p[j])\n+                for a, b, sgn in ((ni, nj, 1.0), (nj, ni, -1.0)):\n+                    pass\n+                # move i away from j, j away from i along chord, scaled\n+                qi = _norm((ni[0]+scale*h*(ni[0]-nj[0]), ni[1]+scale*h*(ni[1]-nj[1]), ni[2]+scale*h*(ni[2]-nj[2])))\n+                qj = _norm((nj[0]-scale*h*(ni[0]-nj[0]), nj[1]-scale*h*(ni[1]-nj[1]), nj[2]-scale*h*(ni[2]-nj[2])))\n+                oldi, oldj = p[i], p[j]\n+                p[i] = list(qi); p[j] = list(qj)\n+                v = maxdot(p)\n+                if v < cur_md - 1e-12:\n+                    cur_md = v; improved = True\n+                else:\n+                    p[i] = oldi; p[j] = oldj\n+        if not improved and h < 0.002: break\n+    return [tuple(q) for q in p]\n+\n+def _worst_vs(p, others):\n+    m = -2.0\n+    for q in others:\n+        d = p[0]*q[0]+p[1]*q[1]+p[2]*q[2]\n+        if d > m: m = d\n+    return m\n+\n+def _tangent_basis(p):\n+    xi, yi, zi = p\n+    ax, ay, az = (1.0, 0.0, 0.0) if abs(xi) < 0.9 else (0.0, 1.0, 0.0)\n+    d = ax*xi+ay*yi+az*zi\n+    ex, ey, ez = ax-d*xi, ay-d*yi, az-d*zi\n+    l = math.sqrt(ex*ex+ey*ey+ez*ez)\n+    ex, ey, ez = ex/l, ey/l, ez/l\n+    fx, fy, fz = yi*ez-zi*ey, zi*ex-xi*ez, xi*ey-yi*ex\n+    return (ex, ey, ez), (fx, fy, fz)\n+\n+def _rand_tangent(rng, p):\n+    (ex, ey, ez), (fx, fy, fz) = _tangent_basis(p)\n+    a = rng.gauss(0.0, 1.0); b = rng.gauss(0.0, 1.0)\n+    l = math.sqrt(a*a+b*b)\n+    if l < 1e-12: a, b, l = 1.0, 0.0, 1.0\n+    return (a*ex+b*fx)/l, (a*ey+b*fy)/l, (a*ez+b*fz)/l\n+\n+def _single_descent(others, start, iters, h0, h1, beta0=30.0, beta1=250.0):\n+    p = list(start)\n+    best = list(start); best_w = 2.0\n+    for it in range(iters):\n+        frac = it / max(1, iters-1)\n+        beta = beta0 * (beta1/beta0) ** frac\n+        h = h0 * (h1/h0) ** frac\n+        dots = []; m = -2.0\n+        for q in others:\n+            d = p[0]*q[0]+p[1]*q[1]+p[2]*q[2]\n+            dots.append(d)\n+            if d > m: m = d\n+        if m < best_w:\n+            best_w = m; best = list(p)\n+        gx = gy = gz = 0.0\n+        for d, q in zip(dots, others):\n+            w = beta * math.exp(beta*(d-m))\n+            gx += w*q[0]; gy += w*q[1]; gz += w*q[2]\n+        dot = gx*p[0]+gy*p[1]+gz*p[2]\n+        gx -= dot*p[0]; gy -= dot*p[1]; gz -= dot*p[2]\n+        norm = math.sqrt(gx*gx+gy*gy+gz*gz)\n+        if norm <= 0.0: break\n+        p = list(_norm((p[0]-h*gx/norm, p[1]-h*gy/norm, p[2]-h*gz/norm)))\n+    w = _worst_vs(p, others)\n+    if w < best_w:\n+        best_w = w; best = list(p)\n+    return best, best_w\n+\n+def _optimize_point(p, i, rng, aggressive):\n+    others = [p[j] for j in range(len(p)) if j != i]\n+    cur_w = _worst_vs(p[i], others)\n+    starts = [list(p[i])]\n+    if aggressive:\n+        scored = sorted(others, key=lambda q: -(p[i][0]*q[0]+p[i][1]*q[1]+p[i][2]*q[2]))\n+        for step, qs in ((0.12, scored[:1]), (0.18, scored[:3]), (0.12, scored[1:2])):\n+            cx = sum(q[0] for q in qs); cy = sum(q[1] for q in qs); cz = sum(q[2] for q in qs)\n+            dx, dy, dz = -cx, -cy, -cz\n+            d = dx*p[i][0]+dy*p[i][1]+dz*p[i][2]\n+            dx -= d*p[i][0]; dy -= d*p[i][1]; dz -= d*p[i][2]\n+            l = math.sqrt(dx*dx+dy*dy+dz*dz)\n+            if l > 1e-12:\n+                starts.append(_norm((p[i][0]+step*dx/l, p[i][1]+step*dy/l, p[i][2]+step*dz/l)))\n+        for mag in (0.15, 0.35):\n+            ux, uy, uz = _rand_tangent(rng, p[i])\n+            starts.append(_norm((p[i][0]+mag*ux, p[i][1]+mag*uy, p[i][2]+mag*uz)))\n+    else:\n+        ux, uy, uz = _rand_tangent(rng, p[i])\n+        starts.append(_norm((p[i][0]+0.10*ux, p[i][1]+0.10*uy, p[i][2]+0.10*uz)))\n+    best = list(p[i]); best_w = cur_w\n+    for s in starts:\n+        cand, w = _single_descent(others, s, _BLK_ITERS, _BLK_H0, 0.0004)\n+        if w < best_w - 1e-12:\n+            best_w = w; best = cand\n+    if best_w < cur_w - 1e-12:\n+        p[i] = best\n+        return True\n+    return False\n+\n+def _pair_descent(rest, si, sj, iters, h0, h1, beta0=30.0, beta1=250.0):\n+    pi = list(si); pj = list(sj)\n+    best_i = list(si); best_j = list(sj); best_m = 2.0\n+    for it in range(iters):\n+        frac = it / max(1, iters-1)\n+        beta = beta0 * (beta1/beta0) ** frac\n+        h = h0 * (h1/h0) ** frac\n+        dij = pi[0]*pj[0]+pi[1]*pj[1]+pi[2]*pj[2]\n+        di = []; dj = []; m = dij\n+        for q in rest:\n+            d = pi[0]*q[0]+pi[1]*q[1]+pi[2]*q[2]\n+            di.append(d)\n+            if d > m: m = d\n+            d = pj[0]*q[0]+pj[1]*q[1]+pj[2]*q[2]\n+            dj.append(d)\n+            if d > m: m = d\n+        if m < best_m:\n+            best_m = m; best_i = list(pi); best_j = list(pj)\n+        wij = beta * math.exp(beta*(dij-m))\n+        gi = [wij*pj[0], wij*pj[1], wij*pj[2]]\n+        gj = [wij*pi[0], wij*pi[1], wij*pi[2]]\n+        for d, q in zip(di, rest):\n+            w = beta * math.exp(beta*(d-m))\n+            gi[0] += w*q[0]; gi[1] += w*q[1]; gi[2] += w*q[2]\n+        for d, q in zip(dj, rest):\n+            w = beta * math.exp(beta*(d-m))\n+            gj[0] += w*q[0]; gj[1] += w*q[1]; gj[2] += w*q[2]\n+        newpts = []\n+        for a, g in ((pi, gi), (pj, gj)):\n+            dot = g[0]*a[0]+g[1]*a[1]+g[2]*a[2]\n+            gx = g[0]-dot*a[0]; gy = g[1]-dot*a[1]; gz = g[2]-dot*a[2]\n+            norm = math.sqrt(gx*gx+gy*gy+gz*gz)\n+            if norm > 0.0:\n+                newpts.append(list(_norm((a[0]-h*gx/norm, a[1]-h*gy/norm, a[2]-h*gz/norm))))\n+            else:\n+                newpts.append(list(a))\n+        pi, pj = newpts\n+    m = pi[0]*pj[0]+pi[1]*pj[1]+pi[2]*pj[2]\n+    for q in rest:\n+        d = pi[0]*q[0]+pi[1]*q[1]+pi[2]*q[2]\n+        if d > m: m = d\n+        d = pj[0]*q[0]+pj[1]*q[1]+pj[2]*q[2]\n+        if d > m: m = d\n+    if m < best_m:\n+        best_m = m; best_i = list(pi); best_j = list(pj)\n+    return best_i, best_j, best_m\n+\n+def _optimize_pair(p, i, j, rng, aggressive):\n+    rest = [p[k] for k in range(len(p)) if k != i and k != j]\n+    def pair_m(a, b):\n+        m = a[0]*b[0]+a[1]*b[1]+a[2]*b[2]\n+        for q in rest:\n+            d = a[0]*q[0]+a[1]*q[1]+a[2]*q[2]\n+            if d > m: m = d\n+            d = b[0]*q[0]+b[1]*q[1]+b[2]*q[2]\n+            if d > m: m = d\n+        return m\n+    cur_m = pair_m(p[i], p[j])\n+    starts = [(list(p[i]), list(p[j]))]\n+    dx = p[i][0]-p[j][0]; dy = p[i][1]-p[j][1]; dz = p[i][2]-p[j][2]\n+    starts.append((_norm((p[i][0]+0.06*dx, p[i][1]+0.06*dy, p[i][2]+0.06*dz)), _norm((p[j][0]-0.06*dx, p[j][1]-0.06*dy, p[j][2]-0.06*dz))))\n... (77 more lines)\n",
+ "initial_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3919709387244532,
+    -0.5582121095618475,
+    -0.7312715117751976
+   ],
+   [
+    -0.027052463738772504,
+    0.8490936142385189,
+    0.5275492379532281
+   ],
+   [
+    -0.9500239047545286,
+    0.31204362944230385,
+    -0.009129825816118098
+   ],
+   [
+    0.22957314306547277,
+    -0.9248645600666849,
+    0.30318594544552596
+   ],
+   [
+    0.5740391880355756,
+    0.1033386161058686,
+    -0.8122808264515302
+   ],
+   [
+    -0.6758397496085636,
+    0.3037890926411783,
+    0.6715302078397394
+   ],
+   [
+    0.8512988419434201,
+    0.011265659732678564,
+    0.524560164915884
+   ],
+   [
+    -0.17680359044518373,
+    -0.9781667833824966,
+    -0.10922561189039716
+   ],
+   [
+    0.7908900515540614,
+    -0.28321934240489055,
+    -0.5424755574590947
+   ],
+   [
+    0.5851964340381928,
+    0.11388203849293084,
+    0.8028549152229673
+   ],
+   [
+    -0.30434810274742335,
+    -0.08102906244732802,
+    -0.9491082780130784
+   ],
+   [
+    -0.3509958145626131,
+    0.3246444046695718,
+    0.8782983255570211
+   ],
+   [
+    -0.7271635298854837,
+    0.3872590786250933,
+    -0.5668012057387734
+   ],
+   [
+    0.05942052898539893,
+    0.33054331283916893,
+    -0.9419184248502641
+   ],
+   [
+    -0.9919106268324059,
+    0.02610563707090374,
+    -0.12422481269885588
+   ],
+   [
+    0.10141148542176433,
+    0.8394879795728718,
+    -0.5338310994848547
+   ],
+   [
+    -0.800348025639128,
+    0.20762133322971385,
+    -0.5624379253246229
+   ],
+   [
+    0.8990635126271509,
+    0.12213812674917045,
+    -0.4204367708190289
+   ],
+   [
+    -0.6917519647168419,
+    -0.2562101885183855,
+    0.6751559513251457
+   ],
+   [
+    0.3757097440071294,
+    0.88195886829755,
+    0.28458872586489115
+   ],
+   [
+    0.10962933743537041,
+    -0.1326097917248836,
+    0.9850868243521302
+   ],
+   [
+    -0.32373272592570945,
+    0.5659500259391612,
+    -0.7582200803883872
+   ],
+   [
+    -0.2164510454505914,
+    -0.8700158468173443,
+    0.44296881516653674
+   ],
+   [
+    -0.43065317546221576,
+    0.22938243010501777,
+    0.8728811735989193
+   ],
+   [
+    -0.3606302208330362,
+    -0.6589776995328848,
+    0.660071386548654
+   ],
+   [
+    -0.7836961589264019,
+    -0.48079575758636983,
+    -0.3932629781341648
+   ],
+   [
+    0.3660243386758451,
+    -0.5299673944570227,
+    0.7649580016637154
+   ],
+   [
+    -0.8476230763315352,
+    -0.5304935866064687,
+    0.010567641159200837
+   ],
+   [
+    0.016650981414250473,
+    0.36477107016970456,
+    -0.9309483396973168
+   ],
+   [
+    -0.6901522939672605,
+    0.4121803795407587,
+    0.5948084951086057
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "sphere_points",
+  "points": [
+   [
+    0.3737304099165173,
+    0.09685754338048821,
+    0.9224663663212491
+   ],
+   [
+    -0.29153925526643537,
+    0.15770729013816323,
+    0.9434687452565503
+   ],
+   [
+    -0.011735862406600545,
+    -0.43913540639506,
+    0.8983442349032018
+   ],
+   [
+    0.47836295753260655,
+    0.6551445231465306,
+    0.5847687873439918
+   ],
+   [
+    -0.7296591995954699,
+    -0.23497797026401424,
+    0.6421703869973313
+   ],
+   [
+    0.7035201429197958,
+    -0.3781115243803638,
+    0.6017400465623571
+   ],
+   [
+    -0.1736529804635304,
+    0.7385820923327118,
+    0.6514147183335408
+   ],
+   [
+    -0.39461192374460397,
+    -0.7817010435949956,
+    0.48293364770025876
+   ],
+   [
+    0.9083847348858437,
+    0.20429931282051178,
+    0.36482730737630137
+   ],
+   [
+    -0.73832162696815,
+    0.4161747626443305,
+    0.5307350959650581
+   ],
+   [
+    0.26227908287746127,
+    -0.8490807894751254,
+    0.45855369983160715
+   ],
+   [
+    0.13911771444261176,
+    0.9827208538724744,
+    0.12209006877063723
+   ],
+   [
+    -0.8477939921473515,
+    -0.5267728725718437,
+    0.06128366504432324
+   ],
+   [
+    0.9428523372785086,
+    -0.3326922369772227,
+    -0.01858347501263039
+   ],
+   [
+    -0.5087544502241322,
+    0.8557553942073343,
+    0.09408302005245715
+   ],
+   [
+    -0.10600612324239467,
+    -0.9916727469988039,
+    -0.07312909609016563
+   ],
+   [
+    0.7155062494417468,
+    0.6979280801573968,
+    -0.030776645977349713
+   ],
+   [
+    -0.9933422065091069,
+    0.1151999338059157,
+    0.0004858175908226576
+   ],
+   [
+    0.5317683855200991,
+    -0.8344567187110307,
+    -0.1445834318287094
+   ],
+   [
+    -0.15122500164359554,
+    0.8742445546048766,
+    -0.4613322637986808
+   ],
+   [
+    -0.5249399796727132,
+    -0.6960208504619566,
+    -0.4898907974879975
+   ],
+   [
+    0.8870199337955441,
+    0.19190782898507427,
+    -0.41996073890732216
+   ],
+   [
+    -0.718296836592926,
+    0.5353063676644976,
+    -0.44440606125303583
+   ],
+   [
+    0.11402228562305049,
+    -0.7515922942708099,
+    -0.6496983465994322
+   ],
+   [
+    0.4431062933937587,
+    0.6365080943521996,
+    -0.6312798575742582
+   ],
+   [
+    -0.7991945788300104,
+    -0.10362756574486517,
+    -0.5920720841135105
+   ],
+   [
+    0.6729478316489015,
+    -0.39985318984132334,
+    -0.622301086655616
+   ],
+   [
+    -0.25300193173051033,
+    0.3811910202676733,
+    -0.8892038172477222
+   ],
+   [
+    -0.25567883113658146,
+    -0.2784984785131093,
+    -0.9257790950191708
+   ],
+   [
+    0.3258669372353936,
+    0.0639060726906093,
+    -0.9432532815156737
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.5,
+ "model_gpu_memory_gb": 4.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 15.5,
+ "p90_call_seconds": 135.4,
+ "prompt_tokens_per_s": 1435.5,
+ "gen_tokens_per_s": 121.7,
+ "mean_prompt_tokens": 8778,
+ "mean_gen_tokens": 3815,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 221245,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 10.46,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 18.57,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 26.34,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

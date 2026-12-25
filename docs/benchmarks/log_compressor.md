@@ -4,7 +4,7 @@
 
 # log_compressor
 
-39 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,9 +12,11 @@
 
 | Model | Size | Runs | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | **39.7406** | ×3.52 | 109 | 76% | 103 | 374k | answer budget |
 | ripple-preview:latest | 38.8 GB | 1 | **36.6832** | ×3.25 | 32 | 75% | 32 | 463k | time cap (not comparable) |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **36.2192** | ×3.21 | 104 | 66% | 104 | 532k | answer budget |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | **36.0311** | ×3.19 | 45 | 44% | 39 | 297k | time cap (not comparable) |
+| muse-glimmer:30b | 18.2 GB | 1 | **35.5122** | ×3.15 | 103 | 86% | 89 | 346k | answer budget |
 | gemma4:31b | 20.4 GB | 1 | **35.4131** | ×3.14 | 120 | 61% | 117 | 247k | answer budget |
 | qwen4:35b-a3b | 37.0 GB | 1 | **35.3089** | ×3.13 | 107 | 55% | 88 | 632k | answer budget |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **34.9063** | ×3.09 | 109 | 59% | 109 | 494k | no progress |
@@ -32,6 +34,9 @@
 | qwen3.5:latest | 6.6 GB | 1 | **26.8544** | ×2.38 | 84 | 49% | 49 | 114k | no progress |
 | gemma4:e2b | 4.6 GB | 1 | **26.8544** | ×2.38 | 62 | 34% | 29 | 63k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **26.8544** | ×2.38 | 55 | 20% | 22 | 98k | no progress |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | **26.8544** | ×2.38 | 31 | 3% | 31 | 386k | no progress |
+| gemma4:latest | 6.6 GB | 1 | **26.8544** | ×2.38 | 73 | 15% | 39 | 68k | no progress |
+| inkling-2-mini:26b-a5b | 19.0 GB | 2 (1 failed) | **23.6791** ± 17.5264 | ×2.10 ± 1.55 | 44 | 59% | 43 | 263k | model errors 1, time cap (not comparable) 1 |
 | devstral-small-2:24b | 15.2 GB | 1 | **21.7995** | ×1.93 | 77 | 32% | 76 | 53k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **21.4903** | ×1.90 | 33 | 30% | 33 | 21k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | **21.4903** | ×1.90 | 35 | 17% | 3 | 25k | no progress |
@@ -50,7 +55,6 @@
 | frob/sarvam:30b | 19.6 GB | 1 | **11.2861** | ×1.00 | 31 | 0% | - | 555k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | 1 | **11.2861** | ×1.00 | 33 | 0% | - | 51k | no progress |
 | mimo-v2.6:9b | 6.6 GB | 1 | **11.2861** | ×1.00 | 32 | 6% | - | 405k | no progress |
-| inkling-2-mini:26b-a5b | 19.0 GB | 1 (1 failed) | | | | | | | failed: all 8 model requests failed: inkling-2-mini:26b-a5b: answer … |
 
 ```mermaid
 ---
@@ -60,13 +64,13 @@ config:
 ---
 xychart-beta horizontal
     title "log_compressor: best score (mean ± sd)"
-    x-axis ["ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.5:27b", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout"]
-    y-axis "score" 0 --> 40.35
-    bar [36.68, 36.22, 36.03, 35.41, 35.31, 34.91, 29.02, 28.77, 28.7, 28.56, 28.02, 27.16, 26.98, 26.85, 26.85]
-    error [, , , , , , , , , 2.409, , , , , ]
+    x-axis ["muse-glimmer-1.5:30b", "ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "muse-glimmer:30b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.5:27b", "gpt-oss:120b"]
+    y-axis "score" 0 --> 43.71
+    bar [39.74, 36.68, 36.22, 36.03, 35.51, 35.41, 35.31, 34.91, 29.02, 28.77, 28.7, 28.56, 28.02, 27.16, 26.98]
+    error [, , , , , , , , , , , 2.409, , , ]
 ```
 
-The best 15 of 38 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,13 +80,13 @@ config:
 ---
 xychart-beta horizontal
     title "log_compressor: valid answers (%)"
-    x-axis ["ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.5:27b", "gpt-oss:120b", "gemma4:e4b-it-qat", "llama4:scout"]
-    y-axis "% of answers" 0 --> 82.5
-    bar [75, 66.35, 44.44, 60.83, 55.14, 58.72, 57.39, 64.86, 40.94, 28.1, 43.06, 42.98, 65.31, 25.29, 44.44]
-    error [, , , , , , , , , 14.81, , , , , ]
+    x-axis ["muse-glimmer-1.5:30b", "ripple-preview", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "muse-glimmer:30b", "gemma4:31b", "qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "gpt-oss:20b", "qwen3.8:27b-mtp", "gemma4:12b-it-qat", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.5:27b", "gpt-oss:120b"]
+    y-axis "% of answers" 0 --> 95.05
+    bar [76.15, 75, 66.35, 44.44, 86.41, 60.83, 55.14, 58.72, 57.39, 64.86, 40.94, 28.1, 43.06, 42.98, 65.31]
+    error [, , , , , , , , , , , 14.81, , , ]
 ```
 
-The best 15 of 38 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -90,9 +94,11 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| muse-glimmer-1.5:30b | 26.8528 | 33.0851 | 38.1000 | 39.6236 |
 | ripple-preview:latest | 35.6463 | 36.6832 | 36.6832 | 36.6832 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 27.8414 | 34.5074 | 35.0524 | 36.1927 |
 | flint-1.1:40b-a2b | 31.5945 | 36.0311 | 36.0311 | 36.0311 |
+| muse-glimmer:30b | 29.0627 | 34.4031 | 35.4810 | 35.5122 |
 | gemma4:31b | 29.4424 | 29.6945 | 30.7476 | 32.9623 |
 | qwen4:35b-a3b | 26.8544 | 26.8544 | 31.8942 | 35.3089 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 26.4181 | 27.8396 | 29.9570 | 29.9570 |
@@ -110,6 +116,9 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 19.6626 | 26.8544 | 26.8544 | 26.8544 |
 | gemma4:e2b | 21.4570 | 26.8544 | 26.8544 | 26.8544 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
+| ternary-bonsai-2.5:27b-q2_0 | 11.2861 | 26.8544 | 26.8544 | 26.8544 |
+| gemma4:latest | 21.4570 | 26.8544 | 26.8544 | 26.8544 |
+| inkling-2-mini:26b-a5b | 21.1111 | 23.6791 | 23.6791 | 23.6791 |
 | devstral-small-2:24b | 21.4903 | 21.5508 | 21.5518 | 21.7995 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 21.4570 | 21.4903 | 21.4903 | 21.4903 |
 | ingu627/exaone4.0:32b | 21.4903 | 21.4903 | 21.4903 | 21.4903 |
@@ -135,9 +144,11 @@ Mean per completed run.
 
 | Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| muse-glimmer-1.5:30b | 9 | 6 | 11 | 0 | 83 | 0 | 0 |
 | ripple-preview:latest | 2 | 6 | 0 | 0 | 24 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4 | 13 | 4 | 14 | 69 | 0 | 0 |
 | flint-1.1:40b-a2b | 2 | 3 | 1 | 19 | 20 | 0 | 0 |
+| muse-glimmer:30b | 8 | 0 | 3 | 3 | 89 | 0 | 0 |
 | gemma4:31b | 9 | 14 | 23 | 1 | 73 | 0 | 0 |
 | qwen4:35b-a3b | 7 | 27 | 7 | 6 | 59 | 1 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 1 | 12 | 31 | 1 | 64 | 0 | 0 |
@@ -155,6 +166,9 @@ Mean per completed run.
 | qwen3.5:latest | 0 | 18 | 21 | 4 | 41 | 0 | 0 |
 | gemma4:e2b | 12 | 11 | 18 | 0 | 21 | 0 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 4 | 8 | 25 | 7 | 11 | 0 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 | 0 | 19 | 8 | 3 | 1 | 0 | 0 |
+| gemma4:latest | 24 | 9 | 29 | 0 | 11 | 0 | 0 |
+| inkling-2-mini:26b-a5b | 1 | 2 | 9 | 6 | 26 | 0 | 0 |
 | devstral-small-2:24b | 10 | 15 | 27 | 0 | 25 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4 | 7 | 9 | 3 | 10 | 0 | 0 |
 | ingu627/exaone4.0:32b | 2 | 4 | 7 | 16 | 6 | 0 | 0 |
@@ -176,9 +190,11 @@ Mean per completed run.
 
 ## Best idea per model
 
+- **muse-glimmer-1.5:30b**: Key size defaults by (path template, status) jointly, since status-dependent sizes like 304/301 differ within a template, with a sweep against template-only.
 - **ripple-preview:latest**: tuned LZMA_PRESET=2147483657, LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Replace the naive 9-column newline-join + per-column LZMA scheme with the known high-scoring field-aware …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Replace the single fixed LZMA filter pair with an internal best-of search over several (lc, lp, pb) configurations for the text stream and the numeric stream independently (they …
 - **flint-1.1:40b-a2b**: Add a run-length column variant for all columns and a timestamp delta variant for the timestamp column, then pick the smallest encoding per column.
+- **muse-glimmer:30b**: replace per-line varint index streams for categorical columns with run-length encoding of dictionary indices to exploit session-local repetition, which should shrink the index …
 - **gemma4:31b**: Implement a strong field-aware scheme: Use consecutive timestamp deltas for smaller varints, and a path template system that extracts numeric IDs from paths, replacing them with …
 - **qwen4:35b-a3b**: Add per-column alternative encodings (IP as 4-byte binary, timestamps as zigzag delta streams, sizes as varints, and a generic value-dictionary scheme for every column), each …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Compress the dictionary header with BZ2 to significantly reduce overhead from repetitive User-Agent and Referer strings, storing the compressed header length and data before the …
@@ -196,6 +212,9 @@ Mean per completed run.
 - **qwen3.5:latest**: Switch from `lzma` to `bz2` level 9 since the benchmark shows bz2 achieves ~26.85 ratio vs lzma's ~21.45 on this dataset, directly leveraging BZ2's superior performance on …
 - **gemma4:e2b**: Switch from LZMA to BZ2 with maximum compression level to leverage potentially different compression primitives on structured text data.
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Fix the TypeError by using the correct `compresslevel` argument for `bz2.compress` instead of the non‑existent `compress_level`.
+- **ternary-bonsai-2.5:27b-q2_0**: Expose the hardcoded zlib level-1 call as ALGO/LEVEL constants that select among the standard-library compressors (zlib, bz2, lzma) and sweep both, since the references show bz2-9 …
+- **gemma4:latest**: Switch from LZMA compression to BZ2 compression with maximum compression level (9) to exploit BZ2's potential advantage on highly repetitive text logs, as suggested by the …
+- **inkling-2-mini:26b-a5b**: Add a session-aware columnar mode: runs of consecutive lines sharing (IP, User-Agent) collapse into per-session entries (only the "new session" lines store IP/UA indices), keeping …
 - **devstral-small-2:24b**: tuned LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Expose LZMA2 filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration …
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: Experiment with more aggressive LZMA presets to achieve higher compression ratio.
 - **ingu627/exaone4.0:32b**: Replace zlib level 1 compression with LZMA at maximum preset to achieve better compression ratio while maintaining the same CPU constraints.

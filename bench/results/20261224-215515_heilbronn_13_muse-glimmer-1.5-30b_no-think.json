@@ -1,0 +1,398 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-24T21:55:15",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 101.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.026807159564282312,
+ "improvement": 5.595536259255459,
+ "llm_calls": 105,
+ "mean_llm_seconds": 25.6,
+ "attempts": 105,
+ "ok": 91,
+ "statuses": {
+  "ok": 91,
+  "invalid": 5,
+  "edit_error": 4,
+  "duplicate": 5
+ },
+ "sweeps": 54,
+ "sweep_variants": 813,
+ "improvements": 10,
+ "minutes_to_best": 90.88,
+ "answers_to_best": 99,
+ "fix_retries": 5,
+ "best_idea": "Reserve the final fraction of the budget for a targeted high-beta refinement of the incumbent best, moving only points of the worst triangle and rejecting any move that lowers the true minimum, to bal",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   0.61,
+   0.0200846827005301,
+   1
+  ],
+  [
+   1.92,
+   0.021262793061669776,
+   7
+  ],
+  [
+   4.0,
+   0.024370160535903906,
+   16
+  ],
+  [
+   5.79,
+   0.025325179495488785,
+   21
+  ],
+  [
+   14.39,
+   0.025838503218667052,
+   26
+  ],
+  [
+   39.73,
+   0.026314712639236362,
+   49
+  ],
+  [
+   60.4,
+   0.02639348378846291,
+   66
+  ],
+  [
+   70.55,
+   0.026676094476771266,
+   77
+  ],
+  [
+   83.2,
+   0.026689288406496984,
+   92
+  ],
+  [
+   90.88,
+   0.026807159564282312,
+   99
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.72,
+   "score": null,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "best/diff/refine",
+   "status": "invalid",
+   "idea": "Replace the small central polygon with time-budgeted simulated annealing over the full square, evaluating only triangles incident to a moved point and polishing with a soft-min objective."
+  },
+  {
+   "minutes": 1.92,
+   "score": 0.021262793061669776,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Fix the point representation bug and the global-min acceptance logic so annealing correctly evaluates all triangles and improves the minimum area."
+  },
+  {
+   "minutes": 5.79,
+   "score": 0.023389418111862074,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Increase the time budget and restart length so annealing can explore more and polish longer, since the current search uses only 15s with short restarts."
+  },
+  {
+   "minutes": 5.79,
+   "score": 0.025325179495488785,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/best/diff/refine",
+   "status": "ok",
+   "idea": "tuned TIME_BUDGET=25 on top of: Increase the time budget and restart length so annealing can explore more and polish longer, since the current search uses only 15s with short restarts."
+  },
+  {
+   "minutes": 56.05,
+   "score": 0.02410593437792559,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the full-scan soft-min annealer with an incremental fixed-beta phase annealer over flat coordinate arrays, maintaining only the 66 affected triangles' partition sum per move for much faster, higher-beta search."
+  },
+  {
+   "minutes": 56.05,
+   "score": 0.026141278973944894,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned BETA_END=2.289e+04, TEMP_START=0.0007595, STEP_START=0.1526, RESTART_MIN=6.473 on top of: Replace the full-scan soft-min annealer with an incremental fixed-beta phase annealer over flat coordinate arrays, maintaining only the 66 affected triangles' partition sum per move for much faster, highe"
+  },
+  {
+   "minutes": 70.55,
+   "score": 0.026676094476771266,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Adopt the leaderboard-best tuned schedule values and sweep narrowly around them to separate noise from real gains."
+  },
+  {
+   "minutes": 84.04,
+   "score": 0.023588947560700003,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Seed later restarts from a perturbed copy of the incumbent best, so annealing refines near-optimal configurations instead of only random starts."
+  },
+  {
+   "minutes": 84.04,
+   "score": 0.02618175965689696,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned PERTURB=0.04, PERTURB_PROB=0.55 on top of: Seed later restarts from a perturbed copy of the incumbent best, so annealing refines near-optimal configurations instead of only random starts."
+  },
+  {
+   "minutes": 90.88,
+   "score": 0.026807159564282312,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Reserve the final fraction of the budget for a targeted high-beta refinement of the incumbent best, moving only points of the worst triangle and rejecting any move that lowers the true minimum, to balance near-min triangles without losing the best configuration."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,163 @@\n import math\n \n # OMEGA-BLOCK-START\n+TIME_BUDGET = 25.0\n+SEED = 12345\n+BETA_START = 200.0\n+BETA_END = 20140.0\n+TEMP_START = 0.0006746\n+STEP_START = 0.161\n+RESTART_MIN = 8.642\n+RESTART_SPAN = 2.0\n+STEP_END = 0.015\n+TEMP_END = 3e-06\n+BOUNDARY_FRAC = 0.4\n+N_PHASES = 16\n+REF = 0.01\n+PERTURB = 0.04\n+PERTURB_PROB = 0.55\n+POLISH_FRAC = 0.15\n+N_POLISH = 8\n+POLISH_BETA_MULT = 1.5\n+POLISH_STEP_START = 0.012\n+POLISH_STEP_END = 0.002\n+POLISH_TEMP_START = 2e-05\n+POLISH_TEMP_END = 5e-06\n+\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    import random, time\n+    rng = random.Random(SEED)\n+    start = time.time()\n+    main_budget = TIME_BUDGET * (1.0 - POLISH_FRAC)\n+    tris = [(i, j, k) for i in range(n) for j in range(i + 1, n) for k in range(j + 1, n)]\n+    incident = [[] for _ in range(n)]\n+    for ti, (i, j, k) in enumerate(tris):\n+        incident[i].append((i, j, k, ti)); incident[j].append((i, j, k, ti)); incident[k].append((i, j, k, ti))\n+    exp = math.exp; log = math.log; gauss = rng.gauss; randrange = rng.randrange; rnd = rng.random\n+    def initial():\n+        xs = []; ys = []\n+        for _ in range(n):\n+            if rnd() < BOUNDARY_FRAC:\n+                e = randrange(4); u = rnd()\n+                if e == 0: xs.append(u); ys.append(0.0)\n+                elif e == 1: xs.append(u); ys.append(1.0)\n+                elif e == 2: xs.append(0.0); ys.append(u)\n+                else: xs.append(1.0); ys.append(u)\n+            else: xs.append(rnd()); ys.append(rnd())\n+        return xs, ys\n+    def all_areas(xs, ys):\n+        return [abs((xs[j]-xs[i])*(ys[k]-ys[i])-(ys[j]-ys[i])*(xs[k]-xs[i]))*0.5 for (i, j, k) in tris]\n+    best_xs = None; best_ys = None; best_min = -1.0\n+    while time.time() - start < main_budget:\n+        remaining = main_budget - (time.time() - start)\n+        restart_time = min(remaining, RESTART_MIN + rnd() * RESTART_SPAN)\n+        if restart_time < 0.2: break\n+        restart_start = time.time()\n+        if best_xs is not None and rnd() < PERTURB_PROB:\n+            xs = [min(1.0, max(0.0, best_xs[i] + gauss(0.0, PERTURB))) for i in range(n)]\n+            ys = [min(1.0, max(0.0, best_ys[i] + gauss(0.0, PERTURB))) for i in range(n)]\n+        else:\n+            xs, ys = initial()\n+        areas = all_areas(xs, ys)\n+        for phase in range(N_PHASES):\n+            frac = (phase + 0.5) / N_PHASES\n+            beta = BETA_START * (BETA_END / BETA_START) ** frac\n+            temp = TEMP_START * (TEMP_END / TEMP_START) ** frac\n+            step = STEP_START * (STEP_END / STEP_START) ** frac\n+            phase_end = restart_start + restart_time * (phase + 1) / N_PHASES\n+            S = 0.0\n+            for a in areas: S += exp(-beta * (a - REF))\n+            if S <= 0.0: S = 1e-300\n+            it = 0\n+            while True:\n+                if (it & 127) == 0 and time.time() >= phase_end: break\n+                it += 1\n+                idx = randrange(n); ox = xs[idx]; oy = ys[idx]\n+                nx = ox + gauss(0.0, step)\n+                if nx < 0.0: nx = 0.0\n+                elif nx > 1.0: nx = 1.0\n+                ny = oy + gauss(0.0, step)\n+                if ny < 0.0: ny = 0.0\n+                elif ny > 1.0: ny = 1.0\n+                if nx == ox and ny == oy: continue\n+                affected = incident[idx]\n+                contrib_old = 0.0\n+                for (i, j, k, ti) in affected: contrib_old += exp(-beta * (areas[ti] - REF))\n+                xs[idx] = nx; ys[idx] = ny\n+                contrib_new = 0.0; new_vals = []\n+                for (i, j, k, ti) in affected:\n+                    a = abs((xs[j]-xs[i])*(ys[k]-ys[i])-(ys[j]-ys[i])*(xs[k]-xs[i]))*0.5\n+                    new_vals.append(a); contrib_new += exp(-beta * (a - REF))\n+                s_trial = S - contrib_old + contrib_new\n+                if s_trial <= 0.0: s_trial = 1e-300\n+                delta = -log(s_trial / S) / beta\n+                if delta >= 0.0 or rnd() < exp(delta / temp):\n+                    for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = new_vals[pos]\n+                    S = s_trial\n+                    m = min(areas)\n+                    if m > best_min: best_min = m; best_xs = xs[:]; best_ys = ys[:]\n+                else:\n+                    xs[idx] = ox; ys[idx] = oy\n+            if time.time() >= restart_start + restart_time: break\n+    if best_xs is not None and time.time() - start < TIME_BUDGET - 0.05:\n+        xs = best_xs[:]; ys = best_ys[:]\n+        areas = all_areas(xs, ys)\n+        polish_start = time.time()\n+        polish_end = start + TIME_BUDGET\n+        for phase in range(N_POLISH):\n+            frac = (phase + 0.5) / N_POLISH\n+            beta = BETA_END * (POLISH_BETA_MULT ** frac)\n+            step = POLISH_STEP_START * (POLISH_STEP_END / POLISH_STEP_START) ** frac\n+            temp = POLISH_TEMP_START * (POLISH_TEMP_END / POLISH_TEMP_START) ** frac\n+            phase_end = polish_start + (polish_end - polish_start) * (phase + 1) / N_POLISH\n+            ref_p = min(areas)\n+            S = 0.0\n+            for a in areas: S += exp(-beta * (a - ref_p))\n+            if S <= 0.0: S = 1e-300\n+            it = 0\n+            while True:\n+                if (it & 127) == 0 and time.time() >= phase_end: break\n+                it += 1\n+                worst_ti = min(range(len(areas)), key=areas.__getitem__)\n+                cur_min = areas[worst_ti]\n+                wt = tris[worst_ti]\n+                idx = wt[randrange(3)]\n+                ox = xs[idx]; oy = ys[idx]\n+                nx = ox + gauss(0.0, step)\n+                if nx < 0.0: nx = 0.0\n+                elif nx > 1.0: nx = 1.0\n+                ny = oy + gauss(0.0, step)\n+                if ny < 0.0: ny = 0.0\n+                elif ny > 1.0: ny = 1.0\n+                if nx == ox and ny == oy: continue\n+                affected = incident[idx]\n+                contrib_old = 0.0; old_vals = []\n+                for (i, j, k, ti) in affected:\n+                    old_vals.append(areas[ti]); contrib_old += exp(-beta * (areas[ti] - ref_p))\n+                xs[idx] = nx; ys[idx] = ny\n+                contrib_new = 0.0; new_vals = []\n+                for (i, j, k, ti) in affected:\n+                    a = abs((xs[j]-xs[i])*(ys[k]-ys[i])-(ys[j]-ys[i])*(xs[k]-xs[i]))*0.5\n+                    new_vals.append(a); contrib_new += exp(-beta * (a - ref_p))\n+                for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = new_vals[pos]\n+                trial_min = min(areas)\n+                if trial_min < cur_min - 1e-15:\n+                    for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = old_vals[pos]\n+                    xs[idx] = ox; ys[idx] = oy\n+                    continue\n+                s_trial = S - contrib_old + contrib_new\n+                if s_trial <= 0.0: s_trial = 1e-300\n+                delta = -log(s_trial / S) / beta\n+                if delta >= 0.0 or rnd() < exp(delta / temp):\n+                    S = s_trial\n+                    if trial_min > best_min: best_min = trial_min; best_xs = xs[:]; best_ys = ys[:]\n+                else:\n+                    for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = old_vals[pos]\n+                    xs[idx] = ox; ys[idx] = oy\n+            if time.time() >= polish_end: break\n+    if best_xs is None:\n+        return [(0.5 + 0.3 * math.cos(2 * math.pi * k / n), 0.5 + 0.3 * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    return [(float(best_xs[i]), float(best_ys[i])) for i in range(n)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.0,
+    0.5359217774997957
+   ],
+   [
+    0.23919555048910657,
+    1.0
+   ],
+   [
+    0.6547045788751689,
+    0.09953388460470693
+   ],
+   [
+    0.23350021012981131,
+    0.5548225522556316
+   ],
+   [
+    0.914230136203099,
+    1.0
+   ],
+   [
+    1.0,
+    0.9041261974728061
+   ],
+   [
+    0.3496387504997364,
+    0.0
+   ],
+   [
+    0.49272287328841924,
+    0.844731530584383
+   ],
+   [
+    0.03484420497584052,
+    0.8968501920610671
+   ],
+   [
+    0.9962415059524389,
+    0.0
+   ],
+   [
+    0.10641256111239374,
+    0.09822907535498669
+   ],
+   [
+    0.911288692611724,
+    0.3768980820176294
+   ],
+   [
+    0.6700216740096204,
+    0.36008488655933607
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 4.5,
+ "model_gpu_memory_gb": 4.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 13.1,
+ "p90_call_seconds": 73.5,
+ "prompt_tokens_per_s": 1458.6,
+ "gen_tokens_per_s": 116.2,
+ "mean_prompt_tokens": 7792,
+ "mean_gen_tokens": 2318,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 243415,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 24.7,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 32.94,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 39.73,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 51.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 60.4,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 60.4,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 82.88,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 88.35,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 90.88,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

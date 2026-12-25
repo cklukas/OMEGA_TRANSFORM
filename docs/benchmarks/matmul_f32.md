@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -21,12 +21,16 @@
 | qwen3-coder-next:latest | 51.7 GB | **484.5200** | ×883.79 | 66 | 44% | 31 | 108k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **325.6060** | ×487.43 | 124 | 50% | 118 | 500k | answer budget |
 | gpt-oss:20b | 13.8 GB | **212.0240** | ×528.81 | 126 | 60% | 126 | 148k | answer budget |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **161.7980** | ×111.59 | 80 | 32% | 79 | 424k | time cap (not comparable) |
 | gemma4:e4b-it-qat | 6.1 GB | **154.7690** | ×90.78 | 105 | 46% | 60 | 112k | no progress |
 | qwen3.5:latest | 6.6 GB | **141.6800** | ×97.55 | 150 | 26% | 138 | 343k | answer budget |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **136.0280** | ×204.01 | 120 | 70% | 118 | 199k | answer budget |
+| muse-glimmer-1.5:30b | 19.2 GB | **100.3920** | ×165.65 | 98 | 79% | 64 | 434k | no progress |
 | qwen3.5:27b | 17.5 GB | **100.3220** | ×148.09 | 121 | 57% | 119 | 215k | answer budget |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **99.3746** | ×147.94 | 136 | 52% | 111 | 370k | answer budget |
 | gemma4:12b-it-qat | 7.2 GB | **78.0565** | ×116.14 | 113 | 51% | 67 | 579k | no progress |
 | devstral-small-2:24b | 15.2 GB | **76.9195** | ×121.81 | 45 | 27% | 43 | 23k | no progress |
+| gemma4:latest | 6.6 GB | **76.2797** | ×126.48 | 72 | 44% | 30 | 85k | no progress |
 | granite4.2:30b | 17.7 GB | **74.9410** | ×113.84 | 127 | 56% | 114 | 200k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **69.1871** | ×67.72 | 105 | 79% | 103 | 270k | answer budget |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **43.4481** | ×80.90 | 56 | 11% | 16 | 29k | no progress |
@@ -58,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32: best score"
-    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.5:27b", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "devstral-small-2:24b"]
+    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "ternary-bonsai-2.5:27b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "qwen3.5:27b"]
     y-axis "score" 0 --> 1535
-    bar [1395, 1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 212, 154.8, 141.7, 100.3, 99.37, 78.06, 76.92]
+    bar [1395, 1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 212, 161.8, 154.8, 141.7, 136, 100.4, 100.3]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,12 +77,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.5:27b", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "devstral-small-2:24b"]
-    y-axis "% of answers" 0 --> 77.59
-    bar [54.24, 69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 45.71, 26, 57.02, 52.21, 51.33, 26.67]
+    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "ternary-bonsai-2.5:27b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "qwen3.5:27b"]
+    y-axis "% of answers" 0 --> 86.43
+    bar [54.24, 69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 32.5, 45.71, 26, 70, 78.57, 57.02]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -95,12 +99,16 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 482.0310 | 484.5200 | 484.5200 | 484.5200 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 70.7721 | 88.3006 | 96.2908 | 152.9640 |
 | gpt-oss:20b | 158.4390 | 169.6370 | 194.4340 | 194.4340 |
+| ternary-bonsai-2.5:27b-q2_0 | 31.9601 | 117.6280 | 138.4400 | 161.7980 |
 | gemma4:e4b-it-qat | 150.9900 | 151.5430 | 154.7690 | 154.7690 |
 | qwen3.5:latest | 1.45238 | 24.7180 | 32.1359 | 32.1359 |
+| qwen3.8:27b-mtp-q4_K_M | 44.6069 | 72.2194 | 83.6228 | 135.3530 |
+| muse-glimmer-1.5:30b | 85.4226 | 90.8352 | 100.3920 | 100.3920 |
 | qwen3.5:27b | 87.6274 | 88.6459 | 92.0154 | 96.9248 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 57.6143 | 57.6143 | 89.4677 | 97.2688 |
 | gemma4:12b-it-qat | 72.0190 | 74.4230 | 78.0565 | 78.0565 |
 | devstral-small-2:24b | 76.8697 | 76.9195 | 76.9195 | 76.9195 |
+| gemma4:latest | 11.9471 | 76.2797 | 76.2797 | 76.2797 |
 | granite4.2:30b | 13.5304 | 60.0419 | 60.0419 | 73.5557 |
 | gemma4:26b-a4b-it-qat | 26.4692 | 31.5388 | 47.6277 | 61.6677 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 43.4481 | 43.4481 | 43.4481 | 43.4481 |
@@ -137,12 +145,16 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 14 | 3 | 1 | 17 | 2 | 29 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 15 | 5 | 16 | 14 | 10 | 62 | 2 |
 | gpt-oss:20b | 18 | 4 | 9 | 16 | 4 | 75 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 | 12 | 5 | 24 | 13 | 0 | 26 | 0 |
 | gemma4:e4b-it-qat | 24 | 7 | 4 | 22 | 0 | 48 | 0 |
 | qwen3.5:latest | 47 | 1 | 25 | 30 | 7 | 39 | 1 |
+| qwen3.8:27b-mtp-q4_K_M | 14 | 5 | 6 | 11 | 0 | 84 | 0 |
+| muse-glimmer-1.5:30b | 4 | 7 | 7 | 2 | 1 | 77 | 0 |
 | qwen3.5:27b | 19 | 1 | 23 | 8 | 1 | 69 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 38 | 5 | 5 | 17 | 0 | 71 | 0 |
 | gemma4:12b-it-qat | 29 | 1 | 11 | 12 | 2 | 58 | 0 |
 | devstral-small-2:24b | 13 | 2 | 3 | 13 | 2 | 12 | 0 |
+| gemma4:latest | 22 | 3 | 3 | 12 | 0 | 32 | 0 |
 | granite4.2:30b | 25 | 14 | 1 | 15 | 1 | 71 | 0 |
 | gemma4:26b-a4b-it-qat | 6 | 4 | 8 | 0 | 4 | 83 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 26 | 11 | 3 | 10 | 0 | 6 | 0 |
@@ -177,12 +189,16 @@ The best score after this many model requests (fix-ups included).
 - **qwen3-coder-next:latest**: Replace the naive triple-loop worker function with a cache-blocked i-k-j loop that uses NEON vectorization (4-wide float32x4_t) inside the innermost j-loop, and handle residual …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Combine the proven best parameters (MR=4, NR=32, KC=128, BAND=48) with B-panel packing into a contiguous buffer and a persistent thread pool, plus add a small L2-level cache …
 - **gpt-oss:20b**: tuned JBLOCK=32 on top of: Introduce a tunable inner‑column block size (`JBLOCK`) and restructure the inner loop to process tiles of that size, allowing the engine to find the …
+- **ternary-bonsai-2.5:27b-q2_0**: Replace the row-parallel i-k-j kernel with a 2D cache-blocking (128x128) i-k-j accumulation that keeps a C tile in L1 while streaming B rows, so each core reuses data far more …
 - **gemma4:e4b-it-qat**: Implement threading over row blocks combined with loop reordering to i-k-j to leverage all 10 cores and improve data locality for cache efficiency.
 - **qwen3.5:latest**: Remove unnecessary stack buffer allocation for A-block values to improve register utilization and allow compiler auto-vectorization of the inner loop
+- **qwen3.8:27b-mtp-q4_K_M**: tuned BR=16, BC=128 on top of: Set MR=16 (proven optimal from sweep #9f3d3d) and add `__restrict__` to enable better codegen, then sweep BR and BC to find the optimal tile …
+- **muse-glimmer-1.5:30b**: tuned KB=96, MAX_THREADS=14, SMALL_N=48 on top of: Process two C rows per k iteration so each NEON B vector is loaded once and FMA'd into both rows, halving B traffic in the …
 - **qwen3.5:27b**: The current implementation performs a load-modify-store on `C` inside the inner loop for every `K` iteration, creating high memory traffic; I will restructure it to use register …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned NB=1024 on top of: The current implementation uses `std::memset` to zero out C, which is a sequential O(N^2) operation that does not benefit from the 12 threads. Replacing …
 - **gemma4:12b-it-qat**: Pack matrix B into a transposed/blocked layout (specifically, a packed row-major format) to ensure unit-stride SIMD access for the inner loop while maximizing cache reuse through …
 - **devstral-small-2:24b**: tuned tile_size=128 on top of: Introduce a tile size parameter for cache blocking to optimize memory access patterns and improve performance, as the current implementation lacks …
+- **gemma4:latest**: Initialize the output matrix C to zero at the start of matmul to correct the accumulation error caused by the previous loop order change.
 - **granite4.2:30b**: Reduce per-thread block count for small n by making blocks_per_thread_factor adaptive, increasing thread utilization and improving performance for n < 100 without harming large n …
 - **gemma4:26b-a4b-it-qat**: tuned BLOCK_I=67, BLOCK_K=48 on top of: Increase register blocking on the `i` dimension from 2 to 4 to maximize instruction-level parallelism and FMA utilization in the innermost …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: Fix the incorrect loop order and missing initialization of C by adding proper zeroing of C before accumulation, as the current code assumes C is zeroed but the harness initializes …

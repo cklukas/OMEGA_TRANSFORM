@@ -290,6 +290,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 |---|--:|--:|--:|--:|--:|--:|
 | qwen4:35b-a3b | 37.0 GB | 1 | 4.18156 | ×1.31 | 85 | 16 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 4.18109 | ×1.31 | 76 | 11 |
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | 4.17933 | ×1.31 | 59 | 16 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 4.17901 | ×1.31 | 55 | 12 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | 4.17767 | ×1.31 | 20 | 8 |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | 4.14917 | ×1.30 | 87 | 17 |
@@ -301,11 +302,13 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | gemma4:31b | 20.4 GB | 1 | 4.05415 | ×1.27 | 59 | 8 |
 | gpt-oss:20b | 13.8 GB | 1 | 4.05121 | ×1.27 | 76 | 10 |
 | gemma4:12b-it-qat | 7.2 GB | 1 | 4.04516 | ×1.27 | 70 | 8 |
+| muse-glimmer:30b | 18.2 GB | 1 | 4.01208 | ×1.26 | 1 | 1 |
 | devstral-2:123b | 74.9 GB | 2 | 4.00326 ± 0.15701 | ×1.26 ± 0.05 | 20 | 3.5 |
 | devstral-small-2:24b | 15.2 GB | 1 | 3.99787 | ×1.25 | 96 | 11 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 3.96349 | ×1.24 | 12 | 2 |
 | qwen3-coder-next:latest | 51.7 GB | 1 | 3.95492 | ×1.24 | 64 | 6 |
 | frob/sarvam:30b | 19.6 GB | 1 | 3.9505 | ×1.24 | 51 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 3.94289 | ×1.24 | 26 | 3 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 3.90376 | ×1.22 | 12 | 3 |
 | qwen3-coder:30b | 18.6 GB | 1 | 3.90376 | ×1.22 | 15 | 3 |
 | llama4:scout | 67.4 GB | 1 | 3.90376 | ×1.22 | 7 | 2 |
@@ -316,6 +319,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | glm-4.7-flash:latest | 19.0 GB | 1 | 3.57134 | ×1.12 | 31 | 1 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 3.57134 | ×1.12 | 21 | 1 |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 3.57134 | ×1.12 | 13 | 2 |
+| gemma4:latest | 6.6 GB | 1 | 3.57134 | ×1.12 | 12 | 1 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | qwen3.5:latest | 6.6 GB | 1 | 3.18905 | ×1.00 | - | 0 |

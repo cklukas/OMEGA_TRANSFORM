@@ -1,0 +1,163 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "ternary-bonsai-2.5:27b-q2_0",
+ "variant": "no-think",
+ "model_size_gb": 7.7,
+ "model_params": "26.9B",
+ "started": "2026-12-23T11:31:33",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 293.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 5.17662,
+ "best_score": 5.80935,
+ "improvement": 1.1222284038619796,
+ "llm_calls": 36,
+ "mean_llm_seconds": 483.8,
+ "attempts": 36,
+ "ok": 11,
+ "statuses": {
+  "invalid": 2,
+  "edit_error": 17,
+  "duplicate": 5,
+  "ok": 11,
+  "compile_error": 1
+ },
+ "sweeps": 8,
+ "sweep_variants": 110,
+ "improvements": 1,
+ "minutes_to_best": 4.02,
+ "answers_to_best": 5,
+ "fix_retries": 3,
+ "best_idea": "Replace the naive loop with a block-based unrolled core that keeps the running sum in registers, uses 4 private 32-bit sub-histograms to break hot-bin read-modify-write dependency chains, and adds pre",
+ "progress": [
+  [
+   0.0,
+   5.17662,
+   0
+  ],
+  [
+   4.02,
+   5.80935,
+   5
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 5.17662,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 4.02,
+   "score": 5.80935,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the naive loop with a block-based unrolled core that keeps the running sum in registers, uses 4 private 32-bit sub-histograms to break hot-bin read-modify-write dependency chains, and adds prefetching, then expose the block size as a swept constant."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -27,13 +27,37 @@\n // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n+namespace {\n+constexpr int64_t kBlockBytes = 64;  // 8 x int64_t per block\n+}\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n+    uint32_t h[4][256];\n+    for (int k = 0; k < 4; ++k)\n+        for (int b = 0; b < 256; ++b) h[k][b] = 0;\n     int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    size_t i = 0;\n+    const size_t block = static_cast<size_t>(kBlockBytes) / sizeof(int64_t);\n+    const size_t nblocks = n / block;\n+    for (size_t b = 0; b < nblocks; ++b) {\n+        const int64_t* p = in + b * block;\n+        int64_t* o = out + b * block;\n+        int64_t s0 = sum;\n+        int64_t s1 = 0;\n+        for (size_t j = 0; j < block; ++j) {\n+            s0 += p[j];\n+            o[j] = s0;\n+            h[b & 3][p[j] & 255]++;\n+        }\n+        sum = s0;\n     }\n+    for (size_t j = 0; j < n - nblocks * block; ++j) {\n+        sum += in[nblocks * block + j];\n+        out[nblocks * block + j] = sum;\n+        h[(nblocks * block + j) & 3][in[nblocks * block + j] & 255]++;\n+    }\n+    for (int b = 0; b < 256; ++b)\n+        hist[b] = static_cast<uint64_t>(h[0][b]) + static_cast<uint64_t>(h[1][b]) +\n+                  static_cast<uint64_t>(h[2][b]) + static_cast<uint64_t>(h[3][b]);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.9,
+ "model_gpu_memory_gb": 10.9,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 68.4,
+ "p90_call_seconds": 1180.4,
+ "prompt_tokens_per_s": 543.4,
+ "gen_tokens_per_s": 21.3,
+ "mean_prompt_tokens": 6616,
+ "mean_gen_tokens": 9978,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 359213,
+ "cost_usd": 0,
+ "think_calls": 16,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 15.63,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 106.06,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 186.28,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,300 @@
+{
+ "schema": 6,
+ "example": "heilbronn_13",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-23T16:14:49",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 163.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.004790811518724618,
+ "best_score": 0.02209951178729197,
+ "improvement": 4.6128952685609255,
+ "llm_calls": 50,
+ "mean_llm_seconds": 194.4,
+ "attempts": 50,
+ "ok": 46,
+ "statuses": {
+  "ok": 46,
+  "duplicate": 2,
+  "invalid": 1,
+  "llm_error": 1
+ },
+ "sweeps": 22,
+ "sweep_variants": 248,
+ "improvements": 3,
+ "minutes_to_best": 50.14,
+ "answers_to_best": 21,
+ "fix_retries": 1,
+ "best_idea": "tuned JITTER=0.01, CRITICAL_FACTOR=1.05 on top of: Focus hill-climbing moves on points that participate in near-minimal triangles to concentrate search on the bottleneck, and expose jitter and critica",
+ "progress": [
+  [
+   0.0,
+   0.004790811518724618,
+   0
+  ],
+  [
+   5.87,
+   0.02000540828371765,
+   4
+  ],
+  [
+   5.87,
+   0.022061260669962064,
+   4
+  ],
+  [
+   50.14,
+   0.02209951178729197,
+   21
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.004790811518724618,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 5.87,
+   "score": 0.02000540828371765,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "replace the tiny central polygon seed with a perimeter-plus-center initialization and a short simulated-annealing hill climb that maximizes the minimum triangle area, exposing step-size and restart parameters for sweep."
+  },
+  {
+   "minutes": 5.87,
+   "score": 0.022061260669962064,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned RESTARTS=3, STEPS=12000, INITIAL_STEP=0.08, DECAY=0.9998 on top of: replace the tiny central polygon seed with a perimeter-plus-center initialization and a short simulated-annealing hill climb that maximizes the minimum triangle area, exposing step-size and restart parameters for sweep."
+  },
+  {
+   "minutes": 50.14,
+   "score": 0.02056492180176645,
+   "model": "muse-glimmer:30b",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Focus hill-climbing moves on points that participate in near-minimal triangles to concentrate search on the bottleneck, and expose jitter and critical factor for tuning."
+  },
+  {
+   "minutes": 50.14,
+   "score": 0.02209951178729197,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/best/diff/tune",
+   "status": "ok",
+   "idea": "tuned JITTER=0.01, CRITICAL_FACTOR=1.05 on top of: Focus hill-climbing moves on points that participate in near-minimal triangles to concentrate search on the bottleneck, and expose jitter and critical factor for tuning."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -5,17 +5,91 @@\n import math\n \n # OMEGA-BLOCK-START\n+RESTARTS = 3\n+STEPS = 12000\n+INITIAL_STEP = 0.08\n+DECAY = 0.9998\n+JITTER = 0.01\n+CRITICAL_FACTOR = 1.05\n+def _area(a,b,c):\n+    return abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))*0.5\n+def _min_area(pts):\n+    n=len(pts)\n+    m=1e9\n+    for i in range(n):\n+        for j in range(i+1,n):\n+            for k in range(j+1,n):\n+                a=_area(pts[i],pts[j],pts[k])\n+                if a<m:\n+                    m=a\n+    return m\n+def _init_perimeter(n):\n+    pts=[]\n+    m=n-1\n+    for i in range(m):\n+        t=i/m\n+        if t<0.25:\n+            x=0.0\n+            y=4*t\n+        elif t<0.5:\n+            x=4*(t-0.25)\n+            y=1.0\n+        elif t<0.75:\n+            x=1.0\n+            y=1.0-4*(t-0.5)\n+        else:\n+            x=1.0-4*(t-0.75)\n+            y=0.0\n+        pts.append([x,y])\n+    pts.append([0.5,0.5])\n+    return pts\n def construct(n=13):\n-    \"\"\"Return a list of n points (x, y) inside the closed unit square [0,1]^2.\n-\n-    The score is the smallest area among all triangles with corners at three of\n-    the points, so no three points may be (nearly) collinear. This start puts\n-    the points on a regular polygon on a small circle around the center, which\n-    avoids collinear triples but wastes most of the square.\n-    \"\"\"\n-    radius = 0.3\n-    return [(0.5 + radius * math.cos(2 * math.pi * k / n),\n-             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]\n+    import random\n+    random.seed(0)\n+    best_pts=None\n+    best_val=-1.0\n+    for _ in range(RESTARTS):\n+        pts=[list(p) for p in _init_perimeter(n)]\n+        # small random jitter\n+        for p in pts:\n+            p[0]+=random.uniform(-JITTER,JITTER)\n+            p[1]+=random.uniform(-JITTER,JITTER)\n+            p[0]=max(0.0,min(1.0,p[0]))\n+            p[1]=max(0.0,min(1.0,p[1]))\n+        cur_min=_min_area(pts)\n+        step=INITIAL_STEP\n+        for s in range(STEPS):\n+            # select candidate points involved in near-minimal triangles\n+            threshold=cur_min*CRITICAL_FACTOR\n+            cand=set()\n+            nlen=n\n+            for i in range(nlen):\n+                for j in range(i+1,nlen):\n+                    for k in range(j+1,nlen):\n+                        a=_area(pts[i],pts[j],pts[k])\n+                        if a<=threshold:\n+                            cand.add(i); cand.add(j); cand.add(k)\n+            if not cand:\n+                cand=list(range(nlen))\n+            else:\n+                cand=list(cand)\n+            idx=random.choice(cand)\n+            x0,y0=pts[idx]\n+            nx=x0+random.uniform(-step,step)\n+            ny=y0+random.uniform(-step,step)\n+            nx=max(0.0,min(1.0,nx))\n+            ny=max(0.0,min(1.0,ny))\n+            pts[idx][0],pts[idx][1]=nx,ny\n+            new_min=_min_area(pts)\n+            if new_min>=cur_min:\n+                cur_min=new_min\n+            else:\n+                pts[idx][0],pts[idx][1]=x0,y0\n+            step*=DECAY\n+        if cur_min>best_val:\n+            best_val=cur_min\n+            best_pts=[tuple(p) for p in pts]\n+    return best_pts if best_pts is not None else [(0.5,0.5)]*n\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.8,
+    0.5
+   ],
+   [
+    0.765636807695963,
+    0.6394169516131305
+   ],
+   [
+    0.6704194240193467,
+    0.7468951597680968
+   ],
+   [
+    0.536161004076597,
+    0.7978126622294162
+   ],
+   [
+    0.3936185338872394,
+    0.7805048728056244
+   ],
+   [
+    0.27544677554866964,
+    0.6989367974722386
+   ],
+   [
+    0.2087174547721844,
+    0.5717946992862672
+   ],
+   [
+    0.2087174547721844,
+    0.42820530071373275
+   ],
+   [
+    0.2754467755486696,
+    0.30106320252776153
+   ],
+   [
+    0.3936185338872392,
+    0.21949512719437558
+   ],
+   [
+    0.536161004076597,
+    0.20218733777058384
+   ],
+   [
+    0.6704194240193464,
+    0.25310484023190294
+   ],
+   [
+    0.765636807695963,
+    0.3605830483868695
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "heilbronn",
+  "points": [
+   [
+    0.0,
+    0.05405927216183646
+   ],
+   [
+    0.15934287769761077,
+    0.3531274153025105
+   ],
+   [
+    0.1758494865947995,
+    0.7680186809525863
+   ],
+   [
+    0.008904402876772341,
+    0.9993675280495972
+   ],
+   [
+    0.3068207481060794,
+    0.925916657441407
+   ],
+   [
+    0.65348262370454,
+    0.9995237153048221
+   ],
+   [
+    0.9152409434295632,
+    0.92760417195927
+   ],
+   [
+    1.0,
+    0.6034176288292433
+   ],
+   [
+    0.9155887795635359,
+    0.4024273442631799
+   ],
+   [
+    1.0,
+    0.035846346544598826
+   ],
+   [
+    0.5259626307174357,
+    0.0
+   ],
+   [
+    0.2860783023853314,
+    0.10896720887953106
+   ],
+   [
+    0.5444599426599197,
+    0.5238335934379826
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 17.3,
+ "model_gpu_memory_gb": 17.3,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 162.3,
+ "p90_call_seconds": 388.4,
+ "prompt_tokens_per_s": 1882.0,
+ "gen_tokens_per_s": 21.9,
+ "mean_prompt_tokens": 5413,
+ "mean_gen_tokens": 4166,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 204124,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 26.78,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 50.14,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 50.14,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 85.2,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 97.72,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 139.33,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

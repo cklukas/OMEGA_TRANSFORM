@@ -1,0 +1,632 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-22T06:23:57",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 239.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.5981435216236726,
+ "improvement": 1.7436011450106275,
+ "llm_calls": 100,
+ "mean_llm_seconds": 134.6,
+ "attempts": 100,
+ "ok": 89,
+ "statuses": {
+  "ok": 89,
+  "duplicate": 7,
+  "llm_error": 4
+ },
+ "sweeps": 39,
+ "sweep_variants": 415,
+ "improvements": 18,
+ "minutes_to_best": 239.1,
+ "answers_to_best": 100,
+ "fix_retries": 0,
+ "best_idea": "tuned PAIRWISE_ITER=3, HEX_OFFSET=0.6, JITTER_MAG=0.02, HILL_ITER_MINI=12 on top of: expose the pairwise swap iteration limit as a tunable constant so the sweep can find the best number of swap rounds",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   2.88,
+   1.6247476384241217,
+   2
+  ],
+  [
+   6.41,
+   1.693766768124307,
+   4
+  ],
+  [
+   26.72,
+   1.846596521455472,
+   8
+  ],
+  [
+   33.69,
+   1.939123532970795,
+   12
+  ],
+  [
+   37.83,
+   2.0449650522975724,
+   14
+  ],
+  [
+   45.99,
+   2.0496556737620217,
+   19
+  ],
+  [
+   60.42,
+   2.540314734721398,
+   26
+  ],
+  [
+   78.9,
+   2.54246319462023,
+   34
+  ],
+  [
+   88.57,
+   2.5436935138048216,
+   38
+  ],
+  [
+   102.21,
+   2.563020549009929,
+   42
+  ],
+  [
+   102.21,
+   2.5653978936711597,
+   42
+  ],
+  [
+   116.23,
+   2.570467549506353,
+   50
+  ],
+  [
+   134.61,
+   2.5717185445489794,
+   62
+  ],
+  [
+   171.46,
+   2.5831159819728087,
+   73
+  ],
+  [
+   171.46,
+   2.588012646968154,
+   73
+  ],
+  [
+   189.0,
+   2.5889055949449564,
+   82
+  ],
+  [
+   226.85,
+   2.596823256436374,
+   95
+  ],
+  [
+   239.1,
+   2.5981435216236726,
+   100
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.82,
+   "score": 0.6649331750509693,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "replace the regular grid with a golden-angle spiral layout and iterate the radius shrinking pass to allow better radius distribution, which should increase the sum of radii by using more interior space."
+  },
+  {
+   "minutes": 29.1,
+   "score": 1.6479373000819066,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "replace the golden-angle spiral layout with a hexagonal offset lattice to obtain better spacing, and increase the pairwise radius shrinking iterations for convergence."
+  },
+  {
+   "minutes": 49.2,
+   "score": 2.0496556737620217,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "switch to a 6\u00d75 hexagonal lattice with deterministic jitter and add greedy radius enlargement with iterative shrinking to recover sum lost during pairwise shrinking."
+  },
+  {
+   "minutes": 78.9,
+   "score": 2.5170255038399287,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add a short hill-climbing phase that moves each center locally with decreasing step size while re-evaluating feasible radii via max_radii, to escape the lattice optimum and increase total radius sum."
+  },
+  {
+   "minutes": 78.9,
+   "score": 2.54246319462023,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned HILL_ITER=30, STEP0=0.03 on top of: add a short hill-climbing phase that moves each center locally with decreasing step size while re-evaluating feasible radii via max_radii, to escape the lattice optimum and increase total radius sum."
+  },
+  {
+   "minutes": 88.57,
+   "score": 2.54246319462023,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/tune",
+   "status": "ok",
+   "idea": "make the hexagonal row staggering tunable and sweep it together with jitter magnitude to find a better lattice offset that improves the hill-climbed sum."
+  },
+  {
+   "minutes": 88.57,
+   "score": 2.5436935138048216,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/explore/diff/tune",
+   "status": "ok",
+   "idea": "tuned HEX_OFFSET=0.6, JITTER_MAG=0.02 on top of: make the hexagonal row staggering tunable and sweep it together with jitter magnitude to find a better lattice offset that improves the hill-climbed sum."
+  },
+  {
+   "minutes": 102.21,
+   "score": 2.563020549009929,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Use a variable row-length hexagonal lattice with multi-start jitter seeds, two-phase coarse/fine hill climbing and a pairwise swap refinement to escape the rectangular lattice optimum and better fill the square."
+  },
+  {
+   "minutes": 134.61,
+   "score": 2.5717185445489794,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add an ultra-fine hill-climbing phase after pairwise swap refinement and increase restarts to 3, allowing the optimizer to escape shallow local optima and polish the packing further."
+  },
+  {
+   "minutes": 197.99,
+   "score": 2.5743519849732865,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "add a final very-fine hill-climbing polish with a tiny step size after the ultra polish to recover marginal gains from small center adjustments while keeping the existing seed and radius pipeline intact."
+  },
+  {
+   "minutes": 208.28,
+   "score": 2.5889055949449564,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "use multiple variable row-length hexagonal patterns per restart with per-circle radius initialization from local neighbor and wall distances plus iterative shrink-enlarge cycles to escape lattice bias and recover slack."
+  },
+  {
+   "minutes": 228.38,
+   "score": 2.5895930467002035,
+   "model": "muse-glimmer:30b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "add an additional very-fine hill-climbing polish with a tiny step size after the existing final polish to recover marginal gains from minute center adjustments."
+  },
+  {
+   "minutes": 239.1,
+   "score": 2.5895930467002035,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "expose the pairwise swap iteration limit as a tunable constant so the sweep can find the best number of swap rounds to escape local optima without adding overhead."
+  },
+  {
+   "minutes": 239.1,
+   "score": 2.5981435216236726,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned PAIRWISE_ITER=3, HEX_OFFSET=0.6, JITTER_MAG=0.02, HILL_ITER_MINI=12 on top of: expose the pairwise swap iteration limit as a tunable constant so the sweep can find the best number of swap rounds to escape local optima without adding overhead."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,203 @@\n import math\n \n # OMEGA-BLOCK-START\n+ROW_LENGTHS = [6, 6, 6, 5, 3]\n+PATTERNS = [\n+    [6, 6, 6, 5, 3],\n+    [7, 6, 6, 4, 3],\n+    [8, 5, 5, 5, 3],\n+    [7, 5, 5, 5, 4],\n+]\n+HEX_OFFSET = 0.6\n+JITTER_MAG = 0.02\n+ITERATIONS = 30\n+GREEDY_PASSES = 15\n+CYCLES = 2\n+HILL_ITER_COARSE = 30\n+STEP0_COARSE = 0.03\n+HILL_ITER_FINE = 20\n+STEP0_FINE = 0.005\n+HILL_ITER_ULTRA = 15\n+STEP0_ULTRA = 0.002\n+HILL_ITER_FINAL = 15\n+STEP0_FINAL = 0.0005\n+HILL_ITER_MINI = 12\n+STEP0_MINI = 0.0002\n+NUM_RESTARTS = 4\n+PAIRWISE_ITER = 3\n+\n+def generate_centers(n, seed_offset):\n+    centers = []\n+    idx = 0\n+    rows = len(ROW_LENGTHS)\n+    for i, cols in enumerate(ROW_LENGTHS):\n+        for j in range(cols):\n+            if idx >= n:\n+                break\n+            x = (j + 0.5) / cols + (i % 2) * HEX_OFFSET / cols\n+            y = (i + 0.5) / rows\n+            x += JITTER_MAG * math.sin((idx + seed_offset) * 7.3)\n+            y += JITTER_MAG * math.cos((idx + seed_offset) * 5.1)\n+            x = min(max(x, 1e-9), 1 - 1e-9)\n+            y = min(max(y, 1e-9), 1 - 1e-9)\n+            centers.append([x, y])\n+            idx += 1\n+        if idx >= n:\n+            break\n+    return centers\n+\n+def initial_radii_from_density(centers):\n+    n = len(centers)\n+    radii = []\n+    for i in range(n):\n+        xa, ya = centers[i]\n+        wall = min(xa, ya, 1 - xa, 1 - ya)\n+        min_d = float('inf')\n+        for j in range(n):\n+            if i == j:\n+                continue\n+            d = math.dist((xa, ya), (centers[j][0], centers[j][1]))\n+            if d < min_d:\n+                min_d = d\n+        rad = min(wall, 0.5 * min_d * 0.99)\n+        if rad < 1e-12:\n+            rad = wall * 0.5\n+        radii.append(rad)\n+    return radii\n+\n+def max_radii(centers):\n+    radii = initial_radii_from_density(centers)\n+    n = len(centers)\n+    for _ in range(CYCLES):\n+        for _ in range(ITERATIONS):\n+            changed = False\n+            for a in range(n):\n+                xa, ya = centers[a]\n+                ra = radii[a]\n+                for b in range(a + 1, n):\n+                    xb, yb = centers[b]\n+                    d = math.dist((xa, ya), (xb, yb))\n+                    rb = radii[b]\n+                    if ra + rb > d + 1e-12:\n+                        s = d / (ra + rb)\n+                        radii[a] = ra * s\n+                        radii[b] = rb * s\n+                        changed = True\n+            if not changed:\n+                break\n+        for _ in range(GREEDY_PASSES):\n+            improved = False\n+            for a in range(n):\n+                xa, ya = centers[a]\n+                wall = min(xa, ya, 1 - xa, 1 - ya)\n+                max_r = wall\n+                for b in range(n):\n+                    if b == a:\n+                        continue\n+                    xb, yb = centers[b]\n+                    d = math.dist((xa, ya), (xb, yb))\n+                    limit = d - radii[b]\n+                    if limit < max_r:\n+                        max_r = limit\n+                if max_r > radii[a] + 1e-12:\n+                    radii[a] = max_r\n+                    improved = True\n+            if not improved:\n+                break\n+    for a in range(n):\n+        xa, ya = centers[a]\n+        ra = radii[a]\n+        for b in range(a + 1, n):\n+            xb, yb = centers[b]\n+            d = math.dist((xa, ya), (xb, yb))\n+            rb = radii[b]\n+            if ra + rb > d + 1e-12:\n+                s = d / (ra + rb)\n+                radii[a] = ra * s\n+                radii[b] = rb * s\n+    return radii\n+\n+def hill_climb(centers, hill_iter, step0):\n+    n = len(centers)\n+    best_centers = [c[:] for c in centers]\n+    best_radii = max_radii(best_centers)\n+    best_sum = sum(best_radii)\n+    work = [c[:] for c in centers]\n+    dirs = [(1,0), (-1,0), (0,1), (0,-1), (1,1), (1,-1), (-1,1), (-1,-1)]\n+    for it in range(hill_iter):\n+        step = step0 * (1.0 - it / hill_iter)\n+        if step < 1e-4:\n+            step = 1e-4\n+        for k in range(n):\n+            x0, y0 = work[k]\n+            best_x, best_y = x0, y0\n+            best_local_sum = -1.0\n+            for dx, dy in dirs:\n+                nx = x0 + dx * step\n+                ny = y0 + dy * step\n+                nx = min(max(nx, 1e-9), 1 - 1e-9)\n+                ny = min(max(ny, 1e-9), 1 - 1e-9)\n+                work[k][0] = nx\n+                work[k][1] = ny\n+                radii = max_radii(work)\n+                s = sum(radii)\n+                if s > best_local_sum:\n+                    best_local_sum = s\n+                    best_x, best_y = nx, ny\n+                    if s > best_sum:\n+                        best_sum = s\n+                        best_centers = [c[:] for c in work]\n+            work[k][0] = best_x\n+            work[k][1] = best_y\n+    return best_centers\n+\n+def pairwise_swap_improve(centers):\n+    n = len(centers)\n+    best_centers = [c[:] for c in centers]\n+    best_radii = max_radii(best_centers)\n+    best_sum = sum(best_radii)\n+    work = [c[:] for c in centers]\n+    improved = True\n+    iter_count = 0\n+    while improved and iter_count < PAIRWISE_ITER:\n+        improved = False\n+        iter_count += 1\n+        for i in range(n):\n+            for j in range(i + 1, n):\n+                work[i], work[j] = work[j], work[i]\n+                radii = max_radii(work)\n+                s = sum(radii)\n+                if s > best_sum + 1e-12:\n+                    best_sum = s\n+                    best_centers = [c[:] for c in work]\n+                    improved = True\n+                else:\n+                    work[i], work[j] = work[j], work[i]\n+        work = [c[:] for c in best_centers]\n+    return best_centers\n+\n def construct_packing(n=26):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n-\n-\n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+    best_overall_centers = None\n+    best_overall_radii = None\n+    best_overall_sum = -1.0\n+    for r in range(NUM_RESTARTS):\n+        global ROW_LENGTHS\n+        ROW_LENGTHS = PATTERNS[r % len(PATTERNS)]\n+        seed_offset = r * 13.7\n+        centers = generate_centers(n, seed_offset)\n+        centers = hill_climb(centers, HILL_ITER_COARSE, STEP0_COARSE)\n+        centers = hill_climb(centers, HILL_ITER_FINE, STEP0_FINE)\n+        centers = pairwise_swap_improve(centers)\n+        centers = hill_climb(centers, HILL_ITER_ULTRA, STEP0_ULTRA)\n+        centers = hill_climb(centers, HILL_ITER_FINAL, STEP0_FINAL)\n+        centers = hill_climb(centers, HILL_ITER_MINI, STEP0_MINI)\n+        radii = max_radii(centers)\n+        s = sum(radii)\n+        if s > best_overall_sum:\n+            best_overall_sum = s\n+            best_overall_centers = [c[:] for c in centers]\n+            best_overall_radii = radii[:]\n+    return [(float(best_overall_centers[i][0]), float(best_overall_centers[i][1]), float(best_overall_radii[i])) for i in range(n)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.131857,
+    0.869687,
+    0.130313
+   ],
+   [
+    0.079899,
+    0.079797,
+    0.079797
+   ],
+   [
+    0.27678,
+    0.121264,
+    0.121264
+   ],
+   [
+    0.474164,
+    0.080278,
+    0.080278
+   ],
+   [
+    0.659007,
+    0.106353,
+    0.106353
+   ],
+   [
+    0.88257,
+    0.11729,
+    0.117246
+   ],
+   [
+    0.924691,
+    0.305181,
+    0.075309
+   ],
+   [
+    0.09637,
+    0.456564,
+    0.096125
+   ],
+   [
+    0.304256,
+    0.370058,
+    0.12897
+   ],
+   [
+    0.506649,
+    0.259426,
+    0.101687
+   ],
+   [
+    0.723133,
+    0.329385,
+    0.125714
+   ],
+   [
+    0.8947,
+    0.481474,
+    0.103518
+   ],
+   [
+    0.094876,
+    0.647591,
+    0.09484
+   ],
+   [
+    0.230185,
+    0.554232,
+    0.069542
+   ],
+   [
+    0.370535,
+    0.560463,
+    0.070947
+   ],
+   [
+    0.516978,
+    0.464771,
+    0.103885
+   ],
+   [
+    0.906849,
+    0.677815,
+    0.093151
+   ],
+   [
+    0.291317,
+    0.708418,
+    0.09632
+   ],
+   [
+    0.515802,
+    0.6968,
+    0.128147
+   ],
+   [
+    0.70234,
+    0.557582,
+    0.103351
+   ],
+   [
+    0.733245,
+    0.75564,
+    0.097099
+   ],
+   [
+    0.8956,
+    0.875041,
+    0.104395
+   ],
+   [
+    0.102479,
+    0.259306,
+    0.10108
+   ],
+   [
+    0.367581,
+    0.894878,
+    0.105122
+   ],
+   [
+    0.562081,
+    0.909993,
+    0.089964
+   ],
+   [
+    0.725,
+    0.926273,
+    0.073727
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 321.9,
+ "median_call_seconds": 108.7,
+ "p90_call_seconds": 246.0,
+ "prompt_tokens_per_s": 1440.7,
+ "gen_tokens_per_s": 47.9,
+ "mean_prompt_tokens": 6646,
+ "mean_gen_tokens": 3573,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 342997,
+ "cost_usd": 0,
+ "think_calls": 26,
+ "think_improvements": 6,
+ "escalations": [
+  {
+   "minutes": 83.97,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 95.37,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 102.21,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 138.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 152.3,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 171.46,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 191.82,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 204.38,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 221.07,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 226.85,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -22,15 +22,19 @@
 | llama4:scout | 67.4 GB | **40.1179** | ×24.33 | 60 | 25% | 34 | 49k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **39.6801** | ×23.94 | 80 | 21% | 75 | 290k | time cap (not comparable) |
 | qwen3.5:122b | 81.4 GB | **39.0046** | ×23.91 | 87 | 68% | 57 | 200k | no progress |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **31.2411** | ×20.53 | 50 | 52% | 22 | 388k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **28.2392** | ×16.18 | 96 | 51% | 79 | 423k | time cap (not comparable) |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **27.7163** | ×17.71 | 38 | 53% | 4 | 327k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **26.0898** | ×14.82 | 61 | 48% | 45 | 84k | no progress |
 | qwen3.5:latest | 6.6 GB | **25.6119** | ×15.33 | 75 | 20% | 40 | 204k | no progress |
 | gpt-oss:20b | 13.8 GB | **23.5910** | ×14.24 | 49 | 45% | 15 | 51k | no progress |
+| muse-glimmer-1.5:30b | 19.2 GB | **19.9504** | ×14.92 | 106 | 75% | 74 | 563k | no progress |
 | granite4.2:30b | 17.7 GB | **18.3396** | ×13.38 | 59 | 56% | 29 | 132k | no progress |
 | qwen3.5:27b | 17.5 GB | **17.5058** | ×13.12 | 55 | 38% | 23 | 88k | no progress |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **16.9226** | ×12.39 | 58 | 67% | 30 | 364k | no progress |
 | devstral-small-2:24b | 15.2 GB | **16.2296** | ×12.05 | 45 | 24% | 19 | 23k | no progress |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **14.1264** | ×10.24 | 48 | 79% | 22 | 150k | no progress |
+| gemma4:latest | 6.6 GB | **13.3423** | ×10.02 | 45 | 24% | 11 | 60k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **12.8204** | ×9.52 | 55 | 5% | 23 | 569k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **7.21204** | ×4.64 | 68 | 24% | 68 | 36k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **1.7404** | ×1.03 | 32 | 69% | 9 | 181k | time cap (not comparable) |
@@ -58,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: best score"
-    x-axis ["Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat", "qwen3.5", "gpt-oss:20b"]
+    x-axis ["Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat", "qwen3.5"]
     y-axis "score" 0 --> 78.96
-    bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 28.24, 27.72, 26.09, 25.61, 23.59]
+    bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 31.24, 28.24, 27.72, 26.09, 25.61]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,12 +77,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: valid answers (%)"
-    x-axis ["Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat", "qwen3.5", "gpt-oss:20b"]
+    x-axis ["Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat", "qwen3.5"]
     y-axis "% of answers" 0 --> 74.6
-    bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 51.04, 52.63, 47.54, 20, 44.9]
+    bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 52, 51.04, 52.63, 47.54, 20]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -96,15 +100,19 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 39.0771 | 40.1179 | 40.1179 | 40.1179 |
 | flint-1.1:40b-a2b | 24.7679 | 30.5763 | 39.6801 | 39.6801 |
 | qwen3.5:122b | 38.3270 | 38.8869 | 39.0046 | 39.0046 |
+| ternary-bonsai-2.5:27b-q2_0 | 31.2411 | 31.2411 | 31.2411 | 31.2411 |
 | gemma4:12b-it-qat | 23.4616 | 26.1019 | 27.5882 | 28.2392 |
 | gemma4:26b-a4b-it-qat | 27.7163 | 27.7163 | 27.7163 | 27.7163 |
 | gemma4:e4b-it-qat | 25.8627 | 26.0898 | 26.0898 | 26.0898 |
 | qwen3.5:latest | 25.0496 | 25.6119 | 25.6119 | 25.6119 |
 | gpt-oss:20b | 23.5910 | 23.5910 | 23.5910 | 23.5910 |
+| muse-glimmer-1.5:30b | 14.1991 | 14.5125 | 19.9504 | 19.9504 |
 | granite4.2:30b | 18.0601 | 18.3396 | 18.3396 | 18.3396 |
 | qwen3.5:27b | 17.5058 | 17.5058 | 17.5058 | 17.5058 |
+| qwen3.8:27b-mtp-q4_K_M | 16.8099 | 16.9226 | 16.9226 | 16.9226 |
 | devstral-small-2:24b | 16.2296 | 16.2296 | 16.2296 | 16.2296 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 14.1264 | 14.1264 | 14.1264 | 14.1264 |
+| gemma4:latest | 13.3423 | 13.3423 | 13.3423 | 13.3423 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 12.8204 | 12.8204 | 12.8204 | 12.8204 |
 | qwen2.5-coder:7b | 6.53271 | 6.90394 | 7.21204 | 7.21204 |
 | inkling-2-mini:26b-a5b | 1.7404 | 1.7404 | 1.7404 | 1.7404 |
@@ -138,15 +146,19 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 11 | 1 | 8 | 23 | 2 | 15 |
 | flint-1.1:40b-a2b | 8 | 7 | 8 | 0 | 40 | 17 |
 | qwen3.5:122b | 9 | 4 | 2 | 2 | 11 | 59 |
+| ternary-bonsai-2.5:27b-q2_0 | 2 | 3 | 15 | 2 | 2 | 26 |
 | gemma4:12b-it-qat | 12 | 2 | 10 | 16 | 7 | 49 |
 | gemma4:26b-a4b-it-qat | 8 | 0 | 7 | 0 | 3 | 20 |
 | gemma4:e4b-it-qat | 16 | 3 | 1 | 12 | 0 | 29 |
 | qwen3.5:latest | 32 | 0 | 9 | 13 | 6 | 15 |
 | gpt-oss:20b | 12 | 1 | 6 | 7 | 1 | 22 |
+| muse-glimmer-1.5:30b | 5 | 7 | 10 | 2 | 2 | 80 |
 | granite4.2:30b | 6 | 9 | 2 | 8 | 1 | 33 |
 | qwen3.5:27b | 12 | 4 | 18 | 0 | 0 | 21 |
+| qwen3.8:27b-mtp-q4_K_M | 2 | 1 | 11 | 2 | 3 | 39 |
 | devstral-small-2:24b | 16 | 7 | 3 | 6 | 2 | 11 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 9 | 0 | 0 | 1 | 0 | 38 |
+| gemma4:latest | 23 | 4 | 3 | 4 | 0 | 11 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2 | 0 | 18 | 6 | 26 | 3 |
 | qwen2.5-coder:7b | 11 | 7 | 2 | 31 | 1 | 16 |
 | inkling-2-mini:26b-a5b | 6 | 1 | 1 | 0 | 2 | 22 |
@@ -178,15 +190,19 @@ The best score after this many model requests (fix-ups included).
 - **llama4:scout**: tuned NEON_BLOCK_SIZE=13 on top of: Utilize NEON intrinsics for vectorized operations within the matrix multiplication to improve performance on ARM-based systems.
 - **flint-1.1:40b-a2b**: Adopt the proven cache-blocked loop order (ib -> kb -> k -> i -> j) with block sizes exposed for sweeping, which reuses B rows across the i's of a block and keeps C rows streaming …
 - **qwen3.5:122b**: tuned BLOCK=96, NR=6, K_UNROLL=2 on top of: Fix the critical mismatch between NR=5 and the 4x8 NEON kernel (which loads 8 elements but should load 5), and add B-panel packing to …
+- **ternary-bonsai-2.5:27b-q2_0**: tuned I_BLOCK=8, J_BLOCK=32, K_BLOCK=64 on top of: Replace the naive i-j-k scalar kernel with a cache-blocked, register-blocked NEON i-k-j microkernel (8x16 C tile held in NEON …
 - **gemma4:12b-it-qat**: Implement an i-j-k loop order with a 32-wide register-blocked micro-kernel to maximize register reuse for matrix C while maintaining efficient streaming of matrix B, and use a …
 - **gemma4:26b-a4b-it-qat**: Change the loop order to i-k-j to improve cache locality by streaming rows of B and C, and use a temporary accumulator for the inner loop to aid compiler vectorization.
 - **gemma4:e4b-it-qat**: Replace the explicit zeroing loop with std::memset for potentially faster initialization of C, and then vectorize the innermost loop using NEON intrinsics with a fixed unrolling …
 - **qwen3.5:latest**: Reorder loops to i-k-j order so the innermost loop over j streams contiguous rows of B into registers for efficient cache usage and enables compiler auto-vectorization with NEON …
 - **gpt-oss:20b**: tuned BLOCK=32 on top of: Introduce a block size constant to enable cache blocking; the optimal block size is uncertain, so expose it for sweeping.
+- **muse-glimmer-1.5:30b**: Use the already-packed contiguous B panel in the 4×32 and 4×16 microkernels instead of strided B accesses, improving cache locality in the leaf kernel.
 - **granite4.2:30b**: Introduce a lightweight micro-kernel for the innermost j-loop that uses NEON vectorization to compute four columns at once, improving memory coalescing and reducing loop overhead …
 - **qwen3.5:27b**: Expose MB and KB as sweepable parameters to systematically find the optimal cache blocking sizes for this specific hardware configuration, as previous sweeps indicated that larger …
+- **qwen3.8:27b-mtp-q4_K_M**: tuned MK=4, BK=32 on top of: Replace the 8x8 micro-kernel with a 4x16 NEON micro-kernel (4 A scalars broadcast to 4 B row vectors of width 16, 8x4 accumulators held in registers …
 - **devstral-small-2:24b**: tuned BLOCK_SIZE=256 on top of: Introduce cache blocking with a 64x64 tile size to reduce memory traffic and improve cache locality, which should significantly boost performance …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Implement a register-blocked 4x8 micro-kernel that accumulates 4 rows of C and 8 columns of B in NEON vectors across the K-dimension, reducing memory traffic and increasing …
+- **gemma4:latest**: Initialize C elements to zero before the loops to ensure correctness, as the reference implementation relies on C being zeroed, and the loop structure accumulates values.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Clear the input array `C` of floating-point zeros before accumulation so that any pre-existing values (e.g., garbage set by the caller) do not bias the result; this fixes the …
 - **qwen2.5-coder:7b**: Introduce a loop unroll factor for the k loop to reduce the overhead of loop control and take better advantage of NEON vector instructions.
 - **inkling-2-mini:26b-a5b**: Sweep the register-tile dimensions (MR x NR) around the current 4x16 kernel to find the best NEON register-blocking shape for this machine.

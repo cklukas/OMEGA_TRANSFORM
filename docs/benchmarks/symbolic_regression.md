@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-36 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+40 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -18,13 +18,17 @@
 | qwen4:35b-a3b | 37.0 GB | **0.99879** | ×3.19 | 54 | 72% | 49 | 220k | no progress |
 | gemma4:31b | 20.4 GB | **0.99879** | ×3.19 | 37 | 95% | 33 | 99k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.99879** | ×3.19 | 32 | 81% | 17 | 269k | no progress |
+| muse-glimmer-1.5:30b | 19.2 GB | **0.99879** | ×3.19 | 30 | 93% | 20 | 151k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **0.99879** | ×3.19 | 41 | 41% | 10 | 546k | time cap (not comparable) |
 | gemma4:12b-it-qat | 7.2 GB | **0.99876** | ×3.19 | 64 | 94% | 54 | 333k | no progress |
+| qwen3.5:27b | 17.5 GB | **0.99871** | ×3.19 | 36 | 94% | 33 | 82k | no progress |
 | gpt-oss:20b | 13.8 GB | **0.99864** | ×3.19 | 34 | 88% | 26 | 39k | no progress |
 | devstral-2:123b | 74.9 GB | **0.99837** | ×3.19 | 58 | 95% | 47 | 21k | no progress |
 | qwen3-coder:30b | 18.6 GB | **0.99828** | ×3.19 | 31 | 74% | 30 | 26k | no progress |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **0.99827** | ×3.19 | 36 | 56% | 34 | 325k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **0.99801** | ×3.19 | 37 | 73% | 18 | 18k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.99781** | ×3.19 | 34 | 76% | 22 | 19k | no progress |
+| gemma4:latest | 6.6 GB | **0.99773** | ×3.19 | 52 | 90% | 38 | 40k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.99772** | ×3.19 | 41 | 80% | 6 | 268k | no progress |
 | mimo-v2.6:9b | 6.6 GB | **0.99185** | ×3.17 | 63 | 24% | 30 | 361k | no progress |
 | phi4:14b | 9.1 GB | **0.98699** | ×3.15 | 55 | 55% | 26 | 28k | no progress |
@@ -57,12 +61,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "mimo-v2.6:9b"]
+    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "qwen3.5:27b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "ternary-bonsai-2.5:27b", "qwen3:30b-a3b-instruct-2507"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9986, 0.9984, 0.9983, 0.998, 0.9978, 0.9977, 0.9918]
+    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9987, 0.9986, 0.9984, 0.9983, 0.9983, 0.998]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 38 models; all are in the table above.
 
 ```mermaid
 ---
@@ -72,12 +76,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "qwen3:30b-a3b-instruct-2507", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "mimo-v2.6:9b"]
+    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "qwen3.5:27b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "ternary-bonsai-2.5:27b", "qwen3:30b-a3b-instruct-2507"]
     y-axis "% of answers" 0 --> 104.8
-    bar [85.19, 79.31, 95.24, 72.22, 94.59, 81.25, 41.46, 93.75, 88.24, 94.83, 74.19, 72.97, 76.47, 80.49, 23.81]
+    bar [85.19, 79.31, 95.24, 72.22, 94.59, 81.25, 93.33, 41.46, 93.75, 94.44, 88.24, 94.83, 74.19, 55.56, 72.97]
 ```
 
-The best 15 of 34 models; all are in the table above.
+The best 15 of 38 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -91,13 +95,17 @@ The best score after this many model requests (fix-ups included).
 | qwen4:35b-a3b | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | gemma4:31b | 0.99833 | 0.99879 | 0.99879 | 0.99879 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
+| muse-glimmer-1.5:30b | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | flint-1.1:40b-a2b | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | gemma4:12b-it-qat | 0.37966 | 0.99852 | 0.99876 | 0.99876 |
+| qwen3.5:27b | 0.99863 | 0.99871 | 0.99871 | 0.99871 |
 | gpt-oss:20b | 0.99847 | 0.99864 | 0.99864 | 0.99864 |
 | devstral-2:123b | 0.99553 | 0.99837 | 0.99837 | 0.99837 |
 | qwen3-coder:30b | 0.99766 | 0.99828 | 0.99828 | 0.99828 |
+| ternary-bonsai-2.5:27b-q2_0 | 0.99826 | 0.99827 | 0.99827 | 0.99827 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0.99801 | 0.99801 | 0.99801 | 0.99801 |
 | gpt-oss:120b | 0.99781 | 0.99781 | 0.99781 | 0.99781 |
+| gemma4:latest | 0.8252 | 0.99773 | 0.99773 | 0.99773 |
 | gemma4:26b-a4b-it-qat | 0.99772 | 0.99772 | 0.99772 | 0.99772 |
 | mimo-v2.6:9b | 0.49902 | 0.99185 | 0.99185 | 0.99185 |
 | phi4:14b | 0.37945 | 0.98699 | 0.98699 | 0.98699 |
@@ -130,13 +138,17 @@ The best score after this many model requests (fix-ups included).
 | qwen4:35b-a3b | 5 | 8 | 0 | 1 | 39 | 1 |
 | gemma4:31b | 2 | 0 | 0 | 0 | 35 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 2 | 2 | 0 | 26 | 1 |
+| muse-glimmer-1.5:30b | 0 | 2 | 0 | 0 | 28 | 0 |
 | flint-1.1:40b-a2b | 3 | 11 | 3 | 7 | 17 | 0 |
 | gemma4:12b-it-qat | 0 | 3 | 1 | 0 | 60 | 0 |
+| qwen3.5:27b | 0 | 1 | 1 | 0 | 34 | 0 |
 | gpt-oss:20b | 0 | 2 | 2 | 0 | 30 | 0 |
 | devstral-2:123b | 3 | 0 | 0 | 0 | 55 | 0 |
 | qwen3-coder:30b | 3 | 2 | 2 | 0 | 23 | 1 |
+| ternary-bonsai-2.5:27b-q2_0 | 1 | 12 | 1 | 0 | 20 | 2 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 0 | 3 | 7 | 0 | 27 | 0 |
 | gpt-oss:120b | 2 | 2 | 3 | 1 | 26 | 0 |
+| gemma4:latest | 2 | 2 | 1 | 0 | 47 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 5 | 2 | 0 | 33 | 0 |
 | mimo-v2.6:9b | 1 | 24 | 18 | 5 | 15 | 0 |
 | phi4:14b | 5 | 2 | 18 | 0 | 30 | 0 |
@@ -167,13 +179,17 @@ The best score after this many model requests (fix-ups included).
 - **qwen4:35b-a3b**: The current model's in-range test R² (0.9983) is actually lower than its extrapolation R² (0.9993), suggesting slight overfitting within the training distribution; adding a small …
 - **gemma4:31b**: tuned RIDGE_VAL=0.05, THRESHOLD=0.2 on top of: Implement a "Sparsity-Promoting Ridge" regression with a significantly expanded basis pool, including square root and power terms …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned MAX_TERMS=15, RSS_THRESHOLD=2, PRUNE_RSS_THRESHOLD=0.5 on top of: The current program's backward elimination with a 0.5 RSS threshold is too aggressive, removing terms that …
+- **muse-glimmer-1.5:30b**: Keep the intercept in every greedy trial (it is currently dropped after initialization) and scale all trigonometric frequencies by one tunable constant, since a missing constant …
 - **flint-1.1:40b-a2b**: tuned PRUNE_TOL=0.0001, RIDGE=0.001, CV_FOLDS=4 on top of: Implement an enriched basis (powers, pairwise products, sin/cos of inputs and products, interactions) and select the …
 - **gemma4:12b-it-qat**: The feedback suggests that the function grows significantly with x3 but is otherwise bounded or slow-growing, and the underestimation at large x3 points towards a more complex x3 …
+- **qwen3.5:27b**: Enable Ridge regularization to control overfitting at boundaries and add a cubic x3 term to better capture growth in the extrapolation range [0, 4], sweeping the regularization …
 - **gpt-oss:20b**: Use greedy forward selection with a rich but bounded candidate basis (constants, linear, quadratic, cubic, pairwise products, sin terms, and their interactions), fitting only the …
 - **devstral-2:123b**: Introduce a hybrid basis term combining x1, x2, and x3 with a cosine interaction (x1*x2*math.cos(x3)) to capture complex periodic and multiplicative interactions that may improve …
 - **qwen3-coder:30b**: Fix the math domain error by handling invalid log inputs in the candidate basis functions and ensuring all features are computed safely for any valid input range.
+- **ternary-bonsai-2.5:27b-q2_0**: tuned RIDGE=0.006754 on top of: The worst extrapolation errors all occur at large |x2| (2.67–2.91) with predictions too low, indicating missing higher-order terms in x2; I'll add …
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: tuned x3_sin_coeff=8.229 on top of: Expose the coefficient of the x3*sin(x3) term as a learnable parameter to better capture the amplitude of the oscillatory behavior at high x3 …
 - **gpt-oss:120b**: tuned RIDGE=0.0001 on top of: Expose the ridge regularization constant as a named parameter and let a sweep search for the optimal value, which can improve extrapolation stability …
+- **gemma4:latest**: Introduce interaction terms between polynomial features and trigonometric functions to capture more complex non-linear dependencies observed in extrapolation failures.
 - **gemma4:26b-a4b-it-qat**: The feedback shows huge errors where $y$ is positive but $y_{pred}$ is large negative, and $y$ grows with $x_1, x_2$ magnitude. This suggests a product like $x_1 \cdot x_2$ is …
 - **mimo-v2.6:9b**: Use a bounded, smooth basis (Fourier harmonics of each input plus low-degree interaction terms and centred Gaussian bumps) with least-squares fitting, so the model stays finite …
 - **phi4:14b**: edit: math.log(x3), / math.exp(x1), math.exp(x2), math.exp(x3),

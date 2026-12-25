@@ -4,7 +4,7 @@
 
 # max_cut
 
-37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -17,6 +17,8 @@
 | inkling-2-mini:26b-a5b | 19.0 GB | **0.76768** | ×1.50 | 25 | 76% | 7 | 166k | no progress |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **0.76768** | ×1.50 | 75 | 83% | 74 | 231k | no progress |
 | qwen3.5:27b | 17.5 GB | **0.76768** | ×1.50 | 55 | 78% | 34 | 116k | no progress |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **0.76768** | ×1.50 | 72 | 78% | 65 | 200k | no progress |
+| muse-glimmer-1.5:30b | 19.2 GB | **0.76768** | ×1.50 | 26 | 92% | 17 | 74k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.76745** | ×1.50 | 107 | 81% | 96 | 84k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.76745** | ×1.50 | 103 | 60% | 99 | 327k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **0.76745** | ×1.50 | 37 | 57% | 29 | 338k | no progress |
@@ -27,6 +29,7 @@
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.76518** | ×1.49 | 71 | 68% | 69 | 120k | no progress |
 | llama4:scout | 67.4 GB | **0.76505** | ×1.49 | 106 | 47% | 91 | 78k | answer budget |
 | ingu627/exaone4.0:32b | 19.3 GB | **0.765** | ×1.49 | 86 | 36% | 58 | 59k | time cap (not comparable) |
+| gemma4:latest | 6.6 GB | **0.76383** | ×1.49 | 92 | 60% | 72 | 113k | no progress |
 | gpt-oss:20b | 13.8 GB | **0.76353** | ×1.49 | 90 | 68% | 63 | 100k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.76204** | ×1.49 | 59 | 83% | 32 | 89k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **0.7599** | ×1.48 | 74 | 58% | 53 | 224k | no progress |
@@ -34,6 +37,7 @@
 | devstral-small-2:24b | 15.2 GB | **0.75327** | ×1.47 | 70 | 76% | 46 | 43k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **0.75229** | ×1.47 | 71 | 56% | 39 | 86k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | **0.75193** | ×1.47 | 34 | 9% | 7 | 293k | no progress |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **0.74999** | ×1.46 | 51 | 39% | 30 | 188k | time cap (not comparable) |
 | qwen3.5:latest | 6.6 GB | **0.74944** | ×1.46 | 78 | 69% | 45 | 86k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.74643** | ×1.46 | 57 | 91% | 42 | 89k | no progress |
 | granite4.2:30b | 17.7 GB | **0.74265** | ×1.45 | 61 | 70% | 30 | 173k | no progress |
@@ -58,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: best score"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609", "llama4:scout", "exaone4.0:32b"]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609"]
     y-axis "score" 0 --> 0.8445
-    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7655, 0.7652, 0.765, 0.765]
+    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7655, 0.7652]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,12 +77,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: valid answers (%)"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609", "llama4:scout", "exaone4.0:32b"]
-    y-axis "% of answers" 0 --> 97.78
-    bar [88.89, 70.59, 76, 82.67, 78.18, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 77.78, 67.61, 47.17, 36.05]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609"]
+    y-axis "% of answers" 0 --> 101.5
+    bar [88.89, 70.59, 76, 82.67, 78.18, 77.78, 92.31, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 77.78, 67.61]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -91,6 +95,8 @@ The best score after this many model requests (fix-ups included).
 | inkling-2-mini:26b-a5b | 0.76768 | 0.76768 | 0.76768 | 0.76768 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 0.70444 | 0.76745 | 0.76768 | 0.76768 |
 | qwen3.5:27b | 0.76237 | 0.76768 | 0.76768 | 0.76768 |
+| qwen3.8:27b-mtp-q4_K_M | 0.74814 | 0.7662 | 0.76768 | 0.76768 |
+| muse-glimmer-1.5:30b | 0.76768 | 0.76768 | 0.76768 | 0.76768 |
 | gpt-oss:120b | 0.76221 | 0.76357 | 0.76573 | 0.76745 |
 | gemma4:26b-a4b-it-qat | 0.7044 | 0.7606 | 0.76696 | 0.76745 |
 | flint-1.1:40b-a2b | 0.76699 | 0.76745 | 0.76745 | 0.76745 |
@@ -101,6 +107,7 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 0.75737 | 0.7648 | 0.76518 | 0.76518 |
 | llama4:scout | 0.7271 | 0.738 | 0.74781 | 0.76505 |
 | ingu627/exaone4.0:32b | 0.73771 | 0.76423 | 0.765 | 0.765 |
+| gemma4:latest | 0.75336 | 0.76207 | 0.76383 | 0.76383 |
 | gpt-oss:20b | 0.67248 | 0.75298 | 0.76353 | 0.76353 |
 | qwen3.5:122b | 0.75713 | 0.76204 | 0.76204 | 0.76204 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.74051 | 0.75971 | 0.7599 | 0.7599 |
@@ -108,6 +115,7 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 0.70533 | 0.75327 | 0.75327 | 0.75327 |
 | gemma4:e4b-it-qat | 0.74684 | 0.75229 | 0.75229 | 0.75229 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0.75193 | 0.75193 | 0.75193 | 0.75193 |
+| ternary-bonsai-2.5:27b-q2_0 | 0.74825 | 0.74999 | 0.74999 | 0.74999 |
 | qwen3.5:latest | 0.7384 | 0.74944 | 0.74944 | 0.74944 |
 | qwen3-coder-next:latest | 0.74201 | 0.74643 | 0.74643 | 0.74643 |
 | granite4.2:30b | 0.73198 | 0.74265 | 0.74265 | 0.74265 |
@@ -133,6 +141,8 @@ The best score after this many model requests (fix-ups included).
 | inkling-2-mini:26b-a5b | 1 | 0 | 3 | 2 | 19 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 3 | 3 | 7 | 0 | 62 | 0 |
 | qwen3.5:27b | 2 | 9 | 1 | 0 | 43 | 0 |
+| qwen3.8:27b-mtp-q4_K_M | 0 | 9 | 4 | 2 | 56 | 1 |
+| muse-glimmer-1.5:30b | 0 | 1 | 1 | 0 | 24 | 0 |
 | gpt-oss:120b | 5 | 7 | 7 | 1 | 87 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 20 | 8 | 12 | 62 | 1 |
 | flint-1.1:40b-a2b | 1 | 6 | 0 | 9 | 21 | 0 |
@@ -143,6 +153,7 @@ The best score after this many model requests (fix-ups included).
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 10 | 5 | 48 | 0 |
 | llama4:scout | 2 | 48 | 6 | 0 | 50 | 0 |
 | ingu627/exaone4.0:32b | 13 | 12 | 12 | 18 | 31 | 0 |
+| gemma4:latest | 2 | 7 | 18 | 6 | 55 | 4 |
 | gpt-oss:20b | 1 | 12 | 14 | 2 | 61 | 0 |
 | qwen3.5:122b | 4 | 1 | 5 | 0 | 49 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 4 | 11 | 5 | 11 | 43 | 0 |
@@ -150,6 +161,7 @@ The best score after this many model requests (fix-ups included).
 | devstral-small-2:24b | 11 | 1 | 3 | 2 | 53 | 0 |
 | gemma4:e4b-it-qat | 4 | 4 | 19 | 1 | 40 | 3 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 0 | 27 | 3 | 1 | 3 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 | 4 | 18 | 8 | 1 | 20 | 0 |
 | qwen3.5:latest | 1 | 5 | 14 | 1 | 54 | 3 |
 | qwen3-coder-next:latest | 0 | 0 | 4 | 1 | 52 | 0 |
 | granite4.2:30b | 0 | 13 | 1 | 4 | 43 | 0 |
@@ -173,6 +185,8 @@ The best score after this many model requests (fix-ups included).
 - **inkling-2-mini:26b-a5b**: tuned TIME_BUDGET=1.6, TENURE_DIV=8, PERTURB_FRAC=0.05, PERTURB_EVERY=60 on top of: Replace the trivial alternating split with degree-ordered greedy construction, incremental …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned INITIAL_SEARCH_FRACTION=0.35, PERTURB_FRACTION=0.1 on top of: Refine the time budget allocation and perturbation intensity via a targeted sweep around the empirically best …
 - **qwen3.5:27b**: tuned PERTURB_FRACTION=0.2, ITERATIONS_PER_PERTURB=4, TABU_RATIO=0.2 on top of: Implement a Fast Local Search with a priority queue (heap) to select positive gain moves in O(log …
+- **qwen3.8:27b-mtp-q4_K_M**: tuned KICK_FRACTION=0.1, TENURE_FACTOR=0.03, STAGNATION_LIMIT=100 on top of: Replace the restart-loop architecture (which repeatedly calls expensive compute_gains and cut_weight) …
+- **muse-glimmer-1.5:30b**: tuned TABU_ITERS=1200, TENURE_DIV=8, PERTURB_DIV=8 on top of: Cap tabu length so the main loop actually performs multiple perturb-and-search restarts instead of one tabu run …
 - **gpt-oss:120b**: implement a simple tabu search that allows occasional worsening moves and uses incremental gain updates, giving the algorithm a way to escape local optima beyond random …
 - **gemma4:26b-a4b-it-qat**: Improve Tabu Search effectiveness by ensuring it returns a configuration that is a local optimum and increasing the Tabu tenure to allow for deeper exploration.
 - **flint-1.1:40b-a2b**: Replace the random initial side assignment with a greedy node-by-node placement (highest degree first, each node joins the side that cuts more weight to the already placed nodes) …
@@ -183,6 +197,7 @@ The best score after this many model requests (fix-ups included).
 - **richardyoung/frognano-4b-2609:latest**: tuned base_tenure=50 on top of: Fix the gain update to directly negate neighbor gains (faster than re-computing via get_gain), and make tenure graph-size adaptive with sweep to …
 - **llama4:scout**: tuned CROSSOVER_RATE=0.7, MUTATION_RATE=0.1, MAX_FLIPS_FRACTION=0.2 on top of: edit: CROSSOVER_RATE = 0.7 # Increased crossover rate / MUTATION_RATE = 0.05 # Decreased mutation …
 - **ingu627/exaone4.0:32b**: Replace the one-flip local search with simulated annealing to better explore the solution space and escape local optima while balancing exploration and exploitation.
+- **gemma4:latest**: tuned PERTURB_RATIO=0.2 on top of: Expose the perturbation ratio used in restarts as a named constant to allow the evolutionary search to find the optimal balance between …
 - **gpt-oss:20b**: tuned MAX_ITER_FACTOR=10, PERTURB_FRACTION=0.01019 on top of: Increase local‑search intensity and shaking size by making MAX_ITER_FACTOR and PERTURB_FRACTION named constants that …
 - **qwen3.5:122b**: tuned MIN_TENURE_FACTOR=0.1, MAX_TENURE_FACTOR=0.1, STAGNATION_LIMIT_FACTOR=1.5, PERTURB_FRACTION_MIN=0.03 on top of: Expose the tabu tenure factors and perturbation fraction as …
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: add a short‑term tabu list that temporarily forbids flipping a node for a few iterations, allowing the greedy improvement to escape local dead‑ends and produce a larger cut.
@@ -190,6 +205,7 @@ The best score after this many model requests (fix-ups included).
 - **devstral-small-2:24b**: tuned RESTART_INTERVAL=18 on top of: Add periodic perturbation restarts during local search to escape local optima, using a dynamic restart interval based on the number of nodes …
 - **gemma4:e4b-it-qat**: Replace the simple greedy construction with a randomized initialization (uniform random assignment) and then apply a local search that incorporates a small probability of …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: use a randomized greedy construction that always places the currently most‑beneficial unassigned vertex on the side that increases the cut most (based on already placed …
+- **ternary-bonsai-2.5:27b-q2_0**: tuned TENURE=60, PERTURB_FRAC=0.0035, TIME_LIMIT=1.5 on top of: Expose the tabu tenure, perturbation fraction, and the time budget as named constants so the sweep engine can …
 - **qwen3.5:latest**: tuned NUM_RUNS=12, MAX_FLIP_ITERATIONS=150, PERTURB_RATE=0.03 on top of: Increase the number of random restarts and add iteration limits to local search to better explore …
 - **qwen3-coder-next:latest**: tuned NUM_RESTARTS=4, TIME_FRACTION=0.76, LOCAL_SEARCH_ITERATIONS=4, GREEDY_BIAS=3 on top of: Apply the known best practice from the leaderboard — tune `GREEDY_BIAS` to its …
 - **granite4.2:30b**: Replace the deterministic greedy construction with a spectral initialization that uses the sign of the top eigenvector of the adjacency matrix to obtain a strong starting cut …

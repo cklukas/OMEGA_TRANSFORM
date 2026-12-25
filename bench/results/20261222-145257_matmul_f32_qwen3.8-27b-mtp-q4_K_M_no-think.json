@@ -1,0 +1,298 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "qwen3.8:27b-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "27.3B",
+ "started": "2026-12-22T14:52:57",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 220.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.666766,
+ "best_score": 136.028,
+ "improvement": 204.01160227126158,
+ "llm_calls": 120,
+ "mean_llm_seconds": 95.0,
+ "attempts": 120,
+ "ok": 84,
+ "statuses": {
+  "edit_error": 6,
+  "compile_error": 14,
+  "invalid": 11,
+  "ok": 84,
+  "duplicate": 5
+ },
+ "sweeps": 38,
+ "sweep_variants": 419,
+ "improvements": 20,
+ "minutes_to_best": 218.68,
+ "answers_to_best": 118,
+ "fix_retries": 20,
+ "best_idea": "tuned BR=16, BC=128 on top of: Set MR=16 (proven optimal from sweep #9f3d3d) and add `__restrict__` to enable better codegen, then sweep BR and BC to find the optimal tile dimensions for this specific",
+ "progress": [
+  [
+   0.0,
+   0.666766,
+   0
+  ],
+  [
+   32.46,
+   2.92896,
+   6
+  ],
+  [
+   35.44,
+   9.36256,
+   11
+  ],
+  [
+   41.67,
+   12.5971,
+   15
+  ],
+  [
+   51.63,
+   43.9911,
+   21
+  ],
+  [
+   55.45,
+   44.6069,
+   24
+  ],
+  [
+   60.17,
+   45.3109,
+   27
+  ],
+  [
+   65.87,
+   47.626,
+   32
+  ],
+  [
+   76.38,
+   48.6529,
+   39
+  ],
+  [
+   76.38,
+   72.2194,
+   39
+  ],
+  [
+   101.51,
+   73.186,
+   54
+  ],
+  [
+   107.26,
+   75.3302,
+   56
+  ],
+  [
+   117.03,
+   75.6235,
+   60
+  ],
+  [
+   120.99,
+   83.6228,
+   62
+  ],
+  [
+   159.55,
+   122.258,
+   81
+  ],
+  [
+   163.23,
+   123.96,
+   84
+  ],
+  [
+   167.19,
+   124.063,
+   86
+  ],
+  [
+   176.44,
+   125.472,
+   90
+  ],
+  [
+   185.04,
+   135.353,
+   93
+  ],
+  [
+   213.23,
+   135.504,
+   113
+  ],
+  [
+   218.68,
+   136.028,
+   118
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.666766,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 76.38,
+   "score": 48.6529,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Implement a tiled i-k-j matmul with register-blocking, NEON 4-wide vectorization (guarded), and multithreading over tile blocks, exposing BR, BC, BK, MT as named constants to sweep for the best configuration."
+  },
+  {
+   "minutes": 76.38,
+   "score": 72.2194,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned BR=32, BC=256, BK=16, MT=10 on top of: Implement a tiled i-k-j matmul with register-blocking, NEON 4-wide vectorization (guarded), and multithreading over tile blocks, exposing BR, BC, BK, MT as named constants to sweep for the best configuration."
+  },
+  {
+   "minutes": 120.99,
+   "score": 83.6228,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "edit: constexpr int BK = 32; / constexpr int MR = 8; // rows held in registers per micro-kernel"
+  },
+  {
+   "minutes": 185.04,
+   "score": 123.243,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Add k-loop unrolling by 4 (micro-k=4) inside the worker so each j-iteration performs 4 independent FMAs per accumulator element, giving the auto-vectorizer 4 independent FMA chains and reducing per-FMA memory traffic, and sweep the new micro-k constant."
+  },
+  {
+   "minutes": 218.68,
+   "score": 133.698,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Set MR=16 (proven optimal from sweep #9f3d3d) and add `__restrict__` to enable better codegen, then sweep BR and BC to find the optimal tile dimensions for this specific array-based kernel structure."
+  },
+  {
+   "minutes": 218.68,
+   "score": 136.028,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned BR=16, BC=128 on top of: Set MR=16 (proven optimal from sweep #9f3d3d) and add `__restrict__` to enable better codegen, then sweep BR and BC to find the optimal tile dimensions for this specific array-based kernel structure."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,91 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+constexpr int BR = 16;\n+constexpr int BC = 128;\n+constexpr int MT = 10;\n+constexpr int MR = 16;  // rows held in registers per micro-kernel\n+constexpr int MK = 4;   // k-unroll factor (micro-k)\n+\n+static void worker(int n, const float* __restrict__ A, const float* __restrict__ B, float* __restrict__ C, int ii, int jj) {\n+    int ir = std::min(BR, n - ii);\n+    int jc = std::min(BC, n - jj);\n+\n+    for (int i0 = 0; i0 < ir; i0 += MR) {\n+        int mr = std::min(MR, ir - i0);\n+        float acc[MR][BC];\n+        for (int i = 0; i < mr; ++i)\n+            for (int j = 0; j < jc; ++j)\n+                acc[i][j] = 0.0f;\n+\n+        int k4 = n & ~(MK - 1);\n+        for (int kk = 0; kk < k4; kk += MK) {\n+            const float* b[4];\n+            for (int t = 0; t < MK; ++t)\n+                b[t] = B + (size_t)(kk + t) * n + jj;\n+            for (int i = 0; i < mr; ++i) {\n+                float a[4];\n+                const float* arow = A + (size_t)(ii + i0 + i) * n + kk;\n+                for (int t = 0; t < MK; ++t)\n+                    a[t] = arow[t];\n+                float* ar = acc[i];\n+                for (int j = 0; j < jc; ++j) {\n+                    float s = 0.0f;\n+                    for (int t = 0; t < MK; ++t) s += a[t] * b[t][j];\n+                    ar[j] += s;\n+                }\n+            }\n+        }\n+        for (int kk = k4; kk < n; ++kk) {\n+            const float* brow = B + (size_t)kk * n + jj;\n+            for (int i = 0; i < mr; ++i) {\n+                float av = A[(size_t)(ii + i0 + i) * n + kk];\n+                float* ar = acc[i];\n+                for (int j = 0; j < jc; ++j)\n+                    ar[j] += av * brow[j];\n+            }\n+        }\n+\n+        for (int i = 0; i < mr; ++i)\n+            for (int j = 0; j < jc; ++j)\n+                C[(size_t)(ii + i0 + i) * n + jj + j] = acc[i][j];\n+    }\n+}\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    if (n <= 0) return;\n+    int nthreads = MT;\n+    if (nthreads < 1) nthreads = 1;\n+    const int nrows = (n + BR - 1) / BR;\n+    const int ncols = (n + BC - 1) / BC;\n+    const int total = nrows * ncols;\n+    if (nthreads <= 1 || n < 64) {\n+        for (int ii = 0; ii < n; ii += BR)\n+            for (int jj = 0; jj < n; jj += BC)\n+                worker(n, A, B, C, ii, jj);\n+        return;\n+    }\n+    std::vector<std::thread> threads;\n+    threads.reserve(nthreads - 1);\n+    for (int t = 0; t < nthreads - 1; ++t) {\n+        int w0 = t * total / nthreads;\n+        int w1 = (t + 1) * total / nthreads;\n+        threads.emplace_back([&, w0, w1] {\n+            for (int w = w0; w < w1; ++w) {\n+                int ii = (w / ncols) * BR;\n+                int jj = (w % ncols) * BC;\n+                worker(n, A, B, C, ii, jj);\n+            }\n+        });\n+    }\n+    {\n+        int w0 = (nthreads - 1) * total / nthreads;\n+        for (int w = w0; w < total; ++w) {\n+            int ii = (w / ncols) * BR;\n+            int jj = (w % ncols) * BC;\n+            worker(n, A, B, C, ii, jj);\n         }\n+    }\n+    for (auto& th : threads) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 260.1,
+ "median_call_seconds": 80.8,
+ "p90_call_seconds": 176.3,
+ "prompt_tokens_per_s": 1259.0,
+ "gen_tokens_per_s": 123.6,
+ "mean_prompt_tokens": 7134,
+ "mean_gen_tokens": 1660,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 199233,
+ "cost_usd": 0,
+ "think_calls": 12,
+ "think_improvements": 5,
+ "escalations": [
+  {
+   "minutes": 99.83,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 101.51,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 141.61,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 159.55,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 205.21,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 213.23,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

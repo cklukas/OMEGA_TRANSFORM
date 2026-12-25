@@ -1,0 +1,597 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-21T13:10:14",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 191.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.6269582613607136,
+ "improvement": 1.7629385729781517,
+ "llm_calls": 110,
+ "mean_llm_seconds": 95.1,
+ "attempts": 110,
+ "ok": 93,
+ "statuses": {
+  "invalid": 11,
+  "ok": 93,
+  "duplicate": 5,
+  "timeout": 1
+ },
+ "sweeps": 50,
+ "sweep_variants": 656,
+ "improvements": 29,
+ "minutes_to_best": 190.84,
+ "answers_to_best": 109,
+ "fix_retries": 10,
+ "best_idea": "Apply the LP-dual center polish to all top candidates, not just the current best, so a better basin can overtake the incumbent before perturbation.",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   1.29,
+   2.3081694021321906,
+   2
+  ],
+  [
+   2.8,
+   2.4654717329798657,
+   5
+  ],
+  [
+   3.37,
+   2.508457190817521,
+   7
+  ],
+  [
+   4.33,
+   2.518159000022123,
+   10
+  ],
+  [
+   5.15,
+   2.518906927383547,
+   11
+  ],
+  [
+   6.35,
+   2.5189517867445264,
+   12
+  ],
+  [
+   6.9,
+   2.5191157321783075,
+   14
+  ],
+  [
+   6.9,
+   2.5207555398863377,
+   14
+  ],
+  [
+   9.0,
+   2.5467921297871436,
+   19
+  ],
+  [
+   12.24,
+   2.566687772890676,
+   25
+  ],
+  [
+   12.24,
+   2.567839420277192,
+   25
+  ],
+  [
+   15.15,
+   2.567964181070767,
+   29
+  ],
+  [
+   16.68,
+   2.5799341567104506,
+   30
+  ],
+  [
+   16.68,
+   2.5807520387438774,
+   30
+  ],
+  [
+   18.88,
+   2.580917096280374,
+   37
+  ],
+  [
+   19.61,
+   2.581211759652279,
+   39
+  ],
+  [
+   21.87,
+   2.5816674115768894,
+   43
+  ],
+  [
+   67.58,
+   2.597699065034093,
+   49
+  ],
+  [
+   67.58,
+   2.606276389918269,
+   49
+  ],
+  [
+   71.61,
+   2.6083497889617298,
+   54
+  ],
+  [
+   96.29,
+   2.6087804599929156,
+   67
+  ],
+  [
+   106.97,
+   2.61356021565972,
+   68
+  ],
+  [
+   131.9,
+   2.6196772806243813,
+   83
+  ],
+  [
+   150.57,
+   2.619979780079817,
+   93
+  ],
+  [
+   159.35,
+   2.620051244334329,
+   98
+  ],
+  [
+   167.75,
+   2.6203659029960082,
+   103
+  ],
+  [
+   172.71,
+   2.626753609436989,
+   105
+  ],
+  [
+   178.62,
+   2.626892756992745,
+   106
+  ],
+  [
+   190.84,
+   2.6269582613607136,
+   109
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 172.71,
+   "score": 2.626753609436989,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Build a HiGHS-LP-evaluated Adam + L-BFGS-B pipeline with insertion/ejection starts, and replace NNLS dual reconstruction with exact HiGHS dual marginals for a gradient polish on LP-optimal radii."
+  },
+  {
+   "minutes": 190.84,
+   "score": 2.6269582613607136,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Apply the LP-dual center polish to all top candidates, not just the current best, so a better basin can overtake the incumbent before perturbation."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,534 @@\n import math\n \n # OMEGA-BLOCK-START\n+import time\n+\n+import numpy as np\n+\n+PEN = 300.0\n+LR = 0.0011\n+ITERS = 1600\n+SHORT_ITERS = 1000\n+RESTARTT = 8\n+TOPK = 3\n+PEN2 = 4000.0\n+MAXITER2 = 1500\n+NPERT = 12\n+SIGMA = 0.05\n+BUDGET = 85.0\n+INS = 3\n+LP_DUAL_MAXITER = 250\n+EJECT_K = 4\n+EJECT_EVERY = 3\n+\n+\n+def _repair(centers, radii):\n+    xy = np.asarray(centers, float)\n+    r = np.minimum(np.asarray(radii, float), np.minimum(np.minimum(xy[:, 0], 1 - xy[:, 0]), np.minimum(xy[:, 1], 1 - xy[:, 1])))\n+    r = np.maximum(r, 1e-7)\n+    for _ in range(200):\n+        changed = False\n+        for a in range(len(r)):\n+            for b in range(a + 1, len(r)):\n+                d = math.hypot(xy[a, 0] - xy[b, 0], xy[a, 1] - xy[b, 1])\n+                s = r[a] + r[b]\n+                if s > d:\n+                    if d < 1e-12:\n+                        r[a] = r[b] = 1e-7\n+                    else:\n+                        f = d / s * 0.999999\n+                        r[a] *= f\n+                        r[b] *= f\n+                    changed = True\n+        if not changed:\n+            break\n+    return r\n+\n+\n+def _lp_highs(xy):\n+    try:\n+        from scipy.optimize import linprog\n+    except Exception:\n+        return None\n+    n = len(xy)\n+    wall = np.minimum(np.minimum(xy[:, 0], 1.0 - xy[:, 0]), np.minimum(xy[:, 1], 1.0 - xy[:, 1]))\n+    ia, ib = np.triu_indices(n, 1)\n+    d = np.sqrt(np.sum((xy[ia] - xy[ib]) ** 2, axis=1))\n+    m = len(d) + n\n+    A = np.zeros((m, n))\n+    A[np.arange(len(d)), ia] = 1.0\n+    A[np.arange(len(d)), ib] = 1.0\n+    A[len(d):, np.arange(n)] = np.eye(n)\n+    b = np.concatenate([d - 1e-9, wall - 1e-9])\n+    try:\n+        res = linprog(-np.ones(n), A_ub=A, b_ub=b, bounds=[(0.0, None)] * n, method=\"highs\")\n+    except Exception:\n+        return None\n+    if not res.success or not np.all(np.isfinite(res.x)):\n+        return None\n+    r = np.maximum(res.x - 1e-7, 1e-7)\n+    if np.any(r > wall + 1e-9) or np.any(r[ia] + r[ib] > d + 1e-9):\n+        r = _repair(xy, r)\n+    return r\n+\n+\n+def _lp_value_dual(xy):\n+    try:\n+        from scipy.optimize import linprog\n+    except Exception:\n+        return None\n+    n = len(xy)\n+    wall = np.minimum(np.minimum(xy[:, 0], 1.0 - xy[:, 0]), np.minimum(xy[:, 1], 1.0 - xy[:, 1]))\n+    ia, ib = np.triu_indices(n, 1)\n+    d = np.sqrt(np.sum((xy[ia] - xy[ib]) ** 2, axis=1))\n+    m = len(d) + n\n+    A = np.zeros((m, n))\n+    A[np.arange(len(d)), ia] = 1.0\n+    A[np.arange(len(d)), ib] = 1.0\n+    A[len(d):, np.arange(n)] = np.eye(n)\n+    b = np.concatenate([d, wall])\n+    try:\n+        res = linprog(-np.ones(n), A_ub=A, b_ub=b, bounds=[(0.0, None)] * n, method=\"highs\")\n+    except Exception:\n+        return None\n+    if not res.success or not np.all(np.isfinite(res.x)):\n+        return None\n+    try:\n+        y = np.abs(np.asarray(res.ineqlin.marginals, dtype=float))\n+    except Exception:\n+        return None\n+    if y.shape != (m,) or not np.all(np.isfinite(y)):\n+        return None\n+    grad = np.zeros((n, 2))\n+    for k in range(len(d)):\n+        yk = y[k]\n+        if yk == 0.0 or d[k] < 1e-12:\n+            continue\n+        ux = (xy[ia[k], 0] - xy[ib[k], 0]) / d[k]\n+        uy = (xy[ia[k], 1] - xy[ib[k], 1]) / d[k]\n+        grad[ia[k], 0] += yk * ux\n+        grad[ia[k], 1] += yk * uy\n+        grad[ib[k], 0] -= yk * ux\n+        grad[ib[k], 1] -= yk * uy\n+    for i in range(n):\n+        yk = y[len(d) + i]\n+        if yk == 0.0:\n+            continue\n+        vals = np.array([xy[i, 0], 1.0 - xy[i, 0], xy[i, 1], 1.0 - xy[i, 1]])\n+        j = int(np.argmin(vals))\n+        if j == 0:\n+            grad[i, 0] += yk\n+        elif j == 1:\n+            grad[i, 0] -= yk\n+        elif j == 2:\n+            grad[i, 1] += yk\n+        else:\n+            grad[i, 1] -= yk\n+    return float(np.sum(res.x)), grad, res.x\n+\n+\n+def _template(n, seed, rng):\n+    if seed == 6:\n+        pts = [(0.5, 0.5)]\n+        for k in range(8):\n+            a = k * math.pi / 4.0\n+            pts.append((0.5 + 0.18 * math.cos(a), 0.5 + 0.18 * math.sin(a)))\n+        for k in range(12):\n+            a = (k + 0.5) * math.pi / 6.0\n+            pts.append((0.5 + 0.35 * math.cos(a), 0.5 + 0.35 * math.sin(a)))\n+        for k in range(5):\n+            a = k * 2.0 * math.pi / 5.0 + 0.3\n+            pts.append((min(max(0.5 + 0.46 * math.cos(a), 0.04), 0.96), min(max(0.5 + 0.46 * math.sin(a), 0.04), 0.96)))\n+        return np.array(pts[:n], float)\n+    if seed == 0:\n+        counts = [6, 6, 6, 5, 3]\n+    elif seed == 1:\n+        counts = [5, 5, 5, 5, 3, 3]\n+    elif seed == 2:\n+        counts = [4, 5, 5, 5, 4, 3]\n+    elif seed == 3:\n+        counts = [6, 5, 5, 5, 5]\n+    elif seed == 5:\n+        counts = [5, 5, 5, 5, 3, 3]\n+    elif seed == 7:\n+        counts = [6, 5, 5, 5, 5]\n+    else:\n+        counts = [5, 5, 5, 5, 3, 3]\n+    pts = []\n+    rows = len(counts)\n+    for j, c in enumerate(counts):\n+        y = (j + 0.5) / rows\n+        for i in range(c):\n+            if len(pts) >= n:\n+                break\n+            off = (0.5 / c if j % 2 else 0.0) if seed == 5 else (0.06 / c if j % 2 else 0.0)\n+            x = (i + 0.5) / c + off\n+            pts.append((min(max(x, 0.02), 0.98), y))\n+    while len(pts) < n:\n+        pts.append((float(rng.random()), float(rng.random())))\n+    return np.array(pts[:n], float)\n+\n+\n+def _init_radii(xy, rng, hetero):\n+    if hetero:\n+        wd = np.minimum(np.minimum(xy[:, 0], 1 - xy[:, 0]), np.minimum(xy[:, 1], 1 - xy[:, 1]))\n+        r = np.where(wd < 0.13, 0.05, np.where(wd < 0.23, 0.085, 0.105))\n+        return np.clip(r + rng.normal(0, 0.004, len(xy)), 0.03, 0.12)\n+    return np.full(len(xy), 0.06)\n+\n+\n+def _optimize(n, seed, xy0=None, iters=None, pen0=None, r0=None):\n+    if iters is None:\n+        iters = ITERS\n+    if pen0 is None:\n+        pen0 = PEN\n+    rng = np.random.default_rng(1000 + seed * 77)\n+    if xy0 is not None:\n+        xy = np.array(xy0, float)\n+        if r0 is not None:\n+            r = np.clip(np.array(r0, float), 0.01, 0.2)\n+        else:\n+            r = _init_radii(xy, rng, True)\n+    elif seed in (0, 1, 2, 3, 5, 6, 7):\n+        xy = _template(n, seed, rng)\n+        jit = 0.03 if seed == 7 else 0.015 if seed in (5, 6) else 0.01\n+        xy = xy + rng.normal(0, jit, xy.shape)\n+        r = _init_radii(xy, rng, seed >= 5)\n+    else:\n+        xy = rng.random((n, 2)) * 0.8 + 0.1\n+        r = _init_radii(xy, rng, False)\n+    m = np.zeros_like(xy)\n+    v = np.zeros_like(xy)\n+    mr = np.zeros_like(r)\n+    vr = np.zeros_like(r)\n+    idx_a, idx_b = np.triu_indices(n, 1)\n+    for t in range(1, iters + 1):\n+        lr = LR * (0.3 if t > iters * 0.6 else 1.0)\n+        pen = pen0 * (1.0 + t / iters)\n+        diff = xy[idx_a] - xy[idx_b]\n+        d = np.linalg.norm(diff, axis=1) + 1e-12\n+        overlap = np.maximum(0.0, r[idx_a] + r[idx_b] - d)\n+        gxy = np.zeros_like(xy)\n+        coeff = (2 * pen * overlap / d)[:, None] * diff\n+        np.add.at(gxy, idx_a, -coeff)\n+        np.add.at(gxy, idx_b, coeff)\n+        gr = -np.ones_like(r)\n+        np.add.at(gr, idx_a, 2 * pen * overlap)\n+        np.add.at(gr, idx_b, 2 * pen * overlap)\n+        wall_vals = np.stack([xy[:, 0], 1 - xy[:, 0], xy[:, 1], 1 - xy[:, 1]], axis=1)\n+        kmin = np.argmin(wall_vals, axis=1)\n+        wall = wall_vals[np.arange(n), kmin]\n+        viol = np.maximum(0.0, r - wall)\n+        gr += 2 * pen * viol\n+        for i in range(n):\n+            if viol[i] > 0.0:\n+                c = 2 * pen * viol[i]\n+                if kmin[i] == 0:\n+                    gxy[i, 0] -= c\n+                elif kmin[i] == 1:\n+                    gxy[i, 0] += c\n+                elif kmin[i] == 2:\n+                    gxy[i, 1] -= c\n+                else:\n+                    gxy[i, 1] += c\n+        b1, b2, eps = 0.9, 0.999, 1e-8\n+        m = b1 * m + (1 - b1) * gxy\n+        v = b2 * v + (1 - b2) * gxy ** 2\n+        xy -= lr * (m / (1 - b1 ** t)) / (np.sqrt(v / (1 - b2 ** t)) + eps)\n+        mr = b1 * mr + (1 - b1) * gr\n+        vr = b2 * vr + (1 - b2) * gr ** 2\n+        r -= lr * (mr / (1 - b1 ** t)) / (np.sqrt(vr / (1 - b2 ** t)) + eps)\n+        r = np.clip(r, 0.005, 0.3)\n+        xy = np.clip(xy, 0.01, 0.99)\n+    r = _repair(xy, r)\n+    return xy, r\n+\n+\n+def _pen_obj(z, n, ia, ib, pen):\n+    xy = z[:2 * n].reshape(n, 2)\n+    r = z[2 * n:]\n+    diff = xy[ia] - xy[ib]\n+    d = np.linalg.norm(diff, axis=1) + 1e-12\n+    overlap = np.maximum(0.0, r[ia] + r[ib] - d)\n+    loss = -np.sum(r) + pen * np.sum(overlap ** 2)\n+    gxy = np.zeros_like(xy)\n+    coeff = (2 * pen * overlap / d)[:, None] * diff\n+    np.add.at(gxy, ia, -coeff)\n+    np.add.at(gxy, ib, coeff)\n+    gr = -np.ones_like(r)\n+    np.add.at(gr, ia, 2 * pen * overlap)\n+    np.add.at(gr, ib, 2 * pen * overlap)\n+    wall_vals = np.stack([xy[:, 0], 1 - xy[:, 0], xy[:, 1], 1 - xy[:, 1]], axis=1)\n+    kmin = np.argmin(wall_vals, axis=1)\n+    wall = wall_vals[np.arange(n), kmin]\n+    viol = np.maximum(0.0, r - wall)\n+    loss += pen * np.sum(viol ** 2)\n+    gr += 2 * pen * viol\n+    for i in range(n):\n+        if viol[i] > 0.0:\n+            c = 2 * pen * viol[i]\n+            if kmin[i] == 0:\n+                gxy[i, 0] -= c\n+            elif kmin[i] == 1:\n+                gxy[i, 0] += c\n+            elif kmin[i] == 2:\n+                gxy[i, 1] -= c\n+            else:\n+                gxy[i, 1] += c\n+    return loss, np.concatenate([gxy.ravel(), gr])\n+\n+\n+def _polish(xy, r, pen, maxiter):\n+    try:\n+        from scipy.optimize import minimize\n+    except Exception:\n+        return xy, r\n+    n = len(xy)\n+    ia, ib = np.triu_indices(n, 1)\n+    z0 = np.concatenate([xy.ravel(), r])\n+    bounds = [(0.005, 0.995)] * (2 * n) + [(0.005, 0.30)] * n\n+    try:\n+        res = minimize(_pen_obj, z0, args=(n, ia, ib, pen), jac=True, method=\"L-BFGS-B\", bounds=bounds, options={\"maxiter\": int(maxiter), \"ftol\": 1e-12, \"gtol\": 1e-9, \"maxls\": 30})\n+    except Exception:\n+        return xy, r\n+    if not np.all(np.isfinite(res.x)):\n+        return xy, r\n+    xy2 = np.clip(res.x[:2 * n].reshape(n, 2), 0.005, 0.995)\n+    r2 = _repair(xy2, np.clip(res.x[2 * n:], 0.005, 0.30))\n+    return xy2, r2\n+\n+\n+def _best_radii(xy, r):\n+    try:\n+        lp = _lp_highs(xy)\n+    except Exception:\n+        lp = None\n+    if lp is not None and np.all(np.isfinite(lp)) and float(np.sum(lp)) > float(np.sum(r)):\n+        return lp\n+    return r\n+\n+\n+def _lp_dual_polish(xy, r, maxiter):\n+    try:\n+        from scipy.optimize import minimize\n+    except Exception:\n+        return xy, r\n+    out0 = _lp_value_dual(xy)\n+    if out0 is None:\n+        return xy, r\n+    val0, grad0, _ = out0\n+    norm = float(np.linalg.norm(grad0))\n+    if not np.isfinite(norm) or norm < 1e-12:\n+        return xy, r\n+    sign = 1.0\n+    probe = np.clip(xy + (2e-4 / norm) * grad0, 0.005, 0.995)\n+    outp = _lp_value_dual(probe)\n+    if outp is not None and outp[0] < val0 - 1e-9:\n+        sign = -1.0\n+    n = len(xy)\n+    def fg(z):\n+        out = _lp_value_dual(z.reshape(n, 2))\n+        if out is None:\n+            return 1e6, np.zeros_like(z)\n+        val, grad, _ = out\n+        return -val, (-sign * grad).ravel()\n+    try:\n+        res = minimize(fg, np.array(xy, float).ravel(), jac=True, method=\"L-BFGS-B\", bounds=[(0.005, 0.995)] * (2 * n), options={\"maxiter\": int(maxiter), \"ftol\": 1e-12, \"gtol\": 1e-9, \"maxls\": 30})\n+    except Exception:\n+        return xy, r\n+    if not np.all(np.isfinite(res.x)):\n+        return xy, r\n+    xy2 = np.clip(res.x.reshape(n, 2), 0.005, 0.995)\n+    try:\n+        lp = _lp_highs(xy2)\n+    except Exception:\n+        lp = None\n+    if lp is not None and float(np.sum(lp)) > float(np.sum(r)) + 1e-9:\n+        return xy2, lp\n+    return xy, r\n+\n+\n+def _clearance(q, xy_list, r_list, rt):\n+    c = min(q[0], q[1], 1.0 - q[0], 1.0 - q[1]) - rt\n+    if xy_list:\n+        exy = np.asarray(xy_list, float)\n+        er = np.asarray(r_list, float)\n+        c = min(c, float(np.min(np.linalg.norm(exy - q, axis=1) - rt - er)))\n+    return c\n+\n+\n+def _insertion_start(n, seed, rng):\n+    variants = [(0.135, 0.055), (0.125, 0.07), (0.14, 0.05), (0.13, 0.06)]\n+    rmax, rmin = variants[seed % len(variants)]\n+    sched = np.clip(np.sort(np.linspace(rmax, rmin, n) + rng.normal(0, 0.0025, n))[::-1], 0.04, 0.15)\n+    grid = np.linspace(0.04, 0.96, 25)\n+    gx, gy = np.meshgrid(grid, grid)\n+    base = np.column_stack([gx.ravel(), gy.ravel()])\n+    xy_list = []\n+    r_list = []\n+    for rt0 in sched:\n+        rt = float(rt0)\n+        parts = [base]\n+        if xy_list:\n+            tang = []\n+            for (cx, cy), rr in zip(xy_list, r_list):\n+                dist = rr + rt + 0.004\n+                for k in range(12):\n+                    a = k * math.pi / 6.0 + float(rng.random()) * 0.1\n+                    tang.append((cx + dist * math.cos(a), cy + dist * math.sin(a)))\n+                tang.append((rt, cy))\n+                tang.append((1.0 - rt, cy))\n+                tang.append((cx, rt))\n+                tang.append((cx, 1.0 - rt))\n+            parts.append(np.array(tang, float))\n+        cand = np.clip(np.vstack(parts), 0.015, 0.985)\n+        wall = np.minimum(np.minimum(cand[:, 0], cand[:, 1]), np.minimum(1 - cand[:, 0], 1 - cand[:, 1]))\n+        clear = wall - rt\n+        if xy_list:\n+            exy = np.array(xy_list)\n+            er = np.array(r_list)\n+            dd = np.linalg.norm(cand[:, None, :] - exy[None, :, :], axis=2)\n+            clear = np.minimum(clear, np.min(dd - rt - er[None, :], axis=1))\n+        pt = cand[int(np.argmax(clear))].copy()\n+        best_c = float(np.max(clear))\n+        step = 0.03\n+        while step > 0.0015:\n+            improved = False\n+            for dx, dy in ((step, 0), (-step, 0), (0, step), (0, -step), (step, step), (step, -step), (-step, step), (-step, -step)):\n... (159 more lines)\n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.068781,
+    0.068781,
+    0.068781
+   ],
+   [
+    0.228386,
+    0.092601,
+    0.092591
+   ],
+   [
+    0.412063,
+    0.091112,
+    0.091092
+   ],
+   [
+    0.56379,
+    0.063185,
+    0.063184
+   ],
+   [
+    0.735275,
+    0.116395,
+    0.116366
+   ],
+   [
+    0.92371,
+    0.07629,
+    0.07629
+   ],
+   [
+    0.098942,
+    0.233769,
+    0.09894
+   ],
+   [
+    0.323748,
+    0.299604,
+    0.135306
+   ],
+   [
+    0.548094,
+    0.226322,
+    0.100706
+   ],
+   [
+    0.721421,
+    0.337613,
+    0.105274
+   ],
+   [
+    0.902972,
+    0.248363,
+    0.097028
+   ],
+   [
+    0.119164,
+    0.450933,
+    0.119164
+   ],
+   [
+    0.331087,
+    0.549266,
+    0.114462
+   ],
+   [
+    0.528699,
+    0.438311,
+    0.112169
+   ],
+   [
+    0.71604,
+    0.547381,
+    0.104563
+   ],
+   [
+    0.897536,
+    0.447787,
+    0.102463
+   ],
+   [
+    0.135582,
+    0.705149,
+    0.135581
+   ],
+   [
+    0.348131,
+    0.743339,
+    0.080357
+   ],
+   [
+    0.529975,
+    0.667243,
+    0.116767
+   ],
+   [
+    0.722111,
+    0.740826,
+    0.088976
+   ],
+   [
+    0.895456,
+    0.654786,
+    0.104544
+   ],
+   [
+    0.082863,
+    0.917137,
+    0.082863
+   ],
+   [
+    0.263748,
+    0.901284,
+    0.098715
+   ],
+   [
+    0.473646,
+    0.888476,
+    0.111524
+   ],
+   [
+    0.672518,
+    0.911369,
+    0.088631
+   ],
+   [
+    0.87938,
+    0.87938,
+    0.12062
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 2.8,
+ "model_gpu_memory_gb": 2.8,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 38.6,
+ "p90_call_seconds": 276.0,
+ "prompt_tokens_per_s": 755.4,
+ "gen_tokens_per_s": 37.1,
+ "mean_prompt_tokens": 9185,
+ "mean_gen_tokens": 3054,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 335974,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 7,
+ "escalations": [
+  {
+   "minutes": 21.5,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 40.87,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 67.58,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 75.89,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 96.29,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 106.97,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 129.9,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 131.9,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 154.18,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 166.43,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 172.71,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

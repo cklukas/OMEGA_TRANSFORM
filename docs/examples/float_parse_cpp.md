@@ -171,44 +171,49 @@ What changed compared with the starting program:
 
 ### All models
 
-One run per model and reasoning mode; the [model benchmarks](../benchmarks/float_parse_single_thread.md) page has more detail and the progress over the answers.
+All runs per model and reasoning mode: best score and gain are means ± standard deviation; the [model benchmarks](../benchmarks/float_parse_single_thread.md) page has more detail and the progress over the answers.
 
-| Model | Size | Best | Gain | Requests to best | New bests |
-|---|--:|--:|--:|--:|--:|
-| flint-1.1:40b-a2b | 24.2 GB | 23531.3000 | ×289.98 | 29 | 6 |
-| gpt-oss:120b | 65.4 GB | 419.6380 | ×2.57 | 106 | 13 |
-| richardyoung/frognano-4b-2609:latest | 3.5 GB | 349.3590 | ×1.10 | 28 | 2 |
-| gemma4:e4b-it-qat | 6.1 GB | 347.1880 | ×1.08 | 69 | 6 |
-| qwen2.5-coder:7b | 4.7 GB | 321.4750 | ×1.00 | - | 0 |
-| nemotron-3-nano:4b | 2.9 GB | 316.5990 | ×1.06 | 25 | 3 |
-| qwen3.5:latest | 6.6 GB | 309.0210 | ×1.00 | - | 0 |
-| qwen3-coder-next:latest | 51.7 GB | 192.0520 | ×1.18 | 26 | 4 |
-| qwen4:35b-a3b | 37.0 GB | 188.9480 | ×1.15 | 35 | 4 |
-| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 188.0200 | ×2.88 | 20 | 1 |
-| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 164.6050 | ×1.00 | 21 | 2 |
-| gemma4:31b | 20.4 GB | 164.5930 | ×1.01 | 48 | 4 |
-| devstral-2:123b | 74.9 GB | 164.1820 | ×1.00 | 18 | 2 |
-| qwen3.5:122b | 81.4 GB | 163.9190 | ×1.00 | 5 | 1 |
-| qwen3-coder:30b | 18.6 GB | 163.8890 | ×1.00 | 3 | 2 |
-| llama4:scout | 67.4 GB | 162.9210 | ×1.00 | - | 0 |
-| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 162.8920 | ×1.00 | 14 | 1 |
-| gpt-oss:20b | 13.8 GB | 119.6990 | ×1.00 | - | 0 |
-| glm-4.7-flash:latest | 19.0 GB | 115.6550 | ×1.00 | - | 0 |
-| gemma4:e2b | 4.6 GB | 113.4360 | ×1.00 | - | 0 |
-| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 79.3752 | ×1.21 | 10 | 3 |
-| inkling-2-mini:26b-a5b | 19.0 GB | | | | failed: all 6 model requests failed: inkling-2-mini:26b-a5b: no … |
-| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 77.0925 | ×1.00 | - | 0 |
-| mimo-v2.6:9b | 6.6 GB | 76.4635 | ×1.00 | - | 0 |
-| gemma4:26b-a4b-it-qat | 15.6 GB | 75.8046 | ×1.00 | - | 0 |
-| granite4.2:30b | 17.7 GB | 75.6718 | ×1.15 | 117 | 12 |
-| phi4:14b | 9.1 GB | 75.5970 | ×1.00 | - | 0 |
-| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 75.3658 | ×1.00 | - | 0 |
-| frob/sarvam:30b | 19.6 GB | 66.9113 | ×1.00 | - | 0 |
-| qwen3.5:27b | 17.5 GB | 66.6620 | ×1.02 | 61 | 6 |
-| gemma4:12b-it-qat | 7.2 GB | 65.6907 | ×1.02 | 31 | 3 |
-| devstral-small-2:24b | 15.2 GB | 65.5133 | ×1.00 | - | 0 |
-| ingu627/exaone4.0:32b | 19.3 GB | 65.3963 | ×1.00 | - | 0 |
-| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 65.2287 | ×1.00 | - | 0 |
-| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 65.1953 | ×1.00 | - | 0 |
-| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 64.9860 | ×1.00 | - | 0 |
-| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
+| Model | Size | Runs | Best | Gain | Requests to best | New bests |
+|---|--:|--:|--:|--:|--:|--:|
+| flint-1.1:40b-a2b | 24.2 GB | 1 | 23531.3000 | ×289.98 | 29 | 6 |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 19307.8000 | ×292.08 | 27 | 1 |
+| gpt-oss:120b | 65.4 GB | 1 | 419.6380 | ×2.57 | 106 | 13 |
+| richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | 349.3590 | ×1.10 | 28 | 2 |
+| gemma4:e4b-it-qat | 6.1 GB | 1 | 347.1880 | ×1.08 | 69 | 6 |
+| qwen2.5-coder:7b | 4.7 GB | 1 | 321.4750 | ×1.00 | - | 0 |
+| nemotron-3-nano:4b | 2.9 GB | 1 | 316.5990 | ×1.06 | 25 | 3 |
+| qwen3.5:latest | 6.6 GB | 1 | 309.0210 | ×1.00 | - | 0 |
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | 252.0350 | ×3.81 | 113 | 19 |
+| qwen3-coder-next:latest | 51.7 GB | 1 | 192.0520 | ×1.18 | 26 | 4 |
+| qwen4:35b-a3b | 37.0 GB | 1 | 188.9480 | ×1.15 | 35 | 4 |
+| hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 188.0200 | ×2.88 | 20 | 1 |
+| hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 164.6050 | ×1.00 | 21 | 2 |
+| gemma4:31b | 20.4 GB | 1 | 164.5930 | ×1.01 | 48 | 4 |
+| devstral-2:123b | 74.9 GB | 1 | 164.1820 | ×1.00 | 18 | 2 |
+| qwen3.5:122b | 81.4 GB | 1 | 163.9190 | ×1.00 | 5 | 1 |
+| qwen3-coder:30b | 18.6 GB | 1 | 163.8890 | ×1.00 | 3 | 2 |
+| llama4:scout | 67.4 GB | 1 | 162.9210 | ×1.00 | - | 0 |
+| qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 162.8920 | ×1.00 | 14 | 1 |
+| gpt-oss:20b | 13.8 GB | 1 | 119.6990 | ×1.00 | - | 0 |
+| glm-4.7-flash:latest | 19.0 GB | 1 | 115.6550 | ×1.00 | - | 0 |
+| gemma4:e2b | 4.6 GB | 1 | 113.4360 | ×1.00 | - | 0 |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | 84.2655 | ×1.29 | 114 | 13 |
+| inkling-2-mini:26b-a5b | 19.0 GB | 4 (2 failed) | 79.5430 ± 10.7095 | ×1.04 ± 0.05 | 10 | 1 |
+| hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 79.3752 | ×1.21 | 10 | 3 |
+| yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 77.0925 | ×1.00 | - | 0 |
+| mimo-v2.6:9b | 6.6 GB | 1 | 76.4635 | ×1.00 | - | 0 |
+| gemma4:26b-a4b-it-qat | 15.6 GB | 1 | 75.8046 | ×1.00 | - | 0 |
+| granite4.2:30b | 17.7 GB | 1 | 75.6718 | ×1.15 | 117 | 12 |
+| phi4:14b | 9.1 GB | 1 | 75.5970 | ×1.00 | - | 0 |
+| hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | 75.3658 | ×1.00 | - | 0 |
+| frob/sarvam:30b | 19.6 GB | 1 | 66.9113 | ×1.00 | - | 0 |
+| gemma4:latest | 6.6 GB | 1 | 66.8248 | ×1.01 | 50 | 2 |
+| muse-glimmer:30b | 18.2 GB | 1 | 66.7220 | ×1.03 | 18 | 6 |
+| qwen3.5:27b | 17.5 GB | 1 | 66.6620 | ×1.02 | 61 | 6 |
+| gemma4:12b-it-qat | 7.2 GB | 1 | 65.6907 | ×1.02 | 31 | 3 |
+| devstral-small-2:24b | 15.2 GB | 1 | 65.5133 | ×1.00 | - | 0 |
+| ingu627/exaone4.0:32b | 19.3 GB | 1 | 65.3963 | ×1.00 | - | 0 |
+| hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 65.2287 | ×1.00 | - | 0 |
+| MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 65.1953 | ×1.00 | - | 0 |
+| qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 64.9860 | ×1.00 | - | 0 |
+| llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 (1 failed) | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

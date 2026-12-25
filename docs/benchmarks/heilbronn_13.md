@@ -4,7 +4,7 @@
 
 # heilbronn_13
 
-37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+42 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,15 +12,19 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| muse-glimmer-1.5:30b | 19.2 GB | **0.02681** | ×5.60 | 105 | 87% | 99 | 243k | answer budget |
 | qwen4:35b-a3b | 37.0 GB | **0.02614** | ×5.46 | 91 | 69% | 72 | 441k | no progress |
 | gemma4:31b | 20.4 GB | **0.02591** | ×5.41 | 96 | 94% | 68 | 149k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.02572** | ×5.37 | 51 | 73% | 25 | 233k | no progress |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **0.0248** | ×5.18 | 105 | 82% | 105 | 186k | answer budget |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **0.0243** | ×5.07 | 109 | 73% | 107 | 352k | answer budget |
 | gemma4:12b-it-qat | 7.2 GB | **0.02413** | ×5.04 | 84 | 64% | 56 | 355k | no progress |
 | qwen3.5:122b | 81.4 GB | **0.02359** | ×4.92 | 76 | 83% | 50 | 100k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **0.02272** | ×4.74 | 41 | 85% | 41 | 212k | time cap (not comparable) |
+| muse-glimmer:30b | 18.2 GB | **0.0221** | ×4.61 | 50 | 92% | 21 | 204k | no progress |
 | qwen3.5:27b | 17.5 GB | **0.02177** | ×4.54 | 115 | 68% | 93 | 171k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.02101** | ×4.39 | 40 | 75% | 9 | 226k | no progress |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **0.02041** | ×4.26 | 83 | 54% | 64 | 441k | time cap (not comparable) |
 | flint-1.1:40b-a2b | 24.2 GB | **0.01969** | ×4.11 | 71 | 59% | 58 | 527k | time cap (not comparable) |
 | gemma4:e4b-it-qat | 6.1 GB | **0.0196** | ×4.09 | 71 | 62% | 36 | 83k | no progress |
 | devstral-2:123b | 74.9 GB | **0.01781** | ×3.72 | 40 | 75% | 17 | 31k | no progress |
@@ -48,6 +52,7 @@
 | qwen3.5:latest | 6.6 GB | **0.00558** | ×1.16 | 41 | 49% | 8 | 62k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **0.00479** | ×1.00 | 27 | 63% | - | 22k | no progress |
 | mimo-v2.6:9b | 6.6 GB | **0.00479** | ×1.00 | 32 | 19% | - | 375k | no progress |
+| gemma4:latest | 6.6 GB | **0.00479** | ×1.00 | 32 | 53% | - | 41k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |
 
 ```mermaid
@@ -58,12 +63,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: best score"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "qwen3.5:27b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash"]
-    y-axis "score" 0 --> 0.02875
-    bar [0.02614, 0.02591, 0.02572, 0.0243, 0.02413, 0.02359, 0.02272, 0.02177, 0.02101, 0.01969, 0.0196, 0.01781, 0.01331, 0.01331, 0.01331]
+    x-axis ["muse-glimmer-1.5:30b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.8:27b-mtp", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "muse-glimmer:30b", "qwen3.5:27b", "gemma4:26b-a4b-it-qat", "ternary-bonsai-2.5:27b", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat"]
+    y-axis "score" 0 --> 0.02949
+    bar [0.02681, 0.02614, 0.02591, 0.02572, 0.0248, 0.0243, 0.02413, 0.02359, 0.02272, 0.0221, 0.02177, 0.02101, 0.02041, 0.01969, 0.0196]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -73,12 +78,12 @@ config:
 ---
 xychart-beta horizontal
     title "heilbronn_13: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "qwen3.5:27b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat", "devstral-2:123b", "gpt-oss:120b", "sarvam:30b", "glm-4.7-flash"]
+    x-axis ["muse-glimmer-1.5:30b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "qwen3.8:27b-mtp", "qwen3.6:27b-coding-mtp", "gemma4:12b-it-qat", "qwen3.5:122b", "inkling-2-mini:26b-a5b", "muse-glimmer:30b", "qwen3.5:27b", "gemma4:26b-a4b-it-qat", "ternary-bonsai-2.5:27b", "flint-1.1:40b-a2b", "gemma4:e4b-it-qat"]
     y-axis "% of answers" 0 --> 103.1
-    bar [69.23, 93.75, 72.55, 73.39, 64.29, 82.89, 85.37, 67.83, 75, 59.15, 61.97, 75, 84.38, 33.33, 62.5]
+    bar [86.67, 69.23, 93.75, 72.55, 81.9, 73.39, 64.29, 82.89, 85.37, 92, 67.83, 75, 54.22, 59.15, 61.97]
 ```
 
-The best 15 of 36 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -86,15 +91,19 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| muse-glimmer-1.5:30b | 0.02533 | 0.02631 | 0.02639 | 0.02681 |
 | qwen4:35b-a3b | 0.01501 | 0.02493 | 0.02614 | 0.02614 |
 | gemma4:31b | 0.02052 | 0.02351 | 0.02591 | 0.02591 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.02572 | 0.02572 | 0.02572 | 0.02572 |
+| qwen3.8:27b-mtp-q4_K_M | 0.0204 | 0.02235 | 0.02322 | 0.02475 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 0.02254 | 0.02264 | 0.02303 | 0.02422 |
 | gemma4:12b-it-qat | 0.01965 | 0.02052 | 0.02413 | 0.02413 |
 | qwen3.5:122b | 0.02077 | 0.02359 | 0.02359 | 0.02359 |
 | inkling-2-mini:26b-a5b | 0.02117 | 0.02272 | 0.02272 | 0.02272 |
+| muse-glimmer:30b | 0.0221 | 0.0221 | 0.0221 | 0.0221 |
 | qwen3.5:27b | 0.00939 | 0.02014 | 0.02149 | 0.02177 |
 | gemma4:26b-a4b-it-qat | 0.02101 | 0.02101 | 0.02101 | 0.02101 |
+| ternary-bonsai-2.5:27b-q2_0 | 0.0191 | 0.02037 | 0.02041 | 0.02041 |
 | flint-1.1:40b-a2b | 0.01331 | 0.0195 | 0.01969 | 0.01969 |
 | gemma4:e4b-it-qat | 0.01183 | 0.0196 | 0.0196 | 0.0196 |
 | devstral-2:123b | 0.01781 | 0.01781 | 0.01781 | 0.01781 |
@@ -122,20 +131,25 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 0.00558 | 0.00558 | 0.00558 | 0.00558 |
 | qwen3-coder-next:latest | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
 | mimo-v2.6:9b | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
+| gemma4:latest | 0.00479 | 0.00479 | 0.00479 | 0.00479 |
 
 ## What the answers did
 
 | Model | duplicate | edit error | invalid | llm error | ok | runtime error | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| muse-glimmer-1.5:30b | 5 | 4 | 5 | 0 | 91 | 0 | 0 |
 | qwen4:35b-a3b | 2 | 13 | 9 | 1 | 63 | 0 | 3 |
 | gemma4:31b | 1 | 2 | 1 | 2 | 90 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0 | 7 | 4 | 1 | 37 | 1 | 1 |
+| qwen3.8:27b-mtp-q4_K_M | 6 | 4 | 7 | 2 | 86 | 0 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 4 | 4 | 10 | 3 | 80 | 0 | 8 |
 | gemma4:12b-it-qat | 1 | 12 | 16 | 0 | 54 | 0 | 1 |
 | qwen3.5:122b | 7 | 2 | 3 | 0 | 63 | 0 | 1 |
 | inkling-2-mini:26b-a5b | 0 | 3 | 2 | 1 | 35 | 0 | 0 |
+| muse-glimmer:30b | 2 | 0 | 1 | 1 | 46 | 0 | 0 |
 | qwen3.5:27b | 3 | 17 | 17 | 0 | 78 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 1 | 7 | 2 | 0 | 30 | 0 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 | 6 | 20 | 12 | 0 | 45 | 0 | 0 |
 | flint-1.1:40b-a2b | 4 | 11 | 3 | 11 | 42 | 0 | 0 |
 | gemma4:e4b-it-qat | 2 | 9 | 16 | 0 | 44 | 0 | 0 |
 | devstral-2:123b | 4 | 0 | 5 | 1 | 30 | 0 | 0 |
@@ -163,18 +177,23 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 1 | 5 | 14 | 1 | 20 | 0 | 0 |
 | qwen3-coder-next:latest | 0 | 2 | 8 | 0 | 17 | 0 | 0 |
 | mimo-v2.6:9b | 1 | 17 | 8 | 0 | 6 | 0 | 0 |
+| gemma4:latest | 1 | 3 | 10 | 0 | 17 | 0 | 1 |
 
 ## Best idea per model
 
+- **muse-glimmer-1.5:30b**: Reserve the final fraction of the budget for a targeted high-beta refinement of the incumbent best, moving only points of the worst triangle and rejecting any move that lowers the …
 - **qwen4:35b-a3b**: Replace the current greedy hill-climbing with simulated annealing using the proven T_START=1.5, T_END=1e-7 cooling schedule (leaderboard best 0.02614), add point-symmetric …
 - **gemma4:31b**: tuned BETA=120, TEMP=0.001909, ITER=14755 on top of: Replace the exponential step decay with a more stable linear decay and tune BETA and TEMP to the best known leaderboard values …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned N_RESTARTS=12, N_STEPS=30000, POLISH_GRID=0.025, POLISH_PASSES=4 on top of: Replace the weak soft-min SA optimizer with a direct min-area optimization using more restarts …
+- **qwen3.8:27b-mtp-q4_K_M**: tuned SEED=42, POLISH_DECAY=0.9995 on top of: The search is stuck on the same local optimum found with SEED=42; expose SEED and the polish decay rate as sweepable constants so the …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned MAX_STEPS=1022, NUM_RESTARTS=13, BETA_END=3663, INITIAL_STEP=0.05777 on top of: Replace the two-phase optimizer with a unified adaptive-beta hill-climbing loop that smoothly …
 - **gemma4:12b-it-qat**: tuned STARTS=16, ITERATIONS=5000, INITIAL_STEP=0.15 on top of: Pre-calculate triangle indices to significantly increase iteration speed, allowing for more restarts or iterations …
 - **qwen3.5:122b**: tuned INITIAL_TEMP=1.2, MAX_STEP=0.22, BETA_INIT=15, MAX_ITERATIONS=15000 on top of: Replace the generic symmetric inner-square seed with the specialized "perimeter-heavy" lattice …
 - **inkling-2-mini:26b-a5b**: tuned GRAD_LR=0.06, GRAD_BETA1=800, JITTER=0.05 on top of: Adopt the leaderboard-best gradient-polish constants (LR 0.09, beta-end 800, zero jitter) into the current pipeline, and …
+- **muse-glimmer:30b**: tuned JITTER=0.01, CRITICAL_FACTOR=1.05 on top of: Focus hill-climbing moves on points that participate in near-minimal triangles to concentrate search on the bottleneck, and …
 - **qwen3.5:27b**: tuned R1=0.1, R2=0.5, R3=0.8, NUM_ITERATIONS=18942 on top of: Replace the concentric ring initialization with an explicit three-ring layout (R1=0.18, R2=0.5, R3=0.8) and increase …
 - **gemma4:26b-a4b-it-qat**: tuned iterations=30000, cooling=1 on top of: Implement a coordinate descent/gradient-free optimization focusing only on points belonging to the current minimum-area triangle to …
+- **ternary-bonsai-2.5:27b-q2_0**: Add a second, much shorter polish pass with a smaller step after the long polish, because the final configuration is stuck at a local minimum where the minimum triangle is …
 - **flint-1.1:40b-a2b**: Add a finer polish pass (step 0.002) and increase the swap rounds from 6 to 12, because the feedback shows the minimum (0.019504) barely below the next smallest (0.01952), so …
 - **gemma4:e4b-it-qat**: Implement a proper Simulated Annealing schedule using temperature decay instead of a fixed step size decay and a small random acceptance probability, leveraging the concept of …
 - **devstral-2:123b**: Use a simulated annealing approach with a soft-min objective to maximize the smallest triangle area, starting from a symmetric grid layout for better coverage.
@@ -202,3 +221,4 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:latest**: Replace the static hard-coded symmetric seed with a robust random local search (Simulated Annealing) that starts from the current points but optimizes them to break collinearities …
 - **qwen3-coder-next:latest**: initial program
 - **mimo-v2.6:9b**: initial program
+- **gemma4:latest**: initial program

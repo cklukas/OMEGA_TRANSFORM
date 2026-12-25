@@ -1,0 +1,491 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-23T16:14:49",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 100.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 3
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 4.179327668487051,
+ "improvement": 1.310526203344237,
+ "llm_calls": 61,
+ "mean_llm_seconds": 76.7,
+ "attempts": 61,
+ "ok": 52,
+ "statuses": {
+  "invalid": 8,
+  "ok": 52,
+  "timeout": 1
+ },
+ "sweeps": 28,
+ "sweep_variants": 345,
+ "improvements": 16,
+ "minutes_to_best": 98.53,
+ "answers_to_best": 59,
+ "fix_retries": 6,
+ "best_idea": "tuned POLISH_TIME=8, PATTERN_STEP0=0.05, PATTERN_MIN_STEP=0.0001 on top of: Replace the shrink-only repair polish with exact maximal-feasible-radii pattern search so center moves are judged by the tru",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   2.06,
+   3.4030737210263484,
+   3
+  ],
+  [
+   2.93,
+   4.091550568504412,
+   5
+  ],
+  [
+   3.93,
+   4.1076724806954195,
+   7
+  ],
+  [
+   3.93,
+   4.1440127363601045,
+   7
+  ],
+  [
+   5.69,
+   4.153386437120874,
+   10
+  ],
+  [
+   8.31,
+   4.1596546162127375,
+   14
+  ],
+  [
+   10.6,
+   4.160287101003141,
+   21
+  ],
+  [
+   16.11,
+   4.161209766003751,
+   27
+  ],
+  [
+   16.11,
+   4.162138742495637,
+   27
+  ],
+  [
+   19.7,
+   4.163608131864399,
+   29
+  ],
+  [
+   22.68,
+   4.171386918160246,
+   31
+  ],
+  [
+   24.04,
+   4.174287876327743,
+   33
+  ],
+  [
+   46.91,
+   4.1750231755807,
+   46
+  ],
+  [
+   55.64,
+   4.176388720126048,
+   50
+  ],
+  [
+   88.16,
+   4.178729739290715,
+   55
+  ],
+  [
+   98.53,
+   4.179327668487051,
+   59
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.93,
+   "score": 4.1076724806954195,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Jointly optimize centers and radii with penalty simulated annealing seeded from the ring layout, then shrink radii iteratively to exact feasibility, keeping the best feasible packing."
+  },
+  {
+   "minutes": 3.93,
+   "score": 4.1440127363601045,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned TIME_BUDGET=15, INIT_TEMP=0.02, PENALTY=20 on top of: Jointly optimize centers and radii with penalty simulated annealing seeded from the ring layout, then shrink radii iteratively to exact feasibility, keeping the best feasible packing."
+  },
+  {
+   "minutes": 8.31,
+   "score": 4.1596546162127375,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace full O(n\u00b2) energy recomputation each iteration with an incremental single-circle delta energy (recomputing fully only periodically), allowing many more annealing moves in the same budget and then a greedy repair-based hill-climb polish."
+  },
+  {
+   "minutes": 53.96,
+   "score": 4.173048876792148,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the annealing budget, temperatures, penalty, and polish time as swept named constants (starting from the best-known tuned values) so the engine can jointly find the optimum for this incremental-delta implementation."
+  },
+  {
+   "minutes": 53.96,
+   "score": 4.1740471557275285,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned TIME_BUDGET=70, INIT_TEMP=0.01, FINAL_TEMP=0.0002, PENALTY=60 on top of: Expose the annealing budget, temperatures, penalty, and polish time as swept named constants (starting from the best-known tuned values) so the engine can jointly find the optimum for this incremental-delta implementation"
+  },
+  {
+   "minutes": 98.53,
+   "score": 4.175855883477645,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Replace the shrink-only repair polish with exact maximal-feasible-radii pattern search so center moves are judged by the true largest radii for those centers and new gaps are grown into instead of left as slack."
+  },
+  {
+   "minutes": 98.53,
+   "score": 4.179327668487051,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/restart/diff/refine",
+   "status": "ok",
+   "idea": "tuned POLISH_TIME=8, PATTERN_STEP0=0.05, PATTERN_MIN_STEP=0.0001 on top of: Replace the shrink-only repair polish with exact maximal-feasible-radii pattern search so center moves are judged by the true largest radii for those centers and new gaps are grown into instead of left as slack."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,24 +4,228 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+import time\n+\n+TIME_BUDGET = 70.0\n+SEED = 12345\n+INIT_TEMP = 0.01\n+FINAL_TEMP = 0.0002\n+PENALTY = 60.0\n+POLISH_TIME = 8.0\n+PATTERN_STEP0 = 0.05\n+PATTERN_MIN_STEP = 0.0001\n+\n+\n+def _repair(centers, radii):\n+    r = list(radii)\n+    for _ in range(2000):\n+        bad = False\n+        for i in range(len(r)):\n+            wall = 1.0 - math.hypot(centers[i][0], centers[i][1])\n+            if r[i] > wall:\n+                r[i] = wall\n+                bad = True\n+        for i in range(len(r)):\n+            for j in range(i + 1, len(r)):\n+                d = math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1])\n+                ov = r[i] + r[j] - d\n+                if ov > 0.0:\n+                    cut = ov * 0.5\n+                    r[i] -= cut\n+                    r[j] -= cut\n+                    bad = True\n+        if not bad:\n+            break\n+    return [max(0.0, v) for v in r]\n+\n+\n+def _feasible(centers, radii):\n+    for i in range(len(radii)):\n+        if radii[i] < 0.0 or math.hypot(centers[i][0], centers[i][1]) + radii[i] > 1.0 + 1e-10:\n+            return False\n+    for i in range(len(radii)):\n+        for j in range(i + 1, len(radii)):\n+            if radii[i] + radii[j] > math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1]) + 1e-10:\n+                return False\n+    return True\n+\n+\n+def _energy(centers, radii, penalty):\n+    e = -sum(radii)\n+    for i in range(len(radii)):\n+        v = math.hypot(centers[i][0], centers[i][1]) + radii[i] - 1.0\n+        if v > 0.0:\n+            e += penalty * v * v\n+    for i in range(len(radii)):\n+        for j in range(i + 1, len(radii)):\n+            v = radii[i] + radii[j] - math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1])\n+            if v > 0.0:\n+                e += penalty * v * v\n+    return e\n+\n+\n+def _local_energy(i, centers, radii, penalty):\n+    # contribution of circle i (its radius counted once, wall + pair overlaps)\n+    e = -radii[i]\n+    v = math.hypot(centers[i][0], centers[i][1]) + radii[i] - 1.0\n+    if v > 0.0:\n+        e += penalty * v * v\n+    xi, yi = centers[i]\n+    ri = radii[i]\n+    for j in range(len(centers)):\n+        if j == i:\n+            continue\n+        v = ri + radii[j] - math.hypot(xi - centers[j][0], yi - centers[j][1])\n+        if v > 0.0:\n+            e += penalty * v * v\n+    return e\n+\n+\n+def _initial_radii(xs, ys):\n+    n = len(xs)\n+    r = []\n+    for i in range(n):\n+        v = 1.0 - math.hypot(xs[i], ys[i])\n+        r.append(v if v > 0.0 else 0.0)\n+    for i in range(n):\n+        for j in range(i + 1, n):\n+            half = 0.5 * math.hypot(xs[i] - xs[j], ys[i] - ys[j])\n+            if half < r[i]:\n+                r[i] = half\n+            if half < r[j]:\n+                r[j] = half\n+    return r\n+\n+\n+def _max_radii(xs, ys, r0=None, tol=1e-11, max_passes=80):\n+    n = len(xs)\n+    r = _initial_radii(xs, ys) if r0 is None else list(r0)\n+    hypot = math.hypot\n+    for _ in range(max_passes):\n+        delta = 0.0\n+        for i in range(n):\n+            lim = 1.0 - hypot(xs[i], ys[i])\n+            for j in range(n):\n+                if j != i:\n+                    d = hypot(xs[i] - xs[j], ys[i] - ys[j]) - r[j]\n+                    if d < lim:\n+                        lim = d\n+            if lim < 0.0:\n+                lim = 0.0\n+            delta = max(delta, abs(lim - r[i]))\n+            r[i] = lim\n+        if delta < tol:\n+            break\n+    return r\n+\n+\n+def _pattern_search(xs, ys, r, step, min_step, deadline, rng):\n+    n = len(xs)\n+    cur = sum(r)\n+    dirs = ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0),\n+            (1.0, 1.0), (-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0))\n+    while step >= min_step and time.time() < deadline:\n+        improved = False\n+        order = list(range(n))\n+        rng.shuffle(order)\n+        for i in order:\n+            if time.time() >= deadline:\n+                break\n+            ox, oy = xs[i], ys[i]\n+            for sx, sy in dirs:\n+                nx, ny = ox + sx * step, oy + sy * step\n+                if nx * nx + ny * ny > 1.0:\n+                    continue\n+                xs[i], ys[i] = nx, ny\n+                r2 = _max_radii(xs, ys, r, max_passes=60)\n+                if sum(r2) > cur + 1e-12:\n+                    cur, r = sum(r2), r2\n+                    ox, oy = nx, ny\n+                    improved = True\n+                    break\n+                xs[i], ys[i] = ox, oy\n+        if not improved:\n+            step *= 0.5\n+    return r, cur\n+\n+\n def construct(n=21):\n-    \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n-    centers = [(0.0, 0.0)]\n+    rng = random.Random(SEED)\n+    start = time.time()\n+    centers0 = [(0.0, 0.0)]\n     for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n-    r = min(1.0 - math.hypot(x, y) for x, y in centers)\n+        centers0 += [(ring * math.cos(2 * math.pi * k / count),\n+                      ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+    r0 = min(1.0 - math.hypot(x, y) for x, y in centers0)\n     for a in range(n):\n         for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n-    return [(x, y, r) for x, y in centers]\n+            r0 = min(r0, math.dist(centers0[a], centers0[b]) / 2)\n+    centers0 = list(centers0)\n+    radii0 = [r0 * 0.999] * n\n+    best_centers = list(centers0)\n+    best_radii = list(radii0)\n+    best_score = sum(best_radii)\n+\n+    centers = list(centers0)\n+    radii = list(radii0)\n+    cur_e = _energy(centers, radii, PENALTY)\n+    it = 0\n+    while time.time() - start < TIME_BUDGET:\n+        frac = (time.time() - start) / TIME_BUDGET\n+        temp = INIT_TEMP * ((FINAL_TEMP / INIT_TEMP) ** frac)\n+        penalty = PENALTY * (1.0 + 9.0 * frac)\n+        it += 1\n+        i = rng.randrange(n)\n+        old_c = centers[i]\n+        old_r = radii[i]\n+        old_local = _local_energy(i, centers, radii, penalty)\n+        kind = rng.random()\n+        if kind < 0.65:\n+            step = 0.12 * (1.0 - frac) + 0.01\n+            centers[i] = (old_c[0] + rng.gauss(0.0, step), old_c[1] + rng.gauss(0.0, step))\n+        elif kind < 0.9:\n+            radii[i] = max(0.01, old_r + rng.gauss(0.0, 0.02 * (1.0 - frac) + 0.003))\n+        else:\n+            j = rng.randrange(n)\n+            if j != i:\n+                centers[i] = (old_c[0] + 0.3 * (centers[j][0] - old_c[0]) + rng.gauss(0.0, 0.02),\n+                              old_c[1] + 0.3 * (centers[j][1] - old_c[1]) + rng.gauss(0.0, 0.02))\n+        new_local = _local_energy(i, centers, radii, penalty)\n+        delta = new_local - old_local\n+        if delta <= 0.0 or rng.random() < math.exp(-delta / max(temp, 1e-12)):\n+            cur_e += delta\n+        else:\n+            centers[i] = old_c\n+            radii[i] = old_r\n+        if it % 1000 == 0:\n+            cur_e = _energy(centers, radii, penalty)\n+            rep = _repair(centers, radii)\n+            if _feasible(centers, rep) and sum(rep) > best_score:\n+                best_score = sum(rep)\n+                best_centers = list(centers)\n+                best_radii = list(rep)\n+    rep = _repair(centers, radii)\n+    if _feasible(centers, rep) and sum(rep) > best_score:\n+        best_score = sum(rep)\n+        best_centers = list(centers)\n+        best_radii = list(rep)\n+\n+    # Pattern-search polish with exact maximal feasible radii.\n+    xs = [c[0] for c in best_centers]\n+    ys = [c[1] for c in best_centers]\n+    r = _max_radii(xs, ys, best_radii, tol=1e-12, max_passes=200)\n+    if sum(r) > best_score:\n+        best_score = sum(r)\n+        best_radii = list(r)\n+    deadline = start + TIME_BUDGET + POLISH_TIME\n+    r, val = _pattern_search(xs, ys, list(r), PATTERN_STEP0, PATTERN_MIN_STEP, deadline, rng)\n+    if val > best_score:\n+        best_centers = list(zip(xs, ys))\n+        best_radii = list(r)\n+    shrink = 1.0 - 1e-9\n+    return [(best_centers[i][0], best_centers[i][1], best_radii[i] * shrink) for i in range(n)]\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    -0.400732,
+    0.669873,
+    0.219413
+   ],
+   [
+    0.548925,
+    -0.631364,
+    0.163377
+   ],
+   [
+    0.433805,
+    -0.038,
+    0.155069
+   ],
+   [
+    -0.053738,
+    0.833756,
+    0.164335
+   ],
+   [
+    -0.414276,
+    -0.186215,
+    0.21225
+   ],
+   [
+    0.020019,
+    -0.005162,
+    0.258262
+   ],
+   [
+    -0.093186,
+    -0.457558,
+    0.208056
+   ],
+   [
+    -0.174109,
+    -0.819202,
+    0.1625
+   ],
+   [
+    0.196633,
+    -0.762555,
+    0.212502
+   ],
+   [
+    0.640316,
+    0.536205,
+    0.164823
+   ],
+   [
+    0.354643,
+    0.308586,
+    0.200443
+   ],
+   [
+    -0.026087,
+    0.460639,
+    0.209416
+   ],
+   [
+    0.756833,
+    0.163537,
+    0.225635
+   ],
+   [
+    -0.709018,
+    0.434669,
+    0.168329
+   ],
+   [
+    -0.383657,
+    0.237197,
+    0.212227
+   ],
+   [
+    0.302815,
+    -0.365945,
+    0.198068
+   ],
+   [
+    -0.777104,
+    0.051119,
+    0.221217
+   ],
+   [
+    -0.49093,
+    -0.609184,
+    0.217609
+   ],
+   [
+    -0.7622,
+    -0.336585,
+    0.166774
+   ],
+   [
+    0.308741,
+    0.721632,
+    0.215078
+   ],
+   [
+    0.721773,
+    -0.284673,
+    0.223944
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.5,
+ "model_gpu_memory_gb": 4.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 33.6,
+ "p90_call_seconds": 167.2,
+ "prompt_tokens_per_s": 1735.8,
+ "gen_tokens_per_s": 42.1,
+ "mean_prompt_tokens": 7619,
+ "mean_gen_tokens": 3043,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 185642,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 16.82,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 22.68,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 44.08,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 54.8,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 70.89,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

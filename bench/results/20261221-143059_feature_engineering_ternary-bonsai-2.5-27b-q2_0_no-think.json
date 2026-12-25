@@ -1,0 +1,342 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "ternary-bonsai-2.5:27b-q2_0",
+ "variant": "no-think",
+ "model_size_gb": 7.7,
+ "model_params": "26.9B",
+ "started": "2026-12-21T14:30:59",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.963,
+ "improvement": 1.5457463884430176,
+ "llm_calls": 103,
+ "mean_llm_seconds": 206.7,
+ "attempts": 103,
+ "ok": 51,
+ "statuses": {
+  "ok": 51,
+  "invalid": 17,
+  "edit_error": 26,
+  "duplicate": 5,
+  "llm_error": 4
+ },
+ "sweeps": 19,
+ "sweep_variants": 253,
+ "improvements": 8,
+ "minutes_to_best": 265.23,
+ "answers_to_best": 84,
+ "fix_retries": 14,
+ "best_idea": "Add two denser RBF centers at (log x3=0, r2=1) and (log x3=0, r2=3) to better capture the sharp boundary in r2-space (RBF_WIDTH_R=0.1 indicates a narrow boundary), and drop four weaker raw features (x",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.4,
+   0.79,
+   1
+  ],
+  [
+   2.08,
+   0.814,
+   4
+  ],
+  [
+   2.49,
+   0.926,
+   5
+  ],
+  [
+   101.1,
+   0.947,
+   27
+  ],
+  [
+   198.61,
+   0.956,
+   48
+  ],
+  [
+   221.96,
+   0.961,
+   55
+  ],
+  [
+   228.37,
+   0.962,
+   64
+  ],
+  [
+   265.23,
+   0.963,
+   84
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.49,
+   "score": 0.926,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Build a compact nonlinear feature set (log of the skewed input, pairwise products, squares, and soft threshold indicators) so the fixed linear classifier can express the hidden nonlinear rule while staying within the 30-feature limit."
+  },
+  {
+   "minutes": 101.1,
+   "score": 0.947,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "best/diff/bold",
+   "status": "ok",
+   "idea": "Replace the uncorrelated cross-terms (x1\\*x4, x2\\*x4, x1\\*x5, x2\\*x5, x4\\*x5) with explicit interaction features between the quadrant indicator I(x1\\*x2>0), the x3 threshold I(x3>1), and the (x4,x5) radius squared, because the linear model cannot infer multiplicative structure from separate features and the weight pattern (top-2 weights on these two indicators) strongly suggests the hidden rule is"
+  },
+  {
+   "minutes": 225.33,
+   "score": 0.961,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the RBF grid with an explicit (log x3, r2) interaction feature set and tune the RBF width and x3 cutoff, since the current weights concentrate on the RBF terms and the x3 cutoff is likely not optimal."
+  },
+  {
+   "minutes": 228.37,
+   "score": 0.961,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the isotropic RBF with an anisotropic kernel (separate widths for log x3 and r2) to capture elliptical decision boundaries, and tune both widths."
+  },
+  {
+   "minutes": 228.37,
+   "score": 0.962,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "sweep/explore/diff/refine",
+   "status": "ok",
+   "idea": "tuned RBF_WIDTH_X=0.25, RBF_WIDTH_R=0.1 on top of: Replace the isotropic RBF with an anisotropic kernel (separate widths for log x3 and r2) to capture elliptical decision boundaries, and tune both widths."
+  },
+  {
+   "minutes": 265.23,
+   "score": 0.963,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Add two denser RBF centers at (log x3=0, r2=1) and (log x3=0, r2=3) to better capture the sharp boundary in r2-space (RBF_WIDTH_R=0.1 indicates a narrow boundary), and drop four weaker raw features (x1*x3, x2*x3, x4^2, x5^2) to keep the feature count at 30."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,10 @@\n import math\n \n # OMEGA-BLOCK-START\n+RBF_WIDTH_X = 0.25\n+RBF_WIDTH_R = 0.1\n+X3_CUT = 1.0\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -19,7 +23,36 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Current method: quadrant-conditioned RBF features on (log x3, r2), with the\n+    strongest raw signals, to make the hidden nonlinear rule linear in feature space.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    lx3 = math.log(abs(x3) + 1e-9)\n+    r2 = x4 * x4 + x5 * x5\n+    prod = x1 * x2\n+    q = 1.0 if prod > 0.0 else 0.0\n+    thr_x3 = 1.0 if x3 > X3_CUT else 0.0\n+    out = [\n+        q,\n+        prod,\n+        lx3,\n+        r2,\n+        x1,\n+        x2,\n+        x6,\n+        thr_x3,\n+    ]\n+    centers = [\n+        (-1.0, 0.0), (-1.0, 2.0), (-1.0, 4.0),\n+        (0.0, 0.0), (0.0, 1.0), (0.0, 2.0), (0.0, 3.0), (0.0, 4.0),\n+        (1.0, 0.0), (1.0, 2.0), (1.0, 4.0),\n+    ]\n+    for cz, cr in centers:\n+        dz = lx3 - cz\n+        dr = r2 - cr\n+        d2 = RBF_WIDTH_X * dz * dz + RBF_WIDTH_R * dr * dr\n+        g = math.exp(-d2)\n+        out.append(q * g)\n+        out.append((1.0 - q) * g)\n+    return out\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1111111111111111111111011111111111111111111111111101111111111111111101111111111111111111111111111011101111111111111111111101110111111111111111111111111111111111111111111111111111111111111111111111011111110111111111110111111111011111111011111111111111111111111111111111111111111111111111111111111111111110101111111111111111111111111111110111111111111111111111011111111111111111111110111111111111110111111111111111111011111111111101110111111111111111111111011111111111111111111111111111111111101111111111111011111111111101111111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110110111111101111111101111111111111111111011111111111111111111111111111111111111111111111111111011111010111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111111111111111111011111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 10.9,
+ "model_gpu_memory_gb": 10.9,
+ "context_length": 40960,
+ "load_seconds": 1.4,
+ "median_call_seconds": 41.1,
+ "p90_call_seconds": 1139.0,
+ "prompt_tokens_per_s": 530.6,
+ "gen_tokens_per_s": 21.8,
+ "mean_prompt_tokens": 5321,
+ "mean_gen_tokens": 4359,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 431533,
+ "cost_usd": 0,
+ "think_calls": 20,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 10.78,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 101.1,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 130.42,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 198.61,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 241.82,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 265.23,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 295.84,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

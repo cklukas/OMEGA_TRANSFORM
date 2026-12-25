@@ -1,0 +1,465 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-22T15:27:19",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 169.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.929,
+ "improvement": 1.491171749598716,
+ "llm_calls": 101,
+ "mean_llm_seconds": 97.3,
+ "attempts": 101,
+ "ok": 94,
+ "statuses": {
+  "ok": 94,
+  "duplicate": 6,
+  "invalid": 1
+ },
+ "sweeps": 44,
+ "sweep_variants": 331,
+ "improvements": 18,
+ "minutes_to_best": 161.81,
+ "answers_to_best": 96,
+ "fix_retries": 1,
+ "best_idea": "tuned TANH_SCALE=6, COUPLE_SCALE=4 on top of: increase tanh saturation for logx3 and strengthen logx3-normal couplings to the values that previously lifted accuracy, as the largest weight is on logx3_",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   0.69,
+   0.728,
+   1
+  ],
+  [
+   1.62,
+   0.73,
+   2
+  ],
+  [
+   2.79,
+   0.87,
+   3
+  ],
+  [
+   5.61,
+   0.875,
+   5
+  ],
+  [
+   13.83,
+   0.876,
+   11
+  ],
+  [
+   13.83,
+   0.883,
+   11
+  ],
+  [
+   15.44,
+   0.893,
+   12
+  ],
+  [
+   19.12,
+   0.895,
+   15
+  ],
+  [
+   19.12,
+   0.91,
+   15
+  ],
+  [
+   35.52,
+   0.911,
+   27
+  ],
+  [
+   41.79,
+   0.913,
+   31
+  ],
+  [
+   80.84,
+   0.914,
+   53
+  ],
+  [
+   105.11,
+   0.915,
+   68
+  ],
+  [
+   148.93,
+   0.918,
+   87
+  ],
+  [
+   159.19,
+   0.92,
+   94
+  ],
+  [
+   160.89,
+   0.921,
+   95
+  ],
+  [
+   161.81,
+   0.925,
+   96
+  ],
+  [
+   161.81,
+   0.929,
+   96
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.69,
+   "score": 0.728,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Add a log transform for the right-skewed x3 and quadratic/pairwise interactions for normal inputs to linearize hidden non-linear decision boundaries while keeping raw inputs."
+  },
+  {
+   "minutes": 33.28,
+   "score": 0.736,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "add raw skewed input x3 and a saturating tanh of log x3 to give the linear model direct magnitude and saturation information for the lognormal variable while keeping existing interactions."
+  },
+  {
+   "minutes": 38.13,
+   "score": 0.91,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "add explicit circular orientation cues for the uniform pair x4,x5 via sin/cos of atan2 plus radial sums, pairwise products and quadrant signs for normal inputs to linearize the hidden non-linear decision."
+  },
+  {
+   "minutes": 38.13,
+   "score": 0.911,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned TANH_SCALE=3 on top of: add explicit circular orientation cues for the uniform pair x4,x5 via sin/cos of atan2 plus radial sums, pairwise products and quadrant signs for normal inputs to linearize the hidden non-linear decision."
+  },
+  {
+   "minutes": 41.79,
+   "score": 0.91,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add soft tanh couplings between log-skewed x3 and the normal inputs x1/x2/x6 to let the linear model capture non-linear interactions between magnitude saturation and quadrant-like gating, while keeping the existing circular cues for the uniform pair."
+  },
+  {
+   "minutes": 41.79,
+   "score": 0.913,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned COUPLE_SCALE=2 on top of: add soft tanh couplings between log-skewed x3 and the normal inputs x1/x2/x6 to let the linear model capture non-linear interactions between magnitude saturation and quadrant-like gating, while keeping the existing circular cues for the uniform pair."
+  },
+  {
+   "minutes": 71.09,
+   "score": 0.909,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Add a soft tanh coupling between log-skewed x3 and sqrt radius of the uniform pair x4,x5 together with absolute magnitude features for the normal inputs, while pruning redundant normal radial sums to give the linear model an explicit magnitude-gated circular cue."
+  },
+  {
+   "minutes": 71.09,
+   "score": 0.912,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned RADIUS_COUPLE_SCALE=1 on top of: Add a soft tanh coupling between log-skewed x3 and sqrt radius of the uniform pair x4,x5 together with absolute magnitude features for the normal inputs, while pruning redundant normal radial sums to give the linear model an explicit magnitude-gated circular cu"
+  },
+  {
+   "minutes": 80.84,
+   "score": 0.914,
+   "model": "muse-glimmer:30b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "add the missing square of x6 and the sign of x2*x6 to improve normal-input magnitude and quadrant cues, replacing the redundant uniform-pair product and sign which are already covered by sin/cos/radius features."
+  },
+  {
+   "minutes": 86.95,
+   "score": 0.913,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "add softened saturating tanh features for the normal inputs x1,x2,x6 to give the linear model bounded magnitude cues that complement the existing squares and absolute values, replacing the less useful squares s1,s2,s4 with t1,t2,t6."
+  },
+  {
+   "minutes": 105.11,
+   "score": 0.915,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "replace low-weight absolute magnitude features for x1/x2/x6 with raw unsaturated logx3\u00d7normal products to give the linear model complementary linear interactions beyond the saturated tanh couplings."
+  },
+  {
+   "minutes": 161.81,
+   "score": 0.925,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "increase tanh saturation for logx3 and strengthen logx3-normal couplings to the values that previously lifted accuracy, as the largest weight is on logx3_tanh and the couplings are core signals."
+  },
+  {
+   "minutes": 161.81,
+   "score": 0.929,
+   "model": "muse-glimmer:30b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned TANH_SCALE=6, COUPLE_SCALE=4 on top of: increase tanh saturation for logx3 and strengthen logx3-normal couplings to the values that previously lifted accuracy, as the largest weight is on logx3_tanh and the couplings are core signals."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,7 +19,75 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Current method: raw inputs plus log x3 and quadratic/pairwise interactions.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    eps = 1e-9\n+    TANH_SCALE = 6\n+    COUPLE_SCALE = 4\n+    RADIUS_COUPLE_SCALE = 1.0\n+\n+    logx3 = math.log(x3 + eps)\n+    logx3_tanh = math.tanh(logx3 * TANH_SCALE)\n+\n+    # pairwise products\n+    p12 = x1 * x2\n+    p16 = x1 * x6\n+    p26 = x2 * x6\n+    p45 = x4 * x5\n+\n+    # squares\n+    s1 = x1 * x1\n+    s2 = x2 * x2\n+    s6 = x6 * x6\n+    s4 = x4 * x4\n+    s5 = x5 * x5\n+\n+    # uniform pair radius\n+    r45 = s4 + s5\n+    r45_sqrt = math.sqrt(r45 + eps)\n+\n+    # signs\n+    sign12 = 1.0 if p12 >= 0 else -1.0\n+    sign16 = 1.0 if p16 >= 0 else -1.0\n+    sign26 = 1.0 if p26 >= 0 else -1.0\n+    sign45 = 1.0 if p45 >= 0 else -1.0\n+\n+    # angle for uniform pair\n+    angle45 = math.atan2(x5, x4)\n+    sin45 = math.sin(angle45)\n+    cos45 = math.cos(angle45)\n+\n+    # soft couplings logx3 with normal inputs\n+    logx3_x1_tanh = math.tanh(logx3 * x1 * COUPLE_SCALE)\n+    logx3_x2_tanh = math.tanh(logx3 * x2 * COUPLE_SCALE)\n+    logx3_x6_tanh = math.tanh(logx3 * x6 * COUPLE_SCALE)\n+\n+    # raw logx3 * normal products\n+    logx3_x1_raw = logx3 * x1\n+    logx3_x2_raw = logx3 * x2\n+    logx3_x6_raw = logx3 * x6\n+\n+    # softened normal saturations\n+    NORM_TANH_SCALE = 1.5\n+    t1 = math.tanh(x1 * NORM_TANH_SCALE)\n+    t2 = math.tanh(x2 * NORM_TANH_SCALE)\n+    t6 = math.tanh(x6 * NORM_TANH_SCALE)\n+\n+    # coupling logx3 with uniform radius\n+    logx3_r45_tanh = math.tanh(logx3 * r45_sqrt * RADIUS_COUPLE_SCALE)\n+\n+    return [\n+        x1, x2, x3, x4, x5, x6,\n+        logx3, logx3_tanh,\n+        p12, p16, p26, s6,\n+        t1, t2, t6, s5,\n+        r45,\n+        sign12, sign16, sign26,\n+        sin45, cos45,\n+        logx3_x1_tanh, logx3_x2_tanh, logx3_x6_tanh,\n+        logx3_x1_raw, logx3_x2_raw, logx3_x6_raw,\n+        r45_sqrt,\n+        logx3_r45_tanh,\n+    ]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1111111111111111111111011111111111111111111111111001111111111111111111111111111111111011111111111011101111011111111111111101110111111111111111111111110111011111111111111111111111111111111111111111011111110111111101110111111111011111111011111111111111111111111110111111111111111101011111011111111111111110101111111111111111111110111111110111111111111111111111011111111111111111111110111111111111111111111111111110111011111111111101110111101111111111111111011111111100111111110111111111111111101111111111111011111111111101111110111111111111111111111111111111111111111111101111111111111111111111111010111111111111111111111111111101110000111111101111111101111111111111111111010111111111111111111101111111111101011111111111111111001111010111111111111111111111110111111111111110111111111111111111111111111111111111111110111111111111011011101111111110111101111111111111111111111111011011111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111011111111111"
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 163.4,
+ "median_call_seconds": 84.6,
+ "p90_call_seconds": 152.8,
+ "prompt_tokens_per_s": 1437.6,
+ "gen_tokens_per_s": 48.0,
+ "mean_prompt_tokens": 6430,
+ "mean_gen_tokens": 2747,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 277446,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 34.28,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 35.52,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 57.22,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 65.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 75.87,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 80.84,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 101.37,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 105.1,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 133.25,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 146.75,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 148.93,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

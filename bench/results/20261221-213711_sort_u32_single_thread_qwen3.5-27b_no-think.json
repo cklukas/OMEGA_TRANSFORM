@@ -1,0 +1,262 @@
+{
+ "schema": 6,
+ "example": "sort_u32_single_thread",
+ "model": "qwen3.5:27b",
+ "variant": "no-think",
+ "model_size_gb": 17.5,
+ "model_params": "26.9B",
+ "started": "2026-12-21T21:37:11",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 233.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 15.98759171856881,
+ "best_score": 200.88517342773008,
+ "improvement": 12.565067770301622,
+ "llm_calls": 112,
+ "mean_llm_seconds": 121.4,
+ "attempts": 112,
+ "ok": 66,
+ "statuses": {
+  "edit_error": 21,
+  "compile_error": 8,
+  "ok": 66,
+  "invalid": 6,
+  "duplicate": 7,
+  "llm_error": 4
+ },
+ "sweeps": 27,
+ "sweep_variants": 160,
+ "improvements": 12,
+ "minutes_to_best": 216.95,
+ "answers_to_best": 101,
+ "fix_retries": 12,
+ "best_idea": "tuned COUNTING_SORT_THRESHOLD=32768 on top of: Vectorize the histogram counting phase using NEON SIMD to process 4 elements per iteration on Apple Silicon, significantly reducing CPU cycles for the O(",
+ "progress": [
+  [
+   0.0,
+   15.98759171856881,
+   0
+  ],
+  [
+   4.47,
+   70.43367580005952,
+   4
+  ],
+  [
+   7.6,
+   82.2625832460723,
+   7
+  ],
+  [
+   11.32,
+   91.80989877182694,
+   10
+  ],
+  [
+   17.17,
+   91.97552512231651,
+   16
+  ],
+  [
+   19.69,
+   94.21071779310834,
+   18
+  ],
+  [
+   37.81,
+   94.26139521846626,
+   31
+  ],
+  [
+   39.41,
+   94.58843944504368,
+   33
+  ],
+  [
+   45.55,
+   112.47310542282057,
+   36
+  ],
+  [
+   85.11,
+   160.1269539096634,
+   58
+  ],
+  [
+   104.64,
+   195.36784814648368,
+   65
+  ],
+  [
+   125.37,
+   199.64216316858088,
+   75
+  ],
+  [
+   216.95,
+   200.88517342773008,
+   101
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 15.98759171856881,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 137.47,
+   "score": 196.77129662487513,
+   "model": "qwen3.5:27b",
+   "mode": "explore/diff/refine",
+   "status": "ok",
+   "idea": "Replace the O(N log N) merge sort with a hybrid strategy featuring LSD Radix Sort (4 passes of 8 bits), Counting Sort for small value ranges (threshold tuned via sweep), insertion sort for small arrays, and checks for sorted/reverse-sorted inputs to maximize throughput on all distributions."
+  },
+  {
+   "minutes": 216.95,
+   "score": 193.89751226731894,
+   "model": "qwen3.5:27b",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "Vectorize the histogram counting phase using NEON SIMD to process 4 elements per iteration on Apple Silicon, significantly reducing CPU cycles for the O(N) counting pass in Radix Sort which is a major bottleneck for uniform distributions."
+  },
+  {
+   "minutes": 216.95,
+   "score": 200.88517342773008,
+   "model": "qwen3.5:27b",
+   "mode": "sweep/restart/diff/refine",
+   "status": "ok",
+   "idea": "tuned COUNTING_SORT_THRESHOLD=32768 on top of: Vectorize the histogram counting phase using NEON SIMD to process 4 elements per iteration on Apple Silicon, significantly reducing CPU cycles for the O(N) counting pass in Radix Sort which is a major bottleneck for uniform distributions."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,20 +21,149 @@\n // OMEGA-BLOCK-START\n // Sorts a[0..n) ascending, in place, on the calling thread. n is any size from\n // 0 to 2'000'000. Extra memory may be allocated freely.\n-static void merge_sort_rec(uint32_t* a, uint32_t* tmp, size_t lo, size_t hi) {\n-    if (hi - lo < 2) return;\n-    size_t mid = lo + (hi - lo) / 2;\n-    merge_sort_rec(a, tmp, lo, mid);\n-    merge_sort_rec(a, tmp, mid, hi);\n-    size_t i = lo, j = mid, k = lo;\n-    while (i < mid && j < hi) tmp[k++] = (a[j] < a[i]) ? a[j++] : a[i++];\n-    while (i < mid) tmp[k++] = a[i++];\n-    while (j < hi) tmp[k++] = a[j++];\n-    for (size_t t = lo; t < hi; ++t) a[t] = tmp[t];\n+constexpr int RADIX_BITS = 8;\n+constexpr int RADIX_MASK = (1 << RADIX_BITS) - 1;\n+constexpr int RADIX_SIZE = 1 << RADIX_BITS;\n+constexpr size_t INSERTION_SORT_THRESHOLD = 64;\n+\n+namespace {\n+    void insertion_sort(uint32_t* a, size_t n) {\n+        for (size_t i = 1; i < n; ++i) {\n+            uint32_t key = a[i];\n+            size_t j = i;\n+            while (j > 0 && a[j - 1] > key) {\n+                a[j] = a[j - 1];\n+                --j;\n+            }\n+            a[j] = key;\n+        }\n+    }\n }\n \n extern \"C\" void sort_u32(uint32_t* a, size_t n) {\n+    if (n <= 1) return;\n+\n+    // Hybrid strategy: use insertion sort for small arrays.\n+    if (n <= INSERTION_SORT_THRESHOLD) {\n+        insertion_sort(a, n);\n+        return;\n+    }\n+\n+    // Check for sorted or reverse-sorted in one pass to avoid Radix overhead.\n+    bool asc = true, desc = true;\n+    uint32_t min_val = a[0];\n+    uint32_t max_val = a[0];\n+    for (size_t i = 1; i < n; ++i) {\n+        if (a[i - 1] > a[i]) asc = false;\n+        if (a[i - 1] < a[i]) desc = false;\n+        uint32_t v = a[i];\n+        if (v < min_val) min_val = v;\n+        if (v > max_val) max_val = v;\n+        // Early exit check for sortedness is implicit in flags, but we need min/max for Counting Sort decision.\n+    }\n+    \n+    if (asc) return;\n+    if (desc) {\n+        std::reverse(a, a + n);\n+        return;\n+    }\n+\n+    // Optimization: If value range is small, Counting Sort is faster than Radix Sort.\n+    constexpr size_t COUNTING_SORT_THRESHOLD = 32768;\n+    \n+    if ((uint32_t)(max_val - min_val) < (uint32_t)COUNTING_SORT_THRESHOLD) {\n+        std::vector<uint32_t> counts(max_val - min_val + 1, 0);\n+        for (size_t i = 0; i < n; ++i) {\n+            counts[a[i] - min_val]++;\n+        }\n+        \n+        size_t running_sum = 0;\n+        for (size_t k = 0; k < counts.size(); ++k) {\n+            uint32_t next = counts[k];\n+            counts[k] = static_cast<uint32_t>(running_sum);\n+            running_sum += next;\n+        }\n+\n+        std::vector<uint32_t> tmp(n);\n+        for (size_t i = 0; i < n; ++i) {\n+            uint32_t offset = a[i] - min_val;\n+            tmp[counts[offset]] = a[i];\n+            counts[offset]++;\n+        }\n+        std::memcpy(a, tmp.data(), n * sizeof(uint32_t));\n+        return;\n+    }\n+\n     std::vector<uint32_t> tmp(n);\n-    merge_sort_rec(a, tmp.data(), 0, n);\n+    uint32_t* src = a;\n+    uint32_t* dst = tmp.data();\n+\n+    // LSD Radix Sort: 4 passes for 32 bits (8 bits per pass)\n+    for (int shift = 0; shift < 32; shift += RADIX_BITS) {\n+        // Count occurrences of each digit\n+        uint32_t counts[RADIX_SIZE] = {0};\n+\n+#if defined(__ARM_NEON)\n+        size_t i = 0;\n+        for (; i + 4 <= n; i += 4) {\n+            uint32x4_t v = vld1q_u32(src + i);\n+            uint32x4_t shifted = vshrq_n_u32(v, shift);\n+            uint32x4_t masked = vandq_u32(shifted, vdupq_n_u32(RADIX_MASK));\n+            uint32x4_t digits;\n+            \n+            // Extract and count each lane separately (compiler optimizes well)\n+            uint32_t d0 = vgetq_lane_u32(masked, 0);\n+            uint32_t d1 = vgetq_lane_u32(masked, 1);\n+            uint32_t d2 = vgetq_lane_u32(masked, 2);\n+            uint32_t d3 = vgetq_lane_u32(masked, 3);\n+            counts[d0]++;\n+            counts[d1]++;\n+            counts[d2]++;\n+            counts[d3]++;\n+        }\n+        for (; i < n; ++i) {\n+            counts[(src[i] >> shift) & RADIX_MASK]++;\n+        }\n+#else\n+        for (size_t i = 0; i < n; ++i) {\n+            counts[(src[i] >> shift) & RADIX_MASK]++;\n+        }\n+#endif\n+\n+        // Adaptive optimization: check if all elements map to the same bucket.\n+        int non_zero = 0;\n+        for (int k = 0; k < RADIX_SIZE; ++k) {\n+            if (counts[k] > 0) {\n+                non_zero++;\n+                if (non_zero > 1) break;\n+            }\n+        }\n+\n+        if (non_zero <= 1) {\n+            continue;\n+        }\n+\n+        // Compute exclusive scan (prefix sums)\n+        size_t running_sum = 0;\n+        for (int k = 0; k < RADIX_SIZE; ++k) {\n+            size_t c = counts[k];\n+            counts[k] = static_cast<uint32_t>(running_sum);\n+            running_sum += c;\n+        }\n+\n+        // Distribute elements\n+        for (size_t i = 0; i < n; ++i) {\n+            uint32_t digit = (src[i] >> shift) & RADIX_MASK;\n+            dst[counts[digit]++] = src[i];\n+        }\n+\n+        // Swap pointers for next pass\n+        std::swap(src, dst);\n+    }\n+\n+    // If the final result is in tmp buffer, copy back to a.\n+    if (src != a) {\n+        std::memcpy(a, src, n * sizeof(uint32_t));\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "best_solution": {
+  "kind": "sort",
+  "n": 1000000,
+  "distributions": [
+   "uniform",
+   "dups1000",
+   "sorted",
+   "reverse",
+   "nearly_sorted"
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 322.7,
+ "median_call_seconds": 81.1,
+ "p90_call_seconds": 281.6,
+ "prompt_tokens_per_s": 1320.1,
+ "gen_tokens_per_s": 40.9,
+ "mean_prompt_tokens": 8081,
+ "mean_gen_tokens": 1900,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 205202,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 38.35,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 39.41,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 62.69,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 72.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 85.11,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 177.75,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 189.25,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 207.5,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 216.95,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

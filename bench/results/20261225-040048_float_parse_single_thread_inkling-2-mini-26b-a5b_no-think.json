@@ -1,0 +1,150 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-25T04:00:48",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 79.5,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 81.0805,
+ "best_score": 83.98,
+ "improvement": 1.03576075628542,
+ "llm_calls": 6,
+ "mean_llm_seconds": 772.1,
+ "attempts": 6,
+ "ok": 1,
+ "statuses": {
+  "llm_error": 5,
+  "ok": 1
+ },
+ "sweeps": 0,
+ "sweep_variants": 0,
+ "improvements": 1,
+ "minutes_to_best": 77.59,
+ "answers_to_best": 6,
+ "fix_retries": 0,
+ "best_idea": "Add a fast path that parses plain integer tokens (no '.', no 'e') directly into a uint64 mantissa with overflow check, falling back to std::strtod for everything else.<<<<<<< SEARCH",
+ "progress": [
+  [
+   0.0,
+   81.0805,
+   0
+  ],
+  [
+   77.59,
+   83.98,
+   6
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 81.0805,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 77.59,
+   "score": 83.98,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a fast path that parses plain integer tokens (no '.', no 'e') directly into a uint64 mantissa with overflow check, falling back to std::strtod for everything else.<<<<<<< SEARCH"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -35,8 +35,27 @@\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n+        const char* start = p;\n+        bool neg = false;\n+        if (*p == '-') { neg = true; ++p; }\n+        const char* q = p;\n+        uint64_t m = 0;\n+        bool overflow = false;\n+        while (q < end && *q >= '0' && *q <= '9') {\n+            uint64_t d = (uint64_t)(*q - '0');\n+            if (m > (UINT64_MAX - d) / 10) { overflow = true; break; }\n+            m = m * 10 + d;\n+            ++q;\n+        }\n+        if (!overflow && q < end && *q == '\\n') {\n+            double val = (double)m;\n+            if (neg) val = -val;\n+            out[count++] = val;\n+            p = q + 1;\n+            continue;\n+        }\n         char* next;\n-        out[count++] = std::strtod(p, &next);\n+        out[count++] = std::strtod(start, &next);\n         p = next;\n         while (p < end && *p == '\\n') ++p;\n     }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "model errors",
+ "model_memory_gb": 2.2,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 902.1,
+ "p90_call_seconds": 902.1,
+ "prompt_tokens_per_s": 273.1,
+ "gen_tokens_per_s": 17.0,
+ "mean_prompt_tokens": 952,
+ "mean_gen_tokens": 279,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 1672,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

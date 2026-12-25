@@ -4,7 +4,7 @@
 
 # circles_in_circle_21
 
-39 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -14,6 +14,7 @@
 |---|--:|--:|--:|--:|--:|--:|--:|--:|---|
 | qwen4:35b-a3b | 37.0 GB | 1 | **4.18156** | ×1.31 | 92 | 72% | 85 | 385k | no progress |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | **4.18109** | ×1.31 | 76 | 74% | 76 | 255k | no progress |
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | **4.17933** | ×1.31 | 61 | 85% | 59 | 186k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **4.17901** | ×1.31 | 64 | 77% | 55 | 316k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | **4.17767** | ×1.31 | 29 | 79% | 20 | 172k | no progress |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | **4.14917** | ×1.30 | 107 | 80% | 87 | 285k | no progress |
@@ -25,11 +26,13 @@
 | gemma4:31b | 20.4 GB | 1 | **4.05415** | ×1.27 | 65 | 69% | 59 | 194k | no progress |
 | gpt-oss:20b | 13.8 GB | 1 | **4.05121** | ×1.27 | 99 | 59% | 76 | 208k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | 1 | **4.04516** | ×1.27 | 99 | 69% | 70 | 560k | no progress |
+| muse-glimmer:30b | 18.2 GB | 1 | **4.01208** | ×1.26 | 30 | 97% | 1 | 125k | no progress |
 | devstral-2:123b | 74.9 GB | 2 | **4.00326** ± 0.15701 | ×1.26 ± 0.05 | 40.5 | 70% | 19.5 | 32k | no progress 2 |
 | devstral-small-2:24b | 15.2 GB | 1 | **3.99787** | ×1.25 | 106 | 60% | 96 | 74k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **3.96349** | ×1.24 | 42 | 38% | 12 | 109k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **3.95492** | ×1.24 | 66 | 61% | 64 | 79k | no progress |
 | frob/sarvam:30b | 19.6 GB | 1 | **3.9505** | ×1.24 | 82 | 11% | 51 | 1.6M | time cap (not comparable) |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | **3.94289** | ×1.24 | 45 | 42% | 26 | 91k | time cap (not comparable) |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **3.90376** | ×1.22 | 45 | 62% | 12 | 58k | no progress |
 | qwen3-coder:30b | 18.6 GB | 1 | **3.90376** | ×1.22 | 44 | 45% | 15 | 31k | no progress |
 | llama4:scout | 67.4 GB | 1 | **3.90376** | ×1.22 | 35 | 26% | 7 | 26k | no progress |
@@ -40,6 +43,7 @@
 | glm-4.7-flash:latest | 19.0 GB | 1 | **3.57134** | ×1.12 | 64 | 42% | 31 | 244k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | **3.57134** | ×1.12 | 56 | 27% | 21 | 547k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | 1 | **3.57134** | ×1.12 | 43 | 35% | 13 | 47k | no progress |
+| gemma4:latest | 6.6 GB | 1 | **3.57134** | ×1.12 | 47 | 51% | 12 | 59k | no progress |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | 1 | **3.18905** | ×1.00 | 28 | 0% | - | 42k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | 1 | **3.18905** | ×1.00 | 28 | 54% | - | 25k | no progress |
 | qwen3.5:latest | 6.6 GB | 1 | **3.18905** | ×1.00 | 33 | 3% | - | 64k | no progress |
@@ -60,13 +64,12 @@ config:
 ---
 xychart-beta horizontal
     title "circles_in_circle_21: best score (mean ± sd)"
-    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "Qwen4-35B-A3B", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "gpt-oss:120b", "ripple-preview", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gemma4:31b", "gpt-oss:20b", "gemma4:12b-it-qat", "devstral-2:123b", "devstral-small-2:24b"]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "muse-glimmer-1.5:30b", "Qwen4-35B-A3B", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "gpt-oss:120b", "ripple-preview", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gemma4:31b", "gpt-oss:20b", "gemma4:12b-it-qat", "muse-glimmer:30b"]
     y-axis "score" 0 --> 4.6
-    bar [4.182, 4.181, 4.179, 4.178, 4.149, 4.129, 4.12, 4.111, 4.103, 4.056, 4.054, 4.051, 4.045, 4.003, 3.998]
-    error [, , , , , , , , , , , , , 0.157, ]
+    bar [4.182, 4.181, 4.179, 4.179, 4.178, 4.149, 4.129, 4.12, 4.111, 4.103, 4.056, 4.054, 4.051, 4.045, 4.012]
 ```
 
-The best 15 of 39 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,13 +79,12 @@ config:
 ---
 xychart-beta horizontal
     title "circles_in_circle_21: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "Qwen4-35B-A3B", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "gpt-oss:120b", "ripple-preview", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gemma4:31b", "gpt-oss:20b", "gemma4:12b-it-qat", "devstral-2:123b", "devstral-small-2:24b"]
-    y-axis "% of answers" 0 --> 88.41
-    bar [71.74, 73.68, 76.56, 79.31, 80.37, 78.46, 75, 56.32, 62.71, 55.1, 69.23, 58.59, 68.69, 70.37, 60.38]
-    error [, , , , , , , , , , , , , 0.4159, ]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "muse-glimmer-1.5:30b", "Qwen4-35B-A3B", "inkling-2-mini:26b-a5b", "qwen3.8:27b-mtp", "gpt-oss:120b", "ripple-preview", "gemma4:26b-a4b-it-qat", "qwen3.5:122b", "granite4.2:30b", "gemma4:31b", "gpt-oss:20b", "gemma4:12b-it-qat", "muse-glimmer:30b"]
+    y-axis "% of answers" 0 --> 106.3
+    bar [71.74, 73.68, 85.25, 76.56, 79.31, 80.37, 78.46, 75, 56.32, 62.71, 55.1, 69.23, 58.59, 68.69, 96.67]
 ```
 
-The best 15 of 39 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -92,6 +94,7 @@ The best score after this many model requests (fix-ups included).
 |---|--:|--:|--:|--:|
 | qwen4:35b-a3b | 4.04224 | 4.15809 | 4.18134 | 4.18156 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 4.16453 | 4.17869 | 4.17943 | 4.18109 |
+| muse-glimmer-1.5:30b | 4.16029 | 4.17639 | 4.17933 | 4.17933 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4.15409 | 4.17567 | 4.17901 | 4.17901 |
 | inkling-2-mini:26b-a5b | 4.17767 | 4.17767 | 4.17767 | 4.17767 |
 | qwen3.8:27b-mtp-q4_K_M | 4.06208 | 4.10176 | 4.13799 | 4.14917 |
@@ -103,11 +106,13 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 3.7673 | 4.0514 | 4.05415 | 4.05415 |
 | gpt-oss:20b | 3.9302 | 4.02239 | 4.05121 | 4.05121 |
 | gemma4:12b-it-qat | 4.015 | 4.03859 | 4.04516 | 4.04516 |
+| muse-glimmer:30b | 4.01208 | 4.01208 | 4.01208 | 4.01208 |
 | devstral-2:123b | 3.95141 | 4.00326 | 4.00326 | 4.00326 |
 | devstral-small-2:24b | 3.57134 | 3.94118 | 3.99186 | 3.99787 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 3.96349 | 3.96349 | 3.96349 | 3.96349 |
 | qwen3-coder-next:latest | 3.91081 | 3.94417 | 3.95492 | 3.95492 |
 | frob/sarvam:30b | 3.57134 | 3.57589 | 3.9505 | 3.9505 |
+| ternary-bonsai-2.5:27b-q2_0 | 3.73041 | 3.94289 | 3.94289 | 3.94289 |
 | gemma4:e4b-it-qat | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
 | qwen3-coder:30b | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
 | llama4:scout | 3.90376 | 3.90376 | 3.90376 | 3.90376 |
@@ -118,6 +123,7 @@ The best score after this many model requests (fix-ups included).
 | glm-4.7-flash:latest | 3.18905 | 3.57134 | 3.57134 | 3.57134 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 3.57134 | 3.57134 | 3.57134 | 3.57134 |
 | richardyoung/frognano-4b-2609:latest | 3.57134 | 3.57134 | 3.57134 | 3.57134 |
+| gemma4:latest | 3.57134 | 3.57134 | 3.57134 | 3.57134 |
 | llm-jp-4-8b-omega:q4_k_m | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | qwen2.5-coder:7b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | qwen3.5:latest | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
@@ -138,6 +144,7 @@ Mean per completed run.
 |---|--:|--:|--:|--:|--:|--:|--:|
 | qwen4:35b-a3b | 1 | 12 | 9 | 4 | 66 | 0 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 7 | 1 | 11 | 0 | 56 | 0 | 1 |
+| muse-glimmer-1.5:30b | 0 | 0 | 8 | 0 | 52 | 0 | 1 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 7 | 2 | 2 | 49 | 0 | 3 |
 | inkling-2-mini:26b-a5b | 2 | 4 | 0 | 0 | 23 | 0 | 0 |
 | qwen3.8:27b-mtp-q4_K_M | 0 | 6 | 11 | 3 | 86 | 0 | 1 |
@@ -149,11 +156,13 @@ Mean per completed run.
 | gemma4:31b | 7 | 1 | 12 | 0 | 45 | 0 | 0 |
 | gpt-oss:20b | 8 | 11 | 21 | 1 | 58 | 0 | 0 |
 | gemma4:12b-it-qat | 1 | 9 | 18 | 3 | 68 | 0 | 0 |
+| muse-glimmer:30b | 0 | 0 | 1 | 0 | 29 | 0 | 0 |
 | devstral-2:123b | 5.5 | 0.5 | 5.5 | 0.5 | 28.5 | 0 | 0 |
 | devstral-small-2:24b | 12 | 9 | 21 | 0 | 64 | 0 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0 | 10 | 9 | 6 | 16 | 0 | 1 |
 | qwen3-coder-next:latest | 1 | 6 | 13 | 1 | 40 | 1 | 4 |
 | frob/sarvam:30b | 1 | 62 | 5 | 5 | 9 | 0 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 | 3 | 9 | 12 | 1 | 19 | 0 | 1 |
 | gemma4:e4b-it-qat | 5 | 2 | 10 | 0 | 28 | 0 | 0 |
 | qwen3-coder:30b | 12 | 5 | 7 | 0 | 20 | 0 | 0 |
 | llama4:scout | 0 | 13 | 12 | 1 | 9 | 0 | 0 |
@@ -164,6 +173,7 @@ Mean per completed run.
 | glm-4.7-flash:latest | 1 | 8 | 28 | 0 | 27 | 0 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0 | 22 | 8 | 11 | 15 | 0 | 0 |
 | richardyoung/frognano-4b-2609:latest | 0 | 6 | 22 | 0 | 15 | 0 | 0 |
+| gemma4:latest | 1 | 2 | 20 | 0 | 24 | 0 | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 0 | 11 | 17 | 0 | 0 | 0 | 0 |
 | qwen2.5-coder:7b | 4 | 1 | 8 | 0 | 15 | 0 | 0 |
 | qwen3.5:latest | 0 | 5 | 25 | 0 | 1 | 0 | 2 |
@@ -180,6 +190,7 @@ Mean per completed run.
 
 - **qwen4:35b-a3b**: tuned SIGMA_START=0.2, NUM_PHASES=20, ITERS_PER_PHASE=250000, ACCEPT_P=0.005 on top of: Move tuning constants to module level for sweeping, set SIGMA_START=0.3 and NUM_PHASES=18 …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Increase the iteration budget and maximum penalty to enforce stricter separation and allow finer convergence, while introducing a configurable penalty growth rate and sweeping key …
+- **muse-glimmer-1.5:30b**: tuned POLISH_TIME=8, PATTERN_STEP0=0.05, PATTERN_MIN_STEP=0.0001 on top of: Replace the shrink-only repair polish with exact maximal-feasible-radii pattern search so center moves …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned POLISH_MAG_START=0.003, POLISH_LEVELS=6 on top of: Add a deterministic, RNG-free coarse-to-fine stencil polish phase after the greedy refinement (systematic 16-direction …
 - **inkling-2-mini:26b-a5b**: tuned LR=0.03, P=15, P2=60, PERTURB_EPS=0.03 on top of: Adopt the tuned penalty-based joint center/radius optimizer (restarts + feasibility projection + local perturbation polish) …
 - **qwen3.8:27b-mtp-q4_K_M**: tuned GRAD_TOPK=2 on top of: The gradient move only considers each circle's single most-binding constraint, ignoring other close neighbors that also limit its radius; using the …
@@ -191,11 +202,13 @@ Mean per completed run.
 - **gemma4:31b**: Use the 1-7-13 concentric ring layout but rotate the inner ring by $\phi = \pi/91$ to maximize the minimum angular gap between rings, then solve the quadratic distance equation to …
 - **gpt-oss:20b**: tuned R1_DEFAULT=0.428, R2_DEFAULT=0.807 on top of: Remove the unnecessary (R2‑R1)/2 gap limit from the inner and outer ring radius calculations, allowing larger circles; sweep R1 …
 - **gemma4:12b-it-qat**: I will implement a more robust optimization by increasing the number of repulsion iterations, using an adaptive step size, and refining the greedy radius calculation with multiple …
+- **muse-glimmer:30b**: replace the equal-radius concentric rings with a randomized ring layout and compute an individual feasible radius per circle as half the distance to its nearest neighbour and to …
 - **devstral-2:123b**: tuned INNER_RING_RADIUS=0.45, OUTER_RING_RADIUS=0.75, PENALTY_WEIGHT=50, LEARNING_RATE=0.005 on top of: Introduce a hybrid approach combining gradient ascent with a structured …
 - **devstral-small-2:24b**: Increase the learning rate reduction factor when penalties are present from 0.01 to 0.005 to allow finer navigation of the constraint surface and improve convergence.
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: tuned INNER_RADIUS=0.424, OUTER_RADIUS=0.7958, SAFETY=1 on top of: expose the inner‑ring radius, the outer‑ring radius and the safety factor as tunable constants so the optimizer …
 - **qwen3-coder-next:latest**: tuned INNER_RING_RADIUS=0.4, OUTER_RING_RADIUS=0.75 on top of: Replace the fixed 3-ring initialization with a hybrid layout that includes a central circle, a flexible inner ring …
 - **frob/sarvam:30b**: A hybrid local optimization: start from a feasible configuration, compute per‑circle feasible radii, then locally move circles while recomputing radii, and finally shrink radii …
+- **ternary-bonsai-2.5:27b-q2_0**: tuned RING1_RADIUS=0.4333, RING2_RADIUS=0.8122, RING1_OFFSET=3.643, RING2_OFFSET=6.283 on top of: Replace the unreliable random-restart search with the known-good deterministic …
 - **gemma4:e4b-it-qat**: The current approach uses a single radius for all circles, which is suboptimal; I will modify the radius calculation to allow individual radii based on geometric constraints …
 - **qwen3-coder:30b**: tuned INNER_RING_RADIUS=0.4, OUTER_RING_RADIUS=0.8 on top of: Replace the fixed ring radii (0.35 and 0.75) with swept parameters to allow the optimization algorithm to find better …
 - **llama4:scout**: tuned INIT_RING=0.4, INNER_RING=0.8 on top of: edit: INIT_RING = 0.35 / INNER_RING = 0.75
@@ -206,6 +219,7 @@ Mean per completed run.
 - **glm-4.7-flash:latest**: Return the per-circle radii calculated in the optimization loop instead of collapsing them to a single minimum radius, allowing larger circles to fill gaps near the wall and …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Compute each circle's radius individually as the minimum of its distance from the origin wall and half the nearest-center separation, instead of using a uniform radius; this gives …
 - **richardyoung/frognano-4b-2609:latest**: Decouple the radius calculation from a uniform global value by computing an individual optimal radius for each circle based on its specific distance to the wall and nearest …
+- **gemma4:latest**: Modify the fixed concentric ring structure by introducing varying radii for each circle, which is known to improve packing density, instead of using a single uniform radius.
 - **llm-jp-4-8b-omega:q4_k_m**: initial program
 - **qwen2.5-coder:7b**: initial program
 - **qwen3.5:latest**: initial program

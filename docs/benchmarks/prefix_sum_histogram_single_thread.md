@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-37 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+40 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -27,6 +27,7 @@
 | llama4:scout | 67.4 GB | **9.14229** | ×1.00 | 25 | 28% | 18 | 24k | no progress |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | **9.13949** | ×1.00 | 32 | 3% | - | 22k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **8.24456** | ×1.40 | 106 | 79% | 87 | 267k | answer budget |
+| muse-glimmer-1.5:30b | 19.2 GB | **7.39087** | ×2.06 | 88 | 75% | 59 | 363k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **7.21197** | ×1.78 | 107 | 56% | 107 | 600k | answer budget |
 | flint-1.1:40b-a2b | 24.2 GB | **6.90124** | ×1.09 | 63 | 35% | 57 | 404k | time cap (not comparable) |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **6.88146** | ×1.86 | 123 | 63% | 103 | 387k | answer budget |
@@ -36,6 +37,7 @@
 | inkling-2-mini:26b-a5b | 19.0 GB | **6.18368** | ×1.16 | 39 | 51% | 19 | 167k | time cap (not comparable) |
 | glm-4.7-flash:latest | 19.0 GB | **5.93839** | ×1.00 | 34 | 0% | - | 192k | no progress |
 | phi4:14b | 9.1 GB | **5.92047** | ×1.05 | 43 | 19% | 14 | 31k | no progress |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **5.80935** | ×1.12 | 36 | 31% | 5 | 359k | no progress |
 | mimo-v2.6:9b | 6.6 GB | **5.69503** | ×1.00 | 32 | 6% | - | 382k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **5.66893** | ×1.25 | 84 | 12% | 51 | 111k | no progress |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | **5.54317** | ×1.00 | 28 | 32% | - | 20k | no progress |
@@ -46,6 +48,7 @@
 | ingu627/exaone4.0:32b | 19.3 GB | **4.70736** | ×1.38 | 62 | 21% | 30 | 84k | no progress |
 | qwen3.5:27b | 17.5 GB | **4.62445** | ×1.25 | 84 | 74% | 51 | 255k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **4.62134** | ×1.00 | 33 | 0% | - | 359k | no progress |
+| gemma4:latest | 6.6 GB | **4.49795** | ×1.24 | 57 | 53% | 24 | 59k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | **4.0441** | ×1.00 | 27 | 0% | - | 27k | no progress |
 | granite4.2:30b | 17.7 GB | **3.99671** | ×1.10 | 44 | 59% | 13 | 199k | no progress |
 | frob/sarvam:30b | 19.6 GB | **3.70612** | ×1.00 | 31 | 0% | - | 666k | no progress |
@@ -63,7 +66,7 @@ xychart-beta horizontal
     bar [22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139, 8.245]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 40 models; all are in the table above.
 
 ```mermaid
 ---
@@ -78,7 +81,7 @@ xychart-beta horizontal
     bar [85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125, 79.25]
 ```
 
-The best 15 of 37 models; all are in the table above.
+The best 15 of 40 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -101,6 +104,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 9.14229 | 9.14229 | 9.14229 | 9.14229 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 9.13949 | 9.13949 | 9.13949 | 9.13949 |
 | gemma4:26b-a4b-it-qat | 6.56626 | 6.56626 | 8.08491 | 8.24456 |
+| muse-glimmer-1.5:30b | 6.85158 | 6.94007 | 7.39087 | 7.39087 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4.74334 | 6.8141 | 6.92385 | 7.09177 |
 | flint-1.1:40b-a2b | 6.58772 | 6.83994 | 6.90124 | 6.90124 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 4.60791 | 6.53283 | 6.81843 | 6.84301 |
@@ -110,6 +114,7 @@ The best score after this many model requests (fix-ups included).
 | inkling-2-mini:26b-a5b | 6.18368 | 6.18368 | 6.18368 | 6.18368 |
 | glm-4.7-flash:latest | 5.93839 | 5.93839 | 5.93839 | 5.93839 |
 | phi4:14b | 5.92047 | 5.92047 | 5.92047 | 5.92047 |
+| ternary-bonsai-2.5:27b-q2_0 | 5.80935 | 5.80935 | 5.80935 | 5.80935 |
 | mimo-v2.6:9b | 5.69503 | 5.69503 | 5.69503 | 5.69503 |
 | nemotron-3-nano:4b | 5.33867 | 5.33867 | 5.66893 | 5.66893 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 5.54317 | 5.54317 | 5.54317 | 5.54317 |
@@ -120,6 +125,7 @@ The best score after this many model requests (fix-ups included).
 | ingu627/exaone4.0:32b | 4.69209 | 4.70736 | 4.70736 | 4.70736 |
 | qwen3.5:27b | 4.5539 | 4.5539 | 4.62445 | 4.62445 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 4.62134 | 4.62134 | 4.62134 | 4.62134 |
+| gemma4:latest | 4.49795 | 4.49795 | 4.49795 | 4.49795 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4.0441 | 4.0441 | 4.0441 | 4.0441 |
 | granite4.2:30b | 3.99671 | 3.99671 | 3.99671 | 3.99671 |
 | frob/sarvam:30b | 3.70612 | 3.70612 | 3.70612 | 3.70612 |
@@ -143,6 +149,7 @@ The best score after this many model requests (fix-ups included).
 | llama4:scout | 5 | 0 | 8 | 5 | 0 | 7 | 0 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 19 | 0 | 9 | 0 | 3 | 1 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 1 | 5 | 7 | 9 | 84 | 0 |
+| muse-glimmer-1.5:30b | 4 | 9 | 5 | 2 | 2 | 66 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 4 | 13 | 22 | 5 | 3 | 60 | 0 |
 | flint-1.1:40b-a2b | 1 | 1 | 7 | 3 | 29 | 22 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 13 | 14 | 0 | 16 | 2 | 78 | 0 |
@@ -152,6 +159,7 @@ The best score after this many model requests (fix-ups included).
 | inkling-2-mini:26b-a5b | 3 | 5 | 5 | 0 | 6 | 20 | 0 |
 | glm-4.7-flash:latest | 24 | 0 | 2 | 7 | 1 | 0 | 0 |
 | phi4:14b | 27 | 4 | 1 | 2 | 1 | 8 | 0 |
+| ternary-bonsai-2.5:27b-q2_0 | 1 | 5 | 17 | 2 | 0 | 11 | 0 |
 | mimo-v2.6:9b | 2 | 1 | 19 | 6 | 2 | 2 | 0 |
 | nemotron-3-nano:4b | 35 | 4 | 29 | 5 | 1 | 10 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 7 | 1 | 5 | 6 | 0 | 9 | 0 |
@@ -162,6 +170,7 @@ The best score after this many model requests (fix-ups included).
 | ingu627/exaone4.0:32b | 23 | 5 | 1 | 8 | 12 | 13 | 0 |
 | qwen3.5:27b | 6 | 3 | 8 | 2 | 3 | 62 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 7 | 0 | 9 | 4 | 13 | 0 | 0 |
+| gemma4:latest | 10 | 6 | 0 | 11 | 0 | 30 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 15 | 1 | 9 | 0 | 2 | 0 | 0 |
 | granite4.2:30b | 3 | 2 | 3 | 8 | 2 | 26 | 0 |
 | frob/sarvam:30b | 1 | 0 | 26 | 1 | 3 | 0 | 0 |
@@ -183,6 +192,7 @@ The best score after this many model requests (fix-ups included).
 - **llama4:scout**: edit: // Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and / // hist[b] = number of i < n with (in[i] & 255) == b
 - **qwen3:30b-a3b-instruct-2507-q4_K_M**: initial program
 - **gemma4:26b-a4b-it-qat**: Implement an 8-way unroll with a block-based prefix sum to break the serial dependency chain of the `sum` variable, and use 16 sub-histograms to mitigate hot-bin RMW stalls.
+- **muse-glimmer-1.5:30b**: Convert the indexed loop to pointer-based iteration with separate input/output dual prefetch distances, the form that scored highest in the lineage.
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned PF1_IN=176.9, PF1_OUT=224.1, PF2_IN=446.7, PF2_OUT=282.3 on top of: Fine-tune prefetch distances around the current best (PF1_IN=176, PF1_OUT=224, PF2_IN=440, PF2_OUT=270) …
 - **flint-1.1:40b-a2b**: use blocks of 8 with per-block dual running sums (s0 for even offsets, s1 for odd offsets) so the cross-block dependency is only over block totals, and route histogram counting …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Increase the inner loop unroll factor from 4 to 8 and precompute sub-histogram bank indices for each element in the unrolled chunk to eliminate redundant address arithmetic and …
@@ -192,6 +202,7 @@ The best score after this many model requests (fix-ups included).
 - **inkling-2-mini:26b-a5b**: Replace the scalar loop with the proven 8-wide NEON pairwise-scan block fused with position-indexed uint32 sub-histograms, sweeping the sub-histogram count and prefetch distance.
 - **glm-4.7-flash:latest**: initial program
 - **phi4:14b**: Unroll the main loop by a factor of 4 to reduce loop overhead and improve cache locality.
+- **ternary-bonsai-2.5:27b-q2_0**: Replace the naive loop with a block-based unrolled core that keeps the running sum in registers, uses 4 private 32-bit sub-histograms to break hot-bin read-modify-write dependency …
 - **mimo-v2.6:9b**: initial program
 - **nemotron-3-nano:4b**: Replace `std::min` with a ternary comparison to avoid unnecessary `std::min` call and keep the loop fast.
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
@@ -202,6 +213,7 @@ The best score after this many model requests (fix-ups included).
 - **ingu627/exaone4.0:32b**: Fix the ARM NEON intrinsic compilation errors by including the correct header and using the proper intrinsic functions for Apple Silicon's ARMv8-A architecture.
 - **qwen3.5:27b**: Switch from a single local histogram per block to 8 global uint32_t sub-histograms indexed by element position modulo 8, which breaks store-to-load dependencies on hot bins …
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: initial program
+- **gemma4:latest**: Implement a block-based processing approach using loop unrolling and private accumulators for both prefix sum and histogram updates to minimize memory write contention and …
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: initial program
 - **granite4.2:30b**: tuned NEON_VEC_SIZE=8, PREFETCH_DISTANCE=1024 on top of: Introduce tunable parameters for vector chunk size, local histogram accumulation strategy, and prefetch distance to allow …
 - **frob/sarvam:30b**: initial program

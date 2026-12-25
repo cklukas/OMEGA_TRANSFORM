@@ -14,11 +14,11 @@ Every benchmarked model and the company that develops it, which the comparisons 
 |---|---|---|
 | Alibaba (Qwen) | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K, qwen2.5-coder:7b, qwen3-coder-next:latest, qwen3-coder:30b, qwen3.5:122b, qwen3.5:27b, qwen3.5:latest, qwen3.6:27b-coding-mtp-q4_K_M, qwen3.8:27b-mtp-q4_K_M, qwen3:30b-a3b-instruct-2507-q4_K_M, qwen4:35b-a3b | – |
 | Conway | underdog-saluki-27b:iq2-mix | – |
-| Google | gemma4:12b-it-qat, gemma4:26b-a4b-it-qat, gemma4:31b, gemma4:e2b, gemma4:e4b-it-qat | – |
+| Google | gemma4:12b-it-qat, gemma4:26b-a4b-it-qat, gemma4:31b, gemma4:e2b, gemma4:e4b-it-qat, gemma4:latest | – |
 | IBM | granite4.2:30b | – |
 | LG | ingu627/exaone4.0:32b | – |
 | Liquid AI | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | – |
-| Meta | llama4:scout | – |
+| Meta | llama4:scout, muse-glimmer-1.5:30b, muse-glimmer:30b | – |
 | Microsoft | phi4:14b, richardyoung/frognano-4b-2609:latest | – |
 | Mistral AI | devstral-2:123b, devstral-small-2:24b | – |
 | NII (LLM-jp) | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M, llm-jp-4-8b-omega:q4_k_m | – |
@@ -66,25 +66,26 @@ The developer's best single model, the mean share over all its models, and the m
 
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
-| Google | 5 | gemma4:31b | 2026-03-11 | **83%** | 61% | 87% |
-| Alibaba (Qwen) | 9 | qwen4:35b-a3b | 2026-12-03 | **81%** | 59% | 92% |
-| OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 68% | 78% |
-| Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **67%** | 67% | 67% |
-| Mistral AI | 2 | devstral-2:123b | 2025-11-28 | **66%** | 53% | 67% |
-| Thinking Machines Lab | 1 | inkling-2-mini:26b-a5b | 2026-11-17 | **60%** | 60% | 60% |
-| IBM | 1 | granite4.2:30b | 2026-08-07 | **50%** | 50% | 50% |
-| Science Tokyo (Swallow) | 1 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | **49%** | 49% | 49% |
+| Google | 6 | gemma4:31b | 2026-03-11 | **82%** | 59% | 86% |
+| Alibaba (Qwen) | 10 | qwen4:35b-a3b | 2026-12-03 | **80%** | 58% | 91% |
+| OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 68% | 77% |
+| Meta | 2 | muse-glimmer-1.5:30b | 2026-12-10 | **75%** | 59% | 79% |
+| Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **66%** | 66% | 66% |
+| Mistral AI | 2 | devstral-2:123b | 2025-11-28 | **65%** | 53% | 66% |
+| Thinking Machines Lab | 1 | inkling-2-mini:26b-a5b | 2026-11-17 | **63%** | 63% | 63% |
+| PrismML | 1 | ternary-bonsai-2.5:27b-q2_0 | 2026-11-24 | **62%** | 62% | 62% |
+| IBM | 1 | granite4.2:30b | 2026-08-07 | **49%** | 49% | 49% |
+| Science Tokyo (Swallow) | 1 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | **48%** | 48% | 48% |
+| LG | 1 | ingu627/exaone4.0:32b | 2025-07-11 | **48%** | 48% | 48% |
 | Microsoft | 2 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 44% | 54% |
-| LG | 1 | ingu627/exaone4.0:32b | 2025-07-11 | **44%** | 44% | 44% |
-| Meta | 1 | llama4:scout | 2025-04-02 | **43%** | 43% | 43% |
-| Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **38%** | 38% | 38% |
+| Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **37%** | 37% | 37% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
 | Sarvam AI | 1 | frob/sarvam:30b | 2026-03-03 | **30%** | 30% | 30% |
 | Liquid AI | 1 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 2026-10-23 | **28%** | 28% | 28% |
-| NVIDIA | 1 | nemotron-3-nano:4b | 2026-03-07 | **23%** | 23% | 23% |
 | Xiaomi | 1 | mimo-v2.6:9b | 2026-09-21 | **23%** | 23% | 23% |
+| NVIDIA | 1 | nemotron-3-nano:4b | 2026-03-07 | **23%** | 23% | 23% |
 | Yandex | 1 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 2025-03-28 | **11%** | 11% | 11% |
-| Swiss AI Initiative | 2 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 2026-08-16 | **9%** | 8% | 11% |
+| Swiss AI Initiative | 2 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 2026-08-16 | **9%** | 8% | 10% |
 
 ### Progress over time
 
@@ -94,40 +95,44 @@ Each developer's ranked models by release date (the original publication on Hugg
 |---|---|---|---|--:|--:|
 | Alibaba (Qwen) | under 15B | 2024-09-17 | qwen2.5-coder:7b | 7.6B | 28% |
 | Alibaba (Qwen) | under 15B | 2026-02-27 | qwen3.5:latest | 9.7B | 50% |
-| Alibaba (Qwen) | 15B and up | 2025-07-28 | qwen3:30b-a3b-instruct-2507-q4_K_M | 30.5B | 53% |
+| Alibaba (Qwen) | 15B and up | 2025-07-28 | qwen3:30b-a3b-instruct-2507-q4_K_M | 30.5B | 52% |
 | Alibaba (Qwen) | 15B and up | 2025-07-31 | qwen3-coder:30b | 30.5B | 40% |
 | Alibaba (Qwen) | 15B and up | 2026-01-30 | qwen3-coder-next:latest | 79.7B | 62% |
 | Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:122b | 125.1B | 74% |
-| Alibaba (Qwen) | 15B and up | 2026-04-21 | qwen3.6:27b-coding-mtp-q4_K_M | 27.3B | 65% |
-| Alibaba (Qwen) | 15B and up | 2026-12-03 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 56.4B | 77% |
-| Alibaba (Qwen) | 15B and up | 2026-12-03 | qwen4:35b-a3b | 56.4B | 81% |
-| Google | under 15B | 2026-03-02 | gemma4:e2b | 5.1B | 31% |
-| Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat | 7.5B | 56% |
-| Google | under 15B | 2026-05-23 | gemma4:12b-it-qat | 11.9B | 72% |
+| Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:27b | 27.8B | 58% |
+| Alibaba (Qwen) | 15B and up | 2026-04-21 | qwen3.6:27b-coding-mtp-q4_K_M | 27.3B | 64% |
+| Alibaba (Qwen) | 15B and up | 2026-12-03 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 56.4B | 76% |
+| Alibaba (Qwen) | 15B and up | 2026-12-03 | qwen4:35b-a3b | 56.4B | 80% |
+| Google | under 15B | 2026-03-02 | gemma4:e2b | 5.1B | 30% |
+| Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat | 7.5B | 55% |
+| Google | under 15B | 2026-03-02 | gemma4:latest | 8.1B | 48% |
+| Google | under 15B | 2026-05-23 | gemma4:12b-it-qat | 11.9B | 71% |
 | Google | 15B and up | 2026-03-11 | gemma4:26b-a4b-it-qat | 25.2B | 65% |
-| Google | 15B and up | 2026-03-11 | gemma4:31b | 30.7B | 83% |
-| IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 50% |
-| LG | 15B and up | 2025-07-11 | ingu627/exaone4.0:32b | 32B | 44% |
+| Google | 15B and up | 2026-03-11 | gemma4:31b | 30.7B | 82% |
+| IBM | 15B and up | 2026-08-07 | granite4.2:30b | 29.3B | 49% |
+| LG | 15B and up | 2025-07-11 | ingu627/exaone4.0:32b | 32B | 48% |
 | Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.73B | 28% |
 | Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 43% |
+| Meta | 15B and up | 2026-12-10 | muse-glimmer-1.5:30b | 27.9B | 75% |
 | Microsoft | under 15B | 2024-12-11 | phi4:14b | 14.7B | 40% |
 | Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 48% |
-| Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 66% |
+| Mistral AI | 15B and up | 2025-11-28 | devstral-2:123b | 125B | 65% |
 | Mistral AI | 15B and up | 2025-11-28 | devstral-small-2:24b | 24B | 41% |
 | NII (LLM-jp) | under 15B | 2026-03-16 | llm-jp-4-8b-omega:q4_k_m | 8.6B | 11% |
 | NII (LLM-jp) | 15B and up | 2026-09-16 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 32.1B | 31% |
 | NVIDIA | under 15B | 2026-03-07 | nemotron-3-nano:4b | 4B | 23% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:120b | 116.8B | 77% |
 | OpenAI | 15B and up | 2025-08-04 | gpt-oss:20b | 20.9B | 59% |
-| Recursive | 15B and up | 2026-12-02 | flint-1.1:40b-a2b | 39.8B | 67% |
+| PrismML | 15B and up | 2026-11-24 | ternary-bonsai-2.5:27b-q2_0 | 26.9B | 62% |
+| Recursive | 15B and up | 2026-12-02 | flint-1.1:40b-a2b | 39.8B | 66% |
 | Sarvam AI | 15B and up | 2026-03-03 | frob/sarvam:30b | 32.2B | 30% |
-| Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 49% |
+| Science Tokyo (Swallow) | 15B and up | 2026-02-03 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 30.5B | 48% |
 | Swiss AI Initiative | under 15B | 2025-08-13 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 8.1B | 7% |
 | Swiss AI Initiative | under 15B | 2026-08-16 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 8.05B | 9% |
-| Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 60% |
+| Thinking Machines Lab | 15B and up | 2026-11-17 | inkling-2-mini:26b-a5b | 26.1B | 63% |
 | Xiaomi | under 15B | 2026-09-21 | mimo-v2.6:9b | 9.4B | 23% |
 | Yandex | under 15B | 2025-03-28 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 8B | 11% |
-| Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest | 29.9B | 38% |
+| Z.ai | 15B and up | 2026-01-19 | glm-4.7-flash:latest | 29.9B | 37% |
 
 ```mermaid
 ---
@@ -143,10 +148,10 @@ xychart-beta
     title "Alibaba (Qwen): share by release date"
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
-    line {step: post, marker: none, color: "#d9822b"} [(2024.710, 27.69), (2026.156, 50.39)]
-    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2024.710, 27.69, "qwen2.5-coder:7b"), (2026.156, 50.39, "qwen3.5")]
-    line {step: post, marker: none, color: "#7b6cff"} [(2025.570, 52.62), (2025.578, 52.62), (2026.079, 62.38), (2026.148, 74.2), (2026.301, 74.2), (2026.921, 81.13)]
-    scatter "15B and up (7)" {color: "#7b6cff", marker: square} [(2025.570, 52.62, "qwen3:30b-a3b-instruct-2507"), (2025.578, 40.39, "qwen3-coder:30b"), (2026.079, 62.38, "qwen3-coder-next"), (2026.148, 74.2, "qwen3.5:122b"), (2026.301, 65.34, "qwen3.6:27b-coding-mtp"), (2026.921, 77.32, "Qwen4-35B-A3B"), (2026.921, 81.13, "qwen4:35b-a3b")]
+    line {step: post, marker: none, color: "#d9822b"} [(2024.710, 27.59), (2026.156, 49.93)]
+    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2024.710, 27.59, "qwen2.5-coder:7b"), (2026.156, 49.93, "qwen3.5")]
+    line {step: post, marker: none, color: "#7b6cff"} [(2025.570, 52.29), (2025.578, 52.29), (2026.079, 61.92), (2026.148, 73.77), (2026.301, 73.77), (2026.921, 80.23)]
+    scatter "15B and up (8)" {color: "#7b6cff", marker: square} [(2025.570, 52.29, "qwen3:30b-a3b-instruct-2507"), (2025.578, 40.34, "qwen3-coder:30b"), (2026.079, 61.92, "qwen3-coder-next"), (2026.148, 73.77, "qwen3.5:122b"), (2026.148, 57.63, "qwen3.5:27b"), (2026.301, 64.48, "qwen3.6:27b-coding-mtp"), (2026.921, 76.39, "Qwen4-35B-A3B"), (2026.921, 80.23, "qwen4:35b-a3b")]
 ```
 
 ```mermaid
@@ -163,9 +168,27 @@ xychart-beta
     title "Google: share by release date"
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
-    line {step: post, marker: none, color: "#d9822b"} [(2026.164, 55.69), (2026.389, 71.97)]
-    scatter "under 15B (3)" {color: "#d9822b", marker: circle} [(2026.164, 30.58, "gemma4:e2b"), (2026.164, 55.69, "gemma4:e4b-it-qat"), (2026.389, 71.97, "gemma4:12b-it-qat")]
-    scatter "15B and up (2)" {color: "#7b6cff", marker: square} [(2026.189, 65.16, "gemma4:26b-a4b-it-qat"), (2026.189, 82.83, "gemma4:31b")]
+    line {step: post, marker: none, color: "#d9822b"} [(2026.164, 55.1), (2026.389, 71.27)]
+    scatter "under 15B (4)" {color: "#d9822b", marker: circle} [(2026.164, 30.05, "gemma4:e2b"), (2026.164, 55.1, "gemma4:e4b-it-qat"), (2026.164, 48.14, "gemma4"), (2026.389, 71.27, "gemma4:12b-it-qat")]
+    scatter "15B and up (2)" {color: "#7b6cff", marker: square} [(2026.189, 64.52, "gemma4:26b-a4b-it-qat"), (2026.189, 81.94, "gemma4:31b")]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 400
+    yAxis:
+      gridStyle: dotted
+    showLegend: true
+    legendPosition: bottom
+---
+xychart-beta
+    title "Meta: share by release date"
+    x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
+    y-axis "% of the best gain" 0 --> 100
+    line {step: post, marker: none, color: "#7b6cff"} [(2025.249, 42.59), (2026.940, 75.12)]
+    scatter "15B and up (2)" {color: "#7b6cff", marker: square} [(2025.249, 42.59, "llama4:scout"), (2026.940, 75.12, "muse-glimmer-1.5:30b")]
 ```
 
 ```mermaid
@@ -182,8 +205,8 @@ xychart-beta
     title "Microsoft: share by release date"
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
-    line {step: post, marker: none, color: "#d9822b"} [(2024.943, 40.13), (2026.710, 48.24)]
-    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2024.943, 40.13, "phi4:14b"), (2026.710, 48.24, "frognano-4b-2609")]
+    line {step: post, marker: none, color: "#d9822b"} [(2024.943, 39.89), (2026.710, 48.04)]
+    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2024.943, 39.89, "phi4:14b"), (2026.710, 48.04, "frognano-4b-2609")]
 ```
 
 ```mermaid
@@ -200,8 +223,8 @@ xychart-beta
     title "NII (LLM-jp): share by release date"
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
-    scatter "under 15B (1)" {color: "#d9822b", marker: circle} [(2026.203, 11.14, "llm-jp-4-8b-omega")]
-    scatter "15B and up (1)" {color: "#7b6cff", marker: square} [(2026.707, 31.38, "llm-jp-4.1-32b-a3b-thinking")]
+    scatter "under 15B (1)" {color: "#d9822b", marker: circle} [(2026.203, 10.95, "llm-jp-4-8b-omega")]
+    scatter "15B and up (1)" {color: "#7b6cff", marker: square} [(2026.707, 31.05, "llm-jp-4.1-32b-a3b-thinking")]
 ```
 
 ```mermaid
@@ -218,6 +241,6 @@ xychart-beta
     title "Swiss AI Initiative: share by release date"
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
-    line {step: post, marker: none, color: "#d9822b"} [(2025.614, 7.256), (2026.622, 9.38)]
-    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2025.614, 7.256, "apertus:8b-instruct-2509"), (2026.622, 9.38, "apertus-v1.5-8b-text")]
+    line {step: post, marker: none, color: "#d9822b"} [(2025.614, 6.887), (2026.622, 9.003)]
+    scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2025.614, 6.887, "apertus:8b-instruct-2509"), (2026.622, 9.003, "apertus-v1.5-8b-text")]
 ```

@@ -59,9 +59,9 @@ def run():
 
 ## Benchmark results
 
-The best result so far comes from **qwen4:35b-a3b**, run locally with Ollama on 2026-12-11: a score of **0.02614** (×5.46 the starting program's 0.00479), reached after 72 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **muse-glimmer-1.5:30b**, run locally with Ollama on 2026-12-24: a score of **0.02681** (×5.60 the starting program's 0.00479), reached after 99 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by qwen4:35b-a3b produces (right):
+What the starting program produces (left) and what the best program by muse-glimmer-1.5:30b produces (right):
 
 ![heilbronn: the starting program's solution and the best one](../assets/examples/heilbronn.svg)
 
@@ -72,9 +72,16 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.00479 | start | initial program |
-| 1 | 0.01459 | edit | Use a multi-start local search (random restarts) with coordinate perturbation to maximize the minimum triangle area, clamping all points to [0,1] and accepting only improvements. |
-| 2 | 0.01571 | edit | Switch from axis-aligned coordinate perturbations to isotropic random-direction perturbations with a larger step range, more restarts, and more iterations per restart to explore the configuration space more thoroughly and find better minimum triangle areas. |
-| 3 | 0.02614 | edit | Replace the current greedy hill-climbing with simulated annealing using the proven T_START=1.5, T_END=1e-7 cooling schedule (leaderboard best 0.02614), add point-symmetric initialization, and use time-based restarts to maximize iterations within budget. |
+| 1 | invalid | edit | Replace the small central polygon with time-budgeted simulated annealing over the full square, evaluating only triangles incident to a moved point and polishing with a soft-min objective. |
+| 2 | 0.02126 | fix-up | Fix the point representation bug and the global-min acceptance logic so annealing correctly evaluates all triangles and improves the minimum area. |
+| 3 | 0.02339 | edit | Increase the time budget and restart length so annealing can explore more and polish longer, since the current search uses only 15s with short restarts. |
+| 4 | 0.02533 | parameter sweep | tuned TIME_BUDGET=25 on top of: Increase the time budget and restart length so annealing can explore more and polish longer, since the current search uses only 15s with short restarts. |
+| 5 | 0.02411 | edit | Replace the full-scan soft-min annealer with an incremental fixed-beta phase annealer over flat coordinate arrays, maintaining only the 66 affected triangles' partition sum per move for much faster, higher-beta search. |
+| 6 | 0.02614 | parameter sweep | tuned BETA_END=2.289e+04, TEMP_START=0.0007595, STEP_START=0.1526, RESTART_MIN=6.473 on top of: Replace the full-scan soft-min annealer with an incremental fixed-beta phase annealer over flat coordinate arrays, maintaining only the 66 affected triangles' … |
+| 7 | 0.02668 | edit | Adopt the leaderboard-best tuned schedule values and sweep narrowly around them to separate noise from real gains. |
+| 8 | 0.02359 | edit | Seed later restarts from a perturbed copy of the incumbent best, so annealing refines near-optimal configurations instead of only random starts. |
+| 9 | 0.02618 | parameter sweep | tuned PERTURB=0.04, PERTURB_PROB=0.55 on top of: Seed later restarts from a perturbed copy of the incumbent best, so annealing refines near-optimal configurations instead of only random starts. |
+| 10 | 0.02681 | edit | Reserve the final fraction of the budget for a targeted high-beta refinement of the incumbent best, moving only points of the worst triangle and rejecting any move that lowers the true minimum, to balance near-min triangles without losing the best … |
 
 ### The best program
 
@@ -83,45 +90,36 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -5,17 +5,102 @@
+@@ -5,17 +5,163 @@
  import math
  
  # OMEGA-BLOCK-START
-+import random
-+import time
-+import math
-+
-+def _min_tri_area(pts):
-+    n = len(pts)
-+    mn = float('inf')
-+    xs = [p[0] for p in pts]
-+    ys = [p[1] for p in pts]
-+    for i in range(n):
-+        xi = xs[i]; yi = ys[i]
-+        for j in range(i+1, n):
-+            xj = xs[j]; yj = ys[j]
-+            dxj = xj - xi; dyj = yj - yi
-+            for k in range(j+1, n):
-+                area = abs(dxj * (ys[k] - yi) - (xs[k] - xi) * dyj) * 0.5
-+                if area < mn:
-+                    mn = area
-+                    if mn <= 0:
-+                        return 0.0
-+    return mn
-+
-+T_START = 1.5
-+T_END = 1e-07
-+ITERS_PER_RESTART = 300000
-+TIME_BUDGET = 55
++TIME_BUDGET = 25.0
++SEED = 12345
++BETA_START = 200.0
++BETA_END = 20140.0
++TEMP_START = 0.0006746
++STEP_START = 0.161
++RESTART_MIN = 8.642
++RESTART_SPAN = 2.0
++STEP_END = 0.015
++TEMP_END = 3e-06
++BOUNDARY_FRAC = 0.4
++N_PHASES = 16
++REF = 0.01
++PERTURB = 0.04
++PERTURB_PROB = 0.55
++POLISH_FRAC = 0.15
++N_POLISH = 8
++POLISH_BETA_MULT = 1.5
++POLISH_STEP_START = 0.012
++POLISH_STEP_END = 0.002
++POLISH_TEMP_START = 2e-05
++POLISH_TEMP_END = 5e-06
 +
  def construct(n=13):
 -    """Return a list of n points (x, y) inside the closed unit square [0,1]^2.
-+    random.seed(42)
-+    best_pts = None
-+    best_val = -1.0
-+    deadline = time.time() + TIME_BUDGET
-+    COOL_RATE = (T_END / T_START) ** (1.0 / ITERS_PER_RESTART)
- 
+-
 -    The score is the smallest area among all triangles with corners at three of
 -    the points, so no three points may be (nearly) collinear. This start puts
 -    the points on a regular polygon on a small circle around the center, which
@@ -130,68 +128,139 @@ What changed compared with the starting program:
 -    radius = 0.3
 -    return [(0.5 + radius * math.cos(2 * math.pi * k / n),
 -             0.5 + radius * math.sin(2 * math.pi * k / n)) for k in range(n)]
-+    while time.time() < deadline:
-+        half = (n + 1) // 2
-+        pts = [(random.random(), random.random()) for _ in range(half)]
-+        for i in range(half, n):
-+            src = pts[i % half]
-+            pts.append((1.0 - src[0], 1.0 - src[1]))
-+
-+        cur_val = _min_tri_area(pts)
-+        T = T_START
-+
-+        for it in range(ITERS_PER_RESTART):
-+            pi = random.randint(0, n - 1)
-+            old_x, old_y = pts[pi]
-+
-+            dx = random.gauss(0, T)
-+            dy = random.gauss(0, T)
-+            new_x = max(0.0, min(1.0, old_x + dx))
-+            new_y = max(0.0, min(1.0, old_y + dy))
-+            pts[pi] = (new_x, new_y)
-+
-+            val = _min_tri_area(pts)
-+            if val >= cur_val:
-+                cur_val = val
-+                if cur_val > best_val:
-+                    best_val = cur_val
-+                    best_pts = pts[:]
-+            else:
-+                pts[pi] = (old_x, old_y)
-+
-+            T *= COOL_RATE
-+
-+    # Final polish: greedy hill-climbing with tiny perturbations on best config
-+    if best_pts is not None:
-+        pts = best_pts[:]
-+        cur_val = _min_tri_area(pts)
-+        polish_step = 0.01
-+        polish_deadline = time.time() + 3.0
-+        while time.time() < polish_deadline:
-+            improved = False
-+            for pi in range(n):
-+                old_x, old_y = pts[pi]
-+                for _ in range(20):
-+                    dx = random.gauss(0, polish_step)
-+                    dy = random.gauss(0, polish_step)
-+                    new_x = max(0.0, min(1.0, old_x + dx))
-+                    new_y = max(0.0, min(1.0, old_y + dy))
-+                    pts[pi] = (new_x, new_y)
-+                    val = _min_tri_area(pts)
-+                    if val > cur_val:
-+                        cur_val = val
-+                        best_val = cur_val
-+                        best_pts = pts[:]
-+                        old_x, old_y = new_x, new_y
-+                        improved = True
-+                    else:
-+                        pts[pi] = (old_x, old_y)
-+            if not improved:
-+                polish_step *= 0.5
-+                if polish_step < 1e-9:
-+                    break
-+
-+    return best_pts
++    import random, time
++    rng = random.Random(SEED)
++    start = time.time()
++    main_budget = TIME_BUDGET * (1.0 - POLISH_FRAC)
++    tris = [(i, j, k) for i in range(n) for j in range(i + 1, n) for k in range(j + 1, n)]
++    incident = [[] for _ in range(n)]
++    for ti, (i, j, k) in enumerate(tris):
++        incident[i].append((i, j, k, ti)); incident[j].append((i, j, k, ti)); incident[k].append((i, j, k, ti))
++    exp = math.exp; log = math.log; gauss = rng.gauss; randrange = rng.randrange; rnd = rng.random
++    def initial():
++        xs = []; ys = []
++        for _ in range(n):
++            if rnd() < BOUNDARY_FRAC:
++                e = randrange(4); u = rnd()
++                if e == 0: xs.append(u); ys.append(0.0)
++                elif e == 1: xs.append(u); ys.append(1.0)
++                elif e == 2: xs.append(0.0); ys.append(u)
++                else: xs.append(1.0); ys.append(u)
++            else: xs.append(rnd()); ys.append(rnd())
++        return xs, ys
++    def all_areas(xs, ys):
++        return [abs((xs[j]-xs[i])*(ys[k]-ys[i])-(ys[j]-ys[i])*(xs[k]-xs[i]))*0.5 for (i, j, k) in tris]
++    best_xs = None; best_ys = None; best_min = -1.0
++    while time.time() - start < main_budget:
++        remaining = main_budget - (time.time() - start)
++        restart_time = min(remaining, RESTART_MIN + rnd() * RESTART_SPAN)
++        if restart_time < 0.2: break
++        restart_start = time.time()
++        if best_xs is not None and rnd() < PERTURB_PROB:
++            xs = [min(1.0, max(0.0, best_xs[i] + gauss(0.0, PERTURB))) for i in range(n)]
++            ys = [min(1.0, max(0.0, best_ys[i] + gauss(0.0, PERTURB))) for i in range(n)]
++        else:
++            xs, ys = initial()
++        areas = all_areas(xs, ys)
++        for phase in range(N_PHASES):
++            frac = (phase + 0.5) / N_PHASES
++            beta = BETA_START * (BETA_END / BETA_START) ** frac
++            temp = TEMP_START * (TEMP_END / TEMP_START) ** frac
++            step = STEP_START * (STEP_END / STEP_START) ** frac
++            phase_end = restart_start + restart_time * (phase + 1) / N_PHASES
++            S = 0.0
++            for a in areas: S += exp(-beta * (a - REF))
++            if S <= 0.0: S = 1e-300
++            it = 0
++            while True:
++                if (it & 127) == 0 and time.time() >= phase_end: break
++                it += 1
++                idx = randrange(n); ox = xs[idx]; oy = ys[idx]
++                nx = ox + gauss(0.0, step)
++                if nx < 0.0: nx = 0.0
++                elif nx > 1.0: nx = 1.0
++                ny = oy + gauss(0.0, step)
++                if ny < 0.0: ny = 0.0
++                elif ny > 1.0: ny = 1.0
++                if nx == ox and ny == oy: continue
++                affected = incident[idx]
++                contrib_old = 0.0
++                for (i, j, k, ti) in affected: contrib_old += exp(-beta * (areas[ti] - REF))
++                xs[idx] = nx; ys[idx] = ny
++                contrib_new = 0.0; new_vals = []
++                for (i, j, k, ti) in affected:
++                    a = abs((xs[j]-xs[i])*(ys[k]-ys[i])-(ys[j]-ys[i])*(xs[k]-xs[i]))*0.5
++                    new_vals.append(a); contrib_new += exp(-beta * (a - REF))
++                s_trial = S - contrib_old + contrib_new
++                if s_trial <= 0.0: s_trial = 1e-300
++                delta = -log(s_trial / S) / beta
++                if delta >= 0.0 or rnd() < exp(delta / temp):
++                    for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = new_vals[pos]
++                    S = s_trial
++                    m = min(areas)
++                    if m > best_min: best_min = m; best_xs = xs[:]; best_ys = ys[:]
++                else:
++                    xs[idx] = ox; ys[idx] = oy
++            if time.time() >= restart_start + restart_time: break
++    if best_xs is not None and time.time() - start < TIME_BUDGET - 0.05:
++        xs = best_xs[:]; ys = best_ys[:]
++        areas = all_areas(xs, ys)
++        polish_start = time.time()
++        polish_end = start + TIME_BUDGET
++        for phase in range(N_POLISH):
++            frac = (phase + 0.5) / N_POLISH
++            beta = BETA_END * (POLISH_BETA_MULT ** frac)
++            step = POLISH_STEP_START * (POLISH_STEP_END / POLISH_STEP_START) ** frac
++            temp = POLISH_TEMP_START * (POLISH_TEMP_END / POLISH_TEMP_START) ** frac
++            phase_end = polish_start + (polish_end - polish_start) * (phase + 1) / N_POLISH
++            ref_p = min(areas)
++            S = 0.0
++            for a in areas: S += exp(-beta * (a - ref_p))
++            if S <= 0.0: S = 1e-300
++            it = 0
++            while True:
++                if (it & 127) == 0 and time.time() >= phase_end: break
++                it += 1
++                worst_ti = min(range(len(areas)), key=areas.__getitem__)
++                cur_min = areas[worst_ti]
++                wt = tris[worst_ti]
++                idx = wt[randrange(3)]
++                ox = xs[idx]; oy = ys[idx]
++                nx = ox + gauss(0.0, step)
++                if nx < 0.0: nx = 0.0
++                elif nx > 1.0: nx = 1.0
++                ny = oy + gauss(0.0, step)
++                if ny < 0.0: ny = 0.0
++                elif ny > 1.0: ny = 1.0
++                if nx == ox and ny == oy: continue
++                affected = incident[idx]
++                contrib_old = 0.0; old_vals = []
++                for (i, j, k, ti) in affected:
++                    old_vals.append(areas[ti]); contrib_old += exp(-beta * (areas[ti] - ref_p))
++                xs[idx] = nx; ys[idx] = ny
++                contrib_new = 0.0; new_vals = []
++                for (i, j, k, ti) in affected:
++                    a = abs((xs[j]-xs[i])*(ys[k]-ys[i])-(ys[j]-ys[i])*(xs[k]-xs[i]))*0.5
++                    new_vals.append(a); contrib_new += exp(-beta * (a - ref_p))
++                for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = new_vals[pos]
++                trial_min = min(areas)
++                if trial_min < cur_min - 1e-15:
++                    for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = old_vals[pos]
++                    xs[idx] = ox; ys[idx] = oy
++                    continue
++                s_trial = S - contrib_old + contrib_new
++                if s_trial <= 0.0: s_trial = 1e-300
++                delta = -log(s_trial / S) / beta
++                if delta >= 0.0 or rnd() < exp(delta / temp):
++                    S = s_trial
++                    if trial_min > best_min: best_min = trial_min; best_xs = xs[:]; best_ys = ys[:]
++                else:
++                    for pos, (i, j, k, ti) in enumerate(affected): areas[ti] = old_vals[pos]
++                    xs[idx] = ox; ys[idx] = oy
++            if time.time() >= polish_end: break
++    if best_xs is None:
++        return [(0.5 + 0.3 * math.cos(2 * math.pi * k / n), 0.5 + 0.3 * math.sin(2 * math.pi * k / n)) for k in range(n)]
++    return [(float(best_xs[i]), float(best_ys[i])) for i in range(n)]
  # OMEGA-BLOCK-END
 ```
 
@@ -201,15 +270,19 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| muse-glimmer-1.5:30b | 19.2 GB | 0.02681 | ×5.60 | 99 | 10 |
 | qwen4:35b-a3b | 37.0 GB | 0.02614 | ×5.46 | 72 | 12 |
 | gemma4:31b | 20.4 GB | 0.02591 | ×5.41 | 68 | 11 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.02572 | ×5.37 | 25 | 7 |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 0.0248 | ×5.18 | 105 | 18 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 0.0243 | ×5.07 | 107 | 10 |
 | gemma4:12b-it-qat | 7.2 GB | 0.02413 | ×5.04 | 56 | 8 |
 | qwen3.5:122b | 81.4 GB | 0.02359 | ×4.92 | 50 | 9 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 0.02272 | ×4.74 | 41 | 8 |
+| muse-glimmer:30b | 18.2 GB | 0.0221 | ×4.61 | 21 | 3 |
 | qwen3.5:27b | 17.5 GB | 0.02177 | ×4.54 | 93 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.02101 | ×4.39 | 9 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 0.02041 | ×4.26 | 64 | 9 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.01969 | ×4.11 | 58 | 8 |
 | gemma4:e4b-it-qat | 6.1 GB | 0.0196 | ×4.09 | 36 | 4 |
 | devstral-2:123b | 74.9 GB | 0.01781 | ×3.72 | 17 | 1 |
@@ -237,4 +310,5 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/heilb
 | qwen3.5:latest | 6.6 GB | 0.00558 | ×1.16 | 8 | 1 |
 | qwen3-coder-next:latest | 51.7 GB | 0.00479 | ×1.00 | - | 0 |
 | mimo-v2.6:9b | 6.6 GB | 0.00479 | ×1.00 | - | 0 |
+| gemma4:latest | 6.6 GB | 0.00479 | ×1.00 | - | 0 |
 | llm-jp-4-8b-omega:q4_k_m | 5.3 GB | | | | failed: RuntimeError: model 'llm-jp-4-8b-omega:q4_k_m' would not … |

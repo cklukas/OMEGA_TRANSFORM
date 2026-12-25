@@ -1,0 +1,159 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-24T20:26:19",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 356.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 81.1352,
+ "best_score": 90.3145,
+ "improvement": 1.1131358522564805,
+ "llm_calls": 29,
+ "mean_llm_seconds": 730.4,
+ "attempts": 29,
+ "ok": 5,
+ "statuses": {
+  "llm_error": 21,
+  "ok": 5,
+  "duplicate": 3
+ },
+ "sweeps": 3,
+ "sweep_variants": 20,
+ "improvements": 1,
+ "minutes_to_best": 196.23,
+ "answers_to_best": 15,
+ "fix_retries": 0,
+ "best_idea": "Replace the integer-only fast path with a general Clinger fast path: parse the token directly, accumulate significant digits into a uint64 mantissa, and for mantissas below 2^53 with decimal exponent ",
+ "progress": [
+  [
+   0.0,
+   81.1352,
+   0
+  ],
+  [
+   196.23,
+   90.3145,
+   15
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 81.1352,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 117.85,
+   "score": 55.3795,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose a tunable digit threshold for a direct integer fast path (optional '-' followed by digits only) with strtod fallback, and sweep it so the engine can find whether a fast path helps or should be disabled."
+  },
+  {
+   "minutes": 196.23,
+   "score": 90.3145,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the integer-only fast path with a general Clinger fast path: parse the token directly, accumulate significant digits into a uint64 mantissa, and for mantissas below 2^53 with decimal exponent in [-22, 22] compute the value with one exact multiply/divide by a power-of-ten table; everything else falls back to strtod."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -30,13 +30,87 @@\n // optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n // spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n // bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+namespace {\n+constexpr double POW10[23] = {\n+    1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0,\n+    1000000000.0, 10000000000.0, 100000000000.0, 1000000000000.0, 10000000000000.0,\n+    100000000000000.0, 1000000000000000.0, 10000000000000000.0, 100000000000000000.0,\n+    1000000000000000000.0, 10000000000000000000.0, 100000000000000000000.0,\n+    1000000000000000000000.0, 10000000000000000000000.0\n+};\n+}\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n+        const char* line_start = p;\n+        const char* line_end = p;\n+        while (line_end < end && *line_end != '\\n') ++line_end;\n+        const char* q = line_start;\n+        bool neg = false;\n+        if (q < line_end && *q == '-') { neg = true; ++q; }\n+        const char* int_start = q;\n+        while (q < line_end && (unsigned)(*q - '0') <= 9u) ++q;\n+        const char* int_end = q;\n+        if (q < line_end && *q == '.') ++q;\n+        const char* frac_start = q;\n+        while (q < line_end && (unsigned)(*q - '0') <= 9u) ++q;\n+        const char* frac_end = q;\n+        long long exp10 = 0;\n+        if (q < line_end && (*q == 'e' || *q == 'E')) {\n+            ++q;\n+            bool eneg = false;\n+            if (q < line_end && (*q == '+' || *q == '-')) { eneg = (*q == '-'); ++q; }\n+            long long e = 0;\n+            while (q < line_end && (unsigned)(*q - '0') <= 9u) {\n+                if (e < 100000) e = e * 10 + (*q - '0');\n+                ++q;\n+            }\n+            exp10 = eneg ? -e : e;\n+        }\n+        if (q == line_end) {\n+            uint64_t mant = 0;\n+            int sig = 0;\n+            bool started = false;\n+            bool too_many = false;\n+            for (const char* r = int_start; r < int_end; ++r) {\n+                int d = (*r) - '0';\n+                if (!started) { if (d == 0) continue; started = true; }\n+                if (sig >= 19) { too_many = true; break; }\n+                mant = mant * 10ull + (uint64_t)d;\n+                ++sig;\n+            }\n+            if (!too_many) {\n+                for (const char* r = frac_start; r < frac_end; ++r) {\n+                    int d = (*r) - '0';\n+                    if (!started) { if (d == 0) continue; started = true; }\n+                    if (sig >= 19) { too_many = true; break; }\n+                    mant = mant * 10ull + (uint64_t)d;\n+                    ++sig;\n+                }\n+            }\n+            int b = (int)(frac_end - frac_start);\n+            long long k = exp10 - (long long)b;\n+            if (sig == 0) {\n+                out[count++] = neg ? -0.0 : 0.0;\n+                p = line_end;\n+                if (p < end) ++p;\n+                continue;\n+            }\n+            if (!too_many && mant < (1ull << 53) && k >= -22 && k <= 22) {\n+                double v;\n+                if (k >= 0) v = (double)mant * POW10[(int)k];\n+                else v = (double)mant / POW10[(int)(-k)];\n+                if (neg) v = -v;\n+                out[count++] = v;\n+                p = line_end;\n+                if (p < end) ++p;\n+                continue;\n+            }\n+        }\n         char* next;\n-        out[count++] = std::strtod(p, &next);\n+        out[count++] = std::strtod(line_start, &next);\n         p = next;\n         while (p < end && *p == '\\n') ++p;\n     }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "model errors",
+ "model_memory_gb": 2.2,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 0.1,
+ "median_call_seconds": 902.0,
+ "p90_call_seconds": 902.1,
+ "prompt_tokens_per_s": 277.0,
+ "gen_tokens_per_s": 16.6,
+ "mean_prompt_tokens": 2313,
+ "mean_gen_tokens": 1682,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 45420,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

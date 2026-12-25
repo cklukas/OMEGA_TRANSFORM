@@ -1,0 +1,247 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-24T18:28:39",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 100.7,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 39.740644583706356,
+ "improvement": 3.521217547000895,
+ "llm_calls": 109,
+ "mean_llm_seconds": 54.7,
+ "attempts": 109,
+ "ok": 83,
+ "statuses": {
+  "invalid": 11,
+  "edit_error": 6,
+  "ok": 83,
+  "duplicate": 9
+ },
+ "sweeps": 17,
+ "sweep_variants": 101,
+ "improvements": 9,
+ "minutes_to_best": 98.45,
+ "answers_to_best": 103,
+ "fix_retries": 9,
+ "best_idea": "Key size defaults by (path template, status) jointly, since status-dependent sizes like 304/301 differ within a template, with a sweep against template-only.",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   2.65,
+   21.489228832841167,
+   4
+  ],
+  [
+   7.62,
+   26.852761478434456,
+   14
+  ],
+  [
+   51.06,
+   33.08511589774167,
+   39
+  ],
+  [
+   73.01,
+   36.57134618553304,
+   58
+  ],
+  [
+   81.15,
+   38.09999141704575,
+   70
+  ],
+  [
+   89.35,
+   38.139273133430706,
+   86
+  ],
+  [
+   93.23,
+   38.2444214698027,
+   94
+  ],
+  [
+   96.18,
+   39.62358296884763,
+   99
+  ],
+  [
+   98.45,
+   39.740644583706356,
+   103
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 85.64,
+   "score": null,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "explore/diff/bold",
+   "status": "invalid",
+   "idea": "Replace zlib-1 with the jointly-packed columnar structured encoder (dictionaries, RLE, timestamp deltas, digit-split templates, per-section and joint bz2/LZMA/raw packing) with verified generic fallback, which achieved the best known ratio."
+  },
+  {
+   "minutes": 87.05,
+   "score": 38.09999141704575,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "Add missing `re`, `lzma`, and `bz2` imports inside the OMEGA-BLOCK so the structured encoder activates instead of crashing."
+  },
+  {
+   "minutes": 93.23,
+   "score": 38.2444214698027,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Encode response sizes as residuals from the most-common size for each path template, exploiting fixed static-file sizes and status-dependent sizes."
+  },
+  {
+   "minutes": 98.45,
+   "score": 39.740644583706356,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Key size defaults by (path template, status) jointly, since status-dependent sizes like 304/301 differ within a template, with a sweep against template-only."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,496 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import re\n+import lzma\n+import bz2\n+_LINE = re.compile(rb'^(\\S+) - - \\[([^\\]]+)\\] \"(\\S+) ([^\"]*?) (\\S+)\" (\\S+) (\\S+) \"([^\"]*)\" \"([^\"]*)\"$')\n+_MON = {b'Jan': 0, b'Feb': 1, b'Mar': 2, b'Apr': 3, b'May': 4, b'Jun': 5,\n+        b'Jul': 6, b'Aug': 7, b'Sep': 8, b'Oct': 9, b'Nov': 10, b'Dec': 11}\n+_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)\n+_MONTHS = b'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()\n+_RAW_DICT = 65536\n+_SIZE_DELTA = 0\n+_SIZE_TMPL = 1\n+_SIZE_KEY = 1\n+\n+\n+def _is_leap(y):\n+    return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)\n+\n+\n+def _append_varint(buf, n):\n+    while n >= 128:\n+        buf.append((n & 0x7f) | 0x80)\n+        n >>= 7\n+    buf.append(n)\n+\n+\n+def _varint_bytes(n):\n+    out = bytearray()\n+    _append_varint(out, n)\n+    return bytes(out)\n+\n+\n+def _read_varint(data, pos):\n+    r = 0\n+    s = 0\n+    while True:\n+        b = data[pos]\n+        pos += 1\n+        r |= (b & 0x7f) << s\n+        if not (b & 0x80):\n+            return r, pos\n+        s += 7\n+\n+\n+def _read_all_varints(raw):\n+    out = []\n+    pos = 0\n+    while pos < len(raw):\n+        v, pos = _read_varint(raw, pos)\n+        out.append(v)\n+    return out\n+\n+\n+def _write_varints(vals):\n+    out = bytearray()\n+    for v in vals:\n+        _append_varint(out, v)\n+    return bytes(out)\n+\n+\n+def _zig(n):\n+    return (n << 1) if n >= 0 else ((-n << 1) - 1)\n+\n+\n+def _unzig(n):\n+    return (n >> 1) if (n & 1) == 0 else -((n + 1) >> 1)\n+\n+\n+def _dict_encode_vals(vals):\n+    d = {}\n+    idx = []\n+    for v in vals:\n+        i = d.get(v)\n+        if i is None:\n+            i = len(d)\n+            d[v] = i\n+        idx.append(i)\n+    raw = bytearray()\n+    _append_varint(raw, len(d))\n+    for k in d:\n+        _append_varint(raw, len(k))\n+        raw += k\n+    return bytes(raw), idx\n+\n+\n+def _dict_decode_raw(raw):\n+    pos = 0\n+    cnt, pos = _read_varint(raw, pos)\n+    vals = []\n+    for _ in range(cnt):\n+        l, pos = _read_varint(raw, pos)\n+        vals.append(raw[pos:pos + l])\n+        pos += l\n+    return vals\n+\n+\n+def _rle(indices):\n+    vals = []\n+    lens = []\n+    for v in indices:\n+        if vals and vals[-1] == v:\n+            lens[-1] += 1\n+        else:\n+            vals.append(v)\n+            lens.append(1)\n+    return vals, lens\n+\n+\n+def _split_digits(s):\n+    tmpl = bytearray()\n+    nums = []\n+    i = 0\n+    while i < len(s):\n+        if 48 <= s[i] <= 57:\n+            j = i + 1\n+            while j < len(s) and 48 <= s[j] <= 57:\n+                j += 1\n+            if j - i > 1 and s[i] == 48:\n+                return None\n+            nums.append(int(s[i:j]))\n+            tmpl.append(0)\n+            i = j\n+        else:\n+            tmpl.append(s[i])\n+            i += 1\n+    return bytes(tmpl), nums\n+\n+\n+def _join_digits(tmpl, nums):\n+    out = bytearray()\n+    k = 0\n+    for b in tmpl:\n+        if b == 0:\n+            out += str(nums[k]).encode()\n+            k += 1\n+        else:\n+            out.append(b)\n+    return bytes(out)\n+\n+\n+def _raw_filters(method):\n+    if method == 2:\n+        return [{'id': lzma.FILTER_LZMA2, 'dict_size': _RAW_DICT}]\n+    return [{'id': lzma.FILTER_LZMA1, 'dict_size': _RAW_DICT, 'lc': 3, 'lp': 0, 'pb': 2}]\n+\n+\n+def _pack(raw):\n+    best = raw\n+    method = 4\n+    try:\n+        a = bz2.compress(raw, 9)\n+        if len(a) < len(best):\n+            method, best = 0, a\n+    except Exception:\n+        pass\n+    try:\n+        a = lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME)\n+        if len(a) < len(best):\n+            method, best = 1, a\n+    except Exception:\n+        pass\n+    for m in (2, 3):\n+        try:\n+            a = lzma.compress(raw, format=lzma.FORMAT_RAW, filters=_raw_filters(m))\n+            if len(a) < len(best):\n+                method, best = m, a\n+        except Exception:\n+            pass\n+    return bytes([method]) + _varint_bytes(len(best)) + best\n+\n+\n+def _unpack(payload, pos):\n+    method = payload[pos]\n+    pos += 1\n+    ln, pos = _read_varint(payload, pos)\n+    comp = payload[pos:pos + ln]\n+    pos += ln\n+    if method == 0:\n+        return bz2.decompress(comp), pos\n+    if method == 1:\n+        return lzma.decompress(comp), pos\n+    if method == 2 or method == 3:\n+        return lzma.decompress(comp, format=lzma.FORMAT_RAW, filters=_raw_filters(method)), pos\n+    if method == 4:\n+        return comp, pos\n+    raise ValueError('bad pack method')\n+\n+\n+def _parse_date(s):\n+    try:\n+        parts = s.split(b' ')\n+        if len(parts) != 2:\n+            return None\n+        tz = parts[1]\n+        t = parts[0].split(b':')\n+        if len(t) != 4:\n+            return None\n+        dmy = t[0].split(b'/')\n+        if len(dmy) != 3:\n+            return None\n+        day = int(dmy[0])\n+        mon = _MON[dmy[1]]\n+        yr = int(dmy[2])\n+        if yr < 1970:\n+            return None\n+        hh = int(t[1])\n+        mm = int(t[2])\n+        ss = int(t[3])\n+        f = lambda y: y // 4 - y // 100 + y // 400\n+        days = (yr - 1970) * 365 + f(yr - 1) - f(1969)\n+        for m in range(mon):\n+            days += _DAYS[m] + (1 if m == 1 and _is_leap(yr) else 0)\n+        days += day - 1\n+        return days * 86400 + hh * 3600 + mm * 60 + ss, tz\n+    except Exception:\n+        return None\n+\n+\n+def _fmt_date(v, tz):\n+    days, rem = divmod(v, 86400)\n+    hh, rem = divmod(rem, 3600)\n+    mm, ss = divmod(rem, 60)\n+    yr = 1970\n+    while True:\n+        dy = 366 if _is_leap(yr) else 365\n+        if days < dy:\n+            break\n+        days -= dy\n+        yr += 1\n+    mon = 0\n+    while True:\n+        dm = _DAYS[mon] + (1 if mon == 1 and _is_leap(yr) else 0)\n+        if days < dm:\n+            break\n+        days -= dm\n+        mon += 1\n+    return b'%02d/%s/%04d:%02d:%02d:%02d %s' % (days + 1, _MONTHS[mon], yr, hh, mm, ss, tz)\n+\n+\n+def _try_structured(data):\n+    if not data:\n+        return None\n+    lines = data.split(b'\\n')\n+    trailing = data.endswith(b'\\n')\n+    if trailing:\n+        lines = lines[:-1]\n+    if not lines:\n+        return None\n+    rows = []\n+    for ln in lines:\n+        m = _LINE.match(ln)\n+        if not m:\n+            return None\n+        rows.append(m.groups())\n+    rebuilt = b'\\n'.join(g[0] + b' - - [' + g[1] + b'] \"' + g[2] + b' ' + g[3] + b' ' + g[4] + b'\" ' + g[5] + b' ' + g[6] + b' \"' + g[7] + b'\" \"' + g[8] + b'\"' for g in rows)\n+    if trailing:\n+        rebuilt += b'\\n'\n+    if rebuilt != data:\n+        return None\n+    times = []\n+    tzs = []\n+    for r in rows:\n+        p = _parse_date(r[1])\n+        if p is None:\n+            return None\n+        times.append(p[0])\n+        tzs.append(p[1])\n+    size_vals = []\n+    for r in rows:\n+        if r[6] == b'-':\n+            size_vals.append(0)\n+        elif r[6].isdigit():\n+            size_vals.append(int(r[6]) + 1)\n+        else:\n+            return None\n+    def split_col(col):\n+        tmpls = []\n+        counts = []\n+        nums = []\n+        for r in rows:\n+            sp = _split_digits(r[col])\n+            if sp is None:\n+                return None\n+            tmpls.append(sp[0])\n+            counts.append(len(sp[1]))\n+            nums.extend(sp[1])\n+        return tmpls, counts, nums\n+    path_split = split_col(3)\n+    ref_split = split_col(7)\n+    if path_split is None or ref_split is None:\n+        return None\n+    sections = []\n+    def add_dict_col(vals):\n+        draw, idx = _dict_encode_vals(vals)\n+        sections.append(draw)\n+        v, l = _rle(idx)\n+        sections.append(_write_varints(v))\n+        sections.append(_write_varints(l))\n+        return idx\n+    def add_split(sp):\n+        tmpls, counts, nums = sp\n+        draw, idx = _dict_encode_vals(tmpls)\n+        sections.append(draw)\n+        v, l = _rle(idx)\n+        sections.append(_write_varints(v))\n+        sections.append(_write_varints(l))\n+        sections.append(_write_varints(nums))\n+        return idx\n+    add_dict_col([r[0] for r in rows])\n+    deltas = []\n+    prev = 0\n+    for t in times:\n+        deltas.append(_zig(t - prev))\n+        prev = t\n+    sections.append(_write_varints(deltas))\n+    add_dict_col(tzs)\n+    add_dict_col([r[2] for r in rows])\n+    path_idx = add_split(path_split)\n+    add_dict_col([r[4] for r in rows])\n+    status_idx = add_dict_col([r[5] for r in rows])\n+    if _SIZE_TMPL:\n+        from collections import Counter\n+        if _SIZE_KEY:\n+            nst = len(set(status_idx))\n+            keys = [path_idx[i] * nst + status_idx[i] for i in range(len(rows))]\n+            nd = len(set(path_idx)) * nst\n+        else:\n+            keys = path_idx\n+            nd = len(set(path_idx))\n+        defaults = [0] * nd\n+        for ti in range(nd):\n+            cnt = Counter(size_vals[i] for i in range(len(rows)) if keys[i] == ti)\n+            defaults[ti] = cnt.most_common(1)[0][0] if cnt else 0\n+        sections.append(_write_varints(defaults))\n+        sections.append(_write_varints([_zig(size_vals[i] - defaults[keys[i]]) for i in range(len(rows))]))\n+    elif _SIZE_DELTA:\n+        sd = []\n+        prev_s = 0\n+        for v in size_vals:\n+            sd.append(_zig(v - prev_s))\n+            prev_s = v\n+        sections.append(_write_varints(sd))\n+    else:\n+        sections.append(_write_varints(size_vals))\n+    add_split(ref_split)\n+    add_dict_col([r[8] for r in rows])\n+    out = bytearray()\n+    _append_varint(out, len(rows))\n+    _append_varint(out, 1 if trailing else 0)\n+    for sec in sections:\n+        out += _pack(sec)\n+    joint = bytearray()\n+    _append_varint(joint, len(rows))\n+    _append_varint(joint, 1 if trailing else 0)\n+    _append_varint(joint, len(sections))\n+    for sec in sections:\n+        _append_varint(joint, len(sec))\n+        joint += sec\n+    jp = _pack(bytes(joint))\n+    if len(jp) < len(out):\n+        return b'\\x01' + jp\n+    return b'\\x00' + bytes(out)\n+\n+\n+def _decode_structured(payload):\n+    mode = payload[0]\n+    payload = payload[1:]\n+    if mode == 1:\n+        raw, _ = _unpack(payload, 0)\n+        pos = 0\n+        n, pos = _read_varint(raw, pos)\n+        trailing, pos = _read_varint(raw, pos)\n+        cnt, pos = _read_varint(raw, pos)\n+        secs = []\n+        for _ in range(cnt):\n+            l, pos = _read_varint(raw, pos)\n+            secs.append(raw[pos:pos + l])\n+            pos += l\n+        it = iter(secs)\n+        def next_sec():\n+            return next(it)\n+    else:\n+        pos = 0\n+        n, pos = _read_varint(payload, pos)\n+        trailing, pos = _read_varint(payload, pos)\n+        def next_sec():\n+            nonlocal pos\n+            raw, pos = _unpack(payload, pos)\n+            return raw\n+    def read_dict_sec():\n+        return _dict_decode_raw(next_sec())\n+    def read_rle():\n+        vals = _read_all_varints(next_sec())\n+        lens = _read_all_varints(next_sec())\n+        out = []\n... (112 more lines)\n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 11170,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 4.5,
+ "model_gpu_memory_gb": 4.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 28.7,
+ "p90_call_seconds": 182.4,
+ "prompt_tokens_per_s": 942.4,
+ "gen_tokens_per_s": 78.5,
+ "mean_prompt_tokens": 10028,
+ "mean_gen_tokens": 3434,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 374360,
+ "cost_usd": 0,
+ "think_calls": 12,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 14.07,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 34.88,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 51.06,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 65.19,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 73.01,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

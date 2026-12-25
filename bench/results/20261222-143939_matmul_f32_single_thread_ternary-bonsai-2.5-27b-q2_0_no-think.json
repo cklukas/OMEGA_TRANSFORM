@@ -1,0 +1,173 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "ternary-bonsai-2.5:27b-q2_0",
+ "variant": "no-think",
+ "model_size_gb": 7.7,
+ "model_params": "26.9B",
+ "started": "2026-12-22T14:39:39",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.52195,
+ "best_score": 31.2411,
+ "improvement": 20.527021255626007,
+ "llm_calls": 50,
+ "mean_llm_seconds": 427.8,
+ "attempts": 50,
+ "ok": 26,
+ "statuses": {
+  "ok": 26,
+  "invalid": 2,
+  "edit_error": 15,
+  "compile_error": 2,
+  "llm_error": 2,
+  "duplicate": 3
+ },
+ "sweeps": 9,
+ "sweep_variants": 116,
+ "improvements": 4,
+ "minutes_to_best": 35.91,
+ "answers_to_best": 22,
+ "fix_retries": 3,
+ "best_idea": "tuned I_BLOCK=8, J_BLOCK=32, K_BLOCK=64 on top of: Replace the naive i-j-k scalar kernel with a cache-blocked, register-blocked NEON i-k-j microkernel (8x16 C tile held in NEON registers, accumulated ",
+ "progress": [
+  [
+   0.0,
+   1.52195,
+   0
+  ],
+  [
+   5.81,
+   27.1776,
+   6
+  ],
+  [
+   13.72,
+   30.5431,
+   11
+  ],
+  [
+   31.42,
+   30.6951,
+   20
+  ],
+  [
+   35.91,
+   31.2411,
+   22
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.52195,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 35.91,
+   "score": 29.2375,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the naive i-j-k scalar kernel with a cache-blocked, register-blocked NEON i-k-j microkernel (8x16 C tile held in NEON registers, accumulated over K with vfmaq_f32) so B and C rows stream contiguously, and expose I_BLOCK/J_BLOCK/K_BLOCK as named constants for sweeping."
+  },
+  {
+   "minutes": 35.91,
+   "score": 31.2411,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned I_BLOCK=8, J_BLOCK=32, K_BLOCK=64 on top of: Replace the naive i-j-k scalar kernel with a cache-blocked, register-blocked NEON i-k-j microkernel (8x16 C tile held in NEON registers, accumulated over K with vfmaq_f32) so B and C rows stream contiguously, and expose I_BLOCK/J_BLOCK/K_BLOCK as na"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,93 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    if (n == 0) return;\n+#if defined(__ARM_NEON)\n+    // Cache-blocked, register-blocked NEON microkernel (i-k-j).\n+    // Block sizes are powers of two for alignment-friendly vector loads.\n+    constexpr int I_BLOCK = 8;\n+    constexpr int J_BLOCK = 32;\n+    constexpr int K_BLOCK = 64;\n+    // Microkernel computes an 8x16 tile of C held in registers, accumulating over K.\n+    // A is read row-wise (I_BLOCK x K), B is read row-wise (K x J_BLOCK), C is read/written row-wise.\n+    for (int i0 = 0; i0 < n; i0 += I_BLOCK) {\n+        const int i1 = std::min(i0 + I_BLOCK, n);\n+        const int i_span = i1 - i0;\n+        for (int k = 0; k < n; ++k) {\n+            const float* Brow = B + (size_t)k * n;\n+            const float* Bptr = Brow;\n+            const float* Acol = A + (size_t)i0 * n + k;\n+            // Load A column block into registers (scalar loads; A is row-major).\n+            float4x8_t a8 = vdupq_n_f32(0.0f);\n+            for (int ii = 0; ii < i_span; ++ii) {\n+                a8 = vinsertq_lane_f32(a8, ii, Acol[ii]);\n+            }\n+            for (int j0 = 0; j0 < n; j0 += J_BLOCK) {\n+                const int j1 = std::min(j0 + J_BLOCK, n);\n+                const int j_span = j1 - j0;\n+                // Accumulators for the 8x16 tile of C held in registers.\n+                float4x8_t r0 = vdupq_n_f32(0.0f);\n+                float4x8_t r1 = vdupq_n_f32(0.0f);\n+                float4x8_t r2 = vdupq_n_f32(0.0f);\n+                float4x8_t r3 = vdupq_n_f32(0.0f);\n+                float4x8_t r4 = vdupq_n_f32(0.0f);\n+                float4x8_t r5 = vdupq_n_f32(0.0f);\n+                float4x8_t r6 = vdupq_n_f32(0.0f);\n+                float4x8_t r7 = vdupq_n_f32(0.0f);\n+                const float* BptrJ = Brow + j0;\n+                float4x8_t b8;\n+                if (j_span >= 8) {\n+                    b8 = vloadq_f32(BptrJ);\n+                } else {\n+                    b8 = vdupq_n_f32(0.0f);\n+                    for (int jj = 0; jj < j_span; ++jj)\n+                        b8 = vinsertq_lane_f32(b8, jj, BptrJ[jj]);\n+                }\n+                r0 = vfmaq_f32(r0, vgetq_lane_f32(a8, 0), b8);\n+                r1 = vfmaq_f32(r1, vgetq_lane_f32(a8, 1), b8);\n+                r2 = vfmaq_f32(r2, vgetq_lane_f32(a8, 2), b8);\n+                r3 = vfmaq_f32(r3, vgetq_lane_f32(a8, 3), b8);\n+                r4 = vfmaq_f32(r4, vgetq_lane_f32(a8, 4), b8);\n+                r5 = vfmaq_f32(r5, vgetq_lane_f32(a8, 5), b8);\n+                r6 = vfmaq_f32(r6, vgetq_lane_f32(a8, 6), b8);\n+                r7 = vfmaq_f32(r7, vgetq_lane_f32(a8, 7), b8);\n+                float* Ctile = C + (size_t)i0 * n + j0;\n+                if (j_span >= 8) {\n+                    vstoreq_f32(Ctile, r0);\n+                    vstoreq_f32(Ctile + 8, r1);\n+                    vstoreq_f32(Ctile + n, r2);\n+                    vstoreq_f32(Ctile + n + 8, r3);\n+                    vstoreq_f32(Ctile + 2 * n, r4);\n+                    vstoreq_f32(Ctile + 2 * n + 8, r5);\n+                    vstoreq_f32(Ctile + 3 * n, r6);\n+                    vstoreq_f32(Ctile + 3 * n + 8, r7);\n+                } else {\n+                    for (int jj = 0; jj < j_span; ++jj) {\n+                        Ctile[jj] = vgetq_lane_f32(r0, jj);\n+                        Ctile[n + jj] = vgetq_lane_f32(r1, jj);\n+                        Ctile[2 * n + jj] = vgetq_lane_f32(r2, jj);\n+                        Ctile[3 * n + jj] = vgetq_lane_f32(r3, jj);\n+                        Ctile[4 * n + jj] = vgetq_lane_f32(r4, jj);\n+                        Ctile[5 * n + jj] = vgetq_lane_f32(r5, jj);\n+                        Ctile[6 * n + jj] = vgetq_lane_f32(r6, jj);\n+                        Ctile[7 * n + jj] = vgetq_lane_f32(r7, jj);\n+                    }\n+                }\n+            }\n         }\n+    }\n+#else\n+    // Fallback: i-k-j scalar\n+    for (int i = 0; i < n; ++i) {\n+        const float* Arow = A + (size_t)i * n;\n+        float* Crow = C + (size_t)i * n;\n+        for (int j = 0; j < n; ++j) Crow[j] = 0.0f;\n+        for (int k = 0; k < n; ++k) {\n+            float a = Arow[k];\n+            const float* Brow = B + (size_t)k * n;\n+            for (int j = 0; j < n; ++j) Crow[j] += a * Brow[j];\n+        }\n+    }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 10.9,
+ "model_gpu_memory_gb": 10.9,
+ "context_length": 40960,
+ "load_seconds": 28.7,
+ "median_call_seconds": 117.0,
+ "p90_call_seconds": 1193.5,
+ "prompt_tokens_per_s": 546.1,
+ "gen_tokens_per_s": 21.4,
+ "mean_prompt_tokens": 8249,
+ "mean_gen_tokens": 7914,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 387776,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 60.99,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 141.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 239.95,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

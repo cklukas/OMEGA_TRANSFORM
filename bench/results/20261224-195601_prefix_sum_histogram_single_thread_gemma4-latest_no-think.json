@@ -1,0 +1,176 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "gemma4:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "7.5B",
+ "started": "2026-12-24T19:56:01",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 11.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.63978,
+ "best_score": 4.49795,
+ "improvement": 1.2357752391628067,
+ "llm_calls": 57,
+ "mean_llm_seconds": 11.9,
+ "attempts": 57,
+ "ok": 30,
+ "statuses": {
+  "invalid": 11,
+  "compile_error": 10,
+  "duplicate": 6,
+  "ok": 30
+ },
+ "sweeps": 4,
+ "sweep_variants": 57,
+ "improvements": 4,
+ "minutes_to_best": 3.03,
+ "answers_to_best": 24,
+ "fix_retries": 14,
+ "best_idea": "Implement a block-based processing approach using loop unrolling and private accumulators for both prefix sum and histogram updates to minimize memory write contention and leverage register locality.",
+ "progress": [
+  [
+   0.0,
+   3.63978,
+   0
+  ],
+  [
+   1.82,
+   4.05221,
+   13
+  ],
+  [
+   2.81,
+   4.26784,
+   21
+  ],
+  [
+   2.91,
+   4.29299,
+   22
+  ],
+  [
+   3.03,
+   4.49795,
+   24
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.63978,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 3.03,
+   "score": 4.49795,
+   "model": "gemma4:latest",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a block-based processing approach using loop unrolling and private accumulators for both prefix sum and histogram updates to minimize memory write contention and leverage register locality."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,57 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n-    int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    constexpr size_t BLOCK_SIZE = 32;\n+    constexpr size_t NUM_LOCAL_HIST = 8;\n+    \n+    // Local histograms for concurrent accumulation across blocks\n+    uint32_t local_hist[NUM_LOCAL_HIST][256] = {{0}};\n+\n+    // Initialize final histogram to zero\n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = 0;\n+    }\n+\n+    int64_t current_sum = 0;\n+    size_t i = 0;\n+\n+    // Process in blocks\n+    for (; i + BLOCK_SIZE <= n; i += BLOCK_SIZE) {\n+        // 1. Prefix Sum Calculation for the block (register based)\n+        // We calculate prefix sum iteratively, maintaining the state from the previous block's sum.\n+        // Since the prefix sum dependency is inherently serial, we minimize memory traffic\n+        // by keeping the sum in a register and writing it out immediately.\n+        \n+        // Calculate prefix sum for the block using the previous sum\n+        for (size_t j = 0; j < BLOCK_SIZE; ++j) {\n+            current_sum += in[i + j];\n+            out[i + j] = current_sum;\n+        }\n+\n+        // 2. Histogram Update for the block using local accumulators\n+        // Distribute updates to local_hist buckets to avoid contention on the final hist array.\n+        for (size_t j = 0; j < BLOCK_SIZE; ++j) {\n+            uint8_t byte = in[i + j] & 255;\n+            // Use j % NUM_LOCAL_HIST to spread the writes across local buffers\n+            local_hist[j % NUM_LOCAL_HIST][byte]++;\n+        }\n+    }\n+\n+    // Handle remaining elements\n+    for (; i < n; ++i) {\n+        current_sum += in[i];\n+        out[i] = current_sum;\n+        uint8_t byte = in[i] & 255;\n+        // Use i % NUM_LOCAL_HIST for the remainder\n+        local_hist[i % NUM_LOCAL_HIST][byte]++;\n+    }\n+\n+    // Final accumulation step\n+    for (size_t j = 0; j < NUM_LOCAL_HIST; ++j) {\n+        for (int b = 0; b < 256; ++b) {\n+            hist[b] += local_hist[j][b];\n+        }\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 0.9,
+ "model_gpu_memory_gb": 0.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 9.6,
+ "p90_call_seconds": 25.6,
+ "prompt_tokens_per_s": 8019.7,
+ "gen_tokens_per_s": 92.5,
+ "mean_prompt_tokens": 5898,
+ "mean_gen_tokens": 1029,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 58663,
+ "cost_usd": 0,
+ "think_calls": 17,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 5.36,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 7.5,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 9.77,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

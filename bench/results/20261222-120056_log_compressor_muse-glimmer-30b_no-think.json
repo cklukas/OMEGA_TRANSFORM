@@ -1,0 +1,304 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-22T12:00:56",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 206.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 35.51224,
+ "improvement": 3.1465599999999996,
+ "llm_calls": 103,
+ "mean_llm_seconds": 117.4,
+ "attempts": 103,
+ "ok": 89,
+ "statuses": {
+  "invalid": 3,
+  "ok": 89,
+  "duplicate": 8,
+  "llm_error": 3
+ },
+ "sweeps": 13,
+ "sweep_variants": 136,
+ "improvements": 12,
+ "minutes_to_best": 165.36,
+ "answers_to_best": 89,
+ "fix_retries": 3,
+ "best_idea": "replace per-line varint index streams for categorical columns with run-length encoding of dictionary indices to exploit session-local repetition, which should shrink the index payloads for IP, referer",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   2.18,
+   19.662606307583275,
+   2
+  ],
+  [
+   5.32,
+   24.948181869274435,
+   4
+  ],
+  [
+   6.58,
+   26.852761478434456,
+   5
+  ],
+  [
+   9.69,
+   28.14857324032974,
+   7
+  ],
+  [
+   26.61,
+   29.062655492994633,
+   18
+  ],
+  [
+   44.83,
+   33.15430577339607,
+   27
+  ],
+  [
+   56.29,
+   34.31797448782373,
+   30
+  ],
+  [
+   64.67,
+   34.403084553979696,
+   34
+  ],
+  [
+   110.77,
+   34.90077836307886,
+   56
+  ],
+  [
+   139.23,
+   34.93648669919723,
+   74
+  ],
+  [
+   142.59,
+   35.48101670529934,
+   75
+  ],
+  [
+   165.36,
+   35.51224,
+   89
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 2.18,
+   "score": 19.662606307583275,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "replace the very weak zlib level-1 with lzma preset 9, which gives a much higher compression ratio on the log while remaining lossless and universally applicable."
+  },
+  {
+   "minutes": 6.58,
+   "score": 26.852761478434456,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "detect Apache combined log input and use bz2 for those logs (which beats LZMA on this data) while keeping LZMA as fallback for arbitrary bytes, with a flag byte to select decompression."
+  },
+  {
+   "minutes": 44.83,
+   "score": 33.15430577339607,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "parse Apache combined logs column-wise and encode timestamps as integer deltas with varint packing while keeping other columns newline-joined, then BZ2-compress each column separately to exploit monotonic time and session repetition, with LZMA fallback for non-logs."
+  },
+  {
+   "minutes": 56.29,
+   "score": 34.31797448782373,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add run-length delta encoding for the highly repetitive categorical columns IP, referer and user-agent before per-column BZ2, keeping timestamp varint and other columns as before, to exploit session repeats and improve ratio."
+  },
+  {
+   "minutes": 64.67,
+   "score": 34.403084553979696,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "replace the per-column run-length delta encoding for IPs, referers and user-agents with a global dictionary + varint index encoding per column, which captures repetitions anywhere in the log not only consecutive repeats and yields a smaller header than RLE for high-cardinality categorical fields."
+  },
+  {
+   "minutes": 110.77,
+   "score": 34.90077836307886,
+   "model": "muse-glimmer:30b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "encode IPv4 addresses as 4-byte integers with a dictionary plus varint indices instead of raw byte strings, shrinking the per-unique IP overhead and improving compression of the IP column."
+  },
+  {
+   "minutes": 119.05,
+   "score": 34.90077836307886,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "increase BZ2 compression effort for the per-column payloads, which improves ratio on repetitive text columns while CPU remains well under the limit."
+  },
+  {
+   "minutes": 165.36,
+   "score": 35.51224,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "replace per-line varint index streams for categorical columns with run-length encoding of dictionary indices to exploit session-local repetition, which should shrink the index payloads for IP, referer and user-agent columns."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,6 +10,205 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+BZ2_LEVEL = 9\n+LOG_HEAD_SIZE = 512\n+import struct\n+\n+def _varint_encode(n: int) -> bytearray:\n+    out = bytearray()\n+    while n >= 0x80:\n+        out.append((n & 0x7f) | 0x80)\n+        n >>= 7\n+    out.append(n)\n+    return out\n+\n+def _varint_decode(data: bytes):\n+    vals = []\n+    n = 0\n+    shift = 0\n+    for b in data:\n+        n |= (b & 0x7f) << shift\n+        if not (b & 0x80):\n+            vals.append(n)\n+            n = 0\n+            shift = 0\n+        else:\n+            shift += 7\n+    return vals\n+\n+def _encode_col(vals):\n+    out = bytearray()\n+    n = len(vals)\n+    out.extend(struct.pack('>I', n))\n+    if n == 0:\n+        return bytes(out)\n+    dict_map = {}\n+    dict_list = []\n+    ids = []\n+    for v in vals:\n+        if v not in dict_map:\n+            dict_map[v] = len(dict_list)\n+            dict_list.append(v)\n+        ids.append(dict_map[v])\n+    out.extend(struct.pack('>I', len(dict_list)))\n+    for v in dict_list:\n+        out.extend(struct.pack('>I', len(v)))\n+        out.extend(v)\n+    # run-length encode ids\n+    prev = None\n+    run = 0\n+    for i in ids:\n+        if i == prev:\n+            run += 1\n+        else:\n+            if prev is not None:\n+                out.extend(_varint_encode(run))\n+                out.extend(_varint_encode(prev))\n+            prev = i\n+            run = 1\n+    if prev is not None:\n+        out.extend(_varint_encode(run))\n+        out.extend(_varint_encode(prev))\n+    return bytes(out)\n+\n+def _decode_col(data):\n+    if not data:\n+        return []\n+    pos = 0\n+    n = struct.unpack('>I', data[pos:pos+4])[0]\n+    pos += 4\n+    if n == 0:\n+        return []\n+    dict_len = struct.unpack('>I', data[pos:pos+4])[0]\n+    pos += 4\n+    dict_vals = []\n+    for _ in range(dict_len):\n+        l = struct.unpack('>I', data[pos:pos+4])[0]\n+        pos += 4\n+        v = data[pos:pos+l]\n+        pos += l\n+        dict_vals.append(v)\n+    # decode run-length encoded ids\n+    ids = []\n+    remaining = n\n+    data_pos = pos\n+    while remaining > 0:\n+        # decode varint run length\n+        run = 0\n+        shift = 0\n+        while True:\n+            b = data[data_pos]\n+            data_pos += 1\n+            run |= (b & 0x7f) << shift\n+            if not (b & 0x80):\n+                break\n+            shift += 7\n+        idx = 0\n+        shift = 0\n+        while True:\n+            b = data[data_pos]\n+            data_pos += 1\n+            idx |= (b & 0x7f) << shift\n+            if not (b & 0x80):\n+                break\n+            shift += 7\n+        take = run if run <= remaining else remaining\n+        ids.extend([idx] * take)\n+        remaining -= take\n+    vals = [dict_vals[i] for i in ids]\n+    return vals\n+\n+def _ip_to_int(ip_bytes):\n+    try:\n+        a,b,c,d = ip_bytes.split(b'.')\n+        return (int(a)<<24)|(int(b)<<16)|(int(c)<<8)|int(d)\n+    except Exception:\n+        return None\n+\n+def _int_to_ip(ip_int):\n+    return ('%d.%d.%d.%d' % ((ip_int>>24)&255, (ip_int>>16)&255, (ip_int>>8)&255, ip_int&255)).encode('ascii')\n+\n+def _encode_ip_col(vals):\n+    out = bytearray()\n+    n = len(vals)\n+    out.extend(struct.pack('>I', n))\n+    if n == 0:\n+        return bytes(out)\n+    uniq = []\n+    idx_map = {}\n+    ids = []\n+    for v in vals:\n+        ip_int = _ip_to_int(v)\n+        if ip_int is None:\n+            ip_int = 0\n+        if ip_int not in idx_map:\n+            idx_map[ip_int] = len(uniq)\n+            uniq.append(ip_int)\n+        ids.append(idx_map[ip_int])\n+    out.extend(struct.pack('>I', len(uniq)))\n+    for u in uniq:\n+        out.extend(struct.pack('>I', u))\n+    # run-length encode ids\n+    prev = None\n+    run = 0\n+    for i in ids:\n+        if i == prev:\n+            run += 1\n+        else:\n+            if prev is not None:\n+                out.extend(_varint_encode(run))\n+                out.extend(_varint_encode(prev))\n+            prev = i\n+            run = 1\n+    if prev is not None:\n+        out.extend(_varint_encode(run))\n+        out.extend(_varint_encode(prev))\n+    return bytes(out)\n+\n+def _decode_ip_col(data):\n+    if not data:\n+        return []\n+    pos = 0\n+    n = struct.unpack('>I', data[pos:pos+4])[0]\n+    pos += 4\n+    if n == 0:\n+        return []\n+    ucount = struct.unpack('>I', data[pos:pos+4])[0]\n+    pos += 4\n+    uniq = []\n+    for _ in range(ucount):\n+        u = struct.unpack('>I', data[pos:pos+4])[0]\n+        pos += 4\n+        uniq.append(u)\n+    # decode run-length encoded indices\n+    indices = []\n+    remaining = n\n+    data_pos = pos\n+    while remaining > 0:\n+        run = 0\n+        shift = 0\n+        while True:\n+            b = data[data_pos]\n+            data_pos += 1\n+            run |= (b & 0x7f) << shift\n+            if not (b & 0x80):\n+                break\n+            shift += 7\n+        idx = 0\n+        shift = 0\n+        while True:\n+            b = data[data_pos]\n+            data_pos += 1\n+            idx |= (b & 0x7f) << shift\n+            if not (b & 0x80):\n+                break\n+            shift += 7\n+        take = run if run <= remaining else remaining\n+        indices.extend([idx] * take)\n+        remaining -= take\n+    vals = [_int_to_ip(uniq[i]) for i in indices]\n+    return vals\n+\n def compress(data: bytes) -> bytes:\n     \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n \n@@ -19,14 +218,139 @@\n     Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n     Compress plus decompress of the main input must stay within 20 CPU seconds.\n \n-    Current method: plain zlib at level 1.\n+    Current method: columnar varint timestamp + bz2 per column with LZMA fallback.\n     \"\"\"\n-    return zlib.compress(data, 1)\n+    import lzma, bz2, re, struct, datetime\n+    if not data:\n+        return b'\\x00' + lzma.compress(data, preset=9)\n+    try:\n+        head = data[:LOG_HEAD_SIZE]\n+        if len(head) >= 20 and b' - - [' in head and b'\"' in head and b'] \"' in head:\n+            LOG_RE = re.compile(br'(\\S+) - - \\[([^\\]]+)\\] \"(\\S+) (\\S+) [^\"]+\" (\\d{3}) (\\S+) \"([^\"]*)\" \"([^\"]*)\"')\n+            lines = data.splitlines(True)\n+            ips = []; times_raw = []; methods = []; paths = []; statuses = []; sizes = []; referers = []; uagents = []\n+            ok = True\n+            for ln in lines:\n+                if not ln.strip():\n+                    continue\n+                m = LOG_RE.match(ln.rstrip(b'\\r\\n'))\n+                if not m:\n+                    ok = False\n+                    break\n+                ips.append(m.group(1))\n+                times_raw.append(m.group(2))\n+                methods.append(m.group(3))\n+                paths.append(m.group(4))\n+                statuses.append(m.group(5))\n+                sizes.append(m.group(6))\n+                referers.append(m.group(7))\n+                uagents.append(m.group(8))\n+            if ok and ips:\n+                # timestamp -> epoch seconds -> varint delta\n+                fmt = \"%d/%b/%Y:%H:%M:%S %z\"\n+                secs = []\n+                for t in times_raw:\n+                    try:\n+                        dt = datetime.datetime.strptime(t.decode('latin1'), fmt)\n+                        secs.append(int(dt.timestamp()))\n+                    except Exception:\n+                        ok = False\n+                        break\n+                if not ok:\n+                    raise ValueError('bad time')\n+                # varint delta encode timestamps\n+                t_enc = bytearray()\n+                prev = 0\n+                first = True\n+                for s in secs:\n+                    if first:\n+                        delta = s\n+                        first = False\n+                    else:\n+                        delta = s - prev\n+                    t_enc.extend(_varint_encode(delta))\n+                    prev = s\n+                cols_raw = [\n+                    _encode_ip_col(ips),\n+                    bytes(t_enc),\n+                    b'\\n'.join(methods),\n+                    b'\\n'.join(paths),\n+                    b'\\n'.join(statuses),\n+                    b'\\n'.join(sizes),\n+                    _encode_col(referers),\n+                    _encode_col(uagents),\n+                ]\n+                comp_cols = [bz2.compress(c, compresslevel=BZ2_LEVEL) for c in cols_raw]\n+                header = b''.join(struct.pack('>I', len(c)) for c in comp_cols)\n+                blob = b'\\x02' + header + b''.join(comp_cols)\n+                # verify round trip\n+                try:\n+                    if decompress(blob) == data:\n+                        return blob\n+                except Exception:\n+                    pass\n+    except Exception:\n+        pass\n+    payload = lzma.compress(data, preset=9)\n+    return b'\\x00' + payload\n \n \n def decompress(blob: bytes) -> bytes:\n     \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    import lzma, bz2, struct, datetime\n+    if not blob:\n+        return b''\n+    tag = blob[0]\n+    if tag == 0:\n+        return lzma.decompress(blob[1:])\n+    if tag == 2:\n+        pos = 1\n+        lens = []\n+        for _ in range(8):\n+            if pos + 4 > len(blob):\n+                raise ValueError('truncated')\n+            lens.append(struct.unpack('>I', blob[pos:pos+4])[0])\n+            pos += 4\n+        cols = []\n+        for l in lens:\n+            cdata = blob[pos:pos+l]\n+            pos += l\n+            cols.append(bz2.decompress(cdata))\n+        ips_b, times_enc, methods_b, paths_b, statuses_b, sizes_b, referers_b, uagents_b = cols\n+        ips = _decode_ip_col(ips_b)\n+        methods = methods_b.split(b'\\n')\n+        paths = paths_b.split(b'\\n')\n+        statuses = statuses_b.split(b'\\n')\n+        sizes = sizes_b.split(b'\\n')\n+        referers = _decode_col(referers_b)\n+        uagents = _decode_col(uagents_b)\n+        # decode varint timestamps\n+        secs = _varint_decode(times_enc)\n+        # reconstruct cumulative seconds\n+        cur = 0\n+        times_str = []\n+        fmt = \"%d/%b/%Y:%H:%M:%S %z\"\n+        for s in secs:\n+            if cur == 0:\n+                cur = s\n+            else:\n+                cur += s\n+            dt = datetime.datetime.fromtimestamp(cur, tz=datetime.timezone.utc)\n+            # ensure original format with +0000\n+            # datetime with tz yields offset, format manually\n+            ts = dt.strftime(\"%d/%b/%Y:%H:%M:%S +0000\")\n+            times_str.append(ts.encode('latin1'))\n+        n = len(ips)\n+        out = bytearray()\n+        for i in range(n):\n+            line = b'%b - - [%b] \"%b %b HTTP/1.1\" %b %b \"%b\" \"%b\"\\n' % (\n+                ips[i], times_str[i], methods[i], paths[i], statuses[i], sizes[i], referers[i], uagents[i]\n+            )\n+            out.extend(line)\n+        return bytes(out)\n+    if tag == 1:\n+        return bz2.decompress(blob[1:])\n+    return lzma.decompress(blob[1:])\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 12500,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 156.7,
+ "median_call_seconds": 98.7,
+ "p90_call_seconds": 212.2,
+ "prompt_tokens_per_s": 1450.7,
+ "gen_tokens_per_s": 47.9,
+ "mean_prompt_tokens": 7325,
+ "mean_gen_tokens": 3456,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 345582,
+ "cost_usd": 0,
+ "think_calls": 19,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 95.18,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 110.77,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 134.11,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 139.23,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 169.09,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 184.07,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 205.15,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

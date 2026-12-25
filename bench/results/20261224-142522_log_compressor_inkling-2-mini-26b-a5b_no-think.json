@@ -1,0 +1,216 @@
+{
+ "schema": 6,
+ "example": "log_compressor",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-24T14:25:22",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 11.28605206956168,
+ "best_score": 36.07207866081586,
+ "improvement": 3.1961644726149845,
+ "llm_calls": 44,
+ "mean_llm_seconds": 474.4,
+ "attempts": 44,
+ "ok": 26,
+ "statuses": {
+  "invalid": 9,
+  "llm_error": 6,
+  "ok": 26,
+  "edit_error": 2,
+  "duplicate": 1
+ },
+ "sweeps": 13,
+ "sweep_variants": 144,
+ "improvements": 6,
+ "minutes_to_best": 343.63,
+ "answers_to_best": 43,
+ "fix_retries": 5,
+ "best_idea": "Add a session-aware columnar mode: runs of consecutive lines sharing (IP, User-Agent) collapse into per-session entries (only the \"new session\" lines store IP/UA indices), keeping homogeneous columns;",
+ "progress": [
+  [
+   0.0,
+   11.28605206956168,
+   0
+  ],
+  [
+   38.75,
+   29.041740268236833,
+   4
+  ],
+  [
+   68.05,
+   30.93616279880131,
+   10
+  ],
+  [
+   250.7,
+   31.15983433946371,
+   34
+  ],
+  [
+   276.8,
+   31.282804792107118,
+   35
+  ],
+  [
+   281.41,
+   35.247181197395584,
+   36
+  ],
+  [
+   343.63,
+   36.07207866081586,
+   43
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 11.28605206956168,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 68.05,
+   "score": 30.93616279880131,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace zlib with a field-aware columnar codec (parse each log line, store zigzag-varint epoch deltas, dictionary-indexed IPs/methods/statuses/referers/UAs/offsets, varint sizes, and a raw path column), each column grouped separately so lzma sees similar values adjacent, with a plain-lzma fallback for non-matching input."
+  },
+  {
+   "minutes": 310.84,
+   "score": 35.216422054740185,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Frequency-order the dictionary-indexed columns and add a dictionary-indexed path mode (used when distinct paths are few enough) so the path column collapses to small varint indices, then sweep preset and the two size/path dict thresholds."
+  },
+  {
+   "minutes": 343.63,
+   "score": 36.07207866081586,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/rewrite/bold",
+   "status": "ok",
+   "idea": "Add a session-aware columnar mode: runs of consecutive lines sharing (IP, User-Agent) collapse into per-session entries (only the \"new session\" lines store IP/UA indices), keeping homogeneous columns; build both session and legacy layouts, compress each with lzma/bz2/raw-LZMA2, and keep the smaller \u2014 with a safe generic fallback."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -10,23 +10,380 @@\n import zlib\n \n # OMEGA-BLOCK-START\n+import lzma\n+import re\n+import bz2\n+from datetime import datetime, timezone, timedelta\n+from collections import Counter\n+\n+_PRESET = 6\n+_SIZE_DICT_RATIO = 2\n+_PATH_DICT_RATIO = 2\n+_RAW_FILTERS = [{'id': lzma.FILTER_LZMA2, 'dict_size': 1 << 22, 'lc': 3, 'lp': 2, 'pb': 2}]\n+\n+_LINE_RE = re.compile(rb'^(\\S+) - - \\[([^\\]]+)\\] \"([^\"]*)\" (\\d{3}) (\\S+) \"([^\"]*)\" \"([^\"]*)\"$')\n+_REQ_RE = re.compile(rb'^(\\S+) (.*) HTTP/1\\.1$')\n+_TS_FMT = '%d/%b/%Y:%H:%M:%S %z'\n+\n+def _wvarint(buf, n):\n+    while True:\n+        b = n & 0x7F\n+        n >>= 7\n+        if n:\n+            buf.append(b | 0x80)\n+        else:\n+            buf.append(b)\n+            return\n+\n+def _rvarint(buf, pos):\n+    n = 0\n+    shift = 0\n+    while True:\n+        b = buf[pos]\n+        pos += 1\n+        n |= (b & 0x7F) << shift\n+        if not (b & 0x80):\n+            break\n+        shift += 7\n+    return n, pos\n+\n+def _zz(n):\n+    return n << 1 if n >= 0 else (-n << 1) - 1\n+\n+def _unzz(c):\n+    return c >> 1 if (c & 1) == 0 else -((c + 1) >> 1)\n+\n+def _read_varints(buf, pos, n):\n+    vals = []\n+    for _ in range(n):\n+        v, pos = _rvarint(buf, pos)\n+        vals.append(v)\n+    return vals, pos\n+\n+def _order_dict(values):\n+    cnt = Counter(values)\n+    items = [k for k, _ in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))]\n+    d = {v: i for i, v in enumerate(items)}\n+    return d, items\n+\n+def _dict_table(buf, items):\n+    _wvarint(buf, len(items))\n+    for k in items:\n+        _wvarint(buf, len(k))\n+        buf.extend(k)\n+\n+def _read_dict(buf, pos):\n+    n, pos = _rvarint(buf, pos)\n+    items = []\n+    for _ in range(n):\n+        ln, pos = _rvarint(buf, pos)\n+        items.append(buf[pos:pos + ln])\n+        pos += ln\n+    return items, pos\n+\n+def _int_table(buf, items):\n+    _wvarint(buf, len(items))\n+    for k in items:\n+        _wvarint(buf, k)\n+\n+def _read_int_table(buf, pos):\n+    n, pos = _rvarint(buf, pos)\n+    items = []\n+    for _ in range(n):\n+        v, pos = _rvarint(buf, pos)\n+        items.append(v)\n+    return items, pos\n+\n+def _try_codecs(data):\n+    cands = []\n+    try:\n+        cands.append((0, lzma.compress(data, preset=_PRESET)))\n+    except Exception:\n+        pass\n+    try:\n+        cands.append((1, bz2.compress(data, 9)))\n+    except Exception:\n+        pass\n+    try:\n+        cands.append((2, lzma.compress(data, format=lzma.FORMAT_RAW, filters=_RAW_FILTERS)))\n+    except Exception:\n+        pass\n+    if not cands:\n+        return 0, lzma.compress(data, preset=_PRESET)\n+    cands.sort(key=lambda c: len(c[1]))\n+    return cands[0]\n+\n+def _decompress_coded(codec_id, blob):\n+    if codec_id == 1:\n+        return bz2.decompress(blob)\n+    if codec_id == 2:\n+        return lzma.decompress(blob, format=lzma.FORMAT_RAW, filters=_RAW_FILTERS)\n+    return lzma.decompress(blob)\n+\n+def _try_field(data):\n+    trailing = data.endswith(b'\\n')\n+    lines = data.split(b'\\n')\n+    if trailing:\n+        lines.pop()\n+    if not lines:\n+        return None\n+    parsed = []\n+    for line in lines:\n+        m = _LINE_RE.match(line)\n+        if not m:\n+            return None\n+        ip, ts_raw, req, status, size_tok, ref, ua = m.groups()\n+        m2 = _REQ_RE.match(req)\n+        if not m2:\n+            return None\n+        method, path = m2.groups()\n+        if size_tok == b'-':\n+            size_code = 0\n+        elif size_tok.isdigit():\n+            size_code = int(size_tok) + 1\n+        else:\n+            return None\n+        try:\n+            dt = datetime.strptime(ts_raw.decode('ascii'), _TS_FMT)\n+            epoch = int(dt.timestamp())\n+            off_str = ts_raw[-5:] if len(ts_raw) >= 5 else None\n+            if off_str is None or len(off_str) != 5 or off_str[0:1] not in (b'+', b'-'):\n+                return None\n+            if off_str[1:3].isdigit() is False or off_str[3:5].isdigit() is False:\n+                return None\n+            int(off_str[1:3]); int(off_str[3:5])\n+        except Exception:\n+            return None\n+        parsed.append((ip, epoch, off_str, method, path, status, size_code, ref, ua))\n+    n = len(parsed)\n+    m_vals = [p[3] for p in parsed]\n+    s_vals = [p[5] for p in parsed]\n+    r_vals = [p[7] for p in parsed]\n+    o_vals = [p[2] for p in parsed]\n+    m_d, m_items = _order_dict(m_vals)\n+    s_d, s_items = _order_dict(s_vals)\n+    r_d, r_items = _order_dict(r_vals)\n+    o_d, o_items = _order_dict(o_vals)\n+    ip_d, ip_items = _order_dict([p[0] for p in parsed])\n+    u_d, u_items = _order_dict([p[8] for p in parsed])\n+    # session detection: consecutive lines with same (ip, ua)\n+    sess_flag = []\n+    n_new = 0\n+    for i, p in enumerate(parsed):\n+        if i == 0 or p[0] != parsed[i-1][0] or p[8] != parsed[i-1][8]:\n+            sess_flag.append(1)\n+            n_new += 1\n+        else:\n+            sess_flag.append(0)\n+    pc = Counter(p[4] for p in parsed)\n+    distinct_paths = len(pc)\n+    use_path_dict = _PATH_DICT_RATIO > 0 and distinct_paths * _PATH_DICT_RATIO <= n\n+    distinct_sizes = len(set(p[6] for p in parsed))\n+    use_size_dict = _SIZE_DICT_RATIO > 0 and distinct_sizes * _SIZE_DICT_RATIO <= n\n+    if use_size_dict:\n+        sz_d, size_items = _order_dict([p[6] for p in parsed])\n+    else:\n+        sz_d = None\n+        size_items = None\n+    if use_path_dict:\n+        p_d, path_items = _order_dict([p[4] for p in parsed])\n+    else:\n+        p_d = None\n+        path_items = None\n+    first_epoch = parsed[0][1]\n+\n+    def build(mode):\n+        col_delta = bytearray(); col_ip = bytearray(); col_u = bytearray()\n+        col_m = bytearray(); col_s = bytearray(); col_sz = bytearray()\n+        col_r = bytearray(); col_o = bytearray(); col_plen = bytearray()\n+        col_flag = bytearray(); col_path = bytearray()\n+        paths = bytearray()\n+        prev_epoch = first_epoch\n+        for i, p in enumerate(parsed):\n+            ip, epoch, off_str, method, path, status, size_code, ref, ua = p\n+            delta = epoch - prev_epoch\n+            prev_epoch = epoch\n+            _wvarint(col_delta, _zz(delta))\n+            _wvarint(col_m, m_d[method])\n+            _wvarint(col_s, s_d[status])\n+            if use_size_dict:\n+                _wvarint(col_sz, sz_d[size_code])\n+            else:\n+                _wvarint(col_sz, size_code)\n+            _wvarint(col_r, r_d[ref])\n+            _wvarint(col_o, o_d[off_str])\n+            if mode == 0:\n+                _wvarint(col_ip, ip_d[ip])\n+                _wvarint(col_u, u_d[ua])\n+            else:\n+                if sess_flag[i]:\n+                    _wvarint(col_ip, ip_d[ip])\n+                    _wvarint(col_u, u_d[ua])\n+                _wvarint(col_flag, sess_flag[i])\n+            if use_path_dict:\n+                _wvarint(col_path, p_d[path])\n+                _wvarint(col_plen, 0)\n+            else:\n+                _wvarint(col_plen, len(path))\n+                paths.extend(path)\n+        payload = bytearray()\n+        _wvarint(payload, mode)\n+        _wvarint(payload, n)\n+        _wvarint(payload, 1 if trailing else 0)\n+        _wvarint(payload, first_epoch)\n+        _wvarint(payload, 1 if use_size_dict else 0)\n+        _wvarint(payload, 1 if use_path_dict else 0)\n+        _dict_table(payload, ip_items)\n+        _dict_table(payload, u_items)\n+        _dict_table(payload, m_items)\n+        _dict_table(payload, s_items)\n+        _dict_table(payload, r_items)\n+        _dict_table(payload, o_items)\n+        if use_size_dict:\n+            _int_table(payload, size_items)\n+        if use_path_dict:\n+            _dict_table(payload, path_items)\n+        payload.extend(col_delta)\n+        if mode == 0:\n+            payload.extend(col_ip)\n+            payload.extend(col_u)\n+        else:\n+            payload.extend(col_flag)\n+            payload.extend(col_ip)\n+            payload.extend(col_u)\n+        payload.extend(col_m)\n+        payload.extend(col_s)\n+        payload.extend(col_sz)\n+        payload.extend(col_r)\n+        payload.extend(col_o)\n+        payload.extend(col_plen)\n+        if use_path_dict:\n+            payload.extend(col_path)\n+        else:\n+            payload.extend(paths)\n+        return bytes(payload)\n+\n+    candidates = []\n+    for mode in (0, 1):\n+        payload = build(mode)\n+        codec_id, comp = _try_codecs(payload)\n+        candidates.append(b'\\x01' + bytes([codec_id]) + comp)\n+    best = candidates[0]\n+    for c in candidates[1:]:\n+        if len(c) < len(best):\n+            best = c\n+    return best\n+\n+def _field_decompress(blob):\n+    payload = _decompress_coded(blob[0], blob[1:])\n+    pos = 0\n+    mode, pos = _rvarint(payload, pos)\n+    n_lines, pos = _rvarint(payload, pos)\n+    trailing, pos = _rvarint(payload, pos)\n+    first_epoch, pos = _rvarint(payload, pos)\n+    use_size_dict, pos = _rvarint(payload, pos)\n+    use_path_dict, pos = _rvarint(payload, pos)\n+    ip_items, pos = _read_dict(payload, pos)\n+    u_items, pos = _read_dict(payload, pos)\n+    m_items, pos = _read_dict(payload, pos)\n+    s_items, pos = _read_dict(payload, pos)\n+    r_items, pos = _read_dict(payload, pos)\n+    o_items, pos = _read_dict(payload, pos)\n+    if use_size_dict:\n+        size_items, pos = _read_int_table(payload, pos)\n+    else:\n+        size_items = None\n+    if use_path_dict:\n+        path_items, pos = _read_dict(payload, pos)\n+    else:\n+        path_items = None\n+    zzs, pos = _read_varints(payload, pos, n_lines)\n+    if mode == 0:\n+        ip_idxs, pos = _read_varints(payload, pos, n_lines)\n+        u_idxs, pos = _read_varints(payload, pos, n_lines)\n+    else:\n+        flags, pos = _read_varints(payload, pos, n_lines)\n+        n_new = 0\n+        for f in flags:\n+            if f:\n+                n_new += 1\n+        ip_idxs, pos = _read_varints(payload, pos, n_new)\n+        u_idxs, pos = _read_varints(payload, pos, n_new)\n+    m_idxs, pos = _read_varints(payload, pos, n_lines)\n+    s_idxs, pos = _read_varints(payload, pos, n_lines)\n+    sz_idxs, pos = _read_varints(payload, pos, n_lines)\n+    r_idxs, pos = _read_varints(payload, pos, n_lines)\n+    o_idxs, pos = _read_varints(payload, pos, n_lines)\n+    plens, pos = _read_varints(payload, pos, n_lines)\n+    if use_path_dict:\n+        path_idxs, pos = _read_varints(payload, pos, n_lines)\n+        paths = None\n+    else:\n+        paths = payload[pos:]\n+    out = []\n+    prev_epoch = first_epoch\n+    new_pos = 0\n+    cur_ip = None\n+    cur_ua = None\n+    ppos = 0\n+    for i in range(n_lines):\n+        epoch = prev_epoch + _unzz(zzs[i])\n+        prev_epoch = epoch\n+        if mode == 0:\n+            ip = ip_items[ip_idxs[i]]\n+            ua = u_items[u_idxs[i]]\n+        else:\n+            if flags[i]:\n+                ip = ip_items[ip_idxs[new_pos]]\n+                ua = u_items[u_idxs[new_pos]]\n+                new_pos += 1\n+            else:\n+                ip = cur_ip\n+                ua = cur_ua\n+            cur_ip = ip\n+            cur_ua = ua\n+        if use_path_dict:\n+            path = path_items[path_idxs[i]]\n+        else:\n+            plen = plens[i]\n+            path = paths[ppos:ppos + plen]\n+            ppos += plen\n+        off_str = o_items[o_idxs[i]]\n+        sign = 1 if off_str[0:1] == b'+' else -1\n+        hh = int(off_str[1:3]); mm = int(off_str[3:5])\n+        tz = timezone(sign * timedelta(hours=hh, minutes=mm))\n+        ts_str = datetime.fromtimestamp(epoch, tz=tz).strftime('%d/%b/%Y:%H:%M:%S %z').encode('ascii')\n+        method = m_items[m_idxs[i]]\n+        status = s_items[s_idxs[i]]\n+        ref = r_items[r_idxs[i]]\n+        if use_size_dict:\n+            size_code = size_items[sz_idxs[i]]\n+        else:\n+            size_code = sz_idxs[i]\n+        size_tok = b'-' if size_code == 0 else str(size_code - 1).encode('ascii')\n+        line = ip + b' - - [' + ts_str + b'] \"' + method + b' ' + path + b' HTTP/1.1\" ' + status + b' ' + size_tok + b' \"' + ref + b'\" \"' + ua + b'\"'\n+        out.append(line)\n+    return b'\\n'.join(out) + (b'\\n' if trailing else b'')\n+\n def compress(data: bytes) -> bytes:\n-    \"\"\"Compress arbitrary bytes losslessly and return the compressed blob.\n-\n-    decompress(compress(data)) must equal data exactly for EVERY input, including\n-    b\"\" and non-text bytes. The main input is an access log, one request per line:\n-      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] \"METHOD PATH HTTP/1.1\" STATUS SIZE \"REFERER\" \"USER-AGENT\"\n-    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).\n-    Compress plus decompress of the main input must stay within 20 CPU seconds.\n-\n-    Current method: plain zlib at level 1.\n-    \"\"\"\n-    return zlib.compress(data, 1)\n-\n+    blob = _try_field(data)\n+    if blob is not None:\n+        try:\n+            if decompress(blob) == data:\n+                return blob\n+        except Exception:\n+            pass\n+    codec_id, comp = _try_codecs(data)\n+    return b'\\x00' + bytes([codec_id]) + comp\n \n def decompress(blob: bytes) -> bytes:\n-    \"\"\"Invert compress() exactly.\"\"\"\n-    return zlib.decompress(blob)\n+    if not blob:\n+        return b''\n+    if blob[:1] == b'\\x00':\n+        return _decompress_coded(blob[1], blob[2:])\n+    if blob[:1] == b'\\x01':\n+        return _field_decompress(blob[1:])\n+    return lzma.decompress(blob)\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 39332,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "best_solution": {
+  "kind": "compression",
+  "input": "web server access log",
+  "head": [
+   "203.242.94.172 - - [04/Oct/2024:09:52:35 +0000] \"GET /search?q=novel&page=1 HTTP/1.1\" 200 13481 \"https://search.example.net/?q=shop\" \"Mozilla/5.0 (compatible; ExampleBot/2.1; +http://bot.example.org/info)\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/155 HTTP/1.1\" 200 23584 \"https://www.example.com/\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/books/203?ref=search HTTP/1.1\" 200 25206 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\"",
+   "198.57.41.122 - - [04/Oct/2024:09:52:36 +0000] \"GET /products/music/106 HTTP/1.1\" 404 24868 \"-\" \"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1\""
+  ],
+  "lines": 2000,
+  "original_bytes": 443903,
+  "compressed_bytes": 12306,
+  "references": {
+   "zlib -9": 25176,
+   "bz2 -9": 16530,
+   "lzma -9e": 20656
+  }
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 2.2,
+ "model_gpu_memory_gb": 2.1,
+ "context_length": 40960,
+ "load_seconds": 1.7,
+ "median_call_seconds": 390.4,
+ "p90_call_seconds": 902.0,
+ "prompt_tokens_per_s": 276.8,
+ "gen_tokens_per_s": 17.6,
+ "mean_prompt_tokens": 8713,
+ "mean_gen_tokens": 6582,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 263260,
+ "cost_usd": 0,
+ "think_calls": 8,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 167.54,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 220.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 250.7,
+   "stage": "bold",
+   "event": "progress"
+  }
+ ]
+}

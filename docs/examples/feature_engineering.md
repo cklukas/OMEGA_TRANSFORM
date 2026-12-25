@@ -61,9 +61,9 @@ def features(row):
 
 ## Benchmark results
 
-The best result so far comes from **qwen4:35b-a3b**, run locally with Ollama on 2026-12-11: a score of **0.969** (×1.56 the starting program's 0.623), reached after 93 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **muse-glimmer-1.5:30b**, run locally with Ollama on 2026-12-24: a score of **0.97** (×1.56 the starting program's 0.623), reached after 8 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by qwen4:35b-a3b produces (right):
+What the starting program produces (left) and what the best program by muse-glimmer-1.5:30b produces (right):
 
 ![feature_engineering: the starting program's solution and the best one](../assets/examples/feature_engineering.svg)
 
@@ -74,27 +74,9 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 0.623 | start | initial program |
-| 1 | 0.726 | edit | Add pairwise products (x1*x2, x1*x6, x2*x6), squares (x1^2, x2^2, x6^2), and log(x3) to capture nonlinear interactions and skewed input effects that a linear model on raw features would miss. |
-| 2 | invalid | edit | Add tanh-based soft-threshold indicators for key interactions (x1*x2, x1*x6, x2*x6) and absolute values of normal inputs, plus cubic terms, to capture sharp nonlinear boundaries and XOR-like patterns that the current quadratic-only features miss. |
-| 3 | 0.752 | fix-up | Define the missing threshold constants THRESH_T and THRESH_S before using them in the tanh soft-threshold features. |
-| 4 | 0.748 | rewrite | Remove noisy/useless features (cross with uniform, cubic terms, absolute values) to reduce overfitting, and sweep the SOFT_SCALE parameter for the tanh soft-threshold features to find the optimal sharpness of the sign indicator, matching the approach that … |
-| 5 | 0.751 | parameter sweep | tuned SOFT_SCALE=0.3 on top of: Remove noisy/useless features (cross with uniform, cubic terms, absolute values) to reduce overfitting, and sweep the SOFT_SCALE parameter for the tanh soft-threshold features to find the optimal sharpness of the sign … |
-| 6 | 0.918 | rewrite | Match the feature set of the top-scoring program (0.911) by adding three-way interaction signs, soft-threshold indicators for x1/x2/x6/lx3, abs features, and squares of uniform inputs, while sweeping SOFT_SCALE to find the optimal sharpness. |
-| 7 | 0.928 | parameter sweep | tuned SOFT_SCALE=0.1 on top of: Match the feature set of the top-scoring program (0.911) by adding three-way interaction signs, soft-threshold indicators for x1/x2/x6/lx3, abs features, and squares of uniform inputs, while sweeping SOFT_SCALE to find the … |
-| 8 | 0.927 | edit | The trend shows SOFT_SCALE=0.1 is best; try even smaller values (0.03, 0.05, 0.07) to push closer to hard sign, and replace the two redundant product-log interactions with a three-way sign and a product-of-abs feature to capture the XOR-like boundary more … |
-| 9 | 0.93 | edit | Replace the redundant raw x1,x2,x6 features (which duplicate soft-threshold/sign info) with shifted threshold indicators (SOFT_SCALE=0.02, SHIFT=0.5) that achieved 0.933 on the leaderboard, and sweep both parameters to find the optimal configuration. |
-| 10 | 0.939 | edit | Match the leaderboard #56a0de configuration (SOFT_SCALE=0.01, SHIFT=0.3) with negative-shifted tanh thresholds and remove raw x1,x2,x6 redundancy, replacing with lx3_pos/lx3_neg pair for richer threshold encoding. |
-| 11 | 0.921 | edit | edit: R_T = 2.0 / # Uniform inputs: squares, product, radius |
-| 12 | 0.958 | parameter sweep | tuned R_T=2.5 on top of: edit: R_T = 2.0 / # Uniform inputs: squares, product, radius |
-| 13 | 0.959 | rewrite | Add a negative-shifted threshold (SHIFT_NEG = -1.0) for x1, x2, x6, lx3 and replace x4_sq/x5_sq with a single soft radius threshold (soft_r45) to match the top-scoring configuration #065381 (R_T=2.5, SHIFT_NEG=-1) that achieved 0.959, while carefully … |
-| 14 | 0.96 | parameter sweep | tuned SHIFT_NEG=-0.7, R_T=2.7 on top of: Add a negative-shifted threshold (SHIFT_NEG = -1.0) for x1, x2, x6, lx3 and replace x4_sq/x5_sq with a single soft radius threshold (soft_r45) to match the top-scoring configuration #065381 (R_T=2.5, SHIFT_NEG=-1) that … |
-| 15 | 0.959 | edit | Use a logistic-style sigmoid instead of tanh for threshold features, since sigmoid maps to [0,1] rather than [-1,1], providing a different numerical landscape for the ridge regression that may better separate boundary-adjacent points from clearly … |
-| 16 | 0.963 | parameter sweep | tuned R_T=2.6, R_T2=2 on top of: Use a logistic-style sigmoid instead of tanh for threshold features, since sigmoid maps to [0,1] rather than [-1,1], providing a different numerical landscape for the ridge regression that may better separate boundary-adjacent … |
-| 17 | 0.963 | edit | Remove the exact duplicate three-way-interaction feature (`s126`/`soft_s126` are identical columns, wasting a slot and splitting ridge weight), freeing a slot and reducing redundancy, then sweep the sharpness `SOFT_SCALE` and the radial thresholds … |
-| 18 | 0.967 | parameter sweep | tuned SOFT_SCALE=0.005, R_T=2.6, R_T2=1.5, SHIFT_NEG=-1.5 on top of: Remove the exact duplicate three-way-interaction feature (`s126`/`soft_s126` are identical columns, wasting a slot and splitting ridge weight), freeing a slot and reducing redundancy, then … |
-| 19 | 0.967 | edit | Add asymmetric SHIFT_NEG values for x1, x2, x6, and lx3 separately, since the hidden boundary may have different per-feature thresholds, and sweep the most promising asymmetric configuration. |
-| 20 | 0.968 | edit | Add per-feature negative thresholds for x4 and x5 individually, since the feedback shows soft_r45 has a large negative weight (-0.481) suggesting these features carry signal individually even though the radius threshold works; replacing the combined r45 with … |
-| 21 | 0.969 | parameter sweep | tuned SHIFT_NEG_X4=-2, SHIFT_NEG_X5=-2, SHIFT_NEG_X1=0.5, SHIFT_NEG_X2=-1 on top of: Add per-feature negative thresholds for x4 and x5 individually, since the feedback shows soft_r45 has a large negative weight (-0.481) suggesting these features carry signal … |
+| 1 | 0.922 | edit | Restore the high-scoring nonlinear basis (log, squares, products, signs, radius and thresholds) with its key cut-offs exposed as sweepable constants to tune the hidden boundary. |
+| 2 | 0.925 | parameter sweep | tuned LX3_CUT=-1, RADIUS_CUT=1.5, TANH_SCALE=2 on top of: Restore the high-scoring nonlinear basis (log, squares, products, signs, radius and thresholds) with its key cut-offs exposed as sweepable constants to tune the hidden boundary. |
+| 3 | 0.97 | edit | Add the x4-x5 radius and its threshold indicator (the circular rule in that pair) while dropping two redundant soft features, since x4^2/x5^2 weights suggest this missing structure. |
 
 ### The best program
 
@@ -103,106 +85,47 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -9,17 +9,91 @@
+@@ -9,17 +9,30 @@
  import math
  
  # OMEGA-BLOCK-START
-+SOFT_SCALE = 0.005
-+SHIFT = 0.3
-+SHIFT_NEG_X1 = 0.5
-+SHIFT_NEG_X2 = -1.0
-+SHIFT_NEG_X6 = -1.5
-+SHIFT_NEG_LX3 = -1.5
-+SHIFT_NEG_X4 = -2.0
-+SHIFT_NEG_X5 = -2.0
-+R_T = 2.6
-+R_T2 = 1.5
++LX3_CUT = -1.0
++RADIUS_CUT = 1.5
++TANH_SCALE = 2.0
++RADIUS_POW = 1.0
 +
-+def sigmoid(x):
-+    if x > 500:
-+        return 1.0
-+    if x < -500:
-+        return 0.0
-+    return 1.0 / (1.0 + math.exp(-x))
++R45_T = 2.6
 +
  def features(row):
 -    """Return the feature vector (a list of at most 30 finite floats) for one row.
-+    x1, x2, x3, x4, x5, x6 = row
-+    lx3 = math.log(max(x3, 1e-6))
-+    
-+    # Pairwise products
-+    x1_x2 = x1 * x2
-+    x1_x6 = x1 * x6
-+    x2_x6 = x2 * x6
-+    
-+    # Squares
-+    x1_sq = x1 * x1
-+    x2_sq = x2 * x2
-+    x6_sq = x6 * x6
-+    
-+    # Sign-based quadrant features (using sigmoid for smooth 0/1)
-+    s = SOFT_SCALE
-+    sx1x2 = sigmoid(x1_x2 / s)
-+    sx1x6 = sigmoid(x1_x6 / s)
-+    sx2x6 = sigmoid(x2_x6 / s)
-+    
-+    # Three-way interaction sign via sigmoid
-+    p126 = x1 * x2 * x6
-+    s126 = sigmoid(p126 / s)
-+    
-+    # Soft threshold indicators using sigmoid (at 0)
-+    soft_x1 = sigmoid(x1 / s)
-+    soft_x2 = sigmoid(x2 / s)
-+    soft_x6 = sigmoid(x6 / s)
-+    soft_lx3 = sigmoid(lx3 / s)
- 
+-
 -    row: list of 6 floats [x1, x2, x3, x4, x5, x6]. Roughly: x1, x2, x6 are
 -    standard-normal-like, x3 is positive and right-skewed (lognormal-like), x4 and x5
 -    lie in [-2, 2]. The label is a hidden NONLINEAR function of the inputs plus noise.
 -    Every row must give the same number of features. The classifier is linear in the
 -    features (they are standardized and a bias is added), so nonlinear structure only
 -    helps if a feature expresses it. Only the Python standard library may be used.
-+    # Positive-shifted threshold indicators (per-feature, using SHIFT_NEG_X1 etc shifted positive)
-+    SHIFT_POS_X1 = -SHIFT_NEG_X1 - SHIFT
-+    SHIFT_POS_X2 = -SHIFT_NEG_X2 - SHIFT
-+    SHIFT_POS_X6 = -SHIFT_NEG_X6 - SHIFT
-+    SHIFT_POS_LX3 = -SHIFT_NEG_LX3 - SHIFT
-+    soft_x1_pos = sigmoid((x1 - SHIFT_POS_X1) / s)
-+    soft_x2_pos = sigmoid((x2 - SHIFT_POS_X2) / s)
-+    soft_x6_pos = sigmoid((x6 - SHIFT_POS_X6) / s)
-+    soft_lx3_pos = sigmoid((lx3 - SHIFT_POS_LX3) / s)
- 
+-
 -    Current method: the raw inputs.
 -    """
 -    return list(row)
-+    # Negative-shifted threshold indicators (per-feature asymmetric)
-+    soft_x1_neg = sigmoid((x1 - SHIFT_NEG_X1) / s)
-+    soft_x2_neg = sigmoid((x2 - SHIFT_NEG_X2) / s)
-+    soft_x6_neg = sigmoid((x6 - SHIFT_NEG_X6) / s)
-+    soft_lx3_neg = sigmoid((lx3 - SHIFT_NEG_LX3) / s)
-+    soft_x4_neg = sigmoid((x4 - SHIFT_NEG_X4) / s)
-+    soft_x5_neg = sigmoid((x5 - SHIFT_NEG_X5) / s)
-+
-+    # Radius thresholds on normal inputs
-+    r126 = x1_sq + x2_sq + x6_sq
-+    soft_r126 = sigmoid((r126 - R_T) / s)
-+    r12 = x1_sq + x2_sq
-+    soft_r12 = sigmoid((r12 - R_T2) / s)
-+
-+    # Uniform inputs: radius threshold
-+    r45 = x4 * x4 + x5 * x5
-+    soft_r45 = sigmoid((r45 - R_T) / s)
-+
++    x1, x2, x3, x4, x5, x6 = row
++    lx3 = math.log(x3) if x3 > 0.0 else -5.0
++    r12 = x1*x1 + x2*x2
++    r45 = x4*x4 + x5*x5
 +    return [
-+        x1_x2, x1_x6, x2_x6,
-+        lx3,
-+        x1_sq, x2_sq, x6_sq,
-+        sx1x2, sx1x6, sx2x6, s126,
-+        soft_x1, soft_x2, soft_x6, soft_lx3,
-+        soft_x1_pos, soft_x2_pos, soft_x6_pos, soft_lx3_pos,
-+        soft_x1_neg, soft_x2_neg, soft_x6_neg, soft_lx3_neg,
-+        soft_x4_neg, soft_x5_neg,
-+        soft_r126, soft_r12, soft_r45,
++        x1, x2, lx3, x4, x5, x6,
++        x1*x1, x2*x2, x4*x4, x5*x5, x6*x6,
++        x1*x2, x1*x4, x1*x5, x1*x6, x2*x4, x2*x5, x2*x6, x4*x5, x4*x6, x5*x6,
++        1.0 if x1*x2 > 0 else -1.0,
++        1.0 if x4*x5 > 0 else -1.0,
++        r12,
++        math.tanh((lx3 - LX3_CUT) / TANH_SCALE),
++        1.0 if lx3 > LX3_CUT else 0.0,
++        1.0 if r12 < RADIUS_CUT else 0.0,
++        1.0 if lx3 > LX3_CUT + 1.0 else 0.0,
++        r45,
++        1.0 if r45 < R45_T else 0.0,
 +    ]
  # OMEGA-BLOCK-END
 ```
@@ -213,8 +136,10 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | 0.97 | ×1.56 | 8 | 5 |
 | qwen4:35b-a3b | 37.0 GB | 1 | 0.969 | ×1.56 | 93 | 19 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 0.965 | ×1.55 | 102 | 28 |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 0.963 | ×1.55 | 84 | 8 |
 | gpt-oss:120b | 65.4 GB | 1 | 0.958 | ×1.54 | 102 | 20 |
 | qwen3.5:27b | 17.5 GB | 1 | 0.953 | ×1.53 | 82 | 14 |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | 0.952 | ×1.53 | 103 | 15 |
@@ -226,11 +151,13 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3.5:latest | 6.6 GB | 1 | 0.935 | ×1.50 | 29 | 5 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 0.934 | ×1.50 | 18 | 5 |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | 0.929 | ×1.49 | 61 | 6 |
+| muse-glimmer:30b | 18.2 GB | 1 | 0.929 | ×1.49 | 96 | 18 |
 | gpt-oss:20b | 13.8 GB | 1 | 0.928 | ×1.49 | 61 | 10 |
 | devstral-small-2:24b | 15.2 GB | 1 | 0.911 | ×1.46 | 32 | 7 |
 | granite4.2:30b | 17.7 GB | 1 | 0.889 | ×1.43 | 107 | 18 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 0.887 | ×1.42 | 45 | 5 |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | 0.885 | ×1.42 | 53 | 11 |
+| gemma4:latest | 6.6 GB | 1 | 0.884 | ×1.42 | 35 | 3 |
 | mimo-v2.6:9b | 6.6 GB | 1 | 0.88 | ×1.41 | 29 | 6 |
 | qwen3.5:122b | 81.4 GB | 1 | 0.879 | ×1.41 | 20 | 10 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 0.878 | ×1.41 | 40 | 3 |

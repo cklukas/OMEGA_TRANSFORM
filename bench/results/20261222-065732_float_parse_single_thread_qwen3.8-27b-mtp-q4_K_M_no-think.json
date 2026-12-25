@@ -1,0 +1,278 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "qwen3.8:27b-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "27.3B",
+ "started": "2026-12-22T06:57:32",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 263.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 65.1837,
+ "best_score": 84.2655,
+ "improvement": 1.292738828878999,
+ "llm_calls": 115,
+ "mean_llm_seconds": 131.2,
+ "attempts": 115,
+ "ok": 65,
+ "statuses": {
+  "compile_error": 9,
+  "invalid": 19,
+  "ok": 65,
+  "duplicate": 5,
+  "edit_error": 14,
+  "llm_error": 3
+ },
+ "sweeps": 17,
+ "sweep_variants": 239,
+ "improvements": 13,
+ "minutes_to_best": 257.47,
+ "answers_to_best": 114,
+ "fix_retries": 21,
+ "best_idea": "tuned MAX_LINE=22, MAX_SIG=17, MAX_EXP=22 on top of: edit: constexpr int MAX_LINE = 24; / if (int_digits > MAX_SIG) return false;",
+ "progress": [
+  [
+   0.0,
+   65.1837,
+   0
+  ],
+  [
+   5.19,
+   71.1773,
+   3
+  ],
+  [
+   13.13,
+   71.1857,
+   8
+  ],
+  [
+   17.61,
+   71.2694,
+   11
+  ],
+  [
+   24.24,
+   76.9364,
+   14
+  ],
+  [
+   41.84,
+   77.0704,
+   21
+  ],
+  [
+   43.08,
+   77.3541,
+   22
+  ],
+  [
+   72.68,
+   81.1457,
+   33
+  ],
+  [
+   81.74,
+   81.1486,
+   39
+  ],
+  [
+   83.41,
+   81.3131,
+   40
+  ],
+  [
+   124.14,
+   81.4931,
+   59
+  ],
+  [
+   145.65,
+   82.8106,
+   67
+  ],
+  [
+   190.65,
+   82.9833,
+   84
+  ],
+  [
+   257.47,
+   84.2655,
+   114
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 65.1837,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 203.89,
+   "score": 81.1001,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the pure strtod loop with an inline Clinger fast path (mantissa < 2^53, |decimal exponent| <= 22) that handles the most common short integers/decimals via a single exact multiply/divide by a power-of-ten table, using memchr for newline detection to avoid per-char scanning, falling back to strtod only for out-of-range or long-mantissa cases."
+  },
+  {
+   "minutes": 203.89,
+   "score": 81.8588,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/explore/diff/bold",
+   "status": "ok",
+   "idea": "tuned MAX_SIG=16, MAX_EXP=20 on top of: Replace the pure strtod loop with an inline Clinger fast path (mantissa < 2^53, |decimal exponent| <= 22) that handles the most common short integers/decimals via a single exact multiply/divide by a power-of-ten table, using memchr for newline detection to avo"
+  },
+  {
+   "minutes": 257.47,
+   "score": 82.4559,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "restart/diff/refine",
+   "status": "ok",
+   "idea": "edit: constexpr int MAX_LINE = 24; / if (int_digits > MAX_SIG) return false;"
+  },
+  {
+   "minutes": 257.47,
+   "score": 84.2655,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/restart/diff/refine",
+   "status": "ok",
+   "idea": "tuned MAX_LINE=22, MAX_SIG=17, MAX_EXP=22 on top of: edit: constexpr int MAX_LINE = 24; / if (int_digits > MAX_SIG) return false;"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,21 +24,104 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Parses the numbers in buf[0..len) into out[0..) and returns how many there are.\n-// Every number is followed by exactly one '\\n'; buf[len] is '\\0'. Grammar of a\n-// number: optional '-', one or more digits, optionally '.' and one or more digits,\n-// optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n-// spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n-// bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+namespace {\n+\n+constexpr double pow10_table[23] = {\n+    1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11,\n+    1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22\n+};\n+\n+constexpr int MAX_SIG = 17;\n+constexpr int MAX_EXP = 22;\n+constexpr int MAX_LINE = 22;\n+\n+inline double mul_pow10(uint64_t m, int k) {\n+    if (k >= 0) return (double)m * pow10_table[k];\n+    return (double)m / pow10_table[-k];\n+}\n+\n+inline bool try_fast(const char* p, const char* nl, double& result) {\n+    bool neg = false;\n+    if (*p == '-') { neg = true; ++p; }\n+\n+    uint64_t int_part = 0;\n+    int int_digits = 0;\n+    while (p < nl && *p >= '0' && *p <= '9') {\n+        int_part = int_part * 10 + (uint64_t)(*p - '0');\n+        ++int_digits;\n+        ++p;\n+    }\n+    if (int_digits > MAX_SIG) return false;\n+\n+    uint64_t frac_part = 0;\n+    int frac_digits = 0;\n+    if (p < nl && *p == '.') {\n+        ++p;\n+        while (p < nl && *p >= '0' && *p <= '9') {\n+            frac_part = frac_part * 10 + (uint64_t)(*p - '0');\n+            ++frac_digits;\n+            ++p;\n+        }\n+    }\n+    if (int_digits + frac_digits > MAX_SIG) return false;\n+\n+    int sci_exp = 0;\n+    if (p < nl && (*p == 'e' || *p == 'E')) {\n+        ++p;\n+        bool exp_neg = false;\n+        if (p < nl && (*p == '+' || *p == '-')) {\n+            if (*p == '-') exp_neg = true;\n+            ++p;\n+        }\n+        while (p < nl && *p >= '0' && *p <= '9') {\n+            sci_exp = sci_exp * 10 + (int)(*p - '0');\n+            ++p;\n+            if (sci_exp > 1000) return false;\n+        }\n+        if (exp_neg) sci_exp = -sci_exp;\n+    }\n+    if (p != nl) return false;\n+\n+    int dec_exp = sci_exp - frac_digits;\n+    if (dec_exp < -MAX_EXP || dec_exp > MAX_EXP) return false;\n+\n+    uint64_t mantissa;\n+    if (frac_digits == 0) {\n+        mantissa = int_part;\n+    } else {\n+        mantissa = int_part * (uint64_t)pow10_table[frac_digits] + frac_part;\n+    }\n+\n+    if (mantissa >= (1ull << 53)) return false;\n+\n+    if (mantissa == 0) {\n+        result = neg ? -0.0 : 0.0;\n+        return true;\n+    }\n+\n+    result = mul_pow10(mantissa, dec_exp);\n+    if (neg) result = -result;\n+    return true;\n+}\n+\n+} // anonymous namespace\n+\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n-        char* next;\n-        out[count++] = std::strtod(p, &next);\n-        p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        const char* nl = static_cast<const char*>(memchr(p, '\\n', (size_t)(end - p)));\n+        if (!nl) nl = end - 1;\n+\n+        double val;\n+        if ((nl - p) <= MAX_LINE && try_fast(p, nl, val)) {\n+            out[count++] = val;\n+        } else {\n+            char* next;\n+            out[count++] = std::strtod(p, &next);\n+        }\n+        p = nl + 1;\n     }\n     return count;\n }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 366.3,
+ "median_call_seconds": 103.3,
+ "p90_call_seconds": 256.1,
+ "prompt_tokens_per_s": 1276.1,
+ "gen_tokens_per_s": 111.5,
+ "mean_prompt_tokens": 10306,
+ "mean_gen_tokens": 4486,
+ "stopped_calls": 3,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 502432,
+ "cost_usd": 0,
+ "think_calls": 20,
+ "think_improvements": 2,
+ "escalations": [
+  {
+   "minutes": 106.3,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 124.14,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 187.31,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 190.65,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 203.51,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 213.07,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 237.91,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 257.46,
+   "stage": "restart",
+   "event": "progress"
+  }
+ ]
+}

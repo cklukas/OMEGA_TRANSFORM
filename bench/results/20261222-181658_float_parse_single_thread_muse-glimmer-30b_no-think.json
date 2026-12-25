@@ -1,0 +1,201 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-22T18:16:58",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 69.4,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 65.03,
+ "best_score": 66.722,
+ "improvement": 1.0260187605720437,
+ "llm_calls": 34,
+ "mean_llm_seconds": 118.6,
+ "attempts": 34,
+ "ok": 24,
+ "statuses": {
+  "compile_error": 1,
+  "ok": 24,
+  "duplicate": 6,
+  "edit_error": 1,
+  "invalid": 2
+ },
+ "sweeps": 16,
+ "sweep_variants": 172,
+ "improvements": 6,
+ "minutes_to_best": 24.56,
+ "answers_to_best": 18,
+ "fix_retries": 3,
+ "best_idea": "expose the integer fast-path digit limit and the maximum line length that qualifies for the fast path as named constants so the sweep can tune them for the best trade-off between memchr overhead and s",
+ "progress": [
+  [
+   0.0,
+   65.03,
+   0
+  ],
+  [
+   4.13,
+   65.6387,
+   3
+  ],
+  [
+   7.01,
+   66.5497,
+   4
+  ],
+  [
+   7.01,
+   66.5758,
+   4
+  ],
+  [
+   10.98,
+   66.5995,
+   7
+  ],
+  [
+   13.43,
+   66.7211,
+   9
+  ],
+  [
+   24.56,
+   66.722,
+   18
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 65.03,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 13.43,
+   "score": 66.7211,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "add a cheap integer fast-path that skips strtod for lines without '.'/'e'/'E' by locating the newline with memchr and parsing up to 19 digits into uint64_t, falling back to strtod otherwise, and advance by a single '\\n' since each number is guaranteed followed by exactly one newline."
+  },
+  {
+   "minutes": 24.56,
+   "score": 66.722,
+   "model": "muse-glimmer:30b",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "expose the integer fast-path digit limit and the maximum line length that qualifies for the fast path as named constants so the sweep can tune them for the best trade-off between memchr overhead and strtod fallback."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -31,14 +31,49 @@\n // spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n // bit-identical to std::strtod (correctly rounded, round-half-to-even).\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n+    constexpr size_t MAX_FAST_INT_DIGITS = 19;\n+    constexpr size_t MAX_FAST_LINE_LEN = 20;\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n+        const char* nl = static_cast<const char*>(std::memchr(p, '\\n', static_cast<size_t>(end - p)));\n+        if (!nl) break;\n+        size_t line_len = static_cast<size_t>(nl - p);\n+        if (line_len > 0) {\n+            bool special = false;\n+            if (std::memchr(p, '.', line_len)) special = true;\n+            else {\n+                if (std::memchr(p, 'e', line_len)) special = true;\n+                else if (std::memchr(p, 'E', line_len)) special = true;\n+            }\n+            if (!special && line_len <= MAX_FAST_LINE_LEN) {\n+                bool neg = (*p == '-');\n+                const char* q = p + (neg ? 1 : 0);\n+                size_t digits = line_len - (neg ? 1 : 0);\n+                if (digits > 0 && digits <= MAX_FAST_INT_DIGITS) {\n+                    uint64_t v = 0;\n+                    bool ok = true;\n+                    for (size_t i = 0; i < digits; ++i) {\n+                        char c = q[i];\n+                        if (c < '0' || c > '9') { ok = false; break; }\n+                        v = v * 10 + static_cast<uint64_t>(c - '0');\n+                    }\n+                    if (ok) {\n+                        double d = static_cast<double>(v);\n+                        if (neg) d = -d;\n+                        out[count++] = d;\n+                        p = nl + 1;\n+                        continue;\n+                    }\n+                }\n+            }\n+        }\n         char* next;\n-        out[count++] = std::strtod(p, &next);\n+        double d = std::strtod(p, &next);\n+        out[count++] = d;\n         p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        if (p < end && *p == '\\n') ++p;\n     }\n     return count;\n }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 175.4,
+ "median_call_seconds": 88.1,
+ "p90_call_seconds": 216.5,
+ "prompt_tokens_per_s": 1444.6,
+ "gen_tokens_per_s": 47.9,
+ "mean_prompt_tokens": 7059,
+ "mean_gen_tokens": 3353,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 113996,
+ "cost_usd": 0,
+ "think_calls": 12,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 28.02,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 41.92,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 52.77,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

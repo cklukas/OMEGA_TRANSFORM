@@ -1,0 +1,541 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "gemma4:latest",
+ "variant": "no-think",
+ "model_size_gb": 6.6,
+ "model_params": "7.5B",
+ "started": "2026-12-23T16:39:50",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 57.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 5
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.3337588825775306,
+ "improvement": 1.56617393380099,
+ "llm_calls": 121,
+ "mean_llm_seconds": 27.5,
+ "attempts": 121,
+ "ok": 75,
+ "statuses": {
+  "ok": 75,
+  "invalid": 27,
+  "edit_error": 11,
+  "duplicate": 7,
+  "timeout": 1
+ },
+ "sweeps": 14,
+ "sweep_variants": 145,
+ "improvements": 10,
+ "minutes_to_best": 51.57,
+ "answers_to_best": 105,
+ "fix_retries": 21,
+ "best_idea": "tuned PERTURBATION_SIGMA=0.05, COOLING_RATE=0.9995 on top of: Increase the number of SA steps and slightly adjust the cooling rate and perturbation sigma to allow for deeper exploration and better con",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   2.14,
+   1.5914822317238482,
+   7
+  ],
+  [
+   4.29,
+   1.7255343390654916,
+   12
+  ],
+  [
+   16.51,
+   1.7543077826439268,
+   35
+  ],
+  [
+   20.14,
+   1.8311588089362318,
+   42
+  ],
+  [
+   20.89,
+   1.846055810831933,
+   44
+  ],
+  [
+   22.14,
+   1.8985670879777743,
+   51
+  ],
+  [
+   32.21,
+   2.199514728713691,
+   72
+  ],
+  [
+   48.3,
+   2.3190029493625173,
+   96
+  ],
+  [
+   51.39,
+   2.3215780488839663,
+   103
+  ],
+  [
+   51.57,
+   2.3337588825775306,
+   105
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 10.96,
+   "score": 1.4030101248753237,
+   "model": "gemma4:latest",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "I will switch from a simple square grid placement to a hexagonal lattice arrangement for initial center placement, as this is known to be denser and should provide a better starting configuration for the radius maximization step."
+  },
+  {
+   "minutes": 14.53,
+   "score": 1.7255343390654916,
+   "model": "gemma4:latest",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Implement a full iterative optimization loop to jointly adjust radii and implicitly satisfy constraints, moving beyond the static greedy radius maximization to find a higher density packing."
+  },
+  {
+   "minutes": 18.09,
+   "score": 1.7255343390654916,
+   "model": "gemma4:latest",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Expose the learning rate, the number of iterations, and the initial density factor as sweepable constants to allow the search to find the optimal balance for convergence speed and packing density."
+  },
+  {
+   "minutes": 20.89,
+   "score": 1.846055810831933,
+   "model": "gemma4:latest",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned LEARNING_RATE=0.03699, NUM_ITERATIONS=605, INITIAL_DENSITY_FACTOR=0.9751 on top of: Expose the learning rate, the number of iterations, and the initial density factor as sweepable constants to allow the search to find the optimal balance for convergence speed and packing density."
+  },
+  {
+   "minutes": 22.14,
+   "score": 1.8985670879777743,
+   "model": "gemma4:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Introduce center movement based on overlap forces, similar to the successful lineage programs, to allow the packing to escape local minima and achieve higher density."
+  },
+  {
+   "minutes": 32.21,
+   "score": 2.199514728713691,
+   "model": "gemma4:latest",
+   "mode": "best/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the fixed-step force-guided refinement loop with a Simulated Annealing search targeting center positions, which allows exploration of the configuration space to escape local optima, and then calculate the maximum possible radii for the best found configuration."
+  },
+  {
+   "minutes": 51.57,
+   "score": 2.189815704427101,
+   "model": "gemma4:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Increase the number of SA steps and slightly adjust the cooling rate and perturbation sigma to allow for deeper exploration and better convergence towards higher density packings."
+  },
+  {
+   "minutes": 51.57,
+   "score": 2.3337588825775306,
+   "model": "gemma4:latest",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned PERTURBATION_SIGMA=0.05, COOLING_RATE=0.9995 on top of: Increase the number of SA steps and slightly adjust the cooling rate and perturbation sigma to allow for deeper exploration and better convergence towards higher density packings."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,28 +7,154 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+import random\n+\n+# Optimization parameters (tuned based on prior successful approaches)\n+LEARNING_RATE = 0.03698608344155615\n+NUM_ITERATIONS = 605 # Kept for reference, but SA iterations will govern the loop\n+INITIAL_DENSITY_FACTOR = 0.9751174962867241\n+OVERLAP_TOLERANCE = 1e-9\n+\n+# Simulated Annealing parameters\n+START_TEMPERATURE = 1.0\n+COOLING_RATE = 0.9995\n+PERTURBATION_SIGMA = 0.05\n+SA_STEPS = 30000 # Number of SA iterations\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n+    \n+    # Hexagonal-like initial placement strategy\n+    r_spacing = INITIAL_DENSITY_FACTOR / math.sqrt(n) * 1.0\n+    \n+    # Estimate grid size for hexagonal packing approximation\n+    cols_approx = int(math.ceil(math.sqrt(n)))\n+    rows_approx = int(math.ceil(n / cols_approx))\n+    \n     centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n+    k = 0\n+    for j in range(rows_approx):\n+        for i in range(cols_approx):\n+            if k >= n:\n+                break\n+            \n+            # Staggered offset for hexagonal packing\n+            x = (i + 0.5) * r_spacing\n+            y = (j + 0.5) * r_spacing\n+            \n+            # Offset every other row\n+            if j % 2 == 1:\n+                x += r_spacing / 2\n+                \n+            # Clamp centers to be well within the square initially\n+            x = max(0.01, min(0.99, x))\n+            y = max(0.01, min(0.99, y))\n+            \n+            centers.append((x, y))\n+            k += 1\n+        if k >= n:\n+            break\n+            \n+    centers = centers[:n]\n+\n+    # Initialize radii based on boundary constraints\n     radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    \n+    current_temp = START_TEMPERATURE\n+    \n+    # Simulated Annealing loop\n+    for step in range(SA_STEPS):\n+        \n+        # 1. Perturb a single center\n+        idx_to_move = random.randrange(n)\n+        cx, cy = centers[idx_to_move]\n+        \n+        # Generate new coordinates using Gaussian perturbation\n+        dx = random.gauss(0, PERTURBATION_SIGMA * 1.2)\n+        dy = random.gauss(0, PERTURBATION_SIGMA * 1.2)\n+        \n+        nx = cx + dx\n+        ny = cy + dy\n+        \n+        # Clamp new center coordinates within the unit square\n+        nx = max(0.0, min(1.0, nx))\n+        ny = max(0.0, min(1.0, ny))\n+        \n+        # Create a potential new state\n+        new_centers = list(centers)\n+        new_centers[idx_to_move] = (nx, ny)\n+        \n+        # 2. Calculate new radii and score\n+        new_radii = max_radii(new_centers)\n+        \n+        # Calculate scores (Sum of Radii)\n+        current_score = sum(radii)\n+        new_score = sum(new_radii)\n+        \n+        # 3. Determine acceptance\n+        delta_score = new_score - current_score\n+        \n+        if delta_score > 0:\n+            # Always accept improvement\n+            accept = True\n+        else:\n+            # Accept worse states probabilistically\n+            acceptance_probability = math.exp(delta_score / current_temp)\n+            accept = random.random() < acceptance_probability\n+            \n+        # 4. Update state if accepted\n+        if accept:\n+            centers = new_centers\n+            radii = new_radii\n+            \n+        # 5. Cool down\n+        current_temp *= COOLING_RATE * 0.9995 # Slower cooling\n+            \n+    # Final packing list generation\n+    final_packing = []\n+    for i in range(n):\n+        x, y = centers[i]\n+        r_final = radii[i]\n+        final_packing.append((x, y, r_final))\n+        \n+    return final_packing\n \n \n def max_radii(centers):\n     \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n+    n = len(centers)\n+    # Initialize radii based on boundary constraints\n     radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n+    \n+    # Iteratively shrink radii until constraints are met (more robust than a single pass)\n+    for _ in range(50): # Max 50 refinement steps for radius stabilization\n+        changed = False\n+        \n+        # 1. Boundary constraint check\n+        for i in range(n):\n+            x, y = centers[i]\n+            r_bound = min(x, y, 1 - x, 1 - y)\n+            if radii[i] > r_bound + 1e-12:\n+                radii[i] = r_bound\n+                changed = True\n+        \n+        # 2. Overlap constraint check (shrink proportionally)\n+        for a in range(n):\n+            for b in range(a + 1, n):\n+                d = math.dist(centers[a], centers[b])\n+                \n+                # If they overlap, shrink them proportionally\n+                if radii[a] + radii[b] > d + 1e-9: \n+                    s = d / (radii[a] + radii[b])\n+                    # Scale down both radii\n+                    radii[a] *= s\n+                    radii[b] *= s\n+                    changed = True\n+        \n+        if not changed:\n+            break\n+            \n     return radii\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.491305,
+    0.523012,
+    0.00427
+   ],
+   [
+    0.302111,
+    0.079513,
+    0.039511
+   ],
+   [
+    0.153514,
+    0.079364,
+    0.077829
+   ],
+   [
+    0.748749,
+    0.5736,
+    0.080617
+   ],
+   [
+    0.918597,
+    0.532469,
+    0.078769
+   ],
+   [
+    0.895629,
+    0.137791,
+    0.104371
+   ],
+   [
+    0.060051,
+    0.30579,
+    0.056583
+   ],
+   [
+    0.060844,
+    0.183705,
+    0.060559
+   ],
+   [
+    0.481789,
+    0.106375,
+    0.106375
+   ],
+   [
+    0.338185,
+    0.832627,
+    0.115281
+   ],
+   [
+    0.319564,
+    0.62664,
+    0.080833
+   ],
+   [
+    0.722195,
+    0.89074,
+    0.109137
+   ],
+   [
+    0.278442,
+    0.269293,
+    0.14867
+   ],
+   [
+    0.697416,
+    0.09384,
+    0.09384
+   ],
+   [
+    0.975051,
+    0.624004,
+    0.024511
+   ],
+   [
+    0.081892,
+    0.887897,
+    0.081892
+   ],
+   [
+    0.389042,
+    0.475159,
+    0.085025
+   ],
+   [
+    0.906961,
+    0.922215,
+    0.077785
+   ],
+   [
+    0.123737,
+    0.6841,
+    0.12325
+   ],
+   [
+    0.527145,
+    0.914453,
+    0.085547
+   ],
+   [
+    0.208084,
+    0.943998,
+    0.055978
+   ],
+   [
+    0.89638,
+    0.346147,
+    0.10362
+   ],
+   [
+    0.109569,
+    0.457749,
+    0.103241
+   ],
+   [
+    0.617865,
+    0.352582,
+    0.174342
+   ],
+   [
+    0.542708,
+    0.667832,
+    0.14595
+   ],
+   [
+    0.881825,
+    0.729096,
+    0.115972
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "iterations",
+ "model_memory_gb": 0.6,
+ "model_gpu_memory_gb": 0.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 20.5,
+ "p90_call_seconds": 58.6,
+ "prompt_tokens_per_s": 9893.8,
+ "gen_tokens_per_s": 38.3,
+ "mean_prompt_tokens": 5606,
+ "mean_gen_tokens": 1031,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 124730,
+ "cost_usd": 0,
+ "think_calls": 22,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 10.71,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 14.53,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 16.51,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 27.15,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 32.21,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 38.84,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 44.5,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 48.3,
+   "stage": "bold",
+   "event": "progress"
+  },
+  {
+   "minutes": 56.89,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}

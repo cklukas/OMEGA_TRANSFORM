@@ -1,0 +1,273 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "muse-glimmer-1.5:30b",
+ "variant": "no-think",
+ "model_size_gb": 19.2,
+ "model_params": "27.9B",
+ "started": "2026-12-25T03:08:41",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 70.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB, 40960 MiB"
+  ],
+  "host": "Google Colab A100 (40 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.58644,
+ "best_score": 7.39087,
+ "improvement": 2.060781722264976,
+ "llm_calls": 88,
+ "mean_llm_seconds": 47.1,
+ "attempts": 88,
+ "ok": 66,
+ "statuses": {
+  "ok": 66,
+  "duplicate": 9,
+  "compile_error": 4,
+  "invalid": 2,
+  "llm_error": 2,
+  "edit_error": 5
+ },
+ "sweeps": 38,
+ "sweep_variants": 568,
+ "improvements": 11,
+ "minutes_to_best": 20.03,
+ "answers_to_best": 59,
+ "fix_retries": 3,
+ "best_idea": "Convert the indexed loop to pointer-based iteration with separate input/output dual prefetch distances, the form that scored highest in the lineage.",
+ "progress": [
+  [
+   0.0,
+   3.58644,
+   0
+  ],
+  [
+   0.37,
+   4.49901,
+   1
+  ],
+  [
+   0.46,
+   5.5684,
+   2
+  ],
+  [
+   1.62,
+   5.8436,
+   8
+  ],
+  [
+   2.44,
+   5.89705,
+   13
+  ],
+  [
+   2.44,
+   6.39595,
+   13
+  ],
+  [
+   2.83,
+   6.58094,
+   14
+  ],
+  [
+   4.84,
+   6.66214,
+   21
+  ],
+  [
+   5.76,
+   6.85158,
+   24
+  ],
+  [
+   14.04,
+   6.94007,
+   41
+  ],
+  [
+   17.81,
+   7.19486,
+   54
+  ],
+  [
+   20.03,
+   7.39087,
+   59
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.58644,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 0.46,
+   "score": 5.5684,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Use 8 private uint32 sub-histograms with unrolled dual-sum prefix loop and prefetching to break hot-bin and serial-sum dependency chains."
+  },
+  {
+   "minutes": 2.83,
+   "score": 6.58094,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Use four independent 2-element sum chains with 8 sub-histograms and tunable prefetch distance to shorten prefix dependency chains while breaking hot-bin stalls."
+  },
+  {
+   "minutes": 6.88,
+   "score": 5.89448,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Load 8 values with four NEON vector loads and extract lanes for the existing four-chain scan, reducing load instructions while keeping 8 rotating sub-histograms."
+  },
+  {
+   "minutes": 6.88,
+   "score": 6.10116,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned PREFETCH_DIST=512, PREFETCH_HINT=2 on top of: Load 8 values with four NEON vector loads and extract lanes for the existing four-chain scan, reducing load instructions while keeping 8 rotating sub-histograms."
+  },
+  {
+   "minutes": 14.04,
+   "score": 6.94007,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the NEON lane-extraction loop with the scalar 8-wide pair-sum prefix, a local memset sub-histogram with hoisted row pointers, and dual input/output prefetching, exposing both prefetch distances and the hint for sweeping."
+  },
+  {
+   "minutes": 20.03,
+   "score": 7.39087,
+   "model": "muse-glimmer-1.5:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Convert the indexed loop to pointer-based iteration with separate input/output dual prefetch distances, the form that scored highest in the lineage."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -23,17 +23,55 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes, on the calling thread, out[i] = in[0] + ... + in[i] for i < n, and\n-// hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n-// hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n-// never overflow int64.\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n-    int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    constexpr int PREFETCH_IN = 512;\n+    constexpr int PREFETCH_OUT = 128;\n+    constexpr int PREFETCH2_IN = 256;\n+    constexpr int PREFETCH2_OUT = 256;\n+    constexpr int PREFETCH_HINT = 3;\n+    const int64_t* __restrict ip = in;\n+    int64_t* __restrict op = out;\n+    uint32_t sub[8][256];\n+    std::memset(sub, 0, sizeof(sub));\n+    uint32_t* r0 = sub[0]; uint32_t* r1 = sub[1];\n+    uint32_t* r2 = sub[2]; uint32_t* r3 = sub[3];\n+    uint32_t* r4 = sub[4]; uint32_t* r5 = sub[5];\n+    uint32_t* r6 = sub[6]; uint32_t* r7 = sub[7];\n+    const int64_t* end8 = in + (n & ~(size_t)7);\n+    int64_t base = 0;\n+    while (ip < end8) {\n+        if (PREFETCH_IN > 0) __builtin_prefetch(ip + PREFETCH_IN, 0, PREFETCH_HINT);\n+        if (PREFETCH_OUT > 0) __builtin_prefetch(op + PREFETCH_OUT, 1, PREFETCH_HINT);\n+        if (PREFETCH2_IN > 0) __builtin_prefetch(ip + PREFETCH2_IN, 0, PREFETCH_HINT);\n+        if (PREFETCH2_OUT > 0) __builtin_prefetch(op + PREFETCH2_OUT, 1, PREFETCH_HINT);\n+        int64_t a0 = ip[0], a1 = ip[1], a2 = ip[2], a3 = ip[3];\n+        int64_t b0 = ip[4], b1 = ip[5], b2 = ip[6], b3 = ip[7];\n+        int64_t c0 = a0 + a1, c1 = a2 + a3, c2 = b0 + b1, c3 = b2 + b3;\n+        int64_t p3 = base + c0 + c1;\n+        op[0] = base + a0; op[1] = base + c0; op[2] = base + c0 + a2; op[3] = p3;\n+        op[4] = p3 + b0; op[5] = p3 + c2; op[6] = p3 + c2 + b2; op[7] = p3 + c2 + c3;\n+        base = p3 + c2 + c3;\n+        r0[(uint32_t)a0 & 255]++; r1[(uint32_t)a1 & 255]++;\n+        r2[(uint32_t)a2 & 255]++; r3[(uint32_t)a3 & 255]++;\n+        r4[(uint32_t)b0 & 255]++; r5[(uint32_t)b1 & 255]++;\n+        r6[(uint32_t)b2 & 255]++; r7[(uint32_t)b3 & 255]++;\n+        ip += 8; op += 8;\n     }\n+    size_t j = 0;\n+    for (const int64_t* e = in + n; ip < e; ++ip, ++j) {\n+        int64_t v = *ip; base += v; *op++ = base;\n+        switch (j & 7) {\n+            case 0: r0[(uint32_t)v & 255]++; break;\n+            case 1: r1[(uint32_t)v & 255]++; break;\n+            case 2: r2[(uint32_t)v & 255]++; break;\n+            case 3: r3[(uint32_t)v & 255]++; break;\n+            case 4: r4[(uint32_t)v & 255]++; break;\n+            case 5: r5[(uint32_t)v & 255]++; break;\n+            case 6: r6[(uint32_t)v & 255]++; break;\n+            default: r7[(uint32_t)v & 255]++; break;\n+        }\n+    }\n+    for (int b = 0; b < 256; ++b)\n+        hist[b] = (uint64_t)r0[b] + r1[b] + r2[b] + r3[b] + r4[b] + r5[b] + r6[b] + r7[b];\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 4.5,
+ "model_gpu_memory_gb": 4.5,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 14.5,
+ "p90_call_seconds": 161.9,
+ "prompt_tokens_per_s": 1799.2,
+ "gen_tokens_per_s": 101.8,
+ "mean_prompt_tokens": 7985,
+ "mean_gen_tokens": 4217,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 362647,
+ "cost_usd": 0,
+ "think_calls": 20,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 8.72,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 14.04,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 17.25,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 17.81,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 23.03,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 34.69,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 54.56,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

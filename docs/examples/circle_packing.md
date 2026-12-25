@@ -284,7 +284,9 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
 | qwen3.5:27b | 17.5 GB | 1 | 2.62859 | ×1.76 | 108 | 14 |
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | 2.62696 | ×1.76 | 109 | 29 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1 | 2.62167 | ×1.76 | 43 | 11 |
+| muse-glimmer:30b | 18.2 GB | 1 | 2.59814 | ×1.74 | 100 | 18 |
 | ripple-preview:latest | 38.8 GB | 1 | 2.59089 | ×1.74 | 16 | 3 |
 | qwen4:35b-a3b | 37.0 GB | 1 | 2.54912 | ×1.71 | 107 | 18 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 2.53758 | ×1.70 | 98 | 14 |
@@ -298,6 +300,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | flint-1.1:40b-a2b | 24.2 GB | 1 | 2.40398 | ×1.61 | 43 | 4 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 2.38356 | ×1.60 | 37 | 2 |
 | qwen3.5:122b | 81.4 GB | 1 | 2.38315 | ×1.60 | 80 | 10 |
+| gemma4:latest | 6.6 GB | 1 | 2.33376 | ×1.57 | 105 | 10 |
 | phi4:14b | 9.1 GB | 1 | 2.32837 | ×1.56 | 47 | 6 |
 | qwen3:30b-a3b-instruct-2507-q4_K_M | 18.6 GB | 1 | 2.32242 | ×1.56 | 7 | 3 |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 2.31399 | ×1.55 | 86 | 7 |

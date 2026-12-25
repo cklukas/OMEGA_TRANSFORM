@@ -71,9 +71,9 @@ def roundtrip(data: bytes) -> tuple[bytes, bytes]:
 
 ## Benchmark results
 
-The best result so far comes from **ripple-preview:latest**, run locally with Ollama on 2026-12-12: a score of **36.6832** (×3.25 the starting program's 11.2861), reached after 32 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **muse-glimmer-1.5:30b**, run locally with Ollama on 2026-12-24: a score of **39.7406** (×3.52 the starting program's 11.2861), reached after 103 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by ripple-preview:latest produces (right):
+What the starting program produces (left) and what the best program by muse-glimmer-1.5:30b produces (right):
 
 ![compressor: the starting program's solution and the best one](../assets/examples/compressor.svg)
 
@@ -84,9 +84,10 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
 | 0 | 11.2861 | start | initial program |
-| 1 | 21.4892 | edit | Replace plain zlib level 1 with a field-aware compressor that parses Apache log lines into columns, compresses each column with raw LZMA2, and falls back to LZMA for arbitrary input, verified by round-trip inside compress(). |
-| 2 | 36.4393 | edit | Replace the naive 9-column newline-join + per-column LZMA scheme with the known high-scoring field-aware encoder: dictionary/varint columns, delta+zigzag timestamps, template-plus-numbers paths, typed sizes, and a single raw LZMA2 stream over all encoded … |
-| 3 | 36.6832 | parameter sweep | tuned LZMA_PRESET=2147483657, LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Replace the naive 9-column newline-join + per-column LZMA scheme with the known high-scoring field-aware encoder: dictionary/varint columns, delta+zigzag timestamps … |
+| 1 | invalid | edit | Replace zlib-1 with the jointly-packed columnar structured encoder (dictionaries, RLE, timestamp deltas, digit-split templates, per-section and joint bz2/LZMA/raw packing) with verified generic fallback, which achieved the best known ratio. |
+| 2 | 38.1000 | fix-up | Add missing `re`, `lzma`, and `bz2` imports inside the OMEGA-BLOCK so the structured encoder activates instead of crashing. |
+| 3 | 38.2444 | edit | Encode response sizes as residuals from the most-common size for each path template, exploiting fixed static-file sizes and status-dependent sizes. |
+| 4 | 39.7406 | edit | Key size defaults by (path template, status) jointly, since status-dependent sizes like 304/301 differ within a template, with a sweep against template-only. |
 
 ### The best program
 
@@ -95,405 +96,405 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -10,23 +10,388 @@
+@@ -10,23 +10,496 @@
  import zlib
  
  # OMEGA-BLOCK-START
-+import lzma
 +import re
-+import calendar
-+import time
++import lzma
++import bz2
++_LINE = re.compile(rb'^(\S+) - - \[([^\]]+)\] "(\S+) ([^"]*?) (\S+)" (\S+) (\S+) "([^"]*)" "([^"]*)"$')
++_MON = {b'Jan': 0, b'Feb': 1, b'Mar': 2, b'Apr': 3, b'May': 4, b'Jun': 5,
++        b'Jul': 6, b'Aug': 7, b'Sep': 8, b'Oct': 9, b'Nov': 10, b'Dec': 11}
++_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
++_MONTHS = b'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
++_RAW_DICT = 65536
++_SIZE_DELTA = 0
++_SIZE_TMPL = 1
++_SIZE_KEY = 1
 +
-+LZMA_PRESET = 2147483657
-+LZMA_LC = 2
-+LZMA_LP = 0
-+LZMA_PB = 0
 +
-+MONTHS = [b'Jan', b'Feb', b'Mar', b'Apr', b'May', b'Jun',
-+          b'Jul', b'Aug', b'Sep', b'Oct', b'Nov', b'Dec']
-+MONTH_MAP = {m: i + 1 for i, m in enumerate(MONTHS)}
++def _is_leap(y):
++    return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
 +
-+_LINE_RE = re.compile(rb'^(\S+) (\S+) (\S+) \[([^\]]+)\] "([^"]*)" (\S+) (\S+) "([^"]*)" "([^"]*)"$')
 +
-+def _lzma_filters():
-+    return [{"id": lzma.FILTER_LZMA2, "preset": LZMA_PRESET,
-+             "lc": LZMA_LC, "lp": LZMA_LP, "pb": LZMA_PB}]
-+
-+def _lzma_compress(data: bytes) -> bytes:
-+    if not data:
-+        return b''
-+    return lzma.compress(data, format=lzma.FORMAT_RAW, filters=_lzma_filters())
-+
-+def _lzma_decompress(data: bytes) -> bytes:
-+    if not data:
-+        return b''
-+    return lzma.decompress(data, format=lzma.FORMAT_RAW, filters=_lzma_filters())
-+
-+def _put_uvarint(out: bytearray, n: int) -> None:
-+    while True:
-+        b = n & 0x7f
++def _append_varint(buf, n):
++    while n >= 128:
++        buf.append((n & 0x7f) | 0x80)
 +        n >>= 7
-+        if n:
-+            out.append(b | 0x80)
-+        else:
-+            out.append(b)
-+            break
++    buf.append(n)
 +
-+def _get_uvarint(data: bytes, pos: int):
-+    result = 0
-+    shift = 0
++
++def _varint_bytes(n):
++    out = bytearray()
++    _append_varint(out, n)
++    return bytes(out)
++
++
++def _read_varint(data, pos):
++    r = 0
++    s = 0
 +    while True:
 +        b = data[pos]
 +        pos += 1
-+        result |= (b & 0x7f) << shift
++        r |= (b & 0x7f) << s
 +        if not (b & 0x80):
-+            break
-+        shift += 7
-+    return result, pos
++            return r, pos
++        s += 7
 +
-+def _zigzag_encode(n: int) -> int:
-+    return (n << 1) if n >= 0 else (-n << 1) - 1
 +
-+def _zigzag_decode(n: int) -> int:
-+    if n & 1:
-+        return -((n + 1) >> 1)
-+    return n >> 1
-+
-+def _parse_timestamp(ts: bytes):
-+    m = re.match(rb'(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})', ts)
-+    if not m:
-+        return None
-+    day = int(m.group(1))
-+    mon_name = m.group(2)
-+    if mon_name not in MONTH_MAP:
-+        return None
-+    mon = MONTH_MAP[mon_name]
-+    year = int(m.group(3))
-+    hour = int(m.group(4))
-+    minute = int(m.group(5))
-+    sec = int(m.group(6))
-+    tz = m.group(7)
-+    sign = 1 if tz[0:1] == b'+' else -1
-+    off_h = int(tz[1:3])
-+    off_m = int(tz[3:5])
-+    offset = sign * (off_h * 3600 + off_m * 60)
-+    epoch = calendar.timegm((year, mon, day, hour, minute, sec, 0, 0, 0)) - offset
-+    return epoch, tz
-+
-+def _format_timestamp(epoch: int, tz: bytes) -> bytes:
-+    sign = 1 if tz[0:1] == b'+' else -1
-+    off_h = int(tz[1:3])
-+    off_m = int(tz[3:5])
-+    offset = sign * (off_h * 3600 + off_m * 60)
-+    local_epoch = epoch + offset
-+    tm = time.gmtime(local_epoch)
-+    mon_name = MONTHS[tm.tm_mon - 1].decode()
-+    return (f"{tm.tm_mday:02d}/{mon_name}/{tm.tm_year}:{tm.tm_hour:02d}:"
-+            f"{tm.tm_min:02d}:{tm.tm_sec:02d} {tz.decode()}").encode()
-+
-+def _encode_dict_col(values):
-+    dict_list = []
-+    index = {}
-+    encoded = bytearray()
-+    for v in values:
-+        if v not in index:
-+            index[v] = len(dict_list)
-+            dict_list.append(v)
-+        _put_uvarint(encoded, index[v])
-+    out = bytearray()
-+    _put_uvarint(out, len(dict_list))
-+    for v in dict_list:
-+        _put_uvarint(out, len(v))
-+        out += v
-+    out += encoded
-+    return bytes(out)
-+
-+def _decode_dict_col(data, pos, N):
-+    num_dict, pos = _get_uvarint(data, pos)
-+    dict_list = []
-+    for _ in range(num_dict):
-+        length, pos = _get_uvarint(data, pos)
-+        v = data[pos:pos+length]
-+        pos += length
-+        dict_list.append(v)
-+    values = []
-+    for _ in range(N):
-+        idx, pos = _get_uvarint(data, pos)
-+        values.append(dict_list[idx])
-+    return values, pos
-+
-+def _encode_timestamp_col(values):
-+    if not values:
-+        return b''
-+    parsed = []
-+    for ts in values:
-+        p = _parse_timestamp(ts)
-+        if p is None:
-+            raise ValueError
-+        parsed.append(p)
-+    first_epoch, first_tz = parsed[0]
-+    tz_dict = []
-+    tz_index = {}
-+    tz_indices = []
-+    for epoch, tz in parsed:
-+        if tz not in tz_index:
-+            tz_index[tz] = len(tz_dict)
-+            tz_dict.append(tz)
-+        tz_indices.append(tz_index[tz])
-+    deltas = []
-+    prev_epoch = first_epoch
-+    for i in range(1, len(parsed)):
-+        curr_epoch = parsed[i][0]
-+        deltas.append(curr_epoch - prev_epoch)
-+        prev_epoch = curr_epoch
-+    out = bytearray()
-+    _put_uvarint(out, len(values[0]))
-+    out += values[0]
-+    _put_uvarint(out, len(tz_dict))
-+    for tz in tz_dict:
-+        _put_uvarint(out, len(tz))
-+        out += tz
-+    for idx in tz_indices:
-+        _put_uvarint(out, idx)
-+    for d in deltas:
-+        _put_uvarint(out, _zigzag_encode(d))
-+    return bytes(out)
-+
-+def _decode_timestamp_col(data, pos, N):
-+    first_len, pos = _get_uvarint(data, pos)
-+    first_ts = data[pos:pos+first_len]
-+    pos += first_len
-+    num_tz, pos = _get_uvarint(data, pos)
-+    tz_dict = []
-+    for _ in range(num_tz):
-+        length, pos = _get_uvarint(data, pos)
-+        tz = data[pos:pos+length]
-+        pos += length
-+        tz_dict.append(tz)
-+    tz_indices = []
-+    for _ in range(N):
-+        idx, pos = _get_uvarint(data, pos)
-+        tz_indices.append(idx)
-+    deltas = []
-+    for _ in range(N - 1):
-+        d, pos = _get_uvarint(data, pos)
-+        deltas.append(_zigzag_decode(d))
-+    first_epoch, _ = _parse_timestamp(first_ts)
-+    out = [first_ts]
-+    curr_epoch = first_epoch
-+    for i in range(1, N):
-+        curr_epoch += deltas[i - 1]
-+        tz = tz_dict[tz_indices[i]]
-+        out.append(_format_timestamp(curr_epoch, tz))
-+    return out, pos
-+
-+def _encode_size_col(values):
-+    out = bytearray()
-+    for v in values:
-+        if v == b'-':
-+            out.append(0)
-+        elif v.isdigit():
-+            out.append(1)
-+            _put_uvarint(out, int(v))
-+        else:
-+            out.append(2)
-+            _put_uvarint(out, len(v))
-+            out += v
-+    return bytes(out)
-+
-+def _decode_size_col(data, pos, N):
++def _read_all_varints(raw):
 +    out = []
-+    for _ in range(N):
-+        typ = data[pos]
-+        pos += 1
-+        if typ == 0:
-+            out.append(b'-')
-+        elif typ == 1:
-+            val, pos = _get_uvarint(data, pos)
-+            out.append(str(val).encode())
-+        else:
-+            length, pos = _get_uvarint(data, pos)
-+            v = data[pos:pos+length]
-+            pos += length
-+            out.append(v)
-+    return out, pos
++    pos = 0
++    while pos < len(raw):
++        v, pos = _read_varint(raw, pos)
++        out.append(v)
++    return out
 +
-+def _encode_path_col(values):
-+    templates = []
-+    template_index = {}
-+    path_data = []
-+    for p in values:
-+        if b'\x00' in p:
-+            raise ValueError
-+        numbers = []
-+        template = bytearray()
-+        i = 0
-+        while i < len(p):
-+            if 48 <= p[i] <= 57:
-+                j = i
-+                while j < len(p) and 48 <= p[j] <= 57:
-+                    j += 1
-+                num_str = p[i:j]
-+                if len(num_str) > 1 and num_str[0:1] == b'0':
-+                    raise ValueError
-+                numbers.append(int(num_str))
-+                template.append(0)
-+                i = j
-+            else:
-+                template.append(p[i])
-+                i += 1
-+        template = bytes(template)
-+        if template not in template_index:
-+            template_index[template] = len(templates)
-+            templates.append(template)
-+        path_data.append((template_index[template], numbers))
++
++def _write_varints(vals):
 +    out = bytearray()
-+    _put_uvarint(out, len(templates))
-+    for t in templates:
-+        _put_uvarint(out, len(t))
-+        out += t
-+    for idx, nums in path_data:
-+        _put_uvarint(out, idx)
-+        for num in nums:
-+            _put_uvarint(out, num)
++    for v in vals:
++        _append_varint(out, v)
 +    return bytes(out)
 +
-+def _decode_path_col(data, pos, N):
-+    num_templates, pos = _get_uvarint(data, pos)
-+    templates = []
-+    for _ in range(num_templates):
-+        length, pos = _get_uvarint(data, pos)
-+        t = data[pos:pos+length]
-+        pos += length
-+        templates.append(t)
-+    out = []
-+    for _ in range(N):
-+        idx, pos = _get_uvarint(data, pos)
-+        template = templates[idx]
-+        num_placeholders = template.count(0)
-+        numbers = []
-+        for _ in range(num_placeholders):
-+            num, pos = _get_uvarint(data, pos)
-+            numbers.append(num)
-+        res = bytearray()
-+        num_iter = iter(numbers)
-+        for b in template:
-+            if b == 0:
-+                num = next(num_iter)
-+                res += str(num).encode()
-+            else:
-+                res.append(b)
-+        out.append(bytes(res))
-+    return out, pos
 +
-+def _encode_all_cols(cols, N):
-+    buf = bytearray()
-+    buf += _encode_dict_col(cols[0])
-+    buf += _encode_dict_col(cols[1])
-+    buf += _encode_dict_col(cols[2])
-+    buf += _encode_timestamp_col(cols[3])
-+    buf += _encode_dict_col(cols[4])
-+    buf += _encode_path_col(cols[5])
-+    buf += _encode_dict_col(cols[6])
-+    buf += _encode_dict_col(cols[7])
-+    buf += _encode_size_col(cols[8])
-+    buf += _encode_dict_col(cols[9])
-+    buf += _encode_dict_col(cols[10])
-+    return bytes(buf)
++def _zig(n):
++    return (n << 1) if n >= 0 else ((-n << 1) - 1)
 +
- def compress(data: bytes) -> bytes:
--    """Compress arbitrary bytes losslessly and return the compressed blob.
--
--    decompress(compress(data)) must equal data exactly for EVERY input, including
--    b"" and non-text bytes. The main input is an access log, one request per line:
--      IP - - [DD/Mon/YYYY:HH:MM:SS +0000] "METHOD PATH HTTP/1.1" STATUS SIZE "REFERER" "USER-AGENT"
--    Only the Python standard library may be used (zlib, lzma, bz2, struct, re, ...).
--    Compress plus decompress of the main input must stay within 20 CPU seconds.
--
--    Current method: plain zlib at level 1.
--    """
--    return zlib.compress(data, 1)
--
-+    """Compress arbitrary bytes losslessly and return the compressed blob."""
-+    if not data:
-+        return b'\x00' + lzma.compress(b'', preset=9 | lzma.PRESET_EXTREME)
++
++def _unzig(n):
++    return (n >> 1) if (n & 1) == 0 else -((n + 1) >> 1)
++
++
++def _dict_encode_vals(vals):
++    d = {}
++    idx = []
++    for v in vals:
++        i = d.get(v)
++        if i is None:
++            i = len(d)
++            d[v] = i
++        idx.append(i)
++    raw = bytearray()
++    _append_varint(raw, len(d))
++    for k in d:
++        _append_varint(raw, len(k))
++        raw += k
++    return bytes(raw), idx
++
++
++def _dict_decode_raw(raw):
++    pos = 0
++    cnt, pos = _read_varint(raw, pos)
++    vals = []
++    for _ in range(cnt):
++        l, pos = _read_varint(raw, pos)
++        vals.append(raw[pos:pos + l])
++        pos += l
++    return vals
++
++
++def _rle(indices):
++    vals = []
++    lens = []
++    for v in indices:
++        if vals and vals[-1] == v:
++            lens[-1] += 1
++        else:
++            vals.append(v)
++            lens.append(1)
++    return vals, lens
++
++
++def _split_digits(s):
++    tmpl = bytearray()
++    nums = []
++    i = 0
++    while i < len(s):
++        if 48 <= s[i] <= 57:
++            j = i + 1
++            while j < len(s) and 48 <= s[j] <= 57:
++                j += 1
++            if j - i > 1 and s[i] == 48:
++                return None
++            nums.append(int(s[i:j]))
++            tmpl.append(0)
++            i = j
++        else:
++            tmpl.append(s[i])
++            i += 1
++    return bytes(tmpl), nums
++
++
++def _join_digits(tmpl, nums):
++    out = bytearray()
++    k = 0
++    for b in tmpl:
++        if b == 0:
++            out += str(nums[k]).encode()
++            k += 1
++        else:
++            out.append(b)
++    return bytes(out)
++
++
++def _raw_filters(method):
++    if method == 2:
++        return [{'id': lzma.FILTER_LZMA2, 'dict_size': _RAW_DICT}]
++    return [{'id': lzma.FILTER_LZMA1, 'dict_size': _RAW_DICT, 'lc': 3, 'lp': 0, 'pb': 2}]
++
++
++def _pack(raw):
++    best = raw
++    method = 4
 +    try:
-+        parts = data.split(b'\n')
-+        trailing_newline = False
-+        if parts and parts[-1] == b'':
-+            trailing_newline = True
-+            parts = parts[:-1]
-+        parsed = []
-+        for line in parts:
-+            if line == b'':
-+                raise ValueError
-+            m = _LINE_RE.match(line)
-+            if not m:
-+                raise ValueError
-+            ip, ident, auth, ts, req, status, size, ref, ua = m.groups()
-+            req_parts = req.split(b' ', 2)
-+            if len(req_parts) != 3:
-+                raise ValueError
-+            method, path, proto = req_parts
-+            parsed.append((ip, ident, auth, ts, method, path, proto, status, size, ref, ua))
-+        N = len(parsed)
-+        cols = [[] for _ in range(11)]
-+        for p in parsed:
-+            for i, v in enumerate(p):
-+                cols[i].append(v)
-+        encoded = _encode_all_cols(cols, N)
-+        comp = _lzma_compress(encoded)
-+        out = bytearray()
-+        out.append(1)
-+        _put_uvarint(out, N)
-+        out.append(1 if trailing_newline else 0)
-+        out += comp
-+        blob = bytes(out)
-+        if decompress(blob) == data:
-+            return blob
++        a = bz2.compress(raw, 9)
++        if len(a) < len(best):
++            method, best = 0, a
 +    except Exception:
 +        pass
-+    return b'\x00' + lzma.compress(data, preset=9 | lzma.PRESET_EXTREME)
- 
- def decompress(blob: bytes) -> bytes:
-     """Invert compress() exactly."""
--    return zlib.decompress(blob)
-+    if not blob:
-+        return b''
-+    flag = blob[0]
-+    if flag == 0:
-+        return lzma.decompress(blob[1:], format=lzma.FORMAT_XZ)
-+    if flag == 1:
-+        pos = 1
-+        N, pos = _get_uvarint(blob, pos)
-+        trailing_newline = blob[pos]
-+        pos += 1
-+        comp = blob[pos:]
-+        data = _lzma_decompress(comp)
++    try:
++        a = lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME)
++        if len(a) < len(best):
++            method, best = 1, a
++    except Exception:
++        pass
++    for m in (2, 3):
++        try:
++            a = lzma.compress(raw, format=lzma.FORMAT_RAW, filters=_raw_filters(m))
++            if len(a) < len(best):
++                method, best = m, a
++        except Exception:
++            pass
++    return bytes([method]) + _varint_bytes(len(best)) + best
++
++
++def _unpack(payload, pos):
++    method = payload[pos]
++    pos += 1
++    ln, pos = _read_varint(payload, pos)
++    comp = payload[pos:pos + ln]
++    pos += ln
++    if method == 0:
++        return bz2.decompress(comp), pos
++    if method == 1:
++        return lzma.decompress(comp), pos
++    if method == 2 or method == 3:
++        return lzma.decompress(comp, format=lzma.FORMAT_RAW, filters=_raw_filters(method)), pos
++    if method == 4:
++        return comp, pos
++    raise ValueError('bad pack method')
++
++
++def _parse_date(s):
++    try:
++        parts = s.split(b' ')
++        if len(parts) != 2:
++            return None
++        tz = parts[1]
++        t = parts[0].split(b':')
++        if len(t) != 4:
++            return None
++        dmy = t[0].split(b'/')
++        if len(dmy) != 3:
++            return None
++        day = int(dmy[0])
++        mon = _MON[dmy[1]]
++        yr = int(dmy[2])
++        if yr < 1970:
++            return None
++        hh = int(t[1])
++        mm = int(t[2])
++        ss = int(t[3])
++        f = lambda y: y // 4 - y // 100 + y // 400
++        days = (yr - 1970) * 365 + f(yr - 1) - f(1969)
++        for m in range(mon):
++            days += _DAYS[m] + (1 if m == 1 and _is_leap(yr) else 0)
++        days += day - 1
++        return days * 86400 + hh * 3600 + mm * 60 + ss, tz
++    except Exception:
++        return None
++
++
++def _fmt_date(v, tz):
++    days, rem = divmod(v, 86400)
++    hh, rem = divmod(rem, 3600)
++    mm, ss = divmod(rem, 60)
++    yr = 1970
++    while True:
++        dy = 366 if _is_leap(yr) else 365
++        if days < dy:
++            break
++        days -= dy
++        yr += 1
++    mon = 0
++    while True:
++        dm = _DAYS[mon] + (1 if mon == 1 and _is_leap(yr) else 0)
++        if days < dm:
++            break
++        days -= dm
++        mon += 1
++    return b'%02d/%s/%04d:%02d:%02d:%02d %s' % (days + 1, _MONTHS[mon], yr, hh, mm, ss, tz)
++
++
++def _try_structured(data):
++    if not data:
++        return None
++    lines = data.split(b'\n')
++    trailing = data.endswith(b'\n')
++    if trailing:
++        lines = lines[:-1]
++    if not lines:
++        return None
++    rows = []
++    for ln in lines:
++        m = _LINE.match(ln)
++        if not m:
++            return None
++        rows.append(m.groups())
++    rebuilt = b'\n'.join(g[0] + b' - - [' + g[1] + b'] "' + g[2] + b' ' + g[3] + b' ' + g[4] + b'" ' + g[5] + b' ' + g[6] + b' "' + g[7] + b'" "' + g[8] + b'"' for g in rows)
++    if trailing:
++        rebuilt += b'\n'
++    if rebuilt != data:
++        return None
++    times = []
++    tzs = []
++    for r in rows:
++        p = _parse_date(r[1])
++        if p is None:
++            return None
++        times.append(p[0])
++        tzs.append(p[1])
++    size_vals = []
++    for r in rows:
++        if r[6] == b'-':
++            size_vals.append(0)
++        elif r[6].isdigit():
++            size_vals.append(int(r[6]) + 1)
++        else:
++            return None
++    def split_col(col):
++        tmpls = []
++        counts = []
++        nums = []
++        for r in rows:
++            sp = _split_digits(r[col])
++            if sp is None:
++                return None
++            tmpls.append(sp[0])
++            counts.append(len(sp[1]))
++            nums.extend(sp[1])
++        return tmpls, counts, nums
++    path_split = split_col(3)
++    ref_split = split_col(7)
++    if path_split is None or ref_split is None:
++        return None
++    sections = []
++    def add_dict_col(vals):
++        draw, idx = _dict_encode_vals(vals)
++        sections.append(draw)
++        v, l = _rle(idx)
++        sections.append(_write_varints(v))
++        sections.append(_write_varints(l))
++        return idx
++    def add_split(sp):
++        tmpls, counts, nums = sp
++        draw, idx = _dict_encode_vals(tmpls)
++        sections.append(draw)
++        v, l = _rle(idx)
++        sections.append(_write_varints(v))
++        sections.append(_write_varints(l))
++        sections.append(_write_varints(nums))
++        return idx
++    add_dict_col([r[0] for r in rows])
++    deltas = []
++    prev = 0
++    for t in times:
++        deltas.append(_zig(t - prev))
++        prev = t
++    sections.append(_write_varints(deltas))
++    add_dict_col(tzs)
++    add_dict_col([r[2] for r in rows])
++    path_idx = add_split(path_split)
++    add_dict_col([r[4] for r in rows])
++    status_idx = add_dict_col([r[5] for r in rows])
++    if _SIZE_TMPL:
++        from collections import Counter
++        if _SIZE_KEY:
++            nst = len(set(status_idx))
++            keys = [path_idx[i] * nst + status_idx[i] for i in range(len(rows))]
++            nd = len(set(path_idx)) * nst
++        else:
++            keys = path_idx
++            nd = len(set(path_idx))
++        defaults = [0] * nd
++        for ti in range(nd):
++            cnt = Counter(size_vals[i] for i in range(len(rows)) if keys[i] == ti)
++            defaults[ti] = cnt.most_common(1)[0][0] if cnt else 0
++        sections.append(_write_varints(defaults))
++        sections.append(_write_varints([_zig(size_vals[i] - defaults[keys[i]]) for i in range(len(rows))]))
++    elif _SIZE_DELTA:
++        sd = []
++        prev_s = 0
++        for v in size_vals:
++            sd.append(_zig(v - prev_s))
++            prev_s = v
++        sections.append(_write_varints(sd))
++    else:
++        sections.append(_write_varints(size_vals))
++    add_split(ref_split)
++    add_dict_col([r[8] for r in rows])
++    out = bytearray()
++    _append_varint(out, len(rows))
++    _append_varint(out, 1 if trailing else 0)
++    for sec in sections:
++        out += _pack(sec)
++    joint = bytearray()
++    _append_varint(joint, len(rows))
++    _append_varint(joint, 1 if trailing else 0)
++    _append_varint(joint, len(sections))
++    for sec in sections:
++        _append_varint(joint, len(sec))
++        joint += sec
++    jp = _pack(bytes(joint))
++    if len(jp) < len(out):
++        return b'\x01' + jp
++    return b'\x00' + bytes(out)
++
++
++def _decode_structured(payload):
++    mode = payload[0]
++    payload = payload[1:]
++    if mode == 1:
++        raw, _ = _unpack(payload, 0)
 +        pos = 0
-+        ip_col, pos = _decode_dict_col(data, pos, N)
-+        ident_col, pos = _decode_dict_col(data, pos, N)
-+        auth_col, pos = _decode_dict_col(data, pos, N)
-+        ts_col, pos = _decode_timestamp_col(data, pos, N)
-+        method_col, pos = _decode_dict_col(data, pos, N)
-+        path_col, pos = _decode_path_col(data, pos, N)
-+        proto_col, pos = _decode_dict_col(data, pos, N)
-+        status_col, pos = _decode_dict_col(data, pos, N)
-+        size_col, pos = _decode_size_col(data, pos, N)
-+        ref_col, pos = _decode_dict_col(data, pos, N)
-+        ua_col, pos = _decode_dict_col(data, pos, N)
-+        lines = []
-+        for i in range(N):
-+            line = (ip_col[i] + b' ' + ident_col[i] + b' ' + auth_col[i] + b' [' +
-+                    ts_col[i] + b'] "' + method_col[i] + b' ' + path_col[i] + b' ' +
-+                    proto_col[i] + b'" ' + status_col[i] + b' ' + size_col[i] + b' "' +
-+                    ref_col[i] + b'" "' + ua_col[i] + b'"')
-+            lines.append(line)
-+        result = b'\n'.join(lines)
-+        if trailing_newline:
-+            result += b'\n'
-+        return result
-... (4 more lines)
++        n, pos = _read_varint(raw, pos)
++        trailing, pos = _read_varint(raw, pos)
++        cnt, pos = _read_varint(raw, pos)
++        secs = []
++        for _ in range(cnt):
++            l, pos = _read_varint(raw, pos)
++            secs.append(raw[pos:pos + l])
++            pos += l
++        it = iter(secs)
++        def next_sec():
++            return next(it)
++    else:
++        pos = 0
++        n, pos = _read_varint(payload, pos)
++        trailing, pos = _read_varint(payload, pos)
++        def next_sec():
++            nonlocal pos
++            raw, pos = _unpack(payload, pos)
++            return raw
++    def read_dict_sec():
++        return _dict_decode_raw(next_sec())
++    def read_rle():
++        vals = _read_all_varints(next_sec())
++        lens = _read_all_varints(next_sec())
++        out = []
+... (112 more lines)
 ```
 
 ### All models
@@ -502,9 +503,11 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 
 | Model | Size | Runs | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|--:|
+| muse-glimmer-1.5:30b | 19.2 GB | 1 | 39.7406 | ×3.52 | 103 | 9 |
 | ripple-preview:latest | 38.8 GB | 1 | 36.6832 | ×3.25 | 32 | 6 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 36.2192 | ×3.21 | 104 | 11 |
 | flint-1.1:40b-a2b | 24.2 GB | 1 | 36.0311 | ×3.19 | 39 | 7 |
+| muse-glimmer:30b | 18.2 GB | 1 | 35.5122 | ×3.15 | 89 | 12 |
 | gemma4:31b | 20.4 GB | 1 | 35.4131 | ×3.14 | 117 | 9 |
 | qwen4:35b-a3b | 37.0 GB | 1 | 35.3089 | ×3.13 | 88 | 6 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 1 | 34.9063 | ×3.09 | 109 | 9 |
@@ -522,6 +525,9 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | qwen3.5:latest | 6.6 GB | 1 | 26.8544 | ×2.38 | 49 | 4 |
 | gemma4:e2b | 4.6 GB | 1 | 26.8544 | ×2.38 | 29 | 2 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 26.8544 | ×2.38 | 22 | 3 |
+| ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 26.8544 | ×2.38 | 31 | 1 |
+| gemma4:latest | 6.6 GB | 1 | 26.8544 | ×2.38 | 39 | 3 |
+| inkling-2-mini:26b-a5b | 19.0 GB | 2 (1 failed) | 23.6791 ± 17.5264 | ×2.10 ± 1.55 | 43 | 6 |
 | devstral-small-2:24b | 15.2 GB | 1 | 21.7995 | ×1.93 | 76 | 5 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 21.4903 | ×1.90 | 33 | 3 |
 | ingu627/exaone4.0:32b | 19.3 GB | 1 | 21.4903 | ×1.90 | 3 | 2 |
@@ -537,7 +543,6 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | 1 | 16.0520 | ×1.42 | 15 | 1 |
 | qwen2.5-coder:7b | 4.7 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | qwen3-coder:30b | 18.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |
-| inkling-2-mini:26b-a5b | 19.0 GB | 1 (1 failed) | | | | failed: all 8 model requests failed: inkling-2-mini:26b-a5b: answer … |
 | frob/sarvam:30b | 19.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | nemotron-3-nano:4b | 2.9 GB | 1 | 11.2861 | ×1.00 | - | 0 |
 | mimo-v2.6:9b | 6.6 GB | 1 | 11.2861 | ×1.00 | - | 0 |

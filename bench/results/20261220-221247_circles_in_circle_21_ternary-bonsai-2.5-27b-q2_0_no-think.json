@@ -1,0 +1,378 @@
+{
+ "schema": 6,
+ "example": "circles_in_circle_21",
+ "model": "ternary-bonsai-2.5:27b-q2_0",
+ "variant": "no-think",
+ "model_size_gb": 7.7,
+ "model_params": "26.9B",
+ "started": "2026-12-20T22:12:48",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 672.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.1890454825108625,
+ "best_score": 3.94288593045862,
+ "improvement": 1.2363843513935175,
+ "llm_calls": 45,
+ "mean_llm_seconds": 104.6,
+ "attempts": 45,
+ "ok": 19,
+ "statuses": {
+  "llm_error": 1,
+  "ok": 19,
+  "timeout": 1,
+  "invalid": 12,
+  "edit_error": 9,
+  "duplicate": 3
+ },
+ "sweeps": 7,
+ "sweep_variants": 112,
+ "improvements": 3,
+ "minutes_to_best": 22.11,
+ "answers_to_best": 26,
+ "fix_retries": 9,
+ "best_idea": "tuned RING1_RADIUS=0.4333, RING2_RADIUS=0.8122, RING1_OFFSET=3.643, RING2_OFFSET=6.283 on top of: Replace the unreliable random-restart search with the known-good deterministic two-ring layout (centra",
+ "progress": [
+  [
+   0.0,
+   3.1890454825108625,
+   0
+  ],
+  [
+   11.92,
+   3.560506813380077,
+   14
+  ],
+  [
+   19.69,
+   3.7304111061772987,
+   23
+  ],
+  [
+   22.11,
+   3.94288593045862,
+   26
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.1890454825108625,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 14.37,
+   "score": 2.885042154888268,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the fixed equal-radius rings with a seeded, time-budgeted multi-restart random-restart search that keeps centers inside the unit disk and, after each candidate, derives the maximum feasible radii by repeated wall/neighbor passes, keeping the best sum of radii."
+  },
+  {
+   "minutes": 22.11,
+   "score": 3.7304111061772987,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the unreliable random-restart search with the known-good deterministic two-ring layout (central circle plus two non-concentric rings) and expose the four ring geometry constants for a final sweep to push the sum of radii higher."
+  },
+  {
+   "minutes": 22.11,
+   "score": 3.94288593045862,
+   "model": "ternary-bonsai-2.5:27b-q2_0",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned RING1_RADIUS=0.4333, RING2_RADIUS=0.8122, RING1_OFFSET=3.643, RING2_OFFSET=6.283 on top of: Replace the unreliable random-restart search with the known-good deterministic two-ring layout (central circle plus two non-concentric rings) and expose the four ring geometry constants for a final swee"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -4,23 +4,34 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n+RING1_COUNT = 7\n+RING2_COUNT = 13\n+RING1_RADIUS = 0.43333189942139777\n+RING2_RADIUS = 0.8122435271022425\n+RING1_OFFSET = 3.642512167793193\n+RING2_OFFSET = 6.283\n+\n def construct(n=21):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit circle (center (0,0),\n-    radius 1) without overlaps.\n-\n-    This start places one circle at the center and two concentric rings of 7 and\n-    13 circles, all with the same radius: the largest one that keeps every pair\n-    apart and every circle inside the container.\n-    \"\"\"\n+    radius 1) without overlaps, using a fixed central-circle-and-two-rings layout\n+    with tuned ring radii and angular offsets.\"\"\"\n     centers = [(0.0, 0.0)]\n-    for count, ring in ((7, 0.35), (n - 8, 0.75)):\n-        centers += [(ring * math.cos(2 * math.pi * k / count),\n-                     ring * math.sin(2 * math.pi * k / count)) for k in range(count)]\n+    for count, radius, offset in ((RING1_COUNT, RING1_RADIUS, RING1_OFFSET),\n+                                  (RING2_COUNT, RING2_RADIUS, RING2_OFFSET)):\n+        for k in range(count):\n+            angle = 2 * math.pi * k / count + offset\n+            centers.append((radius * math.cos(angle), radius * math.sin(angle)))\n+    # Compute the largest radius that keeps every circle inside the wall\n+    # and every pair from overlapping.\n     r = min(1.0 - math.hypot(x, y) for x, y in centers)\n     for a in range(n):\n         for b in range(a + 1, n):\n-            r = min(r, math.dist(centers[a], centers[b]) / 2)\n-    r *= 1 - 1e-12  # stay strictly feasible despite rounding\n+            d = math.hypot(centers[a][0] - centers[b][0],\n+                           centers[a][1] - centers[b][1])\n+            r = min(r, d / 2.0)\n+    r *= 1 - 1e-10  # stay strictly feasible despite rounding\n     return [(x, y, r) for x, y in centers]\n # OMEGA-BLOCK-END\n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.151859
+   ],
+   [
+    0.35,
+    0.0,
+    0.151859
+   ],
+   [
+    0.218221,
+    0.273641,
+    0.151859
+   ],
+   [
+    -0.077882,
+    0.341225,
+    0.151859
+   ],
+   [
+    -0.315339,
+    0.151859,
+    0.151859
+   ],
+   [
+    -0.315339,
+    -0.151859,
+    0.151859
+   ],
+   [
+    -0.077882,
+    -0.341225,
+    0.151859
+   ],
+   [
+    0.218221,
+    -0.273641,
+    0.151859
+   ],
+   [
+    0.75,
+    0.0,
+    0.151859
+   ],
+   [
+    0.664092,
+    0.348542,
+    0.151859
+   ],
+   [
+    0.426049,
+    0.617238,
+    0.151859
+   ],
+   [
+    0.090403,
+    0.744532,
+    0.151859
+   ],
+   [
+    -0.265954,
+    0.701262,
+    0.151859
+   ],
+   [
+    -0.561383,
+    0.497342,
+    0.151859
+   ],
+   [
+    -0.728206,
+    0.179487,
+    0.151859
+   ],
+   [
+    -0.728206,
+    -0.179487,
+    0.151859
+   ],
+   [
+    -0.561383,
+    -0.497342,
+    0.151859
+   ],
+   [
+    -0.265954,
+    -0.701262,
+    0.151859
+   ],
+   [
+    0.090403,
+    -0.744532,
+    0.151859
+   ],
+   [
+    0.426049,
+    -0.617238,
+    0.151859
+   ],
+   [
+    0.664092,
+    -0.348542,
+    0.151859
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "circle",
+  "circles": [
+   [
+    0.0,
+    0.0,
+    0.187756
+   ],
+   [
+    -0.380093,
+    -0.2081,
+    0.187756
+   ],
+   [
+    -0.074285,
+    -0.426917,
+    0.187756
+   ],
+   [
+    0.287461,
+    -0.324257,
+    0.187756
+   ],
+   [
+    0.432743,
+    0.022575,
+    0.187756
+   ],
+   [
+    0.252161,
+    0.352408,
+    0.187756
+   ],
+   [
+    -0.118304,
+    0.41687,
+    0.187756
+   ],
+   [
+    -0.399683,
+    0.167421,
+    0.187756
+   ],
+   [
+    0.812244,
+    -0.000151,
+    0.187756
+   ],
+   [
+    0.719276,
+    0.377335,
+    0.187756
+   ],
+   [
+    0.461531,
+    0.668378,
+    0.187756
+   ],
+   [
+    0.098055,
+    0.806303,
+    0.187756
+   ],
+   [
+    -0.287885,
+    0.759514,
+    0.187756
+   ],
+   [
+    -0.607873,
+    0.53873,
+    0.187756
+   ],
+   [
+    -0.788605,
+    0.194529,
+    0.187756
+   ],
+   [
+    -0.788677,
+    -0.194236,
+    0.187756
+   ],
+   [
+    -0.608073,
+    -0.538504,
+    0.187756
+   ],
+   [
+    -0.288166,
+    -0.759408,
+    0.187756
+   ],
+   [
+    0.097756,
+    -0.806339,
+    0.187756
+   ],
+   [
+    0.461283,
+    -0.668549,
+    0.187756
+   ],
+   [
+    0.719136,
+    -0.377602,
+    0.187756
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 10.9,
+ "model_gpu_memory_gb": 10.9,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 49.9,
+ "p90_call_seconds": 72.7,
+ "prompt_tokens_per_s": 504.3,
+ "gen_tokens_per_s": 22.0,
+ "mean_prompt_tokens": 4177,
+ "mean_gen_tokens": 2078,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 91429,
+ "cost_usd": 0,
+ "think_calls": 3,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 33.6,
+   "stage": "think",
+   "event": "start"
+  }
+ ]
+}
