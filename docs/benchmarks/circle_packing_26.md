@@ -4,7 +4,7 @@
 
 # circle_packing_26
 
-43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -35,6 +35,7 @@
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | **2.31399** | ×1.55 | 98 | 50% | 86 | 414k | time cap (not comparable) |
 | gpt-oss:20b | 13.8 GB | 1 | **2.27116** | ×1.52 | 121 | 50% | 108 | 108k | answer budget |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | **2.22967** | ×1.50 | 109 | 52% | 77 | 137k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | **2.18388** | ×1.47 | 54 | 39% | 30 | 332k | time cap (not comparable) |
 | granite4.2:30b | 17.7 GB | 1 | **2.16667** | ×1.45 | 76 | 54% | 46 | 214k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **2.15366** | ×1.45 | 57 | 70% | 34 | 93k | no progress |
 | frob/sarvam:30b | 19.6 GB | 1 | **2.06258** | ×1.38 | 64 | 22% | 34 | 1.2M | no progress |
@@ -69,7 +70,7 @@ xychart-beta horizontal
     bar [2.629, 2.627, 2.622, 2.598, 2.591, 2.549, 2.538, 2.532, 2.503, 2.5, 2.497, 2.494, 2.445, 2.422, 2.404]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ```mermaid
 ---
@@ -84,7 +85,7 @@ xychart-beta horizontal
     bar [53.91, 84.55, 54.35, 89, 42.86, 69.72, 57.27, 83.33, 73.45, 49.57, 75, 56.63, 80.46, 39.58, 17.65]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -115,6 +116,7 @@ The best score after this many model requests (fix-ups included).
 | ternary-bonsai-2.5:27b-q2_0 | 1.53243 | 2.24757 | 2.26342 | 2.31399 |
 | gpt-oss:20b | 1.82386 | 2.07826 | 2.10056 | 2.17089 |
 | gemma4:e4b-it-qat | 1.59634 | 1.62233 | 2.19345 | 2.22967 |
+| underdog-saluki-27b:iq2-mix | 2.16016 | 2.18388 | 2.18388 | 2.18388 |
 | granite4.2:30b | 1.58624 | 2.16667 | 2.16667 | 2.16667 |
 | qwen3-coder-next:latest | 2.09048 | 2.15366 | 2.15366 | 2.15366 |
 | frob/sarvam:30b | 1.4901 | 2.06258 | 2.06258 | 2.06258 |
@@ -165,6 +167,7 @@ Mean per completed run.
 | ternary-bonsai-2.5:27b-q2_0 | 3 | 19 | 22 | 5 | 49 | 0 |
 | gpt-oss:20b | 8 | 24 | 23 | 1 | 60 | 5 |
 | gemma4:e4b-it-qat | 6 | 15 | 31 | 0 | 57 | 0 |
+| underdog-saluki-27b:iq2-mix | 0 | 15 | 18 | 0 | 21 | 0 |
 | granite4.2:30b | 4 | 1 | 29 | 1 | 41 | 0 |
 | qwen3-coder-next:latest | 0 | 6 | 11 | 0 | 40 | 0 |
 | frob/sarvam:30b | 0 | 41 | 7 | 2 | 14 | 0 |
@@ -211,6 +214,7 @@ Mean per completed run.
 - **ternary-bonsai-2.5:27b-q2_0**: tuned RING_SPACING=0.2481, PENALTY=65.19, WARMUP_LR=0.02, LAYOUT=ring on top of: Expose the uncertain numeric parameters (ring spacing, penalty strength, warmup learning rate) as …
 - **gpt-oss:20b**: tuned MAX_ITERS=6000, CENTER_STEP=0.05, RADIUS_STEP=0.06, SA_COOLING_RATE=0.999 on top of: Perform simulated annealing that jointly perturbs a circle’s center and radius …
 - **gemma4:e4b-it-qat**: tuned STAG_FACTOR=0.45 on top of: Sweep the hexagonal staggering offset factor (`STAG_FACTOR`) across a broad range of values to find the optimal initial geometric configuration …
+- **underdog-saluki-27b:iq2-mix**: tuned ALPHA=0.01, INIT_SCALE=0.95, STEP_GROW=0.05 on top of: The current fixed-template + radii-only shrink cannot exceed ~1.44; replace it with a joint center+radii optimizer …
 - **granite4.2:30b**: tuned SPACING_FACTOR=1 on top of: Replace the iterative pairwise shrinkage radius assignment with a greedy sequential algorithm that assigns the maximum feasible radius to each …
 - **qwen3-coder-next:latest**: tuned BOUNDARY_Y=0.09, CORNER_X=0.05 on top of: Replace the fixed hexagonal-like grid initialization with a hybrid layout combining a dense interior hexagonal core (19 circles in …
 - **frob/sarvam:30b**: Use simulated annealing with jittered hexagonal initial positions and iterative radius recomputation to globally explore and locally refine circle placements, increasing the sum …

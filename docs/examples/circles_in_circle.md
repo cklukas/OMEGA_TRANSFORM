@@ -331,3 +331,4 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | phi4:14b | 9.1 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | 3.18905 | ×1.00 | - | 0 |
 | mimo-v2.6:9b | 6.6 GB | 1 | 3.18905 | ×1.00 | - | 0 |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | 3.18905 | ×1.00 | - | 0 |

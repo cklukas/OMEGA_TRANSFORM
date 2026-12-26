@@ -9,7 +9,7 @@ Each country is represented by its best model in the [overall ranking](../benchm
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
 | 1 | USA | gemma4:31b | 2026-03-11 | Google | **82%** | – | 18 |
-| 2 | China | qwen4:35b-a3b | 2026-12-03 | Alibaba (Qwen) | **80%** | −2% | 12 |
+| 2 | China | qwen4:35b-a3b | 2026-12-03 | Alibaba (Qwen) | **80%** | −2% | 13 |
 | 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **65%** | −21% | 2 |
 | 4 | Japan | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | Science Tokyo (Swallow) | **48%** | −41% | 3 |
 | 5 | South Korea | ingu627/exaone4.0:32b | 2025-07-11 | LG | **48%** | −41% | 1 |

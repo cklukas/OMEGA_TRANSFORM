@@ -4,7 +4,7 @@
 
 # circles_in_circle_21
 
-43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -55,6 +55,7 @@
 | phi4:14b | 9.1 GB | 1 | **3.18905** | ×1.00 | 28 | 29% | - | 18k | no progress |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | 1 | **3.18905** | ×1.00 | 27 | 0% | - | 14k | no progress |
 | mimo-v2.6:9b | 6.6 GB | 1 | **3.18905** | ×1.00 | 32 | 0% | - | 356k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | **3.18905** | ×1.00 | 30 | 7% | - | 359k | time cap (not comparable) |
 
 ```mermaid
 ---
@@ -69,7 +70,7 @@ xychart-beta horizontal
     bar [4.182, 4.181, 4.179, 4.179, 4.178, 4.149, 4.129, 4.12, 4.111, 4.103, 4.056, 4.054, 4.051, 4.045, 4.012]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ```mermaid
 ---
@@ -84,7 +85,7 @@ xychart-beta horizontal
     bar [71.74, 73.68, 85.25, 76.56, 79.31, 80.37, 78.46, 75, 56.32, 62.71, 55.1, 69.23, 58.59, 68.69, 96.67]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -135,6 +136,7 @@ The best score after this many model requests (fix-ups included).
 | phi4:14b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 | mimo-v2.6:9b | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
+| underdog-saluki-27b:iq2-mix | 3.18905 | 3.18905 | 3.18905 | 3.18905 |
 
 ## What the answers did
 
@@ -185,6 +187,7 @@ Mean per completed run.
 | phi4:14b | 0 | 3 | 16 | 0 | 8 | 0 | 1 |
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0 | 18 | 9 | 0 | 0 | 0 | 0 |
 | mimo-v2.6:9b | 0 | 14 | 18 | 0 | 0 | 0 | 0 |
+| underdog-saluki-27b:iq2-mix | 0 | 20 | 8 | 0 | 2 | 0 | 0 |
 
 ## Best idea per model
 
@@ -231,3 +234,4 @@ Mean per completed run.
 - **phi4:14b**: initial program
 - **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
 - **mimo-v2.6:9b**: initial program
+- **underdog-saluki-27b:iq2-mix**: initial program

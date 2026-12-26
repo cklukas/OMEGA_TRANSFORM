@@ -67,7 +67,7 @@ The developer's best single model, the mean share over all its models, and the m
 | Developer | Models | Best model | Released | Best model's share | Mean over its models | Best per example |
 |---|--:|---|---|--:|--:|--:|
 | Google | 6 | gemma4:31b | 2026-03-11 | **82%** | 59% | 86% |
-| Alibaba (Qwen) | 10 | qwen4:35b-a3b | 2026-12-03 | **80%** | 58% | 91% |
+| Alibaba (Qwen) | 11 | qwen4:35b-a3b | 2026-12-03 | **80%** | 59% | 92% |
 | OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 68% | 77% |
 | Meta | 2 | muse-glimmer-1.5:30b | 2026-12-10 | **75%** | 59% | 79% |
 | Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **66%** | 66% | 66% |
@@ -101,6 +101,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:122b | 125.1B | 74% |
 | Alibaba (Qwen) | 15B and up | 2026-02-24 | qwen3.5:27b | 27.8B | 58% |
 | Alibaba (Qwen) | 15B and up | 2026-04-21 | qwen3.6:27b-coding-mtp-q4_K_M | 27.3B | 64% |
+| Alibaba (Qwen) | 15B and up | 2026-08-05 | qwen3.8:27b-mtp-q4_K_M | 27.3B | 59% |
 | Alibaba (Qwen) | 15B and up | 2026-12-03 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 56.4B | 76% |
 | Alibaba (Qwen) | 15B and up | 2026-12-03 | qwen4:35b-a3b | 56.4B | 80% |
 | Google | under 15B | 2026-03-02 | gemma4:e2b | 5.1B | 30% |
@@ -150,8 +151,8 @@ xychart-beta
     y-axis "% of the best gain" 0 --> 100
     line {step: post, marker: none, color: "#d9822b"} [(2024.710, 27.59), (2026.156, 49.93)]
     scatter "under 15B (2)" {color: "#d9822b", marker: circle} [(2024.710, 27.59, "qwen2.5-coder:7b"), (2026.156, 49.93, "qwen3.5")]
-    line {step: post, marker: none, color: "#7b6cff"} [(2025.570, 52.29), (2025.578, 52.29), (2026.079, 61.92), (2026.148, 73.77), (2026.301, 73.77), (2026.921, 80.23)]
-    scatter "15B and up (8)" {color: "#7b6cff", marker: square} [(2025.570, 52.29, "qwen3:30b-a3b-instruct-2507"), (2025.578, 40.34, "qwen3-coder:30b"), (2026.079, 61.92, "qwen3-coder-next"), (2026.148, 73.77, "qwen3.5:122b"), (2026.148, 57.63, "qwen3.5:27b"), (2026.301, 64.48, "qwen3.6:27b-coding-mtp"), (2026.921, 76.39, "Qwen4-35B-A3B"), (2026.921, 80.23, "qwen4:35b-a3b")]
+    line {step: post, marker: none, color: "#7b6cff"} [(2025.570, 52.29), (2025.578, 52.29), (2026.079, 61.92), (2026.148, 73.77), (2026.301, 73.77), (2026.592, 73.77), (2026.921, 80.23)]
+    scatter "15B and up (9)" {color: "#7b6cff", marker: square} [(2025.570, 52.29, "qwen3:30b-a3b-instruct-2507"), (2025.578, 40.34, "qwen3-coder:30b"), (2026.079, 61.92, "qwen3-coder-next"), (2026.148, 73.77, "qwen3.5:122b"), (2026.148, 57.63, "qwen3.5:27b"), (2026.301, 64.48, "qwen3.6:27b-coding-mtp"), (2026.592, 59.26, "qwen3.8:27b-mtp"), (2026.921, 76.39, "Qwen4-35B-A3B"), (2026.921, 80.23, "qwen4:35b-a3b")]
 ```
 
 ```mermaid

@@ -527,6 +527,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 26.8544 | ×2.38 | 22 | 3 |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 26.8544 | ×2.38 | 31 | 1 |
 | gemma4:latest | 6.6 GB | 1 | 26.8544 | ×2.38 | 39 | 3 |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | 26.8544 | ×2.38 | 19 | 1 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 2 (1 failed) | 23.6791 ± 17.5264 | ×2.10 ± 1.55 | 43 | 6 |
 | devstral-small-2:24b | 15.2 GB | 1 | 21.7995 | ×1.93 | 76 | 5 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | 21.4903 | ×1.90 | 33 | 3 |

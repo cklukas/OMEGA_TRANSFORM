@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-40 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -32,6 +32,7 @@
 | flint-1.1:40b-a2b | 24.2 GB | **6.90124** | ×1.09 | 63 | 35% | 57 | 404k | time cap (not comparable) |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **6.88146** | ×1.86 | 123 | 63% | 103 | 387k | answer budget |
 | gpt-oss:20b | 13.8 GB | **6.67849** | ×1.13 | 76 | 64% | 43 | 103k | no progress |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **6.63787** | ×1.73 | 66 | 74% | 48 | 102k | time cap (not comparable) |
 | gemma4:e2b | 4.6 GB | **6.41756** | ×1.06 | 64 | 5% | 30 | 120k | no progress |
 | qwen2.5-coder:7b | 4.7 GB | **6.24415** | ×1.26 | 72 | 10% | 47 | 52k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **6.18368** | ×1.16 | 39 | 51% | 19 | 167k | time cap (not comparable) |
@@ -66,7 +67,7 @@ xychart-beta horizontal
     bar [22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139, 8.245]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -81,7 +82,7 @@ xychart-beta horizontal
     bar [85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125, 79.25]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -109,6 +110,7 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 6.58772 | 6.83994 | 6.90124 | 6.90124 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 4.60791 | 6.53283 | 6.81843 | 6.84301 |
 | gpt-oss:20b | 6.54097 | 6.67849 | 6.67849 | 6.67849 |
+| qwen3.8:27b-mtp-q4_K_M | 4.55893 | 6.63787 | 6.63787 | 6.63787 |
 | gemma4:e2b | 6.36626 | 6.41756 | 6.41756 | 6.41756 |
 | qwen2.5-coder:7b | 5.50206 | 6.24415 | 6.24415 | 6.24415 |
 | inkling-2-mini:26b-a5b | 6.18368 | 6.18368 | 6.18368 | 6.18368 |
@@ -154,6 +156,7 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 1 | 1 | 7 | 3 | 29 | 22 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 13 | 14 | 0 | 16 | 2 | 78 | 0 |
 | gpt-oss:20b | 9 | 9 | 5 | 4 | 0 | 49 | 0 |
+| qwen3.8:27b-mtp-q4_K_M | 2 | 4 | 5 | 4 | 2 | 49 | 0 |
 | gemma4:e2b | 47 | 1 | 12 | 1 | 0 | 3 | 0 |
 | qwen2.5-coder:7b | 20 | 12 | 1 | 30 | 2 | 7 | 0 |
 | inkling-2-mini:26b-a5b | 3 | 5 | 5 | 0 | 6 | 20 | 0 |
@@ -197,6 +200,7 @@ The best score after this many model requests (fix-ups included).
 - **flint-1.1:40b-a2b**: use blocks of 8 with per-block dual running sums (s0 for even offsets, s1 for odd offsets) so the cross-block dependency is only over block totals, and route histogram counting …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: Increase the inner loop unroll factor from 4 to 8 and precompute sub-histogram bank indices for each element in the unrolled chunk to eliminate redundant address arithmetic and …
 - **gpt-oss:20b**: tuned SUBS=8, PREFETCH_DIST=163 on top of: Replace the 2‑D sub‑histogram array with a single 1‑D array indexed by `(low_byte<<3)+k` to reduce address calculation overhead, zero it …
+- **qwen3.8:27b-mtp-q4_K_M**: tuned PF_ELE=512, UNROLL_W=8 on top of: The sweep showed PF_ELE=1024 was best (6.19) and the true optimum may be even larger; expose UNROLL_W (currently hardcoded to 8) as a named …
 - **gemma4:e2b**: Replace the block-based histogram accumulation with a direct, vectorized extraction and update strategy inside a loop, leveraging ARM NEON to efficiently count low-byte …
 - **qwen2.5-coder:7b**: Define the `UNROLL` constant to a value that allows the compiler to optimize the unrolled loop.
 - **inkling-2-mini:26b-a5b**: Replace the scalar loop with the proven 8-wide NEON pairwise-scan block fused with position-indexed uint32 sub-histograms, sweeping the sub-histogram count and prefetch distance.

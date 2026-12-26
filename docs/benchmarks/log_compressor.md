@@ -4,7 +4,7 @@
 
 # log_compressor
 
-43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -36,6 +36,7 @@
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **26.8544** | ×2.38 | 55 | 20% | 22 | 98k | no progress |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | **26.8544** | ×2.38 | 31 | 3% | 31 | 386k | no progress |
 | gemma4:latest | 6.6 GB | 1 | **26.8544** | ×2.38 | 73 | 15% | 39 | 68k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | **26.8544** | ×2.38 | 43 | 14% | 19 | 317k | time cap (not comparable) |
 | inkling-2-mini:26b-a5b | 19.0 GB | 2 (1 failed) | **23.6791** ± 17.5264 | ×2.10 ± 1.55 | 44 | 59% | 43 | 263k | model errors 1, time cap (not comparable) 1 |
 | devstral-small-2:24b | 15.2 GB | 1 | **21.7995** | ×1.93 | 77 | 32% | 76 | 53k | no progress |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 1 | **21.4903** | ×1.90 | 33 | 30% | 33 | 21k | no progress |
@@ -70,7 +71,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , 2.409, , , ]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ```mermaid
 ---
@@ -86,7 +87,7 @@ xychart-beta horizontal
     error [, , , , , , , , , , , 14.81, , , ]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -118,6 +119,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
 | ternary-bonsai-2.5:27b-q2_0 | 11.2861 | 26.8544 | 26.8544 | 26.8544 |
 | gemma4:latest | 21.4570 | 26.8544 | 26.8544 | 26.8544 |
+| underdog-saluki-27b:iq2-mix | 26.8544 | 26.8544 | 26.8544 | 26.8544 |
 | inkling-2-mini:26b-a5b | 21.1111 | 23.6791 | 23.6791 | 23.6791 |
 | devstral-small-2:24b | 21.4903 | 21.5508 | 21.5518 | 21.7995 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 21.4570 | 21.4903 | 21.4903 | 21.4903 |
@@ -168,6 +170,7 @@ Mean per completed run.
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 4 | 8 | 25 | 7 | 11 | 0 | 0 |
 | ternary-bonsai-2.5:27b-q2_0 | 0 | 19 | 8 | 3 | 1 | 0 | 0 |
 | gemma4:latest | 24 | 9 | 29 | 0 | 11 | 0 | 0 |
+| underdog-saluki-27b:iq2-mix | 0 | 20 | 12 | 5 | 6 | 0 | 0 |
 | inkling-2-mini:26b-a5b | 1 | 2 | 9 | 6 | 26 | 0 | 0 |
 | devstral-small-2:24b | 10 | 15 | 27 | 0 | 25 | 0 | 0 |
 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 4 | 7 | 9 | 3 | 10 | 0 | 0 |
@@ -214,6 +217,7 @@ Mean per completed run.
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Fix the TypeError by using the correct `compresslevel` argument for `bz2.compress` instead of the non‑existent `compress_level`.
 - **ternary-bonsai-2.5:27b-q2_0**: Expose the hardcoded zlib level-1 call as ALGO/LEVEL constants that select among the standard-library compressors (zlib, bz2, lzma) and sweep both, since the references show bz2-9 …
 - **gemma4:latest**: Switch from LZMA compression to BZ2 compression with maximum compression level (9) to exploit BZ2's potential advantage on highly repetitive text logs, as suggested by the …
+- **underdog-saluki-27b:iq2-mix**: Replace level-1 zlib with BZ2 level 9 and add an explicit empty-input guard, because BZ2 gives a much higher lossless ratio for the log and still easily meets the CPU limit.
 - **inkling-2-mini:26b-a5b**: Add a session-aware columnar mode: runs of consecutive lines sharing (IP, User-Agent) collapse into per-session entries (only the "new session" lines store IP/UA indices), keeping …
 - **devstral-small-2:24b**: tuned LZMA_LC=2, LZMA_LP=0, LZMA_PB=0 on top of: Expose LZMA2 filter parameters (lc, lp, pb) as constants to let the engine sweep for the optimal raw LZMA2 filter configuration …
 - **MichelRosselli/apertus:8b-instruct-2509-q4_k_m**: Experiment with more aggressive LZMA presets to achieve higher compression ratio.

@@ -1,0 +1,231 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "inkling-2-mini:26b-a5b",
+ "variant": "no-think",
+ "model_size_gb": 19.0,
+ "model_params": "26.1B",
+ "started": "2026-12-25T15:59:40",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 357.8,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 2
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 66.1978,
+ "best_score": 187.142,
+ "improvement": 2.8270123780548597,
+ "llm_calls": 66,
+ "mean_llm_seconds": 319.8,
+ "attempts": 66,
+ "ok": 23,
+ "statuses": {
+  "edit_error": 29,
+  "llm_error": 1,
+  "ok": 23,
+  "duplicate": 13
+ },
+ "sweeps": 15,
+ "sweep_variants": 135,
+ "improvements": 9,
+ "minutes_to_best": 165.9,
+ "answers_to_best": 36,
+ "fix_retries": 0,
+ "best_idea": "tuned MAX_DIGITS=18, FAST_E=22, M_BITS=53 on top of: Replace the current program with the proven faster line-wise parser (no dead newline-scanning loops, named tunables, Clinger fast path + from_chars",
+ "progress": [
+  [
+   0.0,
+   66.1978,
+   0
+  ],
+  [
+   19.25,
+   80.5857,
+   3
+  ],
+  [
+   33.17,
+   169.733,
+   5
+  ],
+  [
+   60.87,
+   169.769,
+   11
+  ],
+  [
+   60.87,
+   170.023,
+   11
+  ],
+  [
+   69.7,
+   170.146,
+   15
+  ],
+  [
+   92.98,
+   186.245,
+   21
+  ],
+  [
+   100.76,
+   186.673,
+   24
+  ],
+  [
+   165.9,
+   186.854,
+   36
+  ],
+  [
+   165.9,
+   187.142,
+   36
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 66.1978,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 19.25,
+   "score": 80.5857,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "Replace the all-strtod loop with a line-wise parser that accumulates significant digits into a uint64 mantissa and uses Clinger's exact fast path (m < 2^53 and |exponent| <= 22), falling back to std::strtod only for long mantissas or extreme exponents."
+  },
+  {
+   "minutes": 61.52,
+   "score": 169.409,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the std::strtod fallback with std::from_chars (correctly rounded and much faster), keeping strtod only if from_chars fails."
+  },
+  {
+   "minutes": 165.9,
+   "score": 186.854,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the current program with the proven faster line-wise parser (no dead newline-scanning loops, named tunables, Clinger fast path + from_chars fallback), then sweep the digit cap and exponent window."
+  },
+  {
+   "minutes": 165.9,
+   "score": 187.142,
+   "model": "inkling-2-mini:26b-a5b",
+   "mode": "sweep/exploit/diff/refine",
+   "status": "ok",
+   "idea": "tuned MAX_DIGITS=18, FAST_E=22, M_BITS=53 on top of: Replace the current program with the proven faster line-wise parser (no dead newline-scanning loops, named tunables, Clinger fast path + from_chars fallback), then sweep the digit cap and exponent window."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,21 +24,90 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Parses the numbers in buf[0..len) into out[0..) and returns how many there are.\n-// Every number is followed by exactly one '\\n'; buf[len] is '\\0'. Grammar of a\n-// number: optional '-', one or more digits, optionally '.' and one or more digits,\n-// optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n-// spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n-// bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+#include <charconv>\n+#include <system_error>\n+constexpr int MAX_DIGITS = 18;\n+constexpr int M_BITS = 53;\n+constexpr int FAST_E = 22;\n+constexpr int EXP_CLIP = 1000000;\n+\n+static constexpr double POW10[23] = {\n+    1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0,\n+    100000000.0, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17,\n+    1e18, 1e19, 1e20, 1e21, 1e22};\n+\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n     while (p < end) {\n+        const char* num_start = p;\n+        bool neg = false;\n+        if (*p == '-') { neg = true; ++p; }\n+        uint64_t m = 0;\n+        int s = 0;\n+        int nf = 0;\n+        bool seen = false;\n+        while (p < end && (unsigned)(*p - '0') < 10) {\n+            int d = *p - '0';\n+            if (!seen) {\n+                if (d == 0) { ++p; continue; }\n+                seen = true;\n+            }\n+            if (s < MAX_DIGITS) m = m * 10 + (uint64_t)d;\n+            ++s; ++p;\n+        }\n+        if (p < end && *p == '.') {\n+            ++p;\n+            while (p < end && (unsigned)(*p - '0') < 10) {\n+                int d = *p - '0';\n+                if (!seen) {\n+                    if (d == 0) { ++p; ++nf; continue; }\n+                    seen = true;\n+                }\n+                if (s < MAX_DIGITS) m = m * 10 + (uint64_t)d;\n+                ++s; ++nf; ++p;\n+            }\n+        }\n+        int exp10 = 0;\n+        if (p < end && (*p == 'e' || *p == 'E')) {\n+            ++p;\n+            bool eneg = false;\n+            if (p < end && (*p == '+' || *p == '-')) { eneg = (*p == '-'); ++p; }\n+            int e = 0;\n+            while (p < end && (unsigned)(*p - '0') < 10) {\n+                e = e * 10 + (*p - '0');\n+                if (e > EXP_CLIP) e = EXP_CLIP;\n+                ++p;\n+            }\n+            exp10 = eneg ? -e : e;\n+        }\n+        int E = exp10 - nf;\n+        if (!seen) {\n+            out[count++] = neg ? -0.0 : 0.0;\n+            ++p;\n+            continue;\n+        }\n+        if (s <= MAX_DIGITS && m < (1ULL << M_BITS) && E >= -FAST_E && E <= FAST_E) {\n+            double v;\n+            if (E >= 0) v = (double)m * POW10[E];\n+            else v = (double)m / POW10[-E];\n+            out[count++] = neg ? -v : v;\n+            ++p;\n+            continue;\n+        }\n+        double v = 0.0;\n+        auto res = std::from_chars(num_start, p, v);\n+        if (res.ptr == p && res.ec == std::errc()) {\n+            out[count++] = v;\n+            ++p;\n+            continue;\n+        }\n         char* next;\n-        out[count++] = std::strtod(p, &next);\n+        v = std::strtod(num_start, &next);\n+        out[count++] = v;\n         p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        ++p;\n     }\n     return count;\n }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": null,
+ "model_gpu_memory_gb": null,
+ "context_length": null,
+ "load_seconds": 314.8,
+ "median_call_seconds": 200.1,
+ "p90_call_seconds": 595.8,
+ "prompt_tokens_per_s": 1084.9,
+ "gen_tokens_per_s": 49.3,
+ "mean_prompt_tokens": 10349,
+ "mean_gen_tokens": 11675,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 758904,
+ "cost_usd": 0,
+ "think_calls": 15,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 218.93,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 258.2,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 307.04,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

@@ -1,0 +1,295 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "qwen3.8:27b-mtp-q4_K_M",
+ "variant": "no-think",
+ "model_size_gb": 17.7,
+ "model_params": "27.3B",
+ "started": "2026-12-25T15:59:40",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 3.83486,
+ "best_score": 6.63787,
+ "improvement": 1.7309288996208467,
+ "llm_calls": 66,
+ "mean_llm_seconds": 305.5,
+ "attempts": 66,
+ "ok": 49,
+ "statuses": {
+  "invalid": 4,
+  "compile_error": 2,
+  "ok": 49,
+  "duplicate": 4,
+  "edit_error": 5,
+  "llm_error": 2
+ },
+ "sweeps": 19,
+ "sweep_variants": 134,
+ "improvements": 12,
+ "minutes_to_best": 206.74,
+ "answers_to_best": 48,
+ "fix_retries": 5,
+ "best_idea": "tuned PF_ELE=512, UNROLL_W=8 on top of: The sweep showed PF_ELE=1024 was best (6.19) and the true optimum may be even larger; expose UNROLL_W (currently hardcoded to 8) as a named constant alongside P",
+ "progress": [
+  [
+   0.0,
+   3.83486,
+   0
+  ],
+  [
+   15.62,
+   4.20103,
+   3
+  ],
+  [
+   34.36,
+   4.41082,
+   6
+  ],
+  [
+   37.69,
+   4.43457,
+   7
+  ],
+  [
+   39.45,
+   4.44725,
+   8
+  ],
+  [
+   67.51,
+   4.45014,
+   14
+  ],
+  [
+   95.43,
+   4.55893,
+   23
+  ],
+  [
+   115.26,
+   4.60924,
+   28
+  ],
+  [
+   144.34,
+   4.72118,
+   33
+  ],
+  [
+   144.34,
+   5.52013,
+   33
+  ],
+  [
+   166.9,
+   5.64238,
+   37
+  ],
+  [
+   174.07,
+   6.35016,
+   40
+  ],
+  [
+   206.74,
+   6.63787,
+   48
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 3.83486,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 10.48,
+   "score": null,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/refine",
+   "status": "compile_error",
+   "idea": "Replace the scalar loop with a NEON 4-way vectorized inner loop that processes 4 int64s per iteration, computing the inclusive prefix sum in registers with vaddq_s64/vextq_s64 (avoiding the serial sum dependency chain) and accumulating a single private uint32_t[256] sub-histogram (no cross-core contention, no final merge needed), which should substantially cut the store-to-load stall on hot histog"
+  },
+  {
+   "minutes": 37.69,
+   "score": 4.43457,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "retry/diff/fix",
+   "status": "ok",
+   "idea": "The compile error is from missing NEON intrinsics, but the scalar fallback inside the loop is also the naive serial chain; replace the whole function with a clean scalar unrolled-8 loop using multiple private sub-histograms (to break hot-bin RMW chains) and a running-sum accumulator, which will compile on any target and still beats the naive loop."
+  },
+  {
+   "minutes": 67.51,
+   "score": 4.38768,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the number of private sub-histograms (currently hardcoded at 4) as a named constant and sweep it, since the optimal number of parallel counters depends on the hot-bin contention vs. cache pressure tradeoff."
+  },
+  {
+   "minutes": 67.51,
+   "score": 4.45014,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned NSUB=4 on top of: Expose the number of private sub-histograms (currently hardcoded at 4) as a named constant and sweep it, since the optimal number of parallel counters depends on the hot-bin contention vs. cache pressure tradeoff."
+  },
+  {
+   "minutes": 78.52,
+   "score": 4.41754,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "The inner loop's unroll step (currently hard-coded at 8) is a numeric parameter whose optimum may differ from 8; expose it as UNROLL and sweep small powers of two."
+  },
+  {
+   "minutes": 133.93,
+   "score": 4.4618,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The current loop uses a `body4` helper that the compiler may not inline as efficiently as the proven inline 16-element unrolled loop (leaderboard best 4.60924); replace it with the direct inline version using NSUB=4 and UNROLL=16."
+  },
+  {
+   "minutes": 169.01,
+   "score": 4.67342,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Replace the single serial prefix-sum chain with a 4-way parallel partial-sum (split the 16-element block into 4 independent 4-element chains, then fold), which breaks the 16-instruction serial dependency chain into four 4-instruction chains and should raise the score by hiding the add latency behind the histogram RMW work."
+  },
+  {
+   "minutes": 184.38,
+   "score": 6.28284,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Switch from the broken 4-way parallel partial-sum (which is actually slower and redundant) to the proven serial 8-element unrolled loop from the top leaderboard entry, and expose the prefetch distance in elements as a tunable constant to sweep, since the best leaderboard score (6.35) used PF_ELE=256."
+  },
+  {
+   "minutes": 206.74,
+   "score": 5.87495,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "The sweep showed PF_ELE=1024 was best (6.19) and the true optimum may be even larger; expose UNROLL_W (currently hardcoded to 8) as a named constant alongside PF_ELE so we can jointly sweep both the unroll width and the prefetch distance for a better optimum."
+  },
+  {
+   "minutes": 206.74,
+   "score": 6.63787,
+   "model": "qwen3.8:27b-mtp-q4_K_M",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned PF_ELE=512, UNROLL_W=8 on top of: The sweep showed PF_ELE=1024 was best (6.19) and the true optimum may be even larger; expose UNROLL_W (currently hardcoded to 8) as a named constant alongside PF_ELE so we can jointly sweep both the unroll width and the prefetch distance for a better optimum."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -27,13 +27,42 @@\n // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n+//\n+constexpr int PF_ELE = 512;\n+constexpr int UNROLL_W = 8;\n+\n+static void scan_8(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+    uint32_t h0[256], h1[256], h2[256], h3[256];\n+    for (int b = 0; b < 256; ++b) { h0[b]=0; h1[b]=0; h2[b]=0; h3[b]=0; }\n+    int64_t sum = 0;\n+    size_t i = 0;\n+    const size_t n8 = n & ~(size_t)(UNROLL_W - 1);\n+    for (; i < n8; i += UNROLL_W) {\n+        const int64_t* p = in + i;\n+        __builtin_prefetch(p + PF_ELE, 0, 1);\n+        __builtin_prefetch(out + i + PF_ELE, 1, 1);\n+        int64_t v0=p[0],v1=p[1],v2=p[2],v3=p[3],v4=p[4],v5=p[5],v6=p[6],v7=p[7];\n+        sum+=v0; out[i+0]=sum; sum+=v1; out[i+1]=sum; sum+=v2; out[i+2]=sum; sum+=v3; out[i+3]=sum;\n+        sum+=v4; out[i+4]=sum; sum+=v5; out[i+5]=sum; sum+=v6; out[i+6]=sum; sum+=v7; out[i+7]=sum;\n+        h0[v0&255]++; h1[v1&255]++; h2[v2&255]++; h3[v3&255]++;\n+        h0[v4&255]++; h1[v5&255]++; h2[v6&255]++; h3[v7&255]++;\n+    }\n+    for (; i < n; ++i) {\n+        int64_t v = in[i];\n+        sum += v;\n+        out[i] = sum;\n+        switch (i & 3) {\n+            case 0: h0[v&255]++; break;\n+            case 1: h1[v&255]++; break;\n+            case 2: h2[v&255]++; break;\n+            default: h3[v&255]++; break;\n+        }\n+    }\n+    for (int b = 0; b < 256; ++b)\n+        hist[b] = (uint64_t)(h0[b] + h1[b] + h2[b] + h3[b]);\n+}\n+\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n-    int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n-    }\n+    scan_8(in, out, n, hist);\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 16.9,
+ "model_gpu_memory_gb": 16.9,
+ "context_length": 40960,
+ "load_seconds": 569.9,
+ "median_call_seconds": 199.9,
+ "p90_call_seconds": 600.6,
+ "prompt_tokens_per_s": 745.4,
+ "gen_tokens_per_s": 40.5,
+ "mean_prompt_tokens": 8824,
+ "mean_gen_tokens": 1598,
+ "stopped_calls": 2,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 102280,
+ "cost_usd": 0,
+ "think_calls": 3,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 94.06,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 95.43,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 307.98,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 348.04,
+   "stage": "bold",
+   "event": "start"
+  }
+ ]
+}

@@ -197,8 +197,8 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | gpt-oss:20b | 13.8 GB | 1 | 119.6990 | ×1.00 | - | 0 |
 | glm-4.7-flash:latest | 19.0 GB | 1 | 115.6550 | ×1.00 | - | 0 |
 | gemma4:e2b | 4.6 GB | 1 | 113.4360 | ×1.00 | - | 0 |
+| inkling-2-mini:26b-a5b | 19.0 GB | 5 (2 failed) | 101.0628 ± 49.0054 | ×1.40 ± 0.80 | 19 | 3.7 |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | 84.2655 | ×1.29 | 114 | 13 |
-| inkling-2-mini:26b-a5b | 19.0 GB | 4 (2 failed) | 79.5430 ± 10.7095 | ×1.04 ± 0.05 | 10 | 1 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | 79.3752 | ×1.21 | 10 | 3 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | 77.0925 | ×1.00 | - | 0 |
 | mimo-v2.6:9b | 6.6 GB | 1 | 76.4635 | ×1.00 | - | 0 |

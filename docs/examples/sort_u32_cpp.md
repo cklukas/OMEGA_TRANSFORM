@@ -398,6 +398,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/sort_
 | granite4.2:30b | 17.7 GB | 212.9291 | ×13.16 | 95 | 14 |
 | qwen3.5:27b | 17.5 GB | 200.8852 | ×12.57 | 101 | 12 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 192.5707 | ×8.64 | 76 | 14 |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 190.3311 | ×11.74 | 74 | 11 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 172.1294 | ×10.57 | 29 | 4 |
 | gpt-oss:20b | 13.8 GB | 164.0954 | ×8.22 | 46 | 11 |
 | ingu627/exaone4.0:32b | 19.3 GB | 159.5021 | ×9.81 | 68 | 10 |

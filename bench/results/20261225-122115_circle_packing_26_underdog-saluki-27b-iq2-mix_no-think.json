@@ -1,0 +1,448 @@
+{
+ "schema": 6,
+ "example": "circle_packing_26",
+ "model": "underdog-saluki-27b:iq2-mix",
+ "variant": "no-think",
+ "model_size_gb": 7.9,
+ "model_params": "26.9B",
+ "started": "2026-12-25T12:21:15",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 4,
+  "llm_concurrency": 1,
+  "eval_concurrency": 6,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.4901019817854253,
+ "best_score": 2.1838759798326506,
+ "improvement": 1.4655882661238744,
+ "llm_calls": 54,
+ "mean_llm_seconds": 376.6,
+ "attempts": 54,
+ "ok": 21,
+ "statuses": {
+  "invalid": 18,
+  "ok": 21,
+  "edit_error": 15
+ },
+ "sweeps": 13,
+ "sweep_variants": 186,
+ "improvements": 4,
+ "minutes_to_best": 44.58,
+ "answers_to_best": 30,
+ "fix_retries": 13,
+ "best_idea": "tuned ALPHA=0.01, INIT_SCALE=0.95, STEP_GROW=0.05 on top of: The current fixed-template + radii-only shrink cannot exceed ~1.44; replace it with a joint center+radii optimizer (move centers, grow radi",
+ "progress": [
+  [
+   0.0,
+   1.4901019817854253,
+   0
+  ],
+  [
+   13.69,
+   1.5402385589266032,
+   10
+  ],
+  [
+   15.26,
+   1.9723830473107211,
+   12
+  ],
+  [
+   26.82,
+   2.1601615222142763,
+   20
+  ],
+  [
+   44.58,
+   2.1838759798326506,
+   30
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.4901019817854253,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 20.38,
+   "score": 1.133137971227672,
+   "model": "underdog-saluki-27b:iq2-mix",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Replace the naive 5x5 grid with a 4-corner + 8-edge + 14-interior template and expose the corner, edge, and interior layout coordinates as named constants so the engine can sweep them."
+  },
+  {
+   "minutes": 20.38,
+   "score": 1.4394180564040073,
+   "model": "underdog-saluki-27b:iq2-mix",
+   "mode": "sweep/exploit/diff/tune",
+   "status": "ok",
+   "idea": "tuned CORNER_X=0.08, EDGE_X1=0.4, EDGE_Y1=0.35, INTERIOR_X1=0.2 on top of: Replace the naive 5x5 grid with a 4-corner + 8-edge + 14-interior template and expose the corner, edge, and interior layout coordinates as named constants so the engine can sweep them."
+  },
+  {
+   "minutes": 44.58,
+   "score": 2.1601615222142763,
+   "model": "underdog-saluki-27b:iq2-mix",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "The current fixed-template + radii-only shrink cannot exceed ~1.44; replace it with a joint center+radii optimizer (move centers, grow radii, relax overlaps) starting from the proven 26-point initial layout, matching the 2.16 best-known result."
+  },
+  {
+   "minutes": 44.58,
+   "score": 2.1838759798326506,
+   "model": "underdog-saluki-27b:iq2-mix",
+   "mode": "sweep/exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned ALPHA=0.01, INIT_SCALE=0.95, STEP_GROW=0.05 on top of: The current fixed-template + radii-only shrink cannot exceed ~1.44; replace it with a joint center+radii optimizer (move centers, grow radii, relax overlaps) starting from the proven 26-point initial layout, matching the 2.16 best-known re"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -7,29 +7,122 @@\n import math\n \n # OMEGA-BLOCK-START\n+import math\n+\n+ALPHA = 0.01\n+INIT_SCALE = 0.95\n+STEP_GROW = 0.05\n+\n+\n+def _initial_centers():\n+    cs = [\n+        (0.05, 0.05), (0.95, 0.05), (0.05, 0.95), (0.95, 0.95),\n+        (0.30, 0.05), (0.70, 0.05), (0.05, 0.30), (0.05, 0.70),\n+        (0.95, 0.30), (0.95, 0.70), (0.30, 0.95), (0.70, 0.95),\n+        (0.22, 0.22), (0.38, 0.22), (0.22, 0.38), (0.38, 0.38),\n+        (0.62, 0.22), (0.78, 0.22), (0.62, 0.38), (0.78, 0.38),\n+        (0.22, 0.62), (0.38, 0.62), (0.22, 0.78), (0.38, 0.78),\n+        (0.62, 0.62), (0.78, 0.62), (0.62, 0.78), (0.78, 0.78),\n+    ]\n+    return cs\n+\n+\n def construct_packing(n=26):\n     \"\"\"Return a list of n circles (x, y, r) inside the unit square without overlaps.\"\"\"\n-    cols = math.ceil(math.sqrt(n))\n-    rows = math.ceil(n / cols)\n-    centers = []\n-    for k in range(n):\n-        i, j = k % cols, k // cols\n-        centers.append(((i + 0.5) / cols, (j + 0.5) / rows))\n-    radii = max_radii(centers)\n-    return [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    centers = _initial_centers()\n+    radii = [min(x, y, 1 - x, 1 - y) * INIT_SCALE for x, y in centers]\n+    centers, radii = optimize_joint(centers, radii)\n+    centers, radii = final_relax(centers, radii)\n+    circles = [(x, y, r) for (x, y), r in zip(centers, radii)]\n+    return circles[:n]\n \n \n-def max_radii(centers):\n-    \"\"\"Largest radii for fixed centers: limit by walls, then shrink overlapping pairs.\"\"\"\n-    radii = [min(x, y, 1 - x, 1 - y) for x, y in centers]\n-    for a in range(len(centers)):\n-        for b in range(a + 1, len(centers)):\n-            d = math.dist(centers[a], centers[b])\n-            if radii[a] + radii[b] > d:\n-                s = d / (radii[a] + radii[b])\n-                radii[a] *= s\n-                radii[b] *= s\n-    return radii\n+def optimize_joint(centers, radii):\n+    \"\"\"Jointly move centers (toward free space) and radii (grow where safe), then relax overlaps.\"\"\"\n+    for _ in range(600):\n+        # Phase 1: move each center slightly toward its nearest free direction\n+        for i, (x, y) in enumerate(centers):\n+            dx = min(0.5 - x, x) * ALPHA\n+            dy = min(0.5 - y, y) * ALPHA\n+            nx = x + dx\n+            ny = y + dy\n+            if nx - radii[i] < -1e-9 or nx + radii[i] > 1 + 1e-9 or \\\n+               ny - radii[i] < -1e-9 or ny + radii[i] > 1 + 1e-9:\n+                continue\n+            ok = True\n+            for j, (cx, cy) in enumerate(centers):\n+                if i == j:\n+                    continue\n+                d = math.hypot(nx - cx, ny - cy)\n+                if d + 1e-9 < radii[i] + radii[j]:\n+                    ok = False\n+                    break\n+            if ok:\n+                centers[i] = (nx, ny)\n+        # Phase 2: try to grow each radius slightly if feasible\n+        for i, (x, y) in enumerate(centers):\n+            wall = min(x, y, 1 - x, 1 - y)\n+            new_r = min(wall, radii[i] + STEP_GROW)\n+            if new_r <= radii[i] + 1e-12:\n+                continue\n+            ok = True\n+            for j, (cx, cy) in enumerate(centers):\n+                if i == j:\n+                    continue\n+                d = math.hypot(x - cx, y - cy)\n+                if d + 1e-9 < new_r + radii[j]:\n+                    ok = False\n+                    break\n+            if ok:\n+                radii[i] = new_r\n+        # Phase 3: shrink overlapping pairs\n+        for _ in range(40):\n+            changed = False\n+            for a in range(len(centers)):\n+                for b in range(a + 1, len(centers)):\n+                    dx = centers[a][0] - centers[b][0]\n+                    dy = centers[a][1] - centers[b][1]\n+                    d = math.sqrt(dx * dx + dy * dy)\n+                    s = radii[a] + radii[b]\n+                    if s > d + 1e-12:\n+                        shrink = (s - d) / (2 * s)\n+                        radii[a] = max(0.0, radii[a] * (1 - shrink))\n+                        radii[b] = max(0.0, radii[b] * (1 - shrink))\n+                        changed = True\n+            if not changed:\n+                break\n+    # final wall clamp\n+    for i, (x, y) in enumerate(centers):\n+        wall = min(x, y, 1 - x, 1 - y)\n+        if radii[i] > wall:\n+            radii[i] = wall\n+    return centers, radii\n+\n+\n+def final_relax(centers, radii):\n+    \"\"\"Exact overlap relaxation: shrink the larger of each overlapping pair until feasible.\"\"\"\n+    for _ in range(200):\n+        changed = False\n+        for a in range(len(centers)):\n+            for b in range(a + 1, len(centers)):\n+                dx = centers[a][0] - centers[b][0]\n+                dy = centers[a][1] - centers[b][1]\n+                d = math.hypot(dx, dy)\n+                s = radii[a] + radii[b]\n+                if s > d + 1e-9:\n+                    excess = s - d\n+                    if radii[a] >= radii[b]:\n+                        radii[a] = max(0.0, radii[a] - excess)\n+                    else:\n+                        radii[b] = max(0.0, radii[b] - excess)\n+                    changed = True\n+        for i, (x, y) in enumerate(centers):\n+            wall = min(x, y, 1 - x, 1 - y)\n+            if radii[i] > wall:\n+                radii[i] = wall\n+        if not changed:\n+            break\n+    return centers, radii\n # OMEGA-BLOCK-END\n \n \n",
+ "initial_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.083333,
+    0.1,
+    0.060545
+   ],
+   [
+    0.25,
+    0.1,
+    0.039234
+   ],
+   [
+    0.416667,
+    0.1,
+    0.034262
+   ],
+   [
+    0.583333,
+    0.1,
+    0.040566
+   ],
+   [
+    0.75,
+    0.1,
+    0.05694
+   ],
+   [
+    0.916667,
+    0.1,
+    0.080973
+   ],
+   [
+    0.083333,
+    0.3,
+    0.047978
+   ],
+   [
+    0.25,
+    0.3,
+    0.032893
+   ],
+   [
+    0.416667,
+    0.3,
+    0.029299
+   ],
+   [
+    0.583333,
+    0.3,
+    0.040366
+   ],
+   [
+    0.75,
+    0.3,
+    0.058083
+   ],
+   [
+    0.916667,
+    0.3,
+    0.076636
+   ],
+   [
+    0.083333,
+    0.5,
+    0.05004
+   ],
+   [
+    0.25,
+    0.5,
+    0.036525
+   ],
+   [
+    0.416667,
+    0.5,
+    0.03396
+   ],
+   [
+    0.583333,
+    0.5,
+    0.041209
+   ],
+   [
+    0.75,
+    0.5,
+    0.058085
+   ],
+   [
+    0.916667,
+    0.5,
+    0.076976
+   ],
+   [
+    0.083333,
+    0.7,
+    0.059259
+   ],
+   [
+    0.25,
+    0.7,
+    0.06822
+   ],
+   [
+    0.416667,
+    0.7,
+    0.065257
+   ],
+   [
+    0.583333,
+    0.7,
+    0.069461
+   ],
+   [
+    0.75,
+    0.7,
+    0.089736
+   ],
+   [
+    0.916667,
+    0.7,
+    0.07693
+   ],
+   [
+    0.083333,
+    0.9,
+    0.075758
+   ],
+   [
+    0.25,
+    0.9,
+    0.090909
+   ]
+  ]
+ },
+ "best_solution": {
+  "kind": "circles",
+  "container": "square",
+  "circles": [
+   [
+    0.117654,
+    0.117654,
+    0.116489
+   ],
+   [
+    0.780586,
+    0.079813,
+    0.079813
+   ],
+   [
+    0.079023,
+    0.783421,
+    0.079023
+   ],
+   [
+    0.894884,
+    0.894884,
+    0.105116
+   ],
+   [
+    0.400033,
+    0.099345,
+    0.098361
+   ],
+   [
+    0.607254,
+    0.092661,
+    0.092661
+   ],
+   [
+    0.092661,
+    0.392746,
+    0.091743
+   ],
+   [
+    0.093587,
+    0.606181,
+    0.092661
+   ],
+   [
+    0.902902,
+    0.320932,
+    0.084765
+   ],
+   [
+    0.906972,
+    0.680876,
+    0.084765
+   ],
+   [
+    0.320932,
+    0.902902,
+    0.084765
+   ],
+   [
+    0.680876,
+    0.906972,
+    0.084765
+   ],
+   [
+    0.250381,
+    0.250381,
+    0.070657
+   ],
+   [
+    0.402833,
+    0.269665,
+    0.071288
+   ],
+   [
+    0.262614,
+    0.399858,
+    0.077446
+   ],
+   [
+    0.419723,
+    0.419723,
+    0.07939
+   ],
+   [
+    0.600142,
+    0.262614,
+    0.077374
+   ],
+   [
+    0.758369,
+    0.238228,
+    0.079738
+   ],
+   [
+    0.580277,
+    0.419723,
+    0.080873
+   ],
+   [
+    0.740816,
+    0.396793,
+    0.079127
+   ],
+   [
+    0.262614,
+    0.600142,
+    0.075942
+   ],
+   [
+    0.419723,
+    0.580277,
+    0.080476
+   ],
+   [
+    0.238228,
+    0.758369,
+    0.081557
+   ],
+   [
+    0.397825,
+    0.738408,
+    0.078443
+   ],
+   [
+    0.579474,
+    0.579474,
+    0.078858
+   ],
+   [
+    0.736024,
+    0.601153,
+    0.077781
+   ]
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 11.1,
+ "model_gpu_memory_gb": 11.1,
+ "context_length": 40960,
+ "load_seconds": 0.2,
+ "median_call_seconds": 104.5,
+ "p90_call_seconds": 1489.3,
+ "prompt_tokens_per_s": 435.8,
+ "gen_tokens_per_s": 17.0,
+ "mean_prompt_tokens": 5167,
+ "mean_gen_tokens": 6143,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 331704,
+ "cost_usd": 0,
+ "think_calls": 11,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 67.2,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 190.45,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 316.07,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

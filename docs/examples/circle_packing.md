@@ -306,6 +306,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 1 | 2.31399 | ×1.55 | 86 | 7 |
 | gpt-oss:20b | 13.8 GB | 1 | 2.27116 | ×1.52 | 108 | 12 |
 | gemma4:e4b-it-qat | 6.1 GB | 1 | 2.22967 | ×1.50 | 77 | 5 |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | 2.18388 | ×1.47 | 30 | 4 |
 | granite4.2:30b | 17.7 GB | 1 | 2.16667 | ×1.45 | 46 | 5 |
 | qwen3-coder-next:latest | 51.7 GB | 1 | 2.15366 | ×1.45 | 34 | 4 |
 | frob/sarvam:30b | 19.6 GB | 1 | 2.06258 | ×1.38 | 34 | 2 |

@@ -186,6 +186,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 | flint-1.1:40b-a2b | 24.2 GB | 6.90124 | ×1.09 | 57 | 4 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 6.88146 | ×1.86 | 103 | 12 |
 | gpt-oss:20b | 13.8 GB | 6.67849 | ×1.13 | 43 | 8 |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 6.63787 | ×1.73 | 48 | 12 |
 | gemma4:e2b | 4.6 GB | 6.41756 | ×1.06 | 30 | 2 |
 | qwen2.5-coder:7b | 4.7 GB | 6.24415 | ×1.26 | 47 | 5 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 6.18368 | ×1.16 | 19 | 4 |

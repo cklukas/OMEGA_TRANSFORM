@@ -4,7 +4,7 @@
 
 # sort_u32_single_thread
 
-40 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -35,6 +35,7 @@
 | granite4.2:30b | 17.7 GB | **212.9291** | ×13.16 | 107 | 68% | 95 | 238k | answer budget |
 | qwen3.5:27b | 17.5 GB | **200.8852** | ×12.57 | 112 | 59% | 101 | 205k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **192.5707** | ×8.64 | 106 | 58% | 76 | 438k | answer budget |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **190.3311** | ×11.74 | 103 | 52% | 74 | 438k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **172.1294** | ×10.57 | 59 | 49% | 29 | 454k | no progress |
 | gpt-oss:20b | 13.8 GB | **164.0954** | ×8.22 | 77 | 62% | 46 | 84k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | **159.5021** | ×9.81 | 89 | 39% | 68 | 151k | time cap (not comparable) |
@@ -66,7 +67,7 @@ xychart-beta horizontal
     bar [972.9, 863.8, 835.6, 737.7, 707.3, 704.8, 448.3, 418.9, 383, 382.5, 369.5, 360.2, 340.9, 297.3, 279.3]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -81,7 +82,7 @@ xychart-beta horizontal
     bar [68.07, 78.9, 80, 25.58, 70.71, 52.94, 76.42, 51.89, 48.15, 53.33, 21.25, 30.61, 61.7, 27.4, 56.14]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -112,6 +113,7 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 93.6997 | 150.2885 | 166.0553 | 212.9291 |
 | qwen3.5:27b | 94.2107 | 112.4731 | 199.6422 | 199.6422 |
 | gemma4:26b-a4b-it-qat | 165.1406 | 184.5476 | 186.8523 | 192.5707 |
+| qwen3.8:27b-mtp-q4_K_M | 171.9141 | 177.1908 | 190.3311 | 190.3311 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 170.2408 | 172.1294 | 172.1294 | 172.1294 |
 | gpt-oss:20b | 146.3857 | 164.0954 | 164.0954 | 164.0954 |
 | ingu627/exaone4.0:32b | 85.4980 | 154.1204 | 159.5021 | 159.5021 |
@@ -157,6 +159,7 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 6 | 11 | 3 | 4 | 10 | 73 | 0 | 0 |
 | qwen3.5:27b | 8 | 7 | 21 | 6 | 4 | 66 | 0 | 0 |
 | gemma4:26b-a4b-it-qat | 4 | 0 | 25 | 5 | 11 | 61 | 0 | 0 |
+| qwen3.8:27b-mtp-q4_K_M | 12 | 2 | 15 | 20 | 0 | 54 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 2 | 18 | 4 | 1 | 29 | 0 | 0 |
 | gpt-oss:20b | 11 | 7 | 8 | 3 | 0 | 48 | 0 | 0 |
 | ingu627/exaone4.0:32b | 21 | 7 | 11 | 12 | 3 | 35 | 0 | 0 |
@@ -200,6 +203,7 @@ The best score after this many model requests (fix-ups included).
 - **granite4.2:30b**: Add a fast path for arrays with a small value range (max‑min ≤ 4096) using counting sort, which avoids multiple radix passes and is extremely fast for duplicate‑heavy …
 - **qwen3.5:27b**: tuned COUNTING_SORT_THRESHOLD=32768 on top of: Vectorize the histogram counting phase using NEON SIMD to process 4 elements per iteration on Apple Silicon, significantly reducing …
 - **gemma4:26b-a4b-it-qat**: Implement a 3-pass LSD radix sort (11, 11, 10 bits) with an early-exit check for identical elements to reduce memory sweeps and handle duplicate-heavy distributions much faster.
+- **qwen3.8:27b-mtp-q4_K_M**: The nearly_sorted distribution (91 M/s, the weakest) is likely being mis-routed: after 1% random swaps the mn/mx range can be the full 32-bit range, so it falls into the 3-pass …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned RADIX_BITS=8, INSERTION_THRESHOLD=4096 on top of: Switch to a 4-pass 8-bit LSD radix sort with 256-bucket histograms (better cache utilization, smaller prefix sum) while …
 - **gpt-oss:20b**: Switch from 4‑pass 8‑bit LSD radix to 3‑pass 11‑bit radix (2048 buckets) to reduce pass overhead while keeping skip logic, which should improve throughput on all distributions.
 - **ingu627/exaone4.0:32b**: Optimize the NEON counting pass by processing 32 elements per iteration (256-bit registers) and using wider registers for faster histogramming to reduce loop iterations and …
