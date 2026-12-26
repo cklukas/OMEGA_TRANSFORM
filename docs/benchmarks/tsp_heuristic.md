@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-40 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -15,6 +15,7 @@
 | gemma4:31b | 20.4 GB | **1.20547** | ×1.21 | 101 | 88% | 96 | 158k | answer budget |
 | muse-glimmer-1.5:30b | 19.2 GB | **1.20129** | ×1.20 | 95 | 82% | 68 | 296k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **1.1997** | ×1.20 | 105 | 71% | 105 | 468k | answer budget |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **1.19968** | ×1.20 | 77 | 79% | 77 | 241k | no progress |
 | qwen3.5:122b | 81.4 GB | **1.19596** | ×1.20 | 116 | 71% | 101 | 234k | answer budget |
 | qwen4:35b-a3b | 37.0 GB | **1.19447** | ×1.19 | 74 | 62% | 54 | 300k | time cap (not comparable) |
 | inkling-2-mini:26b-a5b | 19.0 GB | **1.18613** | ×1.19 | 57 | 75% | 56 | 176k | time cap (not comparable) |
@@ -61,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "tsp_heuristic: best score"
-    x-axis ["gemma4:31b", "muse-glimmer-1.5:30b", "Qwen4-35B-A3B", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "gemma4:12b-it-qat", "qwen3.6:27b-coding-mtp", "qwen3-coder-next", "gemma4:e4b-it-qat"]
+    x-axis ["gemma4:31b", "muse-glimmer-1.5:30b", "Qwen4-35B-A3B", "qwen3.8:27b-mtp", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "gemma4:12b-it-qat", "qwen3.6:27b-coding-mtp", "qwen3-coder-next"]
     y-axis "score" 0 --> 1.326
-    bar [1.205, 1.201, 1.2, 1.196, 1.194, 1.186, 1.185, 1.177, 1.174, 1.167, 1.161, 1.158, 1.152, 1.149, 1.143]
+    bar [1.205, 1.201, 1.2, 1.2, 1.196, 1.194, 1.186, 1.185, 1.177, 1.174, 1.167, 1.161, 1.158, 1.152, 1.149]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,12 +77,12 @@ config:
 ---
 xychart-beta horizontal
     title "tsp_heuristic: valid answers (%)"
-    x-axis ["gemma4:31b", "muse-glimmer-1.5:30b", "Qwen4-35B-A3B", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "gemma4:12b-it-qat", "qwen3.6:27b-coding-mtp", "qwen3-coder-next", "gemma4:e4b-it-qat"]
+    x-axis ["gemma4:31b", "muse-glimmer-1.5:30b", "Qwen4-35B-A3B", "qwen3.8:27b-mtp", "qwen3.5:122b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "flint-1.1:40b-a2b", "gemma4:26b-a4b-it-qat", "gpt-oss:120b", "devstral-2:123b", "gpt-oss:20b", "gemma4:12b-it-qat", "qwen3.6:27b-coding-mtp", "qwen3-coder-next"]
     y-axis "% of answers" 0 --> 96.93
-    bar [88.12, 82.11, 71.43, 70.69, 62.16, 75.44, 46.67, 46.05, 70, 80.56, 66.38, 68.75, 64.13, 65.38, 59.62]
+    bar [88.12, 82.11, 71.43, 79.22, 70.69, 62.16, 75.44, 46.67, 46.05, 70, 80.56, 66.38, 68.75, 64.13, 65.38]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -92,6 +93,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 1.15535 | 1.18581 | 1.2037 | 1.20547 |
 | muse-glimmer-1.5:30b | 1.18741 | 1.19906 | 1.20129 | 1.20129 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1.10872 | 1.12792 | 1.17413 | 1.19458 |
+| qwen3.8:27b-mtp-q4_K_M | 1.15013 | 1.16808 | 1.18986 | 1.19968 |
 | qwen3.5:122b | 1.16322 | 1.18103 | 1.18693 | 1.19334 |
 | qwen4:35b-a3b | 1.15959 | 1.19124 | 1.19447 | 1.19447 |
 | inkling-2-mini:26b-a5b | 1.14773 | 1.18236 | 1.18613 | 1.18613 |
@@ -137,6 +139,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 8 | 2 | 1 | 1 | 89 | 0 | 0 |
 | muse-glimmer-1.5:30b | 7 | 6 | 4 | 0 | 78 | 0 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 7 | 12 | 6 | 2 | 75 | 0 | 3 |
+| qwen3.8:27b-mtp-q4_K_M | 2 | 1 | 10 | 1 | 61 | 1 | 1 |
 | qwen3.5:122b | 6 | 6 | 16 | 6 | 82 | 0 | 0 |
 | qwen4:35b-a3b | 1 | 8 | 13 | 6 | 46 | 0 | 0 |
 | inkling-2-mini:26b-a5b | 6 | 4 | 1 | 3 | 43 | 0 | 0 |
@@ -180,6 +183,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:31b**: tuned CANDIDATE_SIZE=32 on top of: Replace the slow `pop()` and `insert()` in `optimize_3opt_insertion` with slice assignments and use a faster position update to increase search …
 - **muse-glimmer-1.5:30b**: tuned OR_MAX=4, LOCAL_KICK_PROB=0.35, LS_ROUNDS=1, BIG_N=800 on top of: Expose Or-opt segment length, local-relocate kick probability, local-search rounds and the big-n threshold …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned K_NEIGHBORS=17, DOUBLE_BRIDGE_PROB=0.08, CELL_BLOCK_K=3, ILS_TIME_RATIO=0.96 on top of: Increase K_NEIGHBORS to 17, use the grid sizing formula from the best leaderboard …
+- **qwen3.8:27b-mtp-q4_K_M**: edit: SAFE_FRAC = 0.90 / def _or_opt(xs, ys, tour, neigh, deadline):
 - **qwen3.5:122b**: tuned OR_OPT_MAX_SEG_LEN=8, PERTURB_THRESHOLD=9, SAFETY_MARGIN=0.9 on top of: Switch to Nearest Neighbor construction (proven superior to Greedy Edge Matching per lessons), tune …
 - **qwen4:35b-a3b**: tuned K_NEIGHBORS=80, OR_OPT_LEN=7, INITIAL_RESTARTS=2 on top of: Replace the single nearest-neighbor construction with a multi-start approach using random initial permutations …
 - **inkling-2-mini:26b-a5b**: tuned TIME_MARGIN=0.12, INIT_SWEEPS=6, MAX_INNER_SWEEPS=3, SEG_MAX=5 on top of: Shave the safety margin slightly and sweep the timing-sensitive knobs (TIME_MARGIN, INIT_SWEEPS …

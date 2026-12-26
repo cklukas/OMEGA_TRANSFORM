@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-42 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -36,6 +36,7 @@
 | gemma4:e2b | 4.6 GB | 1 | **113.4360** | ×1.00 | 32 | 22% | - | 57k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | 5 (2 failed) | **101.0628** ± 49.0054 | ×1.40 ± 0.80 | 33.7 | 29% | 19 | 269k | model errors 4, no progress 1 |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1 | **84.2655** | ×1.29 | 115 | 57% | 114 | 502k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | **79.4048** | ×1.04 | 40 | 12% | 14 | 286k | time cap (not comparable) |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1 | **79.3752** | ×1.21 | 41 | 20% | 10 | 445k | no progress |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 4.9 GB | 1 | **77.0925** | ×1.00 | 30 | 20% | - | 26k | no progress |
 | mimo-v2.6:9b | 6.6 GB | 1 | **76.4635** | ×1.00 | 31 | 0% | - | 409k | no progress |
@@ -68,7 +69,7 @@ xychart-beta horizontal
     bar [2.353e+04, 1.931e+04, 419.6, 349.4, 347.2, 321.5, 316.6, 309, 252, 192.1, 188.9, 188, 164.6, 164.6, 164.2]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 42 models; all are in the table above.
 
 ```mermaid
 ---
@@ -83,7 +84,7 @@ xychart-beta horizontal
     bar [43.4, 15.22, 76.99, 15, 54.81, 11.11, 6.78, 0, 62.61, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 42 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -115,6 +116,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 113.4360 | 113.4360 | 113.4360 | 113.4360 |
 | inkling-2-mini:26b-a5b | 100.9690 | 101.0628 | 101.0628 | 101.0628 |
 | qwen3.8:27b-mtp-q4_K_M | 77.3541 | 81.3131 | 82.8106 | 82.9833 |
+| underdog-saluki-27b:iq2-mix | 79.4048 | 79.4048 | 79.4048 | 79.4048 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 79.3752 | 79.3752 | 79.3752 | 79.3752 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 77.0925 | 77.0925 | 77.0925 | 77.0925 |
 | mimo-v2.6:9b | 76.4635 | 76.4635 | 76.4635 | 76.4635 |
@@ -163,6 +165,7 @@ Mean per completed run.
 | gemma4:e2b | 16 | 0 | 6 | 2 | 0 | 7 | 1 |
 | inkling-2-mini:26b-a5b | 0 | 5.3 | 9.7 | 0 | 9 | 9.7 | 0 |
 | qwen3.8:27b-mtp-q4_K_M | 9 | 5 | 14 | 19 | 3 | 65 | 0 |
+| underdog-saluki-27b:iq2-mix | 9 | 1 | 13 | 6 | 6 | 5 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 2 | 1 | 18 | 8 | 4 | 8 | 0 |
 | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 11 | 1 | 5 | 4 | 0 | 6 | 3 |
 | mimo-v2.6:9b | 3 | 2 | 17 | 0 | 9 | 0 | 0 |
@@ -207,6 +210,7 @@ Mean per completed run.
 - **gemma4:e2b**: initial program
 - **inkling-2-mini:26b-a5b**: tuned MAX_DIGITS=18, FAST_E=22, M_BITS=53 on top of: Replace the current program with the proven faster line-wise parser (no dead newline-scanning loops, named tunables, Clinger …
 - **qwen3.8:27b-mtp-q4_K_M**: tuned MAX_LINE=22, MAX_SIG=17, MAX_EXP=22 on top of: edit: constexpr int MAX_LINE = 24; / if (int_digits > MAX_SIG) return false;
+- **underdog-saluki-27b:iq2-mix**: The fast path wrongly multiplies the integer by 10^digit-count instead of replacing the digit count (so "1" becomes 10); replace that with an exact integer fast path that uses …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Extend the fast path to handle scientific notation with small exponents (within Clinger's table range) by parsing the exponent inline instead of falling back to strtod, and …
 - **yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest**: initial program
 - **mimo-v2.6:9b**: initial program

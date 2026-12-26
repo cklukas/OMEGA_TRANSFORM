@@ -201,6 +201,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/symbo
 | gemma4:31b | 20.4 GB | 0.99879 | ×3.19 | 33 | 9 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 0.99879 | ×3.19 | 17 | 3 |
 | muse-glimmer-1.5:30b | 19.2 GB | 0.99879 | ×3.19 | 20 | 5 |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 0.99879 | ×3.19 | 27 | 4 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.99879 | ×3.19 | 10 | 3 |
 | gemma4:12b-it-qat | 7.2 GB | 0.99876 | ×3.19 | 54 | 7 |
 | qwen3.5:27b | 17.5 GB | 0.99871 | ×3.19 | 33 | 4 |

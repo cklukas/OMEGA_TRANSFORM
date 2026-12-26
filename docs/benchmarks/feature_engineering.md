@@ -4,7 +4,7 @@
 
 # feature_engineering
 
-42 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -29,6 +29,7 @@
 | flint-1.1:40b-a2b | 24.2 GB | 1 | **0.929** | ×1.49 | 72 | 53% | 61 | 340k | time cap (not comparable) |
 | muse-glimmer:30b | 18.2 GB | 1 | **0.929** | ×1.49 | 101 | 93% | 96 | 277k | answer budget |
 | gpt-oss:20b | 13.8 GB | 1 | **0.928** | ×1.49 | 92 | 74% | 61 | 94k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | **0.928** | ×1.49 | 42 | 62% | 15 | 346k | time cap (not comparable) |
 | devstral-small-2:24b | 15.2 GB | 1 | **0.911** | ×1.46 | 59 | 93% | 32 | 33k | no progress |
 | granite4.2:30b | 17.7 GB | 1 | **0.889** | ×1.43 | 108 | 86% | 107 | 267k | answer budget |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | **0.887** | ×1.42 | 78 | 53% | 45 | 202k | no progress |
@@ -68,7 +69,7 @@ xychart-beta horizontal
     bar [0.97, 0.969, 0.965, 0.963, 0.958, 0.953, 0.952, 0.948, 0.94, 0.939, 0.937, 0.935, 0.935, 0.934, 0.929]
 ```
 
-The best 15 of 42 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -83,7 +84,7 @@ xychart-beta horizontal
     bar [89.74, 74.77, 83.64, 49.51, 68.14, 92, 60.5, 78.45, 72.73, 83.33, 71.43, 61.16, 77.59, 72.09, 52.78]
 ```
 
-The best 15 of 42 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -108,6 +109,7 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 0.87 | 0.878 | 0.929 | 0.929 |
 | muse-glimmer:30b | 0.91 | 0.913 | 0.915 | 0.929 |
 | gpt-oss:20b | 0.873 | 0.881 | 0.928 | 0.928 |
+| underdog-saluki-27b:iq2-mix | 0.928 | 0.928 | 0.928 | 0.928 |
 | devstral-small-2:24b | 0.892 | 0.911 | 0.911 | 0.911 |
 | granite4.2:30b | 0.843 | 0.852 | 0.886 | 0.886 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0.77 | 0.887 | 0.887 | 0.887 |
@@ -157,6 +159,7 @@ Mean per completed run.
 | flint-1.1:40b-a2b | 5 | 4 | 4 | 21 | 38 | 0 |
 | muse-glimmer:30b | 6 | 0 | 1 | 0 | 94 | 0 |
 | gpt-oss:20b | 7 | 6 | 11 | 0 | 68 | 0 |
+| underdog-saluki-27b:iq2-mix | 0 | 15 | 1 | 0 | 26 | 0 |
 | devstral-small-2:24b | 0 | 0 | 4 | 0 | 55 | 0 |
 | granite4.2:30b | 7 | 0 | 8 | 0 | 93 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2 | 7 | 23 | 5 | 41 | 0 |
@@ -202,6 +205,7 @@ Mean per completed run.
 - **flint-1.1:40b-a2b**: Replace the dead noise/sign features with sign(x_i)*log(x3) interactions plus raw x4/x5-derived features, and make the log(x3) and radius thresholds tunable via T and R.
 - **muse-glimmer:30b**: tuned TANH_SCALE=6, COUPLE_SCALE=4 on top of: increase tanh saturation for logx3 and strengthen logx3-normal couplings to the values that previously lifted accuracy, as the …
 - **gpt-oss:20b**: tuned SIGN_THRESHOLD=0.5, LOG_THRESHOLD=0 on top of: Add higher‑order interactions: log(x3) with x1/x2, squares of x4/x5, and a radial norm of (x1,x2) to give the linear model …
+- **underdog-saluki-27b:iq2-mix**: Add sign-based (quadrant) indicator features for x1*x2, x3*x1, x3*x2, and x6*x1/x6*x2; the best program (#dc87b2) uses these to capture hidden rules that depend on input sign …
 - **devstral-small-2:24b**: tuned X4_THRESH1=-1.5, X4_THRESH2=2, X4_THRESH3=2, X5_THRESH1=-1.5 on top of: Add a cross-feature interaction between the most informative logistic features for x3 and x5 to …
 - **granite4.2:30b**: Define the missing constant T_INTERACTION_ANGLE_SCALE inside the features(row) function to fix the NameError and allow the interaction feature to be computed correctly.
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: tuned PRODUCT_THRESHOLD=2.6, PRODUCT_S=1.482, PRODUCT2_THRESHOLD=1.515, PRODUCT2_S=0.5868 on top of: add logistic and step features for the product x₁·x₃, a logistic for x₂·x₃ …

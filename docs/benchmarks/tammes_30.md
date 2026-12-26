@@ -4,7 +4,7 @@
 
 # tammes_30
 
-40 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -17,6 +17,7 @@
 | granite4.2:30b | 17.7 GB | **38.5970** | ×12.06 | 54 | 59% | 51 | 184k | no progress |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **38.5961** | ×12.06 | 103 | 43% | 103 | 408k | time cap (not comparable) |
 | gemma4:31b | 20.4 GB | **38.5942** | ×12.06 | 55 | 84% | 50 | 104k | no progress |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **38.5922** | ×12.05 | 67 | 94% | 66 | 139k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **38.5905** | ×12.05 | 52 | 67% | 31 | 235k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **38.5894** | ×12.05 | 36 | 86% | 28 | 223k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **38.5839** | ×12.05 | 69 | 68% | 67 | 497k | no progress |
@@ -61,12 +62,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: best score"
-    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b", "gpt-oss:20b", "gemma4"]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "qwen3.8:27b-mtp", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b", "gpt-oss:20b"]
     y-axis "score" 0 --> 42.46
-    bar [38.6, 38.6, 38.6, 38.6, 38.59, 38.59, 38.59, 38.58, 38.58, 38.58, 38.57, 38.56, 38.5, 38.49, 38.38]
+    bar [38.6, 38.6, 38.6, 38.6, 38.59, 38.59, 38.59, 38.59, 38.58, 38.58, 38.58, 38.57, 38.56, 38.5, 38.49]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -76,12 +77,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b", "gpt-oss:20b", "gemma4"]
-    y-axis "% of answers" 0 --> 96.25
-    bar [67.57, 77.19, 59.26, 42.72, 83.64, 67.31, 86.11, 68.12, 87.5, 84.48, 82.86, 59.78, 84.85, 69.39, 83.33]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "qwen3.8:27b-mtp", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b", "gpt-oss:20b"]
+    y-axis "% of answers" 0 --> 103.4
+    bar [67.57, 77.19, 59.26, 42.72, 83.64, 94.03, 67.31, 86.11, 68.12, 87.5, 84.48, 82.86, 59.78, 84.85, 69.39]
 ```
 
-The best 15 of 40 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -94,6 +95,7 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 38.5502 | 38.5970 | 38.5970 | 38.5970 |
 | ternary-bonsai-2.5:27b-q2_0 | 37.6517 | 38.0211 | 38.3865 | 38.5957 |
 | gemma4:31b | 38.4558 | 38.5942 | 38.5942 | 38.5942 |
+| qwen3.8:27b-mtp-q4_K_M | 37.6800 | 38.5818 | 38.5922 | 38.5922 |
 | gemma4:26b-a4b-it-qat | 38.5797 | 38.5905 | 38.5905 | 38.5905 |
 | inkling-2-mini:26b-a5b | 38.5865 | 38.5894 | 38.5894 | 38.5894 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 38.4960 | 38.5728 | 38.5839 | 38.5839 |
@@ -139,6 +141,7 @@ The best score after this many model requests (fix-ups included).
 | granite4.2:30b | 8 | 1 | 11 | 2 | 32 | 0 |
 | ternary-bonsai-2.5:27b-q2_0 | 8 | 22 | 16 | 7 | 44 | 6 |
 | gemma4:31b | 2 | 1 | 4 | 2 | 46 | 0 |
+| qwen3.8:27b-mtp-q4_K_M | 0 | 1 | 2 | 1 | 63 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 12 | 5 | 0 | 35 | 0 |
 | inkling-2-mini:26b-a5b | 0 | 1 | 3 | 1 | 31 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 9 | 12 | 0 | 47 | 0 |
@@ -182,6 +185,7 @@ The best score after this many model requests (fix-ups included).
 - **granite4.2:30b**: Replace the pure Fibonacci spiral initial configuration with a hybrid icosahedron (first 12 points) plus Fibonacci spiral (remaining points) to leverage the high symmetry of the …
 - **ternary-bonsai-2.5:27b-q2_0**: tuned POLISH_MARGIN3=0.01, POLISH_STEP3=0.0001, POLISH_MARGIN4=0.001, POLISH_STEP4=0.0001 on top of: Add two additional ultra-tight max-min polish passes (3rd and 4th) with …
 - **gemma4:31b**: edit: def normalize(p): / mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)
+- **qwen3.8:27b-mtp-q4_K_M**: tuned WEIGHT_EXP=3, MARGIN_START=1.5 on top of: Replace the hard margin cutoff in `_push_apart` with a smooth linear weight (closest pair gets full push, pairs at the margin get …
 - **gemma4:26b-a4b-it-qat**: tuned NUM_RESTARTS=5, ITER_Local=800, JITTER_MAG_START=0.02 on top of: Increase the number of restarts and implement a "shaking" jitter that is more aggressive in early restarts …
 - **inkling-2-mini:26b-a5b**: tuned REPEL_ITERS=220, POLISH_STEP=0.04, MAXIMIN_STEP=0.02 on top of: Replace the fixed-step polish with a gated line-search max-min ascent (subgradient over the active contact …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned DEEP_STEP=0.09, DEEP_K=12, DEEP_MARGIN=0.15, DEEP_TIME=6 on top of: Add a final exact min-angle coordinate-ascent polish (single-point best-response on the true objective …

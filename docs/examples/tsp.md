@@ -245,6 +245,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tsp_h
 | gemma4:31b | 20.4 GB | 1.20547 | ×1.21 | 96 | 16 |
 | muse-glimmer-1.5:30b | 19.2 GB | 1.20129 | ×1.20 | 68 | 13 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 1.1997 | ×1.20 | 105 | 19 |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 1.19968 | ×1.20 | 77 | 13 |
 | qwen3.5:122b | 81.4 GB | 1.19596 | ×1.20 | 101 | 11 |
 | qwen4:35b-a3b | 37.0 GB | 1.19447 | ×1.19 | 54 | 13 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 1.18613 | ×1.19 | 56 | 10 |

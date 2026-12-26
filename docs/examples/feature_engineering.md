@@ -153,6 +153,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | flint-1.1:40b-a2b | 24.2 GB | 1 | 0.929 | ×1.49 | 61 | 6 |
 | muse-glimmer:30b | 18.2 GB | 1 | 0.929 | ×1.49 | 96 | 18 |
 | gpt-oss:20b | 13.8 GB | 1 | 0.928 | ×1.49 | 61 | 10 |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | 1 | 0.928 | ×1.49 | 15 | 5 |
 | devstral-small-2:24b | 15.2 GB | 1 | 0.911 | ×1.46 | 32 | 7 |
 | granite4.2:30b | 17.7 GB | 1 | 0.889 | ×1.43 | 107 | 18 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | 1 | 0.887 | ×1.42 | 45 | 5 |

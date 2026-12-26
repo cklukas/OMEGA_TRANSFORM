@@ -36,14 +36,14 @@ Per example, each run's gain over the starting program is divided by the best me
 | 5 | muse-glimmer-1.5:30b | 19.2 GB | 2026-12-10 | **75%** | ×4.11 | 3 of 15 | 15 |
 | 6 | qwen3.5:122b | 81.4 GB | 2026-02-24 | **74%** | ×4.41 | 1 of 15 | 15 |
 | 7 | gemma4:12b-it-qat | 7.2 GB | 2026-05-23 | **71%** | ×3.71 | 1 of 15 | 15 |
-| 8= | flint-1.1:40b-a2b | 24.2 GB | 2026-12-02 | **66%** | ×4.38 | 0 of 15 | 15 |
-| 8= | devstral-2:123b | 74.9 GB | 2025-11-28 | **65%** ± 2% | ×4.18 | 0 of 15 | 20 |
-| 10 | gemma4:26b-a4b-it-qat | 15.6 GB | 2026-03-11 | **65%** | ×3.23 | 0 of 15 | 15 |
-| 11= | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 2026-04-21 | **64%** | ×3.47 | 1 of 15 | 15 |
-| 11= | inkling-2-mini:26b-a5b | 19.0 GB | 2026-11-17 | **63%** ± 7% | ×2.44 | 0 of 15 | 20 (3 failed) |
-| 13 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 2026-11-24 | **62%** | ×4.83 | 1 of 15 | 15 |
-| 14 | qwen3-coder-next:latest | 51.7 GB | 2026-01-30 | **62%** | ×3.79 | 0 of 15 | 15 |
-| 15 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 2026-08-05 | **59%** | ×3.62 | 0 of 12 | 12 |
+| 8 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 2026-08-05 | **67%** | ×3.61 | 0 of 15 | 15 |
+| 9= | flint-1.1:40b-a2b | 24.2 GB | 2026-12-02 | **66%** | ×4.38 | 0 of 15 | 15 |
+| 9= | devstral-2:123b | 74.9 GB | 2025-11-28 | **65%** ± 2% | ×4.18 | 0 of 15 | 20 |
+| 11 | gemma4:26b-a4b-it-qat | 15.6 GB | 2026-03-11 | **65%** | ×3.23 | 0 of 15 | 15 |
+| 12= | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | 2026-04-21 | **64%** | ×3.47 | 1 of 15 | 15 |
+| 12= | inkling-2-mini:26b-a5b | 19.0 GB | 2026-11-17 | **63%** ± 7% | ×2.44 | 0 of 15 | 20 (3 failed) |
+| 14 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 2026-11-24 | **62%** | ×4.83 | 1 of 15 | 15 |
+| 15 | qwen3-coder-next:latest | 51.7 GB | 2026-01-30 | **62%** | ×3.79 | 0 of 15 | 15 |
 | 16 | gpt-oss:20b | 13.8 GB | 2025-08-04 | **59%** | ×3.45 | 0 of 15 | 15 |
 | 17 | qwen3.5:27b | 17.5 GB | 2026-02-24 | **58%** | ×3.33 | 1 of 15 | 15 |
 | 18 | gemma4:e4b-it-qat | 6.1 GB | 2026-03-02 | **55%** | ×3.23 | 0 of 15 | 15 |
@@ -72,7 +72,7 @@ Per example, each run's gain over the starting program is divided by the best me
 | 41 | MichelRosselli/apertus:8b-instruct-2509-q4_k_m | 5.1 GB | 2025-08-13 | **7%** | ×1.22 | 0 of 15 | 15 |
 | – | ripple-preview:latest | 38.8 GB | 2026-11-04 | **93%** | ×1.73 | 0 of 4 | 4 |
 | – | muse-glimmer:30b | 18.2 GB | 2026-08-09 | **74%** | ×1.79 | 0 of 7 | 7 |
-| – | underdog-saluki-27b:iq2-mix | 7.9 GB | 2026-10-08 | **50%** | ×1.43 | 0 of 4 | 4 |
+| – | underdog-saluki-27b:iq2-mix | 7.9 GB | 2026-10-08 | **48%** | ×1.36 | 0 of 6 | 6 |
 
 ```mermaid
 ---
@@ -82,10 +82,10 @@ config:
 ---
 xychart-beta horizontal
     title "Score of each model (%) ± standard error"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "gpt-oss:120b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "qwen3.5:122b", "gemma4:12b-it-qat", "flint-1.1:40b-a2b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "ternary-bonsai-2.5:27b", "qwen3-coder-next", "qwen3.8:27b-mtp"]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "gpt-oss:120b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "qwen3.5:122b", "gemma4:12b-it-qat", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "devstral-2:123b", "gemma4:26b-a4b-it-qat", "qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "ternary-bonsai-2.5:27b", "qwen3-coder-next"]
     y-axis "% of the best result" 0 --> 90.13
-    bar [81.94, 80.23, 76.66, 76.39, 75.12, 73.77, 71.27, 65.66, 65.05, 64.52, 64.48, 63.02, 62.2, 61.92, 59.26]
-    error [, , , , , , , , 2.353, , , 7.23, , , ]
+    bar [81.94, 80.23, 76.66, 76.39, 75.12, 73.77, 71.27, 67.22, 65.66, 65.05, 64.52, 64.48, 63.02, 62.2, 61.92]
+    error [, , , , , , , , , 2.353, , , 7.23, , ]
 ```
 
 The best 15 of 41 models; all are in the table above.
@@ -112,7 +112,7 @@ xychart-beta
     x-axis "model size, GB (log scale), smaller to the left" 0.846 --> 106
     y-axis "score (%), better upwards" 0 --> 100
     line "best of all (6)" {step: post, marker: none, width: 7, color: "#7b6cff40"} [(1.1, 28.3), (3.5, 48), (6.1, 55.1), (7.2, 71.3), (19.2, 75.1), (20.4, 81.9)]
-    line "Alibaba (Qwen) (11)" {step: post, marker: none, width: 1.6, color: "#2d96e1"} [(4.7, 27.6), (6.6, 49.9), (17.5, 57.6), (17.7, 59.3), (17.8, 64.5), (37, 80.2)]
+    line "Alibaba (Qwen) (11)" {step: post, marker: none, width: 1.6, color: "#2d96e1"} [(4.7, 27.6), (6.6, 49.9), (17.5, 57.6), (17.7, 67.2), (37, 80.2)]
     line "Google (6)" {step: post, marker: none, width: 1.6, color: "#a54b1e"} [(4.6, 30), (6.1, 55.1), (7.2, 71.3), (20.4, 81.9)]
     line "Mistral AI (2)" {step: post, marker: none, width: 1.6, color: "#78a500"} [(15.2, 40.8), (74.9, 65.1)]
     line "NII (LLM-jp) (2)" {step: post, marker: none, width: 1.6, color: "#ff1ea5"} [(5.3, 11), (21.5, 31)]
@@ -125,7 +125,7 @@ xychart-beta
     scatter {color: "#ff1ea5", marker: circle} [(5.3, 11, "llm-jp-4-8b-omega")]
     scatter "15B and up (26)" {color: "#8a90a6", marker: square} [(24.2, 65.7, "flint-1.1:40b-a2b"), (19, 63, "inkling-2-mini:26b-a5b"), (7.7, 62.2, "ternary-bonsai-2.5:27b"), (17.7, 49, "granite4.2:30b"), (18.6, 48.5, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 48.1, "exaone4.0:32b"), (67.4, 42.6, "llama4:scout"), (19, 37.5, "glm-4.7-flash"), (19.6, 30.2, "sarvam:30b")]
     scatter {color: "#8a90a6", marker: square, bold: true} [(19.2, 75.1, !"muse-glimmer-1.5:30b")]
-    scatter {color: "#2d96e1", marker: square} [(37, 80.2, "qwen4:35b-a3b"), (54.2, 76.4, "Qwen4-35B-A3B"), (81.4, 73.8, "qwen3.5:122b"), (17.8, 64.5, "qwen3.6:27b-coding-mtp"), (51.7, 61.9, "qwen3-coder-next"), (17.7, 59.3, "qwen3.8:27b-mtp"), (17.5, 57.6, "qwen3.5:27b"), (18.6, 52.3, "qwen3:30b-a3b-instruct…"), (18.6, 40.3, "qwen3-coder:30b")]
+    scatter {color: "#2d96e1", marker: square} [(37, 80.2, "qwen4:35b-a3b"), (54.2, 76.4, "Qwen4-35B-A3B"), (81.4, 73.8, "qwen3.5:122b"), (17.7, 67.2, "qwen3.8:27b-mtp"), (17.8, 64.5, "qwen3.6:27b-coding-mtp"), (51.7, 61.9, "qwen3-coder-next"), (17.5, 57.6, "qwen3.5:27b"), (18.6, 52.3, "qwen3:30b-a3b-instruct…"), (18.6, 40.3, "qwen3-coder:30b")]
     scatter {color: "#a54b1e", marker: square} [(15.6, 64.5, "gemma4:26b-a4b-it-qat")]
     scatter {color: "#a54b1e", marker: square, bold: true} [(20.4, 81.9, !"gemma4:31b")]
     scatter {color: "#78a500", marker: square} [(74.9, 65.1, "devstral-2:123b"), (15.2, 40.8, "devstral-small-2:24b")]
@@ -161,14 +161,14 @@ heatmap-beta
     row "5" "muse-glimmer-1.5:30b" [0.9999, 0.9986, 0.9978, 1, 0.0097, 1, 1, 0.0668, 0.2712, 1, 0.5332, 0.4122, 1, 0.9994, 0.9796] [0.7512]
     row "6" "qwen3.5:122b" [0.8987, 0.7844, 0.9208, 0.7378, 0, 0.8538, 0.2961, 0.4977, 0.4462, 0.9779, 0.7136, 1, 1, 0.9843, 0.9537] [0.7377]
     row "7" "gemma4:12b-it-qat" [0.8652, 0.8387, 0.8626, 0.9366, 0.0001, 0.8783, 0.6121, 0.0467, 0.2955, 0.9991, 1, 0.5896, 0.9999, 0.9995, 0.767] [0.7127]
-    row "8=" "flint-1.1:40b-a2b" [0.9369, 0.8027, 0, 0.8818, 0.9928, 0.6767, 0.8696, 0.0076, 0.4467, 0.9991, 0.0473, 0.3277, 1, 0.9576, 0.9028] [0.6566]
-    row "8=" "devstral-2:123b" [0.8617, 0.073, 0.8204, 0.6484, 0, 0.5912, 0.607, 0.4211, 0.5012, 0.9982, 0.7094, 0.7171, 0.9994, 0.9973, 0.8129] [0.6505]
-    row "10" "gemma4:26b-a4b-it-qat" [0.9729, 0.8817, 0.9292, 0.9049, 0, 0.7368, 0.5879, 0.0271, 0.3255, 0.9991, 0.202, 0.2512, 0.9984, 0.9998, 0.8612] [0.6452]
-    row "11=" "qwen3.6:27b-coding-mtp" [0.9034, 0.7848, 0.9995, 0.4265, 0, 0.886, 0.8301, 0.0596, 0.1799, 1, 0.4307, 0.4305, 1, 1, 0.7413] [0.6448]
-    row "11=" "inkling-2-mini:26b-a5b" [0.951, 0.9939, 0.9961, 0.9135, 0.0014, 0.8143, 0.4355, 0.0054, 0.0005, 1, 0.0788, 0.3575, 1, 0.9998, 0.9059] [0.6302]
-    row "13" "ternary-bonsai-2.5:27b" [0.8394, 0.7237, 0.7595, 0.9798, 1, 0.7093, 0.5471, 0.0449, 0.3803, 0.9308, 0.0614, 0.3541, 0.9992, 1, 0] [0.622]
-    row "14" "qwen3-coder-next" [0.8394, 0.5828, 0.7716, 0.9107, 0.0006, 0, 0.5471, 0.3582, 0.6079, 0.9168, 0.6939, 0.3737, 0.9672, 0.9936, 0.7246] [0.6192]
-    row "15" "qwen3.8:27b-mtp" [0.9504, 0.8899, 0.9674, 0.755, 0.001, 0.9088, 0.6143, 0.0824, 0.2218, 1, 0.3674, 0.3529, , , ] [0.5926]
+    row "8" "qwen3.8:27b-mtp" [0.9504, 0.8899, 0.9674, 0.755, 0.001, 0.9088, 0.6143, 0.0824, 0.2218, 1, 0.3674, 0.3529, 1, 0.9999, 0.9718] [0.6722]
+    row "9=" "flint-1.1:40b-a2b" [0.9369, 0.8027, 0, 0.8818, 0.9928, 0.6767, 0.8696, 0.0076, 0.4467, 0.9991, 0.0473, 0.3277, 1, 0.9576, 0.9028] [0.6566]
+    row "9=" "devstral-2:123b" [0.8617, 0.073, 0.8204, 0.6484, 0, 0.5912, 0.607, 0.4211, 0.5012, 0.9982, 0.7094, 0.7171, 0.9994, 0.9973, 0.8129] [0.6505]
+    row "11" "gemma4:26b-a4b-it-qat" [0.9729, 0.8817, 0.9292, 0.9049, 0, 0.7368, 0.5879, 0.0271, 0.3255, 0.9991, 0.202, 0.2512, 0.9984, 0.9998, 0.8612] [0.6452]
+    row "12=" "qwen3.6:27b-coding-mtp" [0.9034, 0.7848, 0.9995, 0.4265, 0, 0.886, 0.8301, 0.0596, 0.1799, 1, 0.4307, 0.4305, 1, 1, 0.7413] [0.6448]
+    row "12=" "inkling-2-mini:26b-a5b" [0.951, 0.9939, 0.9961, 0.9135, 0.0014, 0.8143, 0.4355, 0.0054, 0.0005, 1, 0.0788, 0.3575, 1, 0.9998, 0.9059] [0.6302]
+    row "14" "ternary-bonsai-2.5:27b" [0.8394, 0.7237, 0.7595, 0.9798, 1, 0.7093, 0.5471, 0.0449, 0.3803, 0.9308, 0.0614, 0.3541, 0.9992, 1, 0] [0.622]
+    row "15" "qwen3-coder-next" [0.8394, 0.5828, 0.7716, 0.9107, 0.0006, 0, 0.5471, 0.3582, 0.6079, 0.9168, 0.6939, 0.3737, 0.9672, 0.9936, 0.7246] [0.6192]
     row "16" "gpt-oss:20b" [0.8488, 0.686, 0.8687, 0.879, 0, 0.3868, 0.6233, 0.2142, 0.2579, 0.9837, 0.0647, 0.2373, 0.9998, 0.9971, 0.7826] [0.5887]
     row "17" "qwen3.5:27b" [0.8949, 1, 0.5947, 0.951, 0.0001, 0.771, 0.5578, 0.0597, 0.2361, 1, 0.1267, 0.3802, 0.9999, 0.8345, 0.2382] [0.5763]
     row "18" "gemma4:e4b-it-qat" [0.8394, 0.6496, 0.7201, 0.4294, 0.0003, 0.6727, 0.5471, 0.0364, 0.2692, 0.9397, 0.863, 0.5446, 0.1032, 0.9533, 0.6968] [0.551]
@@ -198,7 +198,7 @@ heatmap-beta
     separator
     row "" "ripple-preview" [0.9369, 0.9669, 0.9378, , , , 0.8925, , , , , , , , ] [0.9335]
     row "" "muse-glimmer:30b" [0.8921, 0.9733, 0.8292, 0.8818, 0.0001, 0.7862, 0.8514, , , , , , , , ] [0.7449]
-    row "" "underdog-saluki-27b:iq2-mix" [0.8394, 0.6094, 0, , , , 0.5471, , , , , , , , ] [0.499]
+    row "" "underdog-saluki-27b:iq2-mix" [0.8394, 0.6094, 0, 0.879, 0.0001, , 0.5471, , , , , , , , ] [0.4792]
 ```
 
 ## More pages
@@ -211,8 +211,8 @@ heatmap-beta
 | [bin_packing_1d](benchmarks/bin_packing_1d.md) | 44 models in 45 runs: scores, answers and progress |
 | [circle_packing_26](benchmarks/circle_packing_26.md) | 44 models in 45 runs: scores, answers and progress |
 | [circles_in_circle_21](benchmarks/circles_in_circle_21.md) | 44 models in 45 runs: scores, answers and progress |
-| [feature_engineering](benchmarks/feature_engineering.md) | 42 models in 43 runs: scores, answers and progress |
-| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 42 models in 46 runs: scores, answers and progress |
+| [feature_engineering](benchmarks/feature_engineering.md) | 43 models in 44 runs: scores, answers and progress |
+| [float_parse_single_thread](benchmarks/float_parse_single_thread.md) | 43 models in 47 runs: scores, answers and progress |
 | [heilbronn_13](benchmarks/heilbronn_13.md) | 42 models: scores, answers and progress |
 | [log_compressor](benchmarks/log_compressor.md) | 44 models in 46 runs: scores, answers and progress |
 | [matmul_f32](benchmarks/matmul_f32.md) | 41 models: scores, answers and progress |
@@ -220,6 +220,6 @@ heatmap-beta
 | [max_cut](benchmarks/max_cut.md) | 41 models: scores, answers and progress |
 | [prefix_sum_histogram_single_thread](benchmarks/prefix_sum_histogram_single_thread.md) | 41 models: scores, answers and progress |
 | [sort_u32_single_thread](benchmarks/sort_u32_single_thread.md) | 41 models: scores, answers and progress |
-| [symbolic_regression](benchmarks/symbolic_regression.md) | 40 models: scores, answers and progress |
-| [tammes_30](benchmarks/tammes_30.md) | 40 models: scores, answers and progress |
-| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 40 models: scores, answers and progress |
+| [symbolic_regression](benchmarks/symbolic_regression.md) | 41 models: scores, answers and progress |
+| [tammes_30](benchmarks/tammes_30.md) | 41 models: scores, answers and progress |
+| [tsp_heuristic](benchmarks/tsp_heuristic.md) | 41 models: scores, answers and progress |

@@ -253,6 +253,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/tamme
 | granite4.2:30b | 17.7 GB | 38.5970 | ×12.06 | 51 | 9 |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | 38.5961 | ×12.06 | 103 | 16 |
 | gemma4:31b | 20.4 GB | 38.5942 | ×12.06 | 50 | 18 |
+| qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 38.5922 | ×12.05 | 66 | 15 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 38.5905 | ×12.05 | 31 | 8 |
 | inkling-2-mini:26b-a5b | 19.0 GB | 38.5894 | ×12.05 | 28 | 8 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | 38.5839 | ×12.05 | 67 | 11 |
