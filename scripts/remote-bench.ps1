@@ -40,7 +40,7 @@ try {
   }
   if (-not $ready) { 'no model available'; $code = 4; return }
   '== model check'
-  & $py -m omega_transform models --base-url $base --models @ready --max-size-gb 1000 `
+  & $py -u -m omega_transform models --base-url $base --models @ready --max-size-gb 1000 `
     --reserve-gb $spec.reserve_gb --wait-ram-minutes 60 --out (Join-Path $out 'model-check.json')
   "== benchmark: $($ready.Count) model(s) x $($spec.examples.Count) example(s)"
   $extra = @($spec.args)

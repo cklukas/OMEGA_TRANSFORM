@@ -237,6 +237,19 @@ def dispatcher_health(now: float, finished: bool) -> tuple[str, str | None]:
                   + (f". It waits on: {clip(kids[0][1], 70)} (for {kids[0][0]})" if kids else ""))
 
 
+def why_waiting(prog: dict, others_run: bool) -> str:
+    """What a model of a running job without a run of its own waits for, from the job's
+    progress; empty when that is not known."""
+    if prog.get("error"):
+        return "no connection to the host now"
+    phase = prog.get("phase")
+    if phase == "bench":
+        # a lane starts when the GPU memory and the CPU cores left over hold it
+        return "waits for a running model to finish" if others_run else "starting"
+    return {"start": "starting", "pull": "downloading models", "check": "model check",
+            "memory": "model check: too little free memory"}.get(phase, "")
+
+
 def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
            now: float | None = None, colour: bool = False, all_models: bool = False) -> str:
     from . import spending
@@ -258,7 +271,8 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
         h = hosts.get(info["host"])
         if h is not None and live:
             try:
-                progress[job] = job_progress(h, job)
+                # only looking on: never open a connection of its own to a Colab host
+                progress[job] = job_progress(h, job, shared_only=True)
             except (H.HostError, OSError, ValueError, subprocess.TimeoutExpired) as e:
                 progress[job] = {"error": str(e)[:60]}
     left_out = {m for p in progress.values() for m in p.get("left_out", [])}
@@ -324,8 +338,7 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                                         f"~{fmt_at(now, rest)}", 0]
                 elif remaining:
                     rows_by_model[m] = [st.yellow("next"), name, n_ok,
-                                        st.dim("waits for GPU memory" if live and not
-                                               prog.get("error") else ""), "", 1]
+                                        st.dim(why_waiting(prog, bool(active))), "", 1]
                 work += rest if remaining else 0.0
             if not active and live and not prog.get("error"):
                 summary = st.yellow("starting")

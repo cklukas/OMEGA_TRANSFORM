@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Remote GPU hosts (omega_transform.hosts) and parallel lanes (omega_transform.parallel)."""
 import os
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -166,6 +167,44 @@ class ColabTest(HostTestCase):
             hosts.run(h, "true")
         self.assertFalse(any(c.args[0][0] == "ssh" for c in run.call_args_list))
         self.assertEqual(hosts.job_state(h, "job1"), "gone")
+
+    @unittest.skipUnless(shutil.which("ssh"), "needs ssh")
+    def test_looking_on_never_starts_a_runtime(self):
+        # `grid status --watch` connected in the second its session ended: `colab ssh`
+        # made a runtime without a GPU in its place (2026-12-26).
+        h = hosts.load_host("g4")
+        self.listed.write_text("[omega-test] https://x | Hardware: G4 | Variant: GPU\n")
+        # (a short path: that of a socket is limited to about 100 characters)
+        with mock.patch.object(hosts, "control_path", lambda host: str(self.tmp / "cm")):
+            p = hosts.run(h, "true", check=False, shared_only=True, timeout=30)
+        self.assertNotEqual(p.returncode, 0)  # no connection of the dispatcher to share
+        self.assertEqual(self.called(), [])   # and `colab` was not even asked
+
+    def test_a_session_with_other_hardware_is_replaced(self):
+        h = hosts.load_host("g4")
+        self.listed.write_text("[omega-test] m-s-1 | Hardware: CPU | Shape: Standard | "
+                               "Variant: DEFAULT\n")
+        log = []
+        hosts.colab_new(h, log=log.append)
+        calls = [c for c in self.called() if c != "sessions"]
+        self.assertEqual(calls, ["stop -s omega-test", "new -s omega-test --gpu G4"])
+        self.assertIn("colab session omega-test has CPU, not G4: stopping it", log)
+
+    def test_a_session_with_the_right_gpu_is_kept(self):
+        self.listed.write_text("[omega-test] gpu-1 | Hardware: G4 | Shape: Standard | "
+                               "Variant: GPU\n")
+        hosts.colab_new(hosts.load_host("g4"), log=lambda s: None)
+        self.assertEqual(set(self.called()), {"sessions"})
+
+    def test_setup_fails_at_once_without_a_gpu(self):
+        script = hosts.colab_setup_script(hosts.load_host("g4"))
+        empty = self.tmp / "empty"  # as the PATH: no nvidia-smi, nor anything else
+        empty.mkdir()
+        p = subprocess.run([shutil.which("bash"), "-s"], input=script.encode(),
+                           capture_output=True, env={"PATH": str(empty)}, timeout=30)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn(b"this runtime has no working GPU (asked for: G4)", p.stderr)
+        self.assertNotIn(b"mkdir", p.stderr)  # nothing was set up before the check
 
     def test_job_state_beats_the_heartbeat_and_setup_starts_the_watchdog(self):
         h = hosts.load_host("g4")

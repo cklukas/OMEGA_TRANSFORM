@@ -38,6 +38,35 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(lane["started"], "20261205-173000")
         self.assertFalse(lane["ended"])
 
+    def test_the_step_a_job_is_at(self):
+        lines = [("== 2026-12-26T21:47:46Z code abc, L4\n", "start"),
+                 ("== batch 1: m:1 m:2 (later: 0)\n", "pull"),
+                 ("== model check\n", "check"),
+                 ("checking m:1 (18.2 GB) ...\n", "check"),
+                 ("  waiting up to 60 min for memory: needs about 21.0 GB\n", "memory"),
+                 ("  ok             load 63.1s, 14.9 tok/s\n", "check"),
+                 ("== benchmark: 2 model(s) x 8 example(s)\n", "bench"),
+                 ("13:13:02 lane m:1: started\n", "bench")]
+        host = H.Host("here", "here", "local", options={"python": sys.executable})
+        with tempfile.TemporaryDirectory() as d:
+            log, text = Path(d) / "remote-bench.log", ""
+            self.assertEqual(json.loads(S.run_python(host, S.PROGRESS, [d]))["phase"], "start")
+            for line, phase in lines:
+                text += line
+                log.write_text(text, encoding="utf-8")
+                out = json.loads(S.run_python(host, S.PROGRESS, [d]))
+                self.assertEqual(out["phase"], phase, line)
+
+    def test_why_a_model_waits(self):
+        self.assertEqual(S.why_waiting({"phase": "check"}, False), "model check")
+        self.assertEqual(S.why_waiting({"phase": "memory"}, False),
+                         "model check: too little free memory")
+        self.assertEqual(S.why_waiting({"phase": "bench"}, True),
+                         "waits for a running model to finish")
+        self.assertEqual(S.why_waiting({"phase": "bench"}, False), "starting")
+        self.assertEqual(S.why_waiting({"error": "x"}, False), "no connection to the host now")
+        self.assertEqual(S.why_waiting({}, False), "")  # not asked: nothing is claimed
+
     def test_durations(self):
         self.assertEqual(S.fmt_dur(45), "45 min")
         self.assertEqual(S.fmt_dur(150), "2.5 h")
@@ -84,6 +113,16 @@ gpu_gb = 96
                                           "XDG_STATE_HOME": str(tmp / "state")}):
             text = S.report(state, H.load_hosts(), live=False, now=1.8e9)
         self.assertIn("2 / 9 runs (22.2%)", text)
+        progress = mock.Mock(return_value={"lanes": [], "phase": "check"})
+        with mock.patch.dict(os.environ, {"OMEGA_USER_CONFIG": str(cfg),
+                                          "XDG_STATE_HOME": str(tmp / "state")}), \
+                mock.patch.object(S, "job_progress", progress), \
+                mock.patch("omega_transform.spending.colab_usage", return_value=None):
+            live = S.report(state, H.load_hosts(), live=True, now=1.8e9)
+        self.assertRegex(live, r"│ small .*│ next +│ mac .*│ model check +│")
+        self.assertNotIn("GPU memory", live)
+        # the status page only looks on: no connection of its own to a Colab host
+        self.assertTrue(progress.call_args.kwargs["shared_only"])
         self.assertIn("Per run   mac 30 min", text)
         self.assertRegex(text, r"│ small +│ +\S* *│ running|│ small .*│ next|│ small .*│ queued")
         self.assertIn("g4 waiting for a GPU (asked 7×)", text)

@@ -99,7 +99,7 @@ while [ ${#left[@]} -gt 0 ]; do
   [ ${#ready[@]} -gt 0 ] || continue
   any=1
   echo "== model check"
-  "$PYTHON" -m omega_transform models --base-url "$BASE" --models "${ready[@]}" \
+  "$PYTHON" -u -m omega_transform models --base-url "$BASE" --models "${ready[@]}" \
     --max-size-gb 1000 --reserve-gb "$reserve" --wait-ram-minutes 60 \
     --out "$OUT/model-check-$round.json"
   "$PYTHON" - "$OUT" <<'PY'
@@ -112,7 +112,7 @@ json.dump({"models": list(models.values())}, open(os.path.join(out, "model-check
           indent=1)
 PY
   echo "== benchmark: ${#ready[@]} model(s) x ${#examples[@]} example(s)"
-  "$PYTHON" -m omega_transform bench --parallel --base-url "$BASE" \
+  "$PYTHON" -u -m omega_transform bench --parallel --base-url "$BASE" \
     --models "${ready[@]}" --examples "${examples[@]}" --feasible "$OUT/model-check-$round.json" \
     --max-size-gb 1000 --reserve-gb "$reserve" --out "$OUT/results" --runs "$OUT/runs" \
     --report= --lane-logs "$OUT/logs" --stop-file "$OUT/STOP" --skip-existing ${args[@]+"${args[@]}"}

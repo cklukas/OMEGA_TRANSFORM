@@ -252,6 +252,11 @@ Google's command line tool and sign in once (it opens your browser):
 - `colab ssh` would create a new runtime for a session that does not exist, so
   no connection is made unless `colab sessions` lists the session: a lost
   runtime never comes back unnoticed and billed.
+- `grid status` only uses the connection the dispatcher holds open. Without one
+  it shows "no connection to the host now", and it never starts a runtime.
+- A runtime without the GPU asked for is not used: a session that `colab
+  sessions` lists with other hardware is stopped and asked for again, and the
+  setup fails at once where `nvidia-smi` finds no GPU.
 - Stopping checks with `colab sessions` that the runtime is gone, and says so
   loudly when it cannot confirm it. A stopped runtime keeps nothing: its disk,
   the models and Ollama are deleted with it, and nothing is written to Google

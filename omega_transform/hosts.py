@@ -291,8 +291,15 @@ def colab_cert_file(host: Host) -> str | None:
     return _cert_files[exe]
 
 
-def ssh_base(host: Host) -> list[str]:
-    """ssh arguments up to (and including) the destination."""
+def ssh_base(host: Host, shared_only: bool = False) -> list[str]:
+    """ssh arguments up to (and including) the destination. ``shared_only``: to a Colab
+    host only through the connection the dispatcher holds open, never a new one."""
+    if shared_only and host.backend == "colab":
+        # Without that connection ssh falls back to the ProxyCommand: one that fails, not
+        # `colab ssh`, which would create a runtime for a session that has just ended.
+        return ["ssh", "-o", "BatchMode=yes", "-o", "ControlMaster=no",
+                "-o", f"ControlPath={control_path(host)}", "-o", "ProxyCommand=false",
+                "root@colab"]
     common = ["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=20",
               "-o", "ServerAliveCountMax=6", "-o", "ConnectTimeout=30"]
     if host.backend == "colab":
@@ -335,7 +342,10 @@ def close_master(host: Host) -> None:
 def require_alive(host: Host) -> None:
     """``colab ssh`` creates a new runtime when the session does not exist: a lost or
     stopped host must never come back that way, unnoticed and billed. So every
-    connection to a Colab host first makes sure Colab lists the session."""
+    connection to a Colab host first makes sure Colab lists the session. The session can
+    still end between this check and the connection (on 2026-12-26 `grid status --watch`
+    made a runtime without a GPU that way): what only looks on uses ``shared_only``
+    connections, and ``colab_new`` uses no session with other hardware."""
     if host.backend != "colab":
         return
     alive = colab_session_alive(host)
@@ -346,11 +356,11 @@ def require_alive(host: Host) -> None:
                         + "; not connecting (that would start a new runtime)")
 
 
-def run(host: Host, script: str, check: bool = True,
-        timeout: float | None = 600) -> subprocess.CompletedProcess:
+def run(host: Host, script: str, check: bool = True, timeout: float | None = 600,
+        shared_only: bool = False) -> subprocess.CompletedProcess:
     """Run a script on the host and capture its output: bash on Linux and macOS (this
     machine included), PowerShell on Windows (copied there as a file first: a long
-    script does not fit a Windows command line)."""
+    script does not fit a Windows command line). ``shared_only``: see ``ssh_base``."""
     if host.backend == "local":
         p = subprocess.run(["bash", "-s"], input=script.encode(), capture_output=True,
                            timeout=timeout)
@@ -374,8 +384,9 @@ def run(host: Host, script: str, check: bool = True,
             f'powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{ps}" '
             f'& del "{ps}"'], capture_output=True, timeout=timeout)
     else:
-        require_alive(host)
-        p = subprocess.run(ssh_base(host) + ["bash", "-s"], input=script.encode(),
+        if not (shared_only and host.backend == "colab"):
+            require_alive(host)
+        p = subprocess.run(ssh_base(host, shared_only) + ["bash", "-s"], input=script.encode(),
                            capture_output=True, timeout=timeout)
     if check and p.returncode != 0:
         err = (p.stderr or b"").decode(errors="replace")[-500:]
@@ -415,14 +426,16 @@ class Unavailable(HostError):
 def colab_new(host: Host, tries: int = 6, log=print, pause: float = 30.0) -> None:
     session = host.options.get("session", host.name)
     gpu = host.options.get("gpu", "G4")
-    if colab_session_alive(host):
-        log(f"colab session {session} exists")
-        return
     for attempt in range(1, tries + 1):
-        # An attempt that ran out of time may still have created the runtime.
-        if attempt > 1 and colab_session_alive(host):
-            log(f"colab session {session} exists")
-            return
+        # There may be a session already; and an attempt that ran out of time may still
+        # have created the runtime.
+        if colab_session_alive(host):
+            hardware = colab_hardware(host)
+            if hardware is None or hardware.upper() == gpu.upper():
+                log(f"colab session {session} exists")
+                return
+            log(f"colab session {session} has {hardware}, not {gpu}: stopping it")
+            down(host, log=log)
         args = ["new", "-s", session, "--gpu", gpu]
         if host.options.get("high_mem"):
             args.append("--high-mem")
@@ -487,11 +500,29 @@ def colab_session_alive(host: Host, orphans: bool = False) -> bool | None:
     return any(line.strip().startswith(n) for line in p.stdout.splitlines() for n in names)
 
 
+def colab_hardware(host: Host) -> str | None:
+    """The hardware ``colab sessions`` lists for the session ("L4", "CPU", ...), or None
+    (not listed, or cannot tell)."""
+    p = colab(host, ["sessions"])
+    name = f"[{host.options.get('session', host.name)}] "
+    for line in p.stdout.splitlines() if p.returncode == 0 else []:
+        if line.strip().startswith(name):
+            m = re.search(r"\| Hardware: ([^|]+)", line)
+            return m.group(1).strip() if m else None
+    return None
+
+
 def colab_setup_script(host: Host) -> str:
-    """Prepare a Colab runtime: packages, the pinned Ollama, and the Ollama server."""
+    """Prepare a Colab runtime: packages, the pinned Ollama, and the Ollama server. It
+    fails at once on a runtime without a GPU."""
     url = f"https://github.com/ollama/ollama/releases/download/{OLLAMA_VERSION}/{OLLAMA_ASSET}"
     root, models = host.root, host.path("ollama_models")
+    gpu = host.options.get("gpu", "G4")
     return f"""set -euo pipefail
+if ! nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; then
+  echo "this runtime has no working GPU (asked for: {gpu})" >&2
+  exit 1
+fi
 mkdir -p {root} {models}
 export DEBIAN_FRONTEND=noninteractive
 need=""
@@ -513,7 +544,6 @@ if ! curl -fs http://127.0.0.1:11434/api/tags >/dev/null; then
 fi
 touch {root}/HEARTBEAT
 {watchdog_start(host)}
-nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 """
 
 

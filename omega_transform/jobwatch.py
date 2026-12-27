@@ -4,9 +4,10 @@
 
 ``job_progress`` runs a small self-contained Python program (``PROGRESS``) on the
 host, whatever version of the code it runs: per lane the run in progress (example,
-model, answers so far, start), the models the job left out, and ``activity_s``,
-the seconds since the job last wrote anything. The status view (gridstatus) shows
-it; the dispatcher (grid) ends jobs that stay silent too long.
+model, answers so far, start), the models the job left out, the step the job is at
+(``phase``), and ``activity_s``, the seconds since the job last wrote anything. The
+status view (gridstatus) shows it; the dispatcher (grid) ends jobs that stay silent
+too long.
 """
 from __future__ import annotations
 
@@ -47,12 +48,23 @@ for p in glob.glob(os.path.join(out, "logs", "lane-*.log")):
                   "ended": bool(re.search(r"\n  -> \S+\.json:", run)),
                   "idle_s": round(time.time() - os.path.getmtime(p))})
 left_out = []
+# The step the job is at, from its own messages: "start", "pull", "check" (the model
+# check), "memory" (the model check waits for free memory) or "bench".
+phase = "start"
 try:
     with open(os.path.join(out, "remote-bench.log"), encoding="utf-8", errors="replace") as f:
         for line in f:
             m = re.match(r"(?:not available here, left out|pull failed, left out): (\S+)", line)
             if m:
                 left_out.append(m.group(1))
+            if line.startswith("== batch "):
+                phase = "pull"
+            elif line.startswith("== model check"):
+                phase = "check"
+            elif line.startswith("== benchmark"):
+                phase = "bench"
+            elif phase in ("check", "memory") and line.strip():
+                phase = "memory" if line.startswith("  waiting up to ") else "check"
 except OSError:
     pass
 # The job's last sign of life: the newest change of any file it writes, its run
@@ -65,14 +77,16 @@ for root, dirs, files in os.walk(out):
             newest = max(newest, os.path.getmtime(os.path.join(root, f)))
         except OSError:
             pass
-print(json.dumps({"lanes": lanes, "left_out": left_out,
+print(json.dumps({"lanes": lanes, "left_out": left_out, "phase": phase,
                   "activity_s": round(time.time() - newest) if newest else None,
                   "now": time.strftime("%Y%m%d-%H%M%S")}))
 '''
 
 
-def run_python(host: H.Host, code: str, args: list[str], timeout: float = 60) -> str:
-    """Run a small Python program on the host (it needs nothing but Python)."""
+def run_python(host: H.Host, code: str, args: list[str], timeout: float = 60,
+               shared_only: bool = False) -> str:
+    """Run a small Python program on the host (it needs nothing but Python).
+    ``shared_only``: see ``hosts.ssh_base``."""
     if host.backend == "local":
         p = subprocess.run([host.python, "-c", code, *args], capture_output=True, timeout=timeout)
     elif host.windows:
@@ -87,11 +101,13 @@ Remove-Item $f -ErrorAction SilentlyContinue
 """, check=False, timeout=timeout)
     else:
         p = H.run(host, f"{host.python} - {' '.join(shlex.quote(a) for a in args)} <<'OMEGA_EOF'\n"
-                        f"{code}\nOMEGA_EOF\n", check=False, timeout=timeout)
+                        f"{code}\nOMEGA_EOF\n", check=False, timeout=timeout,
+                  shared_only=shared_only)
     if p.returncode:
         raise H.HostError((p.stderr or b"").decode(errors="replace")[-200:])
     return H.text(p).splitlines()[-1]
 
 
-def job_progress(host: H.Host, job: str) -> dict:
-    return json.loads(run_python(host, PROGRESS, [host.out_dir(job)]))
+def job_progress(host: H.Host, job: str, shared_only: bool = False) -> dict:
+    return json.loads(run_python(host, PROGRESS, [host.out_dir(job)],
+                                 shared_only=shared_only))
