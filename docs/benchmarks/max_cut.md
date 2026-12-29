@@ -4,7 +4,7 @@
 
 # max_cut
 
-41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -19,12 +19,14 @@
 | qwen3.5:27b | 17.5 GB | **0.76768** | ×1.50 | 55 | 78% | 34 | 116k | no progress |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **0.76768** | ×1.50 | 72 | 78% | 65 | 200k | no progress |
 | muse-glimmer-1.5:30b | 19.2 GB | **0.76768** | ×1.50 | 26 | 92% | 17 | 74k | no progress |
+| muse-glimmer:30b | 18.2 GB | **0.76768** | ×1.50 | 39 | 97% | 35 | 193k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.76745** | ×1.50 | 107 | 81% | 96 | 84k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.76745** | ×1.50 | 103 | 60% | 99 | 327k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **0.76745** | ×1.50 | 37 | 57% | 29 | 338k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **0.76745** | ×1.50 | 47 | 62% | 39 | 255k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **0.7673** | ×1.50 | 72 | 79% | 62 | 382k | no progress |
 | devstral-2:123b | 74.9 GB | **0.76721** | ×1.50 | 38 | 84% | 23 | 35k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | **0.7665** | ×1.50 | 42 | 55% | 26 | 334k | time cap (not comparable) |
 | phi4:14b | 9.1 GB | **0.76547** | ×1.49 | 63 | 78% | 37 | 54k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **0.76518** | ×1.49 | 71 | 68% | 69 | 120k | no progress |
 | llama4:scout | 67.4 GB | **0.76505** | ×1.49 | 106 | 47% | 91 | 78k | answer budget |
@@ -62,12 +64,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: best score"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609"]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "muse-glimmer:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "underdog-saluki-27b:iq2-mix"]
     y-axis "score" 0 --> 0.8445
-    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7655, 0.7652]
+    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7665]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -77,12 +79,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: valid answers (%)"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "phi4:14b", "frognano-4b-2609"]
-    y-axis "% of answers" 0 --> 101.5
-    bar [88.89, 70.59, 76, 82.67, 78.18, 77.78, 92.31, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 77.78, 67.61]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "muse-glimmer:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "underdog-saluki-27b:iq2-mix"]
+    y-axis "% of answers" 0 --> 107.2
+    bar [88.89, 70.59, 76, 82.67, 78.18, 77.78, 92.31, 97.44, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 54.76]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -97,12 +99,14 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:27b | 0.76237 | 0.76768 | 0.76768 | 0.76768 |
 | qwen3.8:27b-mtp-q4_K_M | 0.74814 | 0.7662 | 0.76768 | 0.76768 |
 | muse-glimmer-1.5:30b | 0.76768 | 0.76768 | 0.76768 | 0.76768 |
+| muse-glimmer:30b | 0.76701 | 0.76768 | 0.76768 | 0.76768 |
 | gpt-oss:120b | 0.76221 | 0.76357 | 0.76573 | 0.76745 |
 | gemma4:26b-a4b-it-qat | 0.7044 | 0.7606 | 0.76696 | 0.76745 |
 | flint-1.1:40b-a2b | 0.76699 | 0.76745 | 0.76745 | 0.76745 |
 | gemma4:12b-it-qat | 0.76684 | 0.76745 | 0.76745 | 0.76745 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 0.73398 | 0.76699 | 0.7673 | 0.7673 |
 | devstral-2:123b | 0.76721 | 0.76721 | 0.76721 | 0.76721 |
+| underdog-saluki-27b:iq2-mix | 0.76606 | 0.7665 | 0.7665 | 0.7665 |
 | phi4:14b | 0.728 | 0.76547 | 0.76547 | 0.76547 |
 | richardyoung/frognano-4b-2609:latest | 0.75737 | 0.7648 | 0.76518 | 0.76518 |
 | llama4:scout | 0.7271 | 0.738 | 0.74781 | 0.76505 |
@@ -143,12 +147,14 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:27b | 2 | 9 | 1 | 0 | 43 | 0 |
 | qwen3.8:27b-mtp-q4_K_M | 0 | 9 | 4 | 2 | 56 | 1 |
 | muse-glimmer-1.5:30b | 0 | 1 | 1 | 0 | 24 | 0 |
+| muse-glimmer:30b | 0 | 1 | 0 | 0 | 38 | 0 |
 | gpt-oss:120b | 5 | 7 | 7 | 1 | 87 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 20 | 8 | 12 | 62 | 1 |
 | flint-1.1:40b-a2b | 1 | 6 | 0 | 9 | 21 | 0 |
 | gemma4:12b-it-qat | 1 | 8 | 7 | 2 | 29 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 9 | 3 | 1 | 57 | 1 |
 | devstral-2:123b | 4 | 0 | 1 | 1 | 32 | 0 |
+| underdog-saluki-27b:iq2-mix | 1 | 15 | 2 | 1 | 23 | 0 |
 | phi4:14b | 4 | 1 | 8 | 0 | 49 | 1 |
 | richardyoung/frognano-4b-2609:latest | 0 | 8 | 10 | 5 | 48 | 0 |
 | llama4:scout | 2 | 48 | 6 | 0 | 50 | 0 |
@@ -187,12 +193,14 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:27b**: tuned PERTURB_FRACTION=0.2, ITERATIONS_PER_PERTURB=4, TABU_RATIO=0.2 on top of: Implement a Fast Local Search with a priority queue (heap) to select positive gain moves in O(log …
 - **qwen3.8:27b-mtp-q4_K_M**: tuned KICK_FRACTION=0.1, TENURE_FACTOR=0.03, STAGNATION_LIMIT=100 on top of: Replace the restart-loop architecture (which repeatedly calls expensive compute_gains and cut_weight) …
 - **muse-glimmer-1.5:30b**: tuned TABU_ITERS=1200, TENURE_DIV=8, PERTURB_DIV=8 on top of: Cap tabu length so the main loop actually performs multiple perturb-and-search restarts instead of one tabu run …
+- **muse-glimmer:30b**: add a short-tenure tabu refinement after the best-improvement hill climb to escape local optima and improve the medium-size graph.
 - **gpt-oss:120b**: implement a simple tabu search that allows occasional worsening moves and uses incremental gain updates, giving the algorithm a way to escape local optima beyond random …
 - **gemma4:26b-a4b-it-qat**: Improve Tabu Search effectiveness by ensuring it returns a configuration that is a local optimum and increasing the Tabu tenure to allow for deeper exploration.
 - **flint-1.1:40b-a2b**: Replace the random initial side assignment with a greedy node-by-node placement (highest degree first, each node joins the side that cuts more weight to the already placed nodes) …
 - **gemma4:12b-it-qat**: Implement a Simulated Annealing (SA) algorithm with multiple restarts, starting from a randomized greedy construction, to more effectively escape local optima and explore the …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned TABU_STALL_FACTOR=22, TS_BUDGET_CAP=0.04 on top of: Make the inner tabu search exit as soon as it stagnates (no new best for `TABU_STALL_FACTOR * n` steps) and check the …
 - **devstral-2:123b**: Introduce a more aggressive restart strategy by increasing the number of restarts and slightly adjusting the flip percentage to escape local optima more effectively, based on the …
+- **underdog-saluki-27b:iq2-mix**: tuned TABU_LEN=60, PERTURB=0.2, RESTARTS=2, ALLOW_NEG=0.2 on top of: Replace the trivial alternating split with the proven greedy-seed + tabu one-flip local search (with …
 - **phi4:14b**: tuned perturbation_fraction=0.15 on top of: Implement a hybrid approach combining greedy construction, local search, and adaptive perturbation to balance exploration and …
 - **richardyoung/frognano-4b-2609:latest**: tuned base_tenure=50 on top of: Fix the gain update to directly negate neighbor gains (faster than re-computing via get_gain), and make tenure graph-size adaptive with sweep to …
 - **llama4:scout**: tuned CROSSOVER_RATE=0.7, MUTATION_RATE=0.1, MAX_FLIPS_FRACTION=0.2 on top of: edit: CROSSOVER_RATE = 0.7 # Increased crossover rate / MUTATION_RATE = 0.05 # Decreased mutation …

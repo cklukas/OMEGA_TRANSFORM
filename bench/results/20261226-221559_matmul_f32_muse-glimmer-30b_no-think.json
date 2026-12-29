@@ -1,0 +1,189 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-26T22:15:59",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 265.6,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.683888,
+ "best_score": 90.6874,
+ "improvement": 132.60563133144606,
+ "llm_calls": 77,
+ "mean_llm_seconds": 196.9,
+ "attempts": 77,
+ "ok": 64,
+ "statuses": {
+  "invalid": 2,
+  "ok": 64,
+  "compile_error": 5,
+  "edit_error": 4,
+  "duplicate": 2
+ },
+ "sweeps": 25,
+ "sweep_variants": 172,
+ "improvements": 6,
+ "minutes_to_best": 103.07,
+ "answers_to_best": 44,
+ "fix_retries": 7,
+ "best_idea": "raise the thread cap to 12 cores and avoid thread spawn overhead for tiny matrices by running single-threaded for small n, keeping the existing NEON i-k-j layout and per-row zeroing.",
+ "progress": [
+  [
+   0.0,
+   0.683888,
+   0
+  ],
+  [
+   11.18,
+   77.8426,
+   3
+  ],
+  [
+   36.65,
+   78.4217,
+   16
+  ],
+  [
+   73.41,
+   78.7811,
+   30
+  ],
+  [
+   91.47,
+   86.4224,
+   37
+  ],
+  [
+   101.1,
+   89.446,
+   43
+  ],
+  [
+   103.07,
+   90.6874,
+   44
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.683888,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 36.65,
+   "score": 78.4217,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/rewrite/refine",
+   "status": "ok",
+   "idea": "parallelize over row blocks with i-k-j loop order, zero each output row before accumulation to ensure correctness and improve cache reuse by streaming B rows and C rows in the inner j loop."
+  },
+  {
+   "minutes": 73.41,
+   "score": 78.7811,
+   "model": "muse-glimmer:30b",
+   "mode": "best/diff/refine",
+   "status": "ok",
+   "idea": "add ARM NEON vectorization of the inner j loop using vfmaq_f32 to process four floats per iteration while keeping the parallel i-k-j layout and per-row zeroing, which should reduce instruction count and improve throughput on Apple Silicon."
+  },
+  {
+   "minutes": 103.07,
+   "score": 90.6874,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "raise the thread cap to 12 cores and avoid thread spawn overhead for tiny matrices by running single-threaded for small n, keeping the existing NEON i-k-j layout and per-row zeroing."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -22,11 +22,53 @@\n // Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n // used (std::thread is available); n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    const int max_threads = 12;\n+    int num_threads = std::thread::hardware_concurrency();\n+    if (num_threads <= 0) num_threads = 1;\n+    if (num_threads > max_threads) num_threads = max_threads;\n+    if (num_threads < 1) num_threads = 1;\n+    if (n < 64) num_threads = 1;\n+\n+    int rows_per = (n + num_threads - 1) / num_threads;\n+    std::vector<std::thread> workers;\n+    workers.reserve(num_threads);\n+\n+    for (int t = 0; t < num_threads; ++t) {\n+        int i0 = t * rows_per;\n+        int i1 = i0 + rows_per;\n+        if (i0 >= n) break;\n+        if (i1 > n) i1 = n;\n+        workers.emplace_back([=]() {\n+            for (int i = i0; i < i1; ++i) {\n+                float* Crow = C + (size_t)i * n;\n+                // zero the row\n+                std::memset(Crow, 0, (size_t)n * sizeof(float));\n+                const float* Arow = A + (size_t)i * n;\n+                for (int k = 0; k < n; ++k) {\n+                    float a = Arow[k];\n+                    const float* Brow = B + (size_t)k * n;\n+                    // i-k-j inner loop streams B row and C row\n+#if defined(__ARM_NEON)\n+                    int j = 0;\n+                    for (; j + 3 < n; j += 4) {\n+                        float32x4_t a_vec = vdupq_n_f32(a);\n+                        float32x4_t b_vec = vld1q_f32(Brow + j);\n+                        float32x4_t c_vec = vld1q_f32(Crow + j);\n+                        c_vec = vfmaq_f32(c_vec, a_vec, b_vec);\n+                        vst1q_f32(Crow + j, c_vec);\n+                    }\n+                    for (; j < n; ++j) {\n+                        Crow[j] += a * Brow[j];\n+                    }\n+#else\n+                    for (int j = 0; j < n; ++j) {\n+                        Crow[j] += a * Brow[j];\n+                    }\n+#endif\n+                }\n+            }\n+        });\n+    }\n+    for (auto& th : workers) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "no progress",
+ "model_memory_gb": 16.6,
+ "model_gpu_memory_gb": 16.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 141.7,
+ "p90_call_seconds": 461.1,
+ "prompt_tokens_per_s": 807.7,
+ "gen_tokens_per_s": 14.3,
+ "mean_prompt_tokens": 4941,
+ "mean_gen_tokens": 2718,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 209257,
+ "cost_usd": 0,
+ "think_calls": 14,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 146.01,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 192.53,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 229.84,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

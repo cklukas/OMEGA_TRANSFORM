@@ -184,6 +184,7 @@ All runs per model and reasoning mode: best score and gain are means ± standard
 | nemotron-3-nano:4b | 2.9 GB | 1 | 316.5990 | ×1.06 | 25 | 3 |
 | qwen3.5:latest | 6.6 GB | 1 | 309.0210 | ×1.00 | - | 0 |
 | muse-glimmer-1.5:30b | 19.2 GB | 1 | 252.0350 | ×3.81 | 113 | 19 |
+| ripple-preview:latest | 38.8 GB | 1 | 200.9180 | ×1.22 | 33 | 8 |
 | qwen3-coder-next:latest | 51.7 GB | 1 | 192.0520 | ×1.18 | 26 | 4 |
 | qwen4:35b-a3b | 37.0 GB | 1 | 188.9480 | ×1.15 | 35 | 4 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | 188.0200 | ×2.88 | 20 | 1 |

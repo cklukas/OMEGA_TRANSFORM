@@ -4,7 +4,7 @@
 
 # float_parse_single_thread
 
-43 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; numbers are means over a model's runs, ± their standard deviation, and a run whose model never answered counts with its starting program. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -21,6 +21,7 @@
 | nemotron-3-nano:4b | 2.9 GB | 1 | **316.5990** | ×1.06 | 59 | 7% | 25 | 210k | no progress |
 | qwen3.5:latest | 6.6 GB | 1 | **309.0210** | ×1.00 | 33 | 0% | - | 133k | no progress |
 | muse-glimmer-1.5:30b | 19.2 GB | 1 | **252.0350** | ×3.81 | 115 | 63% | 113 | 341k | answer budget |
+| ripple-preview:latest | 38.8 GB | 1 | **200.9180** | ×1.22 | 39 | 51% | 33 | 662k | time cap (not comparable) |
 | qwen3-coder-next:latest | 51.7 GB | 1 | **192.0520** | ×1.18 | 48 | 35% | 26 | 189k | no progress |
 | qwen4:35b-a3b | 37.0 GB | 1 | **188.9480** | ×1.15 | 58 | 21% | 35 | 434k | no progress |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 21.5 GB | 1 | **188.0200** | ×2.88 | 48 | 6% | 20 | 404k | no progress |
@@ -64,12 +65,12 @@ config:
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: best score (mean ± sd)"
-    x-axis ["flint-1.1:40b-a2b", "ternary-bonsai-2.5:27b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "nemotron-3-nano:4b", "qwen3.5", "muse-glimmer-1.5:30b", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b"]
+    x-axis ["flint-1.1:40b-a2b", "ternary-bonsai-2.5:27b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "nemotron-3-nano:4b", "qwen3.5", "muse-glimmer-1.5:30b", "ripple-preview", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b"]
     y-axis "score" 0 --> 2.588e+04
-    bar [2.353e+04, 1.931e+04, 419.6, 349.4, 347.2, 321.5, 316.6, 309, 252, 192.1, 188.9, 188, 164.6, 164.6, 164.2]
+    bar [2.353e+04, 1.931e+04, 419.6, 349.4, 347.2, 321.5, 316.6, 309, 252, 200.9, 192.1, 188.9, 188, 164.6, 164.6]
 ```
 
-The best 15 of 42 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -79,12 +80,12 @@ config:
 ---
 xychart-beta horizontal
     title "float_parse_single_thread: valid answers (%)"
-    x-axis ["flint-1.1:40b-a2b", "ternary-bonsai-2.5:27b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "nemotron-3-nano:4b", "qwen3.5", "muse-glimmer-1.5:30b", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b", "devstral-2:123b"]
+    x-axis ["flint-1.1:40b-a2b", "ternary-bonsai-2.5:27b", "gpt-oss:120b", "frognano-4b-2609", "gemma4:e4b-it-qat", "qwen2.5-coder:7b", "nemotron-3-nano:4b", "qwen3.5", "muse-glimmer-1.5:30b", "ripple-preview", "qwen3-coder-next", "qwen4:35b-a3b", "llm-jp-4.1-32b-a3b-thinking", "Qwen3-Swallow-30B-A3B-RL-v0.2", "gemma4:31b"]
     y-axis "% of answers" 0 --> 84.69
-    bar [43.4, 15.22, 76.99, 15, 54.81, 11.11, 6.78, 0, 62.61, 35.42, 20.69, 6.25, 37.04, 68.29, 37.21]
+    bar [43.4, 15.22, 76.99, 15, 54.81, 11.11, 6.78, 0, 62.61, 51.28, 35.42, 20.69, 6.25, 37.04, 68.29]
 ```
 
-The best 15 of 42 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -101,6 +102,7 @@ The best score after this many model requests (fix-ups included).
 | nemotron-3-nano:4b | 316.5990 | 316.5990 | 316.5990 | 316.5990 |
 | qwen3.5:latest | 309.0210 | 309.0210 | 309.0210 | 309.0210 |
 | muse-glimmer-1.5:30b | 83.4745 | 83.8586 | 168.4610 | 245.1440 |
+| ripple-preview:latest | 198.6760 | 200.9180 | 200.9180 | 200.9180 |
 | qwen3-coder-next:latest | 191.9550 | 192.0520 | 192.0520 | 192.0520 |
 | qwen4:35b-a3b | 185.2890 | 188.9480 | 188.9480 | 188.9480 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 188.0200 | 188.0200 | 188.0200 | 188.0200 |
@@ -150,6 +152,7 @@ Mean per completed run.
 | nemotron-3-nano:4b | 20 | 5 | 18 | 2 | 10 | 4 | 0 |
 | qwen3.5:latest | 12 | 0 | 9 | 5 | 6 | 0 | 1 |
 | muse-glimmer-1.5:30b | 1 | 13 | 9 | 20 | 0 | 72 | 0 |
+| ripple-preview:latest | 0 | 0 | 19 | 0 | 0 | 20 | 0 |
 | qwen3-coder-next:latest | 8 | 1 | 4 | 17 | 1 | 17 | 0 |
 | qwen4:35b-a3b | 4 | 2 | 16 | 16 | 8 | 12 | 0 |
 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 7 | 0 | 24 | 9 | 5 | 3 | 0 |
@@ -195,6 +198,7 @@ Mean per completed run.
 - **nemotron-3-nano:4b**: Replace the static constexpr TEN[2] = {1.0, 10.0} with dynamic lookup using constexpr double TEN[] = {1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0 …
 - **qwen3.5:latest**: initial program
 - **muse-glimmer-1.5:30b**: Port the validated 2-digit pair accumulation, zero-mantissa fast exit, and branchless bit-pattern ulp from the best programs to cut digit-loop work and per-number ldexp cost while …
+- **ripple-preview:latest**: Add a capped exponent-digit counter (MAX_EXP_DIGITS) next to the existing mantissa-digit cap and tune both constants, since the leaderboard shows the tuned combination …
 - **qwen3-coder-next:latest**: Optimize the fast-path exit condition by adding a stricter upper bound on the mantissa for the Clinger fast path to avoid expensive fallbacks on values near the 53-bit boundary …
 - **qwen4:35b-a3b**: Implement Clinger's fast path for numbers with ≤19 digits and |exp|≤22, plus direct integer conversion for small integers, falling back to strtod only for complex cases - this …
 - **hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M**: Replace the per‑token `std::strtod` calls with `std::from_chars<double>` for fast exact parsing of each newline‑terminated token, falling back to `std::strtod` only on malformed …

@@ -1,0 +1,274 @@
+{
+ "schema": 6,
+ "example": "feature_engineering",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-28T06:41:03",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 362.9,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.623,
+ "best_score": 0.738,
+ "improvement": 1.1845906902086678,
+ "llm_calls": 39,
+ "mean_llm_seconds": 532.5,
+ "attempts": 39,
+ "ok": 23,
+ "statuses": {
+  "ok": 23,
+  "edit_error": 14,
+  "duplicate": 2
+ },
+ "sweeps": 17,
+ "sweep_variants": 265,
+ "improvements": 7,
+ "minutes_to_best": 208.81,
+ "answers_to_best": 25,
+ "fix_retries": 0,
+ "best_idea": "tuned T1=-1.3, T2=0, R=2.5 on top of: Replace the 6-feature set with the 30-feature binary-condition basis (signs, product sign, a radius threshold, and log(x3) bins plus their pairwise products) that",
+ "progress": [
+  [
+   0.0,
+   0.623,
+   0
+  ],
+  [
+   7.08,
+   0.674,
+   1
+  ],
+  [
+   19.05,
+   0.679,
+   3
+  ],
+  [
+   26.87,
+   0.705,
+   4
+  ],
+  [
+   26.87,
+   0.73,
+   4
+  ],
+  [
+   44.92,
+   0.736,
+   7
+  ],
+  [
+   91.38,
+   0.737,
+   12
+  ],
+  [
+   208.81,
+   0.738,
+   25
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.623,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 7.08,
+   "score": 0.674,
+   "model": "ripple-preview:latest",
+   "mode": "explore/diff/bold",
+   "status": "ok",
+   "idea": "Replace the raw inputs with log(x3), x1, x6, x3, x1*x6, and x1^2+x6^2 to linearize the skewed x3 and capture possible interactions, while dropping likely noise inputs x2, x4, x5."
+  },
+  {
+   "minutes": 208.81,
+   "score": 0.737,
+   "model": "ripple-preview:latest",
+   "mode": "explore/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the 6-feature set with the 30-feature binary-condition basis (signs, product sign, a radius threshold, and log(x3) bins plus their pairwise products) that reached 0.737, parameterizing the three thresholds T1, T2, R as named constants and sweeping them so the engine can tune the bin edges and radius cut-off."
+  },
+  {
+   "minutes": 208.81,
+   "score": 0.738,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/explore/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned T1=-1.3, T2=0, R=2.5 on top of: Replace the 6-feature set with the 30-feature binary-condition basis (signs, product sign, a radius threshold, and log(x3) bins plus their pairwise products) that reached 0.737, parameterizing the three thresholds T1, T2, R as named constants and sweeping them s"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -9,6 +9,11 @@\n import math\n \n # OMEGA-BLOCK-START\n+T1 = -1.3\n+T2 = 0.0\n+R = 2.5\n+\n+\n def features(row):\n     \"\"\"Return the feature vector (a list of at most 30 finite floats) for one row.\n \n@@ -19,7 +24,52 @@\n     features (they are standardized and a bias is added), so nonlinear structure only\n     helps if a feature expresses it. Only the Python standard library may be used.\n \n-    Current method: the raw inputs.\n+    Method: expose binary conditions (signs, product sign, radius threshold, log(x3)\n+    bins) and all pairwise products among them, so a linear model can fit any\n+    boolean combination of XOR/quadrant, circular-region and x3-threshold rules.\n     \"\"\"\n-    return list(row)\n+    x1, x2, x3, x4, x5, x6 = row\n+    x3_safe = x3 if x3 > 1e-12 else 1e-12\n+    log_x3 = math.log(x3_safe)\n+    prod = x1 * x6\n+    radius = x1 * x1 + x6 * x6\n+    s1 = 1.0 if x1 > 0.0 else (-1.0 if x1 < 0.0 else 0.0)\n+    s6 = 1.0 if x6 > 0.0 else (-1.0 if x6 < 0.0 else 0.0)\n+    sp = 1.0 if prod > 0.0 else (-1.0 if prod < 0.0 else 0.0)\n+    b1 = 1.0 if log_x3 < T1 else 0.0\n+    b2 = 1.0 if T1 <= log_x3 < T2 else 0.0\n+    b3 = 1.0 if log_x3 >= T2 else 0.0\n+    r_bin = 1.0 if radius < R else 0.0\n+    return [\n+        x1,\n+        x6,\n+        log_x3,\n+        prod,\n+        radius,\n+        s1,\n+        s6,\n+        sp,\n+        b1,\n+        b2,\n+        b3,\n+        r_bin,\n+        r_bin * b1,\n+        r_bin * b2,\n+        r_bin * b3,\n+        sp * b1,\n+        sp * b2,\n+        sp * b3,\n+        sp * r_bin,\n+        s1 * b1,\n+        s1 * b2,\n+        s1 * b3,\n+        s6 * b1,\n+        s6 * b2,\n+        s6 * b3,\n+        s1 * r_bin,\n+        s6 * r_bin,\n+        x1 * b3,\n+        x6 * b3,\n+        log_x3 * r_bin,\n+    ]\n # OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 6,
+  "test_correct": "1110101111000101011111011010101001101100111100110111111101011110101110011011001101101000011100011010111110110111011110000011111111011100100110111110101000001001110101111110101010111011101101000010010100000101110011000100110001010111011001101100110011110111111010101001011101111011110101110011100101100100011011010011101011000101100100110110111110100101101111110111101100011110111111110110111111101100010111110011111011001100001101010011101100101011010111110000111000010111111111100111110101010101111011001000111110111101110001011111011110011101010011011101111101001101110110101100001110001001101010001011011001111110111110101111110110110110101010111001011111101111111101101111001111001000101101001000000100100101111111111011011101110111110101111110001111001101111101111101011111111011111111111111111000111001001110010010010000110000101111110101001111101111000111011000111111101111101111000111011111010001001101100011000110110111000010111110110001111111111101001111101100011100101100101011101110111010"
+ },
+ "best_solution": {
+  "kind": "classification",
+  "columns": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6"
+  ],
+  "head": [
+   [
+    0.14,
+    1.08,
+    1.79,
+    -0.66,
+    1.01,
+    -0.54
+   ],
+   [
+    -1.03,
+    -0.71,
+    0.47,
+    1.72,
+    0.77,
+    -0.69
+   ],
+   [
+    0.36,
+    -0.3,
+    0.1,
+    -2.0,
+    0.57,
+    -0.15
+   ],
+   [
+    1.13,
+    1.16,
+    1.34,
+    1.26,
+    1.29,
+    0.92
+   ]
+  ],
+  "head_labels": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "train_rows": 1000,
+  "num_features": 30,
+  "test_correct": "1111101111010001111111011010101110101010111110110111111111111010101100111111101101001001111100011011111110111111011111101011111101110001100111111010111001101011010101111111101101111110111101000111011101010111111110110101110111001111111001001101110010110110111011111111111100111111110101110111111101100110001111110011101111111101101101110110111111101110101111110111101111011110111100111110111111111100011111011111111011011110011101110111101110111000010111111001011101111110110110111110111111011101111111101001111110111101111001110111111111011101010011011100111101101111110110100100011111101001001110001111010111111011111110101111110110100110101111111001111101101111111111111111001111101111001111111110011111111101111111111110011111010111111111011110010111011100011101111111011110111111111111011111111101111011011110110010001100110101101111110111111111101111000111010101111111101111111111110101010111010011111101100111101011111111111011111110110101111111101101001111000000011110111110101101101111111010"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 40.6,
+ "model_gpu_memory_gb": 40.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 562.9,
+ "p90_call_seconds": 771.9,
+ "prompt_tokens_per_s": 1857.3,
+ "gen_tokens_per_s": 32.2,
+ "mean_prompt_tokens": 5102,
+ "mean_gen_tokens": 17027,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 664061,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

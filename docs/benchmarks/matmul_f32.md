@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -28,6 +28,7 @@
 | muse-glimmer-1.5:30b | 19.2 GB | **100.3920** | ×165.65 | 98 | 79% | 64 | 434k | no progress |
 | qwen3.5:27b | 17.5 GB | **100.3220** | ×148.09 | 121 | 57% | 119 | 215k | answer budget |
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **99.3746** | ×147.94 | 136 | 52% | 111 | 370k | answer budget |
+| muse-glimmer:30b | 18.2 GB | **90.6874** | ×132.61 | 77 | 83% | 44 | 209k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **78.0565** | ×116.14 | 113 | 51% | 67 | 579k | no progress |
 | devstral-small-2:24b | 15.2 GB | **76.9195** | ×121.81 | 45 | 27% | 43 | 23k | no progress |
 | gemma4:latest | 6.6 GB | **76.2797** | ×126.48 | 72 | 44% | 30 | 85k | no progress |
@@ -40,6 +41,7 @@
 | qwen2.5-coder:7b | 4.7 GB | **12.5989** | ×7.93 | 57 | 14% | 22 | 39k | no progress |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.1 GB | **12.2553** | ×18.47 | 37 | 11% | 37 | 374k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | **11.2456** | ×18.80 | 58 | 5% | 57 | 22k | time cap (not comparable) |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | **5.47784** | ×3.74 | 31 | 3% | 31 | 345k | time cap (not comparable) |
 | phi4:14b | 9.1 GB | **3.58756** | ×2.86 | 33 | 12% | 30 | 13k | no progress |
 | richardyoung/frognano-4b-2609:latest | 3.5 GB | **1.65527** | ×1.00 | 33 | 3% | - | 55k | no progress |
 | nemotron-3-nano:4b | 2.9 GB | **1.65358** | ×1.02 | 74 | 12% | 74 | 120k | no progress |
@@ -67,7 +69,7 @@ xychart-beta horizontal
     bar [1395, 1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 212, 161.8, 154.8, 141.7, 136, 100.4, 100.3]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -82,7 +84,7 @@ xychart-beta horizontal
     bar [54.24, 69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 32.5, 45.71, 26, 70, 78.57, 57.02]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -106,6 +108,7 @@ The best score after this many model requests (fix-ups included).
 | muse-glimmer-1.5:30b | 85.4226 | 90.8352 | 100.3920 | 100.3920 |
 | qwen3.5:27b | 87.6274 | 88.6459 | 92.0154 | 96.9248 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 57.6143 | 57.6143 | 89.4677 | 97.2688 |
+| muse-glimmer:30b | 78.4217 | 90.6874 | 90.6874 | 90.6874 |
 | gemma4:12b-it-qat | 72.0190 | 74.4230 | 78.0565 | 78.0565 |
 | devstral-small-2:24b | 76.8697 | 76.9195 | 76.9195 | 76.9195 |
 | gemma4:latest | 11.9471 | 76.2797 | 76.2797 | 76.2797 |
@@ -118,6 +121,7 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 12.5989 | 12.5989 | 12.5989 | 12.5989 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 0.66353 | 12.2553 | 12.2553 | 12.2553 |
 | ingu627/exaone4.0:32b | 0.59828 | 2.50381 | 11.2456 | 11.2456 |
+| underdog-saluki-27b:iq2-mix | 1.46611 | 5.47784 | 5.47784 | 5.47784 |
 | phi4:14b | 1.25365 | 3.58756 | 3.58756 | 3.58756 |
 | richardyoung/frognano-4b-2609:latest | 1.65527 | 1.65527 | 1.65527 | 1.65527 |
 | nemotron-3-nano:4b | 1.62566 | 1.64022 | 1.65358 | 1.65358 |
@@ -152,6 +156,7 @@ The best score after this many model requests (fix-ups included).
 | muse-glimmer-1.5:30b | 4 | 7 | 7 | 2 | 1 | 77 | 0 |
 | qwen3.5:27b | 19 | 1 | 23 | 8 | 1 | 69 | 0 |
 | qwen3.6:27b-coding-mtp-q4_K_M | 38 | 5 | 5 | 17 | 0 | 71 | 0 |
+| muse-glimmer:30b | 5 | 2 | 4 | 2 | 0 | 64 | 0 |
 | gemma4:12b-it-qat | 29 | 1 | 11 | 12 | 2 | 58 | 0 |
 | devstral-small-2:24b | 13 | 2 | 3 | 13 | 2 | 12 | 0 |
 | gemma4:latest | 22 | 3 | 3 | 12 | 0 | 32 | 0 |
@@ -164,6 +169,7 @@ The best score after this many model requests (fix-ups included).
 | qwen2.5-coder:7b | 10 | 7 | 0 | 32 | 0 | 8 | 0 |
 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 5 | 1 | 7 | 7 | 13 | 4 | 0 |
 | ingu627/exaone4.0:32b | 20 | 5 | 3 | 6 | 21 | 3 | 0 |
+| underdog-saluki-27b:iq2-mix | 10 | 0 | 13 | 4 | 3 | 1 | 0 |
 | phi4:14b | 6 | 2 | 2 | 19 | 0 | 4 | 0 |
 | richardyoung/frognano-4b-2609:latest | 14 | 0 | 2 | 8 | 8 | 1 | 0 |
 | nemotron-3-nano:4b | 27 | 1 | 27 | 10 | 0 | 9 | 0 |
@@ -196,6 +202,7 @@ The best score after this many model requests (fix-ups included).
 - **muse-glimmer-1.5:30b**: tuned KB=96, MAX_THREADS=14, SMALL_N=48 on top of: Process two C rows per k iteration so each NEON B vector is loaded once and FMA'd into both rows, halving B traffic in the …
 - **qwen3.5:27b**: The current implementation performs a load-modify-store on `C` inside the inner loop for every `K` iteration, creating high memory traffic; I will restructure it to use register …
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned NB=1024 on top of: The current implementation uses `std::memset` to zero out C, which is a sequential O(N^2) operation that does not benefit from the 12 threads. Replacing …
+- **muse-glimmer:30b**: raise the thread cap to 12 cores and avoid thread spawn overhead for tiny matrices by running single-threaded for small n, keeping the existing NEON i-k-j layout and per-row …
 - **gemma4:12b-it-qat**: Pack matrix B into a transposed/blocked layout (specifically, a packed row-major format) to ensure unit-stride SIMD access for the inner loop while maximizing cache reuse through …
 - **devstral-small-2:24b**: tuned tile_size=128 on top of: Introduce a tile size parameter for cache blocking to optimize memory access patterns and improve performance, as the current implementation lacks …
 - **gemma4:latest**: Initialize the output matrix C to zero at the start of matmul to correct the accumulation error caused by the previous loop order change.
@@ -208,6 +215,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen2.5-coder:7b**: tuned UNROLL=8 on top of: Loop unroll the inner loop for better instruction-level parallelism and reduce the number of iterations.
 - **hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M**: Initialize the output array `C` with zeros before accumulating contributions so that any caller‑provided garbage does not pollute the result (and keep the i‑k‑j loop order for …
 - **ingu627/exaone4.0:32b**: Implement multithreading with cache blocking and NEON vectorization for the inner loop to maximize performance on Apple Silicon's 10 cores.
+- **underdog-saluki-27b:iq2-mix**: Introduce a register-tiled NEON kernel with a tunable thread-count constant NTHREADS (so the thread pool can be swept), and a single-threaded fallback for tiny n, keeping the …
 - **phi4:14b**: Implement cache blocking to improve data locality and reduce cache misses, leveraging the multi-core architecture and SIMD capabilities with NEON intrinsics for efficient matrix …
 - **richardyoung/frognano-4b-2609:latest**: initial program
 - **nemotron-3-nano:4b**: tuned TILE=12 on top of: Replace the naive O(n²) triple loop with an 8×8 tiled kernel using NEON `vfmaq_f32` for vectorized accumulation, reducing memory traffic and enabling …

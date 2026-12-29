@@ -1,0 +1,195 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "underdog-saluki-27b:iq2-mix",
+ "variant": "no-think",
+ "model_size_gb": 7.9,
+ "model_params": "26.9B",
+ "started": "2026-12-27T18:31:10",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.0,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "model": "MS-7A98",
+  "cores": "12",
+  "memory_gb": 64,
+  "python": "3.13.14",
+  "gpus": [
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB",
+   "NVIDIA GeForce GTX 1080 Ti, 11264 MiB"
+  ],
+  "host": "Workstation (i7-8700K, 64 GB, 2x GTX 1080 Ti)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 5.37711,
+ "best_score": 6.02968,
+ "improvement": 1.121360730950269,
+ "llm_calls": 45,
+ "mean_llm_seconds": 474.8,
+ "attempts": 45,
+ "ok": 21,
+ "statuses": {
+  "invalid": 4,
+  "edit_error": 13,
+  "ok": 21,
+  "compile_error": 3,
+  "llm_error": 2,
+  "duplicate": 2
+ },
+ "sweeps": 7,
+ "sweep_variants": 54,
+ "improvements": 4,
+ "minutes_to_best": 45.45,
+ "answers_to_best": 20,
+ "fix_retries": 4,
+ "best_idea": "Expose the prefix-sum strategy (two-way pairwise scan vs 3-step serial scan) and the loop unroll factor (2, 4, or 8 elements per vector) as named constants so the engine can find which combination is ",
+ "progress": [
+  [
+   0.0,
+   5.37711,
+   0
+  ],
+  [
+   9.98,
+   5.4383,
+   5
+  ],
+  [
+   20.29,
+   5.62908,
+   10
+  ],
+  [
+   42.61,
+   5.80516,
+   19
+  ],
+  [
+   45.45,
+   6.02968,
+   20
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 5.37711,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 9.98,
+   "score": 5.4383,
+   "model": "underdog-saluki-27b:iq2-mix",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the scalar loop with a NEON vectorized loop that uses two independent per-element u32 sub-histograms (one per lane), a two-way (pairwise) prefix scan via vaddq_s64 + vextq_s64, and a bin-0 special case to break the hot-bin load-store dependency chain."
+  },
+  {
+   "minutes": 33.31,
+   "score": 5.56173,
+   "model": "underdog-saluki-27b:iq2-mix",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the per-element histogram counter width (number of sub-histograms k) as a named constant, and sweep k over {2,4,8} so the engine can find the best tradeoff between more independent hot-bin counters (less store-to-load stall) versus more memory traffic and a longer final fold."
+  },
+  {
+   "minutes": 45.45,
+   "score": 6.02968,
+   "model": "underdog-saluki-27b:iq2-mix",
+   "mode": "exploit/diff/tune",
+   "status": "ok",
+   "idea": "Expose the prefix-sum strategy (two-way pairwise scan vs 3-step serial scan) and the loop unroll factor (2, 4, or 8 elements per vector) as named constants so the engine can find which combination is fastest, since the 3-step serial scan creates long dependency chains."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -27,7 +27,113 @@\n // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n+//\n+// Strategy: NEON vectorized loop. K_SUB independent u32 sub-histograms so\n+// consecutive hot-bin increments do not form one long load-store chain;\n+// they are summed into hist at the end (u32 is safe: each sub-histogram sees\n+// at most n < 2^32 elements). Prefix sum uses either a two-way pairwise scan\n+// (SCAN_MODE=1) or a 3-step serial scan (SCAN_MODE=0). Loop unroll factor\n+// UNROLL is the number of elements processed per vector iteration (2, 4, or 8).\n+constexpr int K_SUB = 4;   // number of sub-histograms (swept)\n+constexpr int SCAN_MODE = 1;  // 0=serial, 1=two-way (swept)\n+constexpr int UNROLL = 8;   // elements per vector iteration (swept)\n+\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n+#if defined(__ARM_NEON)\n+    for (int b = 0; b < 256; ++b) hist[b] = 0;\n+\n+    // K_SUB independent u32 sub-histograms.\n+    uint32_t subh[K_SUB][256];\n+    for (int s = 0; s < K_SUB; ++s)\n+        for (int b = 0; b < 256; ++b)\n+            subh[s][b] = 0;\n+\n+    int64_t carry = 0;  // running total from previous blocks\n+    size_t i = 0;\n+\n+    // Main vectorized loop.\n+    for (; i + UNROLL - 1 < n; i += UNROLL) {\n+        __builtin_prefetch(in + i + 64);\n+        __builtin_prefetch(out + i + 64);\n+\n+        const int64_t* p = in + i;\n+\n+        // Compute the low bytes of all UNROLL values via 32-bit ops.\n+        uint8_t lb[UNROLL];\n+        for (int j = 0; j < UNROLL; ++j)\n+            lb[j] = (uint8_t)(p[j] & 0xFF);\n+\n+        // Histogram: element j goes to subh[j % K_SUB].\n+        for (int j = 0; j < UNROLL; ++j)\n+            subh[j % K_SUB][lb[j]]++;\n+\n+        if (UNROLL == 8) {\n+            int64_t a0 = vld1q_s64(p);\n+            int64_t a1 = vld1q_s64(p + 4);\n+\n+            if (SCAN_MODE == 1) {\n+                // Two-way (pairwise) prefix scan.\n+                int64_t shifted = vextq_s64(a1, a0, 4);\n+                int64_t upper = vpaddq_s64(a1, shifted);\n+                int64_t cs0 = vpaddq_s64(a0, vdupq_n_s64(carry));\n+                int64_t cs1 = vpaddq_s64(upper, vdupq_n_s64(carry));\n+                vst1q_s64(out + i, cs0);\n+                vst1q_s64(out + i + 4, cs1);\n+                carry += vgetq_s64(a1, 3);\n+            } else {\n+                // 3-step serial NEON scan.\n+                int64_t h  = vpaddq_s64(a0, vpshlq_s64(a0, 8));\n+                int64_t h2 = vpaddq_s64(h,  vpshlq_s64(h,  16));\n+                int64_t s  = vpaddq_s64(h2, vpshlq_s64(h2, 24));\n+                int64_t cs = vpaddq_s64(s, vdupq_n_s64(carry));\n+                vst1q_s64(out + i, cs);\n+                carry += vgetq_s64(s, 7);\n+            }\n+        } else if (UNROLL == 4) {\n+            int64_t a0 = vld1q_s64(p);\n+            if (SCAN_MODE == 1) {\n+                int64_t cs = vpaddq_s64(a0, vdupq_n_s64(carry));\n+                vst1q_s64(out + i, cs);\n+                carry += vgetq_s64(a0, 3);\n+            } else {\n+                int64_t h = vpaddq_s64(a0, vpshlq_s64(a0, 8));\n+                int64_t s = vpaddq_s64(h, vpshlq_s64(h, 16));\n+                int64_t cs = vpaddq_s64(s, vdupq_n_s64(carry));\n+                vst1q_s64(out + i, cs);\n+                carry += vgetq_s64(s, 3);\n+            }\n+        } else {\n+            // UNROLL == 2\n+            int64_t a0 = vld1q_s64(p);\n+            if (SCAN_MODE == 1) {\n+                int64_t cs = vpaddq_s64(a0, vdupq_n_s64(carry));\n+                vst1q_s64(out + i, cs);\n+                carry += vgetq_s64(a0, 1);\n+            } else {\n+                int64_t h = vpaddq_s64(a0, vpshlq_s64(a0, 8));\n+                int64_t cs = vpaddq_s64(h, vdupq_n_s64(carry));\n+                vst1q_s64(out + i, cs);\n+                carry += vgetq_s64(h, 1);\n+            }\n+        }\n+    }\n+\n+    // Scalar tail for remaining elements.\n+    for (; i < n; ++i) {\n+        int64_t x = in[i];\n+        carry += x;\n+        out[i] = carry;\n+        hist[x & 255]++;\n+    }\n+\n+    // Sum the K_SUB sub-histograms into hist.\n+    for (int b = 0; b < 256; ++b) {\n+        uint64_t acc = hist[b];\n+        for (int s = 0; s < K_SUB; ++s)\n+            acc += subh[s][b];\n+        hist[b] = acc;\n+    }\n+#else\n     for (int b = 0; b < 256; ++b) hist[b] = 0;\n     int64_t sum = 0;\n     for (size_t i = 0; i < n; ++i) {\n@@ -35,5 +141,6 @@\n         out[i] = sum;\n         hist[in[i] & 255]++;\n     }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 11.1,
+ "model_gpu_memory_gb": 11.1,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 128.3,
+ "p90_call_seconds": 1526.2,
+ "prompt_tokens_per_s": 451.0,
+ "gen_tokens_per_s": 16.6,
+ "mean_prompt_tokens": 8320,
+ "mean_gen_tokens": 7073,
+ "stopped_calls": 1,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 311194,
+ "cost_usd": 0,
+ "think_calls": 11,
+ "think_improvements": 0,
+ "escalations": [
+  {
+   "minutes": 87.04,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 189.17,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 318.1,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

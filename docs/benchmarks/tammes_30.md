@@ -4,7 +4,7 @@
 
 # tammes_30
 
-41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -19,6 +19,7 @@
 | gemma4:31b | 20.4 GB | **38.5942** | ×12.06 | 55 | 84% | 50 | 104k | no progress |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **38.5922** | ×12.05 | 67 | 94% | 66 | 139k | no progress |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **38.5905** | ×12.05 | 52 | 67% | 31 | 235k | no progress |
+| muse-glimmer:30b | 18.2 GB | **38.5901** | ×12.05 | 95 | 92% | 84 | 294k | no progress |
 | inkling-2-mini:26b-a5b | 19.0 GB | **38.5894** | ×12.05 | 36 | 86% | 28 | 223k | no progress |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **38.5839** | ×12.05 | 69 | 68% | 67 | 497k | no progress |
 | gemma4:12b-it-qat | 7.2 GB | **38.5780** | ×12.05 | 72 | 88% | 66 | 199k | no progress |
@@ -31,6 +32,7 @@
 | qwen3-coder-next:latest | 51.7 GB | **38.3701** | ×11.99 | 99 | 77% | 99 | 145k | no progress |
 | qwen3-coder:30b | 18.6 GB | **38.2701** | ×11.95 | 59 | 88% | 43 | 65k | no progress |
 | qwen3.5:latest | 6.6 GB | **38.2393** | ×11.94 | 119 | 63% | 99 | 146k | answer budget |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | **38.1479** | ×11.92 | 33 | 24% | 6 | 328k | time cap (not comparable) |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **38.1277** | ×11.91 | 65 | 48% | 32 | 177k | no progress |
 | gemma4:e2b | 4.6 GB | **38.1042** | ×11.90 | 109 | 54% | 103 | 91k | answer budget |
 | qwen3.5:122b | 81.4 GB | **38.0427** | ×11.88 | 102 | 87% | 89 | 163k | answer budget |
@@ -62,12 +64,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: best score"
-    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "qwen3.8:27b-mtp", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b", "gpt-oss:20b"]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "qwen3.8:27b-mtp", "gemma4:26b-a4b-it-qat", "muse-glimmer:30b", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b"]
     y-axis "score" 0 --> 42.46
-    bar [38.6, 38.6, 38.6, 38.6, 38.59, 38.59, 38.59, 38.59, 38.58, 38.58, 38.58, 38.57, 38.56, 38.5, 38.49]
+    bar [38.6, 38.6, 38.6, 38.6, 38.59, 38.59, 38.59, 38.59, 38.59, 38.58, 38.58, 38.58, 38.57, 38.56, 38.5]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -77,12 +79,12 @@ config:
 ---
 xychart-beta horizontal
     title "tammes_30: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "qwen3.8:27b-mtp", "gemma4:26b-a4b-it-qat", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b", "gpt-oss:20b"]
+    x-axis ["qwen4:35b-a3b", "qwen3.6:27b-coding-mtp", "granite4.2:30b", "ternary-bonsai-2.5:27b", "gemma4:31b", "qwen3.8:27b-mtp", "gemma4:26b-a4b-it-qat", "muse-glimmer:30b", "inkling-2-mini:26b-a5b", "Qwen4-35B-A3B", "gemma4:12b-it-qat", "muse-glimmer-1.5:30b", "gpt-oss:120b", "exaone4.0:32b", "devstral-2:123b"]
     y-axis "% of answers" 0 --> 103.4
-    bar [67.57, 77.19, 59.26, 42.72, 83.64, 94.03, 67.31, 86.11, 68.12, 87.5, 84.48, 82.86, 59.78, 84.85, 69.39]
+    bar [67.57, 77.19, 59.26, 42.72, 83.64, 94.03, 67.31, 91.58, 86.11, 68.12, 87.5, 84.48, 82.86, 59.78, 84.85]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -97,6 +99,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 38.4558 | 38.5942 | 38.5942 | 38.5942 |
 | qwen3.8:27b-mtp-q4_K_M | 37.6800 | 38.5818 | 38.5922 | 38.5922 |
 | gemma4:26b-a4b-it-qat | 38.5797 | 38.5905 | 38.5905 | 38.5905 |
+| muse-glimmer:30b | 37.4949 | 37.9553 | 38.5444 | 38.5901 |
 | inkling-2-mini:26b-a5b | 38.5865 | 38.5894 | 38.5894 | 38.5894 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 38.4960 | 38.5728 | 38.5839 | 38.5839 |
 | gemma4:12b-it-qat | 21.4033 | 38.5670 | 38.5780 | 38.5780 |
@@ -109,6 +112,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 38.0541 | 38.0954 | 38.3141 | 38.3701 |
 | qwen3-coder:30b | 37.0998 | 38.2701 | 38.2701 | 38.2701 |
 | qwen3.5:latest | 32.7402 | 34.2411 | 36.8139 | 38.2393 |
+| underdog-saluki-27b:iq2-mix | 38.1479 | 38.1479 | 38.1479 | 38.1479 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 36.6922 | 38.1277 | 38.1277 | 38.1277 |
 | gemma4:e2b | 30.1904 | 34.2243 | 35.3942 | 37.5994 |
 | qwen3.5:122b | 37.0710 | 37.4671 | 37.9794 | 38.0427 |
@@ -143,6 +147,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:31b | 2 | 1 | 4 | 2 | 46 | 0 |
 | qwen3.8:27b-mtp-q4_K_M | 0 | 1 | 2 | 1 | 63 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 12 | 5 | 0 | 35 | 0 |
+| muse-glimmer:30b | 4 | 0 | 2 | 2 | 87 | 0 |
 | inkling-2-mini:26b-a5b | 0 | 1 | 3 | 1 | 31 | 0 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 1 | 9 | 12 | 0 | 47 | 0 |
 | gemma4:12b-it-qat | 0 | 0 | 9 | 0 | 63 | 0 |
@@ -155,6 +160,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3-coder-next:latest | 8 | 3 | 11 | 1 | 76 | 0 |
 | qwen3-coder:30b | 3 | 1 | 3 | 0 | 52 | 0 |
 | qwen3.5:latest | 3 | 11 | 29 | 1 | 75 | 0 |
+| underdog-saluki-27b:iq2-mix | 0 | 18 | 6 | 0 | 8 | 1 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 0 | 10 | 13 | 9 | 31 | 2 |
 | gemma4:e2b | 8 | 26 | 13 | 3 | 59 | 0 |
 | qwen3.5:122b | 4 | 4 | 2 | 3 | 89 | 0 |
@@ -187,6 +193,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:31b**: edit: def normalize(p): / mag = math.sqrt(p[0]**2 + p[1]**2 + p[2]**2)
 - **qwen3.8:27b-mtp-q4_K_M**: tuned WEIGHT_EXP=3, MARGIN_START=1.5 on top of: Replace the hard margin cutoff in `_push_apart` with a smooth linear weight (closest pair gets full push, pairs at the margin get …
 - **gemma4:26b-a4b-it-qat**: tuned NUM_RESTARTS=5, ITER_Local=800, JITTER_MAG_START=0.02 on top of: Increase the number of restarts and implement a "shaking" jitter that is more aggressive in early restarts …
+- **muse-glimmer:30b**: increase max-min hill-climbing length and use the sweep-optimal decay to let the closest pair be pushed apart longer with slower decay, which should raise the minimal angle.
 - **inkling-2-mini:26b-a5b**: tuned REPEL_ITERS=220, POLISH_STEP=0.04, MAXIMIN_STEP=0.02 on top of: Replace the fixed-step polish with a gated line-search max-min ascent (subgradient over the active contact …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: tuned DEEP_STEP=0.09, DEEP_K=12, DEEP_MARGIN=0.15, DEEP_TIME=6 on top of: Add a final exact min-angle coordinate-ascent polish (single-point best-response on the true objective …
 - **gemma4:12b-it-qat**: Implement a Jacobi-style multi-pair push-apart mechanism that accumulates movements for all points before updating them, which improves stability and avoids the "ping-ponging" …
@@ -199,6 +206,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3-coder-next:latest**: Replace the fixed-step-size max-min polish with an adaptive step-size scheme that starts with a larger move (0.005) and decays linearly to 0.001 over 529 iterations, as …
 - **qwen3-coder:30b**: tuned INITIAL_STEP_SIZE=0.01, FINAL_STEP_SIZE=0.001 on top of: Replace the fixed STEP_SIZE=0.005 in gradient descent with an adaptive step size that starts large (0.02) for quick …
 - **qwen3.5:latest**: Increase `POLISH_ITERS` from 30 to 500 and adjust decay/step constants to match the high-scoring leaderboard configuration, allowing sufficient time for the symmetric max-min …
+- **underdog-saluki-27b:iq2-mix**: Add a second polishing phase that moves only the single closest pair (the "wall pair" that currently caps the score) with a larger initial step, since the evaluator feedback shows …
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: tuned POLISH_STEP=0.003953 on top of: add a short polishing phase after the repulsion descent that repeatedly separates the current closest pair with a tiny step, which can lift …
 - **gemma4:e2b**: Increase the number of iterations in Phase 1 of the gradient ascent to allow the configuration to converge closer to the optimal local minimum, as suggested by leaderboard …
 - **qwen3.5:122b**: Increase the local refinement iteration count from 300 to 500 to allow more time for the closest pairs to separate under high repulsion, addressing the narrow margin observed in …

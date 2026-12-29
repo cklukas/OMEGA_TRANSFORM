@@ -1,0 +1,192 @@
+{
+ "schema": 6,
+ "example": "float_parse_single_thread",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-28T12:43:58",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 165.187,
+ "best_score": 200.918,
+ "improvement": 1.2163063679345227,
+ "llm_calls": 39,
+ "mean_llm_seconds": 533.3,
+ "attempts": 39,
+ "ok": 20,
+ "statuses": {
+  "edit_error": 19,
+  "ok": 20
+ },
+ "sweeps": 12,
+ "sweep_variants": 112,
+ "improvements": 8,
+ "minutes_to_best": 317.21,
+ "answers_to_best": 33,
+ "fix_retries": 0,
+ "best_idea": "Add a capped exponent-digit counter (MAX_EXP_DIGITS) next to the existing mantissa-digit cap and tune both constants, since the leaderboard shows the tuned combination (MAX_ACC_DIGITS=16, MAX_EXP_DIGI",
+ "progress": [
+  [
+   0.0,
+   165.187,
+   0
+  ],
+  [
+   59.22,
+   188.233,
+   5
+  ],
+  [
+   80.94,
+   195.264,
+   7
+  ],
+  [
+   119.94,
+   196.634,
+   12
+  ],
+  [
+   225.48,
+   197.126,
+   22
+  ],
+  [
+   225.48,
+   198.676,
+   22
+  ],
+  [
+   309.03,
+   198.968,
+   31
+  ],
+  [
+   309.03,
+   200.161,
+   31
+  ],
+  [
+   317.21,
+   200.918,
+   33
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 165.187,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 257.48,
+   "score": 197.66,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Replace the strtod-only loop with the proven fast manual parser that caps mantissa accumulation at a configurable digit limit, uses Clinger's exact fast path, and falls back to strtod for rare cases; expose the digit cap as MAX_ACC_DIGITS and sweep it to find the best value."
+  },
+  {
+   "minutes": 317.21,
+   "score": 200.918,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Add a capped exponent-digit counter (MAX_EXP_DIGITS) next to the existing mantissa-digit cap and tune both constants, since the leaderboard shows the tuned combination (MAX_ACC_DIGITS=16, MAX_EXP_DIGITS=10) reaches ~201.7 MB/s versus the current 197.7 MB/s; the cap only diverts to the exact strtod fallback and cannot affect correctness."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -30,15 +30,90 @@\n // optionally 'e' or 'E', an optional '+' or '-', and one or more digits. No\n // spaces, no '+' sign on the mantissa, no inf/nan/hex. Every value must be\n // bit-identical to std::strtod (correctly rounded, round-half-to-even).\n+constexpr int MAX_ACC_DIGITS = 16;\n+\n+// Maximum number of exponent digits to parse before falling back.\n+constexpr int MAX_EXP_DIGITS = 10;\n+\n extern \"C\" size_t parse_doubles(const char* buf, size_t len, double* out) {\n     const char* p = buf;\n     const char* end = buf + len;\n     size_t count = 0;\n+    static const double pow10[23] = {\n+        1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22\n+    };\n     while (p < end) {\n+        const char* start = p;\n+        bool neg = false;\n+        if (*p == '-') {\n+            neg = true;\n+            ++p;\n+        }\n+        uint64_t mantissa = 0;\n+        int digits = 0;\n+        bool fallback = false;\n+        // Skip leading zeros so they do not count against the digit budget.\n+        while (*p == '0') ++p;\n+        while (*p >= '0' && *p <= '9') {\n+            if (digits >= MAX_ACC_DIGITS) { fallback = true; break; }\n+            mantissa = mantissa * 10 + (uint64_t)(*p - '0');\n+            ++digits;\n+            ++p;\n+        }\n+        int frac_digits = 0;\n+        if (!fallback && *p == '.') {\n+            ++p;\n+            while (*p >= '0' && *p <= '9') {\n+                if (digits >= MAX_ACC_DIGITS) { fallback = true; break; }\n+                mantissa = mantissa * 10 + (uint64_t)(*p - '0');\n+                ++digits;\n+                ++frac_digits;\n+                ++p;\n+            }\n+        }\n+        int exp10 = 0;\n+        if (!fallback && (*p == 'e' || *p == 'E')) {\n+            ++p;\n+            bool exp_neg = false;\n+            if (*p == '+' || *p == '-') {\n+                if (*p == '-') exp_neg = true;\n+                ++p;\n+            }\n+            int exp_val = 0;\n+            int exp_digits = 0;\n+            while (*p >= '0' && *p <= '9') {\n+                if (exp_digits >= MAX_EXP_DIGITS) { fallback = true; break; }\n+                exp_val = exp_val * 10 + (*p - '0');\n+                ++exp_digits;\n+                ++p;\n+            }\n+            exp10 = exp_neg ? -exp_val : exp_val;\n+        }\n+        exp10 -= frac_digits;\n+        if (!fallback) {\n+            if (exp10 == 0) {\n+                // Exact integer -> double conversion is correctly rounded.\n+                double val = (double)mantissa;\n+                if (neg) val = -val;\n+                out[count++] = val;\n+                if (*p == '\\n') ++p;\n+                continue;\n+            }\n+            if (mantissa < (1ULL << 53) && exp10 >= -22 && exp10 <= 22) {\n+                // Clinger's fast path: exact scaling by an exact power of ten.\n+                double m = (double)mantissa;\n+                double val = exp10 >= 0 ? m * pow10[exp10] : m / pow10[-exp10];\n+                if (neg) val = -val;\n+                out[count++] = val;\n+                if (*p == '\\n') ++p;\n+                continue;\n+            }\n+        }\n+        // Fallback to strtod for every case the fast paths cannot decide exactly.\n         char* next;\n-        out[count++] = std::strtod(p, &next);\n+        out[count++] = std::strtod(start, &next);\n         p = next;\n-        while (p < end && *p == '\\n') ++p;\n+        if (*p == '\\n') ++p;\n     }\n     return count;\n }\n",
+ "initial_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "best_solution": {
+  "kind": "parse",
+  "count": 2000000,
+  "text_mb": 28.39,
+  "head": [
+   "0",
+   "-0",
+   "1",
+   "-1.5",
+   "0.1",
+   "1e23",
+   "9007199254740993",
+   "4.9e-324"
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 40.6,
+ "model_gpu_memory_gb": 40.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 707.3,
+ "p90_call_seconds": 775.1,
+ "prompt_tokens_per_s": 2137.5,
+ "gen_tokens_per_s": 32.1,
+ "mean_prompt_tokens": 7675,
+ "mean_gen_tokens": 16968,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 661748,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

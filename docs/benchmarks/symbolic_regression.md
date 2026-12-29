@@ -4,7 +4,7 @@
 
 # symbolic_regression
 
-41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -23,7 +23,9 @@
 | flint-1.1:40b-a2b | 24.2 GB | **0.99879** | ×3.19 | 41 | 41% | 10 | 546k | time cap (not comparable) |
 | gemma4:12b-it-qat | 7.2 GB | **0.99876** | ×3.19 | 64 | 94% | 54 | 333k | no progress |
 | qwen3.5:27b | 17.5 GB | **0.99871** | ×3.19 | 36 | 94% | 33 | 82k | no progress |
+| muse-glimmer:30b | 18.2 GB | **0.9987** | ×3.19 | 45 | 91% | 39 | 144k | no progress |
 | gpt-oss:20b | 13.8 GB | **0.99864** | ×3.19 | 34 | 88% | 26 | 39k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | **0.99848** | ×3.19 | 32 | 25% | 3 | 327k | time cap (not comparable) |
 | devstral-2:123b | 74.9 GB | **0.99837** | ×3.19 | 58 | 95% | 47 | 21k | no progress |
 | qwen3-coder:30b | 18.6 GB | **0.99828** | ×3.19 | 31 | 74% | 30 | 26k | no progress |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **0.99827** | ×3.19 | 36 | 56% | 34 | 325k | no progress |
@@ -62,12 +64,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: best score"
-    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "qwen3.5:27b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "ternary-bonsai-2.5:27b"]
+    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "qwen3.5:27b", "muse-glimmer:30b", "gpt-oss:20b", "underdog-saluki-27b:iq2-mix", "devstral-2:123b"]
     y-axis "score" 0 --> 1.099
-    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9987, 0.9986, 0.9984, 0.9983, 0.9983]
+    bar [0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9988, 0.9987, 0.9987, 0.9986, 0.9985, 0.9984]
 ```
 
-The best 15 of 39 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ```mermaid
 ---
@@ -77,12 +79,12 @@ config:
 ---
 xychart-beta horizontal
     title "symbolic_regression: valid answers (%)"
-    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "qwen3.5:27b", "gpt-oss:20b", "devstral-2:123b", "qwen3-coder:30b", "ternary-bonsai-2.5:27b"]
+    x-axis ["qwen3.6:27b-coding-mtp", "inkling-2-mini:26b-a5b", "qwen3.5:122b", "qwen4:35b-a3b", "gemma4:31b", "Qwen4-35B-A3B", "muse-glimmer-1.5:30b", "qwen3.8:27b-mtp", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "qwen3.5:27b", "muse-glimmer:30b", "gpt-oss:20b", "underdog-saluki-27b:iq2-mix", "devstral-2:123b"]
     y-axis "% of answers" 0 --> 104.8
-    bar [85.19, 79.31, 95.24, 72.22, 94.59, 81.25, 93.33, 80, 41.46, 93.75, 94.44, 88.24, 94.83, 74.19, 55.56]
+    bar [85.19, 79.31, 95.24, 72.22, 94.59, 81.25, 93.33, 80, 41.46, 93.75, 94.44, 91.11, 88.24, 25, 94.83]
 ```
 
-The best 15 of 39 models; all are in the table above.
+The best 15 of 41 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -101,7 +103,9 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 0.99879 | 0.99879 | 0.99879 | 0.99879 |
 | gemma4:12b-it-qat | 0.37966 | 0.99852 | 0.99876 | 0.99876 |
 | qwen3.5:27b | 0.99863 | 0.99871 | 0.99871 | 0.99871 |
+| muse-glimmer:30b | 0.99863 | 0.9987 | 0.9987 | 0.9987 |
 | gpt-oss:20b | 0.99847 | 0.99864 | 0.99864 | 0.99864 |
+| underdog-saluki-27b:iq2-mix | 0.99848 | 0.99848 | 0.99848 | 0.99848 |
 | devstral-2:123b | 0.99553 | 0.99837 | 0.99837 | 0.99837 |
 | qwen3-coder:30b | 0.99766 | 0.99828 | 0.99828 | 0.99828 |
 | ternary-bonsai-2.5:27b-q2_0 | 0.99826 | 0.99827 | 0.99827 | 0.99827 |
@@ -145,7 +149,9 @@ The best score after this many model requests (fix-ups included).
 | flint-1.1:40b-a2b | 3 | 11 | 3 | 7 | 17 | 0 |
 | gemma4:12b-it-qat | 0 | 3 | 1 | 0 | 60 | 0 |
 | qwen3.5:27b | 0 | 1 | 1 | 0 | 34 | 0 |
+| muse-glimmer:30b | 3 | 0 | 1 | 0 | 41 | 0 |
 | gpt-oss:20b | 0 | 2 | 2 | 0 | 30 | 0 |
+| underdog-saluki-27b:iq2-mix | 5 | 16 | 1 | 2 | 8 | 0 |
 | devstral-2:123b | 3 | 0 | 0 | 0 | 55 | 0 |
 | qwen3-coder:30b | 3 | 2 | 2 | 0 | 23 | 1 |
 | ternary-bonsai-2.5:27b-q2_0 | 1 | 12 | 1 | 0 | 20 | 2 |
@@ -187,7 +193,9 @@ The best score after this many model requests (fix-ups included).
 - **flint-1.1:40b-a2b**: tuned PRUNE_TOL=0.0001, RIDGE=0.001, CV_FOLDS=4 on top of: Implement an enriched basis (powers, pairwise products, sin/cos of inputs and products, interactions) and select the …
 - **gemma4:12b-it-qat**: The feedback suggests that the function grows significantly with x3 but is otherwise bounded or slow-growing, and the underestimation at large x3 points towards a more complex x3 …
 - **qwen3.5:27b**: Enable Ridge regularization to control overfitting at boundaries and add a cubic x3 term to better capture growth in the extrapolation range [0, 4], sweeping the regularization …
+- **muse-glimmer:30b**: tuned RIDGE=0.02, MAX_TERMS=22 on top of: Replace the single split greedy selection with 3-fold cross-validated greedy forward feature selection from an expanded pool that adds …
 - **gpt-oss:20b**: Use greedy forward selection with a rich but bounded candidate basis (constants, linear, quadratic, cubic, pairwise products, sin terms, and their interactions), fitting only the …
+- **underdog-saluki-27b:iq2-mix**: Replace the raw linear model with a richer basis (squared terms, cross-products, and sine terms for periodicity), fit once, and return the coefficients.
 - **devstral-2:123b**: Introduce a hybrid basis term combining x1, x2, and x3 with a cosine interaction (x1*x2*math.cos(x3)) to capture complex periodic and multiplicative interactions that may improve …
 - **qwen3-coder:30b**: Fix the math domain error by handling invalid log inputs in the candidate basis functions and ensuring all features are computed safely for any valid input range.
 - **ternary-bonsai-2.5:27b-q2_0**: tuned RIDGE=0.006754 on top of: The worst extrapolation errors all occur at large |x2| (2.67–2.91) with predictions too low, indicating missing higher-order terms in x2; I'll add …

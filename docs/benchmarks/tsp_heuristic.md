@@ -4,7 +4,7 @@
 
 # tsp_heuristic
 
-41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -28,6 +28,7 @@
 | qwen3.6:27b-coding-mtp-q4_K_M | 17.8 GB | **1.15232** | ×1.15 | 92 | 64% | 91 | 327k | no progress |
 | qwen3-coder-next:latest | 51.7 GB | **1.14888** | ×1.15 | 52 | 65% | 26 | 98k | no progress |
 | gemma4:e4b-it-qat | 6.1 GB | **1.14317** | ×1.14 | 52 | 60% | 18 | 78k | no progress |
+| muse-glimmer:30b | 18.2 GB | **1.12466** | ×1.12 | 36 | 97% | 8 | 134k | no progress |
 | ingu627/exaone4.0:32b | 19.3 GB | **1.10578** | ×1.11 | 51 | 47% | 19 | 54k | no progress |
 | devstral-small-2:24b | 15.2 GB | **1.09733** | ×1.10 | 25 | 64% | 1 | 18k | no progress |
 | gemma4:latest | 6.6 GB | **1.09554** | ×1.10 | 46 | 37% | 11 | 81k | no progress |
@@ -53,6 +54,7 @@
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 5.1 GB | **1** | ×1.00 | 27 | 15% | - | 11k | no progress |
 | mimo-v2.6:9b | 6.6 GB | **1** | ×1.00 | 32 | 12% | - | 388k | no progress |
 | ternary-bonsai-2.5:27b-q2_0 | 7.7 GB | **1** | ×1.00 | 32 | 9% | - | 416k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | **1** | ×1.00 | 26 | 12% | - | 343k | time cap (not comparable) |
 
 ```mermaid
 ---
@@ -67,7 +69,7 @@ xychart-beta horizontal
     bar [1.205, 1.201, 1.2, 1.2, 1.196, 1.194, 1.186, 1.185, 1.177, 1.174, 1.167, 1.161, 1.158, 1.152, 1.149]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -82,7 +84,7 @@ xychart-beta horizontal
     bar [88.12, 82.11, 71.43, 79.22, 70.69, 62.16, 75.44, 46.67, 46.05, 70, 80.56, 66.38, 68.75, 64.13, 65.38]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -106,6 +108,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.6:27b-coding-mtp-q4_K_M | 1.1211 | 1.13027 | 1.15035 | 1.15232 |
 | qwen3-coder-next:latest | 1.13145 | 1.14888 | 1.14888 | 1.14888 |
 | gemma4:e4b-it-qat | 1.14317 | 1.14317 | 1.14317 | 1.14317 |
+| muse-glimmer:30b | 1.12466 | 1.12466 | 1.12466 | 1.12466 |
 | ingu627/exaone4.0:32b | 1.10578 | 1.10578 | 1.10578 | 1.10578 |
 | devstral-small-2:24b | 1.09733 | 1.09733 | 1.09733 | 1.09733 |
 | gemma4:latest | 1.09554 | 1.09554 | 1.09554 | 1.09554 |
@@ -131,6 +134,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 1 | 1 | 1 | 1 |
 | mimo-v2.6:9b | 1 | 1 | 1 | 1 |
 | ternary-bonsai-2.5:27b-q2_0 | 1 | 1 | 1 | 1 |
+| underdog-saluki-27b:iq2-mix | 1 | 1 | 1 | 1 |
 
 ## What the answers did
 
@@ -152,6 +156,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.6:27b-coding-mtp-q4_K_M | 7 | 2 | 21 | 2 | 59 | 0 | 1 |
 | qwen3-coder-next:latest | 1 | 3 | 14 | 0 | 34 | 0 | 0 |
 | gemma4:e4b-it-qat | 3 | 5 | 13 | 0 | 31 | 0 | 0 |
+| muse-glimmer:30b | 1 | 0 | 0 | 0 | 35 | 0 | 0 |
 | ingu627/exaone4.0:32b | 1 | 3 | 8 | 14 | 24 | 1 | 0 |
 | devstral-small-2:24b | 2 | 0 | 7 | 0 | 16 | 0 | 0 |
 | gemma4:latest | 1 | 4 | 23 | 0 | 17 | 0 | 1 |
@@ -177,6 +182,7 @@ The best score after this many model requests (fix-ups included).
 | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 0 | 16 | 7 | 0 | 4 | 0 | 0 |
 | mimo-v2.6:9b | 0 | 18 | 5 | 5 | 4 | 0 | 0 |
 | ternary-bonsai-2.5:27b-q2_0 | 1 | 18 | 0 | 0 | 3 | 0 | 10 |
+| underdog-saluki-27b:iq2-mix | 0 | 17 | 5 | 0 | 3 | 0 | 1 |
 
 ## Best idea per model
 
@@ -196,6 +202,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.6:27b-coding-mtp-q4_K_M**: tuned TIME_MARGIN=0.95, ILS_MAX_KICKS=80 on top of: Remove expensive O(N) tour length calculations inside the ILS loop, inline the 2-opt inner loop to eliminate function call …
 - **qwen3-coder-next:latest**: Fix the `TypeError` by ensuring the tour list remains a list of city indices (not integers) throughout the Lin-Kernighan loop and double-bridge kick, and properly handle the …
 - **gemma4:e4b-it-qat**: Implement a simple "first improvement" strategy in the 2-opt search loop to prioritize finding a good local move quickly, which can be more effective than always searching for the …
+- **muse-glimmer:30b**: replace the exhaustive first-improvement 2-opt with a candidate-limited 2-opt that uses a pre-computed k-nearest neighbour list for each city and a position array, so each city is …
 - **ingu627/exaone4.0:32b**: Replace the greedy edge matching with a space-filling curve (Hilbert curve) for a better initial tour, then optimize with 2-opt and early termination checks to improve the score.
 - **devstral-small-2:24b**: Replace the plain nearest-neighbour heuristic with a 2-opt local search on a greedy start tour and use squared distances for faster evaluations.
 - **gemma4:latest**: Implement a basic 2-opt local search starting from the nearest-neighbor tour to significantly improve the tour length by eliminating crossing edges, as this is the most promising …
@@ -221,3 +228,4 @@ The best score after this many model requests (fix-ups included).
 - **hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M**: initial program
 - **mimo-v2.6:9b**: initial program
 - **ternary-bonsai-2.5:27b-q2_0**: initial program
+- **underdog-saluki-27b:iq2-mix**: initial program

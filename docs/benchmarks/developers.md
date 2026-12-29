@@ -69,7 +69,7 @@ The developer's best single model, the mean share over all its models, and the m
 | Google | 6 | gemma4:31b | 2026-03-11 | **82%** | 59% | 86% |
 | Alibaba (Qwen) | 11 | qwen4:35b-a3b | 2026-12-03 | **80%** | 59% | 92% |
 | OpenAI | 2 | gpt-oss:120b | 2025-08-04 | **77%** | 68% | 77% |
-| Meta | 2 | muse-glimmer-1.5:30b | 2026-12-10 | **75%** | 59% | 79% |
+| Meta | 3 | muse-glimmer-1.5:30b | 2026-12-10 | **75%** | 61% | 79% |
 | Recursive | 1 | flint-1.1:40b-a2b | 2026-12-02 | **66%** | 66% | 66% |
 | Mistral AI | 2 | devstral-2:123b | 2025-11-28 | **65%** | 53% | 66% |
 | Thinking Machines Lab | 1 | inkling-2-mini:26b-a5b | 2026-11-17 | **63%** | 63% | 63% |
@@ -78,6 +78,7 @@ The developer's best single model, the mean share over all its models, and the m
 | Science Tokyo (Swallow) | 1 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | **48%** | 48% | 48% |
 | LG | 1 | ingu627/exaone4.0:32b | 2025-07-11 | **48%** | 48% | 48% |
 | Microsoft | 2 | richardyoung/frognano-4b-2609:latest | 2026-09-17 | **48%** | 44% | 54% |
+| Conway | 1 | underdog-saluki-27b:iq2-mix | 2026-10-08 | **44%** | 44% | 44% |
 | Z.ai | 1 | glm-4.7-flash:latest | 2026-01-19 | **37%** | 37% | 37% |
 | NII (LLM-jp) | 2 | hf.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf:Q4_K_M | 2026-09-16 | **31%** | 21% | 31% |
 | Sarvam AI | 1 | frob/sarvam:30b | 2026-03-03 | **30%** | 30% | 30% |
@@ -104,6 +105,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | Alibaba (Qwen) | 15B and up | 2026-08-05 | qwen3.8:27b-mtp-q4_K_M | 27.3B | 67% |
 | Alibaba (Qwen) | 15B and up | 2026-12-03 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 56.4B | 76% |
 | Alibaba (Qwen) | 15B and up | 2026-12-03 | qwen4:35b-a3b | 56.4B | 80% |
+| Conway | 15B and up | 2026-10-08 | underdog-saluki-27b:iq2-mix | 26.9B | 44% |
 | Google | under 15B | 2026-03-02 | gemma4:e2b | 5.1B | 30% |
 | Google | under 15B | 2026-03-02 | gemma4:e4b-it-qat | 7.5B | 55% |
 | Google | under 15B | 2026-03-02 | gemma4:latest | 8.1B | 48% |
@@ -114,6 +116,7 @@ Each developer's ranked models by release date (the original publication on Hugg
 | LG | 15B and up | 2025-07-11 | ingu627/exaone4.0:32b | 32B | 48% |
 | Liquid AI | under 15B | 2026-10-23 | hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M | 1.73B | 28% |
 | Meta | 15B and up | 2025-04-02 | llama4:scout | 108.6B | 43% |
+| Meta | 15B and up | 2026-08-09 | muse-glimmer:30b | 27.9B | 65% |
 | Meta | 15B and up | 2026-12-10 | muse-glimmer-1.5:30b | 27.9B | 75% |
 | Microsoft | under 15B | 2024-12-11 | phi4:14b | 14.7B | 40% |
 | Microsoft | under 15B | 2026-09-17 | richardyoung/frognano-4b-2609:latest | 4.3B | 48% |
@@ -188,8 +191,8 @@ xychart-beta
     title "Meta: share by release date"
     x-axis "release date (year; .5 = 1 July)" 2024.5 --> 2027
     y-axis "% of the best gain" 0 --> 100
-    line {step: post, marker: none, color: "#7b6cff"} [(2025.249, 42.59), (2026.940, 75.12)]
-    scatter "15B and up (2)" {color: "#7b6cff", marker: square} [(2025.249, 42.59, "llama4:scout"), (2026.940, 75.12, "muse-glimmer-1.5:30b")]
+    line {step: post, marker: none, color: "#7b6cff"} [(2025.249, 42.59), (2026.603, 65.42), (2026.940, 75.12)]
+    scatter "15B and up (3)" {color: "#7b6cff", marker: square} [(2025.249, 42.59, "llama4:scout"), (2026.603, 65.42, "muse-glimmer:30b"), (2026.940, 75.12, "muse-glimmer-1.5:30b")]
 ```
 
 ```mermaid

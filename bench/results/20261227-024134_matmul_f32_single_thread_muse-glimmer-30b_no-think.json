@@ -1,0 +1,216 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "muse-glimmer:30b",
+ "variant": "no-think",
+ "model_size_gb": 18.2,
+ "model_params": "27.9B",
+ "started": "2026-12-27T02:41:34",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA L4, 23034 MiB"
+  ],
+  "host": "Google Colab L4 (24 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.33649,
+ "best_score": 18.3863,
+ "improvement": 13.757154935689753,
+ "llm_calls": 70,
+ "mean_llm_seconds": 300.5,
+ "attempts": 70,
+ "ok": 62,
+ "statuses": {
+  "invalid": 1,
+  "ok": 62,
+  "llm_error": 4,
+  "duplicate": 2,
+  "edit_error": 1
+ },
+ "sweeps": 40,
+ "sweep_variants": 605,
+ "improvements": 7,
+ "minutes_to_best": 196.67,
+ "answers_to_best": 47,
+ "fix_retries": 1,
+ "best_idea": "Reuse the same B panel NEON vector for all MR rows inside the micro-kernel so B is loaded once per j step instead of per row, reducing B bandwidth and instruction overhead while keeping i-k blocking.",
+ "progress": [
+  [
+   0.0,
+   1.33649,
+   0
+  ],
+  [
+   3.19,
+   12.3745,
+   2
+  ],
+  [
+   6.61,
+   16.7348,
+   4
+  ],
+  [
+   6.61,
+   16.9566,
+   4
+  ],
+  [
+   70.15,
+   16.9656,
+   24
+  ],
+  [
+   84.53,
+   18.1965,
+   26
+  ],
+  [
+   174.04,
+   18.3083,
+   44
+  ],
+  [
+   196.67,
+   18.3863,
+   47
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.33649,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 84.53,
+   "score": 18.1965,
+   "model": "muse-glimmer:30b",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Group rows in a MR=4 micro-kernel so the same B panel vector is reused for four C rows with NEON FMA over the j dimension, keeping i-k cache blocking and reducing loop overhead and B traffic."
+  },
+  {
+   "minutes": 196.67,
+   "score": 18.3863,
+   "model": "muse-glimmer:30b",
+   "mode": "exploit/diff/bold",
+   "status": "ok",
+   "idea": "Reuse the same B panel NEON vector for all MR rows inside the micro-kernel so B is loaded once per j step instead of per row, reducing B bandwidth and instruction overhead while keeping i-k blocking."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -24,11 +24,72 @@\n // Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n // n is any size from 1 to 2048.\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+    constexpr int MR = 4;\n+    constexpr int BM_SIZE = 128;\n+    constexpr int BK_SIZE = 64;\n+    std::memset(C, 0, (size_t)n * n * sizeof(float));\n+#if defined(__ARM_NEON)\n+    for (int ii = 0; ii < n; ii += BM_SIZE) {\n+        int i_max = ii + BM_SIZE;\n+        if (i_max > n) i_max = n;\n+        for (int kk = 0; kk < n; kk += BK_SIZE) {\n+            int k_max = kk + BK_SIZE;\n+            if (k_max > n) k_max = n;\n+            for (int i = ii; i < i_max; i += MR) {\n+                int i_end = i + MR;\n+                if (i_end > i_max) i_end = i_max;\n+                for (int k = kk; k < k_max; ++k) {\n+                    const float* Brow = B + (size_t)k * n;\n+                    __builtin_prefetch(Brow + 256, 0, 1);\n+                    int j_lim = n & ~3;\n+                    for (int j = 0; j < j_lim; j += 4) {\n+                        float32x4_t bvec = vld1q_f32(Brow + j);\n+                        for (int ii2 = 0; ii2 < i_end - i; ++ii2) {\n+                            int row = i + ii2;\n+                            float a = A[(size_t)row * n + k];\n+                            float32x4_t a_vec = vdupq_n_f32(a);\n+                            float* Crow = C + (size_t)row * n;\n+                            float32x4_t c = vld1q_f32(Crow + j);\n+                            c = vmlaq_f32(c, a_vec, bvec);\n+                            vst1q_f32(Crow + j, c);\n+                        }\n+                    }\n+                    for (int ii2 = 0; ii2 < i_end - i; ++ii2) {\n+                        int row = i + ii2;\n+                        float a = A[(size_t)row * n + k];\n+                        float* Crow = C + (size_t)row * n;\n+                        for (int j = j_lim; j < n; ++j) {\n+                            Crow[j] += a * Brow[j];\n+                        }\n+                    }\n+                }\n+            }\n         }\n+    }\n+#else\n+    for (int ii = 0; ii < n; ii += BM_SIZE) {\n+        int i_max = ii + BM_SIZE;\n+        if (i_max > n) i_max = n;\n+        for (int kk = 0; kk < n; kk += BK_SIZE) {\n+            int k_max = kk + BK_SIZE;\n+            if (k_max > n) k_max = n;\n+            for (int i = ii; i < i_max; i += MR) {\n+                int i_end = i + MR;\n+                if (i_end > i_max) i_end = i_max;\n+                for (int k = kk; k < k_max; ++k) {\n+                    const float* Brow = B + (size_t)k * n;\n+                    for (int ii2 = 0; ii2 < i_end - i; ++ii2) {\n+                        int row = i + ii2;\n+                        float a = A[(size_t)row * n + k];\n+                        float* Crow = C + (size_t)row * n;\n+                        for (int j = 0; j < n; ++j) {\n+                            Crow[j] += a * Brow[j];\n+                        }\n+                    }\n+                }\n+            }\n+        }\n+    }\n+#endif\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 16.6,
+ "model_gpu_memory_gb": 16.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 210.5,
+ "p90_call_seconds": 637.2,
+ "prompt_tokens_per_s": 798.4,
+ "gen_tokens_per_s": 14.3,
+ "mean_prompt_tokens": 6527,
+ "mean_gen_tokens": 4032,
+ "stopped_calls": 4,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 266095,
+ "cost_usd": 0,
+ "think_calls": 24,
+ "think_improvements": 3,
+ "escalations": [
+  {
+   "minutes": 36.81,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 52.86,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 78.76,
+   "stage": "restart",
+   "event": "start"
+  },
+  {
+   "minutes": 84.53,
+   "stage": "restart",
+   "event": "progress"
+  },
+  {
+   "minutes": 125.58,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 174.04,
+   "stage": "think",
+   "event": "progress"
+  },
+  {
+   "minutes": 234.88,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 296.0,
+   "stage": "bold",
+   "event": "start"
+  },
+  {
+   "minutes": 325.05,
+   "stage": "restart",
+   "event": "start"
+  }
+ ]
+}

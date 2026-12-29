@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-41 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -29,6 +29,7 @@
 | qwen3.5:latest | 6.6 GB | **25.6119** | ×15.33 | 75 | 20% | 40 | 204k | no progress |
 | gpt-oss:20b | 13.8 GB | **23.5910** | ×14.24 | 49 | 45% | 15 | 51k | no progress |
 | muse-glimmer-1.5:30b | 19.2 GB | **19.9504** | ×14.92 | 106 | 75% | 74 | 563k | no progress |
+| muse-glimmer:30b | 18.2 GB | **18.3863** | ×13.76 | 70 | 89% | 47 | 266k | time cap (not comparable) |
 | granite4.2:30b | 17.7 GB | **18.3396** | ×13.38 | 59 | 56% | 29 | 132k | no progress |
 | qwen3.5:27b | 17.5 GB | **17.5058** | ×13.12 | 55 | 38% | 23 | 88k | no progress |
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **16.9226** | ×12.39 | 58 | 67% | 30 | 364k | no progress |
@@ -45,6 +46,7 @@
 | gemma4:e2b | 4.6 GB | **1.66796** | ×1.00 | 33 | 0% | - | 60k | no progress |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 18.6 GB | **1.65523** | ×1.00 | 33 | 6% | 33 | 148k | no progress |
 | qwen3-coder:30b | 18.6 GB | **1.64466** | ×1.00 | 28 | 0% | - | 24k | no progress |
+| underdog-saluki-27b:iq2-mix | 7.9 GB | **1.63508** | ×1.00 | 28 | 21% | - | 345k | time cap (not comparable) |
 | frob/sarvam:30b | 19.6 GB | **1.56733** | ×1.00 | 32 | 0% | - | 689k | no progress |
 | phi4:14b | 9.1 GB | **1.54534** | ×1.00 | 28 | 25% | - | 16k | no progress |
 | mimo-v2.6:9b | 6.6 GB | **1.54502** | ×1.00 | 32 | 0% | - | 183k | no progress |
@@ -67,7 +69,7 @@ xychart-beta horizontal
     bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 31.24, 28.24, 27.72, 26.09, 25.61]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ```mermaid
 ---
@@ -82,7 +84,7 @@ xychart-beta horizontal
     bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 52, 51.04, 52.63, 47.54, 20]
 ```
 
-The best 15 of 41 models; all are in the table above.
+The best 15 of 43 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -107,6 +109,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 25.0496 | 25.6119 | 25.6119 | 25.6119 |
 | gpt-oss:20b | 23.5910 | 23.5910 | 23.5910 | 23.5910 |
 | muse-glimmer-1.5:30b | 14.1991 | 14.5125 | 19.9504 | 19.9504 |
+| muse-glimmer:30b | 16.9656 | 18.3863 | 18.3863 | 18.3863 |
 | granite4.2:30b | 18.0601 | 18.3396 | 18.3396 | 18.3396 |
 | qwen3.5:27b | 17.5058 | 17.5058 | 17.5058 | 17.5058 |
 | qwen3.8:27b-mtp-q4_K_M | 16.8099 | 16.9226 | 16.9226 | 16.9226 |
@@ -123,6 +126,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 1.66796 | 1.66796 | 1.66796 | 1.66796 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 1.64985 | 1.65523 | 1.65523 | 1.65523 |
 | qwen3-coder:30b | 1.64466 | 1.64466 | 1.64466 | 1.64466 |
+| underdog-saluki-27b:iq2-mix | 1.63508 | 1.63508 | 1.63508 | 1.63508 |
 | frob/sarvam:30b | 1.56733 | 1.56733 | 1.56733 | 1.56733 |
 | phi4:14b | 1.54534 | 1.54534 | 1.54534 | 1.54534 |
 | mimo-v2.6:9b | 1.54502 | 1.54502 | 1.54502 | 1.54502 |
@@ -153,6 +157,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.5:latest | 32 | 0 | 9 | 13 | 6 | 15 |
 | gpt-oss:20b | 12 | 1 | 6 | 7 | 1 | 22 |
 | muse-glimmer-1.5:30b | 5 | 7 | 10 | 2 | 2 | 80 |
+| muse-glimmer:30b | 0 | 2 | 1 | 1 | 4 | 62 |
 | granite4.2:30b | 6 | 9 | 2 | 8 | 1 | 33 |
 | qwen3.5:27b | 12 | 4 | 18 | 0 | 0 | 21 |
 | qwen3.8:27b-mtp-q4_K_M | 2 | 1 | 11 | 2 | 3 | 39 |
@@ -169,6 +174,7 @@ The best score after this many model requests (fix-ups included).
 | gemma4:e2b | 24 | 0 | 4 | 5 | 0 | 0 |
 | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 16 | 0 | 7 | 2 | 6 | 2 |
 | qwen3-coder:30b | 8 | 4 | 4 | 10 | 2 | 0 |
+| underdog-saluki-27b:iq2-mix | 5 | 0 | 15 | 2 | 0 | 6 |
 | frob/sarvam:30b | 6 | 0 | 23 | 3 | 0 | 0 |
 | phi4:14b | 11 | 2 | 0 | 8 | 0 | 7 |
 | mimo-v2.6:9b | 6 | 1 | 18 | 2 | 5 | 0 |
@@ -197,6 +203,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.5:latest**: Reorder loops to i-k-j order so the innermost loop over j streams contiguous rows of B into registers for efficient cache usage and enables compiler auto-vectorization with NEON …
 - **gpt-oss:20b**: tuned BLOCK=32 on top of: Introduce a block size constant to enable cache blocking; the optimal block size is uncertain, so expose it for sweeping.
 - **muse-glimmer-1.5:30b**: Use the already-packed contiguous B panel in the 4×32 and 4×16 microkernels instead of strided B accesses, improving cache locality in the leaf kernel.
+- **muse-glimmer:30b**: Reuse the same B panel NEON vector for all MR rows inside the micro-kernel so B is loaded once per j step instead of per row, reducing B bandwidth and instruction overhead while …
 - **granite4.2:30b**: Introduce a lightweight micro-kernel for the innermost j-loop that uses NEON vectorization to compute four columns at once, improving memory coalescing and reducing loop overhead …
 - **qwen3.5:27b**: Expose MB and KB as sweepable parameters to systematically find the optimal cache blocking sizes for this specific hardware configuration, as previous sweeps indicated that larger …
 - **qwen3.8:27b-mtp-q4_K_M**: tuned MK=4, BK=32 on top of: Replace the 8x8 micro-kernel with a 4x16 NEON micro-kernel (4 A scalars broadcast to 4 B row vectors of width 16, 8x4 accumulators held in registers …
@@ -213,6 +220,7 @@ The best score after this many model requests (fix-ups included).
 - **gemma4:e2b**: initial program
 - **hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M**: Switch to the classic i‑k‑j ordering and keep the inner j loop vectorised with a 4‑wide NEON fma, so that each B row is streamed consecutively and the cache‑friendly C tile is …
 - **qwen3-coder:30b**: initial program
+- **underdog-saluki-27b:iq2-mix**: initial program
 - **frob/sarvam:30b**: initial program
 - **phi4:14b**: initial program
 - **mimo-v2.6:9b**: initial program
