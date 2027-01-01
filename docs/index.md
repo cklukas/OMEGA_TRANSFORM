@@ -73,25 +73,25 @@ xychart-beta
     title "Score against model size"
     x-axis "model size, GB (log scale), smaller to the left" 0.846 --> 106
     y-axis "score (%), better upwards" 0 --> 100
-    line "best of all (6)" {step: post, marker: none, width: 7, color: "#7b6cff40"} [(1.1, 28.3), (3.5, 48), (6.1, 55.1), (7.2, 71.3), (19.2, 75.1), (20.4, 81.9)]
-    line "Alibaba (Qwen) (11)" {step: post, marker: none, width: 1.6, color: "#2d96e1"} [(4.7, 27.6), (6.6, 49.9), (17.5, 57.6), (17.7, 67.2), (37, 80.2)]
-    line "Google (6)" {step: post, marker: none, width: 1.6, color: "#a54b1e"} [(4.6, 30), (6.1, 55.1), (7.2, 71.3), (20.4, 81.9)]
-    line "Meta (3)" {step: post, marker: none, width: 1.6, color: "#870fff"} [(18.2, 65.4), (19.2, 75.1)]
-    line "Mistral AI (2)" {step: post, marker: none, width: 1.6, color: "#78a500"} [(15.2, 40.8), (74.9, 65.1)]
+    line "best of all (6)" {step: post, marker: none, width: 7, color: "#7b6cff40"} [(1.1, 27.6), (3.5, 48), (6.1, 53.9), (7.2, 70), (19.2, 73.9), (20.4, 78.5)]
+    line "Alibaba (Qwen) (11)" {step: post, marker: none, width: 1.6, color: "#2d96e1"} [(4.7, 27.3), (6.6, 48.7), (17.5, 56.6), (17.7, 66.2), (37, 77.5)]
+    line "Google (6)" {step: post, marker: none, width: 1.6, color: "#a54b1e"} [(4.6, 30), (6.1, 53.9), (7.2, 70), (20.4, 78.5)]
+    line "Meta (3)" {step: post, marker: none, width: 1.6, color: "#870fff"} [(18.2, 64.3), (19.2, 73.9)]
+    line "Mistral AI (2)" {step: post, marker: none, width: 1.6, color: "#78a500"} [(15.2, 39.8), (74.9, 62.8)]
     line "NII (LLM-jp) (2)" {step: post, marker: none, width: 1.6, color: "#ff1ea5"} [(5.3, 11), (21.5, 31)]
     scatter "under 15B (15)" {color: "#8a90a6", marker: circle} [(9.1, 39.9, "phi4:14b"), (6.6, 23, "mimo-v2.6:9b"), (2.9, 23, "nemotron-3-nano:4b"), (4.9, 10.5, "YandexGPT-5-Lite-8B-ins…"), (5.1, 9, "apertus-v1.5-8b-text"), (5.1, 6.9, "apertus:8b-instruct-2509")]
-    scatter {color: "#8a90a6", marker: circle, bold: true} [(3.5, 48, !"frognano-4b-2609"), (1.1, 28.3, !"LFM3-1.7B")]
-    scatter {color: "#2d96e1", marker: circle} [(6.6, 49.9, "qwen3.5"), (4.7, 27.6, "qwen2.5-coder:7b")]
-    scatter {color: "#a54b1e", marker: circle} [(6.6, 48.1, "gemma4"), (4.6, 30, "gemma4:e2b")]
-    scatter {color: "#a54b1e", marker: circle, bold: true} [(7.2, 71.3, !"gemma4:12b-it-qat"), (6.1, 55.1, !"gemma4:e4b-it-qat")]
+    scatter {color: "#8a90a6", marker: circle, bold: true} [(3.5, 48, !"frognano-4b-2609"), (1.1, 27.6, !"LFM3-1.7B")]
+    scatter {color: "#2d96e1", marker: circle} [(6.6, 48.7, "qwen3.5"), (4.7, 27.3, "qwen2.5-coder:7b")]
+    scatter {color: "#a54b1e", marker: circle} [(6.6, 47.4, "gemma4"), (4.6, 30, "gemma4:e2b")]
+    scatter {color: "#a54b1e", marker: circle, bold: true} [(7.2, 70, !"gemma4:12b-it-qat"), (6.1, 53.9, !"gemma4:e4b-it-qat")]
     scatter {color: "#ff1ea5", marker: circle} [(5.3, 11, "llm-jp-4-8b-omega")]
-    scatter "15B and up (28)" {color: "#8a90a6", marker: square} [(65.4, 76.7, "gpt-oss:120b"), (24.2, 65.7, "flint-1.1:40b-a2b"), (19, 63, "inkling-2-mini:26b-a5b"), (7.7, 62.2, "ternary-bonsai-2.5:27b"), (13.8, 58.9, "gpt-oss:20b"), (17.7, 49, "granite4.2:30b"), (18.6, 48.5, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 48.1, "exaone4.0:32b"), (7.9, 44.1, "underdog-saluki-27b"), (19, 37.5, "glm-4.7-flash"), (19.6, 30.2, "sarvam:30b")]
-    scatter {color: "#2d96e1", marker: square} [(37, 80.2, "qwen4:35b-a3b"), (54.2, 76.4, "Qwen4-35B-A3B"), (81.4, 73.8, "qwen3.5:122b"), (17.7, 67.2, "qwen3.8:27b-mtp"), (17.8, 64.5, "qwen3.6:27b-coding-mtp"), (51.7, 61.9, "qwen3-coder-next"), (17.5, 57.6, "qwen3.5:27b"), (18.6, 52.3, "qwen3:30b-a3b-instruct…"), (18.6, 40.3, "qwen3-coder:30b")]
-    scatter {color: "#a54b1e", marker: square} [(15.6, 64.5, "gemma4:26b-a4b-it-qat")]
-    scatter {color: "#a54b1e", marker: square, bold: true} [(20.4, 81.9, !"gemma4:31b")]
-    scatter {color: "#870fff", marker: square} [(18.2, 65.4, "muse-glimmer:30b"), (67.4, 42.6, "llama4:scout")]
-    scatter {color: "#870fff", marker: square, bold: true} [(19.2, 75.1, !"muse-glimmer-1.5:30b")]
-    scatter {color: "#78a500", marker: square} [(74.9, 65.1, "devstral-2:123b"), (15.2, 40.8, "devstral-small-2:24b")]
+    scatter "15B and up (28)" {color: "#8a90a6", marker: square} [(65.4, 73.5, "gpt-oss:120b"), (24.2, 63.7, "flint-1.1:40b-a2b"), (19, 63, "inkling-2-mini:26b-a5b"), (7.7, 60.5, "ternary-bonsai-2.5:27b"), (13.8, 57.7, "gpt-oss:20b"), (18.6, 48.5, "Qwen3-Swallow-30B-A3B-R…"), (19.3, 48.1, "exaone4.0:32b"), (17.7, 47.9, "granite4.2:30b"), (7.9, 44.1, "underdog-saluki-27b"), (19, 37.5, "glm-4.7-flash"), (19.6, 30.2, "sarvam:30b")]
+    scatter {color: "#2d96e1", marker: square} [(37, 77.5, "qwen4:35b-a3b"), (54.2, 71.9, "Qwen4-35B-A3B"), (81.4, 71.8, "qwen3.5:122b"), (17.7, 66.2, "qwen3.8:27b-mtp"), (17.8, 63.7, "qwen3.6:27b-coding-mtp"), (51.7, 59.2, "qwen3-coder-next"), (17.5, 56.6, "qwen3.5:27b"), (18.6, 50.2, "qwen3:30b-a3b-instruct…"), (18.6, 40.3, "qwen3-coder:30b")]
+    scatter {color: "#a54b1e", marker: square} [(15.6, 63.1, "gemma4:26b-a4b-it-qat")]
+    scatter {color: "#a54b1e", marker: square, bold: true} [(20.4, 78.5, !"gemma4:31b")]
+    scatter {color: "#870fff", marker: square} [(18.2, 64.3, "muse-glimmer:30b"), (67.4, 40.6, "llama4:scout")]
+    scatter {color: "#870fff", marker: square, bold: true} [(19.2, 73.9, !"muse-glimmer-1.5:30b")]
+    scatter {color: "#78a500", marker: square} [(74.9, 62.8, "devstral-2:123b"), (15.2, 39.8, "devstral-small-2:24b")]
     scatter {color: "#ff1ea5", marker: square} [(21.5, 31, "llm-jp-4.1-32b-a3b-thin…")]
 ```
 
@@ -170,7 +170,7 @@ explains what this means.
 
 <!-- examples-gallery:start (generated by `omega docs`) -->
 
-The benchmark so far: 44 models and reasoning modes in 655 runs on the 15 examples; on 15 of them a model improved on the starting program. Each picture shows what the starting program and the best program found so far produce; click one for the problem, the path to the best result and all models.
+The benchmark so far: 44 models and reasoning modes in 659 runs on the 15 examples; on 15 of them a model improved on the starting program. Each picture shows what the starting program and the best program found so far produce; click one for the problem, the path to the best result and all models.
 
 | | | |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 # matmul_f32_single_thread
 
-43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| ripple-preview:latest | 38.8 GB | **256.1700** | ×155.76 | 39 | 51% | 26 | 664k | time cap (not comparable) |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 54.2 GB | **71.7825** | ×52.35 | 110 | 50% | 110 | 557k | answer budget |
 | gemma4:31b | 20.4 GB | **66.4049** | ×40.51 | 111 | 59% | 86 | 394k | answer budget |
 | gpt-oss:120b | 65.4 GB | **62.5673** | ×38.03 | 100 | 53% | 68 | 93k | no progress |
@@ -64,12 +65,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: best score"
-    x-axis ["Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat", "qwen3.5"]
-    y-axis "score" 0 --> 78.96
-    bar [71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 31.24, 28.24, 27.72, 26.09, 25.61]
+    x-axis ["ripple-preview", "Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat"]
+    y-axis "score" 0 --> 281.8
+    bar [256.2, 71.78, 66.4, 62.57, 53.63, 52.83, 44.03, 41.25, 40.12, 39.68, 39, 31.24, 28.24, 27.72, 26.09]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ```mermaid
 ---
@@ -79,12 +80,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32_single_thread: valid answers (%)"
-    x-axis ["Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat", "qwen3.5"]
+    x-axis ["ripple-preview", "Qwen4-35B-A3B", "gemma4:31b", "gpt-oss:120b", "qwen4:35b-a3b", "qwen3-coder-next", "devstral-2:123b", "qwen3:30b-a3b-instruct-2507", "llama4:scout", "flint-1.1:40b-a2b", "qwen3.5:122b", "ternary-bonsai-2.5:27b", "gemma4:12b-it-qat", "gemma4:26b-a4b-it-qat", "gemma4:e4b-it-qat"]
     y-axis "% of answers" 0 --> 74.6
-    bar [50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 52, 51.04, 52.63, 47.54, 20]
+    bar [51.28, 50, 58.56, 53, 43.1, 64.22, 36.84, 13.64, 25, 21.25, 67.82, 52, 51.04, 52.63, 47.54]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -92,6 +93,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| ripple-preview:latest | 255.8780 | 256.1700 | 256.1700 | 256.1700 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 16.9843 | 20.9940 | 62.4490 | 66.8329 |
 | gemma4:31b | 61.2462 | 61.4296 | 66.0934 | 66.4049 |
 | gpt-oss:120b | 61.6108 | 62.1601 | 62.5673 | 62.5673 |
@@ -140,6 +142,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | compile error | duplicate | edit error | invalid | llm error | ok |
 |---|--:|--:|--:|--:|--:|--:|
+| ripple-preview:latest | 2 | 1 | 16 | 0 | 0 | 20 |
 | hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K | 5 | 11 | 22 | 10 | 7 | 55 |
 | gemma4:31b | 9 | 30 | 3 | 3 | 1 | 65 |
 | gpt-oss:120b | 27 | 4 | 8 | 7 | 1 | 53 |
@@ -186,6 +189,7 @@ The best score after this many model requests (fix-ups included).
 
 ## Best idea per model
 
+- **ripple-preview:latest**: tuned MR=8, NR=48 on top of: Replace the naive i-j-k kernel with the known-best register-blocked micro-kernel (MR x NR C-tile accumulated in registers, streaming contiguous rows …
 - **hf.co/bartowski/Qwen4-35B-A3B-GGUF:Q6_K**: Switch from unpacking B into micro-kernel-sized chunks (stride=32 or 16) to packing B once per NC block with stride=jc, matching the leaderboard champion #c3bc5a which scored 70.2 …
 - **gemma4:31b**: tuned BLOCK_I=244, BLOCK_K=128 on top of: Unroll the innermost `j` loop by a factor of 2 (processing 8 floats per iteration) to improve instruction-level parallelism and better …
 - **gpt-oss:120b**: tuned BS=129 on top of: Vectorize the inner j‑loop with ARM NEON 4‑wide fused multiply‑adds, keeping the i‑k‑j tiled order; this reduces instruction overhead and increases …

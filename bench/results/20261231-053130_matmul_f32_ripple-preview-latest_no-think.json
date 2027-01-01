@@ -1,0 +1,186 @@
+{
+ "schema": 6,
+ "example": "matmul_f32",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-31T05:31:30",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 361.3,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 0.427402,
+ "best_score": 885.29,
+ "improvement": 2071.3286320606826,
+ "llm_calls": 40,
+ "mean_llm_seconds": 514.7,
+ "attempts": 40,
+ "ok": 17,
+ "statuses": {
+  "edit_error": 16,
+  "compile_error": 5,
+  "invalid": 1,
+  "ok": 17,
+  "duplicate": 1
+ },
+ "sweeps": 13,
+ "sweep_variants": 144,
+ "improvements": 7,
+ "minutes_to_best": 360.16,
+ "answers_to_best": 37,
+ "fix_retries": 5,
+ "best_idea": "tuned BS_I=128, BS_K=256, BS_J=512, MR=4 on top of: edit: #include <algorithm> / #include <thread>",
+ "progress": [
+  [
+   0.0,
+   0.427402,
+   0
+  ],
+  [
+   116.29,
+   479.244,
+   13
+  ],
+  [
+   116.3,
+   516.775,
+   14
+  ],
+  [
+   132.68,
+   537.307,
+   15
+  ],
+  [
+   132.68,
+   712.165,
+   15
+  ],
+  [
+   283.16,
+   721.351,
+   29
+  ],
+  [
+   360.16,
+   866.543,
+   37
+  ],
+  [
+   360.16,
+   885.29,
+   37
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 0.427402,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 132.68,
+   "score": 537.307,
+   "model": "ripple-preview:latest",
+   "mode": "explore/rewrite/bold",
+   "status": "ok",
+   "idea": "Replace the naive i-j-k loop with a cache-blocked, multithreaded i-k-j GEMM that partitions rows across hardware threads, uses 64x64 cache tiles, and vectorizes the inner loop with NEON `vfmaq_f32` when available (falling back to scalar otherwise). This should dramatically improve GFLOPS by streaming B and C rows, reusing cache blocks, and exploiting SIMD."
+  },
+  {
+   "minutes": 132.68,
+   "score": 712.165,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/explore/rewrite/bold",
+   "status": "ok",
+   "idea": "tuned BS=256 on top of: Replace the naive i-j-k loop with a cache-blocked, multithreaded i-k-j GEMM that partitions rows across hardware threads, uses 64x64 cache tiles, and vectorizes the inner loop with NEON `vfmaq_f32` when available (falling back to scalar otherwise). This should dramatically im"
+  },
+  {
+   "minutes": 360.16,
+   "score": 866.543,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "edit: #include <algorithm> / #include <thread>"
+  },
+  {
+   "minutes": 360.16,
+   "score": 885.29,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "tuned BS_I=128, BS_K=256, BS_J=512, MR=4 on top of: edit: #include <algorithm> / #include <thread>"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -19,14 +19,119 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B. C is NOT zeroed by the caller. Any number of threads may be\n-// used (std::thread is available); n is any size from 1 to 2048.\n+#include <algorithm>\n+#include <thread>\n+#include <vector>\n+#if defined(__ARM_NEON)\n+#include <arm_neon.h>\n+#endif\n+\n+namespace {\n+// Cache block sizes for i, k, j dimensions.\n+constexpr int BS_I = 128;\n+constexpr int BS_K = 256;\n+constexpr int BS_J = 512;\n+// Number of rows in the micro-kernel.\n+constexpr int MR = 4;\n+\n+inline void matmul_micro(int n, const float* __restrict A, const float* __restrict B,\n+                         float* __restrict C, int ii, int i_end, int kk, int k_end,\n+                         int jj, int j_end) {\n+    int i = ii;\n+    for (; i + MR <= i_end; i += MR) {\n+        float a[MR];\n+#if defined(__ARM_NEON)\n+        float32x4_t vc[MR];\n+#endif\n+        for (int k = kk; k < k_end; ++k) {\n+            for (int r = 0; r < MR; ++r) a[r] = A[(size_t)(i + r) * n + k];\n+#if defined(__ARM_NEON)\n+            int j = jj;\n+            for (; j + 4 <= j_end; j += 4) {\n+                float32x4_t vb = vld1q_f32(B + (size_t)k * n + j);\n+                for (int r = 0; r < MR; ++r) {\n+                    vc[r] = vld1q_f32(C + (size_t)(i + r) * n + j);\n+                    vc[r] = vfmaq_f32(vc[r], vdupq_n_f32(a[r]), vb);\n+                    vst1q_f32(C + (size_t)(i + r) * n + j, vc[r]);\n+                }\n+            }\n+            for (; j < j_end; ++j) {\n+                for (int r = 0; r < MR; ++r) {\n+                    C[(size_t)(i + r) * n + j] += a[r] * B[(size_t)k * n + j];\n+                }\n+            }\n+#else\n+            for (int j = jj; j < j_end; ++j) {\n+                for (int r = 0; r < MR; ++r) {\n+                    C[(size_t)(i + r) * n + j] += a[r] * B[(size_t)k * n + j];\n+                }\n+            }\n+#endif\n+        }\n+    }\n+    // Remainder rows.\n+    for (; i < i_end; ++i) {\n+        for (int k = kk; k < k_end; ++k) {\n+            float a = A[(size_t)i * n + k];\n+#if defined(__ARM_NEON)\n+            int j = jj;\n+            for (; j + 4 <= j_end; j += 4) {\n+                float32x4_t vb = vld1q_f32(B + (size_t)k * n + j);\n+                float32x4_t vc = vld1q_f32(C + (size_t)i * n + j);\n+                vc = vfmaq_f32(vc, vdupq_n_f32(a), vb);\n+                vst1q_f32(C + (size_t)i * n + j, vc);\n+            }\n+            for (; j < j_end; ++j) {\n+                C[(size_t)i * n + j] += a * B[(size_t)k * n + j];\n+            }\n+#else\n+            for (int j = jj; j < j_end; ++j) {\n+                C[(size_t)i * n + j] += a * B[(size_t)k * n + j];\n+            }\n+#endif\n+        }\n+    }\n+}\n+\n+inline void matmul_range(int n, const float* A, const float* B, float* C, int i0, int i1) {\n+    // Zero out the rows this thread will write.\n+    for (int i = i0; i < i1; ++i) {\n+        for (int j = 0; j < n; ++j) C[(size_t)i * n + j] = 0.0f;\n+    }\n+    // Blocked i-k-j loop order with cache tiling.\n+    for (int ii = i0; ii < i1; ii += BS_I) {\n+        int i_end = std::min(ii + BS_I, i1);\n+        for (int kk = 0; kk < n; kk += BS_K) {\n+            int k_end = std::min(kk + BS_K, n);\n+            for (int jj = 0; jj < n; jj += BS_J) {\n+                int j_end = std::min(jj + BS_J, n);\n+                matmul_micro(n, A, B, C, ii, i_end, kk, k_end, jj, j_end);\n+            }\n+        }\n+    }\n+}\n+}  // namespace\n+\n extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n-        for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n-        }\n+    if (n <= 0) return;\n+    unsigned hw = std::thread::hardware_concurrency();\n+    int nt = hw ? (int)hw : 1;\n+    if (nt > n) nt = n;\n+    if (n < 128) nt = 1;\n+    if (n < 512) nt = std::min(nt, 4);\n+    if (nt < 1) nt = 1;\n+\n+    const float* __restrict A_r = A;\n+    const float* __restrict B_r = B;\n+    float* __restrict C_r = C;\n+\n+    std::vector<std::thread> threads;\n+    for (int t = 1; t < nt; ++t) {\n+        int start_i = (int)((long long)n * t / nt);\n+        int end_i = (int)((long long)n * (t + 1) / nt);\n+        threads.emplace_back(matmul_range, n, A_r, B_r, C_r, start_i, end_i);\n+    }\n+    matmul_range(n, A_r, B_r, C_r, 0, (int)((long long)n * 1 / nt));\n+    for (auto& th : threads) th.join();\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 1024,
+  "cores": "all 10 cores"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 40.6,
+ "model_gpu_memory_gb": 40.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 605.5,
+ "p90_call_seconds": 771.2,
+ "prompt_tokens_per_s": 1929.3,
+ "gen_tokens_per_s": 32.2,
+ "mean_prompt_tokens": 4625,
+ "mean_gen_tokens": 16470,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 658796,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

@@ -191,6 +191,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/max_c
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | 0.76768 | ×1.50 | 65 | 14 |
 | muse-glimmer-1.5:30b | 19.2 GB | 0.76768 | ×1.50 | 17 | 6 |
 | muse-glimmer:30b | 18.2 GB | 0.76768 | ×1.50 | 35 | 7 |
+| ripple-preview:latest | 38.8 GB | 0.76768 | ×1.50 | 5 | 4 |
 | gpt-oss:120b | 65.4 GB | 0.76745 | ×1.50 | 96 | 11 |
 | gemma4:26b-a4b-it-qat | 15.6 GB | 0.76745 | ×1.50 | 99 | 8 |
 | flint-1.1:40b-a2b | 24.2 GB | 0.76745 | ×1.50 | 29 | 3 |

@@ -77,9 +77,9 @@ extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, ui
 
 ## Benchmark results
 
-The best result so far comes from **gemma4:31b**, run locally with Ollama on 2026-12-11: a score of **22.1488** (×2.42 the starting program's 9.14817), reached after 29 model requests (budget: 100 answers plus fix-ups).
+The best result so far comes from **ripple-preview:latest**, run locally with Ollama on 2026-12-31: a score of **22.6739** (×2.47 the starting program's 9.16955), reached after 29 model requests (budget: 100 answers plus fix-ups).
 
-What the starting program produces (left) and what the best program by gemma4:31b produces (right):
+What the starting program produces (left) and what the best program by ripple-preview:latest produces (right):
 
 ![prefix_sum_cpp: the starting program's solution and the best one](../assets/examples/prefix_sum_cpp.svg)
 
@@ -89,8 +89,10 @@ The best program's ancestry, from the starting program on. "Edit" and "rewrite" 
 
 | Step | Score | Kind | Idea |
 |--:|--:|---|---|
-| 0 | 9.14817 | start | initial program |
-| 1 | 22.1488 | rewrite | Use 8 private sub-histograms (uint32_t) and unroll the loop by 8, using local variables for the input values to encourage register allocation and break store-to-load dependency chains on hot histogram bins. |
+| 0 | 9.16955 | start | initial program |
+| 1 | 21.7184 | edit | Replace the simple serial loop with an unrolled 8-element loop using eight private uint32_t sub-histograms to break the hot-bin store-to-load dependency chain, plus software prefetching, and sum the sub-histograms into hist at the end. |
+| 2 | 21.5207 | edit | Parameterize the software prefetch distance as a named constant and sweep it to find the value that best hides memory latency for the hand-unrolled loop. |
+| 3 | 22.6739 | rewrite | Adopt the known-winning structure from the best branch (two independent even/odd accumulators to halve the prefix-sum dependency chain, plus eight private sub-histograms), and expose the input/output software-prefetch distances as separate named constants so … |
 
 ### The best program
 
@@ -99,19 +101,33 @@ What changed compared with the starting program:
 ```diff
 --- initial
 +++ best
-@@ -28,12 +28,57 @@
+@@ -27,13 +27,69 @@
+ // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor
  // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums
  // never overflow int64.
++//
++// The running sum is split into two independent accumulators (even and odd
++// indices), halving the critical path of the prefix sum. Eight private
++// sub-histograms (uint32_t counts) break the store-to-load dependency chain on
++// hot bins. The main loop is unrolled by eight with software prefetching, and
++// the sub-histograms are summed into hist at the end.
++constexpr size_t PREFETCH_IN = 48;
++constexpr size_t PREFETCH_OUT = 48;
  extern "C" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {
 -    for (int b = 0; b < 256; ++b) hist[b] = 0;
-+    constexpr size_t SHC = 8;
-+    uint32_t sub_hist[SHC][256] = {};
-     int64_t sum = 0;
+-    int64_t sum = 0;
 -    for (size_t i = 0; i < n; ++i) {
+-        sum += in[i];
+-        out[i] = sum;
+-        hist[in[i] & 255]++;
++    uint32_t h0[256] = {0}, h1[256] = {0}, h2[256] = {0}, h3[256] = {0};
++    uint32_t h4[256] = {0}, h5[256] = {0}, h6[256] = {0}, h7[256] = {0};
++    int64_t sum_even = 0;
++    int64_t sum_odd = 0;
 +    size_t i = 0;
-+
-+    for (; i + 7 < n; i += 8) {
-+        // Load values into registers to avoid repeated array access
++    for (; i + 8 <= n; i += 8) {
++        __builtin_prefetch(&in[i + PREFETCH_IN], 0, 1);
++        __builtin_prefetch(&out[i + PREFETCH_OUT], 1, 1);
 +        int64_t v0 = in[i];
 +        int64_t v1 = in[i + 1];
 +        int64_t v2 = in[i + 2];
@@ -120,43 +136,44 @@ What changed compared with the starting program:
 +        int64_t v5 = in[i + 5];
 +        int64_t v6 = in[i + 6];
 +        int64_t v7 = in[i + 7];
-+
-+        // Prefix sum: tight serial dependency chain
-+        sum += v0; out[i] = sum;
-+        sum += v1; out[i + 1] = sum;
-+        sum += v2; out[i + 2] = sum;
-+        sum += v3; out[i + 3] = sum;
-+        sum += v4; out[i + 4] = sum;
-+        sum += v5; out[i + 5] = sum;
-+        sum += v6; out[i + 6] = sum;
-+        sum += v7; out[i + 7] = sum;
-+
-+        // Histogram updates: distributed across private buffers to break RMW stalls
-+        sub_hist[0][v0 & 255]++;
-+        sub_hist[1][v1 & 255]++;
-+        sub_hist[2][v2 & 255]++;
-+        sub_hist[3][v3 & 255]++;
-+        sub_hist[4][v4 & 255]++;
-+        sub_hist[5][v5 & 255]++;
-+        sub_hist[6][v6 & 255]++;
-+        sub_hist[7][v7 & 255]++;
++        sum_even += v0;
++        out[i] = sum_even + sum_odd;
++        sum_odd += v1;
++        out[i + 1] = sum_even + sum_odd;
++        sum_even += v2;
++        out[i + 2] = sum_even + sum_odd;
++        sum_odd += v3;
++        out[i + 3] = sum_even + sum_odd;
++        sum_even += v4;
++        out[i + 4] = sum_even + sum_odd;
++        sum_odd += v5;
++        out[i + 5] = sum_even + sum_odd;
++        sum_even += v6;
++        out[i + 6] = sum_even + sum_odd;
++        sum_odd += v7;
++        out[i + 7] = sum_even + sum_odd;
++        h0[v0 & 255]++;
++        h1[v1 & 255]++;
++        h2[v2 & 255]++;
++        h3[v3 & 255]++;
++        h4[v4 & 255]++;
++        h5[v5 & 255]++;
++        h6[v6 & 255]++;
++        h7[v7 & 255]++;
 +    }
-+
-+    // Handle remaining elements
 +    for (; i < n; ++i) {
-         sum += in[i];
-         out[i] = sum;
--        hist[in[i] & 255]++;
-+        sub_hist[0][in[i] & 255]++;
-+    }
-+
-+    // Merge private sub-histograms into the final result
-+    for (int b = 0; b < 256; ++b) {
-+        uint64_t total = 0;
-+        for (size_t s = 0; s < SHC; ++s) {
-+            total += sub_hist[s][b];
++        int64_t v = in[i];
++        if ((i & 1) == 0) {
++            sum_even += v;
++        } else {
++            sum_odd += v;
 +        }
-+        hist[b] = total;
++        out[i] = sum_even + sum_odd;
++        h0[v & 255]++;
++    }
++    for (int b = 0; b < 256; ++b) {
++        hist[b] = (uint64_t)h0[b] + h1[b] + h2[b] + h3[b] +
++                  h4[b] + h5[b] + h6[b] + h7[b];
      }
  }
  // OMEGA-BLOCK-END
@@ -168,6 +185,7 @@ One run per model and reasoning mode; the [model benchmarks](../benchmarks/prefi
 
 | Model | Size | Best | Gain | Requests to best | New bests |
 |---|--:|--:|--:|--:|--:|
+| ripple-preview:latest | 38.8 GB | 22.6739 | ×2.47 | 29 | 5 |
 | gemma4:31b | 20.4 GB | 22.1488 | ×2.42 | 29 | 5 |
 | qwen3.5:122b | 81.4 GB | 22.1217 | ×2.42 | 76 | 12 |
 | devstral-2:123b | 74.9 GB | 21.9915 | ×2.41 | 42 | 5 |

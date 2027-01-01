@@ -1,0 +1,192 @@
+{
+ "schema": 6,
+ "example": "prefix_sum_histogram_single_thread",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-31T21:11:09",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.1,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 9.16955,
+ "best_score": 22.6739,
+ "improvement": 2.4727385749573316,
+ "llm_calls": 35,
+ "mean_llm_seconds": 610.4,
+ "attempts": 35,
+ "ok": 12,
+ "statuses": {
+  "ok": 12,
+  "edit_error": 20,
+  "compile_error": 1,
+  "duplicate": 2
+ },
+ "sweeps": 8,
+ "sweep_variants": 100,
+ "improvements": 5,
+ "minutes_to_best": 294.89,
+ "answers_to_best": 29,
+ "fix_retries": 1,
+ "best_idea": "Adopt the known-winning structure from the best branch (two independent even/odd accumulators to halve the prefix-sum dependency chain, plus eight private sub-histograms), and expose the input/output ",
+ "progress": [
+  [
+   0.0,
+   9.16955,
+   0
+  ],
+  [
+   10.51,
+   21.4989,
+   1
+  ],
+  [
+   20.15,
+   21.7184,
+   2
+  ],
+  [
+   208.33,
+   22.2377,
+   20
+  ],
+  [
+   254.78,
+   22.5624,
+   25
+  ],
+  [
+   294.89,
+   22.6739,
+   29
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 9.16955,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 20.15,
+   "score": 21.7184,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/diff/refine",
+   "status": "ok",
+   "idea": "Replace the simple serial loop with an unrolled 8-element loop using eight private uint32_t sub-histograms to break the hot-bin store-to-load dependency chain, plus software prefetching, and sum the sub-histograms into hist at the end."
+  },
+  {
+   "minutes": 170.1,
+   "score": 21.5207,
+   "model": "ripple-preview:latest",
+   "mode": "best/diff/tune",
+   "status": "ok",
+   "idea": "Parameterize the software prefetch distance as a named constant and sweep it to find the value that best hides memory latency for the hand-unrolled loop."
+  },
+  {
+   "minutes": 294.89,
+   "score": 22.6739,
+   "model": "ripple-preview:latest",
+   "mode": "exploit/rewrite/tune",
+   "status": "ok",
+   "idea": "Adopt the known-winning structure from the best branch (two independent even/odd accumulators to halve the prefix-sum dependency chain, plus eight private sub-histograms), and expose the input/output software-prefetch distances as separate named constants so the engine can sweep them for the best values."
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -27,13 +27,69 @@\n // hist[b] = number of i < n with (in[i] & 255) == b for b < 256. Neither out nor\n // hist is zeroed by the caller. n is any size from 0 to 20'000'000; the sums\n // never overflow int64.\n+//\n+// The running sum is split into two independent accumulators (even and odd\n+// indices), halving the critical path of the prefix sum. Eight private\n+// sub-histograms (uint32_t counts) break the store-to-load dependency chain on\n+// hot bins. The main loop is unrolled by eight with software prefetching, and\n+// the sub-histograms are summed into hist at the end.\n+constexpr size_t PREFETCH_IN = 48;\n+constexpr size_t PREFETCH_OUT = 48;\n extern \"C\" void scan_and_histogram(const int64_t* in, int64_t* out, size_t n, uint64_t* hist) {\n-    for (int b = 0; b < 256; ++b) hist[b] = 0;\n-    int64_t sum = 0;\n-    for (size_t i = 0; i < n; ++i) {\n-        sum += in[i];\n-        out[i] = sum;\n-        hist[in[i] & 255]++;\n+    uint32_t h0[256] = {0}, h1[256] = {0}, h2[256] = {0}, h3[256] = {0};\n+    uint32_t h4[256] = {0}, h5[256] = {0}, h6[256] = {0}, h7[256] = {0};\n+    int64_t sum_even = 0;\n+    int64_t sum_odd = 0;\n+    size_t i = 0;\n+    for (; i + 8 <= n; i += 8) {\n+        __builtin_prefetch(&in[i + PREFETCH_IN], 0, 1);\n+        __builtin_prefetch(&out[i + PREFETCH_OUT], 1, 1);\n+        int64_t v0 = in[i];\n+        int64_t v1 = in[i + 1];\n+        int64_t v2 = in[i + 2];\n+        int64_t v3 = in[i + 3];\n+        int64_t v4 = in[i + 4];\n+        int64_t v5 = in[i + 5];\n+        int64_t v6 = in[i + 6];\n+        int64_t v7 = in[i + 7];\n+        sum_even += v0;\n+        out[i] = sum_even + sum_odd;\n+        sum_odd += v1;\n+        out[i + 1] = sum_even + sum_odd;\n+        sum_even += v2;\n+        out[i + 2] = sum_even + sum_odd;\n+        sum_odd += v3;\n+        out[i + 3] = sum_even + sum_odd;\n+        sum_even += v4;\n+        out[i + 4] = sum_even + sum_odd;\n+        sum_odd += v5;\n+        out[i + 5] = sum_even + sum_odd;\n+        sum_even += v6;\n+        out[i + 6] = sum_even + sum_odd;\n+        sum_odd += v7;\n+        out[i + 7] = sum_even + sum_odd;\n+        h0[v0 & 255]++;\n+        h1[v1 & 255]++;\n+        h2[v2 & 255]++;\n+        h3[v3 & 255]++;\n+        h4[v4 & 255]++;\n+        h5[v5 & 255]++;\n+        h6[v6 & 255]++;\n+        h7[v7 & 255]++;\n+    }\n+    for (; i < n; ++i) {\n+        int64_t v = in[i];\n+        if ((i & 1) == 0) {\n+            sum_even += v;\n+        } else {\n+            sum_odd += v;\n+        }\n+        out[i] = sum_even + sum_odd;\n+        h0[v & 255]++;\n+    }\n+    for (int b = 0; b < 256; ++b) {\n+        hist[b] = (uint64_t)h0[b] + h1[b] + h2[b] + h3[b] +\n+                  h4[b] + h5[b] + h6[b] + h7[b];\n     }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "best_solution": {
+  "kind": "scan",
+  "n": 10000000,
+  "head": [
+   -679646643,
+   -1745124352,
+   1324066621,
+   -1358042368,
+   1340538599,
+   289200384
+  ]
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 40.6,
+ "model_gpu_memory_gb": 40.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 769.3,
+ "p90_call_seconds": 773.1,
+ "prompt_tokens_per_s": 1964.9,
+ "gen_tokens_per_s": 32.1,
+ "mean_prompt_tokens": 6124,
+ "mean_gen_tokens": 19468,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 681386,
+ "cost_usd": 0,
+ "think_calls": 4,
+ "think_improvements": 1,
+ "escalations": [
+  {
+   "minutes": 170.1,
+   "stage": "think",
+   "event": "start"
+  },
+  {
+   "minutes": 208.33,
+   "stage": "think",
+   "event": "progress"
+  }
+ ]
+}

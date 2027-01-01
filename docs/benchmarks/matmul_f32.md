@@ -4,7 +4,7 @@
 
 # matmul_f32
 
-43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -15,6 +15,7 @@
 | qwen4:35b-a3b | 37.0 GB | **1395.3600** | ×2465.32 | 118 | 54% | 99 | 468k | answer budget |
 | gpt-oss:120b | 65.4 GB | **1045.6500** | ×1896.59 | 119 | 70% | 110 | 113k | answer budget |
 | gemma4:31b | 20.4 GB | **1012.4300** | ×1852.26 | 112 | 71% | 109 | 104k | answer budget |
+| ripple-preview:latest | 38.8 GB | **885.2900** | ×2071.33 | 40 | 42% | 37 | 659k | time cap (not comparable) |
 | llama4:scout | 67.4 GB | **703.5350** | ×1288.69 | 80 | 32% | 78 | 75k | no progress |
 | qwen3.5:122b | 81.4 GB | **672.7530** | ×1227.52 | 90 | 42% | 87 | 142k | no progress |
 | devstral-2:123b | 74.9 GB | **579.9680** | ×1038.64 | 83 | 48% | 80 | 52k | no progress |
@@ -64,12 +65,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32: best score"
-    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "ternary-bonsai-2.5:27b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "qwen3.5:27b"]
+    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "ripple-preview", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "ternary-bonsai-2.5:27b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b"]
     y-axis "score" 0 --> 1535
-    bar [1395, 1046, 1012, 703.5, 672.8, 580, 484.5, 325.6, 212, 161.8, 154.8, 141.7, 136, 100.4, 100.3]
+    bar [1395, 1046, 1012, 885.3, 703.5, 672.8, 580, 484.5, 325.6, 212, 161.8, 154.8, 141.7, 136, 100.4]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ```mermaid
 ---
@@ -79,12 +80,12 @@ config:
 ---
 xychart-beta horizontal
     title "matmul_f32: valid answers (%)"
-    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "ternary-bonsai-2.5:27b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "qwen3.5:27b"]
+    x-axis ["qwen4:35b-a3b", "gpt-oss:120b", "gemma4:31b", "ripple-preview", "llama4:scout", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "Qwen4-35B-A3B", "gpt-oss:20b", "ternary-bonsai-2.5:27b", "gemma4:e4b-it-qat", "qwen3.5", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b"]
     y-axis "% of answers" 0 --> 86.43
-    bar [54.24, 69.75, 70.54, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 32.5, 45.71, 26, 70, 78.57, 57.02]
+    bar [54.24, 69.75, 70.54, 42.5, 32.5, 42.22, 48.19, 43.94, 50, 59.52, 32.5, 45.71, 26, 70, 78.57]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -95,6 +96,7 @@ The best score after this many model requests (fix-ups included).
 | qwen4:35b-a3b | 0.566 | 834.8280 | 893.3640 | 1395.3600 |
 | gpt-oss:120b | 741.4860 | 884.5540 | 894.8670 | 1044.6900 |
 | gemma4:31b | 483.7750 | 859.3930 | 995.8520 | 1011.9200 |
+| ripple-preview:latest | 712.1650 | 885.2900 | 885.2900 | 885.2900 |
 | llama4:scout | 483.6920 | 698.2050 | 698.2050 | 703.5350 |
 | qwen3.5:122b | 346.9870 | 571.2770 | 577.5920 | 672.7530 |
 | devstral-2:123b | 39.8961 | 485.3530 | 579.1300 | 579.9680 |
@@ -143,6 +145,7 @@ The best score after this many model requests (fix-ups included).
 | qwen4:35b-a3b | 15 | 7 | 19 | 9 | 3 | 64 | 1 |
 | gpt-oss:120b | 20 | 1 | 10 | 5 | 0 | 83 | 0 |
 | gemma4:31b | 21 | 9 | 0 | 0 | 3 | 79 | 0 |
+| ripple-preview:latest | 5 | 1 | 16 | 1 | 0 | 17 | 0 |
 | llama4:scout | 19 | 2 | 12 | 21 | 0 | 26 | 0 |
 | qwen3.5:122b | 33 | 2 | 4 | 7 | 6 | 38 | 0 |
 | devstral-2:123b | 19 | 15 | 3 | 6 | 0 | 40 | 0 |
@@ -189,6 +192,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen4:35b-a3b**: Increase KB unrolling from 4 to 8 to further amortize C load/store traffic and expose more ILP, while also trying KC=128 which aligns well with Apple's 128-byte cache lines.
 - **gpt-oss:120b**: Unroll the NEON inner‑j loop to handle 8 columns per iteration (two SIMD vectors), reducing loop overhead and increasing instruction‑level parallelism while keeping the effective …
 - **gemma4:31b**: tuned NUM_THREADS=21, K_BLOCK=128 on top of: Implement a multi-threaded i-k-j loop order with ARM NEON SIMD vectorization and k-unrolling by 4 to maximize throughput and memory …
+- **ripple-preview:latest**: tuned BS_I=128, BS_K=256, BS_J=512, MR=4 on top of: edit: #include <algorithm> / #include <thread>
 - **llama4:scout**: edit: constexpr int NUM_THREADS = 16; / constexpr int BLOCK_KSIZE = 32;
 - **qwen3.5:122b**: tuned BLOCK_I=32, BLOCK_K=96, UNROLL_FACTOR=4, MAX_THREADS=12 on top of: Replace the single 1D blocking and naive loop order with a 2D cache-blocked i-k-j strategy (BLOCK_I x …
 - **devstral-2:123b**: tuned BLOCK_SIZE=128, MICRO_BLOCK=8 on top of: Implement a hybrid approach combining multithreading, cache blocking for both A and B, and NEON intrinsics with a micro-kernel that …

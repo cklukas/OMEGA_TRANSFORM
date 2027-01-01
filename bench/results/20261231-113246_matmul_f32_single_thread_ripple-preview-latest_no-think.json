@@ -1,0 +1,184 @@
+{
+ "schema": 6,
+ "example": "matmul_f32_single_thread",
+ "model": "ripple-preview:latest",
+ "variant": "no-think",
+ "model_size_gb": 38.8,
+ "model_params": "64.8B",
+ "started": "2026-12-31T11:32:46",
+ "minutes_budget": 360.0,
+ "patience": 15,
+ "wall_minutes": 360.2,
+ "omega_version": "0.1.0",
+ "omega_commit": "",
+ "machine": {
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "model": "",
+  "cores": "",
+  "memory_gb": null,
+  "python": "3.13.18",
+  "gpus": [
+   "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB"
+  ],
+  "host": "Google Colab G4 (RTX PRO 6000, 96 GB)",
+  "parallel_runs": 1
+ },
+ "settings": {
+  "think": false,
+  "think_mode": "fixed",
+  "think_ratio": 0.25,
+  "escalation": [
+   "think",
+   "bold",
+   "restart"
+  ],
+  "escalation_patience": 5,
+  "islands": 3,
+  "llm_concurrency": 1,
+  "eval_concurrency": 4,
+  "sweep_budget": 16,
+  "temperature": 0.8,
+  "min_gain": 0.001,
+  "num_ctx": 40960,
+  "max_tokens": 24576,
+  "max_answer_chars": 0,
+  "answer_room": 24000,
+  "max_reasoning_factor": 8.0
+ },
+ "initial_score": 1.64461,
+ "best_score": 256.17,
+ "improvement": 155.763372471285,
+ "llm_calls": 39,
+ "mean_llm_seconds": 533.9,
+ "attempts": 39,
+ "ok": 20,
+ "statuses": {
+  "edit_error": 16,
+  "ok": 20,
+  "compile_error": 2,
+  "duplicate": 1
+ },
+ "sweeps": 16,
+ "sweep_variants": 162,
+ "improvements": 10,
+ "minutes_to_best": 207.63,
+ "answers_to_best": 26,
+ "fix_retries": 2,
+ "best_idea": "tuned MR=8, NR=48 on top of: Replace the naive i-j-k kernel with the known-best register-blocked micro-kernel (MR x NR C-tile accumulated in registers, streaming contiguous rows of B), which reached ~",
+ "progress": [
+  [
+   0.0,
+   1.64461,
+   0
+  ],
+  [
+   30.49,
+   58.7483,
+   4
+  ],
+  [
+   30.49,
+   63.3971,
+   4
+  ],
+  [
+   136.85,
+   63.9802,
+   16
+  ],
+  [
+   151.84,
+   84.1148,
+   18
+  ],
+  [
+   151.84,
+   138.674,
+   18
+  ],
+  [
+   178.51,
+   139.829,
+   21
+  ],
+  [
+   178.51,
+   162.599,
+   21
+  ],
+  [
+   181.11,
+   163.187,
+   22
+  ],
+  [
+   181.11,
+   255.878,
+   22
+  ],
+  [
+   207.63,
+   256.17,
+   26
+  ]
+ ],
+ "best_lineage": [
+  {
+   "minutes": 0.0,
+   "score": 1.64461,
+   "model": "",
+   "mode": "initial",
+   "status": "ok",
+   "idea": "initial program"
+  },
+  {
+   "minutes": 207.63,
+   "score": 230.952,
+   "model": "ripple-preview:latest",
+   "mode": "explore/rewrite/refine",
+   "status": "ok",
+   "idea": "Replace the naive i-j-k kernel with the known-best register-blocked micro-kernel (MR x NR C-tile accumulated in registers, streaming contiguous rows of B), which reached ~255 GFLOPS in prior sweeps; also add a correctness guard for n < NR so every size from 1 to 2048 writes all of C."
+  },
+  {
+   "minutes": 207.63,
+   "score": 256.17,
+   "model": "ripple-preview:latest",
+   "mode": "sweep/explore/rewrite/refine",
+   "status": "ok",
+   "idea": "tuned MR=8, NR=48 on top of: Replace the naive i-j-k kernel with the known-best register-blocked micro-kernel (MR x NR C-tile accumulated in registers, streaming contiguous rows of B), which reached ~255 GFLOPS in prior sweeps; also add a correctness guard for n < NR so every size from 1 to 2048 wri"
+  }
+ ],
+ "best_diff": "--- initial\n+++ best\n@@ -21,14 +21,67 @@\n #endif\n \n // OMEGA-BLOCK-START\n-// Computes C = A * B on the calling thread. C is NOT zeroed by the caller.\n-// n is any size from 1 to 2048.\n-extern \"C\" void matmul(int n, const float* A, const float* B, float* C) {\n-    for (int i = 0; i < n; ++i)\n+// Register-blocked micro-kernel: accumulate an MR x NR C tile in registers,\n+// streaming rows of B contiguously, then write the tile out.\n+constexpr int MR = 8;   // micro-kernel rows\n+constexpr int NR = 48;  // micro-kernel columns\n+\n+extern \"C\" void matmul(int n, const float* __restrict A, const float* __restrict B, float* __restrict C) {\n+    // Small sizes: the micro-kernel's full tiles never fit, so use the simple kernel.\n+    if (n < NR) {\n+        for (int i = 0; i < n; ++i)\n+            for (int j = 0; j < n; ++j) {\n+                float sum = 0.0f;\n+                for (int k = 0; k < n; ++k)\n+                    sum += A[(size_t)i * n + k] * B[(size_t)k * n + j];\n+                C[(size_t)i * n + j] = sum;\n+            }\n+        return;\n+    }\n+\n+    // Main micro-kernel for full MR x NR tiles.\n+    for (int ii = 0; ii + MR <= n; ii += MR) {\n+        for (int jj = 0; jj + NR <= n; jj += NR) {\n+            float c[MR][NR] = {{0}};\n+            for (int k = 0; k < n; ++k) {\n+                const float* brow = B + (size_t)k * n + jj;\n+                for (int r = 0; r < MR; ++r) {\n+                    float a = A[(size_t)(ii + r) * n + k];\n+                    for (int cc = 0; cc < NR; ++cc) {\n+                        c[r][cc] += a * brow[cc];\n+                    }\n+                }\n+            }\n+            for (int r = 0; r < MR; ++r)\n+                for (int cc = 0; cc < NR; ++cc)\n+                    C[(size_t)(ii + r) * n + jj + cc] = c[r][cc];\n+        }\n+    }\n+\n+    // Remaining rows: all columns.\n+    for (int i = (n / MR) * MR; i < n; ++i) {\n         for (int j = 0; j < n; ++j) {\n-            float s = 0.0f;\n-            for (int k = 0; k < n; ++k) s += A[i * n + k] * B[k * n + j];\n-            C[i * n + j] = s;\n+            float sum = 0.0f;\n+            for (int k = 0; k < n; ++k)\n+                sum += A[(size_t)i * n + k] * B[(size_t)k * n + j];\n+            C[(size_t)i * n + j] = sum;\n         }\n+    }\n+\n+    // Remaining columns for full rows.\n+    int rem_j = n % NR;\n+    if (rem_j != 0) {\n+        for (int ii = 0; ii + MR <= n; ii += MR) {\n+            for (int j = (n / NR) * NR; j < n; ++j) {\n+                for (int r = 0; r < MR; ++r) {\n+                    int i = ii + r;\n+                    float sum = 0.0f;\n+                    for (int k = 0; k < n; ++k)\n+                        sum += A[(size_t)i * n + k] * B[(size_t)k * n + j];\n+                    C[(size_t)i * n + j] = sum;\n+                }\n+            }\n+        }\n+    }\n }\n // OMEGA-BLOCK-END\n",
+ "initial_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "best_solution": {
+  "kind": "matmul",
+  "n": 768,
+  "cores": "one core, CPU time"
+ },
+ "error": "",
+ "stop_reason": "time limit",
+ "model_memory_gb": 40.6,
+ "model_gpu_memory_gb": 40.6,
+ "context_length": 40960,
+ "load_seconds": 0.0,
+ "median_call_seconds": 626.3,
+ "p90_call_seconds": 773.4,
+ "prompt_tokens_per_s": 1851.9,
+ "gen_tokens_per_s": 32.1,
+ "mean_prompt_tokens": 6210,
+ "mean_gen_tokens": 17020,
+ "stopped_calls": 0,
+ "provider": "ollama",
+ "answers_budget": 100,
+ "gen_tokens_total": 663798,
+ "cost_usd": 0,
+ "think_calls": 0,
+ "think_improvements": 0,
+ "escalations": []
+}

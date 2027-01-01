@@ -4,7 +4,7 @@
 
 # prefix_sum_histogram_single_thread
 
-43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -12,6 +12,7 @@
 
 | Model | Size | Best | Gain | Requests | Valid | Requests to best | Tokens | Ended by |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| ripple-preview:latest | 38.8 GB | **22.6739** | ×2.47 | 35 | 34% | 29 | 681k | time cap (not comparable) |
 | gemma4:31b | 20.4 GB | **22.1488** | ×2.42 | 62 | 85% | 29 | 213k | no progress |
 | qwen3.5:122b | 81.4 GB | **22.1217** | ×2.42 | 107 | 63% | 76 | 222k | no progress |
 | devstral-2:123b | 74.9 GB | **21.9915** | ×2.41 | 50 | 56% | 42 | 43k | no progress |
@@ -64,12 +65,12 @@ config:
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: best score"
-    x-axis ["gemma4:31b", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder:30b", "gemma4:12b-it-qat", "frognano-4b-2609", "qwen3.5", "gemma4:e4b-it-qat", "qwen4:35b-a3b", "llama4:scout", "qwen3:30b-a3b-instruct-2507", "gemma4:26b-a4b-it-qat"]
-    y-axis "score" 0 --> 24.36
-    bar [22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139, 8.245]
+    x-axis ["ripple-preview", "gemma4:31b", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder:30b", "gemma4:12b-it-qat", "frognano-4b-2609", "qwen3.5", "gemma4:e4b-it-qat", "qwen4:35b-a3b", "llama4:scout", "qwen3:30b-a3b-instruct-2507"]
+    y-axis "score" 0 --> 24.94
+    bar [22.67, 22.15, 22.12, 21.99, 21.78, 21.69, 21.55, 17.32, 14.94, 14.28, 13.4, 13.29, 10.27, 9.142, 9.139]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ```mermaid
 ---
@@ -79,12 +80,12 @@ config:
 ---
 xychart-beta horizontal
     title "prefix_sum_histogram_single_thread: valid answers (%)"
-    x-axis ["gemma4:31b", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder:30b", "gemma4:12b-it-qat", "frognano-4b-2609", "qwen3.5", "gemma4:e4b-it-qat", "qwen4:35b-a3b", "llama4:scout", "qwen3:30b-a3b-instruct-2507", "gemma4:26b-a4b-it-qat"]
+    x-axis ["ripple-preview", "gemma4:31b", "qwen3.5:122b", "devstral-2:123b", "qwen3-coder-next", "gpt-oss:120b", "Qwen3-Swallow-30B-A3B-RL-v0.2", "qwen3-coder:30b", "gemma4:12b-it-qat", "frognano-4b-2609", "qwen3.5", "gemma4:e4b-it-qat", "qwen4:35b-a3b", "llama4:scout", "qwen3:30b-a3b-instruct-2507"]
     y-axis "% of answers" 0 --> 94.03
-    bar [85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125, 79.25]
+    bar [34.29, 85.48, 62.62, 56, 65.52, 76.92, 62.86, 63.29, 68, 28.57, 17.65, 54.55, 58.1, 28, 3.125]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -92,6 +93,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | after 25 | after 50 | after 75 | after 100 |
 |---|--:|--:|--:|--:|
+| ripple-preview:latest | 22.5624 | 22.6739 | 22.6739 | 22.6739 |
 | gemma4:31b | 22.1134 | 22.1488 | 22.1488 | 22.1488 |
 | qwen3.5:122b | 16.2976 | 16.4469 | 22.0412 | 22.1217 |
 | devstral-2:123b | 20.5016 | 21.9915 | 21.9915 | 21.9915 |
@@ -140,6 +142,7 @@ The best score after this many model requests (fix-ups included).
 
 | Model | compile error | duplicate | edit error | invalid | llm error | ok | timeout |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| ripple-preview:latest | 1 | 2 | 20 | 0 | 0 | 12 | 0 |
 | gemma4:31b | 5 | 4 | 0 | 0 | 0 | 53 | 0 |
 | qwen3.5:122b | 11 | 11 | 1 | 11 | 6 | 67 | 0 |
 | devstral-2:123b | 18 | 4 | 0 | 0 | 0 | 28 | 0 |
@@ -186,6 +189,7 @@ The best score after this many model requests (fix-ups included).
 
 ## Best idea per model
 
+- **ripple-preview:latest**: Adopt the known-winning structure from the best branch (two independent even/odd accumulators to halve the prefix-sum dependency chain, plus eight private sub-histograms), and …
 - **gemma4:31b**: Use 8 private sub-histograms (uint32_t) and unroll the loop by 8, using local variables for the input values to encourage register allocation and break store-to-load dependency …
 - **qwen3.5:122b**: tuned UNROLL_FACTOR=32 on top of: Increase the loop unroll factor from 16 to 32 and expose it as a sweepable constant, as previous sweeps indicated UNROLL_FACTOR=32 yields the …
 - **devstral-2:123b**: tuned NUM_SUB_HIST=8, UNROLL_FACTOR=16 on top of: Reduce modulo operations in the hot loop by using a bitmask for sub-histogram indexing, which is faster than modulo for powers of …

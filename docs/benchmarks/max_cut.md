@@ -4,7 +4,7 @@
 
 # max_cut
 
-43 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
+44 models, each run at most 100 model answers; one run per model. The [overall ranking](../benchmarks.md#overall-ranking) compares the models over all examples.
 
 ## Results
 
@@ -20,6 +20,7 @@
 | qwen3.8:27b-mtp-q4_K_M | 17.7 GB | **0.76768** | ×1.50 | 72 | 78% | 65 | 200k | no progress |
 | muse-glimmer-1.5:30b | 19.2 GB | **0.76768** | ×1.50 | 26 | 92% | 17 | 74k | no progress |
 | muse-glimmer:30b | 18.2 GB | **0.76768** | ×1.50 | 39 | 97% | 35 | 193k | no progress |
+| ripple-preview:latest | 38.8 GB | **0.76768** | ×1.50 | 28 | 71% | 5 | 412k | no progress |
 | gpt-oss:120b | 65.4 GB | **0.76745** | ×1.50 | 107 | 81% | 96 | 84k | answer budget |
 | gemma4:26b-a4b-it-qat | 15.6 GB | **0.76745** | ×1.50 | 103 | 60% | 99 | 327k | no progress |
 | flint-1.1:40b-a2b | 24.2 GB | **0.76745** | ×1.50 | 37 | 57% | 29 | 338k | no progress |
@@ -64,12 +65,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: best score"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "muse-glimmer:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "underdog-saluki-27b:iq2-mix"]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "muse-glimmer:30b", "ripple-preview", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b"]
     y-axis "score" 0 --> 0.8445
-    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672, 0.7665]
+    bar [0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7677, 0.7675, 0.7675, 0.7675, 0.7675, 0.7673, 0.7672]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ```mermaid
 ---
@@ -79,12 +80,12 @@ config:
 ---
 xychart-beta horizontal
     title "max_cut: valid answers (%)"
-    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "muse-glimmer:30b", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b", "underdog-saluki-27b:iq2-mix"]
+    x-axis ["gemma4:31b", "qwen4:35b-a3b", "inkling-2-mini:26b-a5b", "qwen3.6:27b-coding-mtp", "qwen3.5:27b", "qwen3.8:27b-mtp", "muse-glimmer-1.5:30b", "muse-glimmer:30b", "ripple-preview", "gpt-oss:120b", "gemma4:26b-a4b-it-qat", "flint-1.1:40b-a2b", "gemma4:12b-it-qat", "Qwen4-35B-A3B", "devstral-2:123b"]
     y-axis "% of answers" 0 --> 107.2
-    bar [88.89, 70.59, 76, 82.67, 78.18, 77.78, 92.31, 97.44, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21, 54.76]
+    bar [88.89, 70.59, 76, 82.67, 78.18, 77.78, 92.31, 97.44, 71.43, 81.31, 60.19, 56.76, 61.7, 79.17, 84.21]
 ```
 
-The best 15 of 43 models; all are in the table above.
+The best 15 of 44 models; all are in the table above.
 
 ## Best score as the requests went by
 
@@ -100,6 +101,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.8:27b-mtp-q4_K_M | 0.74814 | 0.7662 | 0.76768 | 0.76768 |
 | muse-glimmer-1.5:30b | 0.76768 | 0.76768 | 0.76768 | 0.76768 |
 | muse-glimmer:30b | 0.76701 | 0.76768 | 0.76768 | 0.76768 |
+| ripple-preview:latest | 0.76768 | 0.76768 | 0.76768 | 0.76768 |
 | gpt-oss:120b | 0.76221 | 0.76357 | 0.76573 | 0.76745 |
 | gemma4:26b-a4b-it-qat | 0.7044 | 0.7606 | 0.76696 | 0.76745 |
 | flint-1.1:40b-a2b | 0.76699 | 0.76745 | 0.76745 | 0.76745 |
@@ -148,6 +150,7 @@ The best score after this many model requests (fix-ups included).
 | qwen3.8:27b-mtp-q4_K_M | 0 | 9 | 4 | 2 | 56 | 1 |
 | muse-glimmer-1.5:30b | 0 | 1 | 1 | 0 | 24 | 0 |
 | muse-glimmer:30b | 0 | 1 | 0 | 0 | 38 | 0 |
+| ripple-preview:latest | 0 | 7 | 1 | 0 | 20 | 0 |
 | gpt-oss:120b | 5 | 7 | 7 | 1 | 87 | 0 |
 | gemma4:26b-a4b-it-qat | 0 | 20 | 8 | 12 | 62 | 1 |
 | flint-1.1:40b-a2b | 1 | 6 | 0 | 9 | 21 | 0 |
@@ -194,6 +197,7 @@ The best score after this many model requests (fix-ups included).
 - **qwen3.8:27b-mtp-q4_K_M**: tuned KICK_FRACTION=0.1, TENURE_FACTOR=0.03, STAGNATION_LIMIT=100 on top of: Replace the restart-loop architecture (which repeatedly calls expensive compute_gains and cut_weight) …
 - **muse-glimmer-1.5:30b**: tuned TABU_ITERS=1200, TENURE_DIV=8, PERTURB_DIV=8 on top of: Cap tabu length so the main loop actually performs multiple perturb-and-search restarts instead of one tabu run …
 - **muse-glimmer:30b**: add a short-tenure tabu refinement after the best-improvement hill climb to escape local optima and improve the medium-size graph.
+- **ripple-preview:latest**: tuned LOCAL_SEARCH_INTERVAL=200, STAGNATION_LIMIT=1000, PERTURB_MIN_FRAC=0.02, PERTURB_MAX_FRAC=0.1 on top of: Optimize the tabu search inner loop by replacing the O(n) tabu list …
 - **gpt-oss:120b**: implement a simple tabu search that allows occasional worsening moves and uses incremental gain updates, giving the algorithm a way to escape local optima beyond random …
 - **gemma4:26b-a4b-it-qat**: Improve Tabu Search effectiveness by ensuring it returns a configuration that is a local optimum and increasing the Tabu tenure to allow for deeper exploration.
 - **flint-1.1:40b-a2b**: Replace the random initial side assignment with a greedy node-by-node placement (highest degree first, each node joins the side that cuts more weight to the already placed nodes) …

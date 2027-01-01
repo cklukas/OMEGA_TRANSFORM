@@ -8,11 +8,11 @@ Each country is represented by its best model in the [overall ranking](../benchm
 
 | # | Country | Best model | Released | Developer | Share | Lag behind #1 | Models |
 |--:|---|---|---|---|--:|--:|--:|
-| 1 | USA | gemma4:31b | 2026-03-11 | Google | **82%** | – | 20 |
-| 2 | China | qwen4:35b-a3b | 2026-12-03 | Alibaba (Qwen) | **80%** | −2% | 13 |
-| 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **65%** | −21% | 2 |
-| 4 | Japan | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | Science Tokyo (Swallow) | **48%** | −41% | 3 |
-| 5 | South Korea | ingu627/exaone4.0:32b | 2025-07-11 | LG | **48%** | −41% | 1 |
-| 6 | India | frob/sarvam:30b | 2026-03-03 | Sarvam AI | **30%** | −63% | 1 |
+| 1 | USA | gemma4:31b | 2026-03-11 | Google | **79%** | – | 20 |
+| 2 | China | qwen4:35b-a3b | 2026-12-03 | Alibaba (Qwen) | **77%** | −1% | 13 |
+| 3 | France | devstral-2:123b | 2025-11-28 | Mistral AI | **63%** | −20% | 2 |
+| 4 | Japan | hf.co/mmnga-o/Qwen3-Swallow-30B-A3B-RL-v0.2-gguf:Q4_K_M | 2026-02-03 | Science Tokyo (Swallow) | **48%** | −38% | 3 |
+| 5 | South Korea | ingu627/exaone4.0:32b | 2025-07-11 | LG | **48%** | −39% | 1 |
+| 6 | India | frob/sarvam:30b | 2026-03-03 | Sarvam AI | **30%** | −62% | 1 |
 | 7 | Russia | yandex/YandexGPT-5-Lite-8B-instruct-GGUF:latest | 2025-03-28 | Yandex | **11%** | −87% | 1 |
 | 8 | Switzerland | hf.co/Colby/apertus-v1.5-8b-text-Q4_K_M-GGUF:Q4_K_M | 2026-08-16 | Swiss AI Initiative | **9%** | −89% | 2 |
