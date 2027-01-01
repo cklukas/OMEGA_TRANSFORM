@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import re
+import subprocess
 from dataclasses import MISSING, fields
 from pathlib import Path
 
@@ -424,14 +425,37 @@ def _gallery(results: list[dict], examples, figures: dict[str, str]) -> str:
     return "\n".join(block)
 
 
-def pages() -> dict[str, str]:
+def untracked(folder: Path) -> set[str]:
+    """The names of the files in ``folder`` that are not in git (yet); empty without git."""
+    try:
+        p = subprocess.run(["git", "ls-files", "--others", "-z", "--", "."], cwd=folder,
+                           capture_output=True, text=True, encoding="utf-8", timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return set()
+    return {name for name in p.stdout.split("\0") if name} if p.returncode == 0 else set()
+
+
+def out_of_date(root: Path) -> list[str]:
+    """The generated pages that do not match the code and the results. A running grid adds
+    result files at any time, so results that are not committed yet may be missing from the
+    pages: these are current when they match all results or the committed ones."""
+    def stale(skip: set[str]) -> list[str]:
+        return [rel for rel, text in pages(skip).items() if not (root / rel).exists()
+                or (root / rel).read_text(encoding="utf-8") != text]
+    found = stale(set())
+    new = untracked(root / "bench" / "results") if found else set()
+    return min(found, stale(new), key=len) if new else found
+
+
+def pages(skip=()) -> dict[str, str]:
+    """{path: text} of the generated pages; ``skip``: result files to leave out."""
     from .cli import build_parser
     root = Path(__file__).resolve().parent.parent
     from .releases import load
     from .report import load_results
     out = {"docs/configuration.md": configuration_page(), "docs/cli.md": cli_page(build_parser()),
            "docs/examples.md": examples_page(root)}
-    results = load_results(root / "bench" / "results")
+    results = load_results(root / "bench" / "results", skip)
     examples = _examples(root)
     for name, cat, cfg in examples:
         out[f"docs/examples/{name}.md"] = example_page(name, cat, cfg, results)

@@ -623,11 +623,10 @@ def cmd_notebook(a) -> int:
 
 
 def cmd_docs(a) -> int:
-    from .docgen import pages, write_pages
+    from .docgen import out_of_date, write_pages
     root = Path(__file__).resolve().parent.parent
     if a.check:
-        stale = [rel for rel, text in pages().items()
-                 if not (root / rel).exists() or (root / rel).read_text(encoding="utf-8") != text]
+        stale = out_of_date(root)
         for rel in stale:
             print(f"out of date: {rel} (run: omega docs)")
         return 1 if stale else 0

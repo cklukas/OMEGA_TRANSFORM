@@ -1,19 +1,50 @@
 # Copyright (c) 2026 by C. Klukas
 # SPDX-License-Identifier: GPL-3.0-only
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from omega_transform.docgen import pages
+from omega_transform import docgen, report
+from omega_transform.docgen import out_of_date, pages
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class DocsTest(unittest.TestCase):
     def test_generated_pages_are_current(self):
-        for rel, text in pages().items():
-            with self.subTest(page=rel):
-                self.assertEqual((ROOT / rel).read_text(encoding="utf-8"), text,
-                                 f"{rel} is out of date: run `python3 -m omega_transform docs`")
+        self.assertEqual(out_of_date(ROOT), [], "run `python3 -m omega_transform docs`")
+
+    def test_a_result_not_committed_yet_does_not_outdate_the_pages(self):
+        load = report.load_results
+        others = docgen.untracked(ROOT / "bench" / "results")  # a grid may run right now
+
+        def with_new(folder, skip=()):
+            rows = load(folder, skip)
+            if "new.json" in skip or not rows:
+                return rows
+            best = max(rows, key=lambda r: r.get("improvement") or 0)
+            return [*rows, {**best, "model": "newcomer", "_file": "new.json",
+                            "best_score": best["best_score"] * 2,
+                            "improvement": best["improvement"] * 2}]
+        with mock.patch.object(report, "load_results", with_new):
+            with mock.patch.object(docgen, "untracked", return_value={"new.json", *others}):
+                self.assertEqual(out_of_date(ROOT), [])
+            with mock.patch.object(docgen, "untracked", return_value=set()):  # committed
+                self.assertNotEqual(out_of_date(ROOT), [])
+
+    @unittest.skipUnless(shutil.which("git"), "needs git")
+    def test_untracked_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("old.json", "new ü.json"):
+                Path(d, name).write_text("{}", encoding="utf-8")
+            with mock.patch.dict("os.environ", {"GIT_CEILING_DIRECTORIES": str(Path(d).parent)}):
+                self.assertEqual(docgen.untracked(Path(d)), set())  # no repository
+                subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+                subprocess.run(["git", "add", "old.json"], cwd=d, check=True)
+                self.assertEqual(docgen.untracked(Path(d)) - {".git"}, {"new ü.json"})
 
     def test_every_example_page_is_in_the_navigation(self):
         nav = (ROOT / "ckdocs.yml").read_text(encoding="utf-8")
@@ -28,7 +59,8 @@ class DocsTest(unittest.TestCase):
         check_file = ROOT / "bench" / "model-check.json"
         check = json.loads(check_file.read_text(encoding="utf-8")) if check_file.exists() \
             else None
-        for rel in render(load_results(ROOT / "bench" / "results"), check):
+        folder = ROOT / "bench" / "results"
+        for rel in render(load_results(folder, docgen.untracked(folder)), check):
             if not rel.endswith(".md"):
                 continue
             with self.subTest(page=rel):
@@ -40,12 +72,14 @@ class DocsTest(unittest.TestCase):
         from omega_transform.docgen import CHART_END, CHART_START, start_page
         from omega_transform.releases import load
         from omega_transform.report import load_results, render
-        results = load_results(ROOT / "bench" / "results")
+        folder = ROOT / "bench" / "results"
         releases = load(ROOT / "bench" / "model-releases.json")
         front = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
         chart = front.split(CHART_START)[1].split(CHART_END)[0].strip()
         self.assertTrue(chart.startswith("```mermaid\n"))
-        self.assertIn(chart, render(results, None, releases)["benchmarks.md"])
+        self.assertTrue(any(
+            chart in render(load_results(folder, skip), None, releases)["benchmarks.md"]
+            for skip in ((), docgen.untracked(folder))), "run `python3 -m omega_transform docs`")
         # without results the block is empty, and the text around it stays
         text = f"before\n{CHART_START}\nold\n{CHART_END}\nafter"
         page = start_page(text, [], [], {})

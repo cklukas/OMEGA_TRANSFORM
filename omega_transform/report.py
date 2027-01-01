@@ -61,12 +61,15 @@ PAGE_HEADER = """<!-- Copyright (c) 2026 by C. Klukas -->
 """
 
 
-def load_results(results_dir) -> list[dict]:
-    """The result files of the current version (``RESULT_SCHEMA``) in ``results_dir``;
-    files of other versions and anything that is not a result are ignored."""
+def load_results(results_dir, skip=()) -> list[dict]:
+    """The result files of the current version (``RESULT_SCHEMA``) in ``results_dir``,
+    without those named in ``skip``; files of other versions and anything that is not a
+    result are ignored."""
     from .bench import RESULT_SCHEMA
     out = []
     for p in sorted(Path(results_dir).glob("*.json")):
+        if p.name in skip:
+            continue
         try:
             r = json.loads(p.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
