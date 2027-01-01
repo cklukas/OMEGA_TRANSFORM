@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -21,20 +22,25 @@ def _load() -> float | None:
         return None  # Windows has no load average
 
 
+#: a command line that runs a benchmark: ``bench run`` or its old form, options right after
+#: ``bench``; not ``bench status`` and the other commands that only manage one
+RUNS_BENCHMARK = r"omega_transform +bench +(run( |$)|-)"
+
+
 def _benchmarks() -> int:
-    """Running ``omega_transform bench`` processes (any user)."""
+    """Running ``omega_transform bench`` benchmarks (any user)."""
     try:
         if sys.platform == "win32":
             out = subprocess.run(
                 ["powershell", "-NoProfile", "-Command",
                  "(Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object "
-                 "{ $_.CommandLine -match 'omega_transform +bench' }).Count"],
+                 f"{{ $_.CommandLine -match '{RUNS_BENCHMARK}' }}).Count"],
                 capture_output=True, text=True, timeout=60).stdout.strip()
             return int(out or 0)
         out = subprocess.run(["ps", "-ax", "-o", "command"], capture_output=True, text=True,
                              timeout=30).stdout
         return sum(1 for line in out.splitlines()
-                   if "omega_transform bench" in line and "probe" not in line)
+                   if re.search(RUNS_BENCHMARK, line) and "probe" not in line)
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return 0
 

@@ -207,6 +207,12 @@ def cmd_bench(a) -> int:
     from .config import LLMConfig
     from .report import write_report
 
+    from_config = a.models is None
+    from .hosts import HostError
+    try:
+        _bench_defaults(a)
+    except HostError as e:
+        sys.exit(f"error: {e}")
     base = a.base_url or LLMConfig().base_url
     models = installed_models(base)
     if a.no_local:
@@ -215,7 +221,10 @@ def cmd_bench(a) -> int:
         wanted = set(a.models)
         models = [m for m in models if m["name"] in wanted]
         missing = wanted - {m["name"] for m in models}
-        if missing:
+        if missing and from_config and models:
+            # The configuration also names models that only other hosts of the grid hold.
+            print(f"not installed here, left out: {', '.join(sorted(missing))}")
+        elif missing:
             sys.exit(f"not installed: {', '.join(sorted(missing))}")
     if a.feasible and not Path(a.feasible).exists():
         print(f"warning: {a.feasible} not found; not filtering by the model check")
@@ -263,6 +272,11 @@ def cmd_bench(a) -> int:
     def log(line: str) -> None:
         print(line, flush=True)
 
+    from .testhost import TestHostError
+    try:
+        test_host = _test_host(a, examples, log)
+    except (HostError, TestHostError) as e:
+        sys.exit(f"error: {e}")
     done = set()
     if a.skip_existing:
         from .bench import finished_runs
@@ -282,10 +296,60 @@ def cmd_bench(a) -> int:
             run_bench([ex], [m], a.minutes, out, Path(a.runs), log=log, think=think,
                       patience=a.patience, escalate=a.escalate, answers=a.answers,
                       reserve_gb=a.reserve_gb, measured=measured, max_cost_usd=a.max_cost_usd,
-                      wait_ram_minutes=a.wait_ram_minutes)
+                      wait_ram_minutes=a.wait_ram_minutes, test_host=test_host)
             if a.report:
                 write_report(out, Path(a.report))
     return 0
+
+
+def _bench_defaults(a) -> None:
+    """What the command line leaves open comes from the user's [benchmark] table."""
+    import os
+
+    from .benchconfig import EACH, BenchmarkConfig, load_benchmark
+    in_job = bool(os.environ.get("OMEGA_HOST_LABEL"))
+    # In a grid job the dispatcher decides: the file of the machine the job happens to run
+    # on does not count.
+    cfg = BenchmarkConfig() if in_job else load_benchmark()
+    a.benchmark = cfg
+    if a.models is None:
+        a.models = cfg.models or ["all"]
+    if a.examples is None:
+        a.examples = cfg.problems or ["examples/circle_packing", "examples/matmul_st_cpp"]
+    a.answers = cfg.answers if a.answers is None else a.answers
+    a.patience = cfg.patience if a.patience is None else a.patience
+    if a.cpp_test_host is None:
+        a.cpp_test_host = EACH if in_job else cfg.cpp_test_host
+    if a.test_give_up_minutes is None:
+        a.test_give_up_minutes = cfg.cpp_give_up_minutes
+
+
+def _test_host(a, examples: list[Path], log):
+    """What tests the programs of the C and C++ examples (testhost); None: this machine
+    without further ado (``each``), or nothing to test."""
+    from . import hosts as H
+    from .benchconfig import EACH, test_host
+    from .loadcheck import Limits
+    from .testhost import ROOT, Local, Remote, Spool, timed
+    cfg = a.benchmark
+    if a.test_spool:
+        return Remote(Spool(Path(a.test_spool), a.test_give_up_minutes))
+
+    def needs_it(example: Path) -> bool:
+        try:
+            return timed(load_config(example))
+        except (OSError, ValueError):
+            return False  # the run itself reports a broken example
+    if a.cpp_test_host == EACH or not any(map(needs_it, examples)):
+        return None
+    limits = Limits(cfg.cpp_max_busy, cfg.cpp_wait_minutes, cfg.cpp_repeats)
+    host = test_host(a.cpp_test_host, H.load_hosts())
+    if host.backend == "local":
+        return Local(limits, host.label)
+    from .testbridge import Direct, TestServer, committed
+    server = TestServer(host, ROOT, committed(ROOT), limits, log=log).open()
+    server.wait_ready()
+    return Remote(Direct(server, a.test_give_up_minutes))
 
 
 def _bench_parallel(a, models: list[dict], examples: list[Path], measured: dict[str, float],
@@ -322,7 +386,10 @@ def _bench_parallel(a, models: list[dict], examples: list[Path], measured: dict[
                 "--report", "", "--reserve-gb", str(a.reserve_gb),
                 # Other lanes hold memory for a while; wait for it rather than skip.
                 "--wait-ram-minutes", str(max(a.wait_ram_minutes, 120.0)),
-                "--skip-existing"]
+                "--skip-existing", "--cpp-test-host", a.cpp_test_host]
+        if a.test_spool:
+            args += ["--test-spool", a.test_spool]
+        args += ["--test-give-up-minutes", f"{a.test_give_up_minutes:g}"]
         if a.base_url:
             args += ["--base-url", a.base_url]
         if think == "mixed":
@@ -400,6 +467,26 @@ def cmd_grid(a) -> int:
     import shlex
     from .grid import main
     a.bench_args = shlex.split(a.bench_args)
+    return main(a)
+
+
+def cmd_test_host(a) -> int:
+    from .loadcheck import Limits
+    limits = Limits(a.max_busy, a.wait_minutes, a.repeats)
+    if a.action == "serve":
+        from .testhost import serve
+        return serve(limits)
+    if a.action == "relay":
+        from .testhost import relay
+        if not a.spool:
+            sys.exit("test-host relay needs --spool DIR")
+        return relay(Path(a.spool))
+    from .testcheck import main
+    return main(a.host, [Path(e) for e in a.examples] if a.examples else None, a.timings)
+
+
+def cmd_configure(a) -> int:
+    from .configure import main
     return main(a)
 
 
@@ -549,10 +636,32 @@ def cmd_docs(a) -> int:
     return 0
 
 
+#: the commands by purpose, as `omega --help` shows them
+GROUPS = (
+    ("Improve a program", ("check", "run", "status", "best")),
+    ("Look into a run", ("stats", "lineage", "show", "journal", "notebook", "replay")),
+    ("Benchmark models", ("bench", "models", "report")),
+    ("Benchmark details", ("configure", "grid", "host", "test-host", "probe")),
+    ("Maintenance", ("sandbox", "docs", "model-releases", "openrouter-snapshot")),
+)
+
+EXAMPLES = """\
+examples:
+  omega run examples/tsp --minutes 15    improve a program for 15 minutes
+  omega best RUN_DIR                     print the best one found (`run` names its folder)
+  omega bench setup                      choose models, problems and hosts to benchmark
+  omega bench start                      run the benchmark in the background
+  omega bench                            how it is going, and what to do next
+
+`omega COMMAND --help` explains a command."""
+
+
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="omega", description="OMEGA TRANSFORM: LLM-driven "
-                                 "evolutionary program optimization with local models")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    from . import benchcli
+    ap = argparse.ArgumentParser(prog="omega", usage="omega COMMAND [options]",
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", metavar="COMMAND", help=argparse.SUPPRESS,
+                            prog="omega")
 
     c = sub.add_parser("check", help="validate a problem: evaluate the initial program, check "
                        "the model (exit 1: the problem is broken; 3: only the model is unusable)")
@@ -600,22 +709,40 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--seed", type=int, default=0, help="random seed for model choice")
     rp.set_defaults(fn=cmd_replay)
 
-    bn = sub.add_parser("bench", help="compare Ollama models on the examples (long-running)")
-    bn.add_argument("--examples", nargs="+", help="problem directories",
-                    default=["examples/circle_packing", "examples/matmul_st_cpp"])
-    bn.add_argument("--models", nargs="+", default=["all"], help="model names or 'all'")
+    bench = sub.add_parser("bench", help="benchmark models on all your hosts: set up, start, "
+                           "follow and stop")
+    bn = benchcli.add_parsers(bench)["run"]
+    bn.add_argument("--examples", nargs="+",
+                    help="problem directories (default: the problems of your configuration, "
+                         "else circle_packing and matmul_st_cpp)")
+    bn.add_argument("--models", nargs="+",
+                    help="model names, or 'all' installed ones (default: the models of your "
+                         "configuration, else all)")
     bn.add_argument("--exclude", nargs="+", help="model names to leave out")
     bn.add_argument("--max-size-gb", type=float, default=22.0,
                     help="skip models whose weights exceed this size (default 22)")
-    bn.add_argument("--answers", type=int, default=100,
-                    help="budget per run in model answers (default 100); runs on fast and "
+    bn.add_argument("--answers", type=int,
+                    help="budget per run in model answers (default: your configuration's, "
+                         "else 100); runs on fast and "
                          "slow machines get the same budget, so their results compare")
     bn.add_argument("--minutes", type=float, default=360.0,
                     help="safety cap per run in minutes (default 360); a run that reaches it "
                          "is marked in the results")
-    bn.add_argument("--patience", type=int, default=15,
+    bn.add_argument("--patience", type=int,
                     help="end a run after this many model answers in a row without a new "
-                         "best at least 0.1%% better (default 15; 0 = only the time limit)")
+                         "best at least 0.1%% better (default: your configuration's, else "
+                         "15; 0 = only the time limit)")
+    bn.add_argument("--cpp-test-host", metavar="HOST",
+                    help="machine that compiles and times the C and C++ programs: 'here' "
+                         "(this one), a host of your configuration, or 'each' (this one, "
+                         "without waiting for a quiet moment) (default: your "
+                         "configuration's, else here)")
+    bn.add_argument("--test-spool", metavar="DIR",
+                    help="leave the C and C++ programs to test in this folder (used by grid "
+                         "jobs, whose dispatcher passes them on)")
+    bn.add_argument("--test-give-up-minutes", type=float, metavar="N",
+                    help="end a run whose C++ test host has not answered for this long "
+                         "(default: your configuration's, else 60)")
     bn.add_argument("--think", action=argparse.BooleanOptionalAction, default=False,
                     help="enable/disable model reasoning")
     bn.add_argument("--mixed-think", action="store_true",
@@ -661,8 +788,8 @@ def build_parser() -> argparse.ArgumentParser:
     bn.add_argument("--dry-run", action="store_true", help="only list what would run")
     bn.set_defaults(fn=cmd_bench)
 
-    gr = sub.add_parser("grid", help="run the benchmark on every configured host, each "
-                        "model once: free hosts first, rented ones for what nothing else runs")
+    gr = sub.add_parser("grid", help="what `omega bench` uses to run models on every host, "
+                        "with more options")
     gr.add_argument("action", choices=["init", "run", "status", "add", "clear", "code",
                                        "priority", "pause", "resume", "stop"],
                     help="init: set up the models, examples and hosts; run: dispatch until "
@@ -675,7 +802,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "job finishes its started runs (--now: ends at once); resume: "
                          "use it again; "
                          "stop: start no new runs, end rented hosts")
-    gr.add_argument("--models", nargs="+", help="init, add: models to benchmark; "
+    gr.add_argument("--models", nargs="+", help="init, add: models to benchmark "
+                    "(init's default: the models of your configuration); "
                     "priority: the models to move (a unique part of the name is enough)")
     gr.add_argument("--to", choices=["first", "normal", "last"],
                     help="priority: first: before all others; normal: the largest that fits "
@@ -693,11 +821,20 @@ def build_parser() -> argparse.ArgumentParser:
                          "registry does not know it (hf.co/ tags)")
     gr.add_argument("--models-file", help="init: file with one model per line (# comments)")
     gr.add_argument("--examples", nargs="+",
-                    help="init: example directories (default: all except toy)")
-    gr.add_argument("--answers", type=int, default=100, help="init: answers per run")
-    gr.add_argument("--patience", type=int, default=15, help="init: patience per run")
+                    help="init: example directories (default: the problems of your "
+                         "configuration, else all except toy)")
+    gr.add_argument("--answers", type=int,
+                    help="init: answers per run (default: your configuration's, else 100)")
+    gr.add_argument("--patience", type=int,
+                    help="init: patience per run (default: your configuration's, else 15)")
     gr.add_argument("--hosts", nargs="+",
-                    help="init: hosts to use (default: all in the user configuration)")
+                    help="init: hosts to use (default: those your configuration lists, else "
+                         "all it describes)")
+    gr.add_argument("--cpp-test-host", metavar="HOST",
+                    help="init: machine that compiles and times the C and C++ programs of "
+                         "every model: 'here' (this one), a configured host, or 'each' "
+                         "(every model host its own; their gains do not compare) "
+                         "(default: your configuration's, else here)")
     gr.add_argument("--results", default="bench/results",
                     help="init: results folder the new results are copied into")
     gr.add_argument("--repo", default=".", help="init: repository whose HEAD the hosts run")
@@ -707,6 +844,7 @@ def build_parser() -> argparse.ArgumentParser:
     gr.add_argument("--skip-cost-confirmation", action="store_true",
                     help="run: use the rented hosts without asking for approval of their "
                          "costs (needed when no terminal can ask, e.g. a background start)")
+    gr.add_argument("--costs-approved", action="store_true", help=argparse.SUPPRESS)
     gr.add_argument("--watch", type=float, nargs="?", const=60.0, metavar="SECONDS",
                     help="status: redraw every SECONDS (default 60) until Ctrl-C")
     gr.add_argument("--all", action="store_true",
@@ -716,6 +854,31 @@ def build_parser() -> argparse.ArgumentParser:
     gr.add_argument("--bench-args", default="",
                     help='init: further `omega bench` options, as one string ("--think")')
     gr.set_defaults(fn=cmd_grid)
+
+    cf = sub.add_parser("configure", help="the same as `omega bench setup`")
+    benchcli.setup_options(cf)
+    cf.set_defaults(fn=cmd_configure)
+
+    th = sub.add_parser("test-host", help="the machine that compiles and times the C and C++ "
+                        "programs: check whether one is suited")
+    th.add_argument("action", choices=["check", "serve", "relay"],
+                    help="check: how busy it is and how closely it repeats a timing; serve, "
+                         "relay: run by the grid and the benchmark on the test host and "
+                         "beside a model job")
+    th.add_argument("host", nargs="?",
+                    help="check: 'here' or a host of your configuration (default: the "
+                         "configured C++ test host)")
+    th.add_argument("--examples", nargs="+",
+                    help="check: C or C++ problem directories to time (default: all examples)")
+    th.add_argument("--timings", type=int, default=4,
+                    help="check: how often each starting program is timed")
+    th.add_argument("--max-busy", type=float, default=25.0,
+                    help="serve: see cpp_max_busy of the configuration")
+    th.add_argument("--wait-minutes", type=float, default=10.0,
+                    help="serve: see cpp_wait_minutes")
+    th.add_argument("--repeats", type=int, default=3, help="serve: see cpp_repeats")
+    th.add_argument("--spool", metavar="DIR", help="relay: the job's folder of requests")
+    th.set_defaults(fn=cmd_test_host)
 
     pr = sub.add_parser("probe", help="what this machine can take on now (JSON; used by "
                         "the grid on each host)")
@@ -814,6 +977,12 @@ def build_parser() -> argparse.ArgumentParser:
     dc.add_argument("--check", action="store_true",
                     help="only report whether the committed pages are current (exit 1 if not)")
     dc.set_defaults(fn=cmd_docs)
+    helps = {c.dest: c.help for c in sub._choices_actions}
+    ap.description = ("OMEGA TRANSFORM: LLM-driven evolutionary program optimization with local "
+                      "models\n\n" + benchcli.grouped(
+                          [(title, [(n, helps[n].split(" (")[0]) for n in names])
+                           for title, names in GROUPS]))
+    ap.epilog = EXAMPLES
     return ap
 
 
@@ -828,7 +997,12 @@ def _utf8_output() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _utf8_output()
-    a = build_parser().parse_args(argv)
+    from .benchcli import old_form
+    ap = build_parser()
+    a = ap.parse_args(old_form(sys.argv[1:] if argv is None else argv))
+    if a.cmd is None:
+        ap.print_help()
+        return 0
     return a.fn(a) or 0
 
 

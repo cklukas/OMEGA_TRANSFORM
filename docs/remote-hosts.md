@@ -2,21 +2,132 @@
 
 The model benchmark budgets a run in model answers, not in time, so a model's
 results do not depend on the machine that ran it. Every model therefore needs to
-run only once, on any machine that can hold it. `omega grid` spreads the models
+run only once, on any machine that can hold it. `omega bench` spreads the models
 over all the machines you have: this one, other machines reachable with ssh
 (Linux, macOS or Windows), and rented GPUs such as Google Colab runtimes. Free
 machines come first; a rented one only gets what no free machine can run.
 
-Each job runs entirely on its host: Ollama, the model requests and the
-evaluation of the candidate programs, in the host's own sandbox, from a frozen
-copy of the committed code. This machine dispatches the jobs, watches the hosts
-and copies the new results into `bench/results`.
+Each job runs on its host: Ollama, the model requests and the evaluation of the
+candidate programs, in the host's own sandbox, from a frozen copy of the
+committed code. The exception are C and C++ programs: their score is their
+speed, so [one machine times them all](#the-c-test-host). This machine
+dispatches the jobs, watches the hosts and copies the new results into
+`bench/results`.
+
+## One command for everything
+
+```bash
+omega bench setup      # choose hosts, problems and models
+omega bench start      # run it in the background, or continue it
+omega bench status     # how far it is (--watch refreshes)
+omega bench stop       # end it; start continues later
+omega bench            # what is going on, and what to do next
+```
+
+`omega` is short for `python3 -m omega_transform`. `omega bench --help` lists all
+commands by purpose; the [command reference](cli.md#bench) has every option.
+
+| To | Use |
+|---|---|
+| see your hosts and what each is doing | `omega bench hosts` |
+| keep a host free for a while | `omega bench pause lab`, later `omega bench resume lab`; without a name: all hosts |
+| end running runs at once instead of letting them finish | `--now` with `pause` or `stop`; the runs are repeated later |
+| benchmark one more model | `omega bench add MODEL` |
+| run a model before or after the others | `omega bench priority first MODEL` |
+| read what happened | `omega bench log`, `-f` follows it |
+| see the ranking | `omega bench results` |
+
+## Setting it up
+
+`omega bench setup` asks a few questions and writes your configuration file. It finds this
+machine, the hosts you configured before and the machines in `~/.ssh/config`
+(it contacts only those you pick), the problems of the repository and the
+models that are installed or listed in `bench/grid-models.txt`. Enter takes the
+suggestion everywhere. The file lists every alternative as a comment beside
+what you chose, so you can change it by hand later:
+
+```toml
+[benchmark]
+cpp_test_host = "here"  # this machine, where you start the benchmark
+# cpp_test_host = "lab"  # Lab server
+answers = 100  # budget of a run, in model answers
+
+problems = [
+    "examples/sort_u32_cpp",  # C++: Sort a million 32-bit integers per input ...
+    # "examples/toy",         # Python: Make a function return a value ...
+]
+models = [
+    "qwen3.5:latest",  # 6.6 GB, installed on this machine
+]
+```
+
+Run it again at any time: it starts from what the file says, rewrites only the
+`[benchmark]` table, leaves your hosts, budgets and comments alone, and keeps
+the old file beside the new one. `--yes` asks nothing and takes the defaults,
+`--print` only shows the file. All keys are in the
+[configuration reference](configuration.md#your-benchmark-benchmark).
+
+## The C++ test host
+
+The score of a C or C++ program is its speed on a CPU, and so is its gain over
+the starting program: wider vector units and more cores reward the same idea
+more. Models may run on any host, but their programs compare only when the same
+machine times them all. That machine is `cpp_test_host`:
+
+| Value | Who times the C and C++ programs |
+|---|---|
+| `"here"` (default) | the machine where you start the benchmark |
+| a host's name | that host, for every model, wherever the model runs |
+| `"each"` | every model host its own; the gains then do not compare between hosts |
+
+The test host needs a sandbox, Python 3.11 or later and the compiler the
+problems name (`clang++`), but no GPU and no Ollama. It should be quiet more
+than it should be fast: a small computer that does nothing else is well suited.
+A rented host cannot be one, because it is another machine every time.
+
+It compiles and times one program at a time. Before each test it waits until
+other programs use less than `cpp_max_busy` percent of its CPU, at most
+`cpp_wait_minutes`. A test that other programs disturbed all the same is repeated up to
+`cpp_repeats` times, and the median counts. Time spent waiting does not count
+against a run's time limit. Each result records the test machine, its tests
+and how many were disturbed (`test_machine`).
+
+To see whether a machine is suited:
+
+```bash
+omega bench check lab
+```
+
+times the starting programs several times there and reports how closely the
+timings agree and how busy the machine is. Without a name it checks the
+configured test host.
+
+**How it works.** The machine where you started the benchmark passes the programs
+on, since model hosts and test host often cannot reach each other: a job leaves
+its requests in a folder, the dispatcher fetches them over ssh, sends them to
+the test host and brings the answers back. Nothing needs to be installed or
+opened for that, but the benchmark must be running there. Lost connections are made
+again and open requests sent again. The test host evaluates with its own copy
+of the committed code and refuses a problem in another version.
+
+When the test host is away, tests wait, no new C or C++ runs start, and the
+other problems go on; `omega bench status` says so. After `cpp_give_up_minutes` the
+waiting runs end with an error and run again later. This is never held against
+a model.
+
+**Results timed before, or elsewhere.** A C or C++ run counts as done only if the
+chosen test host timed it; `start` says how many earlier runs are
+repeated for that reason. The published tables never mix machines: for each
+problem the machine with the most models counts, and the page says how many
+runs it leaves out.
 
 ## Your hosts
 
 Hosts are described in your own file, `~/.config/omega/config.toml` (or the file
-`$OMEGA_USER_CONFIG` names), never in the repository. Start from
-`scripts/omega-config.example.toml`. Each host has a backend:
+`$OMEGA_USER_CONFIG` names), never in the repository. `omega bench setup` adds
+this machine and the ones you reach with ssh; rented hosts and finer settings
+are added by hand, as in `scripts/omega-config.example.toml`. Each host has a
+backend:
 
 | Backend | What | Jobs run as |
 |---|---|---|
@@ -31,26 +142,48 @@ Common settings: `label` (shown in the results), `slots` (jobs at once, default
 the default is yes on Colab, no elsewhere), and for rented hosts `cost_per_hour`,
 `cost_unit`, `budget` and, optionally, `max_hours`. A host without `cost_per_hour` is free.
 
-## Running the grid
+## Running it
+
+`omega bench start` sets the benchmark up from your configuration, then starts
+the *dispatcher*, a program on this machine that gives the hosts their jobs and
+collects the results. It runs in the background until nothing is left that a
+host can run; you can close the terminal (on macOS it keeps the machine awake).
+`--foreground` keeps it in the terminal. The hosts run the committed code, so
+commit your changes first.
+
+Started again, it continues where it was: after `stop`, a reboot, or when new
+code was committed. When your configuration has changed, it lists the
+differences and asks whether to use them (`--new` and `--keep` answer in
+advance; `--keep` also stays with the version of the code used so far). Finished runs keep counting, except where a change makes them
+incomparable: another C++ test host, or another number of answers. The question
+says how many runs are repeated.
+
+### More control: `omega grid`
+
+`omega bench` works through `omega grid`, which has more options, for scripts
+and special cases:
 
 ```bash
-python3 -m omega_transform grid init --models-file bench/grid-models.txt
-python3 -m omega_transform grid run
+omega grid init --models-file bench/grid-models.txt --hosts lab
+omega grid run
 ```
 
-`init` records the models, the examples (all except `toy`), the answer budget
-and the hosts, and the commit whose code the hosts run: commit first. `run`
-dispatches until nothing is left that a host can run; keep it running (on macOS
-it keeps the machine awake). `add --models M …` adds models to a grid that is
+`init` records the models, problems, answer budget, hosts and C++ test host of
+your configuration (or of its options, such as `--models-file
+bench/grid-models.txt`), and the commit whose code the hosts run: commit first.
+It connects to the test host once, so a machine that cannot test is found now. `run`
+dispatches until nothing is left that a host can run; keep it running. `add --models M …` adds models to a grid that is
 already running (`--size-gb` gives the size of an `hf.co/` model, which the
 Ollama registry does not know). `stop` starts no new runs, lets the running ones
 finish and stops rented hosts. Both are passed to the running dispatcher, which
-applies them at its next pass. `clear --host H` lets a host that was blocked
+applies them within seconds. `clear --host H` lets a host that was blocked
 (for example for lack of a sandbox) take jobs again, and `clear --host H --models
 M …` lets those models run there again. `code` moves the grid to the committed
 `HEAD`: each host gets the new code with its next job.
 
-`status` shows the whole picture; `status --watch` redraws it every minute (or
+### The status
+
+`omega bench status` shows the whole picture; `--watch` redraws it every minute (or
 every `--watch SECONDS`) until Ctrl-C:
 
 - **Runs** done of all, and the **pace**: minutes per run on each host, measured
@@ -69,15 +202,12 @@ every `--watch SECONDS`) until Ctrl-C:
   estimate tends to be on the long side; a rented host that comes up shortens
   it.
 
-```bash
-python3 -m omega_transform grid status --watch
-```
-
 What the dispatcher does every few minutes (`--every-minutes`, default 5):
 
 1. **What is left.** It reads the results folder: a model's example counts as
    done when a result of the grid's answer budget exists, whichever machine made
-   it, unless it failed for a transient reason. Each model waits for the
+   it (for C and C++ problems: if the grid's test host timed it), unless it failed
+   for a transient reason. Each model waits for the
    examples it still lacks.
 2. **Watching the jobs.** Running jobs are asked for their state, and new result
    files are copied into `bench/results` as they appear; logs and the hosts'
@@ -116,23 +246,23 @@ What the dispatcher does every few minutes (`--every-minutes`, default 5):
 models before or after the others:
 
 ```bash
-omega grid priority --models phi4 --to first
-omega grid priority --models saluki --to last
-omega grid priority --models phi4 --to normal   # back to the default
+omega bench priority first phi4
+omega bench priority last saluki
+omega bench priority normal phi4   # back to the default
 ```
 
 A unique part of the model's name is enough. A model set to `last` while it runs on a
 free host finishes its started runs, then makes room for a waiting model (`--now`
 ends it at once; an unfinished run is repeated later). Nothing else is interrupted.
 When no model of a higher priority fits a host, it takes one of a lower priority
-rather than stay idle. `grid status` lists the queue in this order.
+rather than stay idle. `omega bench status` lists the queue in this order.
 
-The state is kept in `~/.local/state/omega/grid.json`: stopping and starting
-`grid run` again continues where it was.
+The state is kept in `~/.local/state/omega/grid.json`, the log in `bench.log` beside
+it.
 
 ## Several models at once
 
-`omega bench --parallel` gives every model a lane of its own: a child benchmark that
+`omega bench run --parallel` gives every model a lane of its own: a child benchmark that
 runs all examples with that model. A lane starts once both of these hold:
 
 - **Memory:** the model's memory fits beside the lanes already running. The memory
@@ -219,7 +349,7 @@ orphan_minutes = 120           # a Colab runtime releases itself after this long
   no new runs after it, stopped an hour later. A host's own `budget` caps it on
   its own.
 
-**Approval.** Before `grid run` uses rented hosts, it shows a warning, waits 10
+**Approval.** Before `omega bench start` (or `grid run`) uses rented hosts, it shows a warning, waits 10
 seconds, and then shows what may be spent: the hosts and their rates, the
 current balance, the reserve, the monthly limits and what of them is used, the
 most that can still be used this month, and what happens when a new month
@@ -233,7 +363,7 @@ started it (`1234 python3 <- 1200 zsh <- 1100 Terminal <- 1 launchd`: a terminal
 a script, a scheduler or an assistant) and the full text shown to
 `~/.local/state/omega/colab_approvals.log`, so it can be checked later.
 
-`grid status` shows a COSTS section: the provider's balance and current rate,
+`omega bench status` shows a COSTS section: the provider's balance and current rate,
 what this grid used this month (against the monthly limit) and in all, the
 reserve, about how much may still be used this month and by which limit, and
 which rented host runs now, since when and at what cost so far.
@@ -252,7 +382,7 @@ Google's command line tool and sign in once (it opens your browser):
 - `colab ssh` would create a new runtime for a session that does not exist, so
   no connection is made unless `colab sessions` lists the session: a lost
   runtime never comes back unnoticed and billed.
-- `grid status` only uses the connection the dispatcher holds open. Without one
+- `omega bench status` only uses the connection the dispatcher holds open. Without one
   it shows "no connection to the host now", and it never starts a runtime.
 - A runtime without the GPU asked for is not used: a session that `colab
   sessions` lists with other hardware is stopped and asked for again, and the
@@ -273,7 +403,7 @@ Google's command line tool and sign in once (it opens your browser):
 - Colab often has no runtime of a kind free (HTTP 503). The dispatcher then asks
   again after a minute (each request itself tries three times within about a
   minute), while the other GPU kinds are asked as well: free GPUs are often taken
-  again within minutes, so asking often is what gets one. Run `grid run` with
+  again within minutes, so asking often is what gets one. Start it with
   `--every-minutes 1` so the passes keep up.
 
 Colab's terms allow ssh access only while the account has compute units. The

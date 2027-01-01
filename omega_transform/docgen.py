@@ -17,6 +17,8 @@ from dataclasses import MISSING, fields
 from pathlib import Path
 
 from . import config as C
+from .benchconfig import BenchmarkConfig
+from .testhost import with_machine
 
 HDR = ("<!-- Copyright (c) 2026 by C. Klukas -->\n"
        "<!-- SPDX-License-Identifier: GPL-3.0-only -->\n"
@@ -83,20 +85,29 @@ SECTIONS = [
 ]
 
 
+def _key_table(cls, skip=()) -> str:
+    docs = field_docs(cls)
+    out = ["| Key | Type | Default | Meaning |\n|---|---|---|---|\n"]
+    for f in fields(cls):
+        if f.name not in skip:
+            desc = docs.get(f.name, "").replace("|", "\\|")
+            out.append(f"| `{f.name}` | {_type(f)} | {_default(cls, f)} | {desc} |\n")
+    return "".join(out)
+
+
 def configuration_page() -> str:
     out = [HDR.format(src="omega_transform/config.py"), "# Configuration\n\n",
            "A problem is configured by `omega.toml` in its directory. Every key except "
            "the required ones in `[problem]` has a default; unknown keys are an error. "
            "Paths are relative to the problem directory.\n"]
     for title, cls, intro, skip in SECTIONS:
-        docs = field_docs(cls)
-        out.append(f"\n## `{title}`\n\n{intro}\n\n| Key | Type | Default | Meaning |\n"
-                   "|---|---|---|---|\n")
-        for f in fields(cls):
-            if f.name in skip:
-                continue
-            desc = docs.get(f.name, "").replace("|", "\\|")
-            out.append(f"| `{f.name}` | {_type(f)} | {_default(cls, f)} | {desc} |\n")
+        out.append(f"\n## `{title}`\n\n{intro}\n\n{_key_table(cls, skip)}")
+    out.append("\n## Your benchmark: `[benchmark]`\n\n"
+               "This table is not part of a problem: it belongs to your own file, "
+               "`~/.config/omega/config.toml` (or the file `$OMEGA_USER_CONFIG` names), next "
+               "to your hosts ([Benchmark grid](remote-hosts.md)). `omega bench setup` writes "
+               "it, and `omega bench start` reads it; the options of `omega bench run` and "
+               f"`omega grid init` win over it. Every key is optional.\n\n{_key_table(BenchmarkConfig)}")
     return "".join(out)
 
 
@@ -105,17 +116,24 @@ def cli_page(parser: argparse.ArgumentParser) -> str:
            "`omega` (or `python3 -m omega_transform`) takes a command. Commands that "
            "inspect a run take its run directory; program ids may be abbreviated to a "
            "unique prefix.\n"]
-    sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    _commands(parser, "", "##", out)
+    return "".join(out)
+
+
+def _commands(parser: argparse.ArgumentParser, before: str, level: str, out: list[str]) -> None:
+    sub = next((a for a in parser._actions if isinstance(a, argparse._SubParsersAction)), None)
+    if sub is None:
+        return
     helps = {c.dest: c.help for c in sub._choices_actions}
     for name, p in sub.choices.items():
         h = helps.get(name) or ""
-        out.append(f"\n## `{name}`\n\n{h[:1].upper() + h[1:]}.\n\n")
+        out.append(f"\n{level} `{before}{name}`\n\n{h[:1].upper() + h[1:]}.\n\n")
         usage = p.format_usage().replace("usage: ", "").strip()
         usage = re.sub(r"\s+", " ", usage)
         out.append(f"```text\n{usage}\n```\n")
         rows = []
         for a in p._actions:
-            if isinstance(a, argparse._HelpAction):
+            if isinstance(a, argparse._HelpAction) or a.help == argparse.SUPPRESS:
                 continue
             flag = ", ".join(a.option_strings) or a.dest
             if isinstance(a, argparse.BooleanOptionalAction):
@@ -128,7 +146,7 @@ def cli_page(parser: argparse.ArgumentParser) -> str:
             rows.append(f"| `{flag}` | {text}{default} |\n")
         if rows:
             out.append("\n| Argument | Meaning |\n|---|---|\n" + "".join(rows))
-    return "".join(out)
+        _commands(p, f"{name} ", level + "#", out)
 
 
 CATEGORY_ORDER = ["Mathematical constructions", "Algorithms and heuristics",
@@ -167,7 +185,7 @@ def examples_page(root: Path) -> str:
             last = cat
         stages = ", ".join(s.name + (" (timed alone)" if s.exclusive else "")
                            for s in cfg.evaluator.stages)
-        out.append(f"\n### {name}\n\n{_paragraph(cfg.description)}\n\n"
+        out.append(f"\n### {name}\n\n{_paragraph(with_machine(cfg.description, None))}\n\n"
                    f"- **Score:** {_paragraph(cfg.metrics_help) or 'see the evaluator'}\n"
                    f"- **Language:** {cfg.lang_tag}; program `examples/{name}/{cfg.initial}`, "
                    f"evaluator stages: {stages}"
@@ -220,7 +238,7 @@ def example_page(name: str, category: str, cfg, results: list[dict]) -> str:
     out = [HDR.format(src=f"examples/{name}/ and bench/results/*.json"), f"# {name}\n\n",
            f"{category} · {cfg.lang_tag} · problem `{cfg.name}` · "
            "[all examples](../examples.md)\n\n",
-           "## The problem\n\n", _paragraph(cfg.description), "\n\n",
+           "## The problem\n\n", _paragraph(with_machine(cfg.description, None)), "\n\n",
            f"- **Score:** {_paragraph(cfg.metrics_help) or 'see the evaluator'}\n",
            f"- **Files:** `examples/{name}/omega.toml`, the program `{cfg.initial}`, "
            f"evaluator stages: {stages}"
@@ -391,7 +409,7 @@ def _gallery(results: list[dict], examples, figures: dict[str, str]) -> str:
              "all models.", ""]
     cells = []
     for name, cfg in shown:
-        summary = _paragraph(cfg.summary) or _paragraph(cfg.description).split(". ")[0]
+        summary = _paragraph(cfg.summary) or _paragraph(with_machine(cfg.description, None)).split(". ")[0]
         tip = summary.replace('"', "'")
         link = f"examples/{name}.md"
         pic = (f'[![{name}](assets/examples/{name}.svg "{tip}")]({link})<br>'

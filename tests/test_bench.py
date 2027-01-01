@@ -226,6 +226,29 @@ class BenchTest(unittest.TestCase):
         dated = ranking_section(all_runs, {"b": {"released": "2026-01-02"}})
         self.assertIn("| 1 | b | – | 2026-01-02 | **83%** |", dated)
 
+    def test_results_timed_on_different_machines_never_share_a_table(self):
+        from omega_transform.report import comparable, tested_on
+        lab = {"cpu": "Lab CPU", "cores": 4}
+
+        def run(model, example="sort", machine=None):
+            return {"model": model, "example": example, "test_machine": machine}
+
+        def models(rows):
+            return [r["model"] for r in rows if r["example"] == "sort"]
+        own = [run("a"), run("b"), run("t", "tour")]
+        self.assertEqual(comparable(own), own)  # as before: nothing to tell apart
+        self.assertEqual(tested_on(own), "")
+        # the first model on the test host does not replace the table of all others ...
+        rows = comparable([*own, run("c", machine=lab)])
+        self.assertEqual(models(rows), ["a", "b"])
+        # ... but the test host counts once it has timed as many models
+        rows = comparable([*own, run("c", machine=lab), run("a", machine={**lab, "tests": 9})])
+        self.assertEqual(models(rows), ["c", "a"])
+        self.assertEqual(len([r for r in rows if r["example"] == "tour"]), 1)
+        text = tested_on([r for r in rows if r["example"] == "sort"])
+        self.assertIn("same machine (Lab CPU, 4 cores)", text)
+        self.assertIn("2 more runs timed on other machines are not shown", text)
+
     def test_load_results_reads_only_the_current_version(self):
         import json
         from omega_transform.bench import RESULT_SCHEMA

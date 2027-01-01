@@ -158,6 +158,13 @@ rules follow:
   the stage `exclusive`, and set `confirm_runs`. `examples/matmul_cpp` works
   this way.
 
+Tell the model which CPU its program is timed on, without naming one: write
+`{test_machine}` in the description or the hints. It is replaced by the machine
+that times the programs, for example "on the test machine (Some CPU, 8 cores,
+AVX2, FMA via <immintrin.h>)". In a benchmark one machine times the C and C++
+programs of every model: see [the C++ test
+host](remote-hosts.md#the-c-test-host).
+
 ## C and C++
 
 Compile the candidate separately from the harness that times and checks it.

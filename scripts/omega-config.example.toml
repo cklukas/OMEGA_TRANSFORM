@@ -3,8 +3,26 @@
 # repository: the machines the benchmark grid may use and what they cost. Never
 # commit it. See docs/remote-hosts.md.
 #
+# `omega bench setup` writes the [benchmark] table and adds hosts by asking questions; this
+# file shows what else can be set.
+#
 # Free hosts (no cost_per_hour) get jobs first; rented hosts only the models no
 # free host can run.
+
+# What to benchmark, and how (docs/configuration.md lists every key).
+[benchmark]
+cpp_test_host = "here"               # compiles and times the C and C++ programs of every
+                                     # model: this machine, or the name of a host below
+# cpp_test_host = "lab"
+# cpp_max_busy = 25                  # percent of its CPU other programs may use meanwhile
+answers = 100                        # budget of a run, in model answers
+patience = 15                        # answers in a row without progress that end a run
+# hosts = ["here"]                   # default: every host below
+# problems = ["examples/tsp"]        # default: every example except toy
+models = [
+    "qwen3.5:latest",
+    # "gpt-oss:20b",
+]
 
 # What rented hosts may spend, and the safeguards for them (docs/remote-hosts.md,
 # "Costs and approval").

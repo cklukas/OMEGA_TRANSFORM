@@ -13,6 +13,25 @@ from omega_transform import grid, hosts as H
 from omega_transform.bench import RESULT_SCHEMA
 
 
+class FakeTests:
+    """Stands in for the connection to the C++ test host (testbridge.Bridge)."""
+
+    def __init__(self, down=0.0):
+        self.down, self.served, self.server = down, {}, mock.Mock()
+        self.server.waiting.return_value = 2
+        self.server.why_down.return_value = "no route"
+
+    @property
+    def up(self):
+        return not self.down
+
+    def down_minutes(self):
+        return self.down
+
+    def serve_jobs(self, jobs):
+        self.served = {j: h.name for j, h in jobs.items()}
+
+
 class FakeWorld:
     """Stands in for the host operations: probes answer from ``probes`` (an exception
     makes a host unreachable), jobs run until ``finish`` is called."""
@@ -38,6 +57,8 @@ class FakeWorld:
         return p
 
     def start_job(self, host, job, models, examples, args, log=print, sizes=None, done=None):
+        self.args = getattr(self, "args", {})
+        self.args[job] = (list(examples), list(args))
         self.jobs[job] = "running"
         self.started.append((host.name, list(models)))
         self.done_given[job] = dict(done or {})
@@ -170,6 +191,94 @@ gpu_gb = 96
         # the cheapest whose GPU holds it (65 GB: not the 24 GB L4)
         self.assertEqual(w.ups, ["g4"])
         self.assertIn(("g4", ["big"]), w.started)
+
+    # -- the C++ test host: example y is a C++ problem, timed on "lab"
+    LAB = {"host": "Lab", "cpu": "Lab CPU", "cores": 4}
+
+    def with_tests(self, tests):
+        self.state["tests"] = {"host": "lab", "examples": {"examples/y": "y"},
+                               "machine": self.LAB, "limits": [25, 10, 3],
+                               "give_up_minutes": 60}
+        d = self.dispatcher()
+        d.tests = tests
+        return d
+
+    def test_cpp_programs_go_to_the_test_host(self):
+        self.world.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        tests = FakeTests()
+        self.with_tests(tests).tick()
+        job = self.job_of("small")
+        examples, args = self.world.args[job]
+        self.assertEqual(examples, ["examples/x", "examples/y"])
+        spool = args[args.index("--test-spool") + 1]
+        self.assertTrue(spool.endswith(f"/out/{job}/tests"))
+        self.assertEqual(tests.served[job], "mac")
+        self.assertEqual(self.state["test_status"]["waiting"], 2)
+        # without a test host nothing changes
+        del self.state["tests"]
+        self.state["jobs"].clear()
+        self.dispatcher().tick()
+        self.assertNotIn("--test-spool", self.world.args[self.job_of("small")][1])
+
+    def test_only_runs_timed_on_the_test_host_count(self):
+        self.with_tests(None)
+        for i, (example, machine) in enumerate([("x", None), ("y", None),
+                                                ("y", {"cpu": "Fast CPU", "cores": 64})]):
+            (self.results / f"{i}.json").write_text(json.dumps({
+                "schema": RESULT_SCHEMA, "model": "small", "example": example,
+                "answers_budget": 10, "llm_calls": 5, "test_machine": machine}))
+        self.assertEqual(grid.done_runs(self.state), {("small", "x")})
+        self.assertEqual(grid.elsewhere(self.state), 1)
+        (self.results / "9.json").write_text(json.dumps({
+            "schema": RESULT_SCHEMA, "model": "small", "example": "y", "answers_budget": 10,
+            "llm_calls": 5, "test_machine": {**self.LAB, "tests": 120}}))
+        self.assertEqual(grid.done_runs(self.state), {("small", "x"), ("small", "y")})
+        self.assertEqual(grid.elsewhere(self.state), 0)
+
+    def test_without_its_test_host_no_cpp_run_starts_and_the_others_go_on(self):
+        self.world.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        self.with_tests(FakeTests(down=30)).tick()
+        self.assertEqual(self.world.args[self.job_of("small")][0], ["examples/x"])
+
+    def test_an_absent_test_host_is_not_held_against_the_models(self):
+        self.world.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        for _ in range(grid.FAILURES_ALLOWED + 1):
+            tests = FakeTests()
+            d = self.with_tests(tests)
+            d.tick()
+            job = self.job_of("small")
+            tests.down = 30  # it goes away while the job runs
+            d.serve_tests()
+            self.world.jobs[job] = "done"
+            d.watch_jobs()
+        self.assertEqual(self.state["unsuitable"].get("mac", {}), {})
+
+    def test_status_names_the_test_host(self):
+        from omega_transform import gridstatus
+        d = self.with_tests(FakeTests(down=12))
+        d.serve_tests()
+        text = gridstatus.report(self.state, H.load_hosts(), live=False, now=self.now)
+        self.assertIn("C++ tests on lab (Lab CPU, 4 cores): away for 12 min (no route)", text)
+
+    def test_init_needs_a_test_host_that_answers(self):
+        from omega_transform.benchconfig import BenchmarkConfig
+        from omega_transform.testhost import TestHostError
+        repo = Path(__file__).resolve().parent.parent
+        server = mock.Mock()
+        server.open.return_value = server
+        server.wait_ready.return_value = self.LAB
+
+        def settings(name, *examples):
+            return grid.test_settings(repo, name, list(examples), BenchmarkConfig(), server=server)
+        got = settings("here", "examples/tsp", "examples/sort_u32_cpp")
+        self.assertEqual((got["host"], got["examples"], got["machine"]),
+                         ("here", {"examples/sort_u32_cpp": "sort_u32_single_thread"}, self.LAB))
+        server.close.assert_called_once()
+        self.assertIsNone(settings("here", "examples/tsp"))  # nothing to time
+        self.assertIsNone(settings("each", "examples/sort_u32_cpp"))
+        server.wait_ready.side_effect = TestHostError("no sandbox")
+        with self.assertRaisesRegex(H.HostError, "no sandbox(.|\n)*--cpp-test-host"):
+            settings("here", "examples/sort_u32_cpp")
 
     def test_speed_up_gives_rented_hosts_what_busy_free_hosts_would_run_later(self):
         from omega_transform import spending
@@ -733,6 +842,31 @@ class DeclineTest(GridTest):
         state = grid.load_state()
         self.assertEqual(state["jobs"][job]["how"], "costs not approved")
         self.assertEqual(w.downs, ["g4"])
+
+
+class StopTest(GridTest):
+    def test_stop_now_ends_the_jobs_and_start_goes_on(self):
+        self.world.probes["mac"] = free_probe(20.0, {"small": 2.0})
+        d = self.dispatcher()
+        d.tick()
+        job = self.job_of("small")
+        grid.apply_requests(self.state, [{"stop": True, "now": True}], log=self.lines.append)
+        with mock.patch.object(H, "kill_job") as kill:
+            d.pause_jobs()
+        self.assertEqual(kill.call_args.args[1], job)
+        self.assertTrue(self.state["jobs"][job]["stopping"])
+        grid.apply_requests(self.state, [{"start": True}], log=self.lines.append)
+        self.assertFalse(self.state["stopping"])
+
+    def test_winding_down_asks_for_no_approval(self):
+        self.state["stopping"] = True
+        grid.save_state(self.state)
+        ask = mock.Mock(return_value=False)
+        with mock.patch.object(grid, "lock_dispatcher", lambda: None), \
+                mock.patch.object(grid, "cleanup"):  # would ask a real provider
+            self.assertEqual(grid.run_loop(1, once=True, log=self.lines.append, confirm=ask), 0)
+        ask.assert_not_called()
+        self.assertTrue(grid.load_state()["dispatcher"]["pid"])
 
 
 class RequestTest(unittest.TestCase):

@@ -26,12 +26,13 @@ from .blocks import (EditError, apply_answer, editable_text, parse_response, str
                      unified_diff)
 from .config import ANSWER_ROOM, ProblemConfig
 from .database import Database, Program, code_hash, new_id
-from .evaluator import Evaluator
+from .evaluator import EvalResult, Evaluator
 from .llm import LLM, Ensemble, LLMError, TimeUp
 from .policy import Policy
 from .prompt import (Context, build_insights_messages, build_messages, fmt_score, journal_line,
                      recurring_errors)
 from .sweep import Sweep, fmt_point, parse_sweep, substitute
+from .testhost import PLACEHOLDER, TestHostError, this_machine, with_machine
 
 
 # Failures worth an immediate fix-up retry: the idea may be fine, the code is buggy.
@@ -63,7 +64,9 @@ class RunStats:
 
 class Engine:
     def __init__(self, cfg: ProblemConfig, run_dir: Path, llm: LLM | None = None,
-                 log: Callable[[str], None] = print):
+                 log: Callable[[str], None] = print, test_host=None):
+        """``test_host``: tests the programs in place of this machine's own evaluator
+        (testhost.Local or testhost.Remote)."""
         self.cfg = cfg
         self.s = cfg.search
         self.run_dir = Path(run_dir)
@@ -78,8 +81,16 @@ class Engine:
         self._stop = threading.Event()
         self._llm_sem = threading.Semaphore(max(1, cfg.llm.concurrency))
         self._eval_sem = threading.Semaphore(max(1, cfg.evaluator.concurrency))
-        self.evaluator = Evaluator(cfg, self.run_dir / "jobs",
-                                   quiet=_AllPermits(self._llm_sem, max(1, cfg.llm.concurrency)))
+        make = test_host.evaluator if test_host is not None else Evaluator
+        self.evaluator = make(cfg, self.run_dir / "jobs",
+                              quiet=_AllPermits(self._llm_sem, max(1, cfg.llm.concurrency)))
+        self.test_machine: dict | None = None  # with a test host: what tested the programs
+        if test_host is not None:
+            self.test_machine = {**test_host.machine(), "tests": 0, "disturbed": 0,
+                                 "waited_minutes": 0.0}
+        self._name_test_machine()
+        self.fatal = ""  # why the run cannot go on (its test host is gone)
+        self._waits_credited = 0.0
         self._insights_busy = threading.Lock()
         self._sweep_pool = ThreadPoolExecutor(max_workers=max(1, cfg.evaluator.concurrency),
                                               thread_name_prefix="omega-sweep")
@@ -112,6 +123,38 @@ class Engine:
             adaptive=s.adaptive)
 
     # ------------------------------------------------------------ helpers
+    def _name_test_machine(self) -> None:
+        """Tell the model which CPU its program is timed on, where the task asks for it."""
+        if any(PLACEHOLDER in t for t in (self.cfg.description, self.cfg.hints)):
+            machine = self.test_machine or this_machine()
+            self.cfg.description = with_machine(self.cfg.description, machine)
+            self.cfg.hints = with_machine(self.cfg.hints, machine)
+
+    def _evaluate(self, code: str, job_id: str) -> EvalResult:
+        """One evaluation. Time spent waiting for the test machine does not count against
+        the run's time limit; a test machine that is gone ends the run."""
+        with self._eval_sem:
+            t0 = time.monotonic()
+            try:
+                res = self.evaluator.evaluate(code, job_id)
+            except TestHostError as e:
+                self.fatal = self.fatal or str(e)
+                self._halt("error")
+                raise
+        with self._lock:
+            # Waits of parallel evaluations overlap: each moment is credited once.
+            start, end = max(t0, self._waits_credited), t0 + res.waited
+            if end > start:
+                self._waits_credited = end
+                if self._deadline is not None:
+                    self._deadline += end - start
+            if self.test_machine is not None:
+                m = self.test_machine
+                m["tests"] += 1
+                m["disturbed"] += bool(res.tests.get("disturbed"))
+                m["waited_minutes"] = round(m["waited_minutes"] + max(0.0, end - start) / 60, 2)
+        return res
+
     def _features(self, code: str, evaluated: dict) -> dict:
         f = dict(evaluated)
         f["code_size"] = max(1, len(editable_text(code))) / self._initial_size
@@ -137,7 +180,7 @@ class Engine:
             self._replay_policy()
             return root
         self.log(f"evaluating initial program {self.cfg.initial} ...")
-        res = self.evaluator.evaluate(code, "initial")
+        res = self._evaluate(code, "initial")
         p = Program(id=new_id(), code=code, idea="initial program", mode="initial",
                     status=res.status, score=res.score,
                     metrics={**res.metrics, **res.usage_metrics()},
@@ -353,8 +396,7 @@ class Engine:
             child.feedback = f"identical to #{dup.id[:6]} ({dup.status}, score {fmt_score(dup.score)})"
             return self._record(child, parent)
 
-        with self._eval_sem:
-            res = self.evaluator.evaluate(new_code, pid)
+        res = self._evaluate(new_code, pid)
         child.status, child.score = res.status, res.score
         child.metrics = {**res.metrics, **res.usage_metrics()}
         child.feedback, child.stage, child.eval_seconds = res.feedback, res.stage, res.seconds
@@ -381,8 +423,7 @@ class Engine:
             return
         scores = [p.score]
         for k in range(n):
-            with self._eval_sem:
-                res = self.evaluator.evaluate(p.code, f"{p.id}-c{k}")
+            res = self._evaluate(p.code, f"{p.id}-c{k}")
             if res.status != "ok" or res.score is None:
                 p.status = res.status
                 p.feedback = f"failed on re-evaluation {k + 1}: {res.feedback}"
@@ -412,8 +453,7 @@ class Engine:
             p.features, p.feedback = dup.features, dup.feedback
             p.id = dup.id  # already stored; never stored twice
             return p
-        with self._eval_sem:
-            res = self.evaluator.evaluate(p.code, p.id)
+        res = self._evaluate(p.code, p.id)
         p.status, p.score = res.status, res.score
         p.metrics = {**res.metrics, **res.usage_metrics()}
         p.feedback, p.stage, p.eval_seconds = res.feedback, res.stage, res.seconds

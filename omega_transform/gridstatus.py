@@ -223,7 +223,7 @@ def dispatcher_health(now: float, finished: bool) -> tuple[str, str | None]:
             return f"not running (nothing left to do) · {since}", None
         return (f"NOT RUNNING · {since}",
                 "THE DISPATCHER IS NOT RUNNING: nothing is collected, no job starts and no "
-                "rented host is stopped. Start `omega grid run`.")
+                "rented host is stopped. Run `omega bench start`.")
     line = f"pid {pid} · {since}"
     if age is None or age < STALL_WARN_MINUTES:
         return line, None
@@ -248,6 +248,20 @@ def why_waiting(prog: dict, others_run: bool) -> str:
         return "waits for a running model to finish" if others_run else "starting"
     return {"start": "starting", "pull": "downloading models", "check": "model check",
             "memory": "model check: too little free memory"}.get(phase, "")
+
+
+def cpp_tests(state: dict, st) -> str:
+    """One line on the machine that times the C and C++ programs of every model."""
+    tests, now = state["tests"], state.get("test_status") or {}
+    m = tests["machine"]
+    out = f"on {tests['host']} ({m.get('cpu', '?')}, {m.get('cores', '?')} cores): "
+    if not now:
+        return out + st.dim("not connected yet")
+    if now["up"]:
+        return out + st.green("connected") + (f", {now['waiting']} waiting" if now["waiting"]
+                                              else "")
+    return out + st.red(f"away for {now['down_minutes']:.0f} min") + \
+        f" ({clip(now['why'], 60)}); its tests wait, other examples go on"
 
 
 def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
@@ -383,7 +397,12 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
         elif gpus:
             where, rented_runs = "rented: " + " / ".join(gpus), rented_runs + n_runs
         else:
-            where = st.red("no host can run it")
+            # installed or pullable somewhere, but never with enough memory free so far
+            small = need is not None and any(
+                m not in state["unsuitable"].get(n, {}) and
+                (m in hs.get("installed", {}) or hs.get("pull")) for n, hs in free_hosts.items())
+            where = st.yellow(f"no host had {need:.0f} GB free yet") if small else \
+                st.red("no host can run it")
         n_ok = len(state["examples"]) - n_runs
         level = {1: " · first", -1: " · last"}.get(G.priority(state, m), "")
         rows_by_model[m] = [st.dim("queued" + level), where, n_ok,
@@ -421,7 +440,7 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
     if rented_runs:
         finish += f" · {rented_runs} runs wait for a rented GPU"
     width = 78
-    out = [st.bold("OMEGA grid") + st.dim(
+    out = [st.bold("OMEGA benchmark") + st.dim(
                f" · {time.strftime('%a %d %b %H:%M', time.localtime(now))} · code "
                f"{state['commit']} · {state['answers']} answers per run"
                + (" · STOPPING" if state.get("stopping") else "")),
@@ -435,6 +454,8 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
     if paces:
         out.append(f"{st.bold('Per run')}   " + " · ".join(paces))
     out.append(f"{st.bold('Hosts')}     " + " · ".join(f"{n} {v}" for n, v in host_state.items()))
+    if state.get("tests"):
+        out.append(f"{st.bold('C++ tests')} " + cpp_tests(state, st))
     disp, alarm = dispatcher_health(now, finished=not left and not running)
     out.append(f"{st.bold('Dispatcher')} " + (st.red(disp) if alarm else
                                              st.yellow(disp) if "waiting" in disp else disp))
@@ -463,7 +484,7 @@ def report(state: dict, hosts: dict[str, H.Host], live: bool = True,
                  {1, 4}, st)
     hidden = len(rows) - len(shown)
     if hidden:
-        out.append(st.dim(f"  {hidden} finished model(s) not shown (grid status --all)"))
+        out.append(st.dim(f"  {hidden} finished model(s) not shown (--all)"))
     return "\n".join(out)
 
 

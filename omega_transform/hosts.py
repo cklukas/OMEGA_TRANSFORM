@@ -106,7 +106,10 @@ class Host:
         root = self.options.get("work_dir") or default
         if not root:
             raise HostError(f"host {self.name}: set work_dir")
-        return str(Path(root).expanduser()) if self.backend == "local" else root
+        if self.backend == "local":
+            return str(Path(root).expanduser())
+        # An ssh session starts in the home folder, and a quoted ~ is not expanded there.
+        return (root[2:] or ".") if root.startswith("~/") and not self.windows else root
 
     @property
     def code_dir(self) -> str:
@@ -761,10 +764,14 @@ cat > {q(out)}/job.json <<'OMEGA_JOB_EOF'
 {spec_json}
 OMEGA_JOB_EOF
 mkdir -p {q(out)}/results
-{posix_done}cd {q(host.code_dir)}
-setsid nohup env OMEGA_REMOTE_OUT={q(out)} OMEGA_HOST_LABEL={q(host.label)} \\
-  PYTHON={q(host.python)} bash scripts/remote-bench.sh --job {q(out)}/job.json \\
-  > {q(out)}/remote-bench.log 2>&1 < /dev/null &
+{posix_done}out=$(cd {q(out)} && pwd)
+cd {q(host.code_dir)}
+apart=(setsid)  # a session of its own; macOS has no setsid command
+command -v setsid > /dev/null || apart=({q(host.python)} -c \\
+  'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])')
+"${{apart[@]}}" nohup env OMEGA_REMOTE_OUT="$out" OMEGA_HOST_LABEL={q(host.label)} \\
+  PYTHON={q(host.python)} bash scripts/remote-bench.sh --job "$out"/job.json \\
+  > "$out"/remote-bench.log 2>&1 < /dev/null &
 echo "started (pid $!)"
 """
         log(text(run(host, script)))
@@ -873,14 +880,14 @@ def fetch(host: Host, job: str) -> dict[str, bytes]:
         files = {}
         for p in base.rglob("*"):
             rel = p.relative_to(base).as_posix()
-            if p.is_file() and not rel.startswith(("runs/", "tmp/")):
+            if p.is_file() and not rel.startswith(("runs/", "tmp/", "tests/")):
                 files[rel] = p.read_bytes()
         return files
     if host.windows:
-        cmd = [f'tar -c -C "{out}" --exclude=runs --exclude=tmp .']
+        cmd = [f'tar -c -C "{out}" --exclude=runs --exclude=tmp --exclude=tests .']
     else:
         require_alive(host)
-        cmd = [f"tar -c -C {shlex.quote(out)} --exclude=runs --exclude=tmp ."]
+        cmd = [f"tar -c -C {shlex.quote(out)} --exclude=runs --exclude=tmp --exclude=tests ."]
     p = subprocess.run(ssh_base(host) + cmd, capture_output=True, timeout=600)
     if p.returncode:
         raise HostError(f"copying results from {host.name} failed: "

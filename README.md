@@ -65,6 +65,10 @@ Other commands, all taking the run directory:
 | `openrouter-snapshot` | records OpenRouter's most used models with their prices for the docs |
 | `replay [-n 6] [-m MODEL] [--think] [--evaluate]` | re-sends logged prompts with other LLM settings and reports which answers apply (and score); a quick way to compare models, thinking, or temperature |
 
+To compare models, on this machine or several: `omega bench setup` finds your hosts,
+problems and models and writes your configuration file, `omega bench start` runs the
+benchmark in the background, and `omega bench` shows how it is going and what to do next.
+
 Useful `run` overrides: `-m MODEL` (repeatable), `-j` (evaluation jobs),
 `--llm-jobs`, `--minutes`, `--think/--no-think`.
 

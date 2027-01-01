@@ -232,13 +232,20 @@ def _posix_machine_info() -> dict:
                                   timeout=5).stdout.strip()
         except OSError:
             return ""
-    mem = sysctl("hw.memsize")
+    linux = sys.platform.startswith("linux")
+    mem = "" if linux else sysctl("hw.memsize")
+    if linux:
+        try:
+            mem = str(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
+        except (OSError, ValueError):
+            pass
+    from .testhost import cpu_name
     return {
         "platform": platform.platform(),
         "machine": platform.machine(),
-        "cpu": sysctl("machdep.cpu.brand_string") or platform.processor(),
-        "model": sysctl("hw.model"),
-        "cores": sysctl("hw.ncpu"),
+        "cpu": cpu_name() or platform.processor(),
+        "model": "" if linux else sysctl("hw.model"),
+        "cores": str(os.cpu_count() or "") if linux else sysctl("hw.ncpu"),
         "memory_gb": round(int(mem) / 2**30) if mem.isdigit() else None,
         "python": platform.python_version(),
     }
@@ -250,7 +257,7 @@ def _posix_machine_info() -> dict:
 _TRANSIENT = re.compile(
     r"rate limited|HTTP 429|HTTP 5\d\d|connection|timed out|unreachable|overloaded"
     r"|has no model|initial program does not pass|context of \d+ tokens instead"
-    r"|not enough memory|does not fit", re.IGNORECASE)
+    r"|not enough memory|does not fit|C\+\+ test host", re.IGNORECASE)
 
 
 def transient(error: str | None) -> bool:
@@ -384,6 +391,10 @@ class BenchResult:
     think_improvements: int = 0
     #: what the escalation did: [{minutes, stage, event: "start" or "progress"}, ...]
     escalations: list = field(default_factory=list)
+    #: C and C++ examples: the machine that timed the programs {host, cpu, cores, arch, simd},
+    #: how many tests it ran, how many of them other programs disturbed, and the minutes
+    #: spent waiting for it; None when the model's own host timed them (``machine``)
+    test_machine: dict | None = None
 
 
 #: escalation stages of a benchmark run (all of them, unless --no-escalate)
@@ -489,12 +500,16 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
               runs_dir: Path, log=print, think: bool | str | None = False, patience: int = 15,
               reserve_gb: float = 6.0, measured: dict[str, float] | None = None,
               max_cost_usd: float = 1.0, wait_ram_minutes: float = 0.0,
-              escalate: bool = True, answers: int = ANSWER_BUDGET) -> list[Path]:
+              escalate: bool = True, answers: int = ANSWER_BUDGET,
+              test_host=None) -> list[Path]:
     """``answers``: the budget in model answers; ``minutes``: the safety cap. ``think``:
     True, False, None (the model's default) or "mixed" (no reasoning, except on stuck
     moments and some top-3 parents). ``escalate``: when patience runs out, try thinking,
-    a bold rewrite and another branch before stopping."""
+    a bold rewrite and another branch before stopping. ``test_host`` (testhost): what
+    tests the programs of C and C++ examples; None: this machine, without waiting for a
+    quiet moment."""
     from .engine import Engine
+    from .testhost import timed
 
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -560,7 +575,8 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
             t0 = time.monotonic()
             eng = None
             try:
-                eng = Engine(cfg, run_dir, log=lambda s: log("  " + s))
+                eng = Engine(cfg, run_dir, log=lambda s: log("  " + s),
+                             test_host=test_host if timed(cfg) else None)
                 problems = eng.llm.check(reserve_gb, measured=measured)
                 if problems:
                     raise RuntimeError("; ".join(problems))
@@ -568,6 +584,8 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
                     load_with_context(cfg.llm.base_url, m["name"], cfg.llm.num_ctx,
                                       cfg.llm.keep_alive, log=log)
                 eng.run()
+                if eng.fatal:
+                    raise RuntimeError(eng.fatal)
                 res.stop_reason = eng.stop_reason
                 memory = {} if remote else loaded_model_memory(cfg.llm.base_url, m["name"])
                 for k, v in {**summarize(eng.db), **inference_summary(eng.db.calls()),
@@ -585,6 +603,7 @@ def run_bench(examples: list[Path], models: list[dict], minutes: float, out_dir:
                 log(f"  failed: {res.error}")
             finally:
                 if eng is not None:
+                    res.test_machine = eng.test_machine
                     eng.close()
                 if not remote and not os.environ.get("OMEGA_KEEP_LOADED"):
                     # Free the memory now; Ollama alone would keep the model next to the next one.

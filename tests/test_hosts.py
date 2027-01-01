@@ -5,6 +5,7 @@ import os
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import textwrap
 import time
@@ -13,6 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 from omega_transform import hosts, parallel
+from omega_transform.benchcli import old_form
 from omega_transform.cli import build_parser
 
 CONFIG = """
@@ -304,9 +306,48 @@ class CliTest(unittest.TestCase):
 
     def test_parallel_flag(self):
         p = build_parser()
-        self.assertIsNone(p.parse_args(["bench"]).parallel)
-        self.assertEqual(p.parse_args(["bench", "--parallel"]).parallel, 0)
-        self.assertEqual(p.parse_args(["bench", "--parallel", "3"]).parallel, 3)
+        self.assertIsNone(p.parse_args(["bench", "run"]).parallel)
+        self.assertEqual(p.parse_args(old_form(["bench", "--parallel"])).parallel, 0)
+        self.assertEqual(p.parse_args(old_form(["bench", "--parallel", "3"])).parallel, 3)
+
+
+@unittest.skipIf(os.name == "nt", "needs bash")
+class PosixJobTest(unittest.TestCase):
+    """The start script of a job on an ssh host, run by a real shell in a home folder."""
+
+    def test_a_work_dir_relative_to_the_home_folder(self):
+        from omega_transform.testbridge import spool_dir
+        for work_dir in (None, "jobs/omega", "~/grid", "ABSOLUTE"):
+            with self.subTest(work_dir=work_dir), tempfile.TemporaryDirectory() as home:
+                home = os.path.realpath(home)
+                work_dir = f"{home}/abs" if work_dir == "ABSOLUTE" else work_dir
+                host = hosts.Host("lab", "Lab", "ssh", options={
+                    "ssh_target": "lab", "python": sys.executable,
+                    **({"work_dir": work_dir} if work_dir else {})})
+                code = Path(home, host.code_dir)
+                (code / "scripts").mkdir(parents=True)
+                (code / "scripts" / "remote-bench.sh").write_text(
+                    'echo "log of $2"; mkdir -p "$SPOOL" && echo x > "$SPOOL/req"\n'
+                    'ps -o pgid= -p $$ > "$OMEGA_REMOTE_OUT/group"; echo $$ >> '
+                    '"$OMEGA_REMOTE_OUT/group"\necho 0 > "$OMEGA_REMOTE_OUT/DONE"\n')
+
+                def run(h, script, **k):
+                    return subprocess.run(["bash", "-s"], input=script.encode(), cwd=home,
+                                          env={**os.environ, "HOME": home,
+                                               "SPOOL": spool_dir(host, "j1")},
+                                          capture_output=True)
+                with mock.patch.object(hosts, "run", run), \
+                        mock.patch.object(hosts, "require_alive", lambda h: None):
+                    hosts.start_job(host, "j1", ["m"], ["examples/x"], [], log=lambda s: None)
+                    end = time.time() + 20
+                    while hosts.job_state(host, "j1") != "done" and time.time() < end:
+                        time.sleep(0.1)
+                    self.assertEqual(hosts.job_state(host, "j1"), "done")
+                out = Path(home, host.out_dir("j1"))
+                self.assertIn("log of /", (out / "remote-bench.log").read_text())
+                self.assertEqual((out / "tests" / "req").read_text(), "x\n")
+                group, pid = (out / "group").read_text().split()
+                self.assertEqual(group, pid)  # a group of its own: `kill_job` ends it all
 
 
 class FakeProc:

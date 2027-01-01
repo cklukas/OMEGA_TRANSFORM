@@ -138,3 +138,20 @@ One MAP-Elites axis.
 | `max` | float | required | upper end of the axis (larger values go to the last bin) |
 | `bins` | int | `6` | number of bins |
 | `log` | bool | `false` | bin on a logarithmic scale |
+
+## Your benchmark: `[benchmark]`
+
+This table is not part of a problem: it belongs to your own file, `~/.config/omega/config.toml` (or the file `$OMEGA_USER_CONFIG` names), next to your hosts ([Benchmark grid](remote-hosts.md)). `omega bench setup` writes it, and `omega bench start` reads it; the options of `omega bench run` and `omega grid init` win over it. Every key is optional.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `cpp_test_host` | str | `"here"` | machine that compiles and times the C and C++ programs of every model: "here" (the machine where you start the benchmark), a host of this file, or "each" (every model host tests its own: gains then depend on that host's CPU) |
+| `cpp_max_busy` | float | `25.0` | a C/C++ test starts once other programs use less than this share of the test machine's CPU, in percent; a test disturbed by more than that is repeated |
+| `cpp_wait_minutes` | float | `10.0` | wait at most this long for a busy test machine |
+| `cpp_repeats` | int | `3` | repeat a disturbed test up to this many times in all; median counts |
+| `cpp_give_up_minutes` | float | `60.0` | end a run whose C/C++ test machine has not answered for this long (it runs again later) |
+| `problems` | list of strings | `[]` | problem directories to benchmark; empty: every example except toy |
+| `models` | list of strings | `[]` | Ollama models to benchmark |
+| `hosts` | list of strings | `[]` | hosts the grid uses; empty: all of them |
+| `answers` | int | `100` | budget of a run, in model answers |
+| `patience` | int | `15` | answers in a row without progress that end a run |

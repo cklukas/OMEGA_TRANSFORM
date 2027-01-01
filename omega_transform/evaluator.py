@@ -188,6 +188,8 @@ class EvalResult:
     seconds: float = 0.0
     usage: dict = field(default_factory=dict)  # per build/stage: cpu_seconds, peak_mb, ...
     solution: dict | None = None  # the evaluator's drawable "solution", if it gives one
+    waited: float = 0.0  # seconds spent waiting for the test machine, not testing (testhost)
+    tests: dict = field(default_factory=dict)  # testhost: {repeats, disturbed}
 
     def usage_metrics(self) -> dict:
         """Flat metrics such as ``bench_cpu_s`` and ``bench_peak_mb``, one pair per step."""

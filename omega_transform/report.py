@@ -4,7 +4,8 @@
 
 Input: ``bench/results/*.json`` written by ``omega bench`` (result version
 ``RESULT_SCHEMA``; other versions are ignored). Every run has the same budget in model
-answers, so runs from any machine or service compare directly: repeated runs of an
+answers, so runs from any machine or service compare directly (C and C++ problems, whose
+score is a speed, only when the same machine timed them: ``comparable``): repeated runs of an
 example, model and reasoning mode are grouped into means and deviations, whatever
 machine they ran on, and all models share one ranking (``ranking``). Output: an
 overview page with the overall ranking and the score against the model size, and
@@ -75,6 +76,46 @@ def load_results(results_dir) -> list[dict]:
             continue
         r["_file"] = p.name
         out.append(r)
+    return comparable(out)
+
+
+def comparable(results: list[dict]) -> list[dict]:
+    """Per example only results that compare. A C or C++ program's gain depends on the CPU
+    that timed it, so results timed on different test machines (``test_machine``) never
+    share a table: the machine with the most models counts, a test host before the runs
+    that each model host timed itself (they carry no ``test_machine``) where they are even.
+    The others are left out; ``_left_out`` on the kept results says how many."""
+    from .testhost import machine_key
+    by_x: dict[str, list[dict]] = defaultdict(list)
+    for r in results:
+        by_x[r["example"]].append(r)
+    drop: set[int] = set()
+    for rows in by_x.values():
+        groups: dict[str, list[dict]] = defaultdict(list)
+        for r in rows:
+            groups[machine_key(r.get("test_machine"))].append(r)
+        if len(groups) < 2:
+            continue
+        keep = max(groups, key=lambda k: (len({label(r) for r in groups[k]}), bool(k), k))
+        others = [r for k, rs in groups.items() if k != keep for r in rs]
+        drop.update(id(r) for r in others)
+        for r in groups[keep]:
+            r["_left_out"] = len(others)
+    return [r for r in results if id(r) not in drop]
+
+
+def tested_on(rows: list[dict]) -> str:
+    """For an example's page: which machine timed its programs, where one did for all."""
+    m = next((r["test_machine"] for r in rows if r.get("test_machine")), None)
+    left = max((r.get("_left_out", 0) for r in rows), default=0)
+    out = ""
+    if m:
+        out = (f" The programs of all models were timed on the same machine ({m.get('cpu', '?')}, "
+               f"{m.get('cores', '?')} cores), whichever machine the model ran on.")
+    if left:
+        out += (f" {left} more run{'s' if left > 1 else ''} timed on other machines "
+                f"{'are' if left > 1 else 'is'} not shown: gains on different CPUs do not "
+                "compare.")
     return out
 
 
@@ -1116,7 +1157,8 @@ def render(results: list[dict], check: dict | None = None,
                    "run whose model never answered counts with its starting program. "
                    if repeated else "one run per model. ")
                 + "The [overall ranking](../benchmarks.md#overall-ranking) compares the models "
-                "over all examples.\n", example_section(example, rows, budget)]
+                "over all examples." + tested_on(mine) + "\n",
+                example_section(example, rows, budget)]
         pages[f"benchmarks/{example}.md"] = "".join(page)
     return pages
 

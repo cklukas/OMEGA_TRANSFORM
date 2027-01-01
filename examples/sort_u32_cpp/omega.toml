@@ -15,8 +15,8 @@ behind radix sort. Sorting by comparisons needs at least about n log₂ n compar
 some 20 million for a million elements; radix sort looks at the digits of the numbers
 instead and avoids this bound.
 
-The starting program is a textbook recursive merge sort, about 23 million elements per
-CPU second. The limit is memory speed: a radix sort needs only a few passes over the
+The starting program is a textbook recursive merge sort, some tens of million elements
+per CPU second. The limit is memory speed: a radix sort needs only a few passes over the
 data, and an input that is already sorted can be recognized in a single pass.
 
 It is hard because the five input distributions favour different methods. Radix sort
@@ -28,8 +28,8 @@ cache misses matter more than the number of operations.
 context_files = ["harness.cpp"]
 description = """
 Make the C++ function sort_u32(a, n), which sorts an array of n uint32_t values ascending
-in place, use as little CPU time as possible on ONE core of this machine (Apple Silicon,
-ARM NEON available via <arm_neon.h>). The time is measured with the process CPU clock, so
+in place, use as little CPU time as possible on ONE core of the test machine
+({test_machine}). The time is measured with the process CPU clock, so
 extra threads do not help: their CPU time adds up. The result must be EXACTLY the same as
 std::sort for every input: any n from 0 to 2'000'000 and any values, including many
 duplicates and inputs that are already (nearly) sorted or reverse sorted. Extra memory
@@ -49,7 +49,7 @@ ping-pong between the array and one scratch buffer); MSD radix or American-flag 
 detecting already-sorted and reverse-sorted runs in one O(n) scan; a good comparison
 sort (introsort/pdqsort with median-of-three pivots, branchless partitioning, insertion
 sort for small partitions) for small n; avoiding allocation per call for small n;
-NEON (vld1q_u32, vminq_u32/vmaxq_u32 sorting networks) or code the compiler
+SIMD (sorting networks of vector minimum and maximum) or code the compiler
 auto-vectorizes for the counting pass."""
 
 [evaluator]

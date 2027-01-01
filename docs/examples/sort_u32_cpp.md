@@ -8,7 +8,7 @@ Performance (C++) · cpp · problem `sort_u32_single_thread` · [all examples](.
 
 ## The problem
 
-Make the C++ function sort_u32(a, n), which sorts an array of n uint32_t values ascending in place, use as little CPU time as possible on ONE core of this machine (Apple Silicon, ARM NEON available via <arm_neon.h>). The time is measured with the process CPU clock, so extra threads do not help: their CPU time adds up. The result must be EXACTLY the same as std::sort for every input: any n from 0 to 2'000'000 and any values, including many duplicates and inputs that are already (nearly) sorted or reverse sorted. Extra memory may be allocated freely. The benchmark sorts n = 1'000'000 elements from five input distributions: uniform random 32-bit, many duplicates (values below 1000), already sorted, reverse sorted, and nearly sorted (about 1% of elements swapped).
+Make the C++ function sort_u32(a, n), which sorts an array of n uint32_t values ascending in place, use as little CPU time as possible on ONE core of the test machine. The time is measured with the process CPU clock, so extra threads do not help: their CPU time adds up. The result must be EXACTLY the same as std::sort for every input: any n from 0 to 2'000'000 and any values, including many duplicates and inputs that are already (nearly) sorted or reverse sorted. Extra memory may be allocated freely. The benchmark sorts n = 1'000'000 elements from five input distributions: uniform random 32-bit, many duplicates (values below 1000), already sorted, reverse sorted, and nearly sorted (about 1% of elements swapped).
 
 - **Score:** score = total throughput over the five distributions: all elements sorted divided by the total CPU time, in million elements per CPU-second, at n = 1'000'000 per distribution (best of 5 runs per distribution, each run on freshly generated data). The metrics show the rate per distribution. Correctness is checked first on n = 0, 1, 2, 7, 100, 1001, 65537 for every distribution, and again on every benchmark run; any element differing from std::sort makes the program invalid.
 - **Files:** `examples/sort_u32_cpp/omega.toml`, the program `sort.cpp`, evaluator stages: check, bench; new bests are re-measured
@@ -17,7 +17,7 @@ Make the C++ function sort_u32(a, n), which sorts an array of n uint32_t values 
 
 Sorting is perhaps the most studied problem in computing. John von Neumann described merge sort in a 1945 manuscript, Tony Hoare published quicksort [in 1961](https://doi.org/10.1145/366622.366644), and punched-card machines, descended from Herman Hollerith's equipment for the 1890 US census, sorted digit by digit, the idea behind radix sort. Sorting by comparisons needs at least about n log₂ n comparisons, some 20 million for a million elements; radix sort looks at the digits of the numbers instead and avoids this bound.
 
-The starting program is a textbook recursive merge sort, about 23 million elements per CPU second. The limit is memory speed: a radix sort needs only a few passes over the data, and an input that is already sorted can be recognized in a single pass.
+The starting program is a textbook recursive merge sort, some tens of million elements per CPU second. The limit is memory speed: a radix sort needs only a few passes over the data, and an input that is already sorted can be recognized in a single pass.
 
 It is hard because the five input distributions favour different methods. Radix sort wins on random values but wastes work on sorted input; duplicates and nearly sorted data trip up naive quicksort. The program must choose cheaply per input and stay exactly correct for every size from 0 to 2 million. At this speed, mispredicted branches and cache misses matter more than the number of operations.
 
@@ -50,6 +50,8 @@ The model may change only the code between the `OMEGA-BLOCK` markers.
 #include <vector>
 #if defined(__ARM_NEON)
 #include <arm_neon.h>
+#elif defined(__x86_64__) || defined(_M_X64)
+#include <immintrin.h>
 #endif
 
 // OMEGA-BLOCK-START

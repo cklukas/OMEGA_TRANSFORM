@@ -18,7 +18,7 @@ published a [much faster method](https://doi.org/10.1002/spe.2984) (the Eisel-Le
 algorithm of the fast_float library).
 
 The starting program calls the C library's std::strtod for every number: always correct,
-about 316 MB per second. The limit is the speed of one core reading the text once; fast
+a few hundred MB per second. The limit is the speed of one core reading the text once; fast
 parsers spend only a few nanoseconds per number.
 
 It is hard because correctness is exact, bit for bit. A number can lie extremely close
@@ -32,9 +32,8 @@ context_files = ["harness.cpp"]
 description = """
 Make the C++ function parse_doubles(buf, len, out), which parses a text of decimal
 numbers into doubles and returns how many it found, use as little CPU time as possible
-on ONE core of this machine (Apple Silicon, ARM NEON available via <arm_neon.h>). The
-time is measured with the process CPU clock, so extra threads do not help: their CPU
-time adds up.
+on ONE core of the test machine ({test_machine}). The time is measured with the process
+CPU clock, so extra threads do not help: their CPU time adds up.
 
 Input: buf[0..len) holds numbers, each followed by exactly one '\\n'; buf[len] is '\\0'.
 A number is: an optional '-', one or more digits, optionally '.' and one or more digits,
@@ -71,7 +70,7 @@ algorithm (128-bit product of the mantissa with a table of 128-bit powers of fiv
 as in the fast_float library) covers almost all other cases; fall back to std::strtod
 only for the rare cases these cannot decide (more than 19 digits, ambiguous rounding,
 out-of-range exponents). Process 8 digits at a time with SWAR tricks on a uint64_t
-load, or NEON; avoid branches on the format."""
+load, or SIMD; avoid branches on the format."""
 
 [evaluator]
 # Separate compilation: the candidate is compiled on its own (without read access to this

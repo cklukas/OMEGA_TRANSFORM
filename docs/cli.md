@@ -87,21 +87,190 @@ omega replay [-h] [-n N] [--ids IDS [IDS ...]] [-m MODEL] [--think | --no-think]
 
 ## `bench`
 
-Compare Ollama models on the examples (long-running).
+Benchmark models on all your hosts: set up, start, follow and stop.
 
 ```text
-omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--answers ANSWERS] [--minutes MINUTES] [--patience PATIENCE] [--think | --no-think] [--mixed-think] [--escalate | --no-escalate] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--parallel [N]] [--lane-logs DIR] [--stop-file FILE] [--dry-run]
+omega bench [COMMAND] [options]
+```
+
+### `bench setup`
+
+Choose hosts, problems, models and the C++ test host, with a suggestion for everything.
+
+```text
+omega bench setup [-h] [--yes] [--print] [--repo REPO] [--base-url BASE_URL]
 ```
 
 | Argument | Meaning |
 |---|---|
-| `--examples` | problem directories Default: `examples/circle_packing examples/matmul_st_cpp`. |
-| `--models` | model names or 'all' Default: `all`. |
+| `--yes` | ask nothing: keep what the file says and take the defaults for the rest (needed when no terminal can ask) |
+| `--print` | show the file that would be written, and write nothing |
+| `--repo` | repository with the examples to list Default: `.`. |
+| `--base-url` | Ollama server (default http://localhost:11434) |
+
+### `bench hosts`
+
+Your hosts and what each is doing.
+
+```text
+omega bench hosts [-h]
+```
+
+### `bench check`
+
+Whether a machine is suited to time the C and C++ programs.
+
+```text
+omega bench check [-h] [--examples EXAMPLES [EXAMPLES ...]] [--timings TIMINGS] [host]
+```
+
+| Argument | Meaning |
+|---|---|
+| `host` | 'here' or a configured host (default: the configured C++ test host) |
+| `--examples` | C or C++ problem directories to time (default: all examples) |
+| `--timings` | how often each program is timed Default: `4`. |
+
+### `bench start`
+
+Start the benchmark in the background, or continue it.
+
+```text
+omega bench start [-h] [--repo REPO] [--new | --keep] [--foreground] [--every-minutes N] [--skip-cost-confirmation]
+```
+
+| Argument | Meaning |
+|---|---|
+| `--repo` | repository with the problems; the hosts run its committed code Default: `.`. |
+| `--new` | when your configuration changed since the last start: use it, without asking |
+| `--keep` | ... go on with the old settings, and with the old version of the code, without asking |
+| `--foreground` | stay in this terminal and show the log |
+| `--every-minutes` | pause between looks at the hosts (default 5) Default: `5.0`. |
+| `--skip-cost-confirmation` | use rented hosts without asking for approval of their costs |
+
+### `bench status`
+
+Progress, hosts, running and waiting models, and when it will be done.
+
+```text
+omega bench status [-h] [-w [SECONDS]] [--all] [--no-live]
+```
+
+| Argument | Meaning |
+|---|---|
+| `-w, --watch` | refresh every SECONDS (default 60) until Ctrl-C |
+| `--all` | also list the finished models |
+| `--no-live` | do not ask the hosts for the progress of the running runs |
+
+### `bench log`
+
+What happened lately.
+
+```text
+omega bench log [-h] [-n LINES] [-f]
+```
+
+| Argument | Meaning |
+|---|---|
+| `-n, --lines` | how many lines to show Default: `30`. |
+| `-f, --follow` | go on showing new lines |
+
+### `bench pause`
+
+Give one host, or all, no new jobs.
+
+```text
+omega bench pause [-h] [--now] [host ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `host` | host names (default: all) |
+| `--now` | end the running runs at once; they are repeated later (default: let them finish) |
+
+### `bench resume`
+
+Use a paused host, or all of them, again.
+
+```text
+omega bench resume [-h] [host ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `host` | host names (default: all) |
+
+### `bench stop`
+
+End the benchmark; `start` continues it later.
+
+```text
+omega bench stop [-h] [--now]
+```
+
+| Argument | Meaning |
+|---|---|
+| `--now` | end the running runs at once; they are repeated later (default: let them finish) |
+
+### `bench add`
+
+Add models to the benchmark.
+
+```text
+omega bench add [-h] [--size-gb SIZE_GB] MODEL [MODEL ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `models` | Ollama model names |
+| `--size-gb` | their download size, where the Ollama registry does not know it (hf.co/ tags) |
+
+### `bench priority`
+
+Run models before or after the others.
+
+```text
+omega bench priority [-h] [--now] {first,normal,last} MODEL [MODEL ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `to` | first: before all others; last: after them; normal: the largest that fits goes first |
+| `models` | models (a unique part of the name is enough) |
+| `--now` | last: end their running job at once |
+
+### `bench results`
+
+The ranking so far.
+
+```text
+omega bench results [-h] [--results DIR] [--all]
+```
+
+| Argument | Meaning |
+|---|---|
+| `--results` | result files (default: those of the benchmark, else bench/results) |
+| `--all` | every model (default: the best 20) |
+
+### `bench run`
+
+Compare models on this machine only, in this terminal (the grid's jobs use this too).
+
+```text
+omega bench run [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS ...]] [--exclude EXCLUDE [EXCLUDE ...]] [--max-size-gb MAX_SIZE_GB] [--answers ANSWERS] [--minutes MINUTES] [--patience PATIENCE] [--cpp-test-host HOST] [--test-spool DIR] [--test-give-up-minutes N] [--think | --no-think] [--mixed-think] [--escalate | --no-escalate] [--out OUT] [--runs RUNS] [--report REPORT] [--base-url BASE_URL] [--wait-ram-minutes WAIT_RAM_MINUTES] [--reserve-gb RESERVE_GB] [--openrouter MODEL [MODEL ...]] [--no-local] [--max-cost-usd MAX_COST_USD] [--feasible FILE] [--skip-existing] [--parallel [N]] [--lane-logs DIR] [--stop-file FILE] [--dry-run]
+```
+
+| Argument | Meaning |
+|---|---|
+| `--examples` | problem directories (default: the problems of your configuration, else circle_packing and matmul_st_cpp) |
+| `--models` | model names, or 'all' installed ones (default: the models of your configuration, else all) |
 | `--exclude` | model names to leave out |
 | `--max-size-gb` | skip models whose weights exceed this size (default 22) Default: `22.0`. |
-| `--answers` | budget per run in model answers (default 100); runs on fast and slow machines get the same budget, so their results compare Default: `100`. |
+| `--answers` | budget per run in model answers (default: your configuration's, else 100); runs on fast and slow machines get the same budget, so their results compare |
 | `--minutes` | safety cap per run in minutes (default 360); a run that reaches it is marked in the results Default: `360.0`. |
-| `--patience` | end a run after this many model answers in a row without a new best at least 0.1%% better (default 15; 0 = only the time limit) Default: `15`. |
+| `--patience` | end a run after this many model answers in a row without a new best at least 0.1%% better (default: your configuration's, else 15; 0 = only the time limit) |
+| `--cpp-test-host` | machine that compiles and times the C and C++ programs: 'here' (this one), a host of your configuration, or 'each' (this one, without waiting for a quiet moment) (default: your configuration's, else here) |
+| `--test-spool` | leave the C and C++ programs to test in this folder (used by grid jobs, whose dispatcher passes them on) |
+| `--test-give-up-minutes` | end a run whose C++ test host has not answered for this long (default: your configuration's, else 60) |
 | `--think / --no-think` | enable/disable model reasoning |
 | `--mixed-think` | answer without reasoning, except on stuck moments and for a quarter of the answers from a top-3 parent; only models with a thinking mode |
 | `--escalate / --no-escalate` | when the patience runs out, try reasoning, a bold rewrite and another branch (5 answers each) before ending the run (default; --no-escalate stops at once and adds +no-escalate to the variant) |
@@ -123,25 +292,26 @@ omega bench [-h] [--examples EXAMPLES [EXAMPLES ...]] [--models MODELS [MODELS .
 
 ## `grid`
 
-Run the benchmark on every configured host, each model once: free hosts first, rented ones for what nothing else runs.
+What `omega bench` uses to run models on every host, with more options.
 
 ```text
-omega grid [-h] [--models MODELS [MODELS ...]] [--to {first,normal,last}] [--host HOST] [--now] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--skip-cost-confirmation] [--watch [SECONDS]] [--all] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,clear,code,priority,pause,resume,stop}
+omega grid [-h] [--models MODELS [MODELS ...]] [--to {first,normal,last}] [--host HOST] [--now] [--size-gb SIZE_GB] [--models-file MODELS_FILE] [--examples EXAMPLES [EXAMPLES ...]] [--answers ANSWERS] [--patience PATIENCE] [--hosts HOSTS [HOSTS ...]] [--cpp-test-host HOST] [--results RESULTS] [--repo REPO] [--force] [--every-minutes EVERY_MINUTES] [--once] [--skip-cost-confirmation] [--watch [SECONDS]] [--all] [--no-live] [--bench-args BENCH_ARGS] {init,run,status,add,clear,code,priority,pause,resume,stop}
 ```
 
 | Argument | Meaning |
 |---|---|
 | `action` | init: set up the models, examples and hosts; run: dispatch until everything is done (keep it running); status: hosts, running jobs and their progress, the queue and an estimate; add: add models to the running grid; clear: let a host or models on it be used again; code: move the grid to the committed HEAD (hosts get it with their next job); priority: run models (--models) before or after the others (--to); pause: no new jobs on a host (--host), its running job finishes its started runs (--now: ends at once); resume: use it again; stop: start no new runs, end rented hosts |
-| `--models` | init, add: models to benchmark; priority: the models to move (a unique part of the name is enough) |
+| `--models` | init, add: models to benchmark (init's default: the models of your configuration); priority: the models to move (a unique part of the name is enough) |
 | `--to` | priority: first: before all others; normal: the largest that fits goes first; last: after all others (a running job of the model on a free host finishes its started runs, then makes room) |
 | `--host` | clear: the host to clear (without --models: its "broken" mark; with --models: those models' unsuitable marks there); pause, resume: the host |
 | `--now` | pause: end the host's running job at once instead of letting its started runs finish; priority --to last: the same for the models' running job |
 | `--size-gb` | add: download size of the added models, where the Ollama registry does not know it (hf.co/ tags) |
 | `--models-file` | init: file with one model per line (# comments) |
-| `--examples` | init: example directories (default: all except toy) |
-| `--answers` | init: answers per run Default: `100`. |
-| `--patience` | init: patience per run Default: `15`. |
-| `--hosts` | init: hosts to use (default: all in the user configuration) |
+| `--examples` | init: example directories (default: the problems of your configuration, else all except toy) |
+| `--answers` | init: answers per run (default: your configuration's, else 100) |
+| `--patience` | init: patience per run (default: your configuration's, else 15) |
+| `--hosts` | init: hosts to use (default: those your configuration lists, else all it describes) |
+| `--cpp-test-host` | init: machine that compiles and times the C and C++ programs of every model: 'here' (this one), a configured host, or 'each' (every model host its own; their gains do not compare) (default: your configuration's, else here) |
 | `--results` | init: results folder the new results are copied into Default: `bench/results`. |
 | `--repo` | init: repository whose HEAD the hosts run Default: `.`. |
 | `--force` | init: replace a grid that has jobs |
@@ -152,6 +322,40 @@ omega grid [-h] [--models MODELS [MODELS ...]] [--to {first,normal,last}] [--hos
 | `--all` | status: list every waiting model (default: the 10 largest) |
 | `--no-live` | status: do not ask the hosts for the running runs' progress |
 | `--bench-args` | init: further `omega bench` options, as one string ("--think") Default: ``. |
+
+## `configure`
+
+The same as `omega bench setup`.
+
+```text
+omega configure [-h] [--yes] [--print] [--repo REPO] [--base-url BASE_URL]
+```
+
+| Argument | Meaning |
+|---|---|
+| `--yes` | ask nothing: keep what the file says and take the defaults for the rest (needed when no terminal can ask) |
+| `--print` | show the file that would be written, and write nothing |
+| `--repo` | repository with the examples to list Default: `.`. |
+| `--base-url` | Ollama server (default http://localhost:11434) |
+
+## `test-host`
+
+The machine that compiles and times the C and C++ programs: check whether one is suited.
+
+```text
+omega test-host [-h] [--examples EXAMPLES [EXAMPLES ...]] [--timings TIMINGS] [--max-busy MAX_BUSY] [--wait-minutes WAIT_MINUTES] [--repeats REPEATS] [--spool DIR] {check,serve,relay} [host]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | check: how busy it is and how closely it repeats a timing; serve, relay: run by the grid and the benchmark on the test host and beside a model job |
+| `host` | check: 'here' or a host of your configuration (default: the configured C++ test host) |
+| `--examples` | check: C or C++ problem directories to time (default: all examples) |
+| `--timings` | check: how often each starting program is timed Default: `4`. |
+| `--max-busy` | serve: see cpp_max_busy of the configuration Default: `25.0`. |
+| `--wait-minutes` | serve: see cpp_wait_minutes Default: `10.0`. |
+| `--repeats` | serve: see cpp_repeats Default: `3`. |
+| `--spool` | relay: the job's folder of requests |
 
 ## `probe`
 

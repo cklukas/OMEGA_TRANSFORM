@@ -153,6 +153,17 @@ python3 -m omega_transform stats examples/circle_packing/runs/<timestamp>
 shows which strategies paid off. All commands are listed in
 [Command line](cli.md).
 
+## Compare models
+
+```bash
+python3 -m omega_transform bench setup    # which problems, models and machines
+python3 -m omega_transform bench start    # runs in the background
+python3 -m omega_transform bench          # how it is going, and what to do next
+```
+
+`setup` has a suggestion for everything and writes your configuration file. See
+[Benchmarking models](benchmarking.md) and [Benchmark grid](remote-hosts.md).
+
 ## The examples
 
 The [example gallery](examples.md) describes all of them; the first three were

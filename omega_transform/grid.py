@@ -21,6 +21,10 @@ user configuration (omega_transform.hosts) busy:
   (too large for every free host, not installed and not pullable there, or
   failed there), bundled into one session with parallel lanes, within the budget
   and ``max_hours``; the session is stopped as soon as the bundle is done.
+- With a **C++ test host** (``cpp_test_host``, testhost) the C and C++ programs of every
+  model are timed on that one machine, whatever host the model runs on: the dispatcher
+  passes them on (testbridge). Only runs tested there count as done. While the test host is
+  away, tests wait and no new C or C++ runs start; the other examples go on.
 - A model whose check fails on a host (too slow, broken, does not load) is
   marked unsuitable there and goes to the next host.
 - A rented host that the provider takes back (Colab does after 24 hours at the
@@ -44,7 +48,7 @@ import shutil
 import subprocess
 import time
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from . import hosts as H
 
@@ -56,6 +60,7 @@ FAILED_MINUTES = 30.0       # ... and one whose start failed otherwise
 MEASURED_MARGIN_GB = 0.5
 FAILURES_ALLOWED = 2        # failed jobs of a model on a host before it counts as unsuitable
 HOST_GONE = "lost (the rented host is gone)"  # how a job ended whose rented host was taken away
+TESTS_DOWN_MINUTES = 5.0    # a C++ test host away this long holds new C and C++ runs back
 NO_SANDBOX = 3              # exit code of scripts/remote-bench.* when the host has no sandbox
 
 
@@ -75,7 +80,8 @@ def load_state() -> dict:
     try:
         return json.loads(state_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        raise H.HostError(f"no grid set up ({state_path()}): run `omega grid init` first")
+        raise H.HostError(f"nothing is set up ({state_path()}): run `omega bench setup`, then "
+                          "`omega bench start")
 
 
 def save_state(state: dict) -> None:
@@ -84,6 +90,17 @@ def save_state(state: dict) -> None:
     tmp = p.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
     tmp.replace(p)
+
+
+#: the newest kind of request this dispatcher understands (1: start, settings, stop --now)
+REQUESTS = 1
+
+
+def up_to_date(state: dict) -> bool:
+    """Whether the running dispatcher, if one runs, understands the requests of this
+    version: one started before an update ignores what it does not know."""
+    pid, info = dispatcher_pid(), state.get("dispatcher") or {}
+    return pid is None or (info.get("pid") == pid and info.get("requests", 0) >= REQUESTS)
 
 
 def requests_path() -> Path:
@@ -118,11 +135,17 @@ def apply_requests(state: dict, requests: list[dict], log=print) -> None:
         for m in req.get("add", []):
             if m not in state["models"]:
                 state["models"].append(m)
+                state.setdefault("added", []).append(m)  # not in the configuration
                 log(f"added {m} to the grid")
         state.setdefault("sizes", {}).update(req.get("sizes", {}))
         if req.get("stop"):
-            state["stopping"] = True
-            log("stopping: no new runs")
+            state["stopping"] = "now" if req.get("now") else True
+            log("stopping: " + ("running jobs end now" if req.get("now") else "no new runs"))
+        if req.get("start") and state.get("stopping"):
+            state["stopping"] = False
+            log("no longer stopping: models get jobs again")
+        if req.get("settings"):
+            apply_settings(state, req["settings"], log)
         if req.get("commit") and req["commit"] != state.get("commit"):
             log(f"code {state.get('commit')} -> {req['commit']}: hosts get it with their next job")
             state["commit"] = req["commit"]
@@ -151,10 +174,35 @@ def apply_requests(state: dict, requests: list[dict], log=print) -> None:
         if pause:
             hs = state.setdefault("hosts", {}).setdefault(pause["host"], {})
             hs["paused"] = "now" if pause.get("now") else "after the current runs"
-            log(f"{pause['host']}: paused, no new jobs there until `omega grid resume`")
+            log(f"{pause['host']}: paused, no new jobs there until it is resumed")
         resume = req.get("resume")
         if resume and state.get("hosts", {}).get(resume, {}).pop("paused", None):
             log(f"{resume}: resumed, a target again")
+
+
+#: what ``settings`` may change in a grid that exists
+SETTINGS = ("models", "examples", "example_names", "answers", "patience", "tests")
+
+
+def apply_settings(state: dict, new: dict, log=print) -> None:
+    """Give an existing grid other models, problems, hosts, budget or C++ test host. What
+    it knows about hosts, models and jobs stays, and the finished runs count as before."""
+    for key in SETTINGS:
+        if key in new:
+            state[key] = new[key]
+    if state.get("tests") is None:
+        state.pop("tests", None)
+    if "hosts" in new:
+        busy = {v["host"] for v in state.get("jobs", {}).values() if v["state"] == "running"}
+        for name in [h for h in state["hosts"] if h not in new["hosts"]]:
+            if name in busy:  # still watched until its job has ended
+                state["hosts"][name]["paused"] = "after the current runs"
+            else:
+                del state["hosts"][name]
+        for name in new["hosts"]:
+            state["hosts"].setdefault(name, {})
+    log("new settings: " + ", ".join(k for k in (*SETTINGS, "hosts")
+                                     if k in new and k != "example_names"))
 
 
 def request(req: dict, log=print) -> None:
@@ -175,7 +223,7 @@ def request(req: dict, log=print) -> None:
         tmp = p.with_suffix(".tmp")
         tmp.write_text(json.dumps(pending, indent=1) + "\n", encoding="utf-8")
         tmp.replace(p)
-        log("passed to the running dispatcher: it applies this at its next pass")
+        log("passed to the running dispatcher, which applies it shortly")
         return
     try:
         state = load_state()
@@ -219,7 +267,10 @@ def registry_size_gb(model: str) -> float | None:
 
 
 def init(repo: Path, models: list[str], examples: list[str], answers: int, patience: int,
-         hosts: list[str] | None, results: Path, extra: list[str], force: bool = False) -> dict:
+         hosts: list[str] | None, results: Path, extra: list[str], force: bool = False,
+         tests: dict | None = None) -> dict:
+    """``tests``: where C and C++ programs are timed (``test_settings``); None: on each
+    model's own host."""
     from .config import load_config
     if state_path().exists() and not force:
         old = load_state()
@@ -239,8 +290,76 @@ def init(repo: Path, models: list[str], examples: list[str], answers: int, patie
              "patience": patience, "args": extra, "hosts": {h: {} for h in chosen},
              "jobs": {}, "unsuitable": {}, "stopping": False,
              "sizes": {m: s for m in models if (s := registry_size_gb(m))}}
+    if tests:
+        state["tests"] = tests
     save_state(state)
     return state
+
+
+# ---------------------------------------------------------------- the C++ test host
+
+def cpp_problems(repo: Path, examples: list[str]) -> dict[str, str]:
+    """{directory: name} of the problems whose programs the C++ test host times."""
+    from .config import load_config
+    from .testhost import timed
+    return {e: c.name for e in examples if timed(c := load_config(repo / e))}
+
+
+def test_settings(repo: Path, name: str, examples: list[str], cfg, log=print,
+                  server=None, machine: dict | None = None) -> dict | None:
+    """What the grid records about its C++ test host, which must answer now (unless its
+    ``machine`` is known already): its name, the examples it times, the machine it is, and
+    the limits of its tests. None when every host tests its own models' programs, or no
+    example needs it."""
+    from . import testbridge as B
+    from .benchconfig import EACH, test_host
+    from .loadcheck import Limits
+    from .testhost import TestHostError
+    cpp = cpp_problems(repo, examples)
+    if name == EACH or not cpp:
+        return None
+    host = test_host(name, H.load_hosts())
+    limits = Limits(cfg.cpp_max_busy, cfg.cpp_wait_minutes, cfg.cpp_repeats)
+    try:
+        if machine is None:
+            server = server or B.TestServer(host, repo, B.committed(repo), limits, log=log)
+            machine = server.open().wait_ready()
+    except TestHostError as e:
+        raise H.HostError(f"{e}\nFix that, choose another machine with --cpp-test-host (or "
+                          "`omega bench setup`), or pass --cpp-test-host each: then every "
+                          "model host times its own programs, and their gains do not "
+                          "compare between hosts") from e
+    finally:
+        if server is not None:
+            server.close()
+    return {"host": name, "examples": cpp, "machine": machine,
+            "limits": [limits.max_busy, limits.wait_minutes, limits.repeats],
+            "give_up_minutes": cfg.cpp_give_up_minutes}
+
+
+def open_bridge(state: dict, log=print):
+    """The connection of the running jobs to the grid's C++ test host; None without one."""
+    tests = state.get("tests")
+    if not tests:
+        return None
+    from . import testbridge as B
+    from .benchconfig import test_host
+    from .loadcheck import Limits
+    from .testhost import machine_key
+    server = B.TestServer(test_host(tests["host"], H.load_hosts()), Path(state["repo"]),
+                          state["commit"], Limits(*tests["limits"]), log=log,
+                          expect=machine_key(tests["machine"]))
+    problems = [PurePosixPath(Path(e).as_posix()).as_posix() for e in tests["examples"]]
+    return B.Bridge(server, problems, log=log).open()
+
+
+def tested_elsewhere(state: dict, result: dict) -> bool:
+    """A C or C++ result whose programs another machine timed than this grid's test host:
+    it does not compare with the grid's, so the run is still to be done."""
+    from .testhost import machine_key
+    tests = state.get("tests")
+    return bool(tests) and result.get("example") in tests["examples"].values() and \
+        machine_key(result.get("test_machine")) != machine_key(tests["machine"])
 
 
 # ---------------------------------------------------------------- what is left
@@ -263,7 +382,8 @@ def done_files(state: dict) -> dict[tuple[str, str], tuple[str, str]]:
             continue
         if (isinstance(r, dict) and r.get("schema") == RESULT_SCHEMA
                 and r.get("answers_budget") == state["answers"]
-                and (r.get("llm_calls") or r.get("error")) and not to_retry(r)):
+                and (r.get("llm_calls") or r.get("error")) and not to_retry(r)
+                and not tested_elsewhere(state, r)):
             out[(r.get("model"), r.get("example"))] = (p.name, r.get("variant"))
     return out
 
@@ -439,10 +559,12 @@ HANG_CHECK_S = 300
 
 class Dispatcher:
     def __init__(self, state: dict, hosts: dict[str, H.Host], log=print, now=time.time,
-                 launcher: Launcher | None = None, policy=None):
+                 launcher: Launcher | None = None, policy=None, tests=None):
+        """``tests``: the connection to the C++ test host (testbridge.Bridge), if any."""
         from . import spending
         self.state, self.hosts, self.log, self.now = state, hosts, log, now
         self.launcher = launcher or Launcher(sync=True)
+        self.tests = tests
         self.policy = policy if policy is not None else spending.load_policy()
         self._pace = None
 
@@ -486,6 +608,40 @@ class Dispatcher:
                 out[host.name] = spending.SETUP_HOURS + minutes / 60
         return out
 
+    # -- the C++ test host (omega_transform.testbridge)
+    def cpp_examples(self) -> set[str]:
+        return set((self.state.get("tests") or {}).get("examples") or ())
+
+    def tests_down(self) -> float:
+        """Minutes the C++ test host has been away; 0 when it is there or not needed."""
+        return self.tests.down_minutes() if self.tests is not None else 0.0
+
+    def serve_tests(self) -> None:
+        """Connect the running jobs to the test host, and remember those it let wait: what
+        they lack at their end is not their models' fault."""
+        if self.tests is None:
+            return
+        cpp = self.cpp_examples()
+        jobs = {j: v for j, v in self.running() if cpp & set(v["examples"])
+                and v["host"] in self.hosts}
+        self.tests.serve_jobs({j: self.hosts[v["host"]] for j, v in jobs.items()})
+        if self.tests_down() > TESTS_DOWN_MINUTES:
+            for v in jobs.values():
+                v["tests_down"] = True
+        server = self.tests.server
+        self.state["test_status"] = {"up": self.tests.up, "waiting": server.waiting(),
+                                     "why": "" if self.tests.up else server.why_down(),
+                                     "down_minutes": round(self.tests_down(), 1),
+                                     "at": self.now()}
+
+    def startable(self, left: dict[str, list[str]]) -> dict[str, list[str]]:
+        """Without the C and C++ examples while their test host is away."""
+        if self.tests_down() <= TESTS_DOWN_MINUTES:
+            return left
+        cpp = self.cpp_examples()
+        held = {m: [e for e in ex if e not in cpp] for m, ex in left.items()}
+        return {m: ex for m, ex in held.items() if ex}
+
     # -- helpers
     def hstate(self, name: str) -> dict:
         return self.state["hosts"].setdefault(name, {})
@@ -525,7 +681,12 @@ class Dispatcher:
         done = done_runs(self.state)
         names = self.state["example_names"]
         done_before = {m: sum((m, names[e]) in done for e in examples) for m in models}
-        H.start_job(host, job, models, examples, self.job_args(), log=self.log, sizes=sizes,
+        args = self.job_args()
+        if self.cpp_examples() & set(examples):
+            from .testbridge import spool_dir
+            args += ["--test-spool", spool_dir(host, job), "--test-give-up-minutes",
+                     f"{self.state['tests']['give_up_minutes']:g}"]
+        H.start_job(host, job, models, examples, args, log=self.log, sizes=sizes,
                     done=done_markers(self.state, models, examples))
         self.state["jobs"][job] = {"host": host.name, "models": models, "examples": examples,
                                    "done_before": done_before,
@@ -584,6 +745,8 @@ class Dispatcher:
                 pass  # ended for a pause of its host or for other models: not its fault
             elif taken_back:
                 pass  # the provider ended it, not the model
+            elif info.get("tests_down"):
+                pass  # its C and C++ runs could not be tested
             elif v is None and how == "done":
                 bad[m] = "not available there (not installed, pull failed or no sandbox)"
             elif how != "done" or exit_code != 0:
@@ -825,6 +988,9 @@ class Dispatcher:
                                           self.run_minutes(host, info["models"]),
                                           now=self.now(),
                                           others=self.hours_needed(starting=False))
+            if why is None and info.get("tests_down") and self.tests_down() > \
+                    self.state["tests"]["give_up_minutes"] / 2:
+                why = "the C++ test host is away, and this host costs money"
         if why and not info.get("stopping"):
             self.log(f"{host.name}: {why}: no new runs in {job}; the run in progress finishes")
             H.stop_job(host, job)
@@ -854,7 +1020,7 @@ class Dispatcher:
         if self.state.get("stopping"):
             return
         done = done_runs(self.state)
-        left = missing_examples(self.state, done)
+        left = self.startable(missing_examples(self.state, done))
         busy = {m for _, v in self.running() for m in v["models"]}
         waiting = sorted((m for m in left if m not in busy),
                          key=lambda m: -priority(self.state, m))
@@ -1081,9 +1247,10 @@ class Dispatcher:
 
     def pause_jobs(self) -> None:
         """The jobs of a paused host: no new runs (the running ones finish), or, with
-        ``pause --now``, end at once; the models' missing runs go back into the queue."""
+        ``pause --now`` or ``stop --now``, end at once; the models' missing runs go back into the queue."""
         for job, info in self.running():
-            how = self.state["hosts"].get(info["host"], {}).get("paused")
+            how = "now" if self.state.get("stopping") == "now" else \
+                self.state["hosts"].get(info["host"], {}).get("paused")
             host = self.hosts.get(info["host"])
             if not how or host is None or info.get("paused") == how:
                 continue
@@ -1096,7 +1263,7 @@ class Dispatcher:
                 self.log(f"{host.name}: pausing {job} failed: {e}")
                 continue
             info["paused"], info["stopping"] = how, True
-            self.log(f"{host.name}: {job} " + ("ended for the pause" if how == "now" else
+            self.log(f"{host.name}: {job} " + ("ended as asked" if how == "now" else
                                                 "starts no new runs (pause)"))
 
     def make_room(self) -> None:
@@ -1142,10 +1309,12 @@ class Dispatcher:
         self.pause_jobs()
         self.make_room()
         self.watch_jobs()
+        self.serve_tests()  # the jobs that ended no longer hold a connection
         if self.state.get("stopping"):
             self.stop_all()
         else:
             self.plan()
+        self.serve_tests()
         save_state(self.state)
 
     def finished(self) -> bool:
@@ -1279,7 +1448,8 @@ def run_loop(every_minutes: float, once: bool, log=print, skip_confirmation: boo
     state = load_state()
     rented = [h for n, h in H.load_hosts().items() if n in state["hosts"] and not h.free]
     ask = confirm or spending.confirm
-    if rented and not ask(spending.load_policy(), rented, skip_confirmation):
+    if rented and not state.get("stopping") and \
+            not ask(spending.load_policy(), rented, skip_confirmation):
         # Not approved: no rented host may go on costing unattended either.
         hosts = {h.name: h for h in rented}
         d = Dispatcher(state, hosts, log=log)
@@ -1303,11 +1473,18 @@ def run_loop(every_minutes: float, once: bool, log=print, skip_confirmation: boo
     launcher = Launcher(sync=once)
     state = load_state()
     cleanup(state, {n: h for n, h in H.load_hosts().items() if n in state["hosts"]}, log)
+    tests = opened = None
     try:
         while True:
             state = load_state()
+            state["dispatcher"] = {"pid": os.getpid(), "requests": REQUESTS}
             hosts = {n: h for n, h in H.load_hosts().items() if n in state["hosts"]}
-            d = Dispatcher(state, hosts, log=log, launcher=launcher)
+            wanted = (state.get("tests"), state["commit"])  # `grid code` or new settings
+            if wanted != opened:
+                if tests is not None:
+                    tests.close()
+                tests, opened = open_bridge(state, log), wanted
+            d = Dispatcher(state, hosts, log=log, launcher=launcher, tests=tests)
             d.tick()
             if once:
                 return 0
@@ -1319,10 +1496,13 @@ def run_loop(every_minutes: float, once: bool, log=print, skip_confirmation: boo
             pause = every_minutes * 60
             end = time.monotonic() + pause
             while time.monotonic() < end:
-                time.sleep(min(30.0, max(0.0, end - time.monotonic())))
-                if any(f.done() for f in launcher.futures.values()):
+                time.sleep(min(5.0, max(0.0, end - time.monotonic())))
+                if any(f.done() for f in launcher.futures.values()) or \
+                        requests_path().exists():  # asked for something: do it now
                     break
     finally:
+        if tests is not None:
+            tests.close()
         # Hosts still starting: wait for them, and stop those that came up without a job.
         state = load_state()
         hosts = {n: h for n, h in H.load_hosts().items() if n in state["hosts"]}
@@ -1337,27 +1517,61 @@ def run_loop(every_minutes: float, once: bool, log=print, skip_confirmation: boo
             awake.terminate()
 
 
+def default_examples(repo: Path) -> list[str]:
+    """Every example except ``toy``, as paths relative to the repository."""
+    return sorted(p.parent.relative_to(repo).as_posix()
+                  for p in (repo / "examples").glob("*/omega.toml") if p.parent.name != "toy")
+
+
+def elsewhere(state: dict) -> int:
+    """How many runs of this grid only lack a test on its C++ test host."""
+    return len(done_runs({**state, "tests": None}) - done_runs(state)) if \
+        state.get("tests") else 0
+
+
+def stamped(line: str) -> None:
+    print(time.strftime("%Y-%m-%d %H:%M:%S ") + line, flush=True)
+
+
 def main(a) -> int:
-    def log(line: str) -> None:
-        print(time.strftime("%Y-%m-%d %H:%M:%S ") + line, flush=True)
+    log = stamped
     try:
         if a.action == "init":
+            from .benchconfig import load_benchmark
+            cfg = load_benchmark()
             repo = Path(a.repo).resolve()
             models = list(a.models or [])
             if a.models_file:
                 models += [x.strip() for x in Path(a.models_file).read_text().splitlines()
                            if x.strip() and not x.lstrip().startswith("#")]
+            models = models or cfg.models
             if not models:
-                raise H.HostError("no models: pass --models or --models-file")
-            examples = a.examples or sorted(
-                str(p.parent.relative_to(repo)) for p in (repo / "examples").glob("*/omega.toml")
-                if p.parent.name != "toy")
-            state = init(repo, models, examples, a.answers, a.patience, a.hosts,
-                         Path(a.results), a.bench_args or [], force=a.force)
+                raise H.HostError("no models: run `omega bench setup`, or pass --models or "
+                                  "--models-file")
+            examples = a.examples or cfg.problems or default_examples(repo)
+            gone = [e for e in examples if not (repo / e / "omega.toml").is_file()]
+            if gone:
+                raise H.HostError(f"no such problem in {repo}: {', '.join(gone)}")
+            tests = test_settings(repo, a.cpp_test_host or cfg.cpp_test_host, examples, cfg,
+                                  log=log)
+            state = init(repo, models, examples,
+                         cfg.answers if a.answers is None else a.answers,
+                         cfg.patience if a.patience is None else a.patience,
+                         a.hosts or cfg.hosts or None,
+                         Path(a.results), a.bench_args or [], force=a.force, tests=tests)
             print(status_text(state, H.load_hosts()))
+            if tests:
+                from .testhost import describe
+                print(f"C and C++ programs of every model are timed on {tests['host']} "
+                      f"({describe(tests['machine'])})")
+                again = elsewhere(state)
+                if again:
+                    print(f"{again} earlier run(s) of these models were timed on other "
+                          "machines and run again: their gains do not compare")
         elif a.action == "run":
             return run_loop(a.every_minutes, a.once, log=log,
-                            skip_confirmation=a.skip_cost_confirmation)
+                            skip_confirmation=a.skip_cost_confirmation,
+                            confirm=(lambda *_: True) if a.costs_approved else None)
         elif a.action == "status":
             from . import gridstatus
             if a.watch:

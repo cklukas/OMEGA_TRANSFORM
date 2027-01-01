@@ -20,6 +20,8 @@
 #include <vector>
 #if defined(__ARM_NEON)
 #include <arm_neon.h>
+#elif defined(__x86_64__) || defined(_M_X64)
+#include <immintrin.h>
 #endif
 
 // OMEGA-BLOCK-START

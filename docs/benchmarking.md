@@ -10,6 +10,14 @@ and its sub-pages, such as the comparisons
 [by developer](benchmarks/developers.md) and [by country](benchmarks/countries.md),
 are generated from those files.
 
+## Setting up
+
+`omega bench setup` asks which hosts, problems and models to use and which machine
+times the C and C++ programs, and writes your configuration file; Enter takes the
+suggestions. `omega bench start` then runs the benchmark in the background, on this
+machine or on [all your hosts](remote-hosts.md), `omega bench status` shows how far it
+is, and `omega bench` alone says what to do next.
+
 ## The budget of a run
 
 Every run, local or cloud, with or without reasoning, gets the same budget:
@@ -28,9 +36,10 @@ Every run, local or cloud, with or without reasoning, gets the same budget:
 
 The budget counts model answers, not time. A slow model gets as many answers as
 a fast one, so it does not matter which machine or service ran a model: results
-from the Mac, a Windows workstation, a rented GPU or OpenRouter go into the same
-tables. A model that keeps improving gets all 100 answers; a model that is stuck
-stops early, so the benchmark spends its time where it changes a result. Before it
+from a laptop, a workstation, a rented GPU or OpenRouter go into the same
+tables. Only the C and C++ problems depend on a CPU, the one that times their
+programs: see [the C++ test host](remote-hosts.md#the-c-test-host).
+A model that keeps improving gets all 100 answers; a model that is stuck stops early, so the benchmark spends its time where it changes a result. Before it
 stops, a stuck run escalates: 5 answers with reasoning (for models that have a
 reasoning mode), 5 that try a substantially different approach as a full
 rewrite, and 5 that continue from a strong program off the best one's branch
@@ -116,7 +125,7 @@ scripts/run-benchmarks.sh
 With up to 100 answers per run this takes days for many models, and longer for
 slow ones; on macOS the script keeps the machine awake. `ANSWERS`, `MINUTES`
 (the safety cap), `PATIENCE` and `MODES` change the budget and the reasoning
-modes, and any `omega bench` option can be appended:
+modes, and any `omega bench run` option can be appended:
 
 ```bash
 ANSWERS=10 MODES=think scripts/run-benchmarks.sh --models qwen3.5:latest --dry-run
@@ -142,13 +151,14 @@ WAIT_LOAD=32 WAIT_RAM_GB=14 RESERVE_GB=4 WAIT_HOURS=24 scripts/run-benchmarks.sh
 List what would run, and the longest it could take:
 
 ```bash
-python3 -m omega_transform bench --dry-run
+python3 -m omega_transform bench run --dry-run
 ```
 
-Run all models on both examples, at most an hour each:
+Run the models and problems of your configuration (without one: all installed models on
+two examples) on this machine, in this terminal:
 
 ```bash
-python3 -m omega_transform bench
+python3 -m omega_transform bench run
 ```
 
 Useful options:
@@ -281,12 +291,14 @@ score). An error bar is cut off where the chart's range ends: at 0, and at 100
 for percentages. A single run shows no deviation.
 
 The timing examples (`sort_u32`, `prefix_sum`, `float_parse`, the matrix
-multiplies) measure run time on the CPU that evaluates the programs, so their
-raw scores differ between machines (Windows' `strtod` is about 3.9 times slower
-than macOS's). The ranking does not compare raw scores: it uses each run's gain
-over its own starting program, measured on the same machine, which mostly
-cancels the machine out. The raw best scores of those examples on an example
-page are best read as a rough guide.
+multiplies) measure run time on a CPU. Neither their scores nor their gains over
+the starting program compare between CPUs: the same program can gain several
+times more on a CPU with wider vector units or more cores. So one machine, the
+[C++ test host](remote-hosts.md#the-c-test-host), times the programs of all
+models, and the tables never mix results timed on different machines. Results
+without a `test_machine` were timed by each model's own host, before there was
+a test host or with `cpp_test_host = "each"`; the differences between their
+gains are partly those of the hosts.
 
 The error bars use the `error` line of ckdocs' XY charts (ckdocs 0.9.0 and
 later), an extension of Mermaid's `xychart-beta`: GitHub's own Markdown

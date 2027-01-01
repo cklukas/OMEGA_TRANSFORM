@@ -8,7 +8,7 @@ Performance (C++) · cpp · problem `prefix_sum_histogram_single_thread` · [all
 
 ## The problem
 
-Make the C++ function scan_and_histogram(in, out, n, hist) use as little CPU time as possible on ONE core of this machine (Apple Silicon, ARM NEON available via <arm_neon.h>). It computes two things in one call over n int64_t values: out[i] = in[0] + in[1] + ... + in[i] (inclusive prefix sum), and hist[b] = number of i with (in[i] & 255) == b, for all 256 bins b (uint64_t counts). The time is measured with the process CPU clock, so extra threads do not help: their CPU time adds up. Results must be EXACTLY equal to a simple reference loop for every n from 0 to 20'000'000; neither out nor hist is zeroed by the caller, so every element and every bin must be written. The benchmark uses n = 10'000'000 values in [-2^31, 2^31) (sums cannot overflow); about half of them have low byte 0 and a quarter come in runs sharing one low byte, so a few histogram bins are very hot. Why the histogram: a plain prefix sum alone is a one-line loop the compiler already handles close to the memory limit, which would leave little to improve. The fused histogram with hot bins makes the straightforward loop stall on repeated read-modify-write of the same counter, so there is real headroom while the prefix sum still has to stream 80 MB in and 80 MB out.
+Make the C++ function scan_and_histogram(in, out, n, hist) use as little CPU time as possible on ONE core of the test machine. It computes two things in one call over n int64_t values: out[i] = in[0] + in[1] + ... + in[i] (inclusive prefix sum), and hist[b] = number of i with (in[i] & 255) == b, for all 256 bins b (uint64_t counts). The time is measured with the process CPU clock, so extra threads do not help: their CPU time adds up. Results must be EXACTLY equal to a simple reference loop for every n from 0 to 20'000'000; neither out nor hist is zeroed by the caller, so every element and every bin must be written. The benchmark uses n = 10'000'000 values in [-2^31, 2^31) (sums cannot overflow); about half of them have low byte 0 and a quarter come in runs sharing one low byte, so a few histogram bins are very hot. Why the histogram: a plain prefix sum alone is a one-line loop the compiler already handles close to the memory limit, which would leave little to improve. The fused histogram with hot bins makes the straightforward loop stall on repeated read-modify-write of the same counter, so there is real headroom while the prefix sum still has to stream 80 MB in and 80 MB out.
 
 - **Score:** score = GB of input (8 bytes per element) processed per CPU-second at n = 10'000'000 (best of 30 runs). ns_per_element is the same time per element. Correctness is checked first on n = 0, 1, 7, 1001, 65537, and on every benchmark run; any wrong out element, wrong bin, or write past the end of out or hist[255] makes the program invalid.
 - **Files:** `examples/prefix_sum_cpp/omega.toml`, the program `scan.cpp`, evaluator stages: check, bench; new bests are re-measured
@@ -17,7 +17,7 @@ Make the C++ function scan_and_histogram(in, out, n, hist) use as little CPU tim
 
 A prefix sum (the running total of a sequence) and a histogram (how often each value occurs) are basic building blocks of data processing, inside radix sort, database aggregation and parallel algorithms. Guy Blelloch (Carnegie Mellon, [1990](https://www.cs.cmu.edu/~scandal/papers/CMU-CS-90-190.html)) showed how widely the prefix sum applies as a building block of parallel algorithms.
 
-The starting program does both in one simple loop, about 4.9 GB of input per CPU second. The limit is memory speed: every call reads 80 MB and writes 80 MB.
+The starting program does both in one simple loop, a few GB of input per CPU second. The limit is memory speed: every call reads 80 MB and writes 80 MB.
 
 It is hard because the bottleneck is hidden in the processor, not in the algorithm. When consecutive values fall into the same histogram bin, each increment must wait until the previous one has been stored and read back, a few cycles per element, and the running sum is a chain in which every step waits for the one before. The fix is to break these chains (several private sub-histograms, independent partial sums, vector instructions) while the result stays exactly the same.
 
@@ -54,6 +54,8 @@ The model may change only the code between the `OMEGA-BLOCK` markers.
 #include <vector>
 #if defined(__ARM_NEON)
 #include <arm_neon.h>
+#elif defined(__x86_64__) || defined(_M_X64)
+#include <immintrin.h>
 #endif
 
 // OMEGA-BLOCK-START

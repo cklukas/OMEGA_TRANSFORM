@@ -16,11 +16,11 @@ GotoBLAS, described with Robert van de Geijn at UT Austin [in
 2008](https://doi.org/10.1145/1356052.1356053)) do the same arithmetic in an order that
 reuses data from the caches and registers.
 
-The starting program is the textbook triple loop, about 1.6 GFLOPS. Its inner loop walks
+The starting program is the textbook triple loop, one or two GFLOPS. Its inner loop walks
 down a column of B, jumping 4 KB in memory per step, so nearly every access misses the
 cache and the processor mostly waits. The limit is the hardware: every core can do
-several 4-wide vector multiply-adds per cycle, and the machine has 10 cores, a peak of
-several hundred GFLOPS.
+several vector multiply-adds per cycle, and all cores may work, which makes the peak
+hundreds of times higher.
 
 It is hard because reaching that peak needs several layers of restructuring at once:
 blocks that fit the caches, a small tile of C kept in registers, vector instructions,
@@ -31,18 +31,18 @@ size from 1 to 2048, including sizes that do not divide into blocks.
 context_files = ["harness.cpp"]
 description = """
 Make the C++ function matmul(n, A, B, C) (single precision, row-major, C = A*B) as FAST
-as possible on this machine (Apple Silicon, 10 cores, ARM NEON available via
-<arm_neon.h>). It must stay correct for every n from 1 to 2048, including sizes that are
-not multiples of any block size, and must write every element of C."""
+as possible on the test machine ({test_machine}). It must stay correct for every n from 1
+to 2048, including sizes that are not multiples of any block size, and must write every
+element of C."""
 metrics_help = """
 score = GFLOPS at n = 1024 (best of 3 runs). Correctness is checked first on
 n = 1, 7, 64, 131, 257; any wrong result makes the program invalid."""
 hints = """
 Known levers, roughly in order of payoff: loop order i-k-j so the inner loop streams
 rows of B and C; cache blocking/tiling; register blocking (micro-kernel computing a
-small tile of C held in registers); NEON fma intrinsics (vfmaq_f32) or code the compiler
+small tile of C held in registers); SIMD fused multiply-add intrinsics or code the compiler
 auto-vectorizes; packing B into contiguous panels; multithreading over row blocks with
-std::thread (10 cores)."""
+std::thread, one per core."""
 
 [evaluator]
 # Separate compilation: the candidate is compiled on its own (without read access to this
