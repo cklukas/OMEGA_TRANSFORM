@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -251,6 +252,100 @@ class ServeTest(unittest.TestCase):
         self.assertEqual(json.loads(out.getvalue())["hello"]["problem"], "no sandbox: none here")
 
 
+GREEDY = """
+import json, sys
+print(json.dumps({"score": len(sys.stdin.buffer.read())}))  # waits for the input's end
+"""
+GREEDY_PROBLEM = """
+[problem]
+name = "greedy"
+language = "c"
+initial = "a.c"
+[evaluator]
+build = ["{python}", "{problem_dir}/evaluate.py"]
+command = ["{python}", "evaluate.py"]
+isolate = false
+build_timeout = 20
+stages = [{ name = "main", timeout = 20 }]
+"""
+SERVE = """
+import sys
+from pathlib import Path
+from omega_transform.loadcheck import Limits
+from omega_transform.testhost import serve
+sys.exit(serve(Limits(wait_minutes=0, repeats=1), Path(sys.argv[1]), stdin=%s))
+"""
+
+
+class ServeProcessTest(unittest.TestCase):
+    """A real server program, whose input stays open as it does on an ssh connection."""
+
+    def ask(self, cmd: list[str], tests: list[dict], seconds: float = 180) -> list[dict]:
+        """The answers to requests that are sent at once."""
+        with tempfile.TemporaryFile() as errors, subprocess.Popen(
+                [sys.executable, "-u", *cmd], cwd=ROOT, stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, stderr=errors) as server:
+            limit = threading.Timer(seconds, server.kill)
+            limit.start()
+            try:
+                server.stdin.write(lines(*({"id": f"r{i}", "test": t}
+                                           for i, t in enumerate(tests))).getvalue())
+                server.stdin.flush()
+                got = {}
+                for msg in T.read_lines(server.stdout):
+                    if "result" in msg:
+                        got[msg["id"]] = msg["result"]
+                    if len(got) == len(tests):
+                        break
+                else:
+                    errors.seek(0)
+                    self.fail(f"the server ended (exit {server.wait()}) after {len(got)} of "
+                              f"{len(tests)} answers: {got} {errors.read().decode()[-1000:]}")
+                server.stdin.close()
+                self.assertEqual(server.wait(timeout=60), 0)  # the input's end ends it
+            finally:
+                limit.cancel()
+                server.kill()
+        return [got[f"r{i}"] for i in range(len(tests))]
+
+    def test_programs_it_starts_cannot_read_the_requests(self):
+        with tempfile.TemporaryDirectory() as d:
+            problem = Path(d) / "problems" / "greedy"
+            problem.mkdir(parents=True)
+            for name, data in (("omega.toml", GREEDY_PROBLEM), ("evaluate.py", GREEDY),
+                               ("a.c", "")):
+                (problem / name).write_text(data)
+            request = {"problem": "problems/greedy", "digest": T.problem_digest(problem),
+                       "code": "int x;"}
+            # Its own input, and one that only the evaluator keeps from them.
+            for stdin in ("None", "sys.stdin.buffer"):
+                for res in self.ask(["-c", SERVE % stdin, d], [request, request]):
+                    with self.subTest(stdin=stdin):
+                        self.assertEqual((res.get("status"), res.get("score")), ("ok", 0), res)
+
+    @unittest.skipUnless(os.environ.get("OMEGA_EXAMPLE_TESTS"),
+                         "set OMEGA_EXAMPLE_TESTS=1 to compile and time an example (CI does)")
+    def test_two_programs_sent_at_once_are_both_tested(self):
+        if why := T.missing_tools(ROOT):
+            self.skipTest(why)
+        problem = ROOT / "examples" / "sort_u32_cpp"
+        request = {"problem": "examples/sort_u32_cpp", "digest": T.problem_digest(problem),
+                   "code": load_config(problem).initial_path.read_text(encoding="utf-8")}
+        for res in self.ask(["-m", "omega_transform", "test-host", "serve", "--wait-minutes", "0",
+                             "--repeats", "1"], [request, request], seconds=600):
+            self.assertEqual(res.get("status"), "ok", res)
+
+    def test_its_own_input_is_read_by_nobody_else(self):
+        code = ("import subprocess, sys\nfrom omega_transform.testhost import own_input\n"
+                "mine = own_input()\n"
+                "child = [sys.executable, '-c', 'import sys; print(len(sys.stdin.read()))']\n"
+                "print(subprocess.run(child, capture_output=True, text=True).stdout.strip())\n"
+                "print(mine.read())\n")
+        p = subprocess.run([sys.executable, "-c", code], cwd=ROOT, input=b"a\r\nb\n",
+                           capture_output=True, timeout=120)
+        self.assertEqual(p.stdout.decode().split(), ["0", r"b'a\r\nb\n'"], p.stderr.decode())
+
+
 class SpoolTest(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
@@ -312,7 +407,6 @@ for line in sys.stdin:
 
 
 def fake_server(problem="", dies_at=0):
-    import subprocess
     code = FAKE_SERVER % (json.dumps(MACHINE), problem, dies_at, dies_at)
     return lambda: subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE,
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE)

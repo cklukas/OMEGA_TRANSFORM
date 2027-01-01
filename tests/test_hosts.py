@@ -1,6 +1,7 @@
 # Copyright (c) 2026 by C. Klukas
 # SPDX-License-Identifier: GPL-3.0-only
 """Remote GPU hosts (omega_transform.hosts) and parallel lanes (omega_transform.parallel)."""
+import json
 import os
 import shutil
 import stat
@@ -348,6 +349,143 @@ class PosixJobTest(unittest.TestCase):
                 self.assertEqual((out / "tests" / "req").read_text(), "x\n")
                 group, pid = (out / "group").read_text().split()
                 self.assertEqual(group, pid)  # a group of its own: `kill_job` ends it all
+
+
+#: Stands in for the `ollama` command: no model is installed, and a download goes on for
+#: two minutes, adding a byte to the file PULLING (default: "job") ten times a second.
+FAKE_OLLAMA = """
+import os, sys, time
+if sys.argv[1] == "pull":
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get("PULLING", "job"))
+    for _ in range(1200):
+        with open(path, "a") as f:
+            f.write(".")
+        time.sleep(0.1)
+sys.exit(1)
+"""
+
+
+class EndJobTest(unittest.TestCase):
+    """`--now` ends a job that is downloading its model: the real job script, with a
+    stand-in for Ollama, ended by the real `kill_job`."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)  # Windows: open files
+        self.addCleanup(d.cleanup)
+        tmp = Path(os.path.realpath(d.name))
+        self.work, self.bin = tmp / "work", tmp / "bin"
+        scripts, package = self.work / "code" / "scripts", self.work / "code" / "omega_transform"
+        for folder in (self.bin, scripts, package):
+            folder.mkdir(parents=True)
+        for name in ("remote-bench.sh", "remote-bench.ps1"):
+            shutil.copy(Path(__file__).resolve().parent.parent / "scripts" / name, scripts)
+        (package / "__main__.py").write_text("")  # the sandbox check passes
+        self.fake = self.bin / "fake_ollama.py"
+        self.fake.write_text(FAKE_OLLAMA)
+        if os.name == "nt":
+            (self.bin / "ollama.cmd").write_text(f'@"{sys.executable}" "%~dp0fake_ollama.py" %*\n')
+        else:
+            (self.bin / "ollama").write_text(
+                f'#!/bin/sh\nexec "{sys.executable}" "{self.fake}" "$@"\n')
+            (self.bin / "ollama").chmod(0o755)
+
+    def pulled(self, who: str) -> int:
+        try:
+            return (self.bin / who).stat().st_size
+        except OSError:
+            return 0
+
+    def wait_for(self, who: str, more: int) -> None:
+        """Until that download has gone on by ``more`` bytes."""
+        goal, end = self.pulled(who) + more, time.time() + 90
+        while self.pulled(who) < goal:
+            if time.time() > end:
+                logs = [p.read_text(errors="replace") for p in self.work.rglob("*.log")]
+                self.fail(f"the download of {who!r} does not go on: {logs}")
+            time.sleep(0.05)
+
+    def end_it(self, host: hosts.Host, start, before=lambda: None) -> None:
+        """Start the job, end it while it downloads, and see what goes on."""
+        other = subprocess.Popen([sys.executable, str(self.fake), "pull", "m"],
+                                 env={**os.environ, "PULLING": "other"})
+        self.addCleanup(other.wait)
+        self.addCleanup(other.kill)
+        start()
+        self.wait_for("job", 3)
+        self.wait_for("other", 1)
+        before()
+        hosts.kill_job(host, "j1")
+        at_the_end = self.pulled("job")
+        self.wait_for("other", 20)  # someone else's download of the same model goes on
+        self.assertEqual(self.pulled("job"), at_the_end, "the job's download goes on")
+        self.assertEqual((self.work / "out" / "j1" / "DONE").read_text().strip(), "killed")
+
+    @unittest.skipIf(os.name == "nt", "needs bash")
+    def test_on_this_machine(self):
+        host = hosts.Host("here", "Here", "local", pull=True, options={
+            "work_dir": str(self.work), "python": sys.executable,
+            "env": {"PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}"}})
+        self.end_it(host, lambda: hosts.start_job(host, "j1", ["m"], ["examples/x"], [],
+                                                  log=lambda s: None))
+
+    @unittest.skipIf(os.name == "nt", "needs bash")
+    def test_on_a_posix_host(self):
+        host = hosts.Host("lab", "Lab", "ssh", pull=True, options={
+            "ssh_target": "lab", "work_dir": str(self.work), "python": sys.executable})
+
+        def run(h, script, **k):
+            path = f"{self.bin}{os.pathsep}{os.environ['PATH']}"
+            return subprocess.run(["bash", "-s"], input=script.encode(), capture_output=True,
+                                  env={**os.environ, "PATH": path})
+        with mock.patch.object(hosts, "run", run):
+            self.end_it(host, lambda: hosts.start_job(host, "j1", ["m"], ["examples/x"], [],
+                                                      log=lambda s: None))
+
+    def windows_job(self, before=lambda script: None) -> None:
+        """A job as its scheduled task runs it, but started here: a test registers no task,
+        and ends none of this machine's."""
+        host = hosts.Host("pc", "PC", "windows", options={"ssh_target": "pc",
+                                                          "work_dir": str(self.work)})
+        out = Path(host.out_dir("j1"))
+        out.mkdir(parents=True)
+        (out / "job.json").write_text(json.dumps({
+            "models": ["m"], "examples": ["examples/x"], "args": [], "label": "PC", "pull": True,
+            "python": sys.executable, "path_prepend": [str(self.bin)], "env": {},
+            "reserve_gb": 6}))
+        shell = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+
+        def start():
+            with open(out / "remote-bench.log", "wb") as log:
+                script = subprocess.Popen(
+                    [*shell, str(self.work / "code" / "scripts" / "remote-bench.ps1"),
+                     "-Job", str(out / "job.json")],
+                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+            self.addCleanup(script.wait)
+            self.addCleanup(script.kill)
+            self.script = script
+
+        def run(h, script, **k):
+            file = self.work / "end.ps1"
+            file.write_text(script, encoding="utf-8-sig")
+            p = subprocess.run([*shell, str(file)], capture_output=True, text=True)
+            self.assertEqual(p.stderr.strip(), "")
+            return p
+        with mock.patch.object(hosts, "run", run), \
+                mock.patch.object(hosts, "WINDOWS_TASK", f"OmegaTest{os.getpid()}"):
+            self.end_it(host, start, lambda: before(self.script))
+        self.assertIsNotNone(self.script.wait(timeout=20))
+
+    @unittest.skipUnless(os.name == "nt", "needs Windows")
+    def test_on_a_windows_host(self):
+        self.windows_job()
+
+    @unittest.skipUnless(os.name == "nt", "needs Windows")
+    def test_on_a_windows_host_whose_job_script_has_ended(self):
+        """What is left when an earlier attempt ended the task and no more."""
+        def end(script):
+            script.kill()
+            script.wait(timeout=20)
+        self.windows_job(end)
 
 
 class FakeProc:

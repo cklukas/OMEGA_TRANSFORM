@@ -841,10 +841,42 @@ def unload_models(host: Host, models: list[str]) -> None:
     run(host, script, check=False, timeout=180)
 
 
+#: PowerShell: ``Find-Job`` returns the running processes of the job in the folder $out it
+#: has not returned before. Those are the ones that name the folder in their command line
+#: and all they started, which may not name it (``ollama pull MODEL``), found by their
+#: parent's id, also when that parent has ended. Windows gives the id of an ended process
+#: to a new one, so a child counts only if it started after its parent, and not if its
+#: parent's id belongs to another process now. An Ollama server is left alone, even one
+#: that a command of the job started: others may use it by now.
+_FIND_JOB = r"""$job = @{}
+$file = Get-Item (Join-Path $out 'PID') -ErrorAction SilentlyContinue
+if ($file) {  # the job's script, which may have ended
+  $id = (Get-Content $file.FullName) -as [uint32]
+  if ($id) { $job[$id] = $file.LastWriteTime }
+}
+function Test-Job($p, $now) {
+  if ($p.Name -eq 'ollama app.exe' -or $p.CommandLine -match 'ollama(\.exe)?"?\s+serve\b') { return $false }
+  if ($p.CommandLine -and $p.CommandLine.Contains($out + '\')) { return $true }
+  $parent = $p.ParentProcessId
+  return $job.ContainsKey($parent) -and $p.CreationDate -ge $job[$parent] -and
+    (-not $now.ContainsKey($parent) -or $now[$parent] -eq $job[$parent])
+}
+function Find-Job {
+  $all = @(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID })
+  $now = @{}
+  foreach ($p in $all) { $now[$p.ProcessId] = $p.CreationDate }
+  do {
+    $more = @($all | Where-Object { $job[$_.ProcessId] -ne $_.CreationDate -and (Test-Job $_ $now) })
+    foreach ($p in $more) { $job[$p.ProcessId] = $p.CreationDate; $p }
+  } while ($more.Count)
+}
+"""
+
+
 def kill_job(host: Host, job: str) -> None:
-    """End the job now, with all its processes (a hung job): the job script's process
-    group on Linux and macOS, the scheduled task and the job's processes on Windows.
-    Writes DONE with the code "killed" so the job does not look lost."""
+    """End the job now, with all its processes, a model download included: the job script's
+    process group on Linux and macOS, the scheduled task and the job's process tree on
+    Windows. Writes DONE with the code "killed" so the job does not look lost."""
     out = host.out_dir(job)
     if host.backend == "local":
         (Path(out)).mkdir(parents=True, exist_ok=True)
@@ -857,12 +889,19 @@ def kill_job(host: Host, job: str) -> None:
         (Path(out) / "DONE").write_text("killed\n")
         return
     if host.windows:
-        run(host, f"""New-Item -ItemType File -Force '{out}\\STOP' | Out-Null
+        # Found before the task is stopped, which ends the script but not what it started;
+        # then again, for what they started in the meantime.
+        run(host, f"$out = '{out}'\n{_FIND_JOB}" + f"""
+New-Item -ItemType File -Force '{out}\\STOP' | Out-Null
+$found = @(Find-Job)
 Stop-ScheduledTask -TaskName '{WINDOWS_TASK}' -ErrorAction SilentlyContinue
 Set-Content -Encoding ASCII '{out}\\DONE' 'killed'
-Get-CimInstance Win32_Process | Where-Object {{ $_.ProcessId -ne $PID -and $_.CommandLine -and
-  $_.CommandLine.Contains('{out}\\') }} |
-  ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}""", check=False)
+for ($i = 0; $found.Count -and $i -lt 10; $i++) {{
+  $found | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}
+  $found = @(Find-Job)
+}}
+Remove-Item -ErrorAction SilentlyContinue '{out}\\PID'
+""", check=False)
         return
     q = shlex.quote(out)
     run(host, f"""touch {q}/STOP

@@ -229,7 +229,8 @@ def _run(cmd: list[str], cwd: Path, timeout: float, env: dict,
          max_memory_mb: float = 0.0, runner: _Runner | None = None) -> _Run:
     """Run ``cmd`` in its own process group, or join the candidate runner's group; kill
     the whole group on timeout or memory excess. On Windows a Job Object (the runner's,
-    or one of its own) takes the place of the group."""
+    or one of its own) takes the place of the group. ``cmd`` gets an empty input, never
+    this program's own: on a C++ test host that carries the requests of others."""
     t0 = time.monotonic()
     job = None
     if WINDOWS:
@@ -240,9 +241,9 @@ def _run(cmd: list[str], cwd: Path, timeout: float, env: dict,
         placement = {"process_group": runner.proc.pid}
     else:
         placement = {"start_new_session": True}
-    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, encoding="utf-8",
-                            errors="replace", **placement)
+    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            encoding="utf-8", errors="replace", **placement)
     if job is not None:
         job.assign(proc)
     pgid = runner.proc.pid if runner is not None else proc.pid

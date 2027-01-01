@@ -31,7 +31,7 @@ commands by purpose; the [command reference](cli.md#bench) has every option.
 |---|---|
 | see your hosts and what each is doing | `omega bench hosts` |
 | keep a host free for a while | `omega bench pause lab`, later `omega bench resume lab`; without a name: all hosts |
-| end running runs at once instead of letting them finish | `--now` with `pause` or `stop`; the runs are repeated later |
+| end running runs at once instead of letting them finish | `--now` with `pause` or `stop`; the runs are repeated later, and a model download of the job ends too |
 | benchmark one more model | `omega bench add MODEL` |
 | run a model before or after the others | `omega bench priority first MODEL` |
 | read what happened | `omega bench log`, `-f` follows it |
@@ -327,10 +327,10 @@ orphan_minutes = 120           # a Colab runtime releases itself after this long
   reads each running job's activity every 5 minutes, i.e. when a file of the
   job last changed (lane logs grow with every answer, the pull and model-check
   logs during setup). A job that has shown nothing for `hang_minutes` is
-  ended: its results are copied, its processes killed, its models count one
-  failed job there (two make a model unsuitable on that host), and a rented
-  host is stopped. The longest normal silence (a model load, one request with
-  its retries) is well below an hour.
+  ended: its results are copied, its processes killed (a model download
+  included), its models count one failed job there (two make a model
+  unsuitable on that host), and a rented host is stopped. The longest normal
+  silence (a model load, one request with its retries) is well below an hour.
 - **Rented hosts taken back**: Colab ends a runtime after 24 hours at the latest,
   often in the middle of a job. That is no failure of the job's models: their
   finished runs are kept and the rest is queued again. Only a job that brought no

@@ -109,7 +109,8 @@ environment variables:
 | `{python}` | | The Python interpreter running the engine |
 
 The evaluator runs in the problem directory, but in the sandbox it may write
-only to `$OMEGA_WORKDIR`.
+only to `$OMEGA_WORKDIR`. Its standard input is empty, and so is that of the
+build commands.
 
 ### Calling a Python candidate
 

@@ -389,14 +389,28 @@ def missing_tools(root: Path) -> str:
            "adds folders to its PATH)" if missing else ""
 
 
+def own_input():
+    """Standard input as a stream that only this process can read. The programs it starts
+    from now on (compilers, sandbox checks, tested programs) get an empty input in its
+    place: one that shares it could read the requests, or end it for this process."""
+    fd = sys.stdin.fileno()
+    mine = os.dup(fd)  # child processes do not inherit it
+    nothing = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(nothing, fd)
+    os.close(nothing)
+    return open(mine, "rb")
+
+
 def serve(limits: Limits, root: Path = ROOT, stdin=None, stdout=None, tester=None) -> int:
     """Test the programs that come in, one after the other, until the input ends."""
+    if stdin is None:
+        stdin = own_input()  # before any other program starts
     out = Lines(stdout or sys.stdout.buffer)
     jobs: queue.Queue = queue.Queue()
     closed = threading.Event()
 
     def read() -> None:
-        for msg in read_lines(stdin or sys.stdin.buffer):
+        for msg in read_lines(stdin):
             if isinstance(msg.get("test"), dict) and msg.get("id"):
                 jobs.put(msg)
         closed.set()
