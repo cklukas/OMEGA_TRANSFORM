@@ -211,7 +211,7 @@ gpu_gb = 96
         examples, args = self.world.args[job]
         self.assertEqual(examples, ["examples/x", "examples/y"])
         spool = args[args.index("--test-spool") + 1]
-        self.assertTrue(spool.endswith(f"/out/{job}/tests"))
+        self.assertEqual(Path(spool).parts[-3:], ("out", job, "tests"))
         self.assertEqual(tests.served[job], "mac")
         self.assertEqual(self.state["test_status"]["waiting"], 2)
         # without a test host nothing changes
