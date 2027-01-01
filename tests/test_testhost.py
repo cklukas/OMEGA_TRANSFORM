@@ -23,6 +23,15 @@ ROOT = Path(__file__).resolve().parent.parent
 MACHINE = {"cpu": "Test CPU", "cores": 4, "arch": "x", "simd": ""}
 
 
+def setUpModule():
+    """The state folder (ssh sockets, locks) of these tests is not the user's."""
+    d = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(d.cleanup)
+    env = mock.patch.dict(os.environ, {"XDG_STATE_HOME": d.name})
+    env.start()
+    unittest.addModuleCleanup(env.stop)
+
+
 @contextlib.contextmanager
 def no_lock():
     yield
