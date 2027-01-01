@@ -128,7 +128,8 @@ class Host:
 
     @property
     def python(self) -> str:
-        return self.options.get("python") or ("python" if self.windows else "python3")
+        windows = self.windows or (self.backend == "local" and os.name == "nt")
+        return self.options.get("python") or ("python" if windows else "python3")
 
     @property
     def ledger_path(self) -> Path:

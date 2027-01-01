@@ -1465,8 +1465,9 @@ def run_loop(every_minutes: float, once: bool, log=print, skip_confirmation: boo
 
     def as_exit(signum, frame):
         raise SystemExit(128 + signum)
-    for sig in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(sig, as_exit)
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):  # Windows has no SIGHUP
+            signal.signal(getattr(signal, name), as_exit)
     awake = None
     if shutil.which("caffeinate"):  # a sleeping Mac could neither dispatch nor stop hosts
         awake = subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])

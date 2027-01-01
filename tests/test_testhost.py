@@ -358,6 +358,7 @@ class BridgeTest(unittest.TestCase):
             with mock.patch.object(H.Host, "code_dir", str(ROOT)), \
                     mock.patch.object(T, "BEAT_S", 0.2):
                 bridge.serve_jobs({"job1": host})
+                link = bridge.relays["job1"].link
                 try:
                     spool = T.Spool(Path(B.spool_dir(host, "job1")), 0.5)
                     self.assertEqual(spool.request({"problem": "examples/a_cpp",
@@ -365,8 +366,11 @@ class BridgeTest(unittest.TestCase):
                     refused = spool.request({"problem": "examples/b_cpp", "code": "abc"})
                     self.assertIn("not part of this grid", refused["error"])
                     self.assertEqual(spool.machine()["cpu"], "Test CPU")
+                except T.TestHostError as e:
+                    self.fail(f"{e} The relay: {link.error}")
                 finally:
                     bridge.serve_jobs({})
+                    link.close()  # before the folder goes: Windows deletes no open file
             self.assertEqual(bridge.relays, {})
 
     def test_command_lines(self):
@@ -381,6 +385,16 @@ class BridgeTest(unittest.TestCase):
                                 path_prepend=["C:\\LLVM\\bin"]), ["test-host", "serve"])
         self.assertEqual(cmd[-1], 'cd /d "D:\\o\\code" && set "PATH=C:\\LLVM\\bin;%PATH%" && '
                          "python -u -m omega_transform test-host serve")
+        # this machine: no shell, which would be another one on each system
+        here = host("local", work_dir=str(ROOT), python="C:\\Py 3\\python.exe",
+                    path_prepend=["/opt/llvm/bin"], env={"A": "b c"})
+        cmd, options = B.command(here, ["test-host", "relay", "--spool", "a b"])
+        self.assertEqual(cmd, ["C:\\Py 3\\python.exe", "-u", "-m", "omega_transform", "test-host",
+                               "relay", "--spool", "a b"])
+        self.assertEqual(Path(options["cwd"]), ROOT / "code")
+        self.assertEqual(options["env"]["A"], "b c")
+        self.assertTrue(options["env"]["PATH"].startswith("/opt/llvm/bin" + os.pathsep))
+        self.assertTrue(Path(B.spool_dir(here, "j1")).is_absolute())
         # never a new connection to a Colab host: it could start a new, billed runtime
         cmd, _ = B.command(host("colab"), ["test-host", "relay"])
         self.assertIn("ControlMaster=no", cmd)

@@ -11,6 +11,7 @@ connections: an unanswered one is simply sent again.
 """
 from __future__ import annotations
 
+import os
 import shlex
 import subprocess
 import threading
@@ -26,27 +27,29 @@ RETRY_S = (2.0, 60.0)   # pause before a program is started again: first, and at
 CHECK_S = 180.0         # the time a test host gets to copy the code, start and answer
 
 
-def command(host: H.Host, args: list[str]) -> tuple[list[str], str | None]:
-    """(command line, folder) that runs ``omega ARGS`` in the host's copy of the code, with
-    the PATH and environment its settings ask for. To a Colab host only through the
-    connection the dispatcher holds open: a new one could start a new, billed runtime."""
+def command(host: H.Host, args: list[str]) -> tuple[list[str], dict]:
+    """(command line, options for Popen) that run ``omega ARGS`` in the host's copy of the
+    code, with the PATH and environment its settings ask for. To a Colab host only through
+    the connection the dispatcher holds open: a new one could start a new, billed runtime."""
     prepend = [str(x) for x in host.options.get("path_prepend") or []]
     env = {str(k): str(v) for k, v in (host.options.get("env") or {}).items()}
+    if host.backend == "local":  # without a shell: Windows has no bash
+        path = os.pathsep.join([*prepend, os.environ.get("PATH", "")])
+        return [host.python, "-u", "-m", "omega_transform", *args], \
+            {"cwd": host.code_dir, "env": {**os.environ, **env, "PATH": path}}
     if host.windows:
         sets = "".join(f'set "{k}={v}" && ' for k, v in env.items())
         if prepend:
             sets += f'set "PATH={";".join(prepend)};%PATH%" && '
         quoted = " ".join(f'"{a}"' if " " in a else a for a in args)
         return H.ssh_base(host) + [f'cd /d "{host.code_dir}" && {sets}{host.python} -u -m '
-                                   f"omega_transform {quoted}"], None
+                                   f"omega_transform {quoted}"], {}
     words = [shlex.quote(f"{k}={v}") for k, v in env.items()]
     if prepend:
         words.append('PATH=' + ":".join(map(shlex.quote, prepend)) + ':"$PATH"')
     line = (f"cd {shlex.quote(host.code_dir)} && exec env {' '.join(words)} {host.python} -u -m "
             f"omega_transform {' '.join(map(shlex.quote, args))}")
-    if host.backend == "local":
-        return ["bash", "-c", line], None
-    return H.ssh_base(host, shared_only=True) + [line], None
+    return H.ssh_base(host, shared_only=True) + [line], {}
 
 
 class Link:
@@ -138,8 +141,8 @@ class Link:
 def program(host: H.Host, args: list[str]):
     """A function that starts ``omega ARGS`` on the host with pipes to it."""
     def start() -> subprocess.Popen:
-        cmd, cwd = command(host, args)
-        return subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        cmd, options = command(host, args)
+        return subprocess.Popen(cmd, **options, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE)
     return start
 
@@ -373,4 +376,6 @@ def spool_dir(host: H.Host, job: str) -> str:
     """Where a job leaves its test requests, for commands that run in the host's copy of the
     code: a work directory relative to the home folder is another one seen from there."""
     path = host.path("out", job, "tests")
+    if host.backend == "local":
+        return str(Path(path).absolute())
     return path if host.windows or path.startswith("/") else f"../out/{job}/tests"
