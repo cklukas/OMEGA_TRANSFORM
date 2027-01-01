@@ -4,7 +4,7 @@
 #
 # Publish to GitHub without the development history before the first public
 # version. The full history stays local (and on the private ck-git server);
-# GitHub gets a branch of its own that starts with one snapshot commit, and
+# GitHub gets a history of its own that starts with one snapshot commit, and
 # every later commit of `main` is replayed on top of it with its message,
 # author and date. Replaying copies each commit's file tree, so it never
 # conflicts and GitHub's files always equal main's at the replayed commit.
@@ -16,17 +16,18 @@
 #   scripts/publish-github.sh guard      (re)install the push guard
 #
 # Local state (none of it is tracked):
-#   branch  github                      what GitHub's main holds
-#   ref     refs/omega/github-source    the main commit github's tip mirrors
+#   ref     refs/omega/github           what GitHub's main holds (not a branch:
+#                                       it is never checked out or merged)
+#   ref     refs/omega/github-source    the main commit it mirrors
 #   config  omega.githubRoot            the snapshot commit, root of all of GitHub
-#   remote  github                      pushes only github -> main, no tags
+#   remote  github                      pushes only that ref -> main, no tags
 #   hook    .git/hooks/pre-push         refuses any push to GitHub whose history
 #                                       does not start at the snapshot commit
 #                                       (e.g. a mistaken `git push github main`)
 set -euo pipefail
 
 REMOTE=github
-BRANCH=github
+MIRROR_REF=refs/omega/github
 SOURCE_REF=refs/omega/github-source
 cd "$(git rev-parse --show-toplevel)"
 
@@ -66,8 +67,8 @@ EOF
 check_public() {
     local root roots
     root=$(git config omega.githubRoot) || die "not initialized (run: $0 init URL)"
-    roots=$(git rev-list --max-parents=0 "refs/heads/$BRANCH")
-    [ "$roots" = "$root" ] || die "branch $BRANCH does not start at the snapshot $root; not pushing"
+    roots=$(git rev-list --max-parents=0 "$MIRROR_REF")
+    [ "$roots" = "$root" ] || die "$MIRROR_REF does not start at the snapshot $root; not pushing"
 }
 
 case "${1:-}" in
@@ -75,7 +76,7 @@ init)
     url="${2:-}"
     [ -n "$url" ] || die "usage: $0 init URL"
     git config omega.githubRoot >/dev/null && die "already initialized (omega.githubRoot is set)"
-    git rev-parse --verify -q "refs/heads/$BRANCH" >/dev/null && die "branch $BRANCH exists already"
+    git rev-parse --verify -q "$MIRROR_REF" >/dev/null && die "$MIRROR_REF exists already"
     [ -z "$(git status --porcelain)" ] || die "the work tree has uncommitted changes"
     version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
     snap=$(git commit-tree "main^{tree}" -m "OMEGA TRANSFORM $version
@@ -83,11 +84,11 @@ init)
 LLM-driven evolutionary optimization of Python and C/C++ programs with
 local models. First public version: a research prototype, tested on the
 examples that come with it but not yet on any real project.")
-    git branch "$BRANCH" "$snap"
+    git update-ref "$MIRROR_REF" "$snap"
     git update-ref "$SOURCE_REF" main
     git config omega.githubRoot "$snap"
     git remote add "$REMOTE" "$url"
-    git config "remote.$REMOTE.push" "refs/heads/$BRANCH:refs/heads/main"
+    git config "remote.$REMOTE.push" "$MIRROR_REF:refs/heads/main"
     git config "remote.$REMOTE.tagOpt" --no-tags
     install_guard
     check_public
@@ -101,7 +102,7 @@ guard)
     check_public
     src=$(git rev-parse "$SOURCE_REF") || die "$SOURCE_REF is missing"
     git merge-base --is-ancestor "$src" main || die "main no longer contains $src (rewritten?)"
-    tip=$(git rev-parse "refs/heads/$BRANCH")
+    tip=$(git rev-parse "$MIRROR_REF")
     count=0
     for c in $(git rev-list --reverse --first-parent "$src..main"); do
         if [ "$(git rev-parse "$c^{tree}")" = "$(git rev-parse "$tip^{tree}")" ]; then
@@ -121,13 +122,13 @@ guard)
               git commit-tree "$c^{tree}" -p "$tip" -F <(git log -1 --format=%B "$c"))
     done
     if [ -n "$dry" ]; then
-        echo "$count commit(s) to publish; github is $(git rev-list --count "refs/heads/$BRANCH") commit(s) long"
+        echo "$count commit(s) to publish; github is $(git rev-list --count "$MIRROR_REF") commit(s) long"
         exit 0
     fi
-    git update-ref "refs/heads/$BRANCH" "$tip"
+    git update-ref "$MIRROR_REF" "$tip"
     git update-ref "$SOURCE_REF" main
     check_public
-    echo "replayed $count commit(s); pushing $BRANCH to $REMOTE main"
+    echo "replayed $count commit(s); pushing to $REMOTE main"
     git push "$REMOTE"
     ;;
 *)

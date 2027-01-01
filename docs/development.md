@@ -112,8 +112,9 @@ scripts/publish-github.sh
 ```
 
 The first command shows what would be published, the second publishes it. The
-script keeps the public history on a local branch `github`, which the `github`
-remote pushes to GitHub's `main`, without tags. A `pre-push` hook, installed
+script keeps the public history in the local reference `refs/omega/github` (no
+branch: it is never checked out or merged), which the `github` remote pushes to
+GitHub's `main`, without tags. A `pre-push` hook, installed
 by `scripts/publish-github.sh guard`, refuses any push to GitHub whose history
 does not start at the snapshot commit, so `git push github main` or a merge of
 the two histories cannot publish the private one by mistake.
